@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { DatabaseZap, ShieldAlert } from "lucide-react";
+import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { academicsService } from "@/server/school/academics-service";
+import { studentService } from "@/server/school/student-service";
+import { parentService } from "@/server/school/parent-service";
+import { hasPermission } from "@/server/authorization/permissions";
+import { ServiceUnavailableError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import { captureException } from "@/lib/observability/sentry";
+import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/shell-props";
+import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
+import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
+import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import {
+  SchoolAcademicsHubClient,
+  type AcademicsHubModule,
+} from "@/modules/academics/components/school-academics-hub-client";
+import type { AcademicNavSection } from "@/modules/academics/types";
+import type { StudentNavSection } from "@/modules/students/types";
+import type { ParentNavSection } from "@/modules/parents/types";
+
+export async function renderSchoolAcademicsHubPage({
+  schoolSlug,
+  initialModule,
+  routeSubPath,
+  academicSection = "explorer",
+  studentSection = "dashboard",
+  studentId = null,
+  parentSection = "directory",
+  guardianId = null,
+}: {
+  schoolSlug: string;
+  initialModule: AcademicsHubModule;
+  routeSubPath: string;
+  academicSection?: AcademicNavSection;
+  studentSection?: StudentNavSection;
+  studentId?: string | null;
+  parentSection?: ParentNavSection;
+  guardianId?: string | null;
+}) {
+  const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/${routeSubPath}`);
+
+  if (!access.authorized) {
+    if (access.reason === "SERVICE_UNAVAILABLE") {
+      return <TenantServiceUnavailableView schoolSlug={schoolSlug} message={access.message} />;
+    }
+    return (
+      <TenantUnauthorizedView
+        ownSchoolSlug={access.ownSchool.slug}
+        ownSchoolName={access.ownSchool.name}
+      />
+    );
+  }
+
+  const { school, user } = buildSchoolShellProps(access.school, access.session.user);
+  const permActor = {
+    id: access.session.user.id,
+    role: access.session.user.role,
+    schoolId: access.school.id,
+  };
+
+  const canReadAcademics = hasPermission(permActor, "academics:read");
+  const canReadStudents = hasPermission(permActor, "students:read");
+  const canReadParents = hasPermission(permActor, "parents:read");
+
+  const primaryAllowed =
+    (initialModule === "academics" && canReadAcademics) ||
+    (initialModule === "students" && canReadStudents) ||
+    (initialModule === "parents" && canReadParents);
+
+  if (!primaryAllowed) {
+    return (
+      <SchoolWorkspaceShell school={school} user={user} activeNav={initialModule}>
+        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#141731]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            {initialModule === "academics"
+              ? "Academics Access Restricted"
+              : initialModule === "students"
+                ? "Students Access Restricted"
+                : "Parents & Guardians Access Restricted"}
+          </h1>
+          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            Your current role ({user.displayRole}) does not have permission to view this section for{" "}
+            {school.name}.
+          </p>
+          <Link
+            href={buildSchoolRoute(school.slug)}
+            className="inline-flex items-center justify-center rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8]"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
+      </SchoolWorkspaceShell>
+    );
+  }
+
+  const actorCtx = {
+    userId: access.session.user.id,
+    userName: access.session.user.name,
+    role: access.session.user.role,
+    schoolId: access.school.id,
+    schoolSlug: access.school.slug,
+    schoolName: access.school.name,
+  };
+
+  try {
+    const [academicsSnapshot, studentDash, parentDash] = await Promise.all([
+      canReadAcademics ? academicsService.getWorkspace(actorCtx) : Promise.resolve(null),
+      canReadStudents ? studentService.getDashboardData(actorCtx) : Promise.resolve(null),
+      canReadParents ? parentService.getDashboardData(actorCtx) : Promise.resolve(null),
+    ]);
+
+    return (
+      <SchoolAcademicsHubClient
+        school={school}
+        user={user}
+        initialModule={initialModule}
+        academicsData={
+          academicsSnapshot
+            ? {
+                snapshot: academicsSnapshot,
+                initialSection: academicSection,
+                permissions: {
+                  canWrite: hasPermission(permActor, "academics:write"),
+                  canManageSettings: hasPermission(permActor, "academics:settings"),
+                },
+              }
+            : null
+        }
+        studentsData={
+          studentDash
+            ? {
+                snapshot: studentDash.snapshot,
+                analytics: studentDash.analytics,
+                initialSection: studentSection,
+                initialStudentId: studentId,
+                permissions: {
+                  canCreate: hasPermission(permActor, "students:write"),
+                  canEdit: hasPermission(permActor, "students:write"),
+                  canPromote: hasPermission(permActor, "students:promote"),
+                  canTransfer: hasPermission(permActor, "students:transfer"),
+                  canExport: hasPermission(permActor, "students:export"),
+                  canManageSettings: hasPermission(permActor, "students:settings"),
+                },
+              }
+            : null
+        }
+        parentsData={
+          parentDash
+            ? {
+                snapshot: parentDash.snapshot,
+                analytics: parentDash.analytics,
+                initialSection: parentSection,
+                initialGuardianId: guardianId,
+                permissions: {
+                  canWrite: hasPermission(permActor, "parents:write"),
+                  canLink: hasPermission(permActor, "parents:link"),
+                  canPortal: hasPermission(permActor, "parents:portal"),
+                  canCommunicate: hasPermission(permActor, "parents:communicate"),
+                  canExport: hasPermission(permActor, "parents:export"),
+                },
+              }
+            : null
+        }
+      />
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Academic workspace unavailable.";
+    logger.error(
+      { schoolId: access.school.id, error: message },
+      "[renderSchoolAcademicsHubPage] Failed to load workspace",
+    );
+    captureException(err, {
+      schoolId: access.school.id,
+      userId: access.session.user.id,
+      tags: { area: "renderSchoolAcademicsHubPage" },
+    });
+
+    return (
+      <SchoolWorkspaceShell school={school} user={user} activeNav={initialModule}>
+        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#141731]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+            <DatabaseZap className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            Unable to Load Workspace
+          </h1>
+          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            {err instanceof ServiceUnavailableError ? err.message : message}
+          </p>
+        </div>
+      </SchoolWorkspaceShell>
+    );
+  }
+}

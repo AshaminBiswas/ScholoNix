@@ -183,11 +183,10 @@ describe("ParentsManagementWorkspace UI & Light/Dark mode", () => {
     expect(screen.getByText("Suresh Test")).toBeInTheDocument();
     expect(screen.getByText("Aarav Test")).toBeInTheDocument();
     expect(screen.getByText("Diya Test")).toBeInTheDocument();
-
-    // Switch to Households & Siblings tab
-    fireEvent.click(screen.getByRole("button", { name: /Households & Siblings/i }));
-    expect(screen.getByText("Detected Family Households & Sibling Clusters")).toBeInTheDocument();
-    expect(screen.getByText("Suresh Test Household")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Households & Siblings/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add Guardian/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Auto-Link Siblings/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Export CSV/i })).toBeNull();
 
     // Switch to Portal & Consents tab
     fireEvent.click(screen.getByRole("button", { name: /Portal Access & Consents/i }));
@@ -227,8 +226,8 @@ describe("ParentsManagementWorkspace UI & Light/Dark mode", () => {
     );
 
     expect(container.innerHTML).toContain("dark:bg-[#141731]");
-    fireEvent.click(screen.getByRole("button", { name: /Add Guardian/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Edit Guardian/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Add Parent / Guardian")).toBeInTheDocument();
+    expect(screen.getByText("Edit Guardian Profile")).toBeInTheDocument();
   });
 });

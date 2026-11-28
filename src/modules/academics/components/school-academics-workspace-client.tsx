@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import {
   SchoolWorkspaceShell,
   type SchoolShellSchool,
@@ -29,8 +28,6 @@ export function SchoolAcademicsWorkspaceClient({
     canManageSettings: boolean;
   };
 }) {
-  const router = useRouter();
-
   return (
     <SchoolWorkspaceShell
       school={school}
@@ -43,11 +40,11 @@ export function SchoolAcademicsWorkspaceClient({
         initialSection={initialSection}
         permissions={permissions}
         onNavigateSection={(sec) => {
+          if (typeof window === "undefined") return;
           const base = `/${encodeURIComponent(school.slug)}/academics`;
-          if (sec === "explorer") {
-            router.push(base);
-          } else {
-            router.push(`${base}/${sec}`);
+          const target = sec === "explorer" ? base : `${base}/${sec}`;
+          if (window.location.pathname !== target) {
+            window.history.replaceState(window.history.state, "", target);
           }
         }}
       />

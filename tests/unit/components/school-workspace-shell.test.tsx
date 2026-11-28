@@ -210,4 +210,29 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       "/synthetic-demo-academy/parents",
     );
   });
+
+  it("switches Academics dropdown links client-side without full navigation when onSelectAcademicsNav is provided", async () => {
+    const userActor = userEvent.setup();
+    const onSelectAcademicsNav = vi.fn();
+
+    render(
+      <SchoolWorkspaceShell
+        school={school}
+        user={user}
+        activeNav="academics"
+        onSelectAcademicsNav={onSelectAcademicsNav}
+      >
+        <div>Academics Body</div>
+      </SchoolWorkspaceShell>,
+    );
+
+    await userActor.click(screen.getByRole("link", { name: "Students" }));
+    expect(onSelectAcademicsNav).toHaveBeenCalledWith("students");
+
+    await userActor.click(screen.getByRole("link", { name: "Parents & Guardians" }));
+    expect(onSelectAcademicsNav).toHaveBeenCalledWith("parents");
+
+    await userActor.click(screen.getByRole("link", { name: "Classes & Subjects" }));
+    expect(onSelectAcademicsNav).toHaveBeenCalledWith("academics");
+  });
 });

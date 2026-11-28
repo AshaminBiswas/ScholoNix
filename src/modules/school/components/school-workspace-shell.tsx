@@ -73,6 +73,7 @@ interface SchoolWorkspaceShellProps {
     | "help";
   activeAdmissionsTab?: AdmissionsTab;
   onSelectAdmissionsTab?: (tab: AdmissionsTab) => void;
+  onSelectAcademicsNav?: (navKey: "academics" | "students" | "parents") => void;
   activeAcademicSection?: AcademicNavSection;
   activeStudentSection?: StudentNavSection;
   activeParentSection?: ParentNavSection;
@@ -87,6 +88,7 @@ export function SchoolWorkspaceShell({
   activeNav,
   activeAdmissionsTab,
   onSelectAdmissionsTab,
+  onSelectAcademicsNav,
   noticeCount = 0,
   onOpenSearch,
   children,
@@ -578,13 +580,41 @@ export function SchoolWorkspaceShell({
                     ).map((subItem) => {
                       const isSubActive = activeNav === subItem.navKey;
                       const href = buildSchoolRoute(school.slug, subItem.subPath);
+                      const inAcademicsHub =
+                        activeNav === "academics" ||
+                        activeNav === "students" ||
+                        activeNav === "parents";
                       return (
                         <Link
                           key={subItem.navKey}
                           href={href}
                           prefetch={false}
                           aria-current={isSubActive ? "page" : undefined}
-                          onClick={() => setMobileSidebarOpen(false)}
+                          onMouseEnter={() => {
+                            if (!inAcademicsHub && typeof router.prefetch === "function") {
+                              router.prefetch(href);
+                            }
+                          }}
+                          onFocus={() => {
+                            if (!inAcademicsHub && typeof router.prefetch === "function") {
+                              router.prefetch(href);
+                            }
+                          }}
+                          onClick={(e) => {
+                            setMobileSidebarOpen(false);
+                            if (
+                              inAcademicsHub &&
+                              onSelectAcademicsNav &&
+                              !e.metaKey &&
+                              !e.ctrlKey &&
+                              !e.shiftKey &&
+                              !e.altKey &&
+                              e.button === 0
+                            ) {
+                              e.preventDefault();
+                              onSelectAcademicsNav(subItem.navKey);
+                            }
+                          }}
                           className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
                             isSubActive
                               ? "border-[#663CF6] bg-white font-bold text-[#663CF6] shadow-2xs dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"

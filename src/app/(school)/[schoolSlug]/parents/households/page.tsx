@@ -10,6 +10,6 @@ export default async function SchoolParentsHouseholdsPage({
   const { schoolSlug } = await params;
   return renderSchoolParentWorkspacePage({
     schoolSlug: decodeURIComponent(schoolSlug),
-    section: "households",
+    section: "directory",
   });
 }

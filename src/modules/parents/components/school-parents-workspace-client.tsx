@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import {
   SchoolWorkspaceShell,
   type SchoolShellSchool,
@@ -29,7 +28,7 @@ export function SchoolParentsWorkspaceClient({
   user: SchoolShellUser;
   initialSnapshot: ParentWorkspaceSnapshot;
   initialAnalytics: ParentDashboardAnalytics;
-  initialHouseholds: HouseholdCluster[];
+  initialHouseholds?: HouseholdCluster[];
   initialSection: ParentNavSection;
   initialGuardianId?: string | null;
   permissions: {
@@ -40,8 +39,6 @@ export function SchoolParentsWorkspaceClient({
     canExport: boolean;
   };
 }) {
-  const router = useRouter();
-
   return (
     <SchoolWorkspaceShell
       school={school}
@@ -59,13 +56,16 @@ export function SchoolParentsWorkspaceClient({
         initialGuardianId={initialGuardianId}
         permissions={permissions}
         onNavigateSection={(sec, gId) => {
+          if (typeof window === "undefined") return;
           const base = `/${encodeURIComponent(school.slug)}/parents`;
-          if (sec === "profile" && gId) {
-            router.push(`${base}/${encodeURIComponent(gId)}`);
-          } else if (sec === "directory") {
-            router.push(base);
-          } else {
-            router.push(`${base}/${sec}`);
+          const target =
+            sec === "profile" && gId
+              ? `${base}/${encodeURIComponent(gId)}`
+              : sec === "directory"
+                ? base
+                : `${base}/${sec}`;
+          if (window.location.pathname !== target) {
+            window.history.replaceState(window.history.state, "", target);
           }
         }}
       />

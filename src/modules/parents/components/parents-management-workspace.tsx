@@ -3,25 +3,18 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   BadgeCheck,
   CheckCircle2,
-  Download,
   Edit3,
   Eye,
-  GitMerge,
   Home,
   Link2,
-  Loader2,
   MessageSquare,
-  Phone,
   Search,
   Send,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   UserCheck,
-  UserPlus,
   Users,
 } from "lucide-react";
 import {
@@ -30,7 +23,6 @@ import {
   StudentKpiCard,
 } from "@/modules/students/components/student-charts-and-cards";
 import {
-  buildHouseholdClusters,
   computeParentAnalytics,
   filterAndSortGuardians,
 } from "@/modules/parents/analytics";
@@ -57,7 +49,6 @@ export function ParentsManagementWorkspace({
   schoolId,
   initialSnapshot,
   initialAnalytics,
-  initialHouseholds,
   initialSection = "directory",
   initialGuardianId = null,
   permissions,
@@ -67,7 +58,7 @@ export function ParentsManagementWorkspace({
   schoolId: string;
   initialSnapshot: ParentWorkspaceSnapshot;
   initialAnalytics: ParentDashboardAnalytics;
-  initialHouseholds: HouseholdCluster[];
+  initialHouseholds?: HouseholdCluster[];
   initialSection?: ParentNavSection;
   initialGuardianId?: string | null;
   permissions: {
@@ -80,7 +71,9 @@ export function ParentsManagementWorkspace({
   onNavigateSection?: (section: ParentNavSection, guardianId?: string | null) => void;
 }) {
   const [snapshot, setSnapshot] = useState<ParentWorkspaceSnapshot>(initialSnapshot);
-  const [section, setSection] = useState<ParentNavSection>(initialSection);
+  const [section, setSection] = useState<ParentNavSection>(
+    initialSection === "households" ? "directory" : initialSection,
+  );
   const [selectedGuardianId, setSelectedGuardianId] = useState<string | null>(initialGuardianId);
   const [filters, setFilters] = useState<ParentFilterParams>({
     relation: "ALL",
@@ -94,7 +87,6 @@ export function ParentsManagementWorkspace({
   });
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [addOpen, setAddOpen] = useState(false);
   const [editingGuardian, setEditingGuardian] = useState<GuardianRecord | null>(null);
   const [linkingGuardian, setLinkingGuardian] = useState<GuardianRecord | null>(null);
   const [commTargets, setCommTargets] = useState<GuardianRecord[] | null>(null);
@@ -112,14 +104,6 @@ export function ParentsManagementWorkspace({
         ? initialAnalytics
         : computeParentAnalytics(snapshot.guardians, snapshot.grades),
     [snapshot, initialSnapshot, initialAnalytics],
-  );
-
-  const households = useMemo(
-    () =>
-      snapshot === initialSnapshot
-        ? initialHouseholds
-        : buildHouseholdClusters(snapshot.guardians, snapshot.students),
-    [snapshot, initialSnapshot, initialHouseholds],
   );
 
   const filteredGuardians = useMemo(
@@ -155,20 +139,6 @@ export function ParentsManagementWorkspace({
     setSection(nextSection);
     if (guardianId !== undefined) setSelectedGuardianId(guardianId);
     onNavigateSection?.(nextSection, guardianId ?? null);
-  };
-
-  const handleCreateGuardian = async (payload: Record<string, unknown>) => {
-    const res = await fetch("/api/school/parents", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const json = await res.json();
-    if (!res.ok || !json?.success) {
-      throw new Error(json?.error?.message || "Failed to add guardian.");
-    }
-    await refreshWorkspace();
-    notify("ok", `${json.guardian.fullName} added successfully.`);
   };
 
   const handleUpdateGuardian = async (guardianId: string, payload: Record<string, unknown>) => {
@@ -245,57 +215,6 @@ export function ParentsManagementWorkspace({
       notify("ok", `Portal access updated for ${json.updatedCount} guardian(s).`);
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Portal action failed.");
-    } finally {
-      setBusyAction(false);
-    }
-  };
-
-  const handleAutoLinkHouseholds = async () => {
-    setBusyAction(true);
-    try {
-      const res = await fetch("/api/school/parents/households/auto-link", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "APPLY" }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
-        throw new Error(json?.error?.message || "Auto-linking failed.");
-      }
-      await refreshWorkspace();
-      notify(
-        "ok",
-        `Linked ${json.linkedCount} sibling record(s) and merged ${json.mergedCount} duplicate profile(s).`,
-      );
-    } catch (err) {
-      notify("err", err instanceof Error ? err.message : "Auto-linking failed.");
-    } finally {
-      setBusyAction(false);
-    }
-  };
-
-  const handleMergeCluster = async (cluster: HouseholdCluster) => {
-    if (cluster.guardians.length < 2) return;
-    setBusyAction(true);
-    try {
-      const target = cluster.guardians[0]!;
-      const sourceIds = cluster.guardians.slice(1).map((g) => g.id);
-      const res = await fetch("/api/school/parents/merge", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          targetGuardianId: target.id,
-          sourceGuardianIds: sourceIds,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
-        throw new Error(json?.error?.message || "Merge failed.");
-      }
-      await refreshWorkspace();
-      notify("ok", `Merged ${json.mergedCount} duplicate profile(s) into ${target.fullName}.`);
-    } catch (err) {
-      notify("err", err instanceof Error ? err.message : "Merge failed.");
     } finally {
       setBusyAction(false);
     }
@@ -379,11 +298,9 @@ export function ParentsManagementWorkspace({
             <span className="text-[#663CF6] dark:text-[#C4B5FD]">
               {section === "directory"
                 ? "Guardian Directory"
-                : section === "households"
-                  ? "Households & Siblings"
-                  : section === "portal"
-                    ? "Portal & Consents"
-                    : "Communications"}
+                : section === "portal"
+                  ? "Portal & Consents"
+                  : "Communications"}
             </span>
           </p>
           <h1 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
@@ -393,40 +310,6 @@ export function ParentsManagementWorkspace({
             Manage family contacts, sibling households, pickup authorization, and Parent Portal access.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {permissions.canWrite && mode === "school" && (
-            <button
-              type="button"
-              onClick={() => setAddOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] cursor-pointer"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Add Guardian</span>
-            </button>
-          )}
-          {permissions.canLink && mode === "school" && (
-            <button
-              type="button"
-              disabled={busyAction}
-              onClick={handleAutoLinkHouseholds}
-              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#663CF6] hover:bg-[#FAF8FE] cursor-pointer disabled:opacity-60 dark:border-[#313761] dark:bg-[#141731] dark:text-[#C4B5FD]"
-            >
-              {busyAction ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              <span>Auto-Link Siblings</span>
-            </button>
-          )}
-          {permissions.canExport && mode === "school" && (
-            <button
-              type="button"
-              onClick={() => window.location.assign("/api/school/parents/export")}
-              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#B4BDD9]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Export CSV</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Horizontal Navigation Pills */}
@@ -434,7 +317,6 @@ export function ParentsManagementWorkspace({
         {(
           [
             { id: "directory", label: "Guardian Directory", icon: Users },
-            { id: "households", label: `Households & Siblings (${households.length})`, icon: Home },
             { id: "portal", label: "Portal Access & Consents", icon: ShieldCheck },
             { id: "communications", label: `Communications (${snapshot.communications.length})`, icon: MessageSquare },
           ] as const
@@ -842,95 +724,7 @@ export function ParentsManagementWorkspace({
         </div>
       )}
 
-      {/* TAB 2: HOUSEHOLDS & SIBLINGS */}
-      {section === "households" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-                Detected Family Households &amp; Sibling Clusters
-              </h2>
-              <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
-                Automatically groups siblings and duplicate guardian profiles sharing phone numbers or emails.
-              </p>
-            </div>
-            {permissions.canLink && mode === "school" && (
-              <button
-                type="button"
-                disabled={busyAction}
-                onClick={handleAutoLinkHouseholds}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] cursor-pointer disabled:opacity-60"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Sync &amp; Auto-Link All Households</span>
-              </button>
-            )}
-          </div>
-
-          {households.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CAD0EB] p-8 text-center text-xs text-[#76799C] dark:border-[#313761] dark:text-[#9DA6CC]">
-              No multi-student households or duplicate guardian records detected yet.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {households.map((cluster) => (
-                <div
-                  key={cluster.clusterKey}
-                  className="rounded-2xl border border-[#DFE3F5] bg-[#FAF8FE]/75 p-4 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-                        {cluster.householdLabel}
-                      </h3>
-                      <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#663CF6] dark:text-[#C4B5FD]">
-                        <Phone className="h-3 w-3" />
-                        Matched by {cluster.matchBasis}: {cluster.matchValue}
-                      </p>
-                    </div>
-                    {cluster.hasMultiGuardianMergeCandidate && permissions.canLink && mode === "school" && (
-                      <button
-                        type="button"
-                        disabled={busyAction}
-                        onClick={() => handleMergeCluster(cluster)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600 cursor-pointer"
-                      >
-                        <GitMerge className="h-3 w-3" />
-                        <span>Merge ({cluster.guardians.length})</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase text-[#76799C] dark:text-[#9DA6CC] mb-1">
-                      Students / Siblings ({cluster.students.length})
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {cluster.students.map((s) => (
-                        <span
-                          key={s.id}
-                          className="rounded-full border border-[#D6DBF0] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#1B1D45] dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9]"
-                        >
-                          {s.studentName} · {s.currentGrade}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {cluster.hasUnlinkedSiblings && (
-                    <p className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      Some siblings share this contact but are not yet linked to one canonical guardian.
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: PORTAL ACCESS & CONSENTS */}
+      {/* TAB 2: PORTAL ACCESS & CONSENTS */}
       {section === "portal" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1099,16 +893,6 @@ export function ParentsManagementWorkspace({
       )}
 
       {/* Modals */}
-      {addOpen && (
-        <AddEditGuardianModal
-          open={addOpen}
-          mode="create"
-          students={snapshot.students}
-          onClose={() => setAddOpen(false)}
-          onSave={handleCreateGuardian}
-        />
-      )}
-
       {editingGuardian && (
         <AddEditGuardianModal
           open={Boolean(editingGuardian)}
