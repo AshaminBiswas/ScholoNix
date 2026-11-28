@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+const CLEAN_TEXT = (max: number) => z.string().trim().min(1).max(max);
+const OPT_TEXT = (max: number) => z.string().trim().max(max).optional().nullable();
+
+export const STUDENT_MARK_STATUSES = [
+  "PRESENT",
+  "ABSENT",
+  "LATE",
+  "HALF_DAY",
+  "EXCUSED",
+  "LEAVE",
+  "HOLIDAY",
+] as const;
+
+export const CALENDAR_EVENT_TYPES = [
+  "HOLIDAY",
+  "EXAM",
+  "PTM",
+  "ACADEMIC",
+  "ACTIVITY",
+] as const;
+
+export const saveAttendanceSessionSchema = z.object({
+  academicYear: CLEAN_TEXT(30).optional(),
+  attendanceDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  mode: z.enum(["DAILY_START", "EVERY_CLASS"]),
+  className: CLEAN_TEXT(60),
+  sectionName: z.string().trim().min(1).max(20).default("A"),
+  subjectName: z.string().trim().min(1).max(120).default("DAY_START"),
+  periodLabel: z.string().trim().min(1).max(30).default("DAY"),
+  overrideHoliday: z.boolean().default(false),
+  correctionReason: OPT_TEXT(400),
+  entries: z
+    .array(
+      z.object({
+        studentId: z.string().uuid(),
+        status: z.enum(STUDENT_MARK_STATUSES),
+        remarks: OPT_TEXT(255),
+      }),
+    )
+    .min(1)
+    .max(300),
+});
+
+export const updateAttendanceSettingSchema = z.object({
+  attendanceMode: z.enum(["DAILY_START", "EVERY_CLASS", "BOTH"]),
+  schoolTimezone: CLEAN_TEXT(60).default("Asia/Kolkata"),
+  requireReasonOnEdit: z.boolean().default(true),
+  allowTeacherAllClasses: z.boolean().default(false),
+  lockAfterDays: z.number().int().min(0).max(90).default(7),
+  rotateCalendarToken: z.boolean().optional(),
+});
+
+export const createCalendarEventSchema = z.object({
+  title: CLEAN_TEXT(200),
+  eventType: z.enum(CALENDAR_EVENT_TYPES).default("ACADEMIC"),
+  startDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  endDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  isAllDay: z.boolean().default(true),
+  startTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional().nullable(),
+  endTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional().nullable(),
+  description: OPT_TEXT(1500),
+  classScope: OPT_TEXT(120),
+});
+
+export type SaveAttendanceSessionInput = z.infer<typeof saveAttendanceSessionSchema>;
+export type UpdateAttendanceSettingInput = z.infer<typeof updateAttendanceSettingSchema>;
+export type CreateCalendarEventInput = z.infer<typeof createCalendarEventSchema>;

@@ -251,5 +251,8 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     const staffLink = screen.getByRole("link", { name: "Staff" });
     expect(staffLink.getAttribute("href")).toBe("/synthetic-demo-academy/staff");
+
+    const attendanceLink = screen.getByRole("link", { name: "Attendance" });
+    expect(attendanceLink.getAttribute("href")).toBe("/synthetic-demo-academy/attendance");
   });
 });

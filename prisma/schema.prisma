@@ -162,6 +162,11 @@ model School {
   staffSalaryStructures         StaffSalaryStructure[]
   payrollRuns                   PayrollRun[]
   staffPayslips                 StaffPayslip[]
+  attendanceSetting             AttendanceSetting?
+  attendanceSessions            AttendanceSession[]
+  attendanceEntries             AttendanceEntry[]
+  attendanceCorrections         AttendanceCorrectionLog[]
+  schoolCalendarEvents          SchoolCalendarEvent[]
 
   @@index([status])
   @@index([plan])
@@ -1615,6 +1620,132 @@ model StaffPayslip {
   @@unique([schoolId, payrollRunId, staffId])
   @@index([schoolId, staffId])
   @@map("staff_payslips")
+}
+
+// =============================================================================
+// SCALABLE ATTENDANCE SESSIONS, CORRECTION AUDIT & SCHOOL CALENDAR
+// =============================================================================
+
+model AttendanceSetting {
+  id                     String   @id @default(uuid()) @db.Uuid
+  schoolId               String   @unique @map("school_id") @db.Uuid
+  attendanceMode         String   @default("BOTH") @map("attendance_mode") @db.VarChar(30) // DAILY_START | EVERY_CLASS | BOTH
+  schoolTimezone         String   @default("Asia/Kolkata") @map("school_timezone") @db.VarChar(60)
+  requireReasonOnEdit    Boolean  @default(true) @map("require_reason_on_edit")
+  allowTeacherAllClasses Boolean  @default(false) @map("allow_teacher_all_classes")
+  lockAfterDays          Int      @default(7) @map("lock_after_days")
+  calendarFeedToken      String   @default(uuid()) @map("calendar_feed_token") @db.VarChar(80)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("attendance_settings")
+}
+
+model AttendanceSession {
+  id               String   @id @default(uuid()) @db.Uuid
+  schoolId         String   @map("school_id") @db.Uuid
+  academicYear     String   @map("academic_year") @db.VarChar(30)
+  attendanceDate   DateTime @map("attendance_date") @db.Date
+  mode             String   @default("DAILY_START") @db.VarChar(30) // DAILY_START | EVERY_CLASS
+  className        String   @map("class_name") @db.VarChar(60)
+  sectionName      String   @default("A") @map("section_name") @db.VarChar(20)
+  subjectName      String   @default("DAY_START") @map("subject_name") @db.VarChar(120)
+  periodLabel      String   @default("DAY") @map("period_label") @db.VarChar(30)
+  teacherProfileId String?  @map("teacher_profile_id") @db.Uuid
+  teacherName      String?  @map("teacher_name") @db.VarChar(150)
+  markedById       String?  @map("marked_by_id") @db.Uuid
+  markedByName     String   @map("marked_by_name") @db.VarChar(150)
+  totalStudents    Int      @default(0) @map("total_students")
+  presentCount     Int      @default(0) @map("present_count")
+  absentCount      Int      @default(0) @map("absent_count")
+  lateCount        Int      @default(0) @map("late_count")
+  leaveCount       Int      @default(0) @map("leave_count")
+  status           String   @default("SUBMITTED") @db.VarChar(20) // SUBMITTED | LOCKED
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school      School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  entries     AttendanceEntry[]
+  corrections AttendanceCorrectionLog[]
+
+  @@unique([schoolId, academicYear, attendanceDate, className, sectionName, subjectName, periodLabel])
+  @@index([schoolId, attendanceDate, className, sectionName])
+  @@index([schoolId, teacherProfileId, attendanceDate])
+  @@map("attendance_sessions")
+}
+
+model AttendanceEntry {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  sessionId       String   @map("session_id") @db.Uuid
+  studentId       String   @map("student_id") @db.Uuid
+  studentName     String   @map("student_name") @db.VarChar(200)
+  admissionNumber String   @map("admission_number") @db.VarChar(40)
+  rollNumber      String?  @map("roll_number") @db.VarChar(30)
+  status          String   @default("PRESENT") @db.VarChar(25) // PRESENT | ABSENT | LATE | HALF_DAY | EXCUSED | LEAVE | HOLIDAY
+  remarks         String?  @db.VarChar(255)
+  markedByName    String   @map("marked_by_name") @db.VarChar(150)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school      School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session     AttendanceSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  corrections AttendanceCorrectionLog[]
+
+  @@unique([schoolId, sessionId, studentId])
+  @@index([schoolId, studentId])
+  @@map("attendance_entries")
+}
+
+model AttendanceCorrectionLog {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  sessionId       String   @map("session_id") @db.Uuid
+  entryId         String   @map("entry_id") @db.Uuid
+  studentId       String   @map("student_id") @db.Uuid
+  studentName     String   @map("student_name") @db.VarChar(200)
+  attendanceDate  DateTime @map("attendance_date") @db.Date
+  previousStatus  String   @map("previous_status") @db.VarChar(25)
+  newStatus       String   @map("new_status") @db.VarChar(25)
+  reason          String   @db.VarChar(400)
+  correctedById   String?  @map("corrected_by_id") @db.Uuid
+  correctedByName String   @map("corrected_by_name") @db.VarChar(150)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school  School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  entry   AttendanceEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, attendanceDate])
+  @@index([schoolId, sessionId])
+  @@map("attendance_correction_logs")
+}
+
+model SchoolCalendarEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  title         String   @db.VarChar(200)
+  eventType     String   @default("ACADEMIC") @map("event_type") @db.VarChar(30) // HOLIDAY | EXAM | PTM | ACADEMIC | ACTIVITY
+  startDate     DateTime @map("start_date") @db.Date
+  endDate       DateTime @map("end_date") @db.Date
+  isAllDay      Boolean  @default(true) @map("is_all_day")
+  startTime     String?  @map("start_time") @db.VarChar(10)
+  endTime       String?  @map("end_time") @db.VarChar(10)
+  description   String?  @db.Text
+  classScope    String?  @map("class_scope") @db.VarChar(120)
+  googleEventId String?  @map("google_event_id") @db.VarChar(255)
+  syncStatus    String   @default("ICS_READY") @map("sync_status") @db.VarChar(30)
+  createdById   String?  @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, startDate, endDate])
+  @@index([schoolId, eventType])
+  @@map("school_calendar_events")
 }
 
 // =============================================================================

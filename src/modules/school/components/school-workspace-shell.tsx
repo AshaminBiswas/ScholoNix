@@ -70,6 +70,7 @@ interface SchoolWorkspaceShellProps {
     | "teachers"
     | "students"
     | "parents"
+    | "attendance"
     | "staff"
     | "profile"
     | "help";
@@ -641,7 +642,26 @@ export function SchoolWorkspaceShell({
                 )}
               </div>
 
-              {/* Standard & Staff Menu Items */}
+              {/* Standard, Attendance & Staff Menu Items */}
+              <Link
+                href={buildSchoolRoute(school.slug, "attendance")}
+                onClick={() => setMobileSidebarOpen(false)}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "attendance"
+                    ? "bg-[#663CF6] text-white shadow-md"
+                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Clock className="h-4 w-4" aria-hidden="true" />
+                  <span>Attendance</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "attendance" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
               <Link
                 href={buildSchoolRoute(school.slug, "staff")}
                 onClick={() => setMobileSidebarOpen(false)}
@@ -662,7 +682,6 @@ export function SchoolWorkspaceShell({
               </Link>
 
               {[
-                { icon: Clock, label: "Attendance" },
                 { icon: Calendar, label: "Timetable" },
                 { icon: CreditCard, label: "Finance" },
                 { icon: Megaphone, label: "Marketing", badge: "New" },

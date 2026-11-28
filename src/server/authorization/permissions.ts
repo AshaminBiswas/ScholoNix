@@ -52,6 +52,8 @@ export type Permission =
   | "admissions:settings"
   | "attendance:read"
   | "attendance:write"
+  | "attendance:settings"
+  | "attendance:calendar:write"
   | "fees:read"
   | "fees:write"
   | "exams:read"
@@ -98,6 +100,8 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "admissions:settings",
   "attendance:read",
   "attendance:write",
+  "attendance:settings",
+  "attendance:calendar:write",
   "fees:read",
   "fees:write",
   "exams:read",
