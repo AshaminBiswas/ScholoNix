@@ -67,13 +67,15 @@ interface SchoolWorkspaceShellProps {
     | "dashboard"
     | "admissions"
     | "academics"
+    | "teachers"
     | "students"
     | "parents"
+    | "staff"
     | "profile"
     | "help";
   activeAdmissionsTab?: AdmissionsTab;
   onSelectAdmissionsTab?: (tab: AdmissionsTab) => void;
-  onSelectAcademicsNav?: (navKey: "academics" | "students" | "parents") => void;
+  onSelectAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
   activeAcademicSection?: AcademicNavSection;
   activeStudentSection?: StudentNavSection;
   activeParentSection?: ParentNavSection;
@@ -98,7 +100,10 @@ export function SchoolWorkspaceShell({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [admissionsOpen, setAdmissionsOpen] = useState(activeNav === "admissions");
   const [academicsOpen, setAcademicsOpen] = useState(
-    activeNav === "academics" || activeNav === "students" || activeNav === "parents",
+    activeNav === "academics" ||
+      activeNav === "teachers" ||
+      activeNav === "students" ||
+      activeNav === "parents",
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [portalModal, setPortalModal] = useState<"support" | "feedback" | null>(null);
@@ -530,7 +535,10 @@ export function SchoolWorkspaceShell({
                   aria-expanded={academicsOpen}
                   aria-controls="academics-submenu"
                   className={`flex w-full items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
-                    activeNav === "academics" || activeNav === "students" || activeNav === "parents"
+                    activeNav === "academics" ||
+                    activeNav === "teachers" ||
+                    activeNav === "students" ||
+                    activeNav === "parents"
                       ? "bg-[#663CF6] text-white shadow-md"
                       : academicsOpen
                         ? "bg-[#FAF8FE] text-[#663CF6] dark:bg-[#1C1A3D] dark:text-[#C4B5FD]"
@@ -546,6 +554,7 @@ export function SchoolWorkspaceShell({
                       academicsOpen
                         ? `rotate-180 ${
                             activeNav === "academics" ||
+                            activeNav === "teachers" ||
                             activeNav === "students" ||
                             activeNav === "parents"
                               ? "text-white"
@@ -553,6 +562,7 @@ export function SchoolWorkspaceShell({
                           }`
                         : `rotate-0 ${
                             activeNav === "academics" ||
+                            activeNav === "teachers" ||
                             activeNav === "students" ||
                             activeNav === "parents"
                               ? "text-white"
@@ -570,11 +580,12 @@ export function SchoolWorkspaceShell({
                     {(
                       [
                         { label: "Classes & Subjects", navKey: "academics", subPath: "academics" },
+                        { label: "Teachers", navKey: "teachers", subPath: "teachers" },
                         { label: "Students", navKey: "students", subPath: "students" },
                         { label: "Parents & Guardians", navKey: "parents", subPath: "parents" },
                       ] as Array<{
                         label: string;
-                        navKey: "academics" | "students" | "parents";
+                        navKey: "academics" | "teachers" | "students" | "parents";
                         subPath: string;
                       }>
                     ).map((subItem) => {
@@ -582,6 +593,7 @@ export function SchoolWorkspaceShell({
                       const href = buildSchoolRoute(school.slug, subItem.subPath);
                       const inAcademicsHub =
                         activeNav === "academics" ||
+                        activeNav === "teachers" ||
                         activeNav === "students" ||
                         activeNav === "parents";
                       return (
@@ -629,11 +641,29 @@ export function SchoolWorkspaceShell({
                 )}
               </div>
 
-              {/* Standard Menu Items */}
+              {/* Standard & Staff Menu Items */}
+              <Link
+                href={buildSchoolRoute(school.slug, "staff")}
+                onClick={() => setMobileSidebarOpen(false)}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "staff"
+                    ? "bg-[#663CF6] text-white shadow-md"
+                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span>Staff</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "staff" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
               {[
                 { icon: Clock, label: "Attendance" },
                 { icon: Calendar, label: "Timetable" },
-                { icon: Users, label: "Staff" },
                 { icon: CreditCard, label: "Finance" },
                 { icon: Megaphone, label: "Marketing", badge: "New" },
                 { icon: MessageSquare, label: "Communication" },

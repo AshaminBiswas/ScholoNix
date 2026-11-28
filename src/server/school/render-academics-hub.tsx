@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
 import { academicsService } from "@/server/school/academics-service";
+import { teacherService } from "@/server/school/teacher-service";
 import { studentService } from "@/server/school/student-service";
 import { parentService } from "@/server/school/parent-service";
 import { hasPermission } from "@/server/authorization/permissions";
@@ -17,6 +18,7 @@ import {
   type AcademicsHubModule,
 } from "@/modules/academics/components/school-academics-hub-client";
 import type { AcademicNavSection } from "@/modules/academics/types";
+import type { TeacherNavSection } from "@/modules/teachers/types";
 import type { StudentNavSection } from "@/modules/students/types";
 import type { ParentNavSection } from "@/modules/parents/types";
 
@@ -25,6 +27,8 @@ export async function renderSchoolAcademicsHubPage({
   initialModule,
   routeSubPath,
   academicSection = "explorer",
+  teacherSection = "directory",
+  teacherId = null,
   studentSection = "dashboard",
   studentId = null,
   parentSection = "directory",
@@ -34,6 +38,8 @@ export async function renderSchoolAcademicsHubPage({
   initialModule: AcademicsHubModule;
   routeSubPath: string;
   academicSection?: AcademicNavSection;
+  teacherSection?: TeacherNavSection;
+  teacherId?: string | null;
   studentSection?: StudentNavSection;
   studentId?: string | null;
   parentSection?: ParentNavSection;
@@ -61,11 +67,13 @@ export async function renderSchoolAcademicsHubPage({
   };
 
   const canReadAcademics = hasPermission(permActor, "academics:read");
+  const canReadTeachers = hasPermission(permActor, "teachers:read");
   const canReadStudents = hasPermission(permActor, "students:read");
   const canReadParents = hasPermission(permActor, "parents:read");
 
   const primaryAllowed =
     (initialModule === "academics" && canReadAcademics) ||
+    (initialModule === "teachers" && canReadTeachers) ||
     (initialModule === "students" && canReadStudents) ||
     (initialModule === "parents" && canReadParents);
 
@@ -79,9 +87,11 @@ export async function renderSchoolAcademicsHubPage({
           <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
             {initialModule === "academics"
               ? "Academics Access Restricted"
-              : initialModule === "students"
-                ? "Students Access Restricted"
-                : "Parents & Guardians Access Restricted"}
+              : initialModule === "teachers"
+                ? "Teachers Access Restricted"
+                : initialModule === "students"
+                  ? "Students Access Restricted"
+                  : "Parents & Guardians Access Restricted"}
           </h1>
           <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
             Your current role ({user.displayRole}) does not have permission to view this section for{" "}
@@ -108,8 +118,9 @@ export async function renderSchoolAcademicsHubPage({
   };
 
   try {
-    const [academicsSnapshot, studentDash, parentDash] = await Promise.all([
+    const [academicsSnapshot, teacherDash, studentDash, parentDash] = await Promise.all([
       canReadAcademics ? academicsService.getWorkspace(actorCtx) : Promise.resolve(null),
+      canReadTeachers ? teacherService.getDashboardData(actorCtx) : Promise.resolve(null),
       canReadStudents ? studentService.getDashboardData(actorCtx) : Promise.resolve(null),
       canReadParents ? parentService.getDashboardData(actorCtx) : Promise.resolve(null),
     ]);
@@ -127,6 +138,22 @@ export async function renderSchoolAcademicsHubPage({
                 permissions: {
                   canWrite: hasPermission(permActor, "academics:write"),
                   canManageSettings: hasPermission(permActor, "academics:settings"),
+                },
+              }
+            : null
+        }
+        teachersData={
+          teacherDash
+            ? {
+                snapshot: teacherDash.snapshot,
+                analytics: teacherDash.analytics,
+                initialSection: teacherSection,
+                initialTeacherId: teacherId,
+                permissions: {
+                  canWrite: hasPermission(permActor, "teachers:write"),
+                  canAssign: hasPermission(permActor, "teachers:assign"),
+                  canPortal: hasPermission(permActor, "teachers:portal"),
+                  canExport: hasPermission(permActor, "teachers:export"),
                 },
               }
             : null

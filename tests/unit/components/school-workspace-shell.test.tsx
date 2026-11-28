@@ -200,15 +200,18 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     await userActor.click(academicsBtn);
     expect(academicsBtn.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("link", { name: "Classes & Subjects" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/academics",
+    expect(
+      screen.getByRole("link", { name: "Classes & Subjects" }).getAttribute("href"),
+    ).toBe("/synthetic-demo-academy/academics");
+    expect(screen.getByRole("link", { name: "Teachers" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/teachers",
     );
     expect(screen.getByRole("link", { name: "Students" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/students",
     );
-    expect(screen.getByRole("link", { name: "Parents & Guardians" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/parents",
-    );
+    expect(
+      screen.getByRole("link", { name: "Parents & Guardians" }).getAttribute("href"),
+    ).toBe("/synthetic-demo-academy/parents");
   });
 
   it("switches Academics dropdown links client-side without full navigation when onSelectAcademicsNav is provided", async () => {
@@ -226,6 +229,9 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
+    await userActor.click(screen.getByRole("link", { name: "Teachers" }));
+    expect(onSelectAcademicsNav).toHaveBeenCalledWith("teachers");
+
     await userActor.click(screen.getByRole("link", { name: "Students" }));
     expect(onSelectAcademicsNav).toHaveBeenCalledWith("students");
 
@@ -234,5 +240,16 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     await userActor.click(screen.getByRole("link", { name: "Classes & Subjects" }));
     expect(onSelectAcademicsNav).toHaveBeenCalledWith("academics");
+  });
+
+  it("renders Staff navigation link pointing to the school staff hub", () => {
+    render(
+      <SchoolWorkspaceShell school={school} user={user} activeNav="staff">
+        <div>Staff Body</div>
+      </SchoolWorkspaceShell>,
+    );
+
+    const staffLink = screen.getByRole("link", { name: "Staff" });
+    expect(staffLink.getAttribute("href")).toBe("/synthetic-demo-academy/staff");
   });
 });

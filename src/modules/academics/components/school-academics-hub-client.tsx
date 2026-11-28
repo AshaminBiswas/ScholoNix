@@ -8,9 +8,15 @@ import {
   type SchoolShellUser,
 } from "@/modules/school/components/school-workspace-shell";
 import { AcademicsManagementWorkspace } from "@/modules/academics/components/academics-management-workspace";
+import { TeachersManagementWorkspace } from "@/modules/teachers/components/teachers-management-workspace";
 import { StudentManagementWorkspace } from "@/modules/students/components/student-management-workspace";
 import { ParentsManagementWorkspace } from "@/modules/parents/components/parents-management-workspace";
 import type { AcademicNavSection, AcademicWorkspaceSnapshot } from "@/modules/academics/types";
+import type {
+  TeacherDashboardAnalytics,
+  TeacherNavSection,
+  TeacherWorkspaceSnapshot,
+} from "@/modules/teachers/types";
 import type {
   StudentDashboardAnalytics,
   StudentNavSection,
@@ -22,7 +28,7 @@ import type {
   ParentWorkspaceSnapshot,
 } from "@/modules/parents/types";
 
-export type AcademicsHubModule = "academics" | "students" | "parents";
+export type AcademicsHubModule = "academics" | "teachers" | "students" | "parents";
 
 const STUDENT_SECTION_PATH_MAP: Record<StudentNavSection, string> = {
   dashboard: "",
@@ -48,6 +54,7 @@ export function SchoolAcademicsHubClient({
   user,
   initialModule,
   academicsData,
+  teachersData,
   studentsData,
   parentsData,
 }: {
@@ -60,6 +67,18 @@ export function SchoolAcademicsHubClient({
     permissions: {
       canWrite: boolean;
       canManageSettings: boolean;
+    };
+  } | null;
+  teachersData?: {
+    snapshot: TeacherWorkspaceSnapshot;
+    analytics: TeacherDashboardAnalytics;
+    initialSection: TeacherNavSection;
+    initialTeacherId?: string | null;
+    permissions: {
+      canWrite: boolean;
+      canAssign: boolean;
+      canPortal: boolean;
+      canExport: boolean;
     };
   } | null;
   studentsData?: {
@@ -94,6 +113,9 @@ export function SchoolAcademicsHubClient({
   const [academicSection, setAcademicSection] = useState<AcademicNavSection>(
     academicsData?.initialSection ?? "explorer",
   );
+  const [teacherSection, setTeacherSection] = useState<TeacherNavSection>(
+    teachersData?.initialSection ?? "directory",
+  );
   const [studentSection, setStudentSection] = useState<StudentNavSection>(
     studentsData?.initialSection ?? "dashboard",
   );
@@ -116,6 +138,7 @@ export function SchoolAcademicsHubClient({
       mod: AcademicsHubModule,
       overrides?: {
         academicSec?: AcademicNavSection;
+        teacherSec?: TeacherNavSection;
         studentSec?: StudentNavSection;
         studentId?: string | null;
         parentSec?: ParentNavSection;
@@ -127,6 +150,12 @@ export function SchoolAcademicsHubClient({
         return sec === "explorer"
           ? `/${encodedSlug}/academics`
           : `/${encodedSlug}/academics/${sec}`;
+      }
+      if (mod === "teachers") {
+        const sec = overrides?.teacherSec ?? teacherSection;
+        return sec === "directory"
+          ? `/${encodedSlug}/teachers`
+          : `/${encodedSlug}/teachers/${sec}`;
       }
       if (mod === "students") {
         const sec = overrides?.studentSec ?? studentSection;
@@ -152,6 +181,7 @@ export function SchoolAcademicsHubClient({
       selectedGuardianId,
       selectedStudentId,
       studentSection,
+      teacherSection,
     ],
   );
 
@@ -170,6 +200,7 @@ export function SchoolAcademicsHubClient({
       const parts = window.location.pathname.split("/").filter(Boolean);
       const area = parts[1];
       if (area === "academics") setActiveModule("academics");
+      else if (area === "teachers") setActiveModule("teachers");
       else if (area === "students") setActiveModule("students");
       else if (area === "parents") setActiveModule("parents");
     };
@@ -201,6 +232,24 @@ export function SchoolAcademicsHubClient({
         ) : (
           <RestrictedModuleCard
             title="Academics Access Restricted"
+            roleLabel={user.displayRole}
+            schoolName={school.name}
+          />
+        ))}
+
+      {activeModule === "teachers" &&
+        (teachersData ? (
+          <TeachersManagementWorkspace
+            initialSnapshot={teachersData.snapshot}
+            initialAnalytics={teachersData.analytics}
+            initialSection={teacherSection}
+            initialTeacherId={teachersData.initialTeacherId}
+            permissions={teachersData.permissions}
+            onSectionChange={(sec) => setTeacherSection(sec)}
+          />
+        ) : (
+          <RestrictedModuleCard
+            title="Teachers Access Restricted"
             roleLabel={user.displayRole}
             schoolName={school.name}
           />

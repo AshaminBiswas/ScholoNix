@@ -152,6 +152,16 @@ model School {
   academicSections              AcademicSection[]
   academicSubjects              AcademicSubject[]
   classSubjectAssignments       ClassSubjectAssignment[]
+  teachers                      TeacherProfile[]
+  staffShifts                   StaffShift[]
+  staffMembers                  StaffMember[]
+  staffAttendanceRecords        StaffAttendanceRecord[]
+  staffLeaveTypes               StaffLeaveType[]
+  staffLeaveBalances            StaffLeaveBalance[]
+  staffLeaveRequests            StaffLeaveRequest[]
+  staffSalaryStructures         StaffSalaryStructure[]
+  payrollRuns                   PayrollRun[]
+  staffPayslips                 StaffPayslip[]
 
   @@index([status])
   @@index([plan])
@@ -1330,6 +1340,281 @@ model ClassSubjectAssignment {
   @@unique([schoolId, classId, subjectId])
   @@index([schoolId, academicYear, classId])
   @@map("class_subject_assignments")
+}
+
+// =============================================================================
+// TEACHERS & FACULTY MANAGEMENT MODELS
+// =============================================================================
+
+model TeacherProfile {
+  id                  String    @id @default(uuid()) @db.Uuid
+  schoolId            String    @map("school_id") @db.Uuid
+  userId              String?   @map("user_id") @db.Uuid
+  employeeCode        String    @map("employee_code") @db.VarChar(40)
+  fullName            String    @map("full_name") @db.VarChar(255)
+  phone               String    @db.VarChar(30)
+  normalizedPhone     String?   @map("normalized_phone") @db.VarChar(30)
+  email               String?   @db.VarChar(255)
+  gender              String?   @db.VarChar(30)
+  department          String    @default("General") @db.VarChar(80)
+  designation         String    @default("Teacher") @db.VarChar(100)
+  qualification       String?   @db.VarChar(150)
+  experienceYears     Int       @default(0) @map("experience_years")
+  joiningDate         DateTime? @map("joining_date") @db.Date
+  subjectsJson        Json?     @map("subjects_json") @db.JsonB
+  assignedClassesJson Json?     @map("assigned_classes_json") @db.JsonB
+  weeklyLoadPeriods   Int       @default(24) @map("weekly_load_periods")
+  portalStatus        String    @default("NOT_INVITED") @map("portal_status") @db.VarChar(30)
+  status              String    @default("ACTIVE") @db.VarChar(30)
+  notes               String?   @db.Text
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, employeeCode])
+  @@index([schoolId, status, department])
+  @@index([schoolId, email])
+  @@index([schoolId, userId])
+  @@map("teachers")
+}
+
+// =============================================================================
+// UNIFIED SCHOOL STAFF, ATTENDANCE, LEAVES & PAYROLL SUITE
+// =============================================================================
+
+model StaffShift {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  name            String   @db.VarChar(80)
+  startTime       String   @default("08:00") @map("start_time") @db.VarChar(10)
+  endTime         String   @default("15:30") @map("end_time") @db.VarChar(10)
+  graceMinutes    Int      @default(15) @map("grace_minutes")
+  workingDaysMask String   @default("1111110") @map("working_days_mask") @db.VarChar(10)
+  isDefault       Boolean  @default(false) @map("is_default")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staffMembers StaffMember[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+  @@map("staff_shifts")
+}
+
+model StaffMember {
+  id                    String    @id @default(uuid()) @db.Uuid
+  schoolId              String    @map("school_id") @db.Uuid
+  userId                String?   @map("user_id") @db.Uuid
+  teacherProfileId      String?   @map("teacher_profile_id") @db.Uuid
+  shiftId               String?   @map("shift_id") @db.Uuid
+  reportingManagerId    String?   @map("reporting_manager_id") @db.Uuid
+  employeeCode          String    @map("employee_code") @db.VarChar(40)
+  fullName              String    @map("full_name") @db.VarChar(255)
+  phone                 String    @db.VarChar(30)
+  normalizedPhone       String?   @map("normalized_phone") @db.VarChar(30)
+  email                 String?   @db.VarChar(255)
+  gender                String?   @db.VarChar(30)
+  staffCategory         String    @default("OPERATIONS") @map("staff_category") @db.VarChar(40)
+  department            String    @default("Administration") @db.VarChar(80)
+  designation           String    @default("Staff") @db.VarChar(100)
+  employmentType        String    @default("FULL_TIME") @map("employment_type") @db.VarChar(30)
+  qualification         String?   @db.VarChar(150)
+  experienceYears       Int       @default(0) @map("experience_years")
+  joiningDate           DateTime? @map("joining_date") @db.Date
+  emergencyContactName  String?   @map("emergency_contact_name") @db.VarChar(150)
+  emergencyContactPhone String?   @map("emergency_contact_phone") @db.VarChar(30)
+  bankName              String?   @map("bank_name") @db.VarChar(120)
+  bankAccountMasked     String?   @map("bank_account_masked") @db.VarChar(40)
+  ifscCode              String?   @map("ifsc_code") @db.VarChar(20)
+  panMasked             String?   @map("pan_masked") @db.VarChar(20)
+  portalStatus          String    @default("NOT_INVITED") @map("portal_status") @db.VarChar(30)
+  status                String    @default("ACTIVE") @db.VarChar(30)
+  notes                 String?   @db.Text
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school            School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  shift             StaffShift?             @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  attendanceRecords StaffAttendanceRecord[]
+  leaveBalances     StaffLeaveBalance[]
+  leaveRequests     StaffLeaveRequest[]
+  salaryStructures  StaffSalaryStructure[]
+  payslips          StaffPayslip[]
+
+  @@unique([schoolId, employeeCode])
+  @@index([schoolId, staffCategory, status])
+  @@index([schoolId, department])
+  @@index([schoolId, userId])
+  @@index([schoolId, teacherProfileId])
+  @@map("staff_members")
+}
+
+model StaffAttendanceRecord {
+  id             String    @id @default(uuid()) @db.Uuid
+  schoolId       String    @map("school_id") @db.Uuid
+  staffId        String    @map("staff_id") @db.Uuid
+  attendanceDate DateTime  @map("attendance_date") @db.Date
+  status         String    @default("PRESENT") @db.VarChar(25)
+  checkInTime    String?   @map("check_in_time") @db.VarChar(15)
+  checkOutTime   String?   @map("check_out_time") @db.VarChar(15)
+  remarks        String?   @db.VarChar(300)
+  markedById     String?   @map("marked_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, staffId, attendanceDate])
+  @@index([schoolId, attendanceDate])
+  @@index([schoolId, staffId])
+  @@map("staff_attendance_records")
+}
+
+model StaffLeaveType {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  code          String   @db.VarChar(20)
+  name          String   @db.VarChar(80)
+  annualQuota   Int      @default(12) @map("annual_quota")
+  isPaid        Boolean  @default(true) @map("is_paid")
+  carryForward  Boolean  @default(false) @map("carry_forward")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school        School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  leaveBalances StaffLeaveBalance[]
+  leaveRequests StaffLeaveRequest[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId])
+  @@map("staff_leave_types")
+}
+
+model StaffLeaveBalance {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  staffId       String   @map("staff_id") @db.Uuid
+  leaveTypeId   String   @map("leave_type_id") @db.Uuid
+  year          Int
+  allocatedHalf Int      @default(24) @map("allocated_half")
+  usedHalf      Int      @default(0) @map("used_half")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school    School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff     StaffMember    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  leaveType StaffLeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, staffId, leaveTypeId, year])
+  @@index([schoolId, year])
+  @@map("staff_leave_balances")
+}
+
+model StaffLeaveRequest {
+  id            String    @id @default(uuid()) @db.Uuid
+  schoolId      String    @map("school_id") @db.Uuid
+  staffId       String    @map("staff_id") @db.Uuid
+  leaveTypeId   String    @map("leave_type_id") @db.Uuid
+  fromDate      DateTime  @map("from_date") @db.Date
+  toDate        DateTime  @map("to_date") @db.Date
+  halfDaysCount Int       @default(2) @map("half_days_count")
+  reason        String    @db.Text
+  status        String    @default("PENDING") @db.VarChar(25)
+  reviewedById  String?   @map("reviewed_by_id") @db.Uuid
+  reviewedBy    String?   @map("reviewed_by") @db.VarChar(150)
+  reviewRemarks String?   @map("review_remarks") @db.VarChar(400)
+  reviewedAt    DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school    School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff     StaffMember    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  leaveType StaffLeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, status, fromDate])
+  @@index([schoolId, staffId])
+  @@map("staff_leave_requests")
+}
+
+model StaffSalaryStructure {
+  id               String   @id @default(uuid()) @db.Uuid
+  schoolId         String   @map("school_id") @db.Uuid
+  staffId          String   @map("staff_id") @db.Uuid
+  effectiveFrom    DateTime @map("effective_from") @db.Date
+  basicPaise       Int      @default(0) @map("basic_paise")
+  hraPaise         Int      @default(0) @map("hra_paise")
+  allowancesPaise  Int      @default(0) @map("allowances_paise")
+  deductionsPaise  Int      @default(0) @map("deductions_paise")
+  netTemplatePaise Int      @default(0) @map("net_template_paise")
+  notes            String?  @db.VarChar(300)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId, effectiveFrom])
+  @@map("staff_salary_structures")
+}
+
+model PayrollRun {
+  id                String    @id @default(uuid()) @db.Uuid
+  schoolId          String    @map("school_id") @db.Uuid
+  year              Int
+  month             Int
+  idempotencyKey    String    @map("idempotency_key") @db.VarChar(100)
+  status            String    @default("DRAFT") @db.VarChar(25)
+  workingDays       Int       @default(26) @map("working_days")
+  totalStaff        Int       @default(0) @map("total_staff")
+  totalGrossPaise   Int       @default(0) @map("total_gross_paise")
+  totalDeductionPaise Int     @default(0) @map("total_deduction_paise")
+  totalNetPaise     Int       @default(0) @map("total_net_paise")
+  createdById       String?   @map("created_by_id") @db.Uuid
+  approvedById      String?   @map("approved_by_id") @db.Uuid
+  approvedByName    String?   @map("approved_by_name") @db.VarChar(150)
+  approvedAt        DateTime? @map("approved_at") @db.Timestamptz(6)
+  paidAt            DateTime? @map("paid_at") @db.Timestamptz(6)
+  notes             String?   @db.Text
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  payslips StaffPayslip[]
+
+  @@unique([schoolId, year, month])
+  @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, status])
+  @@map("staff_payroll_runs")
+}
+
+model StaffPayslip {
+  id             String    @id @default(uuid()) @db.Uuid
+  schoolId       String    @map("school_id") @db.Uuid
+  payrollRunId   String    @map("payroll_run_id") @db.Uuid
+  staffId        String    @map("staff_id") @db.Uuid
+  workingDays    Int       @default(26) @map("working_days")
+  presentHalfDays Int      @default(52) @map("present_half_days")
+  lopHalfDays    Int       @default(0) @map("lop_half_days")
+  grossPaise     Int       @default(0) @map("gross_paise")
+  deductionPaise Int       @default(0) @map("deduction_paise")
+  netPaise       Int       @default(0) @map("net_paise")
+  breakdownJson  Json?     @map("breakdown_json") @db.JsonB
+  status         String    @default("DRAFT") @db.VarChar(25)
+  paymentRef     String?   @map("payment_ref") @db.VarChar(120)
+  paidAt         DateTime? @map("paid_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  payrollRun PayrollRun  @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  staff      StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, payrollRunId, staffId])
+  @@index([schoolId, staffId])
+  @@map("staff_payslips")
 }
 
 // =============================================================================

@@ -1,0 +1,360 @@
+"use client";
+
+import React from "react";
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  Calendar,
+  Edit3,
+  Layers,
+  Mail,
+  Phone,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
+import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
+import type { TeacherRecord } from "../types";
+
+interface TeacherProfileDossierProps {
+  teacher: TeacherRecord;
+  permissions: {
+    canWrite: boolean;
+    canAssign: boolean;
+    canPortal: boolean;
+  };
+  portalBusy: boolean;
+  onBack: () => void;
+  onEdit: (teacher: TeacherRecord) => void;
+  onOpenAssign: (teacher: TeacherRecord) => void;
+  onPortalAction: (teacher: TeacherRecord, action: "INVITE" | "ACTIVATE" | "SUSPEND") => void;
+}
+
+const STATUS_BADGE: Record<TeacherRecord["status"], string> = {
+  ACTIVE:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+  ON_LEAVE:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+  INACTIVE:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30",
+  ARCHIVED:
+    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+};
+
+const PORTAL_BADGE: Record<TeacherRecord["portalStatus"], string> = {
+  ACTIVE:
+    "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+  INVITED:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+  NOT_INVITED:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30",
+  SUSPENDED:
+    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+};
+
+export function TeacherProfileDossier({
+  teacher,
+  permissions,
+  portalBusy,
+  onBack,
+  onEdit,
+  onOpenAssign,
+  onPortalAction,
+}: TeacherProfileDossierProps) {
+  const initials = teacher.fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+
+  const classTeacherAssignments = teacher.allocations.filter((a) => a.isClassTeacher);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Teacher Directory
+        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {permissions.canAssign && (
+            <button
+              type="button"
+              onClick={() => onOpenAssign(teacher)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              Assign Classes
+            </button>
+          )}
+          {permissions.canWrite && (
+            <button
+              type="button"
+              onClick={() => onEdit(teacher)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              Edit Profile
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Header Dossier Card */}
+      <div className={`${STUDENT_CARD_SURFACE} p-6`}>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-sm dark:bg-indigo-500">
+              {initials || "TR"}
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-[#F3F5FF]">
+                  {teacher.fullName}
+                </h2>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_BADGE[teacher.status]}`}
+                >
+                  {teacher.status.replace("_", " ")}
+                </span>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${PORTAL_BADGE[teacher.portalStatus]}`}
+                >
+                  Portal: {teacher.portalStatus.replace("_", " ")}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-slate-600 dark:text-[#B4BCE0]">
+                {teacher.designation} &middot; {teacher.department} Department
+              </p>
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#8E96BC]">
+                ID: {teacher.employeeCode}
+                {classTeacherAssignments.length > 0
+                  ? ` · Class Teacher: ${classTeacherAssignments
+                      .map((a) => `${a.className}-${a.sectionName}`)
+                      .join(", ")}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+
+          {permissions.canPortal && (
+            <div className="flex flex-wrap gap-2">
+              {teacher.portalStatus === "NOT_INVITED" && (
+                <button
+                  type="button"
+                  disabled={portalBusy}
+                  onClick={() => onPortalAction(teacher, "INVITE")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                >
+                  <UserCheck className="h-3.5 w-3.5" />
+                  Send Portal Invite
+                </button>
+              )}
+              {(teacher.portalStatus === "INVITED" || teacher.portalStatus === "SUSPENDED") && (
+                <button
+                  type="button"
+                  disabled={portalBusy}
+                  onClick={() => onPortalAction(teacher, "ACTIVATE")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Activate Portal
+                </button>
+              )}
+              {teacher.portalStatus === "ACTIVE" && (
+                <button
+                  type="button"
+                  disabled={portalBusy}
+                  onClick={() => onPortalAction(teacher, "SUSPEND")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                >
+                  Suspend Portal
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 4 Summary Metrics */}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+              Weekly Teaching Load
+            </p>
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+              {teacher.weeklyLoadPeriods} periods
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+              Class Allocations
+            </p>
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+              {teacher.allocations.length} slots
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+              Subject Specializations
+            </p>
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+              {teacher.subjects.length} subjects
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+              Experience
+            </p>
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+              {teacher.experienceYears} yrs
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Details + Allocations Grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-5 lg:col-span-5`}>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            Contact & Credentials
+          </h3>
+          <dl className="space-y-3 text-xs">
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+              <Phone className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                Phone
+              </dt>
+              <dd>{teacher.phone}</dd>
+            </div>
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+              <Mail className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                Email
+              </dt>
+              <dd className="truncate">{teacher.email || "Not provided"}</dd>
+            </div>
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+              <Award className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                Qualification
+              </dt>
+              <dd>{teacher.qualification || "Not recorded"}</dd>
+            </div>
+            <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+              <Calendar className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                Joined
+              </dt>
+              <dd>
+                {teacher.joiningDate
+                  ? new Date(teacher.joiningDate).toLocaleDateString()
+                  : "Not specified"}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <BookOpen className="h-3.5 w-3.5 text-indigo-500" />
+              Subjects Taught
+            </p>
+            {teacher.subjects.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+                No subjects assigned yet.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {teacher.subjects.map((sub) => (
+                  <span
+                    key={sub}
+                    className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                  >
+                    {sub}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {teacher.notes && (
+            <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+              <p className="mb-1 text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                Administrative Notes
+              </p>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-[#B4BCE0]">
+                {teacher.notes}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              Assigned Classes & Timetable Load
+            </h3>
+            {permissions.canAssign && (
+              <button
+                type="button"
+                onClick={() => onOpenAssign(teacher)}
+                className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                Update Allocations
+              </button>
+            )}
+          </div>
+
+          {teacher.allocations.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#9CA5C7]">
+              No class or section timetable allocations recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                    <th className="py-2 pr-3">Class & Section</th>
+                    <th className="py-2 pr-3">Subject</th>
+                    <th className="py-2 pr-3">Role</th>
+                    <th className="py-2 text-right">Weekly Periods</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                  {teacher.allocations.map((alloc, idx) => (
+                    <tr
+                      key={`${alloc.className}-${alloc.sectionName}-${idx}`}
+                      className="text-slate-700 dark:text-[#D5DBFA]"
+                    >
+                      <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                        {alloc.className} &middot; Sec {alloc.sectionName}
+                      </td>
+                      <td className="py-2.5 pr-3">{alloc.subjectName || "Homeroom / General"}</td>
+                      <td className="py-2.5 pr-3">
+                        {alloc.isClassTeacher ? (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                            Class Teacher
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 dark:text-[#8E96BC]">Subject Teacher</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-right font-mono font-semibold">
+                        {alloc.weeklyPeriods}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

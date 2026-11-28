@@ -31,6 +31,20 @@ export type Permission =
   | "academics:read"
   | "academics:write"
   | "academics:settings"
+  | "teachers:read"
+  | "teachers:write"
+  | "teachers:assign"
+  | "teachers:portal"
+  | "teachers:export"
+  | "staff:read"
+  | "staff:write"
+  | "staff:portal"
+  | "staff:attendance:write"
+  | "staff:leave:approve"
+  | "staff:payroll:read"
+  | "staff:payroll:write"
+  | "staff:payroll:approve"
+  | "staff:export"
   | "admissions:read"
   | "admissions:write"
   | "admissions:verify"
@@ -63,6 +77,20 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "academics:read",
   "academics:write",
   "academics:settings",
+  "teachers:read",
+  "teachers:write",
+  "teachers:assign",
+  "teachers:portal",
+  "teachers:export",
+  "staff:read",
+  "staff:write",
+  "staff:portal",
+  "staff:attendance:write",
+  "staff:leave:approve",
+  "staff:payroll:read",
+  "staff:payroll:write",
+  "staff:payroll:approve",
+  "staff:export",
   "admissions:read",
   "admissions:write",
   "admissions:verify",
@@ -87,13 +115,28 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "parents:read",
     "parents:communicate",
     "academics:read",
+    "teachers:read",
+    "staff:read",
     "attendance:read",
     "attendance:write",
     "exams:read",
     "exams:write",
     "reports:view",
   ],
-  ACCOUNTANT: ["students:read", "parents:read", "parents:export", "academics:read", "fees:read", "fees:write", "reports:view"],
+  ACCOUNTANT: [
+    "students:read",
+    "parents:read",
+    "parents:export",
+    "academics:read",
+    "teachers:read",
+    "staff:read",
+    "staff:payroll:read",
+    "staff:payroll:write",
+    "staff:export",
+    "fees:read",
+    "fees:write",
+    "reports:view",
+  ],
   STAFF: [
     "students:read",
     "parents:read",
@@ -102,6 +145,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "parents:communicate",
     "academics:read",
     "academics:write",
+    "teachers:read",
+    "teachers:write",
+    "teachers:assign",
+    "staff:read",
+    "staff:write",
+    "staff:attendance:write",
+    "staff:export",
     "admissions:read",
     "admissions:write",
     "admissions:verify",
