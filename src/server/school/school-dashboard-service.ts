@@ -49,6 +49,26 @@ function getCurrentAcademicSession(): SchoolDashboardData["academicSession"] {
 }
 
 const DASHBOARD_CACHE_TTL_SECONDS = 60;
+const inFlightDashboardLoads = new Map<string, Promise<SchoolDashboardData>>();
+
+function withDashboardTtlJitter(baseSeconds: number): number {
+  return baseSeconds + Math.max(1, Math.round(baseSeconds * 0.15 * Math.random()));
+}
+
+async function singleFlightDashboard(
+  flightKey: string,
+  loader: () => Promise<SchoolDashboardData>,
+): Promise<SchoolDashboardData> {
+  const existing = inFlightDashboardLoads.get(flightKey);
+  if (existing) {
+    return existing;
+  }
+  const promise = loader().finally(() => {
+    inFlightDashboardLoads.delete(flightKey);
+  });
+  inFlightDashboardLoads.set(flightKey, promise);
+  return promise;
+}
 
 function formatSafeIstDate(iso: string, includeTime: boolean = false): string {
   const parsed = new Date(iso);
@@ -208,9 +228,9 @@ async function buildLiveDashboardData(
   user?: Pick<UserRecord, "name" | "role"> | null,
 ): Promise<SchoolDashboardData> {
   const base = buildEmptyDashboardData(school, user);
-  let snapshot;
+  let summary;
   try {
-    snapshot = await admissionsRepository.getTenantSnapshot(school.id);
+    summary = await admissionsRepository.getDashboardAggregateSummary(school.id);
   } catch (err) {
     if (err instanceof ServiceUnavailableError) {
       logger.warn(
@@ -227,33 +247,31 @@ async function buildLiveDashboardData(
   }
 
   try {
-    const pendingCount = snapshot.applications.filter(
-      (app) => app.status !== "ADMITTED" && app.status !== "REJECTED",
-    ).length;
-    const totalApps = snapshot.applications.length;
-    const shortlistedPipeline = snapshot.applications.filter(
-      (app) => app.status === "SHORTLISTED" || app.status === "ADMITTED",
-    ).length;
-    const admittedCount = snapshot.applications.filter((app) => app.status === "ADMITTED").length;
+    const totalApps = summary.totalApplications;
+    const admittedCount = summary.admittedCount;
     const conversionRate = totalApps > 0 ? roundToOneDecimal((admittedCount / totalApps) * 100) : 0;
 
     base.kpis.totalStudents = {
-      value: admittedCount,
+      value: Math.max(summary.activeStudentsCount, admittedCount),
+      change: 0,
+    };
+    base.kpis.totalStaff = {
+      value: summary.activeStaffCount,
       change: 0,
     };
     base.kpis.pendingAdmissions = {
-      value: pendingCount,
+      value: summary.pendingApplications,
       change: 0,
     };
     base.admissionFunnel = {
-      enquiries: snapshot.enquiries.length,
+      enquiries: summary.enquiriesCount,
       applications: totalApps,
-      shortlisted: shortlistedPipeline,
+      shortlisted: summary.shortlistedPipeline,
       admitted: admittedCount,
       conversionRate,
       trendVsLastYear: 0,
     };
-    base.recentAdmissions = snapshot.applications.slice(0, 5).map((app) => {
+    base.recentAdmissions = summary.recentApplications.map((app) => {
       const mappedStatus =
         app.status === "ADMITTED"
           ? "Approved"
@@ -275,7 +293,7 @@ async function buildLiveDashboardData(
         avatarBg: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
       };
     });
-    base.recentActivities = snapshot.activities.slice(0, 5).map((act) => ({
+    base.recentActivities = summary.recentActivities.map((act) => ({
       id: act.id,
       description: act.summary,
       timestamp: formatSafeIstDate(act.createdAt, true),
@@ -321,8 +339,11 @@ export const schoolDashboardService = {
       return { data: cached, cacheHit: true };
     }
 
-    const fresh = await buildLiveDashboardData(school, user);
-    await tenantCache.set(school.id, cacheKey, fresh, DASHBOARD_CACHE_TTL_SECONDS);
+    const fresh = await singleFlightDashboard(`${school.id}:${cacheKey}`, async () => {
+      const data = await buildLiveDashboardData(school, user);
+      await tenantCache.set(school.id, cacheKey, data, withDashboardTtlJitter(DASHBOARD_CACHE_TTL_SECONDS));
+      return data;
+    });
     return { data: fresh, cacheHit: false };
   },
 
@@ -351,9 +372,11 @@ export const schoolDashboardService = {
       return cached;
     }
 
-    const fresh = await buildLiveDashboardData(school, user);
-    await tenantCache.set(school.id, cacheKey, fresh, DASHBOARD_CACHE_TTL_SECONDS);
-    return fresh;
+    return singleFlightDashboard(`${school.id}:${cacheKey}`, async () => {
+      const fresh = await buildLiveDashboardData(school, user);
+      await tenantCache.set(school.id, cacheKey, fresh, withDashboardTtlJitter(DASHBOARD_CACHE_TTL_SECONDS));
+      return fresh;
+    });
   },
 
   /**

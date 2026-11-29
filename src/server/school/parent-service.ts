@@ -107,6 +107,31 @@ export const parentService = {
     return { snapshot, analytics, filteredGuardians, households };
   },
 
+  async getPaginatedDirectory(
+    actor: ParentActorContext,
+    filters?: ParentFilterParams & { cursorId?: string },
+  ): Promise<{
+    guardians: GuardianRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "parents:read",
+    );
+    return parentRepository.queryPaginatedDirectory(
+      actor.schoolId,
+      {
+        ...filters,
+        scopedUserId: isSelfPortalRole(actor.role) ? actor.userId : undefined,
+      },
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+  },
+
   async getGuardianDossier(
     actor: ParentActorContext,
     guardianId: string,

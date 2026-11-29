@@ -17,6 +17,7 @@ import {
 import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import {
   buildHouseholdClusters,
+  filterAndSortGuardians,
   normalizeGuardianPhone,
 } from "@/modules/parents/analytics";
 import type {
@@ -30,6 +31,7 @@ import type {
   GuardianStudentCandidate,
   HouseholdCluster,
   LinkedWardSummary,
+  ParentFilterParams,
   ParentWorkspaceSnapshot,
 } from "@/modules/parents/types";
 import type {
@@ -416,6 +418,181 @@ class ParentRepository extends BaseTenantRepository {
       grades: studentSnap.grades.length > 0 ? studentSnap.grades : [...DEFAULT_ADMISSION_GRADES],
       sections: studentSnap.sections,
     };
+  }
+
+  async queryPaginatedDirectory(
+    explicitSchoolId: string,
+    filters?: ParentFilterParams & { cursorId?: string; scopedUserId?: string },
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    guardians: GuardianRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const page = Math.max(1, filters?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+    const cursorId = filters?.cursorId?.trim() || undefined;
+
+    if (await authRepository.canUsePrismaForPlatform()) {
+      const dbResult = await runTenantParentTx(
+        schoolId,
+        async (tx) => {
+          if (!(await hasParentTables(tx))) return null;
+
+          const where: Record<string, unknown> = { schoolId };
+          if (filters?.scopedUserId) {
+            where.userId = filters.scopedUserId;
+          }
+          if (filters?.status && filters.status !== "ALL") {
+            where.status = filters.status;
+          }
+          if (filters?.portalStatus && filters.portalStatus !== "ALL") {
+            where.portalStatus = filters.portalStatus;
+          }
+
+          const linkSome: Record<string, unknown> = { isActive: true };
+          let hasLinkPredicates = false;
+          if (filters?.relation && filters.relation !== "ALL") {
+            linkSome.relation = { equals: filters.relation, mode: "insensitive" };
+            hasLinkPredicates = true;
+          }
+          if (filters?.grade && filters.grade !== "ALL") {
+            linkSome.student = { currentGrade: filters.grade };
+            hasLinkPredicates = true;
+          }
+          if (filters?.pickupAuthorizedOnly) {
+            linkSome.canPickup = true;
+            linkSome.restrictedContact = false;
+            hasLinkPredicates = true;
+          }
+          if (filters?.feePayerOnly) {
+            linkSome.isFeePayer = true;
+            hasLinkPredicates = true;
+          }
+          if (hasLinkPredicates) {
+            where.studentLinks = { some: linkSome };
+          }
+
+          const q = filters?.search?.trim();
+          if (q) {
+            where.OR = [
+              { fullName: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q, mode: "insensitive" } },
+              { normalizedPhone: { contains: q, mode: "insensitive" } },
+              { email: { contains: q, mode: "insensitive" } },
+            ];
+          }
+
+          const sortDir = filters?.sortDir === "desc" ? "desc" : "asc";
+          const sortColMap: Record<string, string> = {
+            fullName: "fullName",
+            phone: "phone",
+            portalStatus: "portalStatus",
+            status: "status",
+            createdAt: "createdAt",
+          };
+          const sortCol = sortColMap[filters?.sortBy ?? "fullName"] ?? "fullName";
+
+          const total = await (tx as any).guardian.count({ where });
+          const totalPages = Math.max(1, Math.ceil(total / pageSize));
+          const safePage = Math.min(page, totalPages);
+
+          const rawRows = (await (tx as any).guardian.findMany({
+            where,
+            orderBy: [{ [sortCol]: sortDir }, { id: "asc" }],
+            ...(cursorId
+              ? { cursor: { id: cursorId }, skip: 1 }
+              : { skip: (safePage - 1) * pageSize }),
+            take: pageSize + 1,
+            include: {
+              studentLinks: {
+                where: { isActive: true },
+                include: {
+                  student: {
+                    select: {
+                      id: true,
+                      admissionNumber: true,
+                      studentName: true,
+                      currentAcademicYear: true,
+                      currentGrade: true,
+                      currentSection: true,
+                      status: true,
+                    },
+                  },
+                },
+              },
+            },
+          })) as any[];
+
+          const hasMore = rawRows.length > pageSize;
+          const sliced = hasMore ? rawRows.slice(0, pageSize) : rawRows;
+          const nextCursor = hasMore ? (sliced[sliced.length - 1]?.id ?? null) : null;
+
+          const guardians: GuardianRecord[] = sliced.map((g) => {
+            const wards: LinkedWardSummary[] = (g.studentLinks || [])
+              .filter((l: any) => l.student)
+              .map((l: any) => ({
+                linkId: l.id,
+                studentId: l.student.id,
+                admissionNumber: l.student.admissionNumber,
+                studentName: l.student.studentName,
+                currentAcademicYear: l.student.currentAcademicYear,
+                currentGrade: l.student.currentGrade,
+                currentSection: l.student.currentSection,
+                studentStatus: l.student.status,
+                relation: l.relation,
+                isPrimary: Boolean(l.isPrimary),
+                isEmergencyContact: Boolean(l.isEmergencyContact),
+                canPickup: Boolean(l.canPickup),
+                isFeePayer: Boolean(l.isFeePayer),
+                receivesAcademicAlerts: Boolean(l.receivesAcademicAlerts),
+                receivesFeeAlerts: Boolean(l.receivesFeeAlerts),
+                custodyNote: l.custodyNote ?? null,
+                restrictedContact: Boolean(l.restrictedContact),
+                isActive: Boolean(l.isActive),
+                linkedAt: new Date(l.linkedAt).toISOString(),
+              }));
+            return mapGuardianRow(g, wards, 0);
+          });
+
+          return {
+            guardians,
+            total,
+            page: safePage,
+            pageSize,
+            totalPages,
+            nextCursor,
+          };
+        },
+        options,
+      );
+
+      if (dbResult) return dbResult;
+    }
+
+    const snap = await this.getSnapshot(schoolId, options);
+    const scoped = filters?.scopedUserId
+      ? snap.guardians.filter((g) => g.userId === filters.scopedUserId)
+      : snap.guardians;
+    const filtered = filterAndSortGuardians(scoped, filters);
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+
+    let startIndex = (safePage - 1) * pageSize;
+    if (cursorId) {
+      const idx = filtered.findIndex((g) => g.id === cursorId);
+      startIndex = idx >= 0 ? idx + 1 : 0;
+    }
+    const guardians = filtered.slice(startIndex, startIndex + pageSize);
+    const nextCursor =
+      startIndex + pageSize < total ? (guardians[guardians.length - 1]?.id ?? null) : null;
+
+    return { guardians, total, page: safePage, pageSize, totalPages, nextCursor };
   }
 
   async getSnapshot(

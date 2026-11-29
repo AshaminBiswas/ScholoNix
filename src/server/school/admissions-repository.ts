@@ -885,6 +885,29 @@ function mapPrismaFeePayment(row: any): AdmissionFeePaymentRecord {
 export const ADMISSIONS_SNAPSHOT_CACHE_KEY = "admissions:snapshot:v3";
 const ADMISSIONS_SNAPSHOT_TTL_SECONDS = 60;
 
+export interface DashboardAggregateSummary {
+  schoolId: string;
+  enquiriesCount: number;
+  totalApplications: number;
+  pendingApplications: number;
+  shortlistedPipeline: number;
+  admittedCount: number;
+  activeStudentsCount: number;
+  activeStaffCount: number;
+  recentApplications: Array<{
+    id: string;
+    studentName: string;
+    gradeApplied: string;
+    status: AdmissionApplicationStatusType;
+    appliedAt: string;
+  }>;
+  recentActivities: Array<{
+    id: string;
+    summary: string;
+    createdAt: string;
+  }>;
+}
+
 export interface TenantAdmissionsSnapshot {
   settings: AdmissionSettingRecord;
   applications: AdmissionApplicationRecord[];
@@ -1234,6 +1257,151 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
       ADMISSIONS_SNAPSHOT_TTL_SECONDS,
     );
     return fallbackSnapshot;
+  }
+
+  /**
+   * Scalability-first dashboard aggregator: executes SQL COUNT/GROUP BY + take: 5
+   * without pulling entire school tables into Node memory.
+   */
+  async getDashboardAggregateSummary(
+    explicitSchoolId: string,
+  ): Promise<DashboardAggregateSummary> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (await canUsePrisma()) {
+      try {
+        return await runPrismaOp("getDashboardAggregateSummary", async () => {
+          return runTenantTx(schoolId, async (tx) => {
+            const [
+              groupedApps,
+              enquiriesCount,
+              recentAppsRaw,
+              recentActsRaw,
+              activeStudentsCount,
+              activeStaffCount,
+            ] = await Promise.all([
+              (tx.admissionApplication as any).groupBy({
+                by: ["status"],
+                where: { schoolId },
+                _count: { _all: true },
+              }),
+              tx.admissionEnquiry.count({ where: { schoolId } }),
+              (tx.admissionApplication as any).findMany({
+                where: { schoolId },
+                orderBy: { appliedAt: "desc" },
+                take: 5,
+                select: {
+                  id: true,
+                  studentName: true,
+                  gradeApplied: true,
+                  status: true,
+                  appliedAt: true,
+                },
+              }),
+              tx.admissionActivity.findMany({
+                where: { schoolId },
+                orderBy: { createdAt: "desc" },
+                take: 5,
+                select: {
+                  id: true,
+                  summary: true,
+                  createdAt: true,
+                },
+              }),
+              (tx as any).student.count({ where: { schoolId, status: "ACTIVE" } }).catch(() => 0),
+              (tx as any).staffMember
+                .count({ where: { schoolId, status: { not: "ARCHIVED" } } })
+                .catch(() => 0),
+            ]);
+
+            let totalApplications = 0;
+            let pendingApplications = 0;
+            let shortlistedPipeline = 0;
+            let admittedCount = 0;
+
+            for (const row of groupedApps as Array<{ status: string; _count: { _all: number } }>) {
+              const cnt = Number(row._count?._all ?? 0);
+              totalApplications += cnt;
+              if (row.status === "ADMITTED") {
+                admittedCount += cnt;
+                shortlistedPipeline += cnt;
+              } else if (row.status === "SHORTLISTED") {
+                shortlistedPipeline += cnt;
+                pendingApplications += cnt;
+              } else if (row.status !== "REJECTED") {
+                pendingApplications += cnt;
+              }
+            }
+
+            return {
+              schoolId,
+              enquiriesCount,
+              totalApplications,
+              pendingApplications,
+              shortlistedPipeline,
+              admittedCount,
+              activeStudentsCount,
+              activeStaffCount,
+              recentApplications: (recentAppsRaw as any[]).map((a) => ({
+                id: a.id,
+                studentName: a.studentName,
+                gradeApplied: a.gradeApplied,
+                status: a.status as AdmissionApplicationStatusType,
+                appliedAt: new Date(a.appliedAt).toISOString(),
+              })),
+              recentActivities: recentActsRaw.map((act) => ({
+                id: act.id,
+                summary: act.summary,
+                createdAt: new Date(act.createdAt).toISOString(),
+              })),
+            };
+          });
+        });
+      } catch (err) {
+        handlePrismaError("getDashboardAggregateSummary", err);
+      }
+    }
+
+    const store = loadStore();
+    const enquiriesCount = Object.values(store.enquiries).filter(
+      (r) => r.schoolId === schoolId,
+    ).length;
+    const applications = Object.values(store.applications)
+      .filter((r) => r.schoolId === schoolId)
+      .sort((a, b) => Date.parse(b.appliedAt) - Date.parse(a.appliedAt));
+    const pendingApplications = applications.filter(
+      (app) => app.status !== "ADMITTED" && app.status !== "REJECTED",
+    ).length;
+    const shortlistedPipeline = applications.filter(
+      (app) => app.status === "SHORTLISTED" || app.status === "ADMITTED",
+    ).length;
+    const admittedCount = applications.filter((app) => app.status === "ADMITTED").length;
+
+    return {
+      schoolId,
+      enquiriesCount,
+      totalApplications: applications.length,
+      pendingApplications,
+      shortlistedPipeline,
+      admittedCount,
+      activeStudentsCount: admittedCount,
+      activeStaffCount: 0,
+      recentApplications: applications.slice(0, 5).map((a) => ({
+        id: a.id,
+        studentName: a.studentName,
+        gradeApplied: a.gradeApplied,
+        status: a.status,
+        appliedAt: a.appliedAt,
+      })),
+      recentActivities: store.activities
+        .filter((a) => a.schoolId === schoolId)
+        .slice(0, 5)
+        .map((a) => ({
+          id: a.id,
+          summary: a.summary,
+          createdAt: a.createdAt,
+        })),
+    };
   }
 
   async createApplication(

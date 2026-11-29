@@ -71,6 +71,26 @@ export const studentService = {
     return { snapshot, analytics, filteredStudents };
   },
 
+  async getPaginatedDirectory(
+    actor: StudentActorContext,
+    filters?: StudentFilterParams & { cursorId?: string },
+  ): Promise<{
+    students: StudentRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "students:read",
+    );
+    return studentRepository.queryPaginatedDirectory(actor.schoolId, filters, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+  },
+
   async getStudentDetail(actor: StudentActorContext, studentId: string): Promise<StudentRecord> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },

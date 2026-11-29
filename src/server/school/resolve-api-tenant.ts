@@ -2,6 +2,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
+import { checkRateLimit } from "@/server/integrations/redis/rate-limit";
 import type { AdmissionsActorContext } from "@/server/school/admissions-service";
 import type {
   AdmissionApplicationStatusType,
@@ -11,8 +12,38 @@ import type {
   DocumentVerificationStatusType,
 } from "@/modules/school/admissions/types";
 
+export interface ResolveApiTenantOptions {
+  rateLimitBucket?: "read" | "write" | "heavy";
+  rateLimit?: number;
+  windowSeconds?: number;
+}
+
+function inferRateLimitPolicy(
+  req: NextRequest,
+  pathname: string,
+  options?: ResolveApiTenantOptions,
+): { bucket: "read" | "write" | "heavy"; limit: number; windowSeconds: number } {
+  const isHeavyPath =
+    pathname.endsWith("/export") ||
+    pathname.endsWith("/import") ||
+    pathname.endsWith("/pdf") ||
+    pathname.includes("/bulk");
+
+  const bucket: "read" | "write" | "heavy" =
+    options?.rateLimitBucket ??
+    (isHeavyPath ? "heavy" : req.method === "GET" || req.method === "HEAD" ? "read" : "write");
+
+  const defaultLimit = bucket === "heavy" ? 40 : bucket === "write" ? 120 : 300;
+  return {
+    bucket,
+    limit: options?.rateLimit ?? defaultLimit,
+    windowSeconds: options?.windowSeconds ?? 60,
+  };
+}
+
 export async function resolveApiTenantActor(
   req: NextRequest,
+  options?: ResolveApiTenantOptions,
 ): Promise<{ ctx: AdmissionsActorContext } | { response: NextResponse }> {
   const session = await sessionService.getSessionFromRequest(req);
   if (!session || !session.user) {
@@ -63,6 +94,34 @@ export async function resolveApiTenantActor(
         response: NextResponse.json(
           { error: { code: "TENANT_NOT_FOUND", message: "No school found for session." } },
           { status: 404 },
+        ),
+      };
+    }
+
+    const policy = inferRateLimitPolicy(req, url.pathname, options);
+    const rl = await checkRateLimit(
+      `school:${school.id}:user:${session.user.id}:${policy.bucket}`,
+      policy.limit,
+      policy.windowSeconds,
+    );
+    if (!rl.allowed) {
+      return {
+        response: NextResponse.json(
+          {
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many requests for this workspace. Please slow down and retry shortly.",
+            },
+          },
+          {
+            status: 429,
+            headers: {
+              "Retry-After": String(rl.resetInSeconds),
+              "X-RateLimit-Limit": String(rl.limit),
+              "X-RateLimit-Remaining": "0",
+              "X-RateLimit-Reset": String(rl.resetInSeconds),
+            },
+          },
         ),
       };
     }

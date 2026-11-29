@@ -31,6 +31,12 @@ function buildResolvedDatabaseUrl(): string | undefined {
     if (!currentPoolTimeout || currentPoolTimeout < 20) {
       parsed.searchParams.set("pool_timeout", "20");
     }
+    // Automatically enable PgBouncer transaction-mode compatibility for Supabase / pooled ports
+    const usesPoolerHost =
+      parsed.port === "6543" || parsed.hostname.toLowerCase().includes("pooler.");
+    if (usesPoolerHost && !parsed.searchParams.has("pgbouncer")) {
+      parsed.searchParams.set("pgbouncer", "true");
+    }
     return parsed.toString();
   } catch {
     if (/[?&]connection_limit=1(?:&|$)/i.test(raw)) {

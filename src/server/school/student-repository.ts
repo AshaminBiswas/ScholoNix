@@ -15,7 +15,7 @@ import {
   ValidationError,
 } from "@/lib/errors";
 import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
-import { computeStudentAnalytics } from "@/modules/students/analytics";
+import { computeStudentAnalytics, filterAndSortStudents } from "@/modules/students/analytics";
 import type {
   PlatformGlobalStudentsAnalytics,
   StudentActivityRecord,
@@ -356,6 +356,137 @@ class StudentRepository extends BaseTenantRepository {
         : [...DEFAULT_ADMISSION_GRADES],
       academicYear: snap.settings?.currentAcademicYear || `${new Date().getFullYear()} – ${new Date().getFullYear() + 1}`,
     };
+  }
+
+  async queryPaginatedDirectory(
+    explicitSchoolId: string,
+    filters?: StudentFilterParams & { cursorId?: string },
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    students: StudentRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const page = Math.max(1, filters?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+    const cursorId = filters?.cursorId?.trim() || undefined;
+
+    if (await authRepository.canUsePrismaForPlatform()) {
+      const prismaResult = await runTenantStudentTx(
+        schoolId,
+        async (tx) => {
+          if (!(await hasStudentTables(tx))) return null;
+
+          const where: Record<string, unknown> = { schoolId };
+          if (filters?.academicYear && filters.academicYear !== "ALL") {
+            where.currentAcademicYear = filters.academicYear;
+          }
+          if (filters?.grade && filters.grade !== "ALL") {
+            where.currentGrade = filters.grade;
+          }
+          if (filters?.section && filters.section !== "ALL") {
+            where.currentSection = filters.section;
+          }
+          if (filters?.status && filters.status !== "ALL") {
+            where.status = filters.status;
+          }
+          if (filters?.gender && filters.gender !== "ALL") {
+            where.gender = filters.gender;
+          }
+          if (filters?.groupId && filters.groupId !== "ALL") {
+            where.groupMembers = { some: { groupId: filters.groupId } };
+          }
+          if (filters?.fromDate || filters?.toDate) {
+            const range: Record<string, Date> = {};
+            if (filters.fromDate) range.gte = new Date(filters.fromDate);
+            if (filters.toDate) range.lte = new Date(`${filters.toDate}T23:59:59.999Z`);
+            where.admissionDate = range;
+          }
+          const q = filters?.search?.trim();
+          if (q) {
+            where.OR = [
+              { studentName: { contains: q, mode: "insensitive" } },
+              { admissionNumber: { contains: q, mode: "insensitive" } },
+              { studentIdNumber: { contains: q, mode: "insensitive" } },
+              { guardianName: { contains: q, mode: "insensitive" } },
+              { guardianPhone: { contains: q, mode: "insensitive" } },
+              { email: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q, mode: "insensitive" } },
+            ];
+          }
+
+          const sortDir = filters?.sortDir === "asc" ? "asc" : "desc";
+          const sortColumnMap: Record<string, string> = {
+            admissionNumber: "admissionNumber",
+            studentName: "studentName",
+            grade: "currentGrade",
+            section: "currentSection",
+            status: "status",
+            admissionDate: "admissionDate",
+          };
+          const sortCol = sortColumnMap[filters?.sortBy ?? "admissionDate"] ?? "admissionDate";
+
+          const total = await (tx as any).student.count({ where });
+          const totalPages = Math.max(1, Math.ceil(total / pageSize));
+          const safePage = Math.min(page, totalPages);
+
+          const rawRows = (await (tx as any).student.findMany({
+            where,
+            orderBy: [{ [sortCol]: sortDir }, { id: "asc" }],
+            ...(cursorId
+              ? { cursor: { id: cursorId }, skip: 1 }
+              : { skip: (safePage - 1) * pageSize }),
+            take: pageSize + 1,
+            include: {
+              groupMembers: { select: { groupId: true } },
+            },
+          })) as any[];
+
+          const hasMore = rawRows.length > pageSize;
+          const sliced = hasMore ? rawRows.slice(0, pageSize) : rawRows;
+          const nextCursor = hasMore ? (sliced[sliced.length - 1]?.id ?? null) : null;
+
+          return {
+            students: sliced.map((r) =>
+              mapStudentRow(
+                r,
+                (r.groupMembers || []).map((gm: any) => gm.groupId),
+                null,
+              ),
+            ),
+            total,
+            page: safePage,
+            pageSize,
+            totalPages,
+            nextCursor,
+          };
+        },
+        options,
+      );
+
+      if (prismaResult) return prismaResult;
+    }
+
+    const snap = await this.getSnapshot(schoolId, options);
+    const filtered = filterAndSortStudents(snap.students, filters);
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+
+    let startIndex = (safePage - 1) * pageSize;
+    if (cursorId) {
+      const idx = filtered.findIndex((s) => s.id === cursorId);
+      startIndex = idx >= 0 ? idx + 1 : 0;
+    }
+    const students = filtered.slice(startIndex, startIndex + pageSize);
+    const nextCursor =
+      startIndex + pageSize < total ? (students[students.length - 1]?.id ?? null) : null;
+
+    return { students, total, page: safePage, pageSize, totalPages, nextCursor };
   }
 
   async getSnapshot(

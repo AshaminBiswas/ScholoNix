@@ -12,7 +12,25 @@ export async function GET(req: NextRequest) {
     const resolved = await resolveApiTenantActor(req);
     if ("response" in resolved) return resolved.response;
 
-    const filters = parseParentFiltersFromUrl(new URL(req.url));
+    const url = new URL(req.url);
+    const filters = parseParentFiltersFromUrl(url);
+    const cursorId = url.searchParams.get("cursor")?.trim() || undefined;
+    const directoryOnly =
+      url.searchParams.get("mode") === "directory" ||
+      url.searchParams.get("includeSnapshot") === "false" ||
+      Boolean(cursorId);
+
+    if (directoryOnly) {
+      const paged = await parentService.getPaginatedDirectory(resolved.ctx, {
+        ...filters,
+        cursorId,
+      });
+      return NextResponse.json({
+        success: true,
+        ...paged,
+      });
+    }
+
     const data = await parentService.getDashboardData(resolved.ctx, filters);
     const page = filters.page ?? 1;
     const pageSize = filters.pageSize ?? 10;

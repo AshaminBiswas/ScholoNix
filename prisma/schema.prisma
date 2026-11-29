@@ -792,6 +792,8 @@ model Student {
   @@index([schoolId, status, currentGrade, currentSection])
   @@index([schoolId, currentAcademicYear, currentGrade])
   @@index([schoolId, admissionDate])
+  @@index([schoolId, studentName])
+  @@index([schoolId, guardianPhone])
   @@map("students")
 }
 
@@ -1192,6 +1194,7 @@ model Guardian {
   @@index([schoolId, status, portalStatus])
   @@index([schoolId, email])
   @@index([schoolId, userId])
+  @@index([schoolId, fullName])
   @@map("guardians")
 }
 
@@ -1716,6 +1719,7 @@ model AttendanceEntry {
 
   @@unique([schoolId, sessionId, studentId])
   @@index([schoolId, studentId])
+  @@index([schoolId, sessionId, status])
   @@map("attendance_entries")
 }
 
