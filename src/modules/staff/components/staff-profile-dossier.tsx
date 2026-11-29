@@ -22,6 +22,7 @@ import type {
   StaffMemberRecord,
   StaffPayslipRecord,
   StaffSalaryRecord,
+  StaffStatusHistoryRecord,
 } from "../types";
 
 export function StaffProfileDossier({
@@ -29,11 +30,13 @@ export function StaffProfileDossier({
   salary,
   balances,
   payrollRuns,
+  statusHistory = [],
   permissions,
   portalBusy,
   onBack,
   onEdit,
   onOpenSalary,
+  onOpenExit,
   onPortalAction,
   onPreviewPayslip,
 }: {
@@ -41,16 +44,19 @@ export function StaffProfileDossier({
   salary?: StaffSalaryRecord | null;
   balances: StaffLeaveBalanceRecord[];
   payrollRuns: PayrollRunRecord[];
+  statusHistory?: StaffStatusHistoryRecord[];
   permissions: {
     canWrite: boolean;
     canPortal: boolean;
     canPayrollRead: boolean;
     canPayrollWrite: boolean;
+    canExit?: boolean;
   };
   portalBusy: boolean;
   onBack: () => void;
   onEdit: (s: StaffMemberRecord) => void;
   onOpenSalary: (s: StaffMemberRecord) => void;
+  onOpenExit?: (s: StaffMemberRecord) => void;
   onPortalAction: (
     s: StaffMemberRecord,
     action: "INVITE" | "ACTIVATE" | "SUSPEND",
@@ -107,6 +113,15 @@ export function StaffProfileDossier({
             >
               <IndianRupee className="h-3.5 w-3.5" />
               Configure Salary
+            </button>
+          )}
+          {permissions.canExit && onOpenExit && staff.status !== "ARCHIVED" && (
+            <button
+              type="button"
+              onClick={() => onOpenExit(staff)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+            >
+              Process Exit
             </button>
           )}
           {permissions.canWrite && (
@@ -346,6 +361,28 @@ export function StaffProfileDossier({
                   ))}
                 </div>
               )}
+            </div>
+          )}
+          {statusHistory.length > 0 && (
+            <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+              <h3 className="mb-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+                Lifecycle &amp; Exit History
+              </h3>
+              <div className="space-y-2">
+                {statusHistory.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                  >
+                    <span className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                      {h.oldStatus} &rarr; {h.newStatus}
+                    </span>{" "}
+                    <span className="text-slate-500 dark:text-[#8E96BC]">
+                      by {h.changedByName} ({h.reason})
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

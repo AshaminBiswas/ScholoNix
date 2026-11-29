@@ -5,6 +5,7 @@ import {
   setInMemorySchoolStaffLimitForTests,
 } from "@/server/school/staff-repository";
 import { computeStaffAnalytics, sanitizeStaffCsvCell } from "@/modules/staff/analytics";
+import { signStaffQrPayload } from "@/modules/staff/qr-crypto";
 
 describe("Unified Staff HR, Attendance, Leaves & Payroll service", () => {
   const schoolA = "11111111-1111-4111-8111-aaaaaaaaaaa1";
@@ -243,5 +244,160 @@ describe("Unified Staff HR, Attendance, Leaves & Payroll service", () => {
     expect(analytics.kpis.totalStaff).toBe(1);
 
     expect(sanitizeStaffCsvCell("=1+1")).toBe(`"'=1+1"`);
+  });
+
+  it("supports 20k+ paginated directory, Branches, rotating QR attendance, CCL ledger, Tasks, FDP, Reviews & Exit lifecycle", async () => {
+    setInMemorySchoolStaffLimitForTests(schoolA, 25000);
+
+    const branch = await staffService.upsertBranch(principalA, {
+      name: "North Academic Campus",
+      code: "NORTH",
+      city: "Delhi",
+      isMain: false,
+    });
+    expect(branch.code).toBe("NORTH");
+
+    const s1 = await staffService.createStaff(principalA, {
+      employeeCode: "FAC-20K-001",
+      fullName: "Dr. Anita Synthetic Faculty",
+      phone: "9810005001",
+      staffCategory: "TEACHING",
+      branchId: branch.id,
+      department: "Computer Science",
+      designation: "Professor",
+      employmentType: "FULL_TIME",
+      experienceYears: 12,
+    });
+    const s2 = await staffService.createStaff(principalA, {
+      employeeCode: "FAC-20K-002",
+      fullName: "Vikram Synthetic Coordinator",
+      phone: "9810005002",
+      staffCategory: "ADMIN",
+      branchId: branch.id,
+      department: "Academic Ops",
+      designation: "Coordinator",
+      employmentType: "FULL_TIME",
+      experienceYears: 5,
+    });
+
+    // Server-side SQL pagination across large schools
+    const page1 = await staffService.getDashboardData(principalA, {
+      page: 1,
+      pageSize: 1,
+      branchId: branch.id,
+      sortBy: "fullName",
+      sortDir: "asc",
+    });
+    expect(page1.snapshot.directoryPagination?.total).toBe(2);
+    expect(page1.snapshot.directoryPagination?.totalPages).toBe(2);
+    expect(page1.snapshot.staff).toHaveLength(1);
+
+    // Dynamic Rotating QR Attendance + idempotency + cross-school rejection
+    const qrSess = await staffService.issueQrSession(principalA, {
+      branchId: branch.id,
+      ttlSeconds: 120,
+    });
+    const scan1 = await staffService.scanQrAttendance(principalA, {
+      qrPayload: qrSess.qrPayload,
+      staffId: s1.id,
+      eventType: "CHECK_IN",
+      idempotencyKey: "QR-IDEM-1",
+    });
+    expect(scan1.attendance.status).toBe("PRESENT");
+
+    const scanRetry = await staffService.scanQrAttendance(principalA, {
+      qrPayload: qrSess.qrPayload,
+      staffId: s1.id,
+      eventType: "CHECK_IN",
+      idempotencyKey: "QR-IDEM-1",
+    });
+    expect(scanRetry.scan.id).toBe(scan1.scan.id);
+
+    // Cross-school QR payload MUST fail verification
+    await expect(
+      staffService.scanQrAttendance(principalB, {
+        qrPayload: qrSess.qrPayload,
+        staffId: s1.id,
+        eventType: "CHECK_IN",
+      }),
+    ).rejects.toThrow();
+
+    // Expired QR token MUST fail verification
+    const expiredToken = signStaffQrPayload({
+      schoolId: schoolA,
+      sessionId: qrSess.id,
+      nonce: "expired-nonce",
+      expiresAtMs: Date.now() - 10_000,
+    });
+    await expect(
+      staffService.scanQrAttendance(principalA, {
+        qrPayload: expiredToken,
+        staffId: s1.id,
+        eventType: "CHECK_IN",
+      }),
+    ).rejects.toThrow(/expired/i);
+
+    // CCL leave creates StaffLeaveTransaction debit ledger on approval
+    const cclReq = await staffService.createLeaveRequest(principalA, {
+      staffId: s1.id,
+      leaveTypeCode: "CCL",
+      fromDate: "2026-12-01",
+      toDate: "2026-12-01",
+      halfDaysCount: 2,
+      reason: "Exam duty compensatory off",
+    });
+    await staffService.decideLeaveRequest(principalA, cclReq.id, { decision: "APPROVED" });
+
+    // Tasks, FDP/Publications & Performance Appraisals
+    const task = await staffService.createTask(principalA, {
+      staffId: s2.id,
+      title: "Audit Q4 Lab Equipment",
+      priority: "HIGH",
+    });
+    const completedTask = await staffService.updateTaskStatus(principalA, task.id, "COMPLETED");
+    expect(completedTask.status).toBe("COMPLETED");
+
+    const fdp = await staffService.createTrainingRecord(principalA, {
+      staffId: s1.id,
+      recordType: "PUBLICATION",
+      title: "AI-Assisted Campus Attendance Systems",
+      organizer: "IEEE Education Conf",
+      hoursOrCount: 1,
+    });
+    expect(fdp.recordType).toBe("PUBLICATION");
+
+    const review = await staffService.createPerformanceReview(principalA, {
+      staffId: s1.id,
+      reviewPeriod: "2026-H2",
+      rating: 5,
+      feedback: "Outstanding research and mentoring",
+    });
+    expect(review.rating).toBe(5);
+
+    const dash = await staffService.getDashboardData(principalA);
+    expect(
+      dash.snapshot.leaveTransactions?.some((t) => t.leaveTypeCode === "CCL"),
+    ).toBe(true);
+    expect(dash.snapshot.trainingRecords?.length).toBeGreaterThanOrEqual(1);
+    expect(dash.snapshot.performanceReviews?.length).toBeGreaterThanOrEqual(1);
+
+    // Process Separation Exit preserves archival record instead of deleting
+    const exited = await staffService.processStaffExit(principalA, s2.id, {
+      newStatus: "RESIGNED",
+      exitDate: "2026-12-15",
+      reason: "Relocated to another city",
+      clearanceDone: true,
+    });
+    expect(exited.status).toBe("RESIGNED");
+    expect(exited.portalStatus).toBe("SUSPENDED");
+    expect(exited.exitDate).toBe("2026-12-15");
+
+    const dashAfterExit = await staffService.getDashboardData(principalA);
+    expect(dashAfterExit.snapshot.staff.some((m) => m.id === s2.id)).toBe(true);
+    expect(
+      dashAfterExit.snapshot.statusHistory?.some(
+        (h) => h.staffId === s2.id && h.newStatus === "RESIGNED",
+      ),
+    ).toBe(true);
   });
 });

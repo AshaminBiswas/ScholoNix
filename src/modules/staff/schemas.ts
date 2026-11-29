@@ -15,6 +15,16 @@ export const STAFF_CATEGORIES = [
   "SUPPORT",
 ] as const;
 
+export const STAFF_LIFECYCLE_STATUSES = [
+  "ACTIVE",
+  "ON_LEAVE",
+  "INACTIVE",
+  "RESIGNED",
+  "TERMINATED",
+  "RETIRED",
+  "ARCHIVED",
+] as const;
+
 export const createStaffSchema = z.object({
   employeeCode: OPT_TEXT(40),
   fullName: CLEAN_TEXT(200),
@@ -25,10 +35,11 @@ export const createStaffSchema = z.object({
   department: z.string().trim().min(1).max(80).default("Administration"),
   designation: z.string().trim().min(1).max(100).default("Staff"),
   employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACT"]).default("FULL_TIME"),
+  branchId: z.string().uuid().optional().nullable(),
+  shiftId: z.string().uuid().optional().nullable(),
   qualification: OPT_TEXT(150),
   experienceYears: z.number().int().min(0).max(60).default(0),
   joiningDate: OPT_TEXT(25),
-  shiftId: z.string().uuid().optional().nullable(),
   emergencyContactName: OPT_TEXT(150),
   emergencyContactPhone: OPT_TEXT(30),
   bankName: OPT_TEXT(120),
@@ -47,22 +58,23 @@ export const updateStaffSchema = z.object({
   department: z.string().trim().min(1).max(80).optional(),
   designation: z.string().trim().min(1).max(100).optional(),
   employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACT"]).optional(),
+  branchId: z.string().uuid().optional().nullable(),
+  shiftId: z.string().uuid().optional().nullable(),
   qualification: OPT_TEXT(150),
   experienceYears: z.number().int().min(0).max(60).optional(),
   joiningDate: OPT_TEXT(25),
-  shiftId: z.string().uuid().optional().nullable(),
   emergencyContactName: OPT_TEXT(150),
   emergencyContactPhone: OPT_TEXT(30),
   bankName: OPT_TEXT(120),
   bankAccountMasked: OPT_TEXT(40),
   ifscCode: OPT_TEXT(20),
   panMasked: OPT_TEXT(20),
-  status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE", "ARCHIVED"]).optional(),
+  status: z.enum(STAFF_LIFECYCLE_STATUSES).optional(),
   notes: OPT_TEXT(1000),
 });
 
 export const bulkImportStaffSchema = z.object({
-  rows: z.array(createStaffSchema).min(1).max(200),
+  rows: z.array(createStaffSchema).min(1).max(500),
 });
 
 export const staffPortalActionSchema = z.object({
@@ -70,6 +82,14 @@ export const staffPortalActionSchema = z.object({
   portalRole: z
     .enum(["SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "ACCOUNTANT", "STAFF"])
     .optional(),
+});
+
+export const upsertBranchSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: CLEAN_TEXT(150),
+  code: CLEAN_TEXT(40),
+  city: OPT_TEXT(100),
+  isMain: z.boolean().default(false),
 });
 
 export const upsertShiftSchema = z.object({
@@ -80,6 +100,18 @@ export const upsertShiftSchema = z.object({
   graceMinutes: z.number().int().min(0).max(120).default(15),
   workingDaysMask: z.string().trim().min(7).max(7).default("1111110"),
   isDefault: z.boolean().default(false),
+});
+
+export const issueQrSessionSchema = z.object({
+  branchId: z.string().uuid().optional().nullable(),
+  ttlSeconds: z.number().int().min(30).max(3600).default(120),
+});
+
+export const scanQrAttendanceSchema = z.object({
+  qrPayload: CLEAN_TEXT(1200),
+  staffId: z.string().uuid(),
+  eventType: z.enum(["CHECK_IN", "CHECK_OUT"]).default("CHECK_IN"),
+  idempotencyKey: CLEAN_TEXT(120).optional(),
 });
 
 export const bulkAttendanceSchema = z.object({
@@ -134,14 +166,59 @@ export const payrollActionSchema = z.object({
   paymentRef: OPT_TEXT(120),
 });
 
+export const createTrainingRecordSchema = z.object({
+  staffId: z.string().uuid(),
+  recordType: z.enum(["FDP", "WORKSHOP", "CERTIFICATION", "PUBLICATION"]).default("FDP"),
+  title: CLEAN_TEXT(250),
+  organizer: CLEAN_TEXT(180),
+  completedAt: OPT_TEXT(25),
+  hoursOrCount: z.number().int().min(0).max(1000).default(8),
+  referenceUrl: z.string().trim().url().max(500).optional().or(z.literal("")).nullable(),
+});
+
+export const createTaskSchema = z.object({
+  staffId: z.string().uuid(),
+  title: CLEAN_TEXT(200),
+  description: OPT_TEXT(1000),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).default("MEDIUM"),
+  dueDate: OPT_TEXT(25),
+});
+
+export const updateTaskStatusSchema = z.object({
+  status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED"]),
+});
+
+export const createPerformanceReviewSchema = z.object({
+  staffId: z.string().uuid(),
+  reviewPeriod: CLEAN_TEXT(60),
+  rating: z.number().int().min(1).max(5).default(4),
+  goals: OPT_TEXT(1500),
+  feedback: OPT_TEXT(1500),
+});
+
+export const processStaffExitSchema = z.object({
+  newStatus: z.enum(["RESIGNED", "TERMINATED", "RETIRED", "ARCHIVED"]).default("RESIGNED"),
+  exitDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  reason: CLEAN_TEXT(400),
+  clearanceDone: z.boolean().default(true),
+});
+
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 export type BulkImportStaffInput = z.infer<typeof bulkImportStaffSchema>;
 export type StaffPortalActionInput = z.infer<typeof staffPortalActionSchema>;
+export type UpsertBranchInput = z.infer<typeof upsertBranchSchema>;
 export type UpsertShiftInput = z.infer<typeof upsertShiftSchema>;
+export type IssueQrSessionInput = z.infer<typeof issueQrSessionSchema>;
+export type ScanQrAttendanceInput = z.infer<typeof scanQrAttendanceSchema>;
 export type BulkAttendanceInput = z.infer<typeof bulkAttendanceSchema>;
 export type CreateLeaveRequestInput = z.infer<typeof createLeaveRequestSchema>;
 export type LeaveDecisionInput = z.infer<typeof leaveDecisionSchema>;
 export type UpsertSalaryInput = z.infer<typeof upsertSalarySchema>;
 export type CreatePayrollRunInput = z.infer<typeof createPayrollRunSchema>;
 export type PayrollActionInput = z.infer<typeof payrollActionSchema>;
+export type CreateTrainingRecordInput = z.infer<typeof createTrainingRecordSchema>;
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+export type UpdateTaskStatusInput = z.infer<typeof updateTaskStatusSchema>;
+export type CreatePerformanceReviewInput = z.infer<typeof createPerformanceReviewSchema>;
+export type ProcessStaffExitInput = z.infer<typeof processStaffExitSchema>;

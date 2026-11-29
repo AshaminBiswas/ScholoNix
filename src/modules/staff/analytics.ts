@@ -69,7 +69,16 @@ export function parseStaffFiltersFromUrl(url: URL): StaffFilterParams {
     "MEDICAL",
     "SUPPORT",
   ]);
-  const validStatus = new Set(["ALL", "ACTIVE", "ON_LEAVE", "INACTIVE", "ARCHIVED"]);
+  const validStatus = new Set([
+    "ALL",
+    "ACTIVE",
+    "ON_LEAVE",
+    "INACTIVE",
+    "RESIGNED",
+    "TERMINATED",
+    "RETIRED",
+    "ARCHIVED",
+  ]);
   const validPortal = new Set(["ALL", "NOT_INVITED", "INVITED", "ACTIVE", "SUSPENDED"]);
   const validSorts = new Set([
     "fullName",
@@ -83,6 +92,7 @@ export function parseStaffFiltersFromUrl(url: URL): StaffFilterParams {
   return {
     search: sp.get("search")?.trim() || undefined,
     category: (validCats.has(catRaw) ? catRaw : "ALL") as "ALL" | StaffCategory,
+    branchId: sp.get("branchId")?.trim() || "ALL",
     department: sp.get("department")?.trim() || "ALL",
     status: (validStatus.has(statusRaw) ? statusRaw : "ALL") as
       | "ALL"
@@ -106,6 +116,7 @@ export function filterAndSortStaff(
 
   const filtered = staff.filter((s) => {
     if (f.category && f.category !== "ALL" && s.staffCategory !== f.category) return false;
+    if (f.branchId && f.branchId !== "ALL" && s.branchId !== f.branchId) return false;
     if (f.status && f.status !== "ALL" && s.status !== f.status) return false;
     if (f.portalStatus && f.portalStatus !== "ALL" && s.portalStatus !== f.portalStatus) {
       return false;
@@ -148,15 +159,26 @@ export function filterAndSortStaff(
 
 export function computeStaffAnalytics(params: {
   staff: StaffMemberRecord[];
+  directoryTotal?: number;
   maxStaffLimit: number;
   todayAttendance?: StaffAttendanceEntry[];
   leaveRequests?: StaffLeaveRequestRecord[];
   payrollRuns?: PayrollRunRecord[];
+  openTasksCount?: number;
+  trainingRecordsCount?: number;
 }): StaffDashboardAnalytics {
-  const { staff, maxStaffLimit, todayAttendance = [], leaveRequests = [], payrollRuns = [] } =
-    params;
+  const {
+    staff,
+    directoryTotal,
+    maxStaffLimit,
+    todayAttendance = [],
+    leaveRequests = [],
+    payrollRuns = [],
+    openTasksCount = 0,
+    trainingRecordsCount = 0,
+  } = params;
 
-  const totalStaff = staff.length;
+  const totalStaff = directoryTotal ?? staff.length;
   const activeList = staff.filter((s) => s.status === "ACTIVE");
   const activeStaff = activeList.length;
   const onLeaveCount = staff.filter((s) => s.status === "ON_LEAVE").length;
@@ -246,6 +268,8 @@ export function computeStaffAnalytics(params: {
       presentTodayCount,
       pendingLeavesCount,
       latestMonthlyPayrollPaise,
+      openTasksCount,
+      trainingRecordsCount,
     },
     categorySlices,
     portalSlices,

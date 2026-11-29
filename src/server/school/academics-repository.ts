@@ -443,10 +443,8 @@ class AcademicsRepository extends BaseTenantRepository {
     }
 
     return singleFlightAcademics(`${schoolId}:${cacheKey}`, async () => {
-      const [studentSnap, parentSnap] = await Promise.all([
-        studentRepository.getSnapshot(schoolId, options),
-        parentRepository.getSnapshot(schoolId, options),
-      ]);
+      const studentSnap = await studentRepository.getSnapshot(schoolId, options);
+      const parentSnap = await parentRepository.getSnapshot(schoolId, options);
 
       if (await authRepository.canUsePrismaForPlatform()) {
         const dbData = await runTenantAcademicTx(

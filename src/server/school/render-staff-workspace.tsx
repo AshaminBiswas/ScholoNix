@@ -104,6 +104,9 @@ export async function renderSchoolStaffWorkspacePage({
             canPayrollWrite: hasPermission(permActor, "staff:payroll:write"),
             canPayrollApprove: hasPermission(permActor, "staff:payroll:approve"),
             canExport: hasPermission(permActor, "staff:export"),
+            canTasksWrite: hasPermission(permActor, "staff:tasks:write"),
+            canReviewsWrite: hasPermission(permActor, "staff:reviews:write"),
+            canExit: hasPermission(permActor, "staff:exit"),
           }}
         />
       </SchoolWorkspaceShell>

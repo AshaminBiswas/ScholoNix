@@ -6,6 +6,7 @@ import { STAFF_CATEGORIES } from "../schemas";
 import { formatPaiseToInr } from "../analytics";
 import type {
   PayrollRunRecord,
+  SchoolBranchRecord,
   StaffCategory,
   StaffEmploymentType,
   StaffLeaveRequestRecord,
@@ -26,6 +27,7 @@ const MODAL_SHELL_CLASS =
 export function AddEditStaffModal({
   open,
   staff,
+  branches = [],
   shifts,
   departments,
   onClose,
@@ -33,6 +35,7 @@ export function AddEditStaffModal({
 }: {
   open: boolean;
   staff?: StaffMemberRecord | null;
+  branches?: SchoolBranchRecord[];
   shifts: StaffShiftRecord[];
   departments: string[];
   onClose: () => void;
@@ -48,6 +51,7 @@ export function AddEditStaffModal({
   const [department, setDepartment] = useState("Operations");
   const [designation, setDesignation] = useState("Staff");
   const [employmentType, setEmploymentType] = useState<StaffEmploymentType>("FULL_TIME");
+  const [branchId, setBranchId] = useState<string>("");
   const [shiftId, setShiftId] = useState<string>("");
   const [qualification, setQualification] = useState("");
   const [experienceYears, setExperienceYears] = useState(0);
@@ -80,6 +84,7 @@ export function AddEditStaffModal({
       setDepartment(staff.department);
       setDesignation(staff.designation);
       setEmploymentType(staff.employmentType);
+      setBranchId(staff.branchId ?? "");
       setShiftId(staff.shiftId ?? "");
       setQualification(staff.qualification ?? "");
       setExperienceYears(staff.experienceYears);
@@ -102,6 +107,7 @@ export function AddEditStaffModal({
       setDepartment(departments[0] ?? "Operations");
       setDesignation("Office Executive");
       setEmploymentType("FULL_TIME");
+      setBranchId(branches.find((b) => b.isMain)?.id ?? branches[0]?.id ?? "");
       setShiftId(shifts.find((s) => s.isDefault)?.id ?? shifts[0]?.id ?? "");
       setQualification("");
       setExperienceYears(0);
@@ -115,7 +121,7 @@ export function AddEditStaffModal({
       setStatus("ACTIVE");
       setNotes("");
     }
-  }, [open, staff, departments, shifts]);
+  }, [open, staff, departments, shifts, branches]);
 
   useEffect(() => {
     if (!open) return;
@@ -146,6 +152,7 @@ export function AddEditStaffModal({
         department: department.trim() || "Operations",
         designation: designation.trim() || "Staff",
         employmentType,
+        branchId: branchId || null,
         shiftId: shiftId || null,
         qualification: qualification.trim() || null,
         experienceYears: Number.isFinite(experienceYears) ? Math.max(0, experienceYears) : 0,
@@ -318,6 +325,24 @@ export function AddEditStaffModal({
               />
             </div>
 
+            {branches.length > 0 && (
+              <div>
+                <label className={LABEL_CLASS}>Branch / Campus</label>
+                <select
+                  value={branchId}
+                  onChange={(e) => setBranchId(e.target.value)}
+                  className={INPUT_CLASS}
+                >
+                  <option value="">Main / All Branches</option>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} ({b.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div>
               <label className={LABEL_CLASS}>Assigned Shift</label>
               <select
@@ -447,6 +472,9 @@ export function AddEditStaffModal({
                   <option value="ACTIVE">Active</option>
                   <option value="ON_LEAVE">On Leave</option>
                   <option value="INACTIVE">Inactive</option>
+                  <option value="RESIGNED">Resigned</option>
+                  <option value="RETIRED">Retired</option>
+                  <option value="TERMINATED">Terminated</option>
                   <option value="ARCHIVED">Archived</option>
                 </select>
               </div>

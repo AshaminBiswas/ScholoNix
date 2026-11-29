@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client";
  */
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  prismaUrl: string | undefined;
 };
 
 function buildResolvedDatabaseUrl(): string | undefined {
@@ -18,34 +19,52 @@ function buildResolvedDatabaseUrl(): string | undefined {
       process.env.VERCEL_ENV ||
       process.env.AWS_LAMBDA_FUNCTION_NAME,
   );
-  // In persistent local/container Node servers, connection_limit=1 serializes concurrent
-  // SSR/auth/dashboard Prisma calls over remote poolers and can cause 10s timeouts.
-  if (!isServerless && /[?&]connection_limit=1(?:&|$)/i.test(raw)) {
-    return raw.replace(/([?&])connection_limit=1(&|$)/i, "$1connection_limit=5$2");
+
+  try {
+    const parsed = new URL(raw);
+    const minLimit = isServerless ? 5 : 10;
+    const currentLimit = Number(parsed.searchParams.get("connection_limit") || "0");
+    if (!currentLimit || currentLimit < minLimit) {
+      parsed.searchParams.set("connection_limit", String(minLimit));
+    }
+    const currentPoolTimeout = Number(parsed.searchParams.get("pool_timeout") || "0");
+    if (!currentPoolTimeout || currentPoolTimeout < 20) {
+      parsed.searchParams.set("pool_timeout", "20");
+    }
+    return parsed.toString();
+  } catch {
+    if (/[?&]connection_limit=1(?:&|$)/i.test(raw)) {
+      return raw.replace(
+        /([?&])connection_limit=1(&|$)/i,
+        `$1connection_limit=${isServerless ? 5 : 10}$2`,
+      );
+    }
+    return raw;
   }
-  return raw;
 }
 
 const resolvedDatabaseUrl = buildResolvedDatabaseUrl();
 
 export const db: PrismaClient =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    ...(resolvedDatabaseUrl
-      ? { datasources: { db: { url: resolvedDatabaseUrl } } }
-      : {}),
-    transactionOptions: {
-      maxWait: 10_000,
-      timeout: 25_000,
-    },
-    log:
-      process.env.NODE_ENV === "development"
-        ? [
-            { emit: "stdout", level: "warn" },
-            { emit: "stdout", level: "error" },
-          ]
-        : [{ emit: "stdout", level: "error" }],
-  });
+  globalForPrisma.prisma && globalForPrisma.prismaUrl === resolvedDatabaseUrl
+    ? globalForPrisma.prisma
+    : new PrismaClient({
+        ...(resolvedDatabaseUrl
+          ? { datasources: { db: { url: resolvedDatabaseUrl } } }
+          : {}),
+        transactionOptions: {
+          maxWait: 10_000,
+          timeout: 25_000,
+        },
+        log:
+          process.env.NODE_ENV === "development"
+            ? [
+                { emit: "stdout", level: "warn" },
+                { emit: "stdout", level: "error" },
+              ]
+            : [{ emit: "stdout", level: "error" }],
+      });
 
 // Cache PrismaClient across module reloads and warm serverless container invocations
 globalForPrisma.prisma = db;
+globalForPrisma.prismaUrl = resolvedDatabaseUrl;

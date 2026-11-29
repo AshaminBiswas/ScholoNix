@@ -1,9 +1,11 @@
 export type StaffNavSection =
   | "directory"
   | "departments"
+  | "organization"
   | "attendance"
   | "leaves"
   | "payroll"
+  | "growth"
   | "profile";
 
 export type StaffCategory =
@@ -18,7 +20,14 @@ export type StaffCategory =
   | "SUPPORT";
 
 export type StaffEmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACT";
-export type StaffLifecycleStatus = "ACTIVE" | "ON_LEAVE" | "INACTIVE" | "ARCHIVED";
+export type StaffLifecycleStatus =
+  | "ACTIVE"
+  | "ON_LEAVE"
+  | "INACTIVE"
+  | "RESIGNED"
+  | "TERMINATED"
+  | "RETIRED"
+  | "ARCHIVED";
 export type StaffPortalStatus = "NOT_INVITED" | "INVITED" | "ACTIVE" | "SUSPENDED";
 export type StaffAttendanceStatus =
   | "PRESENT"
@@ -29,6 +38,9 @@ export type StaffAttendanceStatus =
   | "HOLIDAY";
 export type StaffLeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type PayrollRunStatus = "DRAFT" | "APPROVED" | "PAID";
+export type TrainingRecordType = "FDP" | "WORKSHOP" | "CERTIFICATION" | "PUBLICATION";
+export type StaffTaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type StaffTaskStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED";
 
 export type StaffSortField =
   | "fullName"
@@ -37,6 +49,16 @@ export type StaffSortField =
   | "department"
   | "status"
   | "createdAt";
+
+export interface SchoolBranchRecord {
+  id: string;
+  schoolId: string;
+  name: string;
+  code: string;
+  city: string | null;
+  isMain: boolean;
+  status: string;
+}
 
 export interface StaffShiftRecord {
   id: string;
@@ -54,6 +76,8 @@ export interface StaffMemberRecord {
   schoolId: string;
   userId: string | null;
   teacherProfileId: string | null;
+  branchId: string | null;
+  branchName: string | null;
   shiftId: string | null;
   shiftName: string | null;
   reportingManagerId: string | null;
@@ -77,6 +101,8 @@ export interface StaffMemberRecord {
   panMasked: string | null;
   portalStatus: StaffPortalStatus;
   status: StaffLifecycleStatus;
+  exitDate: string | null;
+  exitReason: string | null;
   notes: string | null;
   salaryNetPaise: number | null;
   createdAt: string;
@@ -92,6 +118,29 @@ export interface StaffAttendanceEntry {
   checkInTime: string | null;
   checkOutTime: string | null;
   remarks: string | null;
+}
+
+export interface StaffQrSessionRecord {
+  id: string;
+  schoolId: string;
+  branchId: string | null;
+  branchName: string | null;
+  nonce: string;
+  qrPayload: string;
+  issuedByName: string;
+  expiresAt: string;
+  revokedAt: string | null;
+}
+
+export interface StaffQrScanRecord {
+  id: string;
+  schoolId: string;
+  sessionId: string;
+  staffId: string;
+  staffName: string;
+  employeeCode: string;
+  eventType: "CHECK_IN" | "CHECK_OUT";
+  occurredAt: string;
 }
 
 export interface StaffLeaveTypeRecord {
@@ -114,6 +163,21 @@ export interface StaffLeaveBalanceRecord {
   year: number;
   allocatedHalf: number;
   usedHalf: number;
+}
+
+export interface StaffLeaveTransactionRecord {
+  id: string;
+  schoolId: string;
+  staffId: string;
+  staffName: string;
+  leaveTypeCode: string;
+  year: number;
+  transactionType: string;
+  deltaHalf: number;
+  balanceAfterHalf: number;
+  referenceId: string | null;
+  remarks: string | null;
+  createdAt: string;
 }
 
 export interface StaffLeaveRequestRecord {
@@ -197,9 +261,64 @@ export interface PayrollRunRecord {
   createdAt: string;
 }
 
+export interface StaffTrainingRecordItem {
+  id: string;
+  schoolId: string;
+  staffId: string;
+  staffName: string;
+  recordType: TrainingRecordType;
+  title: string;
+  organizer: string;
+  completedAt: string | null;
+  hoursOrCount: number;
+  referenceUrl: string | null;
+  status: string;
+}
+
+export interface StaffTaskRecord {
+  id: string;
+  schoolId: string;
+  staffId: string;
+  staffName: string;
+  title: string;
+  description: string | null;
+  priority: StaffTaskPriority;
+  dueDate: string | null;
+  status: StaffTaskStatus;
+  assignedByName: string;
+  completedAt: string | null;
+}
+
+export interface StaffPerformanceReviewRecord {
+  id: string;
+  schoolId: string;
+  staffId: string;
+  staffName: string;
+  reviewPeriod: string;
+  rating: number;
+  reviewerName: string;
+  goals: string | null;
+  feedback: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface StaffStatusHistoryRecord {
+  id: string;
+  schoolId: string;
+  staffId: string;
+  oldStatus: string;
+  newStatus: string;
+  reason: string;
+  clearanceDone: boolean;
+  changedByName: string;
+  createdAt: string;
+}
+
 export interface StaffFilterParams {
   search?: string;
   category?: "ALL" | StaffCategory;
+  branchId?: "ALL" | string;
   department?: string;
   status?: "ALL" | StaffLifecycleStatus;
   portalStatus?: "ALL" | StaffPortalStatus;
@@ -221,6 +340,8 @@ export interface StaffDashboardAnalytics {
     presentTodayCount: number;
     pendingLeavesCount: number;
     latestMonthlyPayrollPaise: number;
+    openTasksCount?: number;
+    trainingRecordsCount?: number;
   };
   categorySlices: Array<{ label: string; count: number; percentage: number; color: string }>;
   portalSlices: Array<{ label: string; count: number; percentage: number; color: string }>;
@@ -239,12 +360,26 @@ export interface StaffWorkspaceSnapshot {
   maxStaffLimit: number;
   attendanceDate: string;
   staff: StaffMemberRecord[];
+  directoryPagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  branches?: SchoolBranchRecord[];
   shifts: StaffShiftRecord[];
   todayAttendance: StaffAttendanceEntry[];
+  activeQrSession?: StaffQrSessionRecord | null;
+  qrScanEvents?: StaffQrScanRecord[];
   leaveTypes: StaffLeaveTypeRecord[];
   leaveBalances: StaffLeaveBalanceRecord[];
+  leaveTransactions?: StaffLeaveTransactionRecord[];
   leaveRequests: StaffLeaveRequestRecord[];
   salaryStructures: StaffSalaryRecord[];
   payrollRuns: PayrollRunRecord[];
+  trainingRecords?: StaffTrainingRecordItem[];
+  tasks?: StaffTaskRecord[];
+  performanceReviews?: StaffPerformanceReviewRecord[];
+  statusHistory?: StaffStatusHistoryRecord[];
   departments: string[];
 }

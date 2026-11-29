@@ -2,16 +2,23 @@ import "server-only";
 import { authorize, hasPermission } from "@/server/authorization/permissions";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
-import { computeStaffAnalytics, filterAndSortStaff } from "@/modules/staff/analytics";
+import { computeStaffAnalytics } from "@/modules/staff/analytics";
 import type {
   PayrollRunRecord,
+  SchoolBranchRecord,
   StaffAttendanceEntry,
   StaffDashboardAnalytics,
   StaffFilterParams,
   StaffLeaveRequestRecord,
   StaffMemberRecord,
+  StaffPerformanceReviewRecord,
+  StaffQrScanRecord,
+  StaffQrSessionRecord,
   StaffSalaryRecord,
   StaffShiftRecord,
+  StaffTaskRecord,
+  StaffTaskStatus,
+  StaffTrainingRecordItem,
   StaffWorkspaceSnapshot,
 } from "@/modules/staff/types";
 import type {
@@ -19,11 +26,18 @@ import type {
   BulkImportStaffInput,
   CreateLeaveRequestInput,
   CreatePayrollRunInput,
+  CreatePerformanceReviewInput,
   CreateStaffInput,
+  CreateTaskInput,
+  CreateTrainingRecordInput,
+  IssueQrSessionInput,
   LeaveDecisionInput,
   PayrollActionInput,
+  ProcessStaffExitInput,
+  ScanQrAttendanceInput,
   StaffPortalActionInput,
   UpdateStaffInput,
+  UpsertBranchInput,
   UpsertSalaryInput,
   UpsertShiftInput,
 } from "@/modules/staff/schemas";
@@ -77,16 +91,27 @@ export const staffService = {
     snapshot: StaffWorkspaceSnapshot;
     analytics: StaffDashboardAnalytics;
     filteredStaff: StaffMemberRecord[];
+    pagination: { total: number; page: number; pageSize: number; totalPages: number };
   }> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:read",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
 
+    const asPlatformAdmin = isPlatformRole(actor.role);
     const rawSnapshot = await staffRepository.getSnapshot(actor.schoolId, {
-      asPlatformAdmin: isPlatformRole(actor.role),
+      asPlatformAdmin,
       attendanceDate: options?.attendanceDate,
     });
+
+    const paged = filters
+      ? await staffRepository.queryPaginatedDirectory(actor.schoolId, filters, { asPlatformAdmin })
+      : {
+          staff: rawSnapshot.staff,
+          ...(rawSnapshot.directoryPagination ?? {
+            total: rawSnapshot.staff.length,
+            page: 1,
+            pageSize: 50,
+            totalPages: 1,
+          }),
+        };
 
     const canReadPayroll = hasPermission(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
@@ -96,40 +121,59 @@ export const staffService = {
     const safeStaff = rawSnapshot.staff.map((s) =>
       redactSensitiveStaffFields(actor, s, canReadPayroll),
     );
+    const safeFiltered = paged.staff.map((s) =>
+      redactSensitiveStaffFields(actor, s, canReadPayroll),
+    );
+
     const snapshot: StaffWorkspaceSnapshot = {
       ...rawSnapshot,
-      staff: safeStaff,
+      staff: filters ? safeFiltered : safeStaff,
+      directoryPagination: {
+        total: paged.total,
+        page: paged.page,
+        pageSize: paged.pageSize,
+        totalPages: paged.totalPages,
+      },
       salaryStructures: canReadPayroll ? rawSnapshot.salaryStructures : [],
       payrollRuns: canReadPayroll ? rawSnapshot.payrollRuns : [],
     };
 
     const analytics = computeStaffAnalytics({
       staff: snapshot.staff,
+      directoryTotal: rawSnapshot.directoryPagination?.total ?? snapshot.staff.length,
       maxStaffLimit: snapshot.maxStaffLimit,
       todayAttendance: snapshot.todayAttendance,
       leaveRequests: snapshot.leaveRequests,
       payrollRuns: snapshot.payrollRuns,
+      openTasksCount: (snapshot.tasks ?? []).filter((t) => t.status !== "COMPLETED").length,
+      trainingRecordsCount: (snapshot.trainingRecords ?? []).length,
     });
-    const filteredStaff = filterAndSortStaff(snapshot.staff, filters);
 
     logger.info(
       {
         schoolId: actor.schoolId,
         actorId: actor.userId,
-        totalStaff: snapshot.staff.length,
+        totalStaff: analytics.kpis.totalStaff,
         attendanceDate: snapshot.attendanceDate,
       },
-      "Staff management workspace loaded",
+      "Enterprise Staff HRMS workspace loaded",
     );
 
-    return { snapshot, analytics, filteredStaff };
+    return {
+      snapshot,
+      analytics,
+      filteredStaff: safeFiltered,
+      pagination: {
+        total: paged.total,
+        page: paged.page,
+        pageSize: paged.pageSize,
+        totalPages: paged.totalPages,
+      },
+    };
   },
 
   async getStaffDetail(actor: StaffActorContext, staffId: string): Promise<StaffMemberRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:read",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
     const staff = await staffRepository.getStaffById(actor.schoolId, staffId, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
@@ -140,18 +184,11 @@ export const staffService = {
     return redactSensitiveStaffFields(actor, staff, canReadPayroll);
   },
 
-  async createStaff(
-    actor: StaffActorContext,
-    input: CreateStaffInput,
-  ): Promise<StaffMemberRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:write",
-    );
+  async createStaff(actor: StaffActorContext, input: CreateStaffInput): Promise<StaffMemberRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
     const created = await staffRepository.createStaffMember(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -166,7 +203,6 @@ export const staffService = {
         department: created.department,
       },
     });
-
     return created;
   },
 
@@ -174,14 +210,10 @@ export const staffService = {
     actor: StaffActorContext,
     input: BulkImportStaffInput,
   ): Promise<{ imported: number; skipped: number; staff: StaffMemberRecord[] }> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:write",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
     const res = await staffRepository.bulkImportStaff(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -192,7 +224,6 @@ export const staffService = {
       userAgent: actor.userAgent,
       details: { imported: res.imported, skipped: res.skipped },
     });
-
     return res;
   },
 
@@ -201,14 +232,10 @@ export const staffService = {
     staffId: string,
     input: UpdateStaffInput,
   ): Promise<StaffMemberRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:write",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
     const updated = await staffRepository.updateStaffMember(actor.schoolId, staffId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -217,12 +244,34 @@ export const staffService = {
       entityId: updated.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: {
-        staffCategory: updated.staffCategory,
-        status: updated.status,
-      },
+      details: { staffCategory: updated.staffCategory, status: updated.status },
     });
+    return updated;
+  },
 
+  async processStaffExit(
+    actor: StaffActorContext,
+    staffId: string,
+    input: ProcessStaffExitInput,
+  ): Promise<StaffMemberRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:exit");
+    const updated = await staffRepository.processStaffExit(
+      actor.schoolId,
+      staffId,
+      actor.userName,
+      input,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_EXIT_PROCESSED",
+      entityType: "staff_members",
+      entityId: updated.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { newStatus: input.newStatus, exitDate: input.exitDate, clearanceDone: input.clearanceDone },
+    });
     return updated;
   },
 
@@ -231,14 +280,10 @@ export const staffService = {
     staffId: string,
     input: StaffPortalActionInput,
   ): Promise<StaffMemberRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:portal",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:portal");
     const updated = await staffRepository.updatePortalAccess(actor.schoolId, staffId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -247,28 +292,37 @@ export const staffService = {
       entityId: updated.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: {
-        action: input.action,
-        portalRole: input.portalRole ?? "AUTO",
-        portalStatus: updated.portalStatus,
-      },
+      details: { action: input.action, portalStatus: updated.portalStatus },
     });
-
     return updated;
   },
 
-  async upsertShift(
+  async upsertBranch(
     actor: StaffActorContext,
-    input: UpsertShiftInput,
-  ): Promise<StaffShiftRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:write",
-    );
+    input: UpsertBranchInput,
+  ): Promise<SchoolBranchRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
+    const branch = await staffRepository.upsertBranch(actor.schoolId, input, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "SCHOOL_BRANCH_UPSERTED",
+      entityType: "school_branches",
+      entityId: branch.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { name: branch.name, code: branch.code },
+    });
+    return branch;
+  },
+
+  async upsertShift(actor: StaffActorContext, input: UpsertShiftInput): Promise<StaffShiftRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
     const shift = await staffRepository.upsertShift(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -277,10 +331,61 @@ export const staffService = {
       entityId: shift.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: { name: shift.name, startTime: shift.startTime, endTime: shift.endTime },
+      details: { name: shift.name },
     });
-
     return shift;
+  },
+
+  async issueQrSession(
+    actor: StaffActorContext,
+    input: IssueQrSessionInput,
+  ): Promise<StaffQrSessionRecord> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "staff:attendance:write",
+    );
+    const session = await staffRepository.issueQrSession(
+      actor.schoolId,
+      actor.userId,
+      actor.userName,
+      input,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_QR_SESSION_ISSUED",
+      entityType: "staff_qr_sessions",
+      entityId: session.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { expiresAt: session.expiresAt },
+    });
+    return session;
+  },
+
+  async scanQrAttendance(
+    actor: StaffActorContext,
+    input: ScanQrAttendanceInput,
+  ): Promise<{ scan: StaffQrScanRecord; attendance: StaffAttendanceEntry }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "staff:read",
+    );
+    const res = await staffRepository.scanQrAttendance(actor.schoolId, actor.userId, input, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_QR_SCANNED",
+      entityType: "staff_qr_scan_events",
+      entityId: res.scan.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { staffId: input.staffId, eventType: input.eventType },
+    });
+    return res;
   },
 
   async saveBulkAttendance(
@@ -294,7 +399,6 @@ export const staffService = {
     const saved = await staffRepository.saveBulkAttendance(actor.schoolId, actor.userId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -305,7 +409,6 @@ export const staffService = {
       userAgent: actor.userAgent,
       details: { date: input.attendanceDate, count: saved.length },
     });
-
     return saved;
   },
 
@@ -313,14 +416,10 @@ export const staffService = {
     actor: StaffActorContext,
     input: CreateLeaveRequestInput,
   ): Promise<StaffLeaveRequestRecord> {
-    authorize(
-      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
-      "staff:read",
-    );
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
     const created = await staffRepository.createLeaveRequest(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -329,13 +428,8 @@ export const staffService = {
       entityId: created.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: {
-        staffId: created.staffId,
-        leaveType: created.leaveTypeCode,
-        halfDaysCount: created.halfDaysCount,
-      },
+      details: { staffId: created.staffId, leaveType: created.leaveTypeCode },
     });
-
     return created;
   },
 
@@ -356,7 +450,6 @@ export const staffService = {
       input,
       { asPlatformAdmin: isPlatformRole(actor.role) },
     );
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -367,7 +460,6 @@ export const staffService = {
       userAgent: actor.userAgent,
       details: { decision: input.decision, staffId: updated.staffId },
     });
-
     return updated;
   },
 
@@ -383,7 +475,6 @@ export const staffService = {
     const rec = await staffRepository.upsertSalaryStructure(actor.schoolId, staffId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -394,7 +485,6 @@ export const staffService = {
       userAgent: actor.userAgent,
       details: { staffId, netTemplatePaise: rec.netTemplatePaise },
     });
-
     return rec;
   },
 
@@ -409,7 +499,6 @@ export const staffService = {
     const run = await staffRepository.createPayrollRun(actor.schoolId, actor.userId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -418,14 +507,8 @@ export const staffService = {
       entityId: run.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: {
-        year: run.year,
-        month: run.month,
-        totalStaff: run.totalStaff,
-        totalNetPaise: run.totalNetPaise,
-      },
+      details: { year: run.year, month: run.month, totalNetPaise: run.totalNetPaise },
     });
-
     return run;
   },
 
@@ -446,7 +529,6 @@ export const staffService = {
       input,
       { asPlatformAdmin: isPlatformRole(actor.role) },
     );
-
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
@@ -457,7 +539,86 @@ export const staffService = {
       userAgent: actor.userAgent,
       details: { status: run.status, totalNetPaise: run.totalNetPaise },
     });
-
     return run;
+  },
+
+  async createTrainingRecord(
+    actor: StaffActorContext,
+    input: CreateTrainingRecordInput,
+  ): Promise<StaffTrainingRecordItem> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
+    const rec = await staffRepository.createTrainingRecord(actor.schoolId, input, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_TRAINING_RECORDED",
+      entityType: "staff_training_records",
+      entityId: rec.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { recordType: rec.recordType, title: rec.title },
+    });
+    return rec;
+  },
+
+  async createTask(actor: StaffActorContext, input: CreateTaskInput): Promise<StaffTaskRecord> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "staff:tasks:write",
+    );
+    const task = await staffRepository.createTask(actor.schoolId, actor.userName, input, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_TASK_ASSIGNED",
+      entityType: "staff_task_assignments",
+      entityId: task.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { staffId: task.staffId, priority: task.priority },
+    });
+    return task;
+  },
+
+  async updateTaskStatus(
+    actor: StaffActorContext,
+    taskId: string,
+    status: StaffTaskStatus,
+  ): Promise<StaffTaskRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
+    return staffRepository.updateTaskStatus(actor.schoolId, taskId, status, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+  },
+
+  async createPerformanceReview(
+    actor: StaffActorContext,
+    input: CreatePerformanceReviewInput,
+  ): Promise<StaffPerformanceReviewRecord> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "staff:reviews:write",
+    );
+    const review = await staffRepository.createPerformanceReview(
+      actor.schoolId,
+      actor.userName,
+      input,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_PERFORMANCE_REVIEWED",
+      entityType: "staff_performance_reviews",
+      entityId: review.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { staffId: review.staffId, rating: review.rating },
+    });
+    return review;
   },
 };

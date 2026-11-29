@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Award,
   Building2,
   CalendarCheck,
   CalendarClock,
   Check,
-  Clock,
   Download,
   Edit3,
   Eye,
@@ -32,6 +32,7 @@ import {
 import { STAFF_CATEGORIES } from "../schemas";
 import type {
   PayrollRunRecord,
+  SchoolBranchRecord,
   StaffAttendanceEntry,
   StaffAttendanceStatus,
   StaffCategory,
@@ -41,8 +42,13 @@ import type {
   StaffMemberRecord,
   StaffNavSection,
   StaffPayslipRecord,
+  StaffPerformanceReviewRecord,
   StaffPortalStatus,
+  StaffQrScanRecord,
+  StaffQrSessionRecord,
   StaffSalaryRecord,
+  StaffTaskRecord,
+  StaffTrainingRecordItem,
   StaffWorkspaceSnapshot,
 } from "../types";
 import {
@@ -54,6 +60,13 @@ import {
   SalaryStructureModal,
   ShiftManagerModal,
 } from "./staff-modals";
+import {
+  GrowthAndFdpPanel,
+  LeaveLedgerPanel,
+  OrganizationBranchesPanel,
+  QrAttendanceTerminalCard,
+  StaffExitModal,
+} from "./staff-enterprise-panels";
 import { StaffProfileDossier } from "./staff-profile-dossier";
 
 interface StaffManagementWorkspaceProps {
@@ -70,6 +83,9 @@ interface StaffManagementWorkspaceProps {
     canPayrollWrite: boolean;
     canPayrollApprove: boolean;
     canExport: boolean;
+    canTasksWrite?: boolean;
+    canReviewsWrite?: boolean;
+    canExit?: boolean;
   };
 }
 
@@ -88,9 +104,12 @@ export function StaffManagementWorkspace({
   // Filters
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | StaffCategory>("ALL");
+  const [branchFilter, setBranchFilter] = useState("ALL");
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | StaffLifecycleStatus>("ALL");
   const [portalFilter, setPortalFilter] = useState<"ALL" | StaffPortalStatus>("ALL");
+  const [page, setPage] = useState(initialSnapshot.directoryPagination?.page ?? 1);
+  const [loadingPage, setLoadingPage] = useState(false);
 
   // Attendance Editor State
   const [attendanceDate, setAttendanceDate] = useState(initialSnapshot.attendanceDate);
@@ -102,6 +121,7 @@ export function StaffManagementWorkspace({
   // Modals & UI feedback
   const [addEditOpen, setAddEditOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMemberRecord | null>(null);
+  const [exitTarget, setExitTarget] = useState<StaffMemberRecord | null>(null);
   const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [shiftModalOpen, setShiftModalOpen] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
@@ -151,27 +171,43 @@ export function StaffManagementWorkspace({
     setAnalytics(
       computeStaffAnalytics({
         staff: nextSnap.staff,
+        directoryTotal: nextSnap.directoryPagination?.total ?? nextSnap.staff.length,
         maxStaffLimit: nextSnap.maxStaffLimit,
         todayAttendance: nextSnap.todayAttendance,
         leaveRequests: nextSnap.leaveRequests,
         payrollRuns: nextSnap.payrollRuns,
+        openTasksCount: (nextSnap.tasks ?? []).filter((t) => t.status !== "COMPLETED").length,
+        trainingRecordsCount: (nextSnap.trainingRecords ?? []).length,
       }),
     );
   };
 
-  const refreshFromApi = async (dateOverride?: string) => {
+  const refreshFromApi = async (dateOverride?: string, targetPage?: number) => {
+    const requestedPage = targetPage ?? page;
+    setLoadingPage(true);
     try {
-      const url = dateOverride
-        ? `/api/school/staff?attendanceDate=${encodeURIComponent(dateOverride)}`
-        : "/api/school/staff";
+      const qs = new URLSearchParams();
+      if (dateOverride) qs.set("attendanceDate", dateOverride);
+      qs.set("page", String(requestedPage));
+      qs.set("pageSize", String(snapshot.directoryPagination?.pageSize ?? 50));
+      if (search.trim()) qs.set("search", search.trim());
+      if (categoryFilter !== "ALL") qs.set("category", categoryFilter);
+      if (branchFilter !== "ALL") qs.set("branchId", branchFilter);
+      if (departmentFilter !== "ALL") qs.set("department", departmentFilter);
+      if (statusFilter !== "ALL") qs.set("status", statusFilter);
+      if (portalFilter !== "ALL") qs.set("portalStatus", portalFilter);
+      const url = `/api/school/staff?${qs.toString()}`;
       const res = await fetch(url);
       const data = await res.json();
       if (res.ok && data.snapshot) {
         setSnapshot(data.snapshot as StaffWorkspaceSnapshot);
         setAnalytics(data.analytics as StaffDashboardAnalytics);
+        if (targetPage) setPage(targetPage);
       }
     } catch {
       // Ignore silent background refresh failures
+    } finally {
+      setLoadingPage(false);
     }
   };
 
@@ -196,13 +232,14 @@ export function StaffManagementWorkspace({
       filterAndSortStaff(snapshot.staff, {
         search,
         category: categoryFilter,
+        branchId: branchFilter,
         department: departmentFilter,
         status: statusFilter,
         portalStatus: portalFilter,
         sortBy: "fullName",
         sortDir: "asc",
       }),
-    [snapshot.staff, search, categoryFilter, departmentFilter, statusFilter, portalFilter],
+    [snapshot.staff, search, categoryFilter, branchFilter, departmentFilter, statusFilter, portalFilter],
   );
 
   const selectedStaff = useMemo(
@@ -356,6 +393,7 @@ export function StaffManagementWorkspace({
           },
         ]
       : []),
+    { id: "growth", label: "Tasks, Reviews & FDP", icon: <Award className="h-3.5 w-3.5" /> },
   ];
 
   return (
@@ -468,11 +506,15 @@ export function StaffManagementWorkspace({
           }
           balances={snapshot.leaveBalances.filter((b) => b.staffId === selectedStaff.id)}
           payrollRuns={snapshot.payrollRuns}
+          statusHistory={(snapshot.statusHistory ?? []).filter(
+            (h) => h.staffId === selectedStaff.id,
+          )}
           permissions={{
             canWrite: permissions.canWrite,
             canPortal: permissions.canPortal,
             canPayrollRead: permissions.canPayrollRead,
             canPayrollWrite: permissions.canPayrollWrite,
+            canExit: permissions.canExit ?? permissions.canWrite,
           }}
           portalBusy={portalBusyId === selectedStaff.id}
           onBack={() => switchSection("directory")}
@@ -481,6 +523,7 @@ export function StaffManagementWorkspace({
             setAddEditOpen(true);
           }}
           onOpenSalary={(s) => setSalaryTarget(s)}
+          onOpenExit={(s) => setExitTarget(s)}
           onPortalAction={handlePortalAction}
           onPreviewPayslip={(slip, label) => setPayslipPreview({ slip, label })}
         />
@@ -558,6 +601,21 @@ export function StaffManagementWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {(snapshot.branches ?? []).length > 0 && (
+                  <select
+                    aria-label="Filter by branch"
+                    value={branchFilter}
+                    onChange={(e) => setBranchFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  >
+                    <option value="ALL">All Branches</option>
+                    {(snapshot.branches ?? []).map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name} ({b.code})
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <select
                   aria-label="Filter by category"
                   value={categoryFilter}
@@ -596,6 +654,9 @@ export function StaffManagementWorkspace({
                   <option value="ACTIVE">Active</option>
                   <option value="ON_LEAVE">On Leave</option>
                   <option value="INACTIVE">Inactive</option>
+                  <option value="RESIGNED">Resigned</option>
+                  <option value="RETIRED">Retired</option>
+                  <option value="TERMINATED">Terminated</option>
                   <option value="ARCHIVED">Archived</option>
                 </select>
                 <select
@@ -706,109 +767,93 @@ export function StaffManagementWorkspace({
                 </table>
               </div>
             )}
-          </div>
-        </div>
-      )}
 
-      {/* SECTION 2: DEPARTMENTS & SHIFTS */}
-      {activeSection === "departments" && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
-            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
-              Department Headcount Matrix
-            </h2>
-            <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
-              Cross-functional staffing breakdown across academic, operational, and support departments.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
-                    <th className="py-2 pr-4">Department</th>
-                    <th className="py-2 pr-4">Active / Total</th>
-                    <th className="py-2">Categories</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
-                  {analytics.departmentBreakdown.map((d) => (
-                    <tr key={d.department}>
-                      <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
-                        {d.department}
-                      </td>
-                      <td className="py-3 pr-4 font-mono text-slate-700 dark:text-[#D5DBFA]">
-                        {d.activeStaff} / {d.totalStaff}
-                      </td>
-                      <td className="py-3">
-                        <div className="flex flex-wrap gap-1">
-                          {d.categories.map((cat) => (
-                            <span
-                              key={cat}
-                              className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
-                            >
-                              {cat}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-5`}>
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
-                  Work Shifts
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
-                  Timings and late arrival grace windows.
-                </p>
-              </div>
-              {permissions.canWrite && (
-                <button
-                  type="button"
-                  onClick={() => setShiftModalOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  New Shift
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-2.5">
-              {snapshot.shifts.map((sh) => (
-                <div
-                  key={sh.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">
-                      {sh.name}
-                    </p>
-                    {sh.isDefault && (
-                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                        Default
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    {sh.startTime} &ndash; {sh.endTime} &middot; Grace: {sh.graceMinutes}m
-                  </p>
+            {snapshot.directoryPagination && snapshot.directoryPagination.totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-[#272B4D] dark:text-[#9CA5C7]">
+                <span>
+                  Page {snapshot.directoryPagination.page} of{" "}
+                  {snapshot.directoryPagination.totalPages} ({snapshot.directoryPagination.total} total staff)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={loadingPage || snapshot.directoryPagination.page <= 1}
+                    onClick={() =>
+                      refreshFromApi(undefined, Math.max(1, snapshot.directoryPagination!.page - 1))
+                    }
+                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#272B4D] dark:hover:bg-[#1B1F3F]"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      loadingPage ||
+                      snapshot.directoryPagination.page >= snapshot.directoryPagination.totalPages
+                    }
+                    onClick={() =>
+                      refreshFromApi(
+                        undefined,
+                        Math.min(
+                          snapshot.directoryPagination!.totalPages,
+                          snapshot.directoryPagination!.page + 1,
+                        ),
+                      )
+                    }
+                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#272B4D] dark:hover:bg-[#1B1F3F]"
+                  >
+                    Next
+                  </button>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* SECTION 3: FAST BULK ATTENDANCE */}
+      {/* SECTION 2: DEPARTMENTS, BRANCHES & SHIFTS */}
+      {(activeSection === "departments" || activeSection === "organization") && (
+        <OrganizationBranchesPanel
+          branches={snapshot.branches ?? []}
+          shifts={snapshot.shifts}
+          departmentBreakdown={analytics.departmentBreakdown}
+          canWrite={permissions.canWrite}
+          onBranchSaved={(branch: SchoolBranchRecord) => {
+            recompute({
+              ...snapshot,
+              branches: [
+                branch,
+                ...(snapshot.branches ?? []).filter((b) => b.id !== branch.id),
+              ],
+            });
+            showToast(`Saved branch ${branch.name}`);
+          }}
+          onOpenNewShift={() => setShiftModalOpen(true)}
+        />
+      )}
+
+      {/* SECTION 3: QR TERMINAL + FAST BULK ATTENDANCE */}
       {activeSection === "attendance" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+        <div className="space-y-5">
+          <QrAttendanceTerminalCard
+            branches={snapshot.branches ?? []}
+            staff={snapshot.staff}
+            activeSession={snapshot.activeQrSession ?? null}
+            scanEvents={snapshot.qrScanEvents ?? []}
+            canManageAttendance={permissions.canAttendanceWrite}
+            onSessionIssued={(sess: StaffQrSessionRecord) => {
+              recompute({ ...snapshot, activeQrSession: sess });
+              showToast("Rotating QR attendance session issued");
+            }}
+            onQrScanned={(scan: StaffQrScanRecord) => {
+              recompute({
+                ...snapshot,
+                qrScanEvents: [scan, ...(snapshot.qrScanEvents ?? [])],
+              });
+              showToast(`QR ${scan.eventType} verified for ${scan.staffName}`);
+            }}
+          />
+          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
@@ -951,12 +996,14 @@ export function StaffManagementWorkspace({
               </tbody>
             </table>
           </div>
+          </div>
         </div>
       )}
 
-      {/* SECTION 4: LEAVE REQUESTS */}
+      {/* SECTION 4: LEAVE REQUESTS & IMMUTABLE LEDGER */}
       {activeSection === "leaves" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+        <div>
+          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
@@ -1036,6 +1083,8 @@ export function StaffManagementWorkspace({
               ))}
             </div>
           )}
+          </div>
+          <LeaveLedgerPanel transactions={snapshot.leaveTransactions ?? []} />
         </div>
       )}
 
@@ -1186,12 +1235,51 @@ export function StaffManagementWorkspace({
         </div>
       )}
 
+      {/* SECTION 6: TASKS, PERFORMANCE REVIEWS & FDP / WORKSHOPS */}
+      {activeSection === "growth" && (
+        <GrowthAndFdpPanel
+          staff={snapshot.staff}
+          tasks={snapshot.tasks ?? []}
+          trainingRecords={snapshot.trainingRecords ?? []}
+          reviews={snapshot.performanceReviews ?? []}
+          canTasksWrite={permissions.canTasksWrite ?? permissions.canWrite}
+          canTrainingWrite={permissions.canWrite}
+          canReviewsWrite={permissions.canReviewsWrite ?? permissions.canWrite}
+          onTaskCreated={(task: StaffTaskRecord) => {
+            recompute({ ...snapshot, tasks: [task, ...(snapshot.tasks ?? [])] });
+            showToast(`Assigned task: ${task.title}`);
+          }}
+          onTaskUpdated={(task: StaffTaskRecord) => {
+            recompute({
+              ...snapshot,
+              tasks: (snapshot.tasks ?? []).map((t) => (t.id === task.id ? task : t)),
+            });
+            showToast(`Task updated to ${task.status}`);
+          }}
+          onTrainingCreated={(rec: StaffTrainingRecordItem) => {
+            recompute({
+              ...snapshot,
+              trainingRecords: [rec, ...(snapshot.trainingRecords ?? [])],
+            });
+            showToast(`Logged ${rec.recordType}: ${rec.title}`);
+          }}
+          onReviewCreated={(rev: StaffPerformanceReviewRecord) => {
+            recompute({
+              ...snapshot,
+              performanceReviews: [rev, ...(snapshot.performanceReviews ?? [])],
+            });
+            showToast(`Saved appraisal (${rev.rating}/5) for ${rev.staffName}`);
+          }}
+        />
+      )}
+
       {/* Modals */}
       <AddEditStaffModal
         open={addEditOpen}
         staff={editingStaff}
         shifts={snapshot.shifts}
         departments={snapshot.departments}
+        branches={snapshot.branches ?? []}
         onClose={() => {
           setAddEditOpen(false);
           setEditingStaff(null);
@@ -1267,6 +1355,19 @@ export function StaffManagementWorkspace({
         schoolName={snapshot.schoolName}
         periodLabel={payslipPreview?.label ?? ""}
         onClose={() => setPayslipPreview(null)}
+      />
+
+      <StaffExitModal
+        staff={exitTarget}
+        onClose={() => setExitTarget(null)}
+        onExited={(updated: StaffMemberRecord) => {
+          recompute({
+            ...snapshot,
+            staff: snapshot.staff.map((m) => (m.id === updated.id ? updated : m)),
+          });
+          setExitTarget(null);
+          showToast(`Archived separation lifecycle for ${updated.fullName}`);
+        }}
       />
     </div>
   );

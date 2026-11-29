@@ -45,6 +45,9 @@ export type Permission =
   | "staff:payroll:write"
   | "staff:payroll:approve"
   | "staff:export"
+  | "staff:tasks:write"
+  | "staff:reviews:write"
+  | "staff:exit"
   | "admissions:read"
   | "admissions:write"
   | "admissions:verify"
@@ -93,6 +96,9 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "staff:payroll:write",
   "staff:payroll:approve",
   "staff:export",
+  "staff:tasks:write",
+  "staff:reviews:write",
+  "staff:exit",
   "admissions:read",
   "admissions:write",
   "admissions:verify",
@@ -155,6 +161,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "staff:read",
     "staff:write",
     "staff:attendance:write",
+    "staff:tasks:write",
     "staff:export",
     "admissions:read",
     "admissions:write",

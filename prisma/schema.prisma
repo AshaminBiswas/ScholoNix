@@ -162,6 +162,14 @@ model School {
   staffSalaryStructures         StaffSalaryStructure[]
   payrollRuns                   PayrollRun[]
   staffPayslips                 StaffPayslip[]
+  schoolBranches                SchoolBranch[]
+  staffQrSessions               StaffQrSession[]
+  staffQrScanEvents             StaffQrScanEvent[]
+  staffLeaveTransactions        StaffLeaveTransaction[]
+  staffTrainingRecords          StaffTrainingRecord[]
+  staffTasks                    StaffTaskAssignment[]
+  staffPerformanceReviews       StaffPerformanceReview[]
+  staffStatusHistory            StaffStatusHistory[]
   attendanceSetting             AttendanceSetting?
   attendanceSessions            AttendanceSession[]
   attendanceEntries             AttendanceEntry[]
@@ -1413,6 +1421,7 @@ model StaffMember {
   schoolId              String    @map("school_id") @db.Uuid
   userId                String?   @map("user_id") @db.Uuid
   teacherProfileId      String?   @map("teacher_profile_id") @db.Uuid
+  branchId              String?   @map("branch_id") @db.Uuid
   shiftId               String?   @map("shift_id") @db.Uuid
   reportingManagerId    String?   @map("reporting_manager_id") @db.Uuid
   employeeCode          String    @map("employee_code") @db.VarChar(40)
@@ -1436,20 +1445,31 @@ model StaffMember {
   panMasked             String?   @map("pan_masked") @db.VarChar(20)
   portalStatus          String    @default("NOT_INVITED") @map("portal_status") @db.VarChar(30)
   status                String    @default("ACTIVE") @db.VarChar(30)
+  exitDate              DateTime? @map("exit_date") @db.Date
+  exitReason            String?   @map("exit_reason") @db.VarChar(400)
   notes                 String?   @db.Text
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school            School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  shift             StaffShift?             @relation(fields: [shiftId], references: [id], onDelete: SetNull)
-  attendanceRecords StaffAttendanceRecord[]
-  leaveBalances     StaffLeaveBalance[]
-  leaveRequests     StaffLeaveRequest[]
-  salaryStructures  StaffSalaryStructure[]
-  payslips          StaffPayslip[]
+  school             School                   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch             SchoolBranch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  shift              StaffShift?              @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  attendanceRecords  StaffAttendanceRecord[]
+  qrScanEvents       StaffQrScanEvent[]
+  leaveBalances      StaffLeaveBalance[]
+  leaveRequests      StaffLeaveRequest[]
+  leaveTransactions  StaffLeaveTransaction[]
+  salaryStructures   StaffSalaryStructure[]
+  payslips           StaffPayslip[]
+  trainingRecords    StaffTrainingRecord[]
+  taskAssignments    StaffTaskAssignment[]
+  performanceReviews StaffPerformanceReview[]
+  statusHistory      StaffStatusHistory[]
 
   @@unique([schoolId, employeeCode])
   @@index([schoolId, staffCategory, status])
+  @@index([schoolId, branchId])
+  @@index([schoolId, fullName])
   @@index([schoolId, department])
   @@index([schoolId, userId])
   @@index([schoolId, teacherProfileId])
@@ -1746,6 +1766,165 @@ model SchoolCalendarEvent {
   @@index([schoolId, startDate, endDate])
   @@index([schoolId, eventType])
   @@map("school_calendar_events")
+}
+
+// =============================================================================
+// ENTERPRISE 20K+ STAFF HRMS: BRANCHES, QR ATTENDANCE, LEDGER, FDP, TASKS & EXIT
+// =============================================================================
+
+model SchoolBranch {
+  id        String   @id @default(uuid()) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  name      String   @db.VarChar(150)
+  code      String   @db.VarChar(40)
+  city      String?  @db.VarChar(100)
+  isMain    Boolean  @default(false) @map("is_main")
+  status    String   @default("ACTIVE") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school       School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staffMembers StaffMember[]
+  qrSessions   StaffQrSession[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId])
+  @@map("school_branches")
+}
+
+model StaffQrSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  schoolId     String    @map("school_id") @db.Uuid
+  branchId     String?   @map("branch_id") @db.Uuid
+  nonce        String    @db.VarChar(80)
+  issuedById   String?   @map("issued_by_id") @db.Uuid
+  issuedByName String    @map("issued_by_name") @db.VarChar(150)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school     School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch     SchoolBranch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  scanEvents StaffQrScanEvent[]
+
+  @@index([schoolId, expiresAt])
+  @@map("staff_qr_sessions")
+}
+
+model StaffQrScanEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  sessionId      String   @map("session_id") @db.Uuid
+  staffId        String   @map("staff_id") @db.Uuid
+  eventType      String   @default("CHECK_IN") @map("event_type") @db.VarChar(20) // CHECK_IN | CHECK_OUT
+  idempotencyKey String   @map("idempotency_key") @db.VarChar(120)
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  school  School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session StaffQrSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  staff   StaffMember    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, staffId, occurredAt])
+  @@map("staff_qr_scan_events")
+}
+
+model StaffLeaveTransaction {
+  id               String   @id @default(uuid()) @db.Uuid
+  schoolId         String   @map("school_id") @db.Uuid
+  staffId          String   @map("staff_id") @db.Uuid
+  leaveTypeCode    String   @map("leave_type_code") @db.VarChar(20)
+  year             Int
+  transactionType  String   @map("transaction_type") @db.VarChar(30) // OPENING | ACCRUAL | APPROVED_DEBIT | REVERSAL
+  deltaHalf        Int      @map("delta_half")
+  balanceAfterHalf Int      @map("balance_after_half")
+  referenceId      String?  @map("reference_id") @db.VarChar(80)
+  remarks          String?  @db.VarChar(300)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId, year])
+  @@map("staff_leave_transactions")
+}
+
+model StaffTrainingRecord {
+  id           String    @id @default(uuid()) @db.Uuid
+  schoolId     String    @map("school_id") @db.Uuid
+  staffId      String    @map("staff_id") @db.Uuid
+  recordType   String    @default("FDP") @map("record_type") @db.VarChar(30) // FDP | WORKSHOP | CERTIFICATION | PUBLICATION
+  title        String    @db.VarChar(250)
+  organizer    String    @db.VarChar(180)
+  completedAt  DateTime? @map("completed_at") @db.Date
+  hoursOrCount Int       @default(0) @map("hours_or_count")
+  referenceUrl String?   @map("reference_url") @db.VarChar(500)
+  status       String    @default("COMPLETED") @db.VarChar(25)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId, recordType])
+  @@map("staff_training_records")
+}
+
+model StaffTaskAssignment {
+  id             String    @id @default(uuid()) @db.Uuid
+  schoolId       String    @map("school_id") @db.Uuid
+  staffId        String    @map("staff_id") @db.Uuid
+  title          String    @db.VarChar(200)
+  description    String?   @db.Text
+  priority       String    @default("MEDIUM") @db.VarChar(20) // LOW | MEDIUM | HIGH | URGENT
+  dueDate        DateTime? @map("due_date") @db.Date
+  status         String    @default("PENDING") @db.VarChar(25) // PENDING | IN_PROGRESS | COMPLETED
+  assignedByName String    @map("assigned_by_name") @db.VarChar(150)
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId, status])
+  @@map("staff_task_assignments")
+}
+
+model StaffPerformanceReview {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  staffId      String   @map("staff_id") @db.Uuid
+  reviewPeriod String   @map("review_period") @db.VarChar(60)
+  rating       Int      @default(4)
+  reviewerName String   @map("reviewer_name") @db.VarChar(150)
+  goals        String?  @db.Text
+  feedback     String?  @db.Text
+  status       String   @default("FINALIZED") @db.VarChar(25)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId])
+  @@map("staff_performance_reviews")
+}
+
+model StaffStatusHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  staffId       String   @map("staff_id") @db.Uuid
+  oldStatus     String   @map("old_status") @db.VarChar(30)
+  newStatus     String   @map("new_status") @db.VarChar(30)
+  reason        String   @db.VarChar(400)
+  clearanceDone Boolean  @default(false) @map("clearance_done")
+  changedByName String   @map("changed_by_name") @db.VarChar(150)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  staff  StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, staffId])
+  @@map("staff_status_history")
 }
 
 // =============================================================================

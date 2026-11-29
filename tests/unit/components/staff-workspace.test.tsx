@@ -16,6 +16,8 @@ const sampleStaff: StaffMemberRecord[] = [
     schoolId: "school-1",
     userId: null,
     teacherProfileId: null,
+    branchId: null,
+    branchName: null,
     shiftId: "shift-1",
     shiftName: "General Morning Shift",
     reportingManagerId: null,
@@ -39,6 +41,8 @@ const sampleStaff: StaffMemberRecord[] = [
     panMasked: "XXXXX9999K",
     portalStatus: "ACTIVE",
     status: "ACTIVE",
+    exitDate: null,
+    exitReason: null,
     notes: null,
     salaryNetPaise: 4_300_000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -49,6 +53,8 @@ const sampleStaff: StaffMemberRecord[] = [
     schoolId: "school-1",
     userId: null,
     teacherProfileId: null,
+    branchId: null,
+    branchName: null,
     shiftId: "shift-1",
     shiftName: "General Morning Shift",
     reportingManagerId: null,
@@ -72,6 +78,8 @@ const sampleStaff: StaffMemberRecord[] = [
     panMasked: null,
     portalStatus: "NOT_INVITED",
     status: "ACTIVE",
+    exitDate: null,
+    exitReason: null,
     notes: null,
     salaryNetPaise: 2_200_000,
     createdAt: "2026-01-02T00:00:00.000Z",
@@ -311,5 +319,155 @@ describe("StaffManagementWorkspace", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Rajesh Synthetic Admin" }));
     expect(screen.getByText("Contact, Credentials & Banking")).toBeTruthy();
+  });
+
+  it("renders Enterprise HRMS modules: Branches, QR Attendance, Leave Ledger, Growth & Exit modal in dark mode", () => {
+    document.documentElement.classList.add("dark");
+    const enterpriseSnapshot: StaffWorkspaceSnapshot = {
+      ...sampleSnapshot,
+      branches: [
+        {
+          id: "br-1",
+          schoolId: "school-1",
+          name: "Main Academic Campus",
+          code: "MAIN",
+          city: "Jaipur",
+          isMain: true,
+          status: "ACTIVE",
+        },
+      ],
+      leaveTransactions: [
+        {
+          id: "lt-tx-1",
+          schoolId: "school-1",
+          staffId: "stf-102",
+          staffName: "Mohan Synthetic Driver",
+          leaveTypeCode: "CCL",
+          year: 2026,
+          transactionType: "APPROVED_DEBIT",
+          deltaHalf: -2,
+          balanceAfterHalf: 22,
+          referenceId: "lv-101",
+          remarks: "Compensatory casual leave approved",
+          createdAt: "2026-11-28T09:00:00.000Z",
+        },
+      ],
+      tasks: [
+        {
+          id: "tsk-1",
+          schoolId: "school-1",
+          staffId: "stf-101",
+          staffName: "Rajesh Synthetic Admin",
+          title: "Verify NAAC Staff Accreditation Records",
+          description: null,
+          priority: "HIGH",
+          dueDate: "2026-12-05",
+          status: "PENDING",
+          assignedByName: "Principal",
+          completedAt: null,
+        },
+      ],
+      trainingRecords: [
+        {
+          id: "tr-1",
+          schoolId: "school-1",
+          staffId: "stf-101",
+          staffName: "Rajesh Synthetic Admin",
+          recordType: "FDP",
+          title: "Modern Educational Leadership FDP",
+          organizer: "CBSE Centre of Excellence",
+          completedAt: "2026-11-20",
+          hoursOrCount: 16,
+          referenceUrl: null,
+          status: "COMPLETED",
+        },
+      ],
+      performanceReviews: [
+        {
+          id: "rev-1",
+          schoolId: "school-1",
+          staffId: "stf-101",
+          staffName: "Rajesh Synthetic Admin",
+          reviewPeriod: "2026-H2",
+          rating: 5,
+          reviewerName: "Principal",
+          goals: "Streamline 20k campus onboarding",
+          feedback: "Exceeded operational SLAs",
+          status: "COMPLETED",
+          createdAt: "2026-11-25T00:00:00.000Z",
+        },
+      ],
+      statusHistory: [
+        {
+          id: "hist-1",
+          schoolId: "school-1",
+          staffId: "stf-101",
+          oldStatus: "INACTIVE",
+          newStatus: "ACTIVE",
+          reason: "Reinstated from sabbatical",
+          clearanceDone: true,
+          changedByName: "Principal",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      directoryPagination: { page: 1, pageSize: 50, total: 20500, totalPages: 410 },
+    };
+
+    const analytics = computeStaffAnalytics({
+      staff: sampleStaff,
+      directoryTotal: 20500,
+      maxStaffLimit: 25000,
+      leaveRequests: sampleLeaves,
+      payrollRuns: samplePayrollRuns,
+      openTasksCount: 1,
+      trainingRecordsCount: 1,
+    });
+
+    render(
+      <StaffManagementWorkspace
+        initialSnapshot={enterpriseSnapshot}
+        initialAnalytics={analytics}
+        initialSection="directory"
+        permissions={{
+          canWrite: true,
+          canPortal: true,
+          canAttendanceWrite: true,
+          canLeaveApprove: true,
+          canPayrollRead: true,
+          canPayrollWrite: true,
+          canPayrollApprove: true,
+          canExport: true,
+          canTasksWrite: true,
+          canReviewsWrite: true,
+          canExit: true,
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/Page 1 of 410 \(20500 total staff\)/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Departments & Shifts/i }));
+    expect(screen.getByText("School Branches & Campuses")).toBeTruthy();
+    expect(screen.getByText("Main Academic Campus")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Attendance/i }));
+    expect(screen.getByText("Dynamic Rotating QR Attendance Terminal")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Leave Requests/i }));
+    expect(screen.getByText("Immutable Leave Balance Ledger")).toBeTruthy();
+    expect(screen.getByText("APPROVED_DEBIT")).toBeTruthy();
+    expect(screen.getByText("11d")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Tasks, Reviews & FDP/i }));
+    expect(screen.getByText("Verify NAAC Staff Accreditation Records")).toBeTruthy();
+    expect(screen.getByText("Modern Educational Leadership FDP")).toBeTruthy();
+    expect(screen.getByText(/Exceeded operational SLAs/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Staff Directory/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Rajesh Synthetic Admin" }));
+    expect(screen.getByText("Lifecycle & Exit History")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Process Exit/i }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByText(/Separation & Archival Exit/i)).toBeTruthy();
   });
 });

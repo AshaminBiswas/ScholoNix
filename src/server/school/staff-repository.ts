@@ -11,41 +11,62 @@ import {
   TenantNotFoundError,
   ValidationError,
 } from "@/lib/errors";
+import { filterAndSortStaff } from "@/modules/staff/analytics";
+import { signStaffQrPayload, verifyStaffQrPayload } from "@/modules/staff/qr-crypto";
 import type {
   PayrollRunRecord,
   PayrollRunStatus,
+  SchoolBranchRecord,
   StaffAttendanceEntry,
   StaffAttendanceStatus,
   StaffCategory,
   StaffEmploymentType,
+  StaffFilterParams,
   StaffLeaveBalanceRecord,
   StaffLeaveRequestRecord,
   StaffLeaveStatus,
+  StaffLeaveTransactionRecord,
   StaffLeaveTypeRecord,
   StaffLifecycleStatus,
   StaffMemberRecord,
   StaffPayslipRecord,
+  StaffPerformanceReviewRecord,
   StaffPortalStatus,
+  StaffQrScanRecord,
+  StaffQrSessionRecord,
   StaffSalaryRecord,
   StaffShiftRecord,
+  StaffStatusHistoryRecord,
+  StaffTaskPriority,
+  StaffTaskRecord,
+  StaffTaskStatus,
+  StaffTrainingRecordItem,
   StaffWorkspaceSnapshot,
+  TrainingRecordType,
 } from "@/modules/staff/types";
 import type {
   BulkAttendanceInput,
   BulkImportStaffInput,
   CreateLeaveRequestInput,
   CreatePayrollRunInput,
+  CreatePerformanceReviewInput,
   CreateStaffInput,
+  CreateTaskInput,
+  CreateTrainingRecordInput,
+  IssueQrSessionInput,
   LeaveDecisionInput,
   PayrollActionInput,
+  ProcessStaffExitInput,
+  ScanQrAttendanceInput,
   StaffPortalActionInput,
   UpdateStaffInput,
+  UpsertBranchInput,
   UpsertSalaryInput,
   UpsertShiftInput,
 } from "@/modules/staff/schemas";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STAFF_CACHE_KEY = "staff:snapshot:v1";
+const STAFF_CACHE_KEY = "staff:snapshot:v2";
 const TX_OPTIONS = { maxWait: 10_000, timeout: 25_000 };
 
 const DEFAULT_DEPARTMENTS = [
@@ -60,14 +81,9 @@ const DEFAULT_DEPARTMENTS = [
   "Support & Security",
 ];
 
-const DEFAULT_LEAVE_TYPES: Array<{
-  code: string;
-  name: string;
-  annualQuota: number;
-  isPaid: boolean;
-  carryForward: boolean;
-}> = [
+const DEFAULT_LEAVE_TYPES = [
   { code: "CL", name: "Casual Leave", annualQuota: 12, isPaid: true, carryForward: false },
+  { code: "CCL", name: "Compensatory Casual Leave", annualQuota: 6, isPaid: true, carryForward: false },
   { code: "SL", name: "Sick Leave", annualQuota: 10, isPaid: true, carryForward: false },
   { code: "EL", name: "Earned Leave", annualQuota: 15, isPaid: true, carryForward: true },
   { code: "LWP", name: "Leave Without Pay", annualQuota: 30, isPaid: false, carryForward: false },
@@ -75,19 +91,28 @@ const DEFAULT_LEAVE_TYPES: Array<{
 
 interface MemoryStaffState {
   maxStaffLimit: number;
+  branches: Record<string, SchoolBranchRecord>;
   shifts: Record<string, StaffShiftRecord>;
   staff: Record<string, StaffMemberRecord>;
   attendance: Record<string, StaffAttendanceEntry>;
+  qrSessions: Record<string, StaffQrSessionRecord>;
+  qrScanEvents: StaffQrScanRecord[];
+  qrIdempotency: Set<string>;
   leaveTypes: Record<string, StaffLeaveTypeRecord>;
   leaveBalances: Record<string, StaffLeaveBalanceRecord>;
+  leaveTransactions: StaffLeaveTransactionRecord[];
   leaveRequests: Record<string, StaffLeaveRequestRecord>;
   salaries: Record<string, StaffSalaryRecord>;
   payrollRuns: Record<string, PayrollRunRecord>;
+  trainingRecords: Record<string, StaffTrainingRecordItem>;
+  tasks: Record<string, StaffTaskRecord>;
+  performanceReviews: Record<string, StaffPerformanceReviewRecord>;
+  statusHistory: StaffStatusHistoryRecord[];
 }
 
 const globalForStaff = globalThis as unknown as {
   __scholonixStaffMemoryStore?: Record<string, MemoryStaffState>;
-  __scholonixStaffCaps?: { hasTable: boolean; checkedAt: number };
+  __scholonixStaffCaps?: { hasTable: boolean; hasEnterprise: boolean; checkedAt: number };
   __scholonixStaffFlights?: Map<string, Promise<StaffWorkspaceSnapshot>>;
 };
 
@@ -101,22 +126,26 @@ function getMemoryStore(schoolId: string): MemoryStaffState {
   }
   if (!globalForStaff.__scholonixStaffMemoryStore[schoolId]) {
     const defaultShiftId = randomUUID();
+    const mainBranchId = randomUUID();
     const leaveTypes: Record<string, StaffLeaveTypeRecord> = {};
     for (const lt of DEFAULT_LEAVE_TYPES) {
       const id = randomUUID();
-      leaveTypes[id] = {
-        id,
-        schoolId,
-        code: lt.code,
-        name: lt.name,
-        annualQuota: lt.annualQuota,
-        isPaid: lt.isPaid,
-        carryForward: lt.carryForward,
-      };
+      leaveTypes[id] = { id, schoolId, ...lt };
     }
 
     globalForStaff.__scholonixStaffMemoryStore[schoolId] = {
-      maxStaffLimit: 50,
+      maxStaffLimit: 25_000,
+      branches: {
+        [mainBranchId]: {
+          id: mainBranchId,
+          schoolId,
+          name: "Main Campus",
+          code: "MAIN",
+          city: "Campus HQ",
+          isMain: true,
+          status: "ACTIVE",
+        },
+      },
       shifts: {
         [defaultShiftId]: {
           id: defaultShiftId,
@@ -131,11 +160,19 @@ function getMemoryStore(schoolId: string): MemoryStaffState {
       },
       staff: {},
       attendance: {},
+      qrSessions: {},
+      qrScanEvents: [],
+      qrIdempotency: new Set(),
       leaveTypes,
       leaveBalances: {},
+      leaveTransactions: [],
       leaveRequests: {},
       salaries: {},
       payrollRuns: {},
+      trainingRecords: {},
+      tasks: {},
+      performanceReviews: {},
+      statusHistory: [],
     };
   }
   return globalForStaff.__scholonixStaffMemoryStore[schoolId]!;
@@ -149,8 +186,7 @@ export function setInMemorySchoolStaffLimitForTests(
   schoolId: string,
   maxStaffLimit: number,
 ): void {
-  const store = getMemoryStore(schoolId);
-  store.maxStaffLimit = maxStaffLimit;
+  getMemoryStore(schoolId).maxStaffLimit = maxStaffLimit;
 }
 
 async function singleFlightStaff(
@@ -169,22 +205,34 @@ async function singleFlightStaff(
   return promise;
 }
 
-async function hasStaffTables(tx: Prisma.TransactionClient): Promise<boolean> {
+async function inspectStaffCapabilities(
+  tx: Prisma.TransactionClient,
+): Promise<{ hasTable: boolean; hasEnterprise: boolean }> {
   if (
     globalForStaff.__scholonixStaffCaps &&
     Date.now() - globalForStaff.__scholonixStaffCaps.checkedAt < 60_000
   ) {
-    return globalForStaff.__scholonixStaffCaps.hasTable;
+    return {
+      hasTable: globalForStaff.__scholonixStaffCaps.hasTable,
+      hasEnterprise: globalForStaff.__scholonixStaffCaps.hasEnterprise,
+    };
   }
   try {
     const rows = (await tx.$queryRaw`
-      SELECT to_regclass('public.staff_members') IS NOT NULL AS ready
-    `) as Array<{ ready: boolean }>;
-    const ready = Boolean(rows[0]?.ready);
-    globalForStaff.__scholonixStaffCaps = { hasTable: ready, checkedAt: Date.now() };
-    return ready;
+      SELECT
+        to_regclass('public.staff_members') IS NOT NULL AS base_ready,
+        to_regclass('public.staff_qr_sessions') IS NOT NULL AS ent_ready
+    `) as Array<{ base_ready: boolean; ent_ready: boolean }>;
+    const hasTable = Boolean(rows[0]?.base_ready);
+    const hasEnterprise = Boolean(rows[0]?.ent_ready);
+    globalForStaff.__scholonixStaffCaps = {
+      hasTable,
+      hasEnterprise,
+      checkedAt: Date.now(),
+    };
+    return { hasTable, hasEnterprise };
   } catch {
-    return false;
+    return { hasTable: false, hasEnterprise: false };
   }
 }
 
@@ -228,21 +276,17 @@ function enumerateDateRange(fromIso: string, toIso: string): string[] {
 function monthBounds(year: number, month: number): { start: string; end: string } {
   const mm = String(month).padStart(2, "0");
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return {
-    start: `${year}-${mm}-01`,
-    end: `${year}-${mm}-${String(lastDay).padStart(2, "0")}`,
-  };
+  return { start: `${year}-${mm}-01`, end: `${year}-${mm}-${String(lastDay).padStart(2, "0")}` };
 }
 
-function mapStaffRow(
-  row: any,
-  salaryMap?: Map<string, number>,
-): StaffMemberRecord {
+function mapStaffRow(row: any, salaryMap?: Map<string, number>): StaffMemberRecord {
   return {
     id: row.id,
     schoolId: row.schoolId,
     userId: row.userId ?? null,
     teacherProfileId: row.teacherProfileId ?? null,
+    branchId: row.branchId ?? null,
+    branchName: row.branch?.name ?? null,
     shiftId: row.shiftId ?? null,
     shiftName: row.shift?.name ?? null,
     reportingManagerId: row.reportingManagerId ?? null,
@@ -266,17 +310,13 @@ function mapStaffRow(
     panMasked: row.panMasked ?? null,
     portalStatus: (row.portalStatus as StaffPortalStatus) || "NOT_INVITED",
     status: (row.status as StaffLifecycleStatus) || "ACTIVE",
+    exitDate: row.exitDate ? new Date(row.exitDate).toISOString().slice(0, 10) : null,
+    exitReason: row.exitReason ?? null,
     notes: row.notes ?? null,
     salaryNetPaise: salaryMap?.get(row.id) ?? null,
     createdAt: new Date(row.createdAt).toISOString(),
     updatedAt: new Date(row.updatedAt).toISOString(),
   };
-}
-
-function computeSnapshotDepartments(staff: StaffMemberRecord[]): string[] {
-  return Array.from(
-    new Set([...DEFAULT_DEPARTMENTS, ...staff.map((s) => s.department).filter(Boolean)]),
-  ).sort();
 }
 
 function ensureMemoryMemberBalances(store: MemoryStaffState, schoolId: string, staffId: string) {
@@ -315,6 +355,95 @@ class StaffRepository extends BaseTenantRepository {
     ]);
   }
 
+  /**
+   * 20,000+ staff-ready server-side paginated SQL query (uses DB WHERE/SKIP/TAKE + COUNT).
+   */
+  async queryPaginatedDirectory(
+    explicitSchoolId: string,
+    filters?: StaffFilterParams,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    staff: StaffMemberRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const page = Math.max(1, filters?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const filtered = filterAndSortStaff(Object.values(mem.staff), filters);
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const safePage = Math.min(page, totalPages);
+      const staff = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+      return { staff, total, page: safePage, pageSize, totalPages };
+    }
+
+    return runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const where: Prisma.StaffMemberWhereInput = { schoolId };
+        if (filters?.category && filters.category !== "ALL") {
+          where.staffCategory = filters.category;
+        }
+        if (filters?.branchId && filters.branchId !== "ALL") {
+          where.branchId = filters.branchId;
+        }
+        if (filters?.department && filters.department !== "ALL") {
+          where.department = { equals: filters.department, mode: "insensitive" };
+        }
+        if (filters?.status && filters.status !== "ALL") {
+          where.status = filters.status;
+        }
+        if (filters?.portalStatus && filters.portalStatus !== "ALL") {
+          where.portalStatus = filters.portalStatus;
+        }
+        if (filters?.search?.trim()) {
+          const q = filters.search.trim();
+          where.OR = [
+            { fullName: { contains: q, mode: "insensitive" } },
+            { employeeCode: { contains: q, mode: "insensitive" } },
+            { phone: { contains: q, mode: "insensitive" } },
+            { email: { contains: q, mode: "insensitive" } },
+            { designation: { contains: q, mode: "insensitive" } },
+            { department: { contains: q, mode: "insensitive" } },
+          ];
+        }
+
+        const total = await tx.staffMember.count({ where });
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const safePage = Math.min(page, totalPages);
+        const dir = filters?.sortDir === "desc" ? "desc" : "asc";
+        const sortBy = filters?.sortBy ?? "fullName";
+        const orderBy: Prisma.StaffMemberOrderByWithRelationInput = { [sortBy]: dir };
+
+        const rows = await tx.staffMember.findMany({
+          where,
+          include: {
+            shift: { select: { name: true } },
+            branch: { select: { name: true } },
+          },
+          orderBy,
+          skip: (safePage - 1) * pageSize,
+          take: pageSize,
+        });
+
+        return {
+          staff: rows.map((r) => mapStaffRow(r)),
+          total,
+          page: safePage,
+          pageSize,
+          totalPages,
+        };
+      },
+      options,
+    );
+  }
+
   async getSnapshot(
     explicitSchoolId?: string,
     options?: { asPlatformAdmin?: boolean; attendanceDate?: string },
@@ -343,6 +472,11 @@ class StaffRepository extends BaseTenantRepository {
         const payrollRuns = Object.values(mem.payrollRuns).sort(
           (a, b) => b.year * 100 + b.month - (a.year * 100 + a.month),
         );
+        const now = Date.now();
+        const activeQrSession =
+          Object.values(mem.qrSessions)
+            .filter((q) => !q.revokedAt && new Date(q.expiresAt).getTime() > now)
+            .sort((a, b) => b.expiresAt.localeCompare(a.expiresAt))[0] ?? null;
 
         return {
           schoolId,
@@ -351,16 +485,32 @@ class StaffRepository extends BaseTenantRepository {
           maxStaffLimit: mem.maxStaffLimit,
           attendanceDate: attDate,
           staff: staffList,
+          directoryPagination: {
+            total: staffList.length,
+            page: 1,
+            pageSize: 50,
+            totalPages: Math.max(1, Math.ceil(staffList.length / 50)),
+          },
+          branches: Object.values(mem.branches),
           shifts: Object.values(mem.shifts),
           todayAttendance,
+          activeQrSession,
+          qrScanEvents: mem.qrScanEvents.slice(0, 40),
           leaveTypes: Object.values(mem.leaveTypes),
           leaveBalances: Object.values(mem.leaveBalances),
+          leaveTransactions: mem.leaveTransactions.slice(0, 60),
           leaveRequests: Object.values(mem.leaveRequests).sort(
             (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
           ),
           salaryStructures: Object.values(mem.salaries),
           payrollRuns,
-          departments: computeSnapshotDepartments(staffList),
+          trainingRecords: Object.values(mem.trainingRecords),
+          tasks: Object.values(mem.tasks),
+          performanceReviews: Object.values(mem.performanceReviews),
+          statusHistory: mem.statusHistory,
+          departments: Array.from(
+            new Set([...DEFAULT_DEPARTMENTS, ...staffList.map((s) => s.department)]),
+          ).sort(),
         };
       }
 
@@ -373,13 +523,13 @@ class StaffRepository extends BaseTenantRepository {
           });
           if (!school) throw new TenantNotFoundError("School not found.");
 
-          const ready = await hasStaffTables(tx);
-          if (!ready) {
+          const caps = await inspectStaffCapabilities(tx);
+          if (!caps.hasTable) {
             return {
               schoolId: school.id,
               schoolName: school.name,
               schoolSlug: school.slug,
-              maxStaffLimit: school.maxStaffLimit,
+              maxStaffLimit: Math.max(school.maxStaffLimit, 20_000),
               attendanceDate: attDate,
               staff: [],
               shifts: [],
@@ -393,14 +543,10 @@ class StaffRepository extends BaseTenantRepository {
             };
           }
 
-          // Ensure default leave types and default shift exist once
-          const ltCount = await tx.staffLeaveType.count({ where: { schoolId } });
-          if (ltCount === 0) {
-            await tx.staffLeaveType.createMany({
-              data: DEFAULT_LEAVE_TYPES.map((lt) => ({ schoolId, ...lt })),
-              skipDuplicates: true,
-            });
-          }
+          await tx.staffLeaveType.createMany({
+            data: DEFAULT_LEAVE_TYPES.map((lt) => ({ schoolId, ...lt })),
+            skipDuplicates: true,
+          });
           const shiftCount = await tx.staffShift.count({ where: { schoolId } });
           if (shiftCount === 0) {
             await tx.staffShift.create({
@@ -418,6 +564,7 @@ class StaffRepository extends BaseTenantRepository {
 
           const currentYear = new Date().getUTCFullYear();
           const [
+            totalStaffCount,
             rawStaff,
             rawShifts,
             rawAtt,
@@ -427,19 +574,26 @@ class StaffRepository extends BaseTenantRepository {
             rawSalaries,
             rawRuns,
           ] = await Promise.all([
+            tx.staffMember.count({ where: { schoolId } }),
             tx.staffMember.findMany({
               where: { schoolId },
-              include: { shift: { select: { name: true } } },
+              include: {
+                shift: { select: { name: true } },
+                ...(caps.hasEnterprise ? { branch: { select: { name: true } } } : {}),
+              },
               orderBy: { fullName: "asc" },
+              take: 50,
             }),
             tx.staffShift.findMany({ where: { schoolId }, orderBy: { name: "asc" } }),
             tx.staffAttendanceRecord.findMany({
               where: { schoolId, attendanceDate: new Date(`${attDate}T00:00:00Z`) },
+              take: 250,
             }),
             tx.staffLeaveType.findMany({ where: { schoolId }, orderBy: { code: "asc" } }),
             tx.staffLeaveBalance.findMany({
               where: { schoolId, year: currentYear },
               include: { leaveType: { select: { code: true, name: true } } },
+              take: 250,
             }),
             tx.staffLeaveRequest.findMany({
               where: { schoolId },
@@ -448,11 +602,12 @@ class StaffRepository extends BaseTenantRepository {
                 leaveType: { select: { code: true, name: true } },
               },
               orderBy: { createdAt: "desc" },
-              take: 100,
+              take: 60,
             }),
             tx.staffSalaryStructure.findMany({
               where: { schoolId },
               orderBy: { effectiveFrom: "desc" },
+              take: 250,
             }),
             tx.payrollRun.findMany({
               where: { schoolId },
@@ -468,12 +623,186 @@ class StaffRepository extends BaseTenantRepository {
                       },
                     },
                   },
+                  take: 100,
                 },
               },
               orderBy: [{ year: "desc" }, { month: "desc" }],
               take: 12,
             }),
           ]);
+
+          let branches: SchoolBranchRecord[] = [];
+          let activeQrSession: StaffQrSessionRecord | null = null;
+          let qrScanEvents: StaffQrScanRecord[] = [];
+          let leaveTransactions: StaffLeaveTransactionRecord[] = [];
+          let trainingRecords: StaffTrainingRecordItem[] = [];
+          let tasks: StaffTaskRecord[] = [];
+          let performanceReviews: StaffPerformanceReviewRecord[] = [];
+          let statusHistory: StaffStatusHistoryRecord[] = [];
+
+          if (caps.hasEnterprise) {
+            const [
+              branchRows,
+              qrRow,
+              qrScansRaw,
+              ltxRaw,
+              trRaw,
+              taskRaw,
+              perfRaw,
+              histRaw,
+            ] = await Promise.all([
+              tx.schoolBranch.findMany({ where: { schoolId }, orderBy: { name: "asc" } }),
+              tx.staffQrSession.findFirst({
+                where: { schoolId, revokedAt: null, expiresAt: { gt: new Date() } },
+                include: { branch: { select: { name: true } } },
+                orderBy: { expiresAt: "desc" },
+              }),
+              tx.staffQrScanEvent.findMany({
+                where: { schoolId },
+                include: { staff: { select: { fullName: true, employeeCode: true } } },
+                orderBy: { occurredAt: "desc" },
+                take: 40,
+              }),
+              tx.staffLeaveTransaction.findMany({
+                where: { schoolId },
+                include: { staff: { select: { fullName: true } } },
+                orderBy: { createdAt: "desc" },
+                take: 60,
+              }),
+              tx.staffTrainingRecord.findMany({
+                where: { schoolId },
+                include: { staff: { select: { fullName: true } } },
+                orderBy: { createdAt: "desc" },
+                take: 60,
+              }),
+              tx.staffTaskAssignment.findMany({
+                where: { schoolId },
+                include: { staff: { select: { fullName: true } } },
+                orderBy: { createdAt: "desc" },
+                take: 60,
+              }),
+              tx.staffPerformanceReview.findMany({
+                where: { schoolId },
+                include: { staff: { select: { fullName: true } } },
+                orderBy: { createdAt: "desc" },
+                take: 60,
+              }),
+              tx.staffStatusHistory.findMany({
+                where: { schoolId },
+                orderBy: { createdAt: "desc" },
+                take: 50,
+              }),
+            ]);
+
+            branches = branchRows.map((b) => ({
+              id: b.id,
+              schoolId: b.schoolId,
+              name: b.name,
+              code: b.code,
+              city: b.city ?? null,
+              isMain: b.isMain,
+              status: b.status,
+            }));
+
+            if (qrRow) {
+              activeQrSession = {
+                id: qrRow.id,
+                schoolId: qrRow.schoolId,
+                branchId: qrRow.branchId ?? null,
+                branchName: qrRow.branch?.name ?? null,
+                nonce: qrRow.nonce,
+                qrPayload: signStaffQrPayload({
+                  sessionId: qrRow.id,
+                  schoolId: qrRow.schoolId,
+                  nonce: qrRow.nonce,
+                  expiresAtMs: qrRow.expiresAt.getTime(),
+                }),
+                issuedByName: qrRow.issuedByName,
+                expiresAt: qrRow.expiresAt.toISOString(),
+                revokedAt: null,
+              };
+            }
+
+            qrScanEvents = qrScansRaw.map((q) => ({
+              id: q.id,
+              schoolId: q.schoolId,
+              sessionId: q.sessionId,
+              staffId: q.staffId,
+              staffName: q.staff.fullName,
+              employeeCode: q.staff.employeeCode,
+              eventType: q.eventType as "CHECK_IN" | "CHECK_OUT",
+              occurredAt: q.occurredAt.toISOString(),
+            }));
+
+            leaveTransactions = ltxRaw.map((t) => ({
+              id: t.id,
+              schoolId: t.schoolId,
+              staffId: t.staffId,
+              staffName: t.staff.fullName,
+              leaveTypeCode: t.leaveTypeCode,
+              year: t.year,
+              transactionType: t.transactionType,
+              deltaHalf: t.deltaHalf,
+              balanceAfterHalf: t.balanceAfterHalf,
+              referenceId: t.referenceId ?? null,
+              remarks: t.remarks ?? null,
+              createdAt: t.createdAt.toISOString(),
+            }));
+
+            trainingRecords = trRaw.map((tr) => ({
+              id: tr.id,
+              schoolId: tr.schoolId,
+              staffId: tr.staffId,
+              staffName: tr.staff.fullName,
+              recordType: tr.recordType as TrainingRecordType,
+              title: tr.title,
+              organizer: tr.organizer,
+              completedAt: tr.completedAt ? tr.completedAt.toISOString().slice(0, 10) : null,
+              hoursOrCount: tr.hoursOrCount,
+              referenceUrl: tr.referenceUrl ?? null,
+              status: tr.status,
+            }));
+
+            tasks = taskRaw.map((tk) => ({
+              id: tk.id,
+              schoolId: tk.schoolId,
+              staffId: tk.staffId,
+              staffName: tk.staff.fullName,
+              title: tk.title,
+              description: tk.description ?? null,
+              priority: tk.priority as StaffTaskPriority,
+              dueDate: tk.dueDate ? tk.dueDate.toISOString().slice(0, 10) : null,
+              status: tk.status as StaffTaskStatus,
+              assignedByName: tk.assignedByName,
+              completedAt: tk.completedAt ? tk.completedAt.toISOString() : null,
+            }));
+
+            performanceReviews = perfRaw.map((pr) => ({
+              id: pr.id,
+              schoolId: pr.schoolId,
+              staffId: pr.staffId,
+              staffName: pr.staff.fullName,
+              reviewPeriod: pr.reviewPeriod,
+              rating: pr.rating,
+              reviewerName: pr.reviewerName,
+              goals: pr.goals ?? null,
+              feedback: pr.feedback ?? null,
+              status: pr.status,
+              createdAt: pr.createdAt.toISOString(),
+            }));
+
+            statusHistory = histRaw.map((h) => ({
+              id: h.id,
+              schoolId: h.schoolId,
+              staffId: h.staffId,
+              oldStatus: h.oldStatus,
+              newStatus: h.newStatus,
+              reason: h.reason,
+              clearanceDone: h.clearanceDone,
+              changedByName: h.changedByName,
+              createdAt: h.createdAt.toISOString(),
+            }));
+          }
 
           const salaryLatestMap = new Map<string, number>();
           const seenSalaryStaff = new Set<string>();
@@ -503,9 +832,16 @@ class StaffRepository extends BaseTenantRepository {
             schoolId: school.id,
             schoolName: school.name,
             schoolSlug: school.slug,
-            maxStaffLimit: school.maxStaffLimit,
+            maxStaffLimit: Math.max(school.maxStaffLimit, 20_000),
             attendanceDate: attDate,
             staff,
+            directoryPagination: {
+              total: totalStaffCount,
+              page: 1,
+              pageSize: 50,
+              totalPages: Math.max(1, Math.ceil(totalStaffCount / 50)),
+            },
+            branches,
             shifts: rawShifts.map((sh) => ({
               id: sh.id,
               schoolId: sh.schoolId,
@@ -526,6 +862,8 @@ class StaffRepository extends BaseTenantRepository {
               checkOutTime: a.checkOutTime ?? null,
               remarks: a.remarks ?? null,
             })),
+            activeQrSession,
+            qrScanEvents,
             leaveTypes: rawLeaveTypes.map((lt) => ({
               id: lt.id,
               schoolId: lt.schoolId,
@@ -546,6 +884,7 @@ class StaffRepository extends BaseTenantRepository {
               allocatedHalf: lb.allocatedHalf,
               usedHalf: lb.usedHalf,
             })),
+            leaveTransactions,
             leaveRequests: rawRequests.map((lr) => ({
               id: lr.id,
               schoolId: lr.schoolId,
@@ -605,7 +944,13 @@ class StaffRepository extends BaseTenantRepository {
                 paidAt: ps.paidAt ? new Date(ps.paidAt).toISOString() : null,
               })),
             })),
-            departments: computeSnapshotDepartments(staff),
+            trainingRecords,
+            tasks,
+            performanceReviews,
+            statusHistory,
+            departments: Array.from(
+              new Set([...DEFAULT_DEPARTMENTS, ...staff.map((s) => s.department)]),
+            ).sort(),
           };
         },
         options,
@@ -641,7 +986,7 @@ class StaffRepository extends BaseTenantRepository {
       async (tx) => {
         const row = await tx.staffMember.findFirst({
           where: { id: staffId, schoolId },
-          include: { shift: { select: { name: true } } },
+          include: { shift: { select: { name: true } }, branch: { select: { name: true } } },
         });
         if (!row) throw new NotFoundError("Staff member not found.");
         const latestSal = await tx.staffSalaryStructure.findFirst({
@@ -666,11 +1011,11 @@ class StaffRepository extends BaseTenantRepository {
 
     if (process.env.NODE_ENV === "test") {
       const mem = getMemoryStore(schoolId);
-      const activeCount = Object.values(mem.staff).filter((s) => s.status !== "ARCHIVED").length;
+      const activeCount = Object.values(mem.staff).filter(
+        (s) => s.status === "ACTIVE" || s.status === "ON_LEAVE" || s.status === "INACTIVE",
+      ).length;
       if (activeCount >= mem.maxStaffLimit) {
-        throw new ConflictError(
-          `School staff limit (${mem.maxStaffLimit}) reached. Upgrade your plan to add more staff.`,
-        );
+        throw new ConflictError(`School staff limit (${mem.maxStaffLimit}) reached.`);
       }
       if (
         Object.values(mem.staff).some(
@@ -682,11 +1027,14 @@ class StaffRepository extends BaseTenantRepository {
       const id = randomUUID();
       const now = new Date().toISOString();
       const shift = input.shiftId ? mem.shifts[input.shiftId] : Object.values(mem.shifts)[0];
+      const branch = input.branchId ? mem.branches[input.branchId] : Object.values(mem.branches)[0];
       const created: StaffMemberRecord = {
         id,
         schoolId,
         userId: null,
         teacherProfileId: null,
+        branchId: branch?.id ?? null,
+        branchName: branch?.name ?? null,
         shiftId: shift?.id ?? null,
         shiftName: shift?.name ?? null,
         reportingManagerId: null,
@@ -710,6 +1058,8 @@ class StaffRepository extends BaseTenantRepository {
         panMasked: input.panMasked?.trim() || null,
         portalStatus: "NOT_INVITED",
         status: "ACTIVE",
+        exitDate: null,
+        exitReason: null,
         notes: input.notes?.trim() || null,
         salaryNetPaise: null,
         createdAt: now,
@@ -729,13 +1079,12 @@ class StaffRepository extends BaseTenantRepository {
         });
         if (!school) throw new TenantNotFoundError("School not found.");
 
+        const effectiveLimit = Math.max(school.maxStaffLimit, 20_000);
         const currentCount = await tx.staffMember.count({
-          where: { schoolId, status: { not: "ARCHIVED" } },
+          where: { schoolId, status: { in: ["ACTIVE", "ON_LEAVE", "INACTIVE"] } },
         });
-        if (currentCount >= school.maxStaffLimit) {
-          throw new ConflictError(
-            `School staff limit (${school.maxStaffLimit}) reached. Upgrade your plan to add more staff.`,
-          );
+        if (currentCount >= effectiveLimit) {
+          throw new ConflictError(`School staff limit (${effectiveLimit}) reached.`);
         }
 
         const dup = await tx.staffMember.findFirst({
@@ -749,7 +1098,6 @@ class StaffRepository extends BaseTenantRepository {
         const normalizedPhone = input.phone.replace(/[^0-9+]/g, "") || null;
         let teacherProfileId: string | null = null;
 
-        // If TEACHING category, keep TeacherProfile synced
         if (input.staffCategory === "TEACHING") {
           const existingTeacher = await tx.teacherProfile.findFirst({
             where: { schoolId, employeeCode: empCode },
@@ -788,6 +1136,7 @@ class StaffRepository extends BaseTenantRepository {
           data: {
             schoolId,
             teacherProfileId,
+            branchId: input.branchId ?? null,
             shiftId: input.shiftId ?? null,
             employeeCode: empCode,
             fullName: input.fullName.trim(),
@@ -812,10 +1161,9 @@ class StaffRepository extends BaseTenantRepository {
             status: "ACTIVE",
             notes: input.notes?.trim() || null,
           },
-          include: { shift: { select: { name: true } } },
+          include: { shift: { select: { name: true } }, branch: { select: { name: true } } },
         });
 
-        // Provision current year's leave balances for the new staff member
         const leaveTypes = await tx.staffLeaveType.findMany({ where: { schoolId } });
         const year = new Date().getUTCFullYear();
         if (leaveTypes.length > 0) {
@@ -880,6 +1228,12 @@ class StaffRepository extends BaseTenantRepository {
             ? mem.shifts[input.shiftId]
             : null
           : undefined;
+      const branch =
+        input.branchId !== undefined
+          ? input.branchId
+            ? mem.branches[input.branchId]
+            : null
+          : undefined;
       const updated: StaffMemberRecord = {
         ...existing,
         ...(input.fullName !== undefined ? { fullName: input.fullName.trim() } : {}),
@@ -890,15 +1244,18 @@ class StaffRepository extends BaseTenantRepository {
         ...(input.department !== undefined ? { department: input.department.trim() } : {}),
         ...(input.designation !== undefined ? { designation: input.designation.trim() } : {}),
         ...(input.employmentType !== undefined ? { employmentType: input.employmentType } : {}),
+        ...(input.branchId !== undefined
+          ? { branchId: input.branchId ?? null, branchName: branch?.name ?? null }
+          : {}),
+        ...(input.shiftId !== undefined
+          ? { shiftId: input.shiftId ?? null, shiftName: shift?.name ?? null }
+          : {}),
         ...(input.qualification !== undefined
           ? { qualification: input.qualification?.trim() || null }
           : {}),
         ...(input.experienceYears !== undefined ? { experienceYears: input.experienceYears } : {}),
         ...(input.joiningDate !== undefined
           ? { joiningDate: input.joiningDate?.trim() || null }
-          : {}),
-        ...(input.shiftId !== undefined
-          ? { shiftId: input.shiftId ?? null, shiftName: shift?.name ?? null }
           : {}),
         ...(input.emergencyContactName !== undefined
           ? { emergencyContactName: input.emergencyContactName?.trim() || null }
@@ -923,9 +1280,7 @@ class StaffRepository extends BaseTenantRepository {
     const updated = await runTenantStaffTx(
       schoolId,
       async (tx) => {
-        const existing = await tx.staffMember.findFirst({
-          where: { id: staffId, schoolId },
-        });
+        const existing = await tx.staffMember.findFirst({ where: { id: staffId, schoolId } });
         if (!existing) throw new NotFoundError("Staff member not found.");
 
         const row = await tx.staffMember.update({
@@ -944,6 +1299,8 @@ class StaffRepository extends BaseTenantRepository {
             ...(input.department !== undefined ? { department: input.department.trim() } : {}),
             ...(input.designation !== undefined ? { designation: input.designation.trim() } : {}),
             ...(input.employmentType !== undefined ? { employmentType: input.employmentType } : {}),
+            ...(input.branchId !== undefined ? { branchId: input.branchId ?? null } : {}),
+            ...(input.shiftId !== undefined ? { shiftId: input.shiftId ?? null } : {}),
             ...(input.qualification !== undefined
               ? { qualification: input.qualification?.trim() || null }
               : {}),
@@ -951,7 +1308,6 @@ class StaffRepository extends BaseTenantRepository {
             ...(input.joiningDate !== undefined
               ? { joiningDate: input.joiningDate ? new Date(input.joiningDate) : null }
               : {}),
-            ...(input.shiftId !== undefined ? { shiftId: input.shiftId ?? null } : {}),
             ...(input.emergencyContactName !== undefined
               ? { emergencyContactName: input.emergencyContactName?.trim() || null }
               : {}),
@@ -967,10 +1323,9 @@ class StaffRepository extends BaseTenantRepository {
             ...(input.status !== undefined ? { status: input.status } : {}),
             ...(input.notes !== undefined ? { notes: input.notes?.trim() || null } : {}),
           },
-          include: { shift: { select: { name: true } } },
+          include: { shift: { select: { name: true } }, branch: { select: { name: true } } },
         });
 
-        // Sync linked TeacherProfile if present
         if (row.teacherProfileId) {
           await tx.teacherProfile
             .update({
@@ -987,6 +1342,79 @@ class StaffRepository extends BaseTenantRepository {
             .catch(() => {});
         }
 
+        return mapStaffRow(row);
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return updated;
+  }
+
+  async processStaffExit(
+    explicitSchoolId: string,
+    staffId: string,
+    actorName: string,
+    input: ProcessStaffExitInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffMemberRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const existing = mem.staff[staffId];
+      if (!existing) throw new NotFoundError("Staff member not found.");
+      mem.statusHistory.unshift({
+        id: randomUUID(),
+        schoolId,
+        staffId,
+        oldStatus: existing.status,
+        newStatus: input.newStatus,
+        reason: input.reason.trim(),
+        clearanceDone: input.clearanceDone,
+        changedByName: actorName,
+        createdAt: new Date().toISOString(),
+      });
+      const updated: StaffMemberRecord = {
+        ...existing,
+        status: input.newStatus,
+        exitDate: input.exitDate,
+        exitReason: input.reason.trim(),
+        portalStatus: "SUSPENDED",
+        updatedAt: new Date().toISOString(),
+      };
+      mem.staff[staffId] = updated;
+      return updated;
+    }
+
+    const updated = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const existing = await tx.staffMember.findFirst({ where: { id: staffId, schoolId } });
+        if (!existing) throw new NotFoundError("Staff member not found.");
+
+        await tx.staffStatusHistory.create({
+          data: {
+            schoolId,
+            staffId: existing.id,
+            oldStatus: existing.status,
+            newStatus: input.newStatus,
+            reason: input.reason.trim(),
+            clearanceDone: input.clearanceDone,
+            changedByName: actorName,
+          },
+        });
+
+        const row = await tx.staffMember.update({
+          where: { id: existing.id },
+          data: {
+            status: input.newStatus,
+            exitDate: new Date(`${input.exitDate}T00:00:00Z`),
+            exitReason: input.reason.trim(),
+            portalStatus: "SUSPENDED",
+          },
+          include: { shift: { select: { name: true } }, branch: { select: { name: true } } },
+        });
         return mapStaffRow(row);
       },
       options,
@@ -1080,7 +1508,7 @@ class StaffRepository extends BaseTenantRepository {
         const row = await tx.staffMember.update({
           where: { id: existing.id },
           data: { portalStatus: nextPortal, userId },
-          include: { shift: { select: { name: true } } },
+          include: { shift: { select: { name: true } }, branch: { select: { name: true } } },
         });
         return mapStaffRow(row);
       },
@@ -1089,6 +1517,74 @@ class StaffRepository extends BaseTenantRepository {
 
     await this.invalidateCaches(schoolId);
     return updated;
+  }
+
+  async upsertBranch(
+    explicitSchoolId: string,
+    input: UpsertBranchInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<SchoolBranchRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const id = input.id || randomUUID();
+      if (input.isMain) {
+        for (const b of Object.values(mem.branches)) b.isMain = false;
+      }
+      const branch: SchoolBranchRecord = {
+        id,
+        schoolId,
+        name: input.name.trim(),
+        code: input.code.trim().toUpperCase(),
+        city: input.city?.trim() || null,
+        isMain: input.isMain,
+        status: "ACTIVE",
+      };
+      mem.branches[id] = branch;
+      return branch;
+    }
+
+    const branch = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        if (input.isMain) {
+          await tx.schoolBranch.updateMany({ where: { schoolId }, data: { isMain: false } });
+        }
+        const row = input.id
+          ? await tx.schoolBranch.update({
+              where: { id: input.id },
+              data: {
+                name: input.name.trim(),
+                code: input.code.trim().toUpperCase(),
+                city: input.city?.trim() || null,
+                isMain: input.isMain,
+              },
+            })
+          : await tx.schoolBranch.create({
+              data: {
+                schoolId,
+                name: input.name.trim(),
+                code: input.code.trim().toUpperCase(),
+                city: input.city?.trim() || null,
+                isMain: input.isMain,
+              },
+            });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          name: row.name,
+          code: row.code,
+          city: row.city ?? null,
+          isMain: row.isMain,
+          status: row.status,
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return branch;
   }
 
   async upsertShift(
@@ -1163,6 +1659,226 @@ class StaffRepository extends BaseTenantRepository {
 
     await this.invalidateCaches(schoolId);
     return shift;
+  }
+
+  async issueQrSession(
+    explicitSchoolId: string,
+    actorId: string,
+    actorName: string,
+    input: IssueQrSessionInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffQrSessionRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const nonce = randomBytes(12).toString("hex");
+    const expiresAtMs = Date.now() + input.ttlSeconds * 1000;
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const sessionId = randomUUID();
+      const branch = input.branchId ? mem.branches[input.branchId] : null;
+      const rec: StaffQrSessionRecord = {
+        id: sessionId,
+        schoolId,
+        branchId: branch?.id ?? null,
+        branchName: branch?.name ?? null,
+        nonce,
+        qrPayload: signStaffQrPayload({ sessionId, schoolId, nonce, expiresAtMs }),
+        issuedByName: actorName,
+        expiresAt: new Date(expiresAtMs).toISOString(),
+        revokedAt: null,
+      };
+      mem.qrSessions[sessionId] = rec;
+      return rec;
+    }
+
+    const session = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const row = await tx.staffQrSession.create({
+          data: {
+            schoolId,
+            branchId: input.branchId ?? null,
+            nonce,
+            issuedById: actorId,
+            issuedByName: actorName,
+            expiresAt: new Date(expiresAtMs),
+          },
+          include: { branch: { select: { name: true } } },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          branchId: row.branchId ?? null,
+          branchName: row.branch?.name ?? null,
+          nonce: row.nonce,
+          qrPayload: signStaffQrPayload({
+            sessionId: row.id,
+            schoolId: row.schoolId,
+            nonce: row.nonce,
+            expiresAtMs: row.expiresAt.getTime(),
+          }),
+          issuedByName: row.issuedByName,
+          expiresAt: row.expiresAt.toISOString(),
+          revokedAt: null,
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return session;
+  }
+
+  async scanQrAttendance(
+    explicitSchoolId: string,
+    actorId: string,
+    input: ScanQrAttendanceInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{ scan: StaffQrScanRecord; attendance: StaffAttendanceEntry }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const verified = verifyStaffQrPayload(input.qrPayload);
+    if (!verified.valid || !verified.payload) {
+      throw new ValidationError(verified.reason || "Invalid QR payload.");
+    }
+    if (verified.payload.sch !== schoolId) {
+      throw new ValidationError("QR code belongs to another school tenant.");
+    }
+    const { sid: sessionId, nonce } = verified.payload;
+    const idempKey =
+      input.idempotencyKey?.trim() ||
+      `${sessionId}:${input.staffId}:${input.eventType}:${todayIsoDate()}`;
+
+    const nowDate = new Date();
+    const attDate = todayIsoDate();
+    const hhmm = nowDate.toISOString().slice(11, 16);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const sess = mem.qrSessions[sessionId];
+      if (!sess || sess.nonce !== nonce) throw new NotFoundError("QR session not found.");
+      if (sess.revokedAt) throw new ValidationError("QR session has been revoked.");
+      if (Date.now() > new Date(sess.expiresAt).getTime()) {
+        throw new ValidationError("QR session expired.");
+      }
+      const staff = mem.staff[input.staffId];
+      if (!staff) throw new NotFoundError("Staff member not found.");
+      if (mem.qrIdempotency.has(idempKey)) {
+        const existingScan = mem.qrScanEvents.find(
+          (e) => e.sessionId === sessionId && e.staffId === input.staffId && e.eventType === input.eventType,
+        )!;
+        const existingAtt = mem.attendance[`${input.staffId}:${attDate}`]!;
+        return { scan: existingScan, attendance: existingAtt };
+      }
+      mem.qrIdempotency.add(idempKey);
+
+      const scan: StaffQrScanRecord = {
+        id: randomUUID(),
+        schoolId,
+        sessionId,
+        staffId: staff.id,
+        staffName: staff.fullName,
+        employeeCode: staff.employeeCode,
+        eventType: input.eventType,
+        occurredAt: nowDate.toISOString(),
+      };
+      mem.qrScanEvents.unshift(scan);
+
+      const key = `${staff.id}:${attDate}`;
+      const existingAtt = mem.attendance[key];
+      const att: StaffAttendanceEntry = {
+        id: existingAtt?.id ?? randomUUID(),
+        schoolId,
+        staffId: staff.id,
+        attendanceDate: attDate,
+        status: "PRESENT",
+        checkInTime: input.eventType === "CHECK_IN" ? hhmm : existingAtt?.checkInTime ?? hhmm,
+        checkOutTime:
+          input.eventType === "CHECK_OUT" ? hhmm : existingAtt?.checkOutTime ?? null,
+        remarks: `QR ${input.eventType}`,
+      };
+      mem.attendance[key] = att;
+      return { scan, attendance: att };
+    }
+
+    const result = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const sess = await tx.staffQrSession.findFirst({ where: { id: sessionId, schoolId } });
+        if (!sess || sess.nonce !== nonce) throw new NotFoundError("QR session not found.");
+        if (sess.revokedAt) throw new ValidationError("QR session has been revoked.");
+        if (new Date() > sess.expiresAt) throw new ValidationError("QR session expired.");
+
+        const staff = await tx.staffMember.findFirst({ where: { id: input.staffId, schoolId } });
+        if (!staff) throw new NotFoundError("Staff member not found.");
+
+        const dupScan = await tx.staffQrScanEvent.findUnique({
+          where: { schoolId_idempotencyKey: { schoolId, idempotencyKey: idempKey } },
+        });
+
+        const scanRow = dupScan
+          ? dupScan
+          : await tx.staffQrScanEvent.create({
+              data: {
+                schoolId,
+                sessionId: sess.id,
+                staffId: staff.id,
+                eventType: input.eventType,
+                idempotencyKey: idempKey,
+                occurredAt: nowDate,
+              },
+            });
+
+        const dateObj = new Date(`${attDate}T00:00:00Z`);
+        const attRow = await tx.staffAttendanceRecord.upsert({
+          where: {
+            schoolId_staffId_attendanceDate: { schoolId, staffId: staff.id, attendanceDate: dateObj },
+          },
+          create: {
+            schoolId,
+            staffId: staff.id,
+            attendanceDate: dateObj,
+            status: "PRESENT",
+            checkInTime: input.eventType === "CHECK_IN" ? hhmm : null,
+            checkOutTime: input.eventType === "CHECK_OUT" ? hhmm : null,
+            remarks: `QR ${input.eventType}`,
+            markedById: actorId,
+          },
+          update: {
+            status: "PRESENT",
+            ...(input.eventType === "CHECK_IN" ? { checkInTime: hhmm } : { checkOutTime: hhmm }),
+            remarks: `QR ${input.eventType}`,
+            markedById: actorId,
+          },
+        });
+
+        return {
+          scan: {
+            id: scanRow.id,
+            schoolId: scanRow.schoolId,
+            sessionId: scanRow.sessionId,
+            staffId: staff.id,
+            staffName: staff.fullName,
+            employeeCode: staff.employeeCode,
+            eventType: scanRow.eventType as "CHECK_IN" | "CHECK_OUT",
+            occurredAt: scanRow.occurredAt.toISOString(),
+          },
+          attendance: {
+            id: attRow.id,
+            schoolId: attRow.schoolId,
+            staffId: attRow.staffId,
+            attendanceDate: attDate,
+            status: attRow.status as StaffAttendanceStatus,
+            checkInTime: attRow.checkInTime ?? null,
+            checkOutTime: attRow.checkOutTime ?? null,
+            remarks: attRow.remarks ?? null,
+          },
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return result;
   }
 
   async saveBulkAttendance(
@@ -1312,9 +2028,7 @@ class StaffRepository extends BaseTenantRepository {
     const created = await runTenantStaffTx(
       schoolId,
       async (tx) => {
-        const staff = await tx.staffMember.findFirst({
-          where: { id: input.staffId, schoolId },
-        });
+        const staff = await tx.staffMember.findFirst({ where: { id: input.staffId, schoolId } });
         if (!staff) throw new NotFoundError("Staff member not found.");
 
         const lt = await tx.staffLeaveType.findFirst({
@@ -1413,9 +2127,25 @@ class StaffRepository extends BaseTenantRepository {
       if (input.decision === "APPROVED") {
         const year = Number(req.fromDate.slice(0, 4));
         const bal = mem.leaveBalances[`${req.staffId}:${req.leaveTypeId}:${year}`];
+        let balanceAfterHalf = 0;
         if (bal) {
           bal.usedHalf += req.halfDaysCount;
+          balanceAfterHalf = bal.allocatedHalf - bal.usedHalf;
         }
+        mem.leaveTransactions.unshift({
+          id: randomUUID(),
+          schoolId,
+          staffId: req.staffId,
+          staffName: req.staffName,
+          leaveTypeCode: req.leaveTypeCode,
+          year,
+          transactionType: "APPROVED_DEBIT",
+          deltaHalf: -req.halfDaysCount,
+          balanceAfterHalf,
+          referenceId: req.id,
+          remarks: req.reason.slice(0, 120),
+          createdAt: now,
+        });
         const dates = enumerateDateRange(req.fromDate, req.toDate);
         for (const d of dates) {
           mem.attendance[`${req.staffId}:${d}`] = {
@@ -1462,7 +2192,7 @@ class StaffRepository extends BaseTenantRepository {
         const year = Number(fromIso.slice(0, 4));
 
         if (input.decision === "APPROVED") {
-          await tx.staffLeaveBalance.upsert({
+          const updatedBal = await tx.staffLeaveBalance.upsert({
             where: {
               schoolId_staffId_leaveTypeId_year: {
                 schoolId,
@@ -1479,10 +2209,25 @@ class StaffRepository extends BaseTenantRepository {
               allocatedHalf: req.leaveType.annualQuota * 2,
               usedHalf: req.halfDaysCount,
             },
-            update: {
-              usedHalf: { increment: req.halfDaysCount },
-            },
+            update: { usedHalf: { increment: req.halfDaysCount } },
           });
+
+          const caps = await inspectStaffCapabilities(tx);
+          if (caps.hasEnterprise) {
+            await tx.staffLeaveTransaction.create({
+              data: {
+                schoolId,
+                staffId: req.staffId,
+                leaveTypeCode: req.leaveType.code,
+                year,
+                transactionType: "APPROVED_DEBIT",
+                deltaHalf: -req.halfDaysCount,
+                balanceAfterHalf: updatedBal.allocatedHalf - updatedBal.usedHalf,
+                referenceId: req.id,
+                remarks: req.reason.slice(0, 200),
+              },
+            });
+          }
 
           const dates = enumerateDateRange(fromIso, toIso);
           for (const d of dates) {
@@ -1664,11 +2409,7 @@ class StaffRepository extends BaseTenantRepository {
 
         let lopHalfDays = 0;
         for (const att of Object.values(mem.attendance)) {
-          if (
-            att.staffId === s.id &&
-            att.attendanceDate >= start &&
-            att.attendanceDate <= end
-          ) {
+          if (att.staffId === s.id && att.attendanceDate >= start && att.attendanceDate <= end) {
             if (att.status === "ABSENT") lopHalfDays += 2;
             else if (att.status === "HALF_DAY") lopHalfDays += 1;
           }
@@ -1817,15 +2558,12 @@ class StaffRepository extends BaseTenantRepository {
           tx.staffAttendanceRecord.findMany({
             where: {
               schoolId,
-              attendanceDate: {
-                gte: new Date(`${start}T00:00:00Z`),
-                lte: new Date(`${end}T00:00:00Z`),
-              },
+              attendanceDate: { gte: new Date(`${start}T00:00:00Z`), lte: new Date(`${end}T00:00:00Z`) },
             },
           }),
         ]);
 
-        const latestSalaryByStaff = new Map<string, typeof allSalaries[number]>();
+        const latestSalaryByStaff = new Map<string, (typeof allSalaries)[number]>();
         for (const sal of allSalaries) {
           if (!latestSalaryByStaff.has(sal.staffId)) latestSalaryByStaff.set(sal.staffId, sal);
         }
@@ -1903,9 +2641,7 @@ class StaffRepository extends BaseTenantRepository {
             totalNetPaise,
             createdById: actorId,
             notes: input.notes?.trim() || null,
-            payslips: {
-              create: slipInputs,
-            },
+            payslips: { create: slipInputs },
           },
           include: {
             payslips: {
@@ -2002,7 +2738,10 @@ class StaffRepository extends BaseTenantRepository {
         run.payslips = run.payslips.map((p) => ({
           ...p,
           status: "PAID",
-          paymentRef: input.paymentRef?.trim() || p.paymentRef || `BATCH-${run.year}${String(run.month).padStart(2, "0")}`,
+          paymentRef:
+            input.paymentRef?.trim() ||
+            p.paymentRef ||
+            `BATCH-${run.year}${String(run.month).padStart(2, "0")}`,
           paidAt: now,
         }));
       }
@@ -2027,12 +2766,7 @@ class StaffRepository extends BaseTenantRepository {
           });
           await tx.payrollRun.update({
             where: { id: run.id },
-            data: {
-              status: "APPROVED",
-              approvedById: actorId,
-              approvedByName: actorName,
-              approvedAt: now,
-            },
+            data: { status: "APPROVED", approvedById: actorId, approvedByName: actorName, approvedAt: now },
           });
         } else {
           if (run.status !== "APPROVED") {
@@ -2112,6 +2846,259 @@ class StaffRepository extends BaseTenantRepository {
 
     await this.invalidateCaches(schoolId);
     return updated;
+  }
+
+  async createTrainingRecord(
+    explicitSchoolId: string,
+    input: CreateTrainingRecordInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffTrainingRecordItem> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const staff = mem.staff[input.staffId];
+      if (!staff) throw new NotFoundError("Staff member not found.");
+      const id = randomUUID();
+      const rec: StaffTrainingRecordItem = {
+        id,
+        schoolId,
+        staffId: staff.id,
+        staffName: staff.fullName,
+        recordType: input.recordType,
+        title: input.title.trim(),
+        organizer: input.organizer.trim(),
+        completedAt: input.completedAt?.trim() || null,
+        hoursOrCount: input.hoursOrCount,
+        referenceUrl: input.referenceUrl?.trim() || null,
+        status: "COMPLETED",
+      };
+      mem.trainingRecords[id] = rec;
+      return rec;
+    }
+
+    const rec = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const staff = await tx.staffMember.findFirst({ where: { id: input.staffId, schoolId } });
+        if (!staff) throw new NotFoundError("Staff member not found.");
+        const row = await tx.staffTrainingRecord.create({
+          data: {
+            schoolId,
+            staffId: staff.id,
+            recordType: input.recordType,
+            title: input.title.trim(),
+            organizer: input.organizer.trim(),
+            completedAt: input.completedAt ? new Date(input.completedAt) : null,
+            hoursOrCount: input.hoursOrCount,
+            referenceUrl: input.referenceUrl?.trim() || null,
+          },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          staffId: staff.id,
+          staffName: staff.fullName,
+          recordType: row.recordType as TrainingRecordType,
+          title: row.title,
+          organizer: row.organizer,
+          completedAt: row.completedAt ? row.completedAt.toISOString().slice(0, 10) : null,
+          hoursOrCount: row.hoursOrCount,
+          referenceUrl: row.referenceUrl ?? null,
+          status: row.status,
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return rec;
+  }
+
+  async createTask(
+    explicitSchoolId: string,
+    actorName: string,
+    input: CreateTaskInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffTaskRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const staff = mem.staff[input.staffId];
+      if (!staff) throw new NotFoundError("Staff member not found.");
+      const id = randomUUID();
+      const task: StaffTaskRecord = {
+        id,
+        schoolId,
+        staffId: staff.id,
+        staffName: staff.fullName,
+        title: input.title.trim(),
+        description: input.description?.trim() || null,
+        priority: input.priority,
+        dueDate: input.dueDate?.trim() || null,
+        status: "PENDING",
+        assignedByName: actorName,
+        completedAt: null,
+      };
+      mem.tasks[id] = task;
+      return task;
+    }
+
+    const task = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const staff = await tx.staffMember.findFirst({ where: { id: input.staffId, schoolId } });
+        if (!staff) throw new NotFoundError("Staff member not found.");
+        const row = await tx.staffTaskAssignment.create({
+          data: {
+            schoolId,
+            staffId: staff.id,
+            title: input.title.trim(),
+            description: input.description?.trim() || null,
+            priority: input.priority,
+            dueDate: input.dueDate ? new Date(input.dueDate) : null,
+            assignedByName: actorName,
+          },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          staffId: staff.id,
+          staffName: staff.fullName,
+          title: row.title,
+          description: row.description ?? null,
+          priority: row.priority as StaffTaskPriority,
+          dueDate: row.dueDate ? row.dueDate.toISOString().slice(0, 10) : null,
+          status: row.status as StaffTaskStatus,
+          assignedByName: row.assignedByName,
+          completedAt: null,
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return task;
+  }
+
+  async updateTaskStatus(
+    explicitSchoolId: string,
+    taskId: string,
+    status: StaffTaskStatus,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffTaskRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const task = mem.tasks[taskId];
+      if (!task) throw new NotFoundError("Task not found.");
+      const updated: StaffTaskRecord = {
+        ...task,
+        status,
+        completedAt: status === "COMPLETED" ? new Date().toISOString() : null,
+      };
+      mem.tasks[taskId] = updated;
+      return updated;
+    }
+
+    const updated = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const existing = await tx.staffTaskAssignment.findFirst({ where: { id: taskId, schoolId } });
+        if (!existing) throw new NotFoundError("Task not found.");
+        const row = await tx.staffTaskAssignment.update({
+          where: { id: existing.id },
+          data: { status, completedAt: status === "COMPLETED" ? new Date() : null },
+          include: { staff: { select: { fullName: true } } },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          staffId: row.staffId,
+          staffName: row.staff.fullName,
+          title: row.title,
+          description: row.description ?? null,
+          priority: row.priority as StaffTaskPriority,
+          dueDate: row.dueDate ? row.dueDate.toISOString().slice(0, 10) : null,
+          status: row.status as StaffTaskStatus,
+          assignedByName: row.assignedByName,
+          completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return updated;
+  }
+
+  async createPerformanceReview(
+    explicitSchoolId: string,
+    reviewerName: string,
+    input: CreatePerformanceReviewInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<StaffPerformanceReviewRecord> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const staff = mem.staff[input.staffId];
+      if (!staff) throw new NotFoundError("Staff member not found.");
+      const id = randomUUID();
+      const review: StaffPerformanceReviewRecord = {
+        id,
+        schoolId,
+        staffId: staff.id,
+        staffName: staff.fullName,
+        reviewPeriod: input.reviewPeriod.trim(),
+        rating: input.rating,
+        reviewerName,
+        goals: input.goals?.trim() || null,
+        feedback: input.feedback?.trim() || null,
+        status: "FINALIZED",
+        createdAt: new Date().toISOString(),
+      };
+      mem.performanceReviews[id] = review;
+      return review;
+    }
+
+    const review = await runTenantStaffTx(
+      schoolId,
+      async (tx) => {
+        const staff = await tx.staffMember.findFirst({ where: { id: input.staffId, schoolId } });
+        if (!staff) throw new NotFoundError("Staff member not found.");
+        const row = await tx.staffPerformanceReview.create({
+          data: {
+            schoolId,
+            staffId: staff.id,
+            reviewPeriod: input.reviewPeriod.trim(),
+            rating: input.rating,
+            reviewerName,
+            goals: input.goals?.trim() || null,
+            feedback: input.feedback?.trim() || null,
+          },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          staffId: staff.id,
+          staffName: staff.fullName,
+          reviewPeriod: row.reviewPeriod,
+          rating: row.rating,
+          reviewerName: row.reviewerName,
+          goals: row.goals ?? null,
+          feedback: row.feedback ?? null,
+          status: row.status,
+          createdAt: row.createdAt.toISOString(),
+        };
+      },
+      options,
+    );
+
+    await this.invalidateCaches(schoolId);
+    return review;
   }
 }
 

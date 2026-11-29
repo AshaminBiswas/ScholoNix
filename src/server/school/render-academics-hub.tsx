@@ -118,12 +118,14 @@ export async function renderSchoolAcademicsHubPage({
   };
 
   try {
-    const [academicsSnapshot, teacherDash, studentDash, parentDash] = await Promise.all([
-      canReadAcademics ? academicsService.getWorkspace(actorCtx) : Promise.resolve(null),
-      canReadTeachers ? teacherService.getDashboardData(actorCtx) : Promise.resolve(null),
-      canReadStudents ? studentService.getDashboardData(actorCtx) : Promise.resolve(null),
-      canReadParents ? parentService.getDashboardData(actorCtx) : Promise.resolve(null),
-    ]);
+    // Load sequentially so student/parent caches warm before academics & teachers read them,
+    // avoiding concurrent multi-transaction bursts on pooled PgBouncer/Supabase connections.
+    const studentDash = canReadStudents ? await studentService.getDashboardData(actorCtx) : null;
+    const parentDash = canReadParents ? await parentService.getDashboardData(actorCtx) : null;
+    const academicsSnapshot = canReadAcademics
+      ? await academicsService.getWorkspace(actorCtx)
+      : null;
+    const teacherDash = canReadTeachers ? await teacherService.getDashboardData(actorCtx) : null;
 
     return (
       <SchoolAcademicsHubClient
