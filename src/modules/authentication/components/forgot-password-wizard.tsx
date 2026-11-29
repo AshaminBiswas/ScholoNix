@@ -74,6 +74,7 @@ export function ForgotPasswordWizard({
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
 
   // Status & Error
+  const [hasHydratedState, setHasHydratedState] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [needsReverification, setNeedsReverification] = useState<boolean>(false);
@@ -156,6 +157,8 @@ export function ForgotPasswordWizard({
       else if (stepParam === "2") setStep(2);
       else if (stepParam === "3") setStep(3);
       else if (stepParam === "4") setStep(4);
+
+      setHasHydratedState(true);
     }
   }, []);
 
@@ -189,6 +192,13 @@ export function ForgotPasswordWizard({
   // Resolved recipient text (auto-derives formatted phone even if autofill skipped phone state)
   const resolvedPhone = computeFormattedPhone(countryDialCode, phoneDigits, phone);
   const recipientDisplay = channel === "phone" ? resolvedPhone : email.trim();
+  const hasVerifiedSession = Boolean(
+    recipientDisplay && (verificationToken || otp.join("").length === 6),
+  );
+  const showVerifiedPasswordForm =
+    step === 3 && hasHydratedState && hasVerifiedSession && !needsReverification;
+  const showUnverifiedStep3Gate =
+    step === 3 && hasHydratedState && (!hasVerifiedSession || needsReverification);
 
   // Handle OTP digit changes
   const handleOtpChange = (index: number, val: string) => {
@@ -432,6 +442,9 @@ export function ForgotPasswordWizard({
           ].includes(errorCode)
         ) {
           setNeedsReverification(true);
+          setVerificationToken(null);
+          setOtp(["", "", "", "", "", ""]);
+          persistResetState({ verificationToken: null });
         }
         const fieldErrors = responseData?.error?.details as Record<string, string[]> | undefined;
         const firstFieldMessage = fieldErrors
@@ -480,14 +493,23 @@ export function ForgotPasswordWizard({
       badge2: "Quick and Easy",
       badge3: "Keep Your Account Safe",
     },
-    3: {
-      headline: "Create New Password",
-      subtitle:
-        "Set a new password for your account so you can sign in to the School Web Panel.",
-      badge1: "Secure Account",
-      badge2: "Quick and Easy",
-      badge3: "Keep Your Data Safe",
-    },
+    3: showUnverifiedStep3Gate
+      ? {
+          headline: "Verification Required",
+          subtitle:
+            "Verify your registered mobile number or email address with a one-time password (OTP) before creating a new password.",
+          badge1: "OTP Protected",
+          badge2: "Quick Recovery",
+          badge3: "Keep Your Data Safe",
+        }
+      : {
+          headline: "Create New Password",
+          subtitle:
+            "Set a new password for your account so you can sign in to the School Web Panel.",
+          badge1: "Secure Account",
+          badge2: "Quick and Easy",
+          badge3: "Keep Your Data Safe",
+        },
     4: {
       headline: "Password Reset Successful!",
       subtitle:
@@ -896,9 +918,73 @@ export function ForgotPasswordWizard({
               )}
 
               {/* =====================================================================
-                  STEP 3: CREATE NEW PASSWORD
+                  STEP 3: VERIFICATION GATE OR CREATE NEW PASSWORD
                   ===================================================================== */}
-              {step === 3 && (
+              {step === 3 && !hasHydratedState && (
+                <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
+                  <Loader2 className="h-7 w-7 animate-spin text-[#663CF6] dark:text-[#A78BFA]" />
+                  <p className="text-xs sm:text-sm font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                    Checking your verification session...
+                  </p>
+                </div>
+              )}
+
+              {showUnverifiedStep3Gate && (
+                <div>
+                  <div className="text-center mb-6">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                      Verification Required
+                    </h2>
+                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                      Verify your mobile number or email address before setting a new password.
+                    </p>
+                  </div>
+
+                  <div className="mb-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-4 dark:border-[#2E2A5C] dark:bg-[#10142C]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#FDE68A] dark:bg-[#2E2110] dark:text-[#FBBF24] dark:ring-[#78350F]">
+                      <ShieldCheck className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        No active OTP verification session
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[#4D5072] dark:text-[#9DA6CC]">
+                        To protect your account, password resets require a verified 6-digit OTP sent
+                        to your registered mobile number or email address.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Link
+                      href="/forgot-password?step=1"
+                      onClick={(e) => {
+                        if (
+                          typeof window !== "undefined" &&
+                          window.location.pathname === "/forgot-password"
+                        ) {
+                          e.preventDefault();
+                          goToStep(1);
+                        }
+                      }}
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:from-[#6D28D9] hover:to-[#3730A3] hover:shadow-xl transition-all"
+                    >
+                      <ArrowRight className="h-4 w-4" />
+                      <span>Verify Your Account</span>
+                    </Link>
+
+                    <Link
+                      href="/login"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3 text-sm font-bold text-[#4F27E8] hover:border-[#4F27E8] hover:bg-[#F7F4FF] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      <span>Back to Login</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {showVerifiedPasswordForm && (
                 <div>
                   <div className="text-center mb-6">
                     <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">

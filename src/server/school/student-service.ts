@@ -310,7 +310,8 @@ export const studentService = {
     const rows = filterAndSortStudents(snapshot.students, filters);
     const esc = (v: unknown) => {
       const s = String(v ?? "");
-      return `"${s.replace(/"/g, '""')}"`;
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
     };
     const header = [
       "Admission No",
