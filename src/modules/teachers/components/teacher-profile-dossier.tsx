@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Award,
   BookOpen,
   Calendar,
@@ -13,11 +15,13 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import type { TeacherRecord } from "../types";
 
 interface TeacherProfileDossierProps {
   teacher: TeacherRecord;
+  schoolSlug?: string;
   permissions: {
     canWrite: boolean;
     canAssign: boolean;
@@ -54,6 +58,7 @@ const PORTAL_BADGE: Record<TeacherRecord["portalStatus"], string> = {
 
 export function TeacherProfileDossier({
   teacher,
+  schoolSlug,
   permissions,
   portalBusy,
   onBack,
@@ -319,10 +324,11 @@ export function TeacherProfileDossier({
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
-                    <th className="py-2 pr-3">Class & Section</th>
-                    <th className="py-2 pr-3">Subject</th>
-                    <th className="py-2 pr-3">Role</th>
-                    <th className="py-2 text-right">Weekly Periods</th>
+                    <th scope="col" className="py-2 pr-3">Class & Section</th>
+                    <th scope="col" className="py-2 pr-3">Subject</th>
+                    <th scope="col" className="py-2 pr-3">Role</th>
+                    <th scope="col" className="py-2 text-right">Weekly Periods</th>
+                    {schoolSlug && <th scope="col" className="py-2 pl-3 text-right">Attendance</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
@@ -347,6 +353,24 @@ export function TeacherProfileDossier({
                       <td className="py-2.5 text-right font-mono font-semibold">
                         {alloc.weeklyPeriods}
                       </td>
+                      {schoolSlug && (
+                        <td className="py-2.5 pl-3 text-right">
+                          <Link
+                            href={buildSchoolRoute(
+                              schoolSlug,
+                              `attendance?className=${encodeURIComponent(alloc.className)}&sectionName=${encodeURIComponent(alloc.sectionName)}`,
+                            )}
+                            className={
+                              alloc.isClassTeacher
+                                ? "inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition hover:opacity-95"
+                                : "inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#343B6B] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                            }
+                          >
+                            <span>{alloc.isClassTeacher ? "Mark Attendance" : "Class Register"}</span>
+                            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                          </Link>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

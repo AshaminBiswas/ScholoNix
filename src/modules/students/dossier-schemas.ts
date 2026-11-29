@@ -90,8 +90,10 @@ export const markAttendanceSchema = z.object({
   action: z.literal("MARK_ATTENDANCE"),
   academicYear: z.string().trim().min(1).max(30),
   attendanceDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
-  status: z.enum(["PRESENT", "ABSENT", "LEAVE", "HOLIDAY"]),
+  status: z.enum(["PRESENT", "ABSENT", "LATE", "HALF_DAY", "EXCUSED", "LEAVE", "HOLIDAY"]),
   remarks: OPT_TEXT(255),
+  correctionReason: OPT_TEXT(400),
+  overrideHoliday: z.boolean().optional(),
 });
 
 export const addDocumentSchema = z.object({

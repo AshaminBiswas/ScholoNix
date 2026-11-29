@@ -34,7 +34,12 @@ const sampleSnapshot: AttendanceWorkspaceSnapshot = {
     },
   ],
   availableClasses: [
-    { name: "Grade 10", sections: ["A"], subjects: ["Mathematics"] },
+    {
+      name: "Grade 10",
+      sections: ["A"],
+      subjects: ["Mathematics"],
+      classTeacherBySection: { A: "Prof. Aarav Synthetic" },
+    },
   ],
   students: [
     {
@@ -93,6 +98,13 @@ describe("AttendanceManagementWorkspace", () => {
 
     expect(screen.getByText("Class & Subject Attendance")).toBeTruthy();
     expect(screen.getByText("Scoped to Assigned Classes & Subjects")).toBeTruthy();
+    expect(screen.getByText("Prof. Aarav Synthetic")).toBeTruthy();
+    expect(screen.getByText("Your Assigned Class Section")).toBeTruthy();
+
+    const studentProfileLink = screen.getByRole("link", { name: /Riya Synthetic Student/i });
+    expect(studentProfileLink.getAttribute("href")).toBe(
+      "/synthetic-demo-academy/students/profile/stu-1?tab=attendance",
+    );
     expect(screen.getByText("Riya Synthetic Student")).toBeTruthy();
 
     // Switch mode toggle from Day-Start to Every Class & Subject

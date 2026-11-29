@@ -252,4 +252,63 @@ describe("StudentManagementWorkspace UI & Dark Mode parity", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Diya Verma$/i }));
     expect(screen.getByRole("heading", { name: /^Diya Verma$/i })).toBeTruthy();
   });
+
+  it("allows a Class Teacher with canMarkAttendance (without students:write) to mark unified attendance and open Class Register in dark mode", () => {
+    document.documentElement.classList.add("dark");
+    const analytics = computeStudentAnalytics(
+      sampleSnapshot.students,
+      {},
+      sampleSnapshot.grades,
+    );
+
+    const { container } = render(
+      <StudentManagementWorkspace
+        mode="school"
+        schoolId="school-1"
+        initialSnapshot={sampleSnapshot}
+        initialAnalytics={analytics}
+        initialSection="profile"
+        initialStudentId="stu-1"
+        permissions={{
+          canCreate: false,
+          canEdit: false,
+          canMarkAttendance: true,
+          canPromote: false,
+          canTransfer: false,
+          canExport: false,
+          canManageSettings: false,
+        }}
+        sectionHrefBuilder={() => "/demo-school/students"}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: /Attendance/i }));
+    expect(screen.getByText(/Attendance Overview/i)).toBeTruthy();
+    expect(screen.getByText(/Class Teacher:/i)).toBeTruthy();
+    expect(screen.getByText(/Class & Period Attendance Sessions/i)).toBeTruthy();
+
+    const classRegisterLink = screen.getByRole("link", { name: /Open Class Register/i });
+    expect(classRegisterLink.getAttribute("href")).toBe(
+      "/demo-school/attendance?className=Class%20I&sectionName=A",
+    );
+
+    // Even with canEdit=false, canMarkAttendance=true reveals Mark Attendance with all 7 statuses
+    const markBtn = screen.getByRole("button", { name: /Mark Attendance/i });
+    fireEvent.click(markBtn);
+    const statusSelect = screen.getByRole("combobox", {
+      name: /^Status/i,
+    }) as HTMLSelectElement;
+    const options = Array.from(statusSelect.options).map((o) => o.value);
+    expect(options).toEqual([
+      "PRESENT",
+      "ABSENT",
+      "LATE",
+      "HALF_DAY",
+      "EXCUSED",
+      "LEAVE",
+      "HOLIDAY",
+    ]);
+    expect(container.innerHTML).toContain("dark:bg-[#10142C]");
+    document.documentElement.classList.remove("dark");
+  });
 });

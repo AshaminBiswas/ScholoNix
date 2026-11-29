@@ -181,6 +181,7 @@ export function TabProfileOverview({
               ["Admission Type", s.admissionType],
               ["Current Class", s.currentGrade],
               ["Section", s.currentSection],
+              ["Class Teacher", dossier.classTeacherName || ext.classTeacher || "Unassigned"],
               ["Roll No.", s.currentRollNumber || "—"],
               ["House", ext.houseName || dossier.groups[0]?.name || "Unassigned"],
               ["Transport", ext.transportRoute || "No"],

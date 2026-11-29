@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowUpRight,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -10,6 +12,7 @@ import {
   History,
   Settings,
   ShieldCheck,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
@@ -35,6 +38,9 @@ interface AttendanceManagementWorkspaceProps {
   initialSnapshot: AttendanceWorkspaceSnapshot;
   initialAnalytics: AttendanceAnalytics;
   initialSection: AttendanceNavSection;
+  initialDate?: string;
+  initialClassName?: string;
+  initialSectionName?: string;
   permissions: {
     canWrite: boolean;
     canManageSettings: boolean;
@@ -90,25 +96,39 @@ export function AttendanceManagementWorkspace({
   initialSnapshot,
   initialAnalytics,
   initialSection,
+  initialDate,
+  initialClassName,
+  initialSectionName,
   permissions,
 }: AttendanceManagementWorkspaceProps) {
   const [snapshot, setSnapshot] = useState<AttendanceWorkspaceSnapshot>(initialSnapshot);
   const [analytics, setAnalytics] = useState<AttendanceAnalytics>(initialAnalytics);
   const [activeSection, setActiveSection] = useState<AttendanceNavSection>(initialSection);
 
+  const initialMatchedClass = initialClassName
+    ? initialSnapshot.availableClasses.find(
+        (c) => c.name.trim().toLowerCase() === initialClassName.trim().toLowerCase(),
+      )
+    : undefined;
+  const startingClass = initialMatchedClass ?? initialSnapshot.availableClasses[0];
+  const startingSection =
+    (initialSectionName
+      ? startingClass?.sections.find(
+          (sec) => sec.trim().toLowerCase() === initialSectionName.trim().toLowerCase(),
+        )
+      : undefined) ??
+    startingClass?.sections[0] ??
+    "A";
+
   // Marking Controls
   const [selectedDate, setSelectedDate] = useState(initialSnapshot.selectedDate);
   const [sessionMode, setSessionMode] = useState<AttendanceSessionMode>(
     initialSnapshot.setting.attendanceMode === "EVERY_CLASS" ? "EVERY_CLASS" : "DAILY_START",
   );
-  const [selectedClass, setSelectedClass] = useState(
-    initialSnapshot.availableClasses[0]?.name ?? "",
-  );
-  const [selectedSection, setSelectedSection] = useState(
-    initialSnapshot.availableClasses[0]?.sections[0] ?? "A",
-  );
+  const [selectedClass, setSelectedClass] = useState(startingClass?.name ?? "");
+  const [selectedSection, setSelectedSection] = useState(startingSection);
   const [selectedSubject, setSelectedSubject] = useState(
-    initialSnapshot.availableClasses[0]?.subjects[0] ?? "Mathematics",
+    startingClass?.subjects[0] ?? "Mathematics",
   );
   const [periodLabel, setPeriodLabel] = useState("P1");
   const [overrideHoliday, setOverrideHoliday] = useState(false);
@@ -154,6 +174,40 @@ export function AttendanceManagementWorkspace({
     () => snapshot.availableClasses.find((c) => c.name === selectedClass) ?? snapshot.availableClasses[0],
     [snapshot.availableClasses, selectedClass],
   );
+
+  const activeClassTeacher = useMemo(() => {
+    const map = activeClassObj?.classTeacherBySection;
+    if (!map) return null;
+    if (map[selectedSection]) return map[selectedSection];
+    const targetSec = selectedSection.trim().toLowerCase();
+    for (const [sec, teacher] of Object.entries(map)) {
+      if (sec.trim().toLowerCase() === targetSec) return teacher;
+    }
+    return null;
+  }, [activeClassObj, selectedSection]);
+
+  const isCurrentUserClassTeacher = useMemo(() => {
+    const clsName = (activeClassObj?.name ?? selectedClass).trim().toLowerCase();
+    const secName = selectedSection.trim().toLowerCase();
+    return snapshot.assignedSlots.some(
+      (slot) =>
+        slot.isClassTeacher &&
+        slot.className.trim().toLowerCase() === clsName &&
+        slot.sectionName.trim().toLowerCase() === secName,
+    );
+  }, [snapshot.assignedSlots, activeClassObj, selectedClass, selectedSection]);
+
+  useEffect(() => {
+    if (
+      initialDate &&
+      /^\d{4}-\d{2}-\d{2}$/.test(initialDate) &&
+      initialDate !== initialSnapshot.selectedDate
+    ) {
+      void loadDateFromApi(initialDate);
+    }
+    // Only apply URL query initialDate on initial mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Students belonging to selected class + section
   const classStudents = useMemo(
@@ -466,7 +520,7 @@ export function AttendanceManagementWorkspace({
                     onClick={() => setSessionMode("DAILY_START")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       sessionMode === "DAILY_START"
-                        ? "bg-indigo-600 text-white shadow-xs"
+                        ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
                         : "text-slate-600 dark:text-[#9CA5C7]"
                     }`}
                   >
@@ -477,7 +531,7 @@ export function AttendanceManagementWorkspace({
                     onClick={() => setSessionMode("EVERY_CLASS")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       sessionMode === "EVERY_CLASS"
-                        ? "bg-indigo-600 text-white shadow-xs"
+                        ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
                         : "text-slate-600 dark:text-[#9CA5C7]"
                     }`}
                   >
@@ -610,6 +664,28 @@ export function AttendanceManagementWorkspace({
                 )}
               </div>
             )}
+
+            {activeClassObj && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8DEFA]/80 bg-[#FAF8FE]/80 px-3 py-2 text-xs dark:border-[#2C3159] dark:bg-[#10142C]/80">
+                <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-[#DCE1F9]">
+                  <UserCheck
+                    className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#C4B5FD]"
+                    aria-hidden="true"
+                  />
+                  <span className="font-semibold text-slate-500 dark:text-[#9CA5C7]">
+                    Class Teacher:
+                  </span>
+                  <strong className="font-black text-slate-900 dark:text-[#F3F5FF]">
+                    {activeClassTeacher || "Unassigned"}
+                  </strong>
+                </span>
+                {isCurrentUserClassTeacher && (
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                    Your Assigned Class Section
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {analytics.isSelectedDateHoliday && (
@@ -642,14 +718,19 @@ export function AttendanceManagementWorkspace({
               {selectedSection}.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Class attendance student roster"
+              className="overflow-x-auto max-h-[34rem] rounded-xl"
+            >
+              <table className="w-full border-separate border-spacing-0 text-left text-xs">
+                <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#141731]/95">
                   <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
-                    <th className="py-2.5 pr-4">Roll / Adm No</th>
-                    <th className="py-2.5 pr-4">Student Name</th>
-                    <th className="py-2.5 pr-4">Status</th>
-                    <th className="py-2.5">Remarks</th>
+                    <th scope="col" className="py-2.5 pr-4">Roll / Adm No</th>
+                    <th scope="col" className="py-2.5 pr-4">Student Name</th>
+                    <th scope="col" className="py-2.5 pr-4">Status</th>
+                    <th scope="col" className="py-2.5">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
@@ -660,9 +741,18 @@ export function AttendanceManagementWorkspace({
                         <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-600 dark:text-[#B4BCE0]">
                           {st.rollNumber || st.admissionNumber}
                         </td>
-                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
-                          {st.studentName}
-                        </td>
+                        <th scope="row" className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                          <Link
+                            href={buildSchoolRoute(
+                              snapshot.schoolSlug,
+                              `students/profile/${encodeURIComponent(st.id)}?tab=attendance`,
+                            )}
+                            className="inline-flex items-center gap-1 text-slate-900 underline-offset-4 transition hover:text-[#663CF6] hover:underline dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                          >
+                            <span>{st.studentName}</span>
+                            <ArrowUpRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
+                          </Link>
+                        </th>
                         <td className="py-2.5 pr-4">
                           <div className="flex flex-wrap gap-1">
                             {MARK_OPTIONS.map((opt) => {
@@ -738,7 +828,7 @@ export function AttendanceManagementWorkspace({
               <button
                 type="submit"
                 disabled={savingMarks}
-                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500"
+                className="rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
                 {savingMarks
                   ? "Saving..."

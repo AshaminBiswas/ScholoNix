@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { tenantCache } from "@/server/integrations/redis";
 import { studentService } from "@/server/school/student-service";
 import { studentDossierService } from "@/server/school/student-dossier-service";
+import { attendanceService } from "@/server/school/attendance-service";
+import {
+  resetInMemoryAttendanceStoreForTests,
+  seedInMemoryAttendanceForTests,
+} from "@/server/school/attendance-repository";
 
 describe("Student Profile 360 Dossier service, RBAC, PII masking, fees, and tenant isolation", () => {
   const schoolA = "11111111-1111-4111-8111-111111111111";
@@ -36,6 +41,7 @@ describe("Student Profile 360 Dossier service, RBAC, PII masking, fees, and tena
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetInMemoryAttendanceStoreForTests();
     const store = new Map<string, unknown>();
     vi.spyOn(tenantCache, "get").mockImplementation(async (sid, key) => {
       return (store.get(`${sid}:${key}`) as never) ?? null;
@@ -113,13 +119,76 @@ describe("Student Profile 360 Dossier service, RBAC, PII masking, fees, and tena
       }),
     ).rejects.toThrow(/Duplicate fee payment/i);
 
-    // Marks, Attendance, Documents, Communication, Homework, Remarks
-    await studentDossierService.executeAction(teacherA, student.id, {
+    // Seed Teacher A as Class Teacher for Class I - A and verify unassigned teachers are blocked
+    seedInMemoryAttendanceForTests(schoolA, {
+      classes: [{ name: "Class I", sections: ["A"], subjects: ["Mathematics"] }],
+      students: [
+        {
+          id: student.id,
+          admissionNumber: student.admissionNumber,
+          studentName: student.studentName,
+          currentGrade: "Class I",
+          currentSection: "A",
+          rollNumber: student.currentRollNumber,
+        },
+      ],
+      teacherSlotsByUserId: {
+        [teacherA.userId]: {
+          teacherName: teacherA.userName,
+          teacherProfileId: "tch-class-1a",
+          slots: [
+            {
+              className: "Class I",
+              sectionName: "A",
+              subjectName: "Homeroom",
+              isClassTeacher: true,
+              weeklyPeriods: 6,
+            },
+          ],
+        },
+      },
+    });
+
+    const unassignedTeacher = {
+      ...teacherA,
+      userId: "teacher-unassigned",
+      userName: "Unassigned Teacher",
+    };
+    await expect(
+      studentDossierService.executeAction(unassignedTeacher, student.id, {
+        action: "MARK_ATTENDANCE",
+        academicYear: "2025 – 2026",
+        attendanceDate: "2026-01-31",
+        status: "PRESENT",
+      }),
+    ).rejects.toThrow(/not assigned/i);
+
+    // Marks, Attendance (bidirectional sync with class attendance session), Documents, etc.
+    const marked = await studentDossierService.executeAction(teacherA, student.id, {
+      action: "MARK_ATTENDANCE",
+      academicYear: "2025 – 2026",
+      attendanceDate: "2026-01-31",
+      status: "LATE",
+      remarks: "School bus delay",
+    });
+    expect(marked.attendanceRecords[0]?.status).toBe("LATE");
+
+    const wsAfterStudentMark = await attendanceService.getWorkspace(principalA, "2026-01-31");
+    expect(wsAfterStudentMark.snapshot.sessionsOnDate[0]?.lateCount).toBe(1);
+    expect(wsAfterStudentMark.snapshot.sessionsOnDate[0]?.entries?.[0]?.status).toBe("LATE");
+
+    const corrected = await studentDossierService.executeAction(teacherA, student.id, {
       action: "MARK_ATTENDANCE",
       academicYear: "2025 – 2026",
       attendanceDate: "2026-01-31",
       status: "PRESENT",
+      correctionReason: "Verified morning assembly",
     });
+    const wsAfterCorrection = await attendanceService.getWorkspace(principalA, "2026-01-31");
+    expect(wsAfterCorrection.snapshot.corrections[0]?.previousStatus).toBe("LATE");
+    expect(wsAfterCorrection.snapshot.corrections[0]?.newStatus).toBe("PRESENT");
+    expect(corrected.classTeacherName).toBe("Teacher A");
+
     await studentDossierService.executeAction(teacherA, student.id, {
       action: "UPSERT_ACADEMIC_MARK",
       academicYear: "2025 – 2026",

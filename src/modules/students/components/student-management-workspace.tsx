@@ -133,6 +133,8 @@ export function StudentManagementWorkspace({
   initialSection = "dashboard",
   initialStudentId = null,
   permissions,
+  schoolSlug,
+  sectionHrefBuilder,
   onSelectedStudentUrlChange,
 }: {
   mode: "school" | "platform";
@@ -144,11 +146,13 @@ export function StudentManagementWorkspace({
   permissions: {
     canCreate: boolean;
     canEdit: boolean;
+    canMarkAttendance?: boolean;
     canPromote: boolean;
     canTransfer: boolean;
     canExport: boolean;
     canManageSettings: boolean;
   };
+  schoolSlug?: string;
   sectionHrefBuilder?: (section: StudentNavSection, studentId?: string) => string;
   onSelectedStudentUrlChange?: (section: StudentNavSection, studentId?: string | null) => void;
 }) {
@@ -1308,6 +1312,18 @@ export function StudentManagementWorkspace({
           activities={snapshot.activities}
           allStudents={snapshot.students}
           canEdit={permissions.canEdit}
+          canMarkAttendance={permissions.canMarkAttendance}
+          schoolSlug={
+            schoolSlug ??
+            (mode === "school" &&
+            sectionHrefBuilder?.("dashboard", undefined).match(/^\/([^/]+)\/students/)?.[1]
+              ? decodeURIComponent(
+                  sectionHrefBuilder("dashboard", undefined).match(
+                    /^\/([^/]+)\/students/,
+                  )![1]!,
+                )
+              : undefined)
+          }
           onSelectStudent={(id) => navigateSection("profile", id)}
           onBackToList={() => navigateSection(returnSection === "profile" ? "list" : returnSection, null)}
           onEditStudent={(stu) => {

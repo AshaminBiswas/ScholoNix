@@ -147,6 +147,7 @@ export interface AttendanceWorkspaceSnapshot {
     name: string;
     sections: string[];
     subjects: string[];
+    classTeacherBySection?: Record<string, string>;
   }>;
   students: AttendanceStudentItem[];
   sessionsOnDate: AttendanceSessionRecord[];

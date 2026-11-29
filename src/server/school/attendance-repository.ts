@@ -34,6 +34,16 @@ import type {
   SaveAttendanceSessionInput,
   UpdateAttendanceSettingInput,
 } from "@/modules/attendance/schemas";
+import {
+  invalidateLinkedAttendanceCaches,
+  normalizeSlotText,
+  recomputeSessionCounts,
+  resolveMemorySectionClassTeacher,
+  resolveMemoryTeacherSlots,
+  resolveMergedTeacherSlots,
+  syncSessionEntriesToDossierMemory,
+  verifyTeacherClassAttendanceScope,
+} from "./attendance-linking";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ATT_CACHE_PREFIX = "attendance:snap:v1:";
@@ -42,7 +52,12 @@ const TX_OPTIONS = { maxWait: 10_000, timeout: 25_000 };
 interface MemoryAttendanceState {
   academicYear: string;
   setting: AttendanceSettingRecord;
-  classes: Array<{ name: string; sections: string[]; subjects: string[] }>;
+  classes: Array<{
+    name: string;
+    sections: string[];
+    subjects: string[];
+    classTeacherBySection?: Record<string, string>;
+  }>;
   students: AttendanceStudentItem[];
   teacherSlotsByUserId: Record<
     string,
@@ -151,71 +166,6 @@ async function runTenantAttTx<T>(
   }, TX_OPTIONS);
 }
 
-function mapStudentStatusToDailyRecord(status: StudentMarkStatus): string {
-  switch (status) {
-    case "ABSENT":
-      return "ABSENT";
-    case "LEAVE":
-    case "EXCUSED":
-      return "LEAVE";
-    case "HOLIDAY":
-      return "HOLIDAY";
-    default:
-      return "PRESENT";
-  }
-}
-
-function verifySlotAuthorization(params: {
-  actorRole: string;
-  allowTeacherAllClasses: boolean;
-  assignedSlots: TeacherAssignedSlot[];
-  mode: AttendanceSessionMode;
-  className: string;
-  sectionName: string;
-  subjectName: string;
-}) {
-  const {
-    actorRole,
-    allowTeacherAllClasses,
-    assignedSlots,
-    mode,
-    className,
-    sectionName,
-    subjectName,
-  } = params;
-
-  if (actorRole !== "TEACHER" || allowTeacherAllClasses) {
-    return;
-  }
-
-  const normClass = className.trim().toLowerCase();
-  const normSec = sectionName.trim().toLowerCase();
-  const normSub = subjectName.trim().toLowerCase();
-
-  const matchingClassSlots = assignedSlots.filter(
-    (s) =>
-      s.className.trim().toLowerCase() === normClass &&
-      s.sectionName.trim().toLowerCase() === normSec,
-  );
-
-  if (matchingClassSlots.length === 0) {
-    throw new AuthorizationError(
-      `Teacher is not assigned to ${className} - Section ${sectionName}.`,
-    );
-  }
-
-  if (mode === "EVERY_CLASS") {
-    const matchesSubject = matchingClassSlots.some(
-      (s) => s.subjectName.trim().toLowerCase() === normSub || s.isClassTeacher,
-    );
-    if (!matchesSubject) {
-      throw new AuthorizationError(
-        `Teacher is not assigned to subject '${subjectName}' in ${className} - ${sectionName}.`,
-      );
-    }
-  }
-}
-
 class AttendanceRepository extends BaseTenantRepository {
   private requireSchoolId(explicitSchoolId?: string): string {
     const sid = this.getSchoolId(explicitSchoolId);
@@ -253,10 +203,19 @@ class AttendanceRepository extends BaseTenantRepository {
 
     if (process.env.NODE_ENV === "test") {
       const mem = getMemoryStore(schoolId);
-      const teacherInfo = mem.teacherSlotsByUserId[params.actorUserId];
-      const assignedSlots = teacherInfo?.slots ?? [];
+      const teacherInfo = resolveMemoryTeacherSlots(schoolId, params.actorUserId);
+      const assignedSlots = teacherInfo.slots;
       const isTeacherRestricted =
         params.actorRole === "TEACHER" && !mem.setting.allowTeacherAllClasses;
+
+      const buildClassTeacherMap = (className: string, sections: string[]) => {
+        const map: Record<string, string> = {};
+        for (const sec of sections) {
+          const found = resolveMemorySectionClassTeacher(schoolId, className, sec);
+          if (found) map[sec] = found;
+        }
+        return map;
+      };
 
       const availableClasses = isTeacherRestricted
         ? Array.from(
@@ -267,20 +226,40 @@ class AttendanceRepository extends BaseTenantRepository {
                 subjects: new Set<string>(),
               };
               cur.sections.add(slot.sectionName);
-              if (slot.subjectName) cur.subjects.add(slot.subjectName);
+              if (slot.subjectName && slot.subjectName !== "DAY_START") {
+                cur.subjects.add(slot.subjectName);
+              }
               map.set(slot.className, cur);
               return map;
             }, new Map<string, { name: string; sections: Set<string>; subjects: Set<string> }>()).values(),
-          ).map((c) => ({
-            name: c.name,
-            sections: Array.from(c.sections).sort(),
-            subjects: Array.from(c.subjects).sort(),
-          }))
-        : mem.classes;
+          ).map((c) => {
+            const sections = Array.from(c.sections).sort();
+            const fullClass = mem.classes.find((mc) => normalizeSlotText(mc.name) === normalizeSlotText(c.name));
+            return {
+              name: c.name,
+              sections,
+              subjects: c.subjects.size > 0 ? Array.from(c.subjects).sort() : (fullClass?.subjects ?? []),
+              classTeacherBySection: buildClassTeacherMap(c.name, sections),
+            };
+          })
+        : mem.classes.map((c) => ({
+            ...c,
+            classTeacherBySection: buildClassTeacherMap(c.name, c.sections),
+          }));
 
       const scopedStudents = mem.students.filter((st) => {
         if (scopedClass && st.currentGrade !== scopedClass) return false;
         if (scopedSection && st.currentSection !== scopedSection) return false;
+        if (
+          isTeacherRestricted &&
+          !assignedSlots.some(
+            (sl) =>
+              normalizeSlotText(sl.className) === normalizeSlotText(st.currentGrade) &&
+              normalizeSlotText(sl.sectionName) === normalizeSlotText(st.currentSection),
+          )
+        ) {
+          return false;
+        }
         return true;
       });
 
@@ -299,7 +278,7 @@ class AttendanceRepository extends BaseTenantRepository {
         setting: mem.setting,
         googleOAuthConfigured: this.isGoogleOAuthConfigured(),
         teacherRestrictedView: isTeacherRestricted,
-        teacherName: teacherInfo?.teacherName ?? null,
+        teacherName: teacherInfo.teacherName ?? null,
         assignedSlots,
         availableClasses,
         students: scopedStudents,
@@ -438,44 +417,42 @@ class AttendanceRepository extends BaseTenantRepository {
             ]);
 
           const matchedTeacher = teacherRows.find((t) => t.userId === params.actorUserId) ?? null;
-          const assignedSlots: TeacherAssignedSlot[] = Array.isArray(matchedTeacher?.assignedClassesJson)
-            ? (matchedTeacher.assignedClassesJson as unknown as TeacherAssignedSlot[])
-            : [];
-
-          // Also include homeroom sections where AcademicSection.classTeacherName matches teacher name
-          if (matchedTeacher) {
-            for (const cls of classesRaw) {
-              for (const sec of cls.sections) {
-                if (
-                  sec.classTeacherName &&
-                  sec.classTeacherName.toLowerCase() === matchedTeacher.fullName.toLowerCase() &&
-                  !assignedSlots.some(
-                    (s) =>
-                      s.className === cls.name &&
-                      s.sectionName === sec.name &&
-                      s.isClassTeacher,
-                  )
-                ) {
-                  assignedSlots.push({
-                    className: cls.name,
-                    sectionName: sec.name,
-                    subjectName: "DAY_START",
-                    isClassTeacher: true,
-                    weeklyPeriods: 5,
-                  });
-                }
-              }
-            }
-          }
+          const assignedSlots: TeacherAssignedSlot[] = resolveMergedTeacherSlots({
+            assignedClassesJson: matchedTeacher?.assignedClassesJson,
+            teacherFullName: matchedTeacher?.fullName,
+            classesWithSections: classesRaw,
+          });
 
           const allSubjectNames = subjectsRaw.map((s) => s.name);
           const allClasses = classesRaw.map((cls) => {
             const clsSubjects = cls.subjectAssignments.map((sa) => sa.subject.name);
+            const secNames =
+              cls.sections.length > 0 ? cls.sections.map((s) => s.name).sort() : ["A"];
+            const classTeacherBySection: Record<string, string> = {};
+            for (const sec of cls.sections) {
+              if (sec.classTeacherName) {
+                classTeacherBySection[sec.name] = sec.classTeacherName;
+              }
+            }
+            for (const t of teacherRows) {
+              const tSlots = Array.isArray(t.assignedClassesJson)
+                ? (t.assignedClassesJson as unknown as TeacherAssignedSlot[])
+                : [];
+              for (const sl of tSlots) {
+                if (
+                  sl.isClassTeacher &&
+                  normalizeSlotText(sl.className) === normalizeSlotText(cls.name) &&
+                  !classTeacherBySection[sl.sectionName]
+                ) {
+                  classTeacherBySection[sl.sectionName] = t.fullName;
+                }
+              }
+            }
             return {
               name: cls.name,
-              sections:
-                cls.sections.length > 0 ? cls.sections.map((s) => s.name).sort() : ["A"],
+              sections: secNames,
               subjects: clsSubjects.length > 0 ? clsSubjects.sort() : allSubjectNames,
+              classTeacherBySection,
             };
           });
 
@@ -488,6 +465,7 @@ class AttendanceRepository extends BaseTenantRepository {
                 name: st.currentGrade,
                 sections: [st.currentSection || "A"],
                 subjects: allSubjectNames,
+                classTeacherBySection: {},
               });
             }
           }
@@ -497,9 +475,15 @@ class AttendanceRepository extends BaseTenantRepository {
 
           const availableClasses = isTeacherRestricted
             ? allClasses
-                .filter((cls) => assignedSlots.some((s) => s.className === cls.name))
+                .filter((cls) =>
+                  assignedSlots.some(
+                    (s) => normalizeSlotText(s.className) === normalizeSlotText(cls.name),
+                  ),
+                )
                 .map((cls) => {
-                  const slots = assignedSlots.filter((s) => s.className === cls.name);
+                  const slots = assignedSlots.filter(
+                    (s) => normalizeSlotText(s.className) === normalizeSlotText(cls.name),
+                  );
                   const secs = Array.from(new Set(slots.map((s) => s.sectionName))).sort();
                   const subs = Array.from(
                     new Set(
@@ -512,6 +496,7 @@ class AttendanceRepository extends BaseTenantRepository {
                     name: cls.name,
                     sections: secs.length > 0 ? secs : cls.sections,
                     subjects: subs.length > 0 ? subs : cls.subjects,
+                    classTeacherBySection: cls.classTeacherBySection,
                   };
                 })
             : allClasses;
@@ -662,11 +647,11 @@ class AttendanceRepository extends BaseTenantRepository {
         throw new ValidationError("School policy requires Every-Class subject attendance.");
       }
 
-      const teacherInfo = mem.teacherSlotsByUserId[params.actorUserId];
-      verifySlotAuthorization({
+      const teacherInfo = resolveMemoryTeacherSlots(schoolId, params.actorUserId);
+      verifyTeacherClassAttendanceScope({
         actorRole: params.actorRole,
         allowTeacherAllClasses: mem.setting.allowTeacherAllClasses,
-        assignedSlots: teacherInfo?.slots ?? [],
+        assignedSlots: teacherInfo.slots,
         mode: input.mode,
         className: input.className,
         sectionName: input.sectionName,
@@ -739,6 +724,7 @@ class AttendanceRepository extends BaseTenantRepository {
       const sessionId = existing?.id ?? randomUUID();
       for (const ne of nextEntries) ne.sessionId = sessionId;
 
+      const counts = recomputeSessionCounts(nextEntries);
       const session: AttendanceSessionRecord = {
         id: sessionId,
         schoolId,
@@ -749,19 +735,20 @@ class AttendanceRepository extends BaseTenantRepository {
         sectionName: input.sectionName.trim(),
         subjectName,
         periodLabel,
-        teacherProfileId: teacherInfo?.teacherProfileId ?? null,
-        teacherName: teacherInfo?.teacherName ?? params.actorName,
+        teacherProfileId: teacherInfo.teacherProfileId ?? null,
+        teacherName: teacherInfo.teacherName ?? params.actorName,
         markedByName: params.actorName,
-        totalStudents: nextEntries.length,
-        presentCount: nextEntries.filter((e) => e.status === "PRESENT" || e.status === "HALF_DAY").length,
-        absentCount: nextEntries.filter((e) => e.status === "ABSENT").length,
-        lateCount: nextEntries.filter((e) => e.status === "LATE").length,
-        leaveCount: nextEntries.filter((e) => e.status === "LEAVE" || e.status === "EXCUSED").length,
+        ...counts,
         status: "SUBMITTED",
         updatedAt: new Date().toISOString(),
         entries: nextEntries,
       };
       mem.sessions[sessionId] = session;
+      syncSessionEntriesToDossierMemory({
+        schoolId,
+        session,
+        policyMode: mem.setting.attendanceMode,
+      });
       return { session, correctionsLogged };
     }
 
@@ -780,14 +767,30 @@ class AttendanceRepository extends BaseTenantRepository {
           throw new ValidationError("School policy requires Every-Class subject attendance.");
         }
 
-        const teacherRow = await tx.teacherProfile.findFirst({
-          where: { schoolId, userId: params.actorUserId, status: "ACTIVE" },
+        const [teacherRow, academicClasses] = await Promise.all([
+          tx.teacherProfile.findFirst({
+            where: { schoolId, userId: params.actorUserId, status: "ACTIVE" },
+          }),
+          params.actorRole === "TEACHER"
+            ? tx.academicClass.findMany({
+                where: { schoolId, status: "ACTIVE" },
+                select: {
+                  name: true,
+                  sections: {
+                    where: { status: "ACTIVE" },
+                    select: { name: true, classTeacherName: true },
+                  },
+                },
+              })
+            : Promise.resolve([]),
+        ]);
+        const assignedSlots = resolveMergedTeacherSlots({
+          assignedClassesJson: teacherRow?.assignedClassesJson,
+          teacherFullName: teacherRow?.fullName,
+          classesWithSections: academicClasses,
         });
-        const assignedSlots: TeacherAssignedSlot[] = Array.isArray(teacherRow?.assignedClassesJson)
-          ? (teacherRow.assignedClassesJson as unknown as TeacherAssignedSlot[])
-          : [];
 
-        verifySlotAuthorization({
+        verifyTeacherClassAttendanceScope({
           actorRole: params.actorRole,
           allowTeacherAllClasses: setting.allowTeacherAllClasses,
           assignedSlots,
@@ -949,7 +952,7 @@ class AttendanceRepository extends BaseTenantRepository {
             correctionsLogged += 1;
           }
 
-          // Sync Daily Roll Call into StudentAttendanceRecord so Student 360° & Promotion stay unified
+          // Sync class attendance into StudentAttendanceRecord so Student 360° & Promotion stay unified
           if (input.mode === "DAILY_START") {
             await tx.studentAttendanceRecord.upsert({
               where: {
@@ -964,16 +967,64 @@ class AttendanceRepository extends BaseTenantRepository {
                 studentId: st.id,
                 academicYear,
                 attendanceDate: dateObj,
-                status: mapStudentStatusToDailyRecord(ent.status),
+                status: ent.status,
                 remarks: ent.remarks?.trim() || null,
                 markedByName: params.actorName,
               },
               update: {
-                status: mapStudentStatusToDailyRecord(ent.status),
+                status: ent.status,
                 remarks: ent.remarks?.trim() || null,
                 markedByName: params.actorName,
               },
             });
+          } else if (setting.attendanceMode === "EVERY_CLASS") {
+            await tx.studentAttendanceRecord.upsert({
+              where: {
+                schoolId_studentId_attendanceDate: {
+                  schoolId,
+                  studentId: st.id,
+                  attendanceDate: dateObj,
+                },
+              },
+              create: {
+                schoolId,
+                studentId: st.id,
+                academicYear,
+                attendanceDate: dateObj,
+                status: ent.status,
+                remarks: ent.remarks?.trim() || null,
+                markedByName: params.actorName,
+              },
+              update: {
+                status: ent.status,
+                remarks: ent.remarks?.trim() || null,
+                markedByName: params.actorName,
+              },
+            });
+          } else {
+            const existingDaily = await tx.studentAttendanceRecord.findUnique({
+              where: {
+                schoolId_studentId_attendanceDate: {
+                  schoolId,
+                  studentId: st.id,
+                  attendanceDate: dateObj,
+                },
+              },
+              select: { id: true },
+            });
+            if (!existingDaily) {
+              await tx.studentAttendanceRecord.create({
+                data: {
+                  schoolId,
+                  studentId: st.id,
+                  academicYear,
+                  attendanceDate: dateObj,
+                  status: ent.status,
+                  remarks: ent.remarks?.trim() || null,
+                  markedByName: params.actorName,
+                },
+              });
+            }
           }
         }
 
@@ -1021,7 +1072,10 @@ class AttendanceRepository extends BaseTenantRepository {
       { asPlatformAdmin: params.asPlatformAdmin },
     );
 
-    await this.invalidateCaches(schoolId);
+    await invalidateLinkedAttendanceCaches(
+      schoolId,
+      input.entries.map((e) => e.studentId),
+    );
     return result;
   }
 

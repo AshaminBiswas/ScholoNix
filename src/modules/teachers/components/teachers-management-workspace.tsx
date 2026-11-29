@@ -345,6 +345,7 @@ export function TeachersManagementWorkspace({
       {activeSection === "profile" && selectedTeacher ? (
         <TeacherProfileDossier
           teacher={selectedTeacher}
+          schoolSlug={snapshot.schoolSlug}
           permissions={{
             canWrite: permissions.canWrite,
             canAssign: permissions.canAssign,

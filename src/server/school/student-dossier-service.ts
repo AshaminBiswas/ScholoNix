@@ -50,6 +50,8 @@ export const studentDossierService = {
     const data = await studentDossierRepository.getDossier(actor.schoolId, studentId, {
       asPlatformAdmin: isPlatformRole(actor.role),
       canRevealSensitiveId,
+      actorUserId: actor.userId,
+      actorRole: actor.role,
     });
 
     logger.info(
@@ -77,6 +79,7 @@ export const studentDossierService = {
       {
         userId: actor.userId,
         userName: actor.userName,
+        role: actor.role,
         asPlatformAdmin: isPlatformRole(actor.role),
       },
       input,

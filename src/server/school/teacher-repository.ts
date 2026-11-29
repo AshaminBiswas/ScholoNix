@@ -163,6 +163,8 @@ class TeacherRepository extends BaseTenantRepository {
     await Promise.all([
       tenantCache.del(schoolId, TEACHERS_CACHE_KEY).catch(() => {}),
       tenantCache.del(schoolId, "academics:snapshot:v1").catch(() => {}),
+      tenantCache.del(schoolId, "students:snapshot:v1").catch(() => {}),
+      tenantCache.bumpVersion(schoolId, "attendance").catch(() => {}),
     ]);
   }
 

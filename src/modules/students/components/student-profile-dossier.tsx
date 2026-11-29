@@ -38,6 +38,8 @@ function buildFallbackDossier(
     groups: groups.filter((g) => student.groupIds.includes(g.id)),
     activities: activities.filter((a) => a.studentId === student.id),
     attendanceRecords: [],
+    sessionAttendanceEntries: [],
+    classTeacherName: null,
     examResults: [],
     documents: [],
     communications: [],
@@ -71,6 +73,9 @@ export function StudentProfileDossier({
   activities,
   allStudents,
   canEdit,
+  canMarkAttendance = false,
+  schoolSlug,
+  initialTab,
   onSelectStudent,
   onBackToList,
   onEditStudent,
@@ -82,13 +87,16 @@ export function StudentProfileDossier({
   activities: StudentActivityRecord[];
   allStudents: StudentRecord[];
   canEdit: boolean;
+  canMarkAttendance?: boolean;
+  schoolSlug?: string;
+  initialTab?: StudentProfileTab;
   onSelectStudent: (studentId: string) => void;
   onBackToList: () => void;
   onEditStudent: (student: StudentRecord) => void;
   onOpenIdCard: (student: StudentRecord) => void;
   onTransferStudent?: (student: StudentRecord) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<StudentProfileTab>("profile");
+  const [activeTab, setActiveTab] = useState<StudentProfileTab>(initialTab ?? "profile");
   const [dossier, setDossier] = useState<StudentDossier360Data | null>(() =>
     student ? buildFallbackDossier(student, groups, activities) : null,
   );
@@ -96,6 +104,19 @@ export function StudentProfileDossier({
 
   const studentId = student?.id ?? null;
   const schoolId = student?.schoolId ?? null;
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+      return;
+    }
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam === "attendance" || tabParam === "profile") {
+        setActiveTab(tabParam);
+      }
+    }
+  }, [initialTab, studentId]);
 
   useEffect(() => {
     if (!student || !studentId || !schoolId) {
@@ -236,7 +257,12 @@ export function StudentProfileDossier({
         <TabAcademic dossier={dossier} canEdit={canEdit} onMutate={handleMutate} />
       )}
       {activeTab === "attendance" && (
-        <TabAttendance dossier={dossier} canEdit={canEdit} onMutate={handleMutate} />
+        <TabAttendance
+          dossier={dossier}
+          canEdit={dossier.canMarkAttendance ?? Boolean(canMarkAttendance || canEdit)}
+          schoolSlug={mode === "school" ? schoolSlug : undefined}
+          onMutate={handleMutate}
+        />
       )}
       {activeTab === "fees" && (
         <TabFees dossier={dossier} canEdit={canEdit} onMutate={handleMutate} />

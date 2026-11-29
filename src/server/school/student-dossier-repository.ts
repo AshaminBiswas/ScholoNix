@@ -11,6 +11,7 @@ import { platformCache } from "@/server/platform/platform-cache";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import type {
   StudentAttendanceItem,
+  StudentClassSessionAttendanceItem,
   StudentCoCurricularItem,
   StudentCommunicationItem,
   StudentDocumentItem,
@@ -20,8 +21,20 @@ import type {
   StudentFeePaymentRecord,
   StudentHomeworkItemRecord,
   StudentNoteRemarkItem,
+  UnifiedAttendanceStatus,
 } from "@/modules/students/dossier-types";
 import type { StudentDossierActionInput } from "@/modules/students/dossier-schemas";
+import {
+  canTeacherAccessClassSection,
+  getMemoryStudentLinkedAttendance,
+  invalidateLinkedAttendanceCaches,
+  normalizeSlotText,
+  resolveMemorySectionClassTeacher,
+  resolveMemoryTeacherSlots,
+  resolveMergedTeacherSlots,
+  syncMemoryStudentDossierMarkToSession,
+  syncStudentDossierMarkToSessionTx,
+} from "./attendance-linking";
 
 const TX_OPTIONS = { maxWait: 10_000, timeout: 25_000 };
 const DOSSIER_CACHE_PREFIX = "students:dossier:v1:";
@@ -48,21 +61,29 @@ function getMemoryBag(schoolId: string): MemoryDossierBag {
   if (!globalForDossier.__scholonixDossierMemory) {
     globalForDossier.__scholonixDossierMemory = {};
   }
-  if (!globalForDossier.__scholonixDossierMemory[schoolId]) {
-    globalForDossier.__scholonixDossierMemory[schoolId] = {
-      extended: {},
-      attendance: {},
-      exams: {},
-      documents: {},
-      communications: {},
-      homework: {},
-      cocurricular: {},
-      notes: {},
-      payments: {},
-      seenIdempotencyKeys: {},
-    };
-  }
-  return globalForDossier.__scholonixDossierMemory[schoolId]!;
+  const bag = (globalForDossier.__scholonixDossierMemory[schoolId] ??= {
+    extended: {},
+    attendance: {},
+    exams: {},
+    documents: {},
+    communications: {},
+    homework: {},
+    cocurricular: {},
+    notes: {},
+    payments: {},
+    seenIdempotencyKeys: {},
+  });
+  bag.extended ??= {};
+  bag.attendance ??= {};
+  bag.exams ??= {};
+  bag.documents ??= {};
+  bag.communications ??= {};
+  bag.homework ??= {};
+  bag.cocurricular ??= {};
+  bag.notes ??= {};
+  bag.payments ??= {};
+  bag.seenIdempotencyKeys ??= {};
+  return bag;
 }
 
 function maskAadhaarNumber(raw?: string | null): string | null {
@@ -185,20 +206,101 @@ export class StudentDossierRepository extends BaseTenantRepository {
     };
   }
 
+  private async resolveCanMarkAttendanceForActor(
+    schoolId: string,
+    student: { currentGrade: string; currentSection: string },
+    opts?: { asPlatformAdmin?: boolean; actorUserId?: string; actorRole?: string },
+    useDb = false,
+  ): Promise<boolean> {
+    const role = opts?.actorRole;
+    if (!role || opts?.asPlatformAdmin || role === "PRINCIPAL" || role === "SCHOOL_ADMIN") {
+      return true;
+    }
+    if (role !== "TEACHER" || !opts?.actorUserId) {
+      return false;
+    }
+
+    if (useDb) {
+      try {
+        return await this.runTx(schoolId, Boolean(opts.asPlatformAdmin), async (tx) => {
+          const cap = (await tx.$queryRaw`
+            SELECT to_regclass('public.attendance_sessions') IS NOT NULL AS ready
+          `) as Array<{ ready?: boolean }>;
+          if (!cap[0]?.ready) return false;
+          const setting = await (tx as any).attendanceSetting.findUnique({ where: { schoolId } });
+          if (setting?.allowTeacherAllClasses) return true;
+          const [teacherRow, academicClasses] = await Promise.all([
+            (tx as any).teacherProfile.findFirst({
+              where: { schoolId, userId: opts.actorUserId, status: "ACTIVE" },
+              select: { fullName: true, assignedClassesJson: true },
+            }),
+            (tx as any).academicClass.findMany({
+              where: { schoolId, status: "ACTIVE" },
+              select: {
+                name: true,
+                sections: {
+                  where: { status: "ACTIVE" },
+                  select: { name: true, classTeacherName: true },
+                },
+              },
+            }),
+          ]);
+          const slots = resolveMergedTeacherSlots({
+            assignedClassesJson: teacherRow?.assignedClassesJson,
+            teacherFullName: teacherRow?.fullName,
+            classesWithSections: academicClasses,
+          });
+          return canTeacherAccessClassSection({
+            actorRole: role,
+            allowTeacherAllClasses: Boolean(setting?.allowTeacherAllClasses),
+            assignedSlots: slots,
+            className: student.currentGrade,
+            sectionName: student.currentSection,
+          });
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    const attMem = (globalThis as any).__scholonixAttMemoryStore?.[schoolId];
+    const teacherInfo = resolveMemoryTeacherSlots(schoolId, opts.actorUserId);
+    return canTeacherAccessClassSection({
+      actorRole: role,
+      allowTeacherAllClasses: Boolean(attMem?.setting?.allowTeacherAllClasses),
+      assignedSlots: teacherInfo.slots,
+      className: student.currentGrade,
+      sectionName: student.currentSection,
+    });
+  }
+
   async getDossier(
     schoolId: string,
     studentId: string,
-    opts?: { asPlatformAdmin?: boolean; canRevealSensitiveId?: boolean },
+    opts?: {
+      asPlatformAdmin?: boolean;
+      canRevealSensitiveId?: boolean;
+      actorUserId?: string;
+      actorRole?: string;
+    },
   ): Promise<StudentDossier360Data> {
     const asPlatformAdmin = Boolean(opts?.asPlatformAdmin);
     const canRevealSensitiveId = Boolean(opts?.canRevealSensitiveId);
     const cacheKey = `${DOSSIER_CACHE_PREFIX}${studentId}`;
+    const useDb = await hasProfile360Tables(db as unknown as Prisma.TransactionClient);
 
     if (process.env.NODE_ENV !== "test") {
       const cached = await tenantCache.get<StudentDossier360Data>(schoolId, cacheKey);
       if (cached && cached.student.schoolId === schoolId) {
+        const canMarkAttendance = await this.resolveCanMarkAttendanceForActor(
+          schoolId,
+          cached.student,
+          opts,
+          useDb,
+        );
         return {
           ...cached,
+          canMarkAttendance,
           canRevealSensitiveId,
           extendedProfile: {
             ...cached.extendedProfile,
@@ -217,8 +319,13 @@ export class StudentDossierRepository extends BaseTenantRepository {
     const groups = snapshot.groups.filter((g) => student.groupIds.includes(g.id));
     const activities = snapshot.activities.filter((a) => a.studentId === student.id);
 
-    if (await hasProfile360Tables(db as unknown as Prisma.TransactionClient)) {
+    if (useDb) {
       const dbResult = await this.runTx(schoolId, asPlatformAdmin, async (tx) => {
+        const attCaps = (await tx.$queryRaw`
+          SELECT to_regclass('public.attendance_sessions') IS NOT NULL AS ready
+        `) as Array<{ ready?: boolean }>;
+        const hasAttTables = Boolean(attCaps[0]?.ready);
+
         const [
           stuRow,
           attRows,
@@ -228,6 +335,9 @@ export class StudentDossierRepository extends BaseTenantRepository {
           hwRows,
           cocurricularRows,
           noteRows,
+          attEntriesRows,
+          academicClassRows,
+          teacherRows,
         ] = await Promise.all([
           (tx as any).student.findFirst({
             where: { id: studentId, schoolId },
@@ -263,6 +373,25 @@ export class StudentDossierRepository extends BaseTenantRepository {
             where: { schoolId, studentId },
             orderBy: { createdAt: "desc" },
           }),
+          hasAttTables
+            ? (tx as any).attendanceEntry.findMany({
+                where: { schoolId, studentId },
+                include: { session: true },
+                orderBy: { createdAt: "desc" },
+                take: 250,
+              })
+            : Promise.resolve([]),
+          (tx as any).academicClass.findMany({
+            where: { schoolId, status: "ACTIVE" },
+            select: {
+              name: true,
+              sections: { where: { status: "ACTIVE" }, select: { name: true, classTeacherName: true } },
+            },
+          }),
+          (tx as any).teacherProfile.findMany({
+            where: { schoolId, status: "ACTIVE" },
+            select: { fullName: true, assignedClassesJson: true },
+          }),
         ]);
 
         const feePayments = student.applicationId
@@ -281,9 +410,100 @@ export class StudentDossierRepository extends BaseTenantRepository {
           hwRows,
           cocurricularRows,
           noteRows,
+          attEntriesRows,
+          academicClassRows,
+          teacherRows,
           feePayments,
         };
       });
+
+      const normGrade = normalizeSlotText(student.currentGrade);
+      const normSec = normalizeSlotText(student.currentSection);
+      let resolvedClassTeacher: string | null = null;
+      for (const cls of dbResult.academicClassRows as Array<any>) {
+        if (normalizeSlotText(cls.name) === normGrade) {
+          const sec = (cls.sections ?? []).find(
+            (s: any) => normalizeSlotText(s.name) === normSec,
+          );
+          if (sec?.classTeacherName) {
+            resolvedClassTeacher = String(sec.classTeacherName);
+            break;
+          }
+        }
+      }
+      if (!resolvedClassTeacher) {
+        for (const t of dbResult.teacherRows as Array<any>) {
+          const slots = Array.isArray(t.assignedClassesJson) ? t.assignedClassesJson : [];
+          if (
+            slots.some(
+              (sl: any) =>
+                sl?.isClassTeacher &&
+                normalizeSlotText(sl.className) === normGrade &&
+                normalizeSlotText(sl.sectionName) === normSec,
+            )
+          ) {
+            resolvedClassTeacher = String(t.fullName);
+            break;
+          }
+        }
+      }
+      const classTeacherName = resolvedClassTeacher || dbResult.ext.classTeacher || null;
+
+      const sessionAttendanceEntries: StudentClassSessionAttendanceItem[] = (
+        dbResult.attEntriesRows as Array<any>
+      )
+        .filter((e) => e.session)
+        .map((e) => ({
+          id: String(e.id),
+          sessionId: String(e.sessionId),
+          attendanceDate: new Date(e.session.attendanceDate).toISOString().slice(0, 10),
+          mode: (e.session.mode as "DAILY_START" | "EVERY_CLASS") || "DAILY_START",
+          className: String(e.session.className),
+          sectionName: String(e.session.sectionName),
+          subjectName: String(e.session.subjectName),
+          periodLabel: String(e.session.periodLabel),
+          status: String(e.status) as UnifiedAttendanceStatus,
+          remarks: e.remarks ?? null,
+          teacherName: e.session.teacherName ?? null,
+          markedByName: String(e.markedByName),
+        }))
+        .sort((a, b) => b.attendanceDate.localeCompare(a.attendanceDate));
+
+      const mergedByDate = new Map<string, StudentAttendanceItem>();
+      for (const r of dbResult.attRows as Array<any>) {
+        const dtIso = new Date(r.attendanceDate).toISOString().slice(0, 10);
+        mergedByDate.set(dtIso, {
+          id: String(r.id),
+          schoolId: String(r.schoolId),
+          studentId: String(r.studentId),
+          academicYear: String(r.academicYear),
+          attendanceDate: dtIso,
+          status: r.status as UnifiedAttendanceStatus,
+          remarks: r.remarks ?? null,
+          markedByName: String(r.markedByName),
+          sourceMode: "DOSSIER",
+          sessionId: null,
+        });
+      }
+      for (const se of sessionAttendanceEntries) {
+        if (se.mode === "DAILY_START" && !mergedByDate.has(se.attendanceDate)) {
+          mergedByDate.set(se.attendanceDate, {
+            id: se.id,
+            schoolId,
+            studentId,
+            academicYear: student.currentAcademicYear,
+            attendanceDate: se.attendanceDate,
+            status: se.status,
+            remarks: se.remarks,
+            markedByName: se.markedByName,
+            sourceMode: "DAILY_START",
+            sessionId: se.sessionId,
+          });
+        }
+      }
+      const attendanceRecords = Array.from(mergedByDate.values()).sort((a, b) =>
+        b.attendanceDate.localeCompare(a.attendanceDate),
+      );
 
       const payments: StudentFeePaymentRecord[] = dbResult.feePayments.map((p: any) => ({
         id: String(p.id),
@@ -295,6 +515,13 @@ export class StudentDossierRepository extends BaseTenantRepository {
         status: "PAID",
       }));
 
+      const canMarkAttendance = await this.resolveCanMarkAttendanceForActor(
+        schoolId,
+        student,
+        opts,
+        true,
+      );
+
       const dossier: StudentDossier360Data = {
         student,
         extendedProfile: {
@@ -305,16 +532,10 @@ export class StudentDossierRepository extends BaseTenantRepository {
         },
         groups,
         activities,
-        attendanceRecords: dbResult.attRows.map((r: any) => ({
-          id: String(r.id),
-          schoolId: String(r.schoolId),
-          studentId: String(r.studentId),
-          academicYear: String(r.academicYear),
-          attendanceDate: new Date(r.attendanceDate).toISOString().slice(0, 10),
-          status: r.status,
-          remarks: r.remarks ?? null,
-          markedByName: String(r.markedByName),
-        })),
+        attendanceRecords,
+        sessionAttendanceEntries,
+        classTeacherName,
+        canMarkAttendance,
         examResults: dbResult.examRows.map((r: any) => ({
           id: String(r.id),
           schoolId: String(r.schoolId),
@@ -409,6 +630,21 @@ export class StudentDossierRepository extends BaseTenantRepository {
     const bag = getMemoryBag(schoolId);
     const ext = bag.extended[studentId] || {};
     const payments = bag.payments[studentId] || [];
+    const linked = getMemoryStudentLinkedAttendance({
+      schoolId,
+      studentId,
+      existingDailyRecords: bag.attendance[studentId] || [],
+    });
+    const classTeacherName =
+      resolveMemorySectionClassTeacher(schoolId, student.currentGrade, student.currentSection) ||
+      ext.classTeacher ||
+      null;
+    const canMarkAttendance = await this.resolveCanMarkAttendanceForActor(
+      schoolId,
+      student,
+      opts,
+      false,
+    );
 
     return {
       student,
@@ -419,7 +655,10 @@ export class StudentDossierRepository extends BaseTenantRepository {
       },
       groups,
       activities,
-      attendanceRecords: bag.attendance[studentId] || [],
+      attendanceRecords: linked.attendanceRecords,
+      sessionAttendanceEntries: linked.sessionEntries,
+      classTeacherName,
+      canMarkAttendance,
       examResults: bag.exams[studentId] || [],
       documents: bag.documents[studentId] || [],
       communications: bag.communications[studentId] || [],
@@ -434,7 +673,7 @@ export class StudentDossierRepository extends BaseTenantRepository {
   async applyAction(
     schoolId: string,
     studentId: string,
-    actor: { userId: string; userName: string; asPlatformAdmin?: boolean },
+    actor: { userId: string; userName: string; role?: string; asPlatformAdmin?: boolean },
     input: StudentDossierActionInput,
   ): Promise<{ updated: boolean }> {
     const asPlatformAdmin = Boolean(actor.asPlatformAdmin);
@@ -524,6 +763,22 @@ export class StudentDossierRepository extends BaseTenantRepository {
             break;
           }
           case "MARK_ATTENDANCE": {
+            await syncStudentDossierMarkToSessionTx({
+              tx,
+              schoolId,
+              actorUserId: actor.userId,
+              actorName: actor.userName,
+              actorRole: actor.role || "SCHOOL_ADMIN",
+              student,
+              input: {
+                academicYear: input.academicYear,
+                attendanceDate: input.attendanceDate,
+                status: input.status,
+                remarks: input.remarks ?? null,
+                correctionReason: input.correctionReason ?? null,
+                overrideHoliday: input.overrideHoliday,
+              },
+            });
             const dt = new Date(`${input.attendanceDate}T00:00:00.000Z`);
             await (tx as any).studentAttendanceRecord.upsert({
               where: {
@@ -721,6 +976,9 @@ export class StudentDossierRepository extends BaseTenantRepository {
       });
 
       await this.invalidateDossier(schoolId, studentId);
+      if (input.action === "MARK_ATTENDANCE") {
+        await invalidateLinkedAttendanceCaches(schoolId, [studentId]);
+      }
       return { updated: true };
     }
 
@@ -770,6 +1028,21 @@ export class StudentDossierRepository extends BaseTenantRepository {
         break;
       }
       case "MARK_ATTENDANCE": {
+        syncMemoryStudentDossierMarkToSession({
+          schoolId,
+          actorUserId: actor.userId,
+          actorName: actor.userName,
+          actorRole: actor.role || "SCHOOL_ADMIN",
+          student,
+          input: {
+            academicYear: input.academicYear,
+            attendanceDate: input.attendanceDate,
+            status: input.status,
+            remarks: input.remarks ?? null,
+            correctionReason: input.correctionReason ?? null,
+            overrideHoliday: input.overrideHoliday,
+          },
+        });
         const list = bag.attendance[studentId] || [];
         const idx = list.findIndex((r) => r.attendanceDate === input.attendanceDate);
         const item: StudentAttendanceItem = {
@@ -781,6 +1054,7 @@ export class StudentDossierRepository extends BaseTenantRepository {
           status: input.status,
           remarks: input.remarks ?? null,
           markedByName: actor.userName,
+          sourceMode: "DOSSIER",
         };
         if (idx >= 0) list[idx] = item;
         else list.unshift(item);
@@ -938,6 +1212,9 @@ export class StudentDossierRepository extends BaseTenantRepository {
     }
 
     await this.invalidateDossier(schoolId, studentId);
+    if (input.action === "MARK_ATTENDANCE") {
+      await invalidateLinkedAttendanceCaches(schoolId, [studentId]);
+    }
     return { updated: true };
   }
 }

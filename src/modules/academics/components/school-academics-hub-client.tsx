@@ -42,6 +42,7 @@ interface AcademicsModulePermissions {
   students: {
     canCreate: boolean;
     canEdit: boolean;
+    canMarkAttendance?: boolean;
     canPromote: boolean;
     canTransfer: boolean;
     canExport: boolean;

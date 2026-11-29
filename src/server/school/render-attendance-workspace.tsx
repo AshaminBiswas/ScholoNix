@@ -16,9 +16,15 @@ import type { AttendanceNavSection } from "@/modules/attendance/types";
 export async function renderSchoolAttendanceWorkspacePage({
   schoolSlug,
   section,
+  initialDate,
+  initialClassName,
+  initialSectionName,
 }: {
   schoolSlug: string;
   section: AttendanceNavSection;
+  initialDate?: string;
+  initialClassName?: string;
+  initialSectionName?: string;
 }) {
   const subPath = section === "mark" ? "attendance" : `attendance/${section}`;
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/${subPath}`);
@@ -86,6 +92,9 @@ export async function renderSchoolAttendanceWorkspacePage({
           initialSnapshot={dash.snapshot}
           initialAnalytics={dash.analytics}
           initialSection={section}
+          initialDate={initialDate}
+          initialClassName={initialClassName}
+          initialSectionName={initialSectionName}
           permissions={{
             canWrite: hasPermission(permActor, "attendance:write"),
             canManageSettings: hasPermission(permActor, "attendance:settings"),

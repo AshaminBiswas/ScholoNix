@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { attendanceService } from "@/server/school/attendance-service";
+import { studentService } from "@/server/school/student-service";
+import { studentDossierService } from "@/server/school/student-dossier-service";
 import {
   resetInMemoryAttendanceStoreForTests,
   seedInMemoryAttendanceForTests,
@@ -238,5 +240,143 @@ describe("Attendance Policy Modes, Teacher Assignment Scope, Audit & Free Google
     const wsB = await attendanceService.getWorkspace(principalB, "2026-11-25");
     expect(wsB.snapshot.calendarEvents).toHaveLength(0);
     expect(wsB.snapshot.students).toHaveLength(0);
+  });
+
+  it("syncs class attendance and single-student dossier attendance bidirectionally with class teacher scope", async () => {
+    const createdStudent = await studentService.createStudent(principalA, {
+      studentName: "Kabir Linked Synthetic",
+      academicYear: "2026-2027",
+      grade: "Grade 10",
+      section: "A",
+      status: "ACTIVE",
+      admissionType: "FRESH",
+      gender: "Male",
+      guardianName: "Suresh Synthetic",
+      guardianRelation: "Father",
+      guardianPhone: "9810000123",
+    });
+
+    const classTeacher = {
+      userId: "user-class-teacher-10a",
+      userName: "Mrs. Kavita Class Teacher",
+      role: "TEACHER",
+      schoolId: schoolA,
+      schoolSlug: "school-a",
+      schoolName: "Synthetic Academy A",
+    };
+
+    const unassignedTeacher = {
+      userId: "user-other-teacher",
+      userName: "Other Teacher",
+      role: "TEACHER",
+      schoolId: schoolA,
+      schoolSlug: "school-a",
+      schoolName: "Synthetic Academy A",
+    };
+
+    seedInMemoryAttendanceForTests(schoolA, {
+      classes: [{ name: "Grade 10", sections: ["A"], subjects: ["Mathematics"] }],
+      students: [
+        {
+          id: createdStudent.id,
+          admissionNumber: createdStudent.admissionNumber,
+          studentName: createdStudent.studentName,
+          currentGrade: "Grade 10",
+          currentSection: "A",
+          rollNumber: createdStudent.currentRollNumber,
+        },
+      ],
+      teacherSlotsByUserId: {
+        [teacherA.userId]: {
+          teacherName: teacherA.userName,
+          teacherProfileId: "tch-profile-1",
+          slots: [
+            {
+              className: "Grade 10",
+              sectionName: "A",
+              subjectName: "Mathematics",
+              isClassTeacher: false,
+              weeklyPeriods: 6,
+            },
+          ],
+        },
+        [classTeacher.userId]: {
+          teacherName: classTeacher.userName,
+          teacherProfileId: "tch-ct-10a",
+          slots: [
+            {
+              className: "Grade 10",
+              sectionName: "A",
+              subjectName: "Homeroom",
+              isClassTeacher: true,
+              weeklyPeriods: 6,
+            },
+          ],
+        },
+      },
+    });
+
+    // 1. Class Teacher marks class Daily attendance as LATE and Period attendance as HALF_DAY
+    await attendanceService.saveSession(classTeacher, {
+      attendanceDate: "2026-11-22",
+      mode: "DAILY_START",
+      className: "Grade 10",
+      sectionName: "A",
+      subjectName: "DAY_START",
+      periodLabel: "DAY",
+      overrideHoliday: false,
+      entries: [{ studentId: createdStudent.id, status: "LATE", remarks: "Morning assembly" }],
+    });
+
+    await attendanceService.saveSession(teacherA, {
+      attendanceDate: "2026-11-22",
+      mode: "EVERY_CLASS",
+      className: "Grade 10",
+      sectionName: "A",
+      subjectName: "Mathematics",
+      periodLabel: "P1",
+      overrideHoliday: false,
+      entries: [{ studentId: createdStudent.id, status: "HALF_DAY", remarks: "Infirmary after P1" }],
+    });
+
+    // Student dossier shows exact daily status (LATE) + both class/period sessions + Class Teacher
+    const dossierForClassTeacher = await studentDossierService.getDossier(
+      classTeacher,
+      createdStudent.id,
+    );
+    expect(dossierForClassTeacher.canMarkAttendance).toBe(true);
+    expect(dossierForClassTeacher.classTeacherName).toBe("Mrs. Kavita Class Teacher");
+    expect(dossierForClassTeacher.attendanceRecords.find((r) => r.attendanceDate === "2026-11-22")?.status).toBe("LATE");
+    expect(dossierForClassTeacher.sessionAttendanceEntries).toHaveLength(2);
+    expect(
+      dossierForClassTeacher.sessionAttendanceEntries?.some(
+        (e) => e.mode === "EVERY_CLASS" && e.subjectName === "Mathematics" && e.status === "HALF_DAY",
+      ),
+    ).toBe(true);
+
+    // Unassigned teacher sees canMarkAttendance = false dynamically (not stale from previous actor)
+    const dossierForOther = await studentDossierService.getDossier(
+      unassignedTeacher,
+      createdStudent.id,
+    );
+    expect(dossierForOther.canMarkAttendance).toBe(false);
+
+    // 2. Marking inside single student syncs back into the class attendance register
+    await studentDossierService.executeAction(classTeacher, createdStudent.id, {
+      action: "MARK_ATTENDANCE",
+      academicYear: "2026-2027",
+      attendanceDate: "2026-11-23",
+      status: "EXCUSED",
+      remarks: "District Science Fair",
+    });
+
+    const classWorkspace = await attendanceService.getWorkspace(classTeacher, "2026-11-23");
+    const syncedSession = classWorkspace.snapshot.sessionsOnDate.find(
+      (s) => s.className === "Grade 10" && s.sectionName === "A" && s.mode === "DAILY_START",
+    );
+    expect(syncedSession).toBeTruthy();
+    expect(
+      syncedSession?.entries?.find((e) => e.studentId === createdStudent.id)?.status,
+    ).toBe("EXCUSED");
   });
 });

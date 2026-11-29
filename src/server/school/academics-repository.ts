@@ -425,6 +425,7 @@ class AcademicsRepository extends BaseTenantRepository {
       tenantCache.del(schoolId, ACADEMICS_CACHE_KEY).catch(() => {}),
       tenantCache.del(schoolId, "students:snapshot:v1").catch(() => {}),
       tenantCache.del(schoolId, "parents:snapshot:v1").catch(() => {}),
+      tenantCache.bumpVersion(schoolId, "attendance").catch(() => {}),
     ]);
   }
 

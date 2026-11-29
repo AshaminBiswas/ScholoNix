@@ -73,14 +73,40 @@ export interface StudentExtendedProfile {
   }>;
 }
 
+export type UnifiedAttendanceStatus =
+  | "PRESENT"
+  | "ABSENT"
+  | "LATE"
+  | "HALF_DAY"
+  | "EXCUSED"
+  | "LEAVE"
+  | "HOLIDAY";
+
 export interface StudentAttendanceItem {
   id: string;
   schoolId: string;
   studentId: string;
   academicYear: string;
   attendanceDate: string;
-  status: "PRESENT" | "ABSENT" | "LEAVE" | "HOLIDAY";
+  status: UnifiedAttendanceStatus;
   remarks: string | null;
+  markedByName: string;
+  sourceMode?: "DAILY_START" | "EVERY_CLASS" | "DOSSIER";
+  sessionId?: string | null;
+}
+
+export interface StudentClassSessionAttendanceItem {
+  id: string;
+  sessionId: string;
+  attendanceDate: string;
+  mode: "DAILY_START" | "EVERY_CLASS";
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  periodLabel: string;
+  status: UnifiedAttendanceStatus;
+  remarks: string | null;
+  teacherName: string | null;
   markedByName: string;
 }
 
@@ -195,6 +221,9 @@ export interface StudentDossier360Data {
   groups: StudentGroupRecord[];
   activities: StudentActivityRecord[];
   attendanceRecords: StudentAttendanceItem[];
+  sessionAttendanceEntries?: StudentClassSessionAttendanceItem[];
+  classTeacherName?: string | null;
+  canMarkAttendance?: boolean;
   examResults: StudentExamResultItem[];
   documents: StudentDocumentItem[];
   communications: StudentCommunicationItem[];

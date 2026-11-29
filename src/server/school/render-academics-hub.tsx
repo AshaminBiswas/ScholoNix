@@ -138,6 +138,7 @@ export async function renderSchoolAcademicsHubPage({
       ? {
           canCreate: hasPermission(permActor, "students:write"),
           canEdit: hasPermission(permActor, "students:write"),
+          canMarkAttendance: hasPermission(permActor, "attendance:write"),
           canPromote: hasPermission(permActor, "students:promote"),
           canTransfer: hasPermission(permActor, "students:transfer"),
           canExport: hasPermission(permActor, "students:export"),
