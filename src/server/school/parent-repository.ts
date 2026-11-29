@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes, randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
+import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { authRepository } from "@/server/auth/auth-repository";
 import { systemCache, tenantCache } from "@/server/integrations/redis";
@@ -438,7 +439,7 @@ class ParentRepository extends BaseTenantRepository {
     const cursorId = filters?.cursorId?.trim() || undefined;
 
     if (await authRepository.canUsePrismaForPlatform()) {
-      const dbResult = await runTenantParentTx(
+      const dbResult = await tenantShardRouter.runTenantTx(
         schoolId,
         async (tx) => {
           if (!(await hasParentTables(tx))) return null;
@@ -568,7 +569,7 @@ class ParentRepository extends BaseTenantRepository {
             nextCursor,
           };
         },
-        options,
+        { access: "read", asPlatformAdmin: options?.asPlatformAdmin },
       );
 
       if (dbResult) return dbResult;

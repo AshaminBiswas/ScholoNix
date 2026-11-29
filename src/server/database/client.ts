@@ -9,10 +9,12 @@ import { PrismaClient } from "@prisma/client";
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   prismaUrl: string | undefined;
+  prismaRead: PrismaClient | undefined;
+  prismaReadUrl: string | undefined;
 };
 
-function buildResolvedDatabaseUrl(): string | undefined {
-  const raw = process.env.DATABASE_URL?.trim();
+export function normalizePoolerDatabaseUrl(rawUrl?: string): string | undefined {
+  const raw = rawUrl?.trim();
   if (!raw) return undefined;
   const isServerless = Boolean(
     process.env.VERCEL ||
@@ -49,28 +51,52 @@ function buildResolvedDatabaseUrl(): string | undefined {
   }
 }
 
-const resolvedDatabaseUrl = buildResolvedDatabaseUrl();
+export function createConfiguredPrismaClient(databaseUrl?: string): PrismaClient {
+  const resolved = normalizePoolerDatabaseUrl(databaseUrl);
+  return new PrismaClient({
+    ...(resolved ? { datasources: { db: { url: resolved } } } : {}),
+    transactionOptions: {
+      maxWait: 10_000,
+      timeout: 25_000,
+    },
+    log:
+      process.env.NODE_ENV === "development"
+        ? [
+            { emit: "stdout", level: "warn" },
+            { emit: "stdout", level: "error" },
+          ]
+        : [{ emit: "stdout", level: "error" }],
+  });
+}
+
+const resolvedDatabaseUrl = normalizePoolerDatabaseUrl(process.env.DATABASE_URL);
+const resolvedReadDatabaseUrl = normalizePoolerDatabaseUrl(
+  process.env.DATABASE_READ_URL?.trim() || process.env.DATABASE_URL,
+);
 
 export const db: PrismaClient =
   globalForPrisma.prisma && globalForPrisma.prismaUrl === resolvedDatabaseUrl
     ? globalForPrisma.prisma
-    : new PrismaClient({
-        ...(resolvedDatabaseUrl
-          ? { datasources: { db: { url: resolvedDatabaseUrl } } }
-          : {}),
-        transactionOptions: {
-          maxWait: 10_000,
-          timeout: 25_000,
-        },
-        log:
-          process.env.NODE_ENV === "development"
-            ? [
-                { emit: "stdout", level: "warn" },
-                { emit: "stdout", level: "error" },
-              ]
-            : [{ emit: "stdout", level: "error" }],
-      });
+    : createConfiguredPrismaClient(process.env.DATABASE_URL);
+
+export const hasDedicatedReadReplica: boolean = Boolean(
+  process.env.DATABASE_READ_URL?.trim() &&
+    resolvedReadDatabaseUrl &&
+    resolvedReadDatabaseUrl !== resolvedDatabaseUrl,
+);
+
+/**
+ * Read-replica Prisma client (DATABASE_READ_URL). Falls back seamlessly to primary `db`
+ * when no separate read replica URL is provisioned.
+ */
+export const dbRead: PrismaClient = !hasDedicatedReadReplica
+  ? db
+  : globalForPrisma.prismaRead && globalForPrisma.prismaReadUrl === resolvedReadDatabaseUrl
+    ? globalForPrisma.prismaRead
+    : createConfiguredPrismaClient(process.env.DATABASE_READ_URL);
 
 // Cache PrismaClient across module reloads and warm serverless container invocations
 globalForPrisma.prisma = db;
 globalForPrisma.prismaUrl = resolvedDatabaseUrl;
+globalForPrisma.prismaRead = dbRead;
+globalForPrisma.prismaReadUrl = resolvedReadDatabaseUrl;

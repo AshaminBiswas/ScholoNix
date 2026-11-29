@@ -5,6 +5,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
+import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import {
   singleFlightCache,
@@ -1305,7 +1306,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
     if (await canUsePrisma()) {
       try {
         return await runPrismaOp("queryPaginatedApplications", async () => {
-          return runTenantTx(schoolId, async (tx) => {
+          return tenantShardRouter.runTenantTx(schoolId, async (tx) => {
             const caps = await getAdmissionsSchemaCaps(tx);
             const where: Record<string, unknown> = { schoolId };
             if (filters?.academicYear && filters.academicYear !== "all") {
@@ -1356,7 +1357,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               totalPages,
               nextCursor,
             };
-          });
+          }, { access: "read" });
         });
       } catch (err) {
         handlePrismaError("queryPaginatedApplications", err);
@@ -1438,7 +1439,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
     if (await canUsePrisma()) {
       try {
         return await runPrismaOp("queryPaginatedEnquiries", async () => {
-          return runTenantTx(schoolId, async (tx) => {
+          return tenantShardRouter.runTenantTx(schoolId, async (tx) => {
             const where: Record<string, unknown> = { schoolId };
             if (filters?.academicYear && filters.academicYear !== "all") {
               where.academicYear = filters.academicYear;
@@ -1481,7 +1482,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               totalPages,
               nextCursor,
             };
-          });
+          }, { access: "read" });
         });
       } catch (err) {
         handlePrismaError("queryPaginatedEnquiries", err);
@@ -1536,7 +1537,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
     if (await canUsePrisma()) {
       try {
         return await runPrismaOp("getDashboardAggregateSummary", async () => {
-          return runTenantTx(schoolId, async (tx) => {
+          return tenantShardRouter.runTenantTx(schoolId, async (tx) => {
             const [
               groupedApps,
               enquiriesCount,
@@ -1620,7 +1621,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
                 createdAt: new Date(act.createdAt).toISOString(),
               })),
             };
-          });
+          }, { access: "read" });
         });
       } catch (err) {
         handlePrismaError("getDashboardAggregateSummary", err);

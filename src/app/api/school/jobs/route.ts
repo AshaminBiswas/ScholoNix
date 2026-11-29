@@ -7,7 +7,12 @@ import { schoolJobsService } from "@/server/jobs/school-jobs";
 export const dynamic = "force-dynamic";
 
 const enqueueJobSchema = z.object({
-  jobType: z.enum(["STAFF_PAYROLL_RUN", "ANALYTICS_CACHE_WARMUP", "NOTIFICATION_DISPATCH"]),
+  jobType: z.enum([
+    "STAFF_PAYROLL_RUN",
+    "ANALYTICS_CACHE_WARMUP",
+    "NOTIFICATION_DISPATCH",
+    "ARCHIVE_EXPIRED_TELEMETRY",
+  ]),
   idempotencyKey: z.string().trim().min(3).max(120),
   payload: z.record(z.unknown()).default({}),
 });

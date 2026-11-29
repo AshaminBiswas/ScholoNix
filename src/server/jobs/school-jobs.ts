@@ -9,6 +9,7 @@ import { logAuditEvent } from "@/server/security/audit-logger";
 import { admissionsRepository } from "@/server/school/admissions-repository";
 import { schoolDashboardService } from "@/server/school/school-dashboard-service";
 import { staffService } from "@/server/school/staff-service";
+import { tenantShardRouter } from "@/server/tenant/shard-router";
 import {
   createTenantQueue,
   createTenantWorker,
@@ -19,7 +20,8 @@ import {
 export type SchoolJobType =
   | "STAFF_PAYROLL_RUN"
   | "ANALYTICS_CACHE_WARMUP"
-  | "NOTIFICATION_DISPATCH";
+  | "NOTIFICATION_DISPATCH"
+  | "ARCHIVE_EXPIRED_TELEMETRY";
 
 export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED";
 
@@ -60,6 +62,7 @@ const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
   STAFF_PAYROLL_RUN: "staff:payroll:write",
   ANALYTICS_CACHE_WARMUP: "reports:view",
   NOTIFICATION_DISPATCH: "parents:communicate",
+  ARCHIVE_EXPIRED_TELEMETRY: "audit:view",
 };
 
 interface InternalJobStore {
@@ -244,6 +247,54 @@ export async function processSchoolJobPayload(
           campaignId,
           recipientCount,
           dispatched: true,
+        };
+        break;
+      }
+
+      case "ARCHIVE_EXPIRED_TELEMETRY": {
+        const retentionDays = Math.max(365, Math.min(3650, Number(data.retentionDays || 730)));
+        const dryRun = data.dryRun !== false;
+        const cutoff = new Date(Date.now() - retentionDays * 86_400_000);
+        let eligibleAuditLogs = 0;
+        let eligibleAttendanceEntries = 0;
+
+        if (process.env.NODE_ENV !== "test" && process.env.DATABASE_URL?.trim()) {
+          const counts = await tenantShardRouter.runTenantTx(
+            schoolId,
+            async (tx) => {
+              const [aud, att] = await Promise.all([
+                tx.auditLog.count({ where: { schoolId, createdAt: { lt: cutoff } } }),
+                tx.attendanceEntry.count({ where: { schoolId, createdAt: { lt: cutoff } } }),
+              ]);
+              return { aud, att };
+            },
+            { access: "read" },
+          );
+          eligibleAuditLogs = counts.aud;
+          eligibleAttendanceEntries = counts.att;
+        }
+
+        await logAuditEvent({
+          schoolId,
+          actorId: actor.userId,
+          action: "TELEMETRY_ARCHIVAL_SCANNED",
+          entityType: "school_jobs",
+          entityId: jobId,
+          details: {
+            retentionDays,
+            cutoffIso: cutoff.toISOString(),
+            dryRun,
+            eligibleAuditLogs,
+            eligibleAttendanceEntries,
+          },
+        });
+
+        resultSummary = {
+          retentionDays,
+          cutoffIso: cutoff.toISOString(),
+          dryRun,
+          eligibleAuditLogs,
+          eligibleAttendanceEntries,
         };
         break;
       }

@@ -8,9 +8,12 @@ import { z } from "zod";
 export const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
-  // Database
+  // Database & Multi-Shard Topology
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  DATABASE_READ_URL: z.string().optional(),
   DIRECT_URL: z.string().min(1, "DIRECT_URL is required").optional(),
+  DATABASE_SHARD_URLS: z.string().optional(),
+  DATABASE_SHARD_OVERRIDES: z.string().optional(),
 
   // Redis & Jobs
   REDIS_URL: z

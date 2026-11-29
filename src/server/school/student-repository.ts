@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes, randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
+import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { authRepository } from "@/server/auth/auth-repository";
 import { admissionsRepository } from "@/server/school/admissions-repository";
@@ -376,7 +377,7 @@ class StudentRepository extends BaseTenantRepository {
     const cursorId = filters?.cursorId?.trim() || undefined;
 
     if (await authRepository.canUsePrismaForPlatform()) {
-      const prismaResult = await runTenantStudentTx(
+      const prismaResult = await tenantShardRouter.runTenantTx(
         schoolId,
         async (tx) => {
           if (!(await hasStudentTables(tx))) return null;
@@ -465,7 +466,7 @@ class StudentRepository extends BaseTenantRepository {
             nextCursor,
           };
         },
-        options,
+        { access: "read", asPlatformAdmin: options?.asPlatformAdmin },
       );
 
       if (prismaResult) return prismaResult;

@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes, randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
+import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { tenantCache } from "@/server/integrations/redis";
 import {
@@ -383,7 +384,7 @@ class StaffRepository extends BaseTenantRepository {
       return { staff, total, page: safePage, pageSize, totalPages };
     }
 
-    return runTenantStaffTx(
+    return tenantShardRouter.runTenantTx(
       schoolId,
       async (tx) => {
         const where: Prisma.StaffMemberWhereInput = { schoolId };
@@ -440,7 +441,7 @@ class StaffRepository extends BaseTenantRepository {
           totalPages,
         };
       },
-      options,
+      { access: "read", asPlatformAdmin: options?.asPlatformAdmin },
     );
   }
 
@@ -981,7 +982,7 @@ class StaffRepository extends BaseTenantRepository {
       return found;
     }
 
-    return runTenantStaffTx(
+    return tenantShardRouter.runTenantTx(
       schoolId,
       async (tx) => {
         const row = await tx.staffMember.findFirst({
@@ -997,7 +998,7 @@ class StaffRepository extends BaseTenantRepository {
         if (latestSal) map.set(row.id, latestSal.netTemplatePaise);
         return mapStaffRow(row, map);
       },
-      options,
+      { access: "read", asPlatformAdmin: options?.asPlatformAdmin },
     );
   }
 
