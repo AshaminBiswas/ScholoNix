@@ -77,6 +77,7 @@ interface SchoolWorkspaceShellProps {
   activeAdmissionsTab?: AdmissionsTab;
   onSelectAdmissionsTab?: (tab: AdmissionsTab) => void;
   onSelectAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
+  onPrefetchAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
   activeAcademicSection?: AcademicNavSection;
   activeStudentSection?: StudentNavSection;
   activeParentSection?: ParentNavSection;
@@ -92,6 +93,7 @@ export function SchoolWorkspaceShell({
   activeAdmissionsTab,
   onSelectAdmissionsTab,
   onSelectAcademicsNav,
+  onPrefetchAcademicsNav,
   noticeCount = 0,
   onOpenSearch,
   children,
@@ -107,6 +109,7 @@ export function SchoolWorkspaceShell({
       activeNav === "parents",
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [navigatingNav, setNavigatingNav] = useState<string | null>(null);
   const [portalModal, setPortalModal] = useState<"support" | "feedback" | null>(null);
 
   // In-portal Support & Feedback submission state
@@ -126,14 +129,19 @@ export function SchoolWorkspaceShell({
   const profileHref = buildSchoolRoute(school.slug, "profile");
   const helpHref = buildSchoolRoute(school.slug, "help");
 
-  // Warm the primary peer workspace route once so Dashboard <-> Admissions switching stays responsive
-  // without triggering 5 concurrent SSR prefetches for every Admissions sub-tab.
+  // Warm primary peer workspace routes gently so top-level sidebar switches avoid cold waits
   useEffect(() => {
+    setNavigatingNav(null);
     if (typeof router.prefetch !== "function") return;
-    if (activeNav === "admissions") {
-      router.prefetch(dashboardHref);
-    } else {
-      router.prefetch(buildSchoolRoute(school.slug, "admissions?tab=overview"));
+    const routesToWarm = [
+      dashboardHref,
+      buildSchoolRoute(school.slug, "admissions?tab=overview"),
+      buildSchoolRoute(school.slug, "academics"),
+      buildSchoolRoute(school.slug, "attendance"),
+      buildSchoolRoute(school.slug, "staff"),
+    ];
+    for (const target of routesToWarm) {
+      router.prefetch(target);
     }
   }, [activeNav, dashboardHref, router, school.slug]);
 
@@ -424,9 +432,22 @@ export function SchoolWorkspaceShell({
               {/* Dashboard Item */}
               <Link
                 href={dashboardHref}
-                onClick={() => setMobileSidebarOpen(false)}
+                onMouseEnter={() => {
+                  if (activeNav !== "dashboard" && typeof router.prefetch === "function") {
+                    router.prefetch(dashboardHref);
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "dashboard" && typeof router.prefetch === "function") {
+                    router.prefetch(dashboardHref);
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "dashboard") setNavigatingNav("dashboard");
+                }}
                 className={`flex items-center gap-3 rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
-                  activeNav === "dashboard"
+                  activeNav === "dashboard" || navigatingNav === "dashboard"
                     ? "bg-[#663CF6] text-white shadow-md"
                     : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
                 }`}
@@ -604,12 +625,16 @@ export function SchoolWorkspaceShell({
                           prefetch={false}
                           aria-current={isSubActive ? "page" : undefined}
                           onMouseEnter={() => {
-                            if (!inAcademicsHub && typeof router.prefetch === "function") {
+                            if (inAcademicsHub && onPrefetchAcademicsNav) {
+                              onPrefetchAcademicsNav(subItem.navKey);
+                            } else if (!inAcademicsHub && typeof router.prefetch === "function") {
                               router.prefetch(href);
                             }
                           }}
                           onFocus={() => {
-                            if (!inAcademicsHub && typeof router.prefetch === "function") {
+                            if (inAcademicsHub && onPrefetchAcademicsNav) {
+                              onPrefetchAcademicsNav(subItem.navKey);
+                            } else if (!inAcademicsHub && typeof router.prefetch === "function") {
                               router.prefetch(href);
                             }
                           }}
@@ -626,6 +651,8 @@ export function SchoolWorkspaceShell({
                             ) {
                               e.preventDefault();
                               onSelectAcademicsNav(subItem.navKey);
+                            } else if (!inAcademicsHub) {
+                              setNavigatingNav(subItem.navKey);
                             }
                           }}
                           className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
@@ -645,9 +672,22 @@ export function SchoolWorkspaceShell({
               {/* Standard, Attendance & Staff Menu Items */}
               <Link
                 href={buildSchoolRoute(school.slug, "attendance")}
-                onClick={() => setMobileSidebarOpen(false)}
+                onMouseEnter={() => {
+                  if (activeNav !== "attendance" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "attendance"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "attendance" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "attendance"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "attendance") setNavigatingNav("attendance");
+                }}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
-                  activeNav === "attendance"
+                  activeNav === "attendance" || navigatingNav === "attendance"
                     ? "bg-[#663CF6] text-white shadow-md"
                     : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
                 }`}
@@ -664,9 +704,22 @@ export function SchoolWorkspaceShell({
 
               <Link
                 href={buildSchoolRoute(school.slug, "staff")}
-                onClick={() => setMobileSidebarOpen(false)}
+                onMouseEnter={() => {
+                  if (activeNav !== "staff" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "staff"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "staff" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "staff"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "staff") setNavigatingNav("staff");
+                }}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
-                  activeNav === "staff"
+                  activeNav === "staff" || navigatingNav === "staff"
                     ? "bg-[#663CF6] text-white shadow-md"
                     : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
                 }`}

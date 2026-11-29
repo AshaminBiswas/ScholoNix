@@ -44,7 +44,7 @@ export function SchoolAcademicsWorkspaceClient({
           const base = `/${encodeURIComponent(school.slug)}/academics`;
           const target = sec === "explorer" ? base : `${base}/${sec}`;
           if (window.location.pathname !== target) {
-            window.history.replaceState(window.history.state, "", target);
+            window.history.pushState(null, "", target);
           }
         }}
       />

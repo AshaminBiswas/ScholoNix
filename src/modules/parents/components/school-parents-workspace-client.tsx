@@ -65,7 +65,7 @@ export function SchoolParentsWorkspaceClient({
                 ? base
                 : `${base}/${sec}`;
           if (window.location.pathname !== target) {
-            window.history.replaceState(window.history.state, "", target);
+            window.history.pushState(null, "", target);
           }
         }}
       />

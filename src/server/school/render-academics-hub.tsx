@@ -118,80 +118,121 @@ export async function renderSchoolAcademicsHubPage({
   };
 
   try {
-    // Load sequentially so student/parent caches warm before academics & teachers read them,
-    // avoiding concurrent multi-transaction bursts on pooled PgBouncer/Supabase connections.
-    const studentDash = canReadStudents ? await studentService.getDashboardData(actorCtx) : null;
-    const parentDash = canReadParents ? await parentService.getDashboardData(actorCtx) : null;
-    const academicsSnapshot = canReadAcademics
-      ? await academicsService.getWorkspace(actorCtx)
+    const academicsPermissions = canReadAcademics
+      ? {
+          canWrite: hasPermission(permActor, "academics:write"),
+          canManageSettings: hasPermission(permActor, "academics:settings"),
+        }
       : null;
-    const teacherDash = canReadTeachers ? await teacherService.getDashboardData(actorCtx) : null;
+
+    const teachersPermissions = canReadTeachers
+      ? {
+          canWrite: hasPermission(permActor, "teachers:write"),
+          canAssign: hasPermission(permActor, "teachers:assign"),
+          canPortal: hasPermission(permActor, "teachers:portal"),
+          canExport: hasPermission(permActor, "teachers:export"),
+        }
+      : null;
+
+    const studentsPermissions = canReadStudents
+      ? {
+          canCreate: hasPermission(permActor, "students:write"),
+          canEdit: hasPermission(permActor, "students:write"),
+          canPromote: hasPermission(permActor, "students:promote"),
+          canTransfer: hasPermission(permActor, "students:transfer"),
+          canExport: hasPermission(permActor, "students:export"),
+          canManageSettings: hasPermission(permActor, "students:settings"),
+        }
+      : null;
+
+    const parentsPermissions = canReadParents
+      ? {
+          canWrite: hasPermission(permActor, "parents:write"),
+          canLink: hasPermission(permActor, "parents:link"),
+          canPortal: hasPermission(permActor, "parents:portal"),
+          canCommunicate: hasPermission(permActor, "parents:communicate"),
+          canExport: hasPermission(permActor, "parents:export"),
+        }
+      : null;
+
+    // Load only the requested module during SSR (3-4x faster initial render);
+    // peer Academics Hub modules lazy-load via cached JSON API on hover/click inside the client shell.
+    const academicsSnapshot =
+      initialModule === "academics" && canReadAcademics
+        ? await academicsService.getWorkspace(actorCtx)
+        : null;
+    const teacherDash =
+      initialModule === "teachers" && canReadTeachers
+        ? await teacherService.getDashboardData(actorCtx)
+        : null;
+    const studentDash =
+      initialModule === "students" && canReadStudents
+        ? await studentService.getDashboardData(actorCtx)
+        : null;
+    const parentDash =
+      initialModule === "parents" && canReadParents
+        ? await parentService.getDashboardData(actorCtx)
+        : null;
 
     return (
       <SchoolAcademicsHubClient
         school={school}
         user={user}
         initialModule={initialModule}
+        modulePermissions={{
+          academics: academicsPermissions,
+          teachers: teachersPermissions,
+          students: studentsPermissions,
+          parents: parentsPermissions,
+        }}
+        initialSections={{
+          academicSection,
+          teacherSection,
+          teacherId,
+          studentSection,
+          studentId,
+          parentSection,
+          guardianId,
+        }}
         academicsData={
-          academicsSnapshot
+          academicsSnapshot && academicsPermissions
             ? {
                 snapshot: academicsSnapshot,
                 initialSection: academicSection,
-                permissions: {
-                  canWrite: hasPermission(permActor, "academics:write"),
-                  canManageSettings: hasPermission(permActor, "academics:settings"),
-                },
+                permissions: academicsPermissions,
               }
             : null
         }
         teachersData={
-          teacherDash
+          teacherDash && teachersPermissions
             ? {
                 snapshot: teacherDash.snapshot,
                 analytics: teacherDash.analytics,
                 initialSection: teacherSection,
                 initialTeacherId: teacherId,
-                permissions: {
-                  canWrite: hasPermission(permActor, "teachers:write"),
-                  canAssign: hasPermission(permActor, "teachers:assign"),
-                  canPortal: hasPermission(permActor, "teachers:portal"),
-                  canExport: hasPermission(permActor, "teachers:export"),
-                },
+                permissions: teachersPermissions,
               }
             : null
         }
         studentsData={
-          studentDash
+          studentDash && studentsPermissions
             ? {
                 snapshot: studentDash.snapshot,
                 analytics: studentDash.analytics,
                 initialSection: studentSection,
                 initialStudentId: studentId,
-                permissions: {
-                  canCreate: hasPermission(permActor, "students:write"),
-                  canEdit: hasPermission(permActor, "students:write"),
-                  canPromote: hasPermission(permActor, "students:promote"),
-                  canTransfer: hasPermission(permActor, "students:transfer"),
-                  canExport: hasPermission(permActor, "students:export"),
-                  canManageSettings: hasPermission(permActor, "students:settings"),
-                },
+                permissions: studentsPermissions,
               }
             : null
         }
         parentsData={
-          parentDash
+          parentDash && parentsPermissions
             ? {
                 snapshot: parentDash.snapshot,
                 analytics: parentDash.analytics,
                 initialSection: parentSection,
                 initialGuardianId: guardianId,
-                permissions: {
-                  canWrite: hasPermission(permActor, "parents:write"),
-                  canLink: hasPermission(permActor, "parents:link"),
-                  canPortal: hasPermission(permActor, "parents:portal"),
-                  canCommunicate: hasPermission(permActor, "parents:communicate"),
-                  canExport: hasPermission(permActor, "parents:export"),
-                },
+                permissions: parentsPermissions,
               }
             : null
         }
