@@ -42,6 +42,7 @@ export const attendanceService = {
   async getWorkspace(
     actor: AttendanceActorContext,
     selectedDate?: string,
+    rosterScope?: { className?: string; sectionName?: string },
   ): Promise<{
     snapshot: AttendanceWorkspaceSnapshot;
     analytics: AttendanceAnalytics;
@@ -56,6 +57,8 @@ export const attendanceService = {
       actorUserId: actor.userId,
       actorRole: actor.role,
       selectedDate,
+      className: rosterScope?.className,
+      sectionName: rosterScope?.sectionName,
       asPlatformAdmin: isPlatformRole(actor.role),
     });
 

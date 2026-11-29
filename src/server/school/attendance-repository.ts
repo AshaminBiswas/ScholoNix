@@ -4,7 +4,7 @@ import { randomUUID, timingSafeEqual } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
-import { tenantCache } from "@/server/integrations/redis";
+import { tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
 import {
   AuthorizationError,
   NotFoundError,
@@ -226,7 +226,10 @@ class AttendanceRepository extends BaseTenantRepository {
   }
 
   private async invalidateCaches(schoolId: string): Promise<void> {
-    await tenantCache.del(schoolId, `${ATT_CACHE_PREFIX}today`).catch(() => {});
+    await Promise.all([
+      tenantCache.bumpVersion(schoolId, "attendance").catch(() => {}),
+      tenantCache.del(schoolId, `${ATT_CACHE_PREFIX}today`).catch(() => {}),
+    ]);
   }
 
   private isGoogleOAuthConfigured(): boolean {
@@ -238,11 +241,15 @@ class AttendanceRepository extends BaseTenantRepository {
     actorUserId: string;
     actorRole: string;
     selectedDate?: string;
+    className?: string;
+    sectionName?: string;
     asPlatformAdmin?: boolean;
   }): Promise<AttendanceWorkspaceSnapshot> {
     const schoolId = this.requireSchoolId(params.schoolId);
     const defaultDate = canonicalDateInTimezone("Asia/Kolkata");
     const targetDate = params.selectedDate || defaultDate;
+    const scopedClass = params.className?.trim() || undefined;
+    const scopedSection = params.sectionName?.trim() || undefined;
 
     if (process.env.NODE_ENV === "test") {
       const mem = getMemoryStore(schoolId);
@@ -271,6 +278,12 @@ class AttendanceRepository extends BaseTenantRepository {
           }))
         : mem.classes;
 
+      const scopedStudents = mem.students.filter((st) => {
+        if (scopedClass && st.currentGrade !== scopedClass) return false;
+        if (scopedSection && st.currentSection !== scopedSection) return false;
+        return true;
+      });
+
       const allSessions = Object.values(mem.sessions);
       const sessionsOnDate = allSessions.filter((s) => s.attendanceDate === targetDate);
       const recentSessions = [...allSessions]
@@ -289,7 +302,7 @@ class AttendanceRepository extends BaseTenantRepository {
         teacherName: teacherInfo?.teacherName ?? null,
         assignedSlots,
         availableClasses,
-        students: mem.students,
+        students: scopedStudents,
         sessionsOnDate,
         recentSessions,
         corrections: mem.corrections,
@@ -299,7 +312,9 @@ class AttendanceRepository extends BaseTenantRepository {
       };
     }
 
-    const cacheKey = `${ATT_CACHE_PREFIX}${targetDate}:${params.actorRole === "TEACHER" ? params.actorUserId : "all"}`;
+    const attVer = await tenantCache.getVersion(schoolId, "attendance").catch(() => 1);
+    const scopeSuffix = scopedClass ? `:${scopedClass}:${scopedSection ?? "ALL"}` : "";
+    const cacheKey = `${ATT_CACHE_PREFIX}v${attVer}:${targetDate}:${params.actorRole === "TEACHER" ? params.actorUserId : "all"}${scopeSuffix}`;
     if (targetDate === defaultDate) {
       const cached = await tenantCache.get<AttendanceWorkspaceSnapshot>(schoolId, cacheKey);
       if (cached) return cached;
@@ -367,7 +382,12 @@ class AttendanceRepository extends BaseTenantRepository {
                 orderBy: { displayOrder: "asc" },
               }),
               tx.student.findMany({
-                where: { schoolId, status: "ACTIVE" },
+                where: {
+                  schoolId,
+                  status: "ACTIVE",
+                  ...(scopedClass ? { currentGrade: scopedClass } : {}),
+                  ...(scopedSection ? { currentSection: scopedSection } : {}),
+                },
                 select: {
                   id: true,
                   admissionNumber: true,
@@ -605,7 +625,7 @@ class AttendanceRepository extends BaseTenantRepository {
       );
 
       if (targetDate === defaultDate) {
-        await tenantCache.set(schoolId, cacheKey, snap, 90);
+        await tenantCache.set(schoolId, cacheKey, snap, withCacheTtlJitter(90));
       }
       return snap;
     };

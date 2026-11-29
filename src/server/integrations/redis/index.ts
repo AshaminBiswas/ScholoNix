@@ -16,5 +16,7 @@ export {
   buildSystemCacheKey,
   tenantCache,
   systemCache,
+  singleFlightCache,
+  withCacheTtlJitter,
 } from "./cache";
 export { checkRateLimit, type RateLimitResult } from "./rate-limit";

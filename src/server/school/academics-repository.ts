@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { authRepository } from "@/server/auth/auth-repository";
-import { tenantCache } from "@/server/integrations/redis";
+import { tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
 import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
 import {
@@ -549,7 +549,7 @@ class AcademicsRepository extends BaseTenantRepository {
             studentSnap,
             parentSnap,
           });
-          await tenantCache.set(schoolId, cacheKey, snap, 120);
+          await tenantCache.set(schoolId, cacheKey, snap, withCacheTtlJitter(120));
           return snap;
         }
       }

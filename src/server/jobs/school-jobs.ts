@@ -1,0 +1,385 @@
+import "server-only";
+import { randomUUID } from "crypto";
+import type { Worker } from "bullmq";
+import { createJobLogger } from "@/lib/logger";
+import { NotFoundError, TenantNotFoundError, ValidationError } from "@/lib/errors";
+import { authorize, type Permission } from "@/server/authorization/permissions";
+import { tenantCache } from "@/server/integrations/redis";
+import { logAuditEvent } from "@/server/security/audit-logger";
+import { admissionsRepository } from "@/server/school/admissions-repository";
+import { schoolDashboardService } from "@/server/school/school-dashboard-service";
+import { staffService } from "@/server/school/staff-service";
+import {
+  createTenantQueue,
+  createTenantWorker,
+  dispatchTenantJob,
+  type TenantJobPayload,
+} from "./index";
+
+export type SchoolJobType =
+  | "STAFF_PAYROLL_RUN"
+  | "ANALYTICS_CACHE_WARMUP"
+  | "NOTIFICATION_DISPATCH";
+
+export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED";
+
+export interface SchoolJobActor {
+  userId: string;
+  userName: string;
+  role: string;
+  schoolId: string;
+  schoolSlug: string;
+  schoolName: string;
+}
+
+export interface SchoolJobRecord {
+  jobId: string;
+  schoolId: string;
+  jobType: SchoolJobType;
+  idempotencyKey: string;
+  status: SchoolJobStatusValue;
+  attempts: number;
+  triggeredBy: string;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+  resultSummary: Record<string, unknown> | null;
+  errorMessage: string | null;
+}
+
+export interface EnqueueSchoolJobInput {
+  jobType: SchoolJobType;
+  idempotencyKey: string;
+  payload: Record<string, unknown>;
+}
+
+const JOB_QUEUE_NAME = "scholonix-school-jobs";
+const JOB_TTL_SECONDS = 86_400;
+
+const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
+  STAFF_PAYROLL_RUN: "staff:payroll:write",
+  ANALYTICS_CACHE_WARMUP: "reports:view",
+  NOTIFICATION_DISPATCH: "parents:communicate",
+};
+
+interface InternalJobStore {
+  byId: Record<string, SchoolJobRecord>;
+  byIdemKey: Record<string, string>;
+  recentIds: string[];
+}
+
+const globalForJobs = globalThis as unknown as {
+  __scholonixJobStore?: Record<string, InternalJobStore>;
+};
+
+function getMemoryJobStore(schoolId: string): InternalJobStore {
+  if (!globalForJobs.__scholonixJobStore) {
+    globalForJobs.__scholonixJobStore = {};
+  }
+  if (!globalForJobs.__scholonixJobStore[schoolId]) {
+    globalForJobs.__scholonixJobStore[schoolId] = {
+      byId: {},
+      byIdemKey: {},
+      recentIds: [],
+    };
+  }
+  return globalForJobs.__scholonixJobStore[schoolId]!;
+}
+
+export function resetInMemorySchoolJobsForTests(): void {
+  globalForJobs.__scholonixJobStore = {};
+}
+
+function shouldUseBullMqRuntime(): boolean {
+  if (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST)) {
+    return false;
+  }
+  const redisUrl = process.env.REDIS_URL?.trim();
+  if (!redisUrl) return false;
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (isServerless && (redisUrl.includes("localhost") || redisUrl.includes("127.0.0.1"))) {
+    return false;
+  }
+  return true;
+}
+
+async function saveJobRecord(record: SchoolJobRecord): Promise<void> {
+  const store = getMemoryJobStore(record.schoolId);
+  store.byId[record.jobId] = record;
+  store.byIdemKey[`${record.jobType}:${record.idempotencyKey}`] = record.jobId;
+  if (!store.recentIds.includes(record.jobId)) {
+    store.recentIds.unshift(record.jobId);
+    if (store.recentIds.length > 100) store.recentIds.length = 100;
+  }
+
+  await Promise.all([
+    tenantCache.set(record.schoolId, `jobs:rec:${record.jobId}`, record, JOB_TTL_SECONDS),
+    tenantCache.set(
+      record.schoolId,
+      `jobs:idem:${record.jobType}:${record.idempotencyKey}`,
+      record.jobId,
+      JOB_TTL_SECONDS,
+    ),
+    tenantCache.set(record.schoolId, "jobs:recent", store.recentIds, JOB_TTL_SECONDS),
+  ]).catch(() => {});
+}
+
+async function getJobById(schoolId: string, jobId: string): Promise<SchoolJobRecord | null> {
+  const mem = getMemoryJobStore(schoolId).byId[jobId];
+  if (mem) return mem;
+  const cached = await tenantCache
+    .get<SchoolJobRecord>(schoolId, `jobs:rec:${jobId}`)
+    .catch(() => null);
+  return cached && cached.schoolId === schoolId ? cached : null;
+}
+
+async function findExistingJobId(
+  schoolId: string,
+  jobType: SchoolJobType,
+  idempotencyKey: string,
+): Promise<string | null> {
+  const composite = `${jobType}:${idempotencyKey}`;
+  const memId = getMemoryJobStore(schoolId).byIdemKey[composite];
+  if (memId) return memId;
+  return tenantCache
+    .get<string>(schoolId, `jobs:idem:${composite}`)
+    .catch(() => null);
+}
+
+export async function processSchoolJobPayload(
+  jobId: string,
+  payload: TenantJobPayload & {
+    jobType: SchoolJobType;
+    idempotencyKey: string;
+    actor: SchoolJobActor;
+  },
+): Promise<Record<string, unknown>> {
+  const { schoolId, jobType, idempotencyKey, actor, data } = payload;
+  if (!schoolId?.trim()) {
+    throw new TenantNotFoundError("schoolId is required to run background job.");
+  }
+
+  // Re-check tenant authorization inside the job execution boundary
+  authorize(
+    { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+    REQUIRED_PERMISSION_BY_JOB[jobType],
+  );
+
+  const existing = await getJobById(schoolId, jobId);
+  const nowIso = new Date().toISOString();
+  const baseRecord: SchoolJobRecord = existing ?? {
+    jobId,
+    schoolId,
+    jobType,
+    idempotencyKey,
+    status: "ACTIVE",
+    attempts: 1,
+    triggeredBy: actor.userId,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    completedAt: null,
+    resultSummary: null,
+    errorMessage: null,
+  };
+
+  await saveJobRecord({
+    ...baseRecord,
+    status: "ACTIVE",
+    attempts: existing ? existing.attempts + 1 : 1,
+    updatedAt: nowIso,
+  });
+
+  const jLog = createJobLogger(jobType, jobId, schoolId);
+
+  try {
+    let resultSummary: Record<string, unknown>;
+
+    switch (jobType) {
+      case "STAFF_PAYROLL_RUN": {
+        const year = Number(data.year);
+        const month = Number(data.month);
+        const workingDays = Number(data.workingDays ?? 26);
+        const run = await staffService.createPayrollRun(actor, {
+          year,
+          month,
+          workingDays,
+          idempotencyKey,
+        });
+        resultSummary = {
+          payrollRunId: run.id,
+          year: run.year,
+          month: run.month,
+          totalStaff: run.totalStaff,
+          status: run.status,
+        };
+        break;
+      }
+
+      case "ANALYTICS_CACHE_WARMUP": {
+        await admissionsRepository.invalidateTenantSnapshotCache(schoolId);
+        const summary = await schoolDashboardService.getDashboardData(schoolId, actor.userId);
+        resultSummary = {
+          warmedSchoolId: summary.school.id,
+          totalStudents: summary.kpis.totalStudents.value,
+          totalStaff: summary.kpis.totalStaff.value,
+        };
+        break;
+      }
+
+      case "NOTIFICATION_DISPATCH": {
+        // Queue payloads avoid raw PII; worker resolves templates/recipients by IDs when needed
+        const channel = String(data.channel || "IN_APP").slice(0, 30);
+        const campaignId = String(data.campaignId || idempotencyKey).slice(0, 120);
+        const recipientCount = Math.max(0, Number(data.recipientCount || 0));
+        await logAuditEvent({
+          schoolId,
+          actorId: actor.userId,
+          action: "NOTIFICATION_CAMPAIGN_DISPATCHED",
+          entityType: "school_jobs",
+          entityId: jobId,
+          details: { channel, campaignId, recipientCount },
+        });
+        resultSummary = {
+          channel,
+          campaignId,
+          recipientCount,
+          dispatched: true,
+        };
+        break;
+      }
+
+      default:
+        throw new ValidationError(`Unsupported background job type '${String(jobType)}'.`);
+    }
+
+    const doneIso = new Date().toISOString();
+    await saveJobRecord({
+      ...baseRecord,
+      status: "COMPLETED",
+      attempts: existing ? existing.attempts + 1 : 1,
+      updatedAt: doneIso,
+      completedAt: doneIso,
+      resultSummary,
+      errorMessage: null,
+    });
+    jLog.info({ resultSummary }, "Background tenant job completed");
+    return resultSummary;
+  } catch (err) {
+    const failIso = new Date().toISOString();
+    const message = err instanceof Error ? err.message : "Job execution failed";
+    await saveJobRecord({
+      ...baseRecord,
+      status: "FAILED",
+      attempts: existing ? existing.attempts + 1 : 1,
+      updatedAt: failIso,
+      errorMessage: message.slice(0, 300),
+    });
+    jLog.error({ err }, "Background tenant job failed");
+    throw err;
+  }
+}
+
+export const schoolJobsService = {
+  async enqueue(
+    actor: SchoolJobActor,
+    input: EnqueueSchoolJobInput,
+  ): Promise<{ job: SchoolJobRecord; deduplicated: boolean }> {
+    const cleanKey = input.idempotencyKey.trim();
+    if (!cleanKey) {
+      throw new ValidationError("idempotencyKey is required.");
+    }
+
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      REQUIRED_PERMISSION_BY_JOB[input.jobType],
+    );
+
+    const existingId = await findExistingJobId(actor.schoolId, input.jobType, cleanKey);
+    if (existingId) {
+      const existing = await getJobById(actor.schoolId, existingId);
+      if (existing) {
+        return { job: existing, deduplicated: true };
+      }
+    }
+
+    const jobId = randomUUID();
+    const nowIso = new Date().toISOString();
+    const queuedRecord: SchoolJobRecord = {
+      jobId,
+      schoolId: actor.schoolId,
+      jobType: input.jobType,
+      idempotencyKey: cleanKey,
+      status: "QUEUED",
+      attempts: 0,
+      triggeredBy: actor.userId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      completedAt: null,
+      resultSummary: null,
+      errorMessage: null,
+    };
+    await saveJobRecord(queuedRecord);
+
+    const fullPayload = {
+      schoolId: actor.schoolId,
+      triggeredBy: actor.userId,
+      data: input.payload,
+      jobType: input.jobType,
+      idempotencyKey: cleanKey,
+      actor,
+    };
+
+    if (shouldUseBullMqRuntime()) {
+      const queue = createTenantQueue<typeof fullPayload, SchoolJobType>(JOB_QUEUE_NAME);
+      await dispatchTenantJob(queue, input.jobType, fullPayload, {
+        jobId: `${actor.schoolId}:${input.jobType}:${cleanKey}`,
+      });
+      await queue.close().catch(() => {});
+      return { job: queuedRecord, deduplicated: false };
+    }
+
+    // Single-node dev / unit test runtime: process immediately using exact idempotent handler
+    await processSchoolJobPayload(jobId, fullPayload);
+    const completed = (await getJobById(actor.schoolId, jobId)) ?? queuedRecord;
+    return { job: completed, deduplicated: false };
+  },
+
+  async getStatus(actor: SchoolJobActor, jobId: string): Promise<SchoolJobRecord> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "reports:view",
+    );
+    const rec = await getJobById(actor.schoolId, jobId);
+    if (!rec || rec.schoolId !== actor.schoolId) {
+      throw new NotFoundError("Background job");
+    }
+    return rec;
+  },
+
+  async listRecent(actor: SchoolJobActor): Promise<SchoolJobRecord[]> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "reports:view",
+    );
+    const store = getMemoryJobStore(actor.schoolId);
+    const ids =
+      store.recentIds.length > 0
+        ? store.recentIds
+        : ((await tenantCache.get<string[]>(actor.schoolId, "jobs:recent")) ?? []);
+    const records = await Promise.all(ids.slice(0, 25).map((id) => getJobById(actor.schoolId, id)));
+    return records.filter((r): r is SchoolJobRecord => Boolean(r));
+  },
+};
+
+export function startSchoolJobWorkers(
+  concurrency: number = 8,
+): Worker<TenantJobPayload & { jobType: SchoolJobType; idempotencyKey: string; actor: SchoolJobActor }> {
+  return createTenantWorker(
+    JOB_QUEUE_NAME,
+    async (job) => {
+      const fallbackId = String(job.id || randomUUID());
+      return processSchoolJobPayload(fallbackId, job.data);
+    },
+    concurrency,
+  );
+}

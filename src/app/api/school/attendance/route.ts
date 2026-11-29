@@ -13,7 +13,12 @@ export async function GET(req: NextRequest) {
 
     const url = new URL(req.url);
     const date = url.searchParams.get("date") || undefined;
-    const data = await attendanceService.getWorkspace(resolved.ctx, date);
+    const className = url.searchParams.get("className")?.trim() || undefined;
+    const sectionName = url.searchParams.get("sectionName")?.trim() || undefined;
+    const data = await attendanceService.getWorkspace(resolved.ctx, date, {
+      className,
+      sectionName,
+    });
     return NextResponse.json({ success: true, ...data });
   } catch (error) {
     return toErrorResponse(error);

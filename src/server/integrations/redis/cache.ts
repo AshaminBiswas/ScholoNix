@@ -40,6 +40,28 @@ const REDIS_OP_TIMEOUT_MS = 1500;
 const L1_CACHE_MAX_ENTRIES = 500;
 const L1_CACHE_MAX_TTL_SECONDS = 10;
 const REDIS_CIRCUIT_COOLDOWN_MS = 30_000;
+const inFlightTenantLoads = new Map<string, Promise<unknown>>();
+
+export function withCacheTtlJitter(baseSeconds: number, ratio: number = 0.15): number {
+  if (baseSeconds <= 1) return Math.max(1, baseSeconds);
+  const jitter = Math.max(1, Math.round(baseSeconds * ratio * Math.random()));
+  return baseSeconds + jitter;
+}
+
+export async function singleFlightCache<T>(
+  flightKey: string,
+  loader: () => Promise<T>,
+): Promise<T> {
+  const existing = inFlightTenantLoads.get(flightKey) as Promise<T> | undefined;
+  if (existing) {
+    return existing;
+  }
+  const promise = loader().finally(() => {
+    inFlightTenantLoads.delete(flightKey);
+  });
+  inFlightTenantLoads.set(flightKey, promise);
+  return promise;
+}
 
 interface L1Entry {
   value: unknown;
@@ -212,6 +234,46 @@ export const tenantCache = {
   async del(schoolId: string, key: string): Promise<void> {
     const fullKey = buildTenantCacheKey(schoolId, key);
     await delCachedByFullKey(fullKey);
+  },
+
+  async getVersion(schoolId: string, namespace: string): Promise<number> {
+    const fullKey = buildTenantCacheKey(schoolId, `ver:${namespace}`);
+    const val = await getCachedByFullKey<number>(fullKey);
+    return typeof val === "number" && Number.isFinite(val) && val > 0 ? val : 1;
+  },
+
+  async bumpVersion(
+    schoolId: string,
+    namespace: string,
+    ttlSeconds: number = 86_400,
+  ): Promise<number> {
+    const fullKey = buildTenantCacheKey(schoolId, `ver:${namespace}`);
+    const prev = await this.getVersion(schoolId, namespace);
+    delL1Cached(fullKey);
+
+    try {
+      if (upstashRedis) {
+        const nextVal = await withFastRedisTimeout(upstashRedis.incr(fullKey));
+        await withFastRedisTimeout(upstashRedis.expire(fullKey, ttlSeconds));
+        const normalized = Math.max(prev + 1, Number(nextVal) || 2);
+        setL1Cached(fullKey, normalized, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));
+        return normalized;
+      }
+
+      if (process.env.NODE_ENV !== "test" && !isLocalRedisCircuitOpen()) {
+        const nextVal = await withFastRedisTimeout(redis.incr(fullKey));
+        await withFastRedisTimeout(redis.expire(fullKey, ttlSeconds));
+        const normalized = Math.max(prev + 1, Number(nextVal) || 2);
+        setL1Cached(fullKey, normalized, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));
+        return normalized;
+      }
+    } catch {
+      tripLocalRedisCircuit();
+    }
+
+    const fallbackNext = prev + 1;
+    setL1Cached(fullKey, fallbackNext, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));
+    return fallbackNext;
   },
 };
 

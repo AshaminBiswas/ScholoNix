@@ -16,6 +16,30 @@ export async function GET(req: NextRequest) {
 
     const url = new URL(req.url);
     const filters = parseAdmissionsOverviewFiltersFromSearchParams(url.searchParams);
+    const cursorId = url.searchParams.get("cursor")?.trim() || undefined;
+    const directoryOnly =
+      url.searchParams.get("mode") === "directory" ||
+      url.searchParams.get("includeSnapshot") === "false" ||
+      Boolean(cursorId);
+
+    if (directoryOnly) {
+      const paged = await admissionsService.getPaginatedEnquiries(resolved.ctx, {
+        ...filters,
+        cursorId,
+      });
+      return NextResponse.json({
+        success: true,
+        enquiries: paged.enquiries,
+        pagination: {
+          total: paged.total,
+          page: paged.page,
+          pageSize: paged.pageSize,
+          totalPages: paged.totalPages,
+          nextCursor: paged.nextCursor,
+        },
+      });
+    }
+
     const overview = await admissionsService.getOverview(resolved.ctx, filters);
 
     return NextResponse.json({

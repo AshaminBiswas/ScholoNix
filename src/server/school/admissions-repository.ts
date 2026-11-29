@@ -6,7 +6,10 @@ import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
-import { tenantCache } from "@/server/integrations/redis";
+import {
+  singleFlightCache,
+  tenantCache,
+} from "@/server/integrations/redis";
 import { platformCache } from "@/server/platform/platform-cache";
 import { ConflictError, NotFoundError, ServiceUnavailableError, TenantNotFoundError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -1020,243 +1023,505 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
       return cached;
     }
 
-    if (await canUsePrisma()) {
-      try {
-        const fresh = await runPrismaOp("getTenantSnapshot", async () => {
-          return runTenantTx(schoolId, async (tx) => {
-            const caps = await getAdmissionsSchemaCaps(tx);
-            const [
-              settingRow,
-              appRows,
-              enqRows,
-              reminderRows,
-              activityRows,
-              sourceRowsRaw,
-              followUpRowsRaw,
-              staffRowsRaw,
-              feeLedgerRowsRaw,
-              feePaymentRowsRaw,
-            ] = await Promise.all([
-              (tx.admissionSetting as any).findUnique({
-                where: { schoolId },
-                select: getSettingSelect(caps),
-              }),
-              (tx.admissionApplication as any).findMany({
-                where: { schoolId },
-                select: getApplicationSelect(caps),
-                orderBy: { appliedAt: "desc" },
-              }),
-              tx.admissionEnquiry.findMany({
-                where: { schoolId },
-                orderBy: { createdAt: "desc" },
-              }),
-              tx.admissionReminder.findMany({
-                where: { schoolId },
-                orderBy: { createdAt: "desc" },
-              }),
-              tx.admissionActivity.findMany({
-                where: { schoolId },
-                orderBy: { createdAt: "desc" },
-                take: 40,
-              }),
-              (tx as any).admissionEnquirySource
-                ? (tx as any).admissionEnquirySource.findMany({
-                    where: { schoolId },
-                    orderBy: { createdAt: "asc" },
-                  })
-                : Promise.resolve([]),
-              (tx as any).admissionEnquiryFollowUp
-                ? (tx as any).admissionEnquiryFollowUp.findMany({
-                    where: { schoolId },
-                    orderBy: { scheduledAt: "asc" },
-                    include: {
-                      enquiry: {
-                        select: {
-                          enquiryCode: true,
-                          studentName: true,
-                          guardianName: true,
-                          academicYear: true,
+    return singleFlightCache(`${schoolId}:admissions:snapshot`, async () => {
+      const rechecked = await tenantCache.get<TenantAdmissionsSnapshot>(
+        schoolId,
+        ADMISSIONS_SNAPSHOT_CACHE_KEY,
+      );
+      if (isValidCachedSnapshot(rechecked, schoolId)) {
+        return rechecked;
+      }
+
+      if (await canUsePrisma()) {
+        try {
+          const fresh = await runPrismaOp("getTenantSnapshot", async () => {
+            return runTenantTx(schoolId, async (tx) => {
+              const caps = await getAdmissionsSchemaCaps(tx);
+              const [
+                settingRow,
+                appRows,
+                enqRows,
+                reminderRows,
+                activityRows,
+                sourceRowsRaw,
+                followUpRowsRaw,
+                staffRowsRaw,
+                feeLedgerRowsRaw,
+                feePaymentRowsRaw,
+              ] = await Promise.all([
+                (tx.admissionSetting as any).findUnique({
+                  where: { schoolId },
+                  select: getSettingSelect(caps),
+                }),
+                (tx.admissionApplication as any).findMany({
+                  where: { schoolId },
+                  select: getApplicationSelect(caps),
+                  orderBy: { appliedAt: "desc" },
+                }),
+                tx.admissionEnquiry.findMany({
+                  where: { schoolId },
+                  orderBy: { createdAt: "desc" },
+                }),
+                tx.admissionReminder.findMany({
+                  where: { schoolId },
+                  orderBy: { createdAt: "desc" },
+                }),
+                tx.admissionActivity.findMany({
+                  where: { schoolId },
+                  orderBy: { createdAt: "desc" },
+                  take: 40,
+                }),
+                (tx as any).admissionEnquirySource
+                  ? (tx as any).admissionEnquirySource.findMany({
+                      where: { schoolId },
+                      orderBy: { createdAt: "asc" },
+                    })
+                  : Promise.resolve([]),
+                (tx as any).admissionEnquiryFollowUp
+                  ? (tx as any).admissionEnquiryFollowUp.findMany({
+                      where: { schoolId },
+                      orderBy: { scheduledAt: "asc" },
+                      include: {
+                        enquiry: {
+                          select: {
+                            enquiryCode: true,
+                            studentName: true,
+                            guardianName: true,
+                            academicYear: true,
+                          },
                         },
                       },
-                    },
-                  })
-                : Promise.resolve([]),
-              tx.user.findMany({
-                where: {
-                  schoolId,
-                  status: "ACTIVE",
-                  role: { in: ["SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "STAFF", "ACCOUNTANT"] },
-                },
-                select: { id: true, name: true, role: true },
-                orderBy: { name: "asc" },
-              }),
-              caps.hasFeeLedgers && (tx as any).admissionFeeLedger
-                ? (tx as any).admissionFeeLedger.findMany({ where: { schoolId } })
-                : Promise.resolve([]),
-              caps.hasFeePayments && (tx as any).admissionFeePayment
-                ? (tx as any).admissionFeePayment.findMany({
-                    where: { schoolId },
-                    orderBy: { paymentDate: "desc" },
-                    include: {
-                      application: {
-                        select: { studentName: true, admissionNumber: true },
-                      },
-                    },
-                  })
-                : Promise.resolve([]),
-            ]);
-
-            let sourceRows = sourceRowsRaw as any[];
-            if (sourceRows.length === 0 && (tx as any).admissionEnquirySource) {
-              if (typeof (tx as any).admissionEnquirySource.createMany === "function") {
-                await (tx as any).admissionEnquirySource.createMany({
-                  data: DEFAULT_ENQUIRY_SOURCES.map((def) => ({
+                    })
+                  : Promise.resolve([]),
+                tx.user.findMany({
+                  where: {
                     schoolId,
-                    name: def.name,
-                    description: def.description,
-                    isActive: true,
-                    colorToken: def.colorToken,
-                  })),
-                  skipDuplicates: true,
-                });
-                sourceRows = await (tx as any).admissionEnquirySource.findMany({
-                  where: { schoolId },
-                  orderBy: { createdAt: "asc" },
-                });
+                    status: "ACTIVE",
+                    role: { in: ["SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "STAFF", "ACCOUNTANT"] },
+                  },
+                  select: { id: true, name: true, role: true },
+                  orderBy: { name: "asc" },
+                }),
+                caps.hasFeeLedgers && (tx as any).admissionFeeLedger
+                  ? (tx as any).admissionFeeLedger.findMany({ where: { schoolId } })
+                  : Promise.resolve([]),
+                caps.hasFeePayments && (tx as any).admissionFeePayment
+                  ? (tx as any).admissionFeePayment.findMany({
+                      where: { schoolId },
+                      orderBy: { paymentDate: "desc" },
+                      include: {
+                        application: {
+                          select: { studentName: true, admissionNumber: true },
+                        },
+                      },
+                    })
+                  : Promise.resolve([]),
+              ]);
+
+              let sourceRows = sourceRowsRaw as any[];
+              if (sourceRows.length === 0 && (tx as any).admissionEnquirySource) {
+                if (typeof (tx as any).admissionEnquirySource.createMany === "function") {
+                  await (tx as any).admissionEnquirySource.createMany({
+                    data: DEFAULT_ENQUIRY_SOURCES.map((def) => ({
+                      schoolId,
+                      name: def.name,
+                      description: def.description,
+                      isActive: true,
+                      colorToken: def.colorToken,
+                    })),
+                    skipDuplicates: true,
+                  });
+                  sourceRows = await (tx as any).admissionEnquirySource.findMany({
+                    where: { schoolId },
+                    orderBy: { createdAt: "asc" },
+                  });
+                }
               }
-            }
 
-            const mappedPayments = (feePaymentRowsRaw as any[]).map(mapPrismaFeePayment);
-            const paymentsByApp = new Map<string, AdmissionFeePaymentRecord[]>();
-            for (const p of mappedPayments) {
-              const list = paymentsByApp.get(p.applicationId) ?? [];
-              list.push(p);
-              paymentsByApp.set(p.applicationId, list);
-            }
-            const enrichedLedgers = (feeLedgerRowsRaw as any[]).map((l) => {
-              const raw = mapPrismaFeeLedger(l);
-              return buildEnrichedFeeLedger(raw, paymentsByApp.get(raw.applicationId) ?? []);
+              const mappedPayments = (feePaymentRowsRaw as any[]).map(mapPrismaFeePayment);
+              const paymentsByApp = new Map<string, AdmissionFeePaymentRecord[]>();
+              for (const p of mappedPayments) {
+                const list = paymentsByApp.get(p.applicationId) ?? [];
+                list.push(p);
+                paymentsByApp.set(p.applicationId, list);
+              }
+              const enrichedLedgers = (feeLedgerRowsRaw as any[]).map((l) => {
+                const raw = mapPrismaFeeLedger(l);
+                return buildEnrichedFeeLedger(raw, paymentsByApp.get(raw.applicationId) ?? []);
+              });
+
+              const settings: AdmissionSettingRecord = settingRow
+                ? mapPrismaSetting(settingRow)
+                : {
+                    schoolId,
+                    currentAcademicYear: getCurrentAcademicYearLabel(),
+                    applicationDeadline: null,
+                    applicationPrefix: "APP",
+                    enabledGrades: [...DEFAULT_ADMISSION_GRADES],
+                    extendedConfig: mergeExtendedSettings(null),
+                    updatedAt: new Date().toISOString(),
+                  };
+
+              return {
+                settings,
+                applications: appRows.map(mapPrismaApplication),
+                enquiries: enqRows.map(mapPrismaEnquiry),
+                enquirySources: sourceRows.map(mapPrismaEnquirySource),
+                enquiryFollowUps: (followUpRowsRaw as any[]).map((r) =>
+                  mapPrismaEnquiryFollowUp(r),
+                ),
+                admittedFeeLedgers: enrichedLedgers,
+                admittedFeePayments: mappedPayments,
+                staffOptions: staffRowsRaw.map((u) => ({
+                  id: u.id,
+                  name: u.name,
+                  role: u.role,
+                })),
+                reminders: reminderRows.map(mapPrismaReminder),
+                activities: activityRows.map(mapPrismaActivity),
+              };
             });
+          });
 
-            const settings: AdmissionSettingRecord = settingRow
-              ? mapPrismaSetting(settingRow)
-              : {
-                  schoolId,
-                  currentAcademicYear: getCurrentAcademicYearLabel(),
-                  applicationDeadline: null,
-                  applicationPrefix: "APP",
-                  enabledGrades: [...DEFAULT_ADMISSION_GRADES],
-                  extendedConfig: mergeExtendedSettings(null),
-                  updatedAt: new Date().toISOString(),
-                };
+          await tenantCache.set(
+            schoolId,
+            ADMISSIONS_SNAPSHOT_CACHE_KEY,
+            fresh,
+            ADMISSIONS_SNAPSHOT_TTL_SECONDS,
+          );
+          return fresh;
+        } catch (err) {
+          handlePrismaError("getTenantSnapshot", err);
+        }
+      }
+
+      const store = loadStore();
+      const setting = this.getOrCreateFallbackSetting(store, schoolId);
+      const {
+        nextApplicationSeq: _a,
+        nextEnquirySeq: _e,
+        nextAdmissionSeq: _adm,
+        nextReceiptSeq: _rcp,
+        ...publicSettings
+      } = setting;
+      void _a;
+      void _e;
+      void _adm;
+      void _rcp;
+
+      const fallbackSources = this.ensureFallbackSources(store, schoolId);
+      const enquiries = Object.values(store.enquiries).filter((r) => r.schoolId === schoolId);
+      const applications = Object.values(store.applications).filter((r) => r.schoolId === schoolId);
+      const appById = new Map(applications.map((a) => [a.id, a]));
+      const enquiryById = new Map(enquiries.map((e) => [e.id, e]));
+      const enquiryFollowUps = Object.values(store.enquiryFollowUps)
+        .filter((f) => f.schoolId === schoolId)
+        .map((f) => {
+          const parent = enquiryById.get(f.enquiryId);
+          return {
+            ...f,
+            status: computeEffectiveFollowUpStatus(f.status, f.scheduledAt),
+            enquiryCode: parent?.enquiryCode ?? f.enquiryCode,
+            studentName: parent?.studentName ?? f.studentName,
+            guardianName: parent?.guardianName ?? f.guardianName,
+            academicYear: parent?.academicYear ?? f.academicYear,
+          };
+        })
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+
+      const payments = Object.values(store.feePayments)
+        .filter((p) => p.schoolId === schoolId)
+        .map((p) => {
+          const app = appById.get(p.applicationId);
+          return {
+            ...p,
+            studentName: app?.studentName ?? p.studentName,
+            admissionNumber: app?.admissionNumber ?? p.admissionNumber,
+          };
+        })
+        .sort((a, b) => Date.parse(b.paymentDate) - Date.parse(a.paymentDate));
+
+      const paymentsByApp = new Map<string, AdmissionFeePaymentRecord[]>();
+      for (const p of payments) {
+        const list = paymentsByApp.get(p.applicationId) ?? [];
+        list.push(p);
+        paymentsByApp.set(p.applicationId, list);
+      }
+
+      const enrichedLedgers = Object.values(store.feeLedgers)
+        .filter((l) => l.schoolId === schoolId)
+        .map((raw) => buildEnrichedFeeLedger(raw, paymentsByApp.get(raw.applicationId) ?? []));
+
+      const fallbackSnapshot: TenantAdmissionsSnapshot = {
+        settings: publicSettings,
+        applications,
+        enquiries,
+        enquirySources: fallbackSources,
+        enquiryFollowUps,
+        admittedFeeLedgers: enrichedLedgers,
+        admittedFeePayments: payments,
+        staffOptions: [],
+        reminders: Object.values(store.reminders).filter((r) => r.schoolId === schoolId),
+        activities: store.activities.filter((a) => a.schoolId === schoolId).slice(0, 40),
+      };
+      await tenantCache.set(
+        schoolId,
+        ADMISSIONS_SNAPSHOT_CACHE_KEY,
+        fallbackSnapshot,
+        ADMISSIONS_SNAPSHOT_TTL_SECONDS,
+      );
+      return fallbackSnapshot;
+    });
+  }
+
+  /**
+   * SQL + keyset cursor paginated Applications query for multi-thousand applicant campuses.
+   */
+  async queryPaginatedApplications(
+    explicitSchoolId: string,
+    filters?: {
+      academicYear?: string;
+      grade?: string;
+      status?: string;
+      verificationStatus?: string;
+      search?: string;
+      page?: number;
+      pageSize?: number;
+      cursorId?: string;
+    },
+  ): Promise<{
+    applications: AdmissionApplicationRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const page = Math.max(1, filters?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+    const cursorId = filters?.cursorId?.trim() || undefined;
+
+    if (await canUsePrisma()) {
+      try {
+        return await runPrismaOp("queryPaginatedApplications", async () => {
+          return runTenantTx(schoolId, async (tx) => {
+            const caps = await getAdmissionsSchemaCaps(tx);
+            const where: Record<string, unknown> = { schoolId };
+            if (filters?.academicYear && filters.academicYear !== "all") {
+              where.academicYear = filters.academicYear;
+            }
+            if (filters?.grade && filters.grade !== "all") {
+              where.gradeApplied = filters.grade;
+            }
+            if (filters?.status && filters.status !== "all") {
+              where.status = filters.status;
+            }
+            if (filters?.verificationStatus && filters.verificationStatus !== "all") {
+              where.verificationStatus = filters.verificationStatus;
+            }
+            const q = filters?.search?.trim();
+            if (q) {
+              where.OR = [
+                { studentName: { contains: q, mode: "insensitive" } },
+                { applicationCode: { contains: q, mode: "insensitive" } },
+                { guardianName: { contains: q, mode: "insensitive" } },
+                { guardianPhone: { contains: q, mode: "insensitive" } },
+              ];
+            }
+
+            const total = await (tx.admissionApplication as any).count({ where });
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            const safePage = Math.min(page, totalPages);
+
+            const rows = (await (tx.admissionApplication as any).findMany({
+              where,
+              select: getApplicationSelect(caps),
+              orderBy: [{ appliedAt: "desc" }, { id: "asc" }],
+              ...(cursorId
+                ? { cursor: { id: cursorId }, skip: 1 }
+                : { skip: (safePage - 1) * pageSize }),
+              take: pageSize + 1,
+            })) as any[];
+
+            const hasMore = rows.length > pageSize;
+            const sliced = hasMore ? rows.slice(0, pageSize) : rows;
+            const nextCursor = hasMore ? (sliced[sliced.length - 1]?.id ?? null) : null;
 
             return {
-              settings,
-              applications: appRows.map(mapPrismaApplication),
-              enquiries: enqRows.map(mapPrismaEnquiry),
-              enquirySources: sourceRows.map(mapPrismaEnquirySource),
-              enquiryFollowUps: (followUpRowsRaw as any[]).map((r) => mapPrismaEnquiryFollowUp(r)),
-              admittedFeeLedgers: enrichedLedgers,
-              admittedFeePayments: mappedPayments,
-              staffOptions: staffRowsRaw.map((u) => ({
-                id: u.id,
-                name: u.name,
-                role: u.role,
-              })),
-              reminders: reminderRows.map(mapPrismaReminder),
-              activities: activityRows.map(mapPrismaActivity),
+              applications: sliced.map(mapPrismaApplication),
+              total,
+              page: safePage,
+              pageSize,
+              totalPages,
+              nextCursor,
             };
           });
         });
-
-        await tenantCache.set(
-          schoolId,
-          ADMISSIONS_SNAPSHOT_CACHE_KEY,
-          fresh,
-          ADMISSIONS_SNAPSHOT_TTL_SECONDS,
-        );
-        return fresh;
       } catch (err) {
-        handlePrismaError("getTenantSnapshot", err);
+        handlePrismaError("queryPaginatedApplications", err);
       }
     }
 
     const store = loadStore();
-    const setting = this.getOrCreateFallbackSetting(store, schoolId);
-    const {
-      nextApplicationSeq: _a,
-      nextEnquirySeq: _e,
-      nextAdmissionSeq: _adm,
-      nextReceiptSeq: _rcp,
-      ...publicSettings
-    } = setting;
-    void _a;
-    void _e;
-    void _adm;
-    void _rcp;
-
-    const fallbackSources = this.ensureFallbackSources(store, schoolId);
-    const enquiries = Object.values(store.enquiries).filter((r) => r.schoolId === schoolId);
-    const applications = Object.values(store.applications).filter((r) => r.schoolId === schoolId);
-    const appById = new Map(applications.map((a) => [a.id, a]));
-    const enquiryById = new Map(enquiries.map((e) => [e.id, e]));
-    const enquiryFollowUps = Object.values(store.enquiryFollowUps)
-      .filter((f) => f.schoolId === schoolId)
-      .map((f) => {
-        const parent = enquiryById.get(f.enquiryId);
-        return {
-          ...f,
-          status: computeEffectiveFollowUpStatus(f.status, f.scheduledAt),
-          enquiryCode: parent?.enquiryCode ?? f.enquiryCode,
-          studentName: parent?.studentName ?? f.studentName,
-          guardianName: parent?.guardianName ?? f.guardianName,
-          academicYear: parent?.academicYear ?? f.academicYear,
-        };
+    const q = filters?.search?.trim().toLowerCase() ?? "";
+    const filtered = Object.values(store.applications)
+      .filter((a) => {
+        if (a.schoolId !== schoolId) return false;
+        if (filters?.academicYear && filters.academicYear !== "all" && a.academicYear !== filters.academicYear) {
+          return false;
+        }
+        if (filters?.grade && filters.grade !== "all" && a.gradeApplied !== filters.grade) {
+          return false;
+        }
+        if (filters?.status && filters.status !== "all" && a.status !== filters.status) {
+          return false;
+        }
+        if (
+          filters?.verificationStatus &&
+          filters.verificationStatus !== "all" &&
+          a.verificationStatus !== filters.verificationStatus
+        ) {
+          return false;
+        }
+        if (q) {
+          const hay = [a.studentName, a.applicationCode, a.guardianName, a.guardianPhone]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       })
-      .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+      .sort((a, b) => Date.parse(b.appliedAt) - Date.parse(a.appliedAt));
 
-    const payments = Object.values(store.feePayments)
-      .filter((p) => p.schoolId === schoolId)
-      .map((p) => {
-        const app = appById.get(p.applicationId);
-        return {
-          ...p,
-          studentName: app?.studentName ?? p.studentName,
-          admissionNumber: app?.admissionNumber ?? p.admissionNumber,
-        };
-      })
-      .sort((a, b) => Date.parse(b.paymentDate) - Date.parse(a.paymentDate));
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    let startIdx = (safePage - 1) * pageSize;
+    if (cursorId) {
+      const idx = filtered.findIndex((a) => a.id === cursorId);
+      startIdx = idx >= 0 ? idx + 1 : 0;
+    }
+    const applications = filtered.slice(startIdx, startIdx + pageSize);
+    const nextCursor =
+      startIdx + pageSize < total ? (applications[applications.length - 1]?.id ?? null) : null;
+    return { applications, total, page: safePage, pageSize, totalPages, nextCursor };
+  }
 
-    const paymentsByApp = new Map<string, AdmissionFeePaymentRecord[]>();
-    for (const p of payments) {
-      const list = paymentsByApp.get(p.applicationId) ?? [];
-      list.push(p);
-      paymentsByApp.set(p.applicationId, list);
+  /**
+   * SQL + keyset cursor paginated Enquiries query.
+   */
+  async queryPaginatedEnquiries(
+    explicitSchoolId: string,
+    filters?: {
+      academicYear?: string;
+      grade?: string;
+      search?: string;
+      page?: number;
+      pageSize?: number;
+      cursorId?: string;
+    },
+  ): Promise<{
+    enquiries: AdmissionEnquiryRecord[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    nextCursor: string | null;
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+    const page = Math.max(1, filters?.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+    const cursorId = filters?.cursorId?.trim() || undefined;
+
+    if (await canUsePrisma()) {
+      try {
+        return await runPrismaOp("queryPaginatedEnquiries", async () => {
+          return runTenantTx(schoolId, async (tx) => {
+            const where: Record<string, unknown> = { schoolId };
+            if (filters?.academicYear && filters.academicYear !== "all") {
+              where.academicYear = filters.academicYear;
+            }
+            if (filters?.grade && filters.grade !== "all") {
+              where.gradeApplied = filters.grade;
+            }
+            const q = filters?.search?.trim();
+            if (q) {
+              where.OR = [
+                { studentName: { contains: q, mode: "insensitive" } },
+                { enquiryCode: { contains: q, mode: "insensitive" } },
+                { guardianName: { contains: q, mode: "insensitive" } },
+                { guardianPhone: { contains: q, mode: "insensitive" } },
+              ];
+            }
+
+            const total = await tx.admissionEnquiry.count({ where });
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            const safePage = Math.min(page, totalPages);
+
+            const rows = await tx.admissionEnquiry.findMany({
+              where,
+              orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+              ...(cursorId
+                ? { cursor: { id: cursorId }, skip: 1 }
+                : { skip: (safePage - 1) * pageSize }),
+              take: pageSize + 1,
+            });
+
+            const hasMore = rows.length > pageSize;
+            const sliced = hasMore ? rows.slice(0, pageSize) : rows;
+            const nextCursor = hasMore ? (sliced[sliced.length - 1]?.id ?? null) : null;
+
+            return {
+              enquiries: sliced.map(mapPrismaEnquiry),
+              total,
+              page: safePage,
+              pageSize,
+              totalPages,
+              nextCursor,
+            };
+          });
+        });
+      } catch (err) {
+        handlePrismaError("queryPaginatedEnquiries", err);
+      }
     }
 
-    const enrichedLedgers = Object.values(store.feeLedgers)
-      .filter((l) => l.schoolId === schoolId)
-      .map((raw) => buildEnrichedFeeLedger(raw, paymentsByApp.get(raw.applicationId) ?? []));
+    const store = loadStore();
+    const q = filters?.search?.trim().toLowerCase() ?? "";
+    const filtered = Object.values(store.enquiries)
+      .filter((e) => {
+        if (e.schoolId !== schoolId) return false;
+        if (filters?.academicYear && filters.academicYear !== "all" && e.academicYear !== filters.academicYear) {
+          return false;
+        }
+        if (filters?.grade && filters.grade !== "all" && e.gradeApplied !== filters.grade) {
+          return false;
+        }
+        if (q) {
+          const hay = [e.studentName, e.enquiryCode, e.guardianName, e.guardianPhone]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-    const fallbackSnapshot: TenantAdmissionsSnapshot = {
-      settings: publicSettings,
-      applications,
-      enquiries,
-      enquirySources: fallbackSources,
-      enquiryFollowUps,
-      admittedFeeLedgers: enrichedLedgers,
-      admittedFeePayments: payments,
-      staffOptions: [],
-      reminders: Object.values(store.reminders).filter((r) => r.schoolId === schoolId),
-      activities: store.activities.filter((a) => a.schoolId === schoolId).slice(0, 40),
-    };
-    await tenantCache.set(
-      schoolId,
-      ADMISSIONS_SNAPSHOT_CACHE_KEY,
-      fallbackSnapshot,
-      ADMISSIONS_SNAPSHOT_TTL_SECONDS,
-    );
-    return fallbackSnapshot;
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    let startIdx = (safePage - 1) * pageSize;
+    if (cursorId) {
+      const idx = filtered.findIndex((e) => e.id === cursorId);
+      startIdx = idx >= 0 ? idx + 1 : 0;
+    }
+    const enquiries = filtered.slice(startIdx, startIdx + pageSize);
+    const nextCursor =
+      startIdx + pageSize < total ? (enquiries[enquiries.length - 1]?.id ?? null) : null;
+    return { enquiries, total, page: safePage, pageSize, totalPages, nextCursor };
   }
 
   /**

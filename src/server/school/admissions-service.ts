@@ -258,6 +258,22 @@ export const admissionsService = {
     });
   },
 
+  async getPaginatedApplications(
+    ctx: AdmissionsActorContext,
+    filters?: Partial<AdmissionsOverviewFilters> & { cursorId?: string },
+  ) {
+    authorize({ id: ctx.userId, role: ctx.role, schoolId: ctx.schoolId }, "admissions:read");
+    return admissionsRepository.queryPaginatedApplications(ctx.schoolId, filters);
+  },
+
+  async getPaginatedEnquiries(
+    ctx: AdmissionsActorContext,
+    filters?: Partial<AdmissionsOverviewFilters> & { cursorId?: string },
+  ) {
+    authorize({ id: ctx.userId, role: ctx.role, schoolId: ctx.schoolId }, "admissions:read");
+    return admissionsRepository.queryPaginatedEnquiries(ctx.schoolId, filters);
+  },
+
   async createApplication(
     ctx: AdmissionsActorContext,
     input: CreateApplicationInput,
