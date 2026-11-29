@@ -311,7 +311,7 @@ function CopyToClassesPicker({
           type="button"
           disabled={copyTargets.length === 0}
           onClick={onApply}
-          className="rounded-lg bg-[#663CF6] px-3.5 py-1 text-[11px] font-bold text-white disabled:opacity-50 cursor-pointer"
+          className="rounded-lg bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3.5 py-1 text-[11px] font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
         >
           Apply to {copyTargets.length} Class{copyTargets.length === 1 ? "" : "es"}
         </button>
@@ -457,7 +457,7 @@ export function AdmissionClasswiseFeeCard({
   return (
     <section
       aria-label="Classwise Fee Structure"
-      className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]"
+      className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
     >
       <ClasswiseSectionHeader
         icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
@@ -813,7 +813,7 @@ export function AdmissionClasswiseFeeCard({
                   <button
                     type="button"
                     onClick={handleAddFeeHead}
-                    className="inline-flex items-center gap-1 rounded-[10px] bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add Fee Head</span>
@@ -1062,7 +1062,7 @@ export function AdmissionClasswiseSubjectCard({
   return (
     <section
       aria-label="Classwise Subject Structure"
-      className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]"
+      className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
     >
       <ClasswiseSectionHeader
         icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
@@ -1503,7 +1503,7 @@ export function AdmissionClasswiseSubjectCard({
                     <button
                       type="button"
                       onClick={handleAddSubject}
-                      className="inline-flex items-center gap-1 rounded-[10px] bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Add Subject</span>

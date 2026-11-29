@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ForgotPasswordWizard } from "@/modules/authentication/components/forgot-password-wizard";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 export const metadata: Metadata = {
   title: "Forgot Password | ScholoNix",
@@ -12,7 +13,8 @@ export default function ForgotPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FCFDFE] dark:bg-[#0B0D1D]">
+        <div className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center">
+          <AtmosphericBackground />
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#663CF6] border-t-transparent dark:border-[#9D7CFE] dark:border-t-transparent" />
         </div>
       }

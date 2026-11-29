@@ -228,7 +228,7 @@ export function ImportApplicationsModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="import-applications-dialog-title"
-      className="m-auto w-[min(95vw,660px)] rounded-[22px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(95vw,660px)] rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
     >
       <div className="flex items-center justify-between border-b border-[#DFE3F5] px-6 py-4 dark:border-[#232746]">
         <div className="flex items-center gap-2.5">

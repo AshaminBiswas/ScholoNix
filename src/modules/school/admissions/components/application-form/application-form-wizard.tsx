@@ -429,7 +429,7 @@ export function ApplicationFormWizard({
   return (
     <div className="space-y-5">
       {/* Header Row */}
-      <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-xs space-y-5 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -651,7 +651,7 @@ export function ApplicationFormWizard({
           </div>
 
           {/* Application Progress Card */}
-          <div className="rounded-[18px] border border-[#D6DBF0] bg-white p-4 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+          <div className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -686,7 +686,7 @@ export function ApplicationFormWizard({
         ref={previewDialogRef}
         onClose={() => setPreviewDoc(null)}
         aria-labelledby="doc-preview-title"
-        className="m-auto w-[min(95vw,680px)] rounded-[20px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,680px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
       >
         {previewDoc && (
           <div>

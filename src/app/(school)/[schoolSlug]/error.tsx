@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 interface SchoolErrorProps {
   error: Error & { digest?: string };
@@ -22,11 +23,12 @@ export default function SchoolWorkspaceError({ error, reset }: SchoolErrorProps)
   }, [error]);
 
   return (
-    <main className="relative min-h-screen bg-[#F4F6FC] flex items-center justify-center p-6 font-sans dark:bg-[#090B1A]">
+    <main className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center p-6 font-sans">
+      <AtmosphericBackground />
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-md rounded-[22px] border border-[#D6DBF0] bg-white p-7 text-center shadow-sm space-y-4 dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-black/50">
+      <div className="w-full max-w-md rounded-[22px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-7 text-center shadow-[0_20px_48px_rgba(79,39,232,0.12)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-black/50">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
@@ -42,14 +44,14 @@ export default function SchoolWorkspaceError({ error, reset }: SchoolErrorProps)
           <button
             type="button"
             onClick={reset}
-            className="rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer dark:bg-[#7C5CFF] dark:hover:bg-[#663CF6]"
+            className="rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:brightness-110 cursor-pointer"
           >
             Try Again
           </button>
           {slug && (
             <Link
               href={buildSchoolRoute(slug)}
-              className="rounded-[12px] border border-[#D6DBF0] bg-white px-4 py-2 text-xs font-bold text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+              className="rounded-[12px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-4 py-2 text-xs font-bold text-[#08093B] hover:border-[#7C3AED] dark:border-[#2E345B] dark:bg-[#10142C]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
             >
               School Dashboard
             </Link>

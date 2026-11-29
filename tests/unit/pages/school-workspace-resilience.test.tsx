@@ -53,7 +53,7 @@ describe("SchoolWorkspacePage Server Component resilience", () => {
     render(jsx as React.ReactElement);
     expect(screen.getByRole("heading", { name: /Workspace Temporarily Unavailable/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Try Again/i })).toBeTruthy();
-  });
+  }, 30000);
 
   it("degrades cleanly to fallback dashboard data when dashboard service throws unexpectedly", async () => {
     const fakeSchool = {

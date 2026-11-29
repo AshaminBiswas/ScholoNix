@@ -257,7 +257,7 @@ export function EnquiriesOverviewTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               Enquiries by Source
@@ -278,7 +278,7 @@ export function EnquiriesOverviewTab({
           />
         </section>
 
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               Enquiry Trend
@@ -299,7 +299,7 @@ export function EnquiriesOverviewTab({
       </div>
 
       {/* Enquiries Recent Table Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
             Enquiries ({filteredEnquiries.length})
@@ -497,7 +497,7 @@ export function EnquiriesOverviewTab({
 
       {/* Bottom 2-Column Row: Quick Add New Enquiry + Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               + Add New Enquiry
@@ -654,7 +654,7 @@ export function EnquiriesOverviewTab({
           </form>
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
             Enquiry Quick Actions
           </h3>

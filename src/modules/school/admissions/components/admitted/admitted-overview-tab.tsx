@@ -224,7 +224,7 @@ export function AdmittedOverviewTab({
 
       {/* Charts 2x2 Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               Admitted Students by Grade
@@ -265,7 +265,7 @@ export function AdmittedOverviewTab({
           )}
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
             Admitted by Admission Type
           </h3>
@@ -277,7 +277,7 @@ export function AdmittedOverviewTab({
           />
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               Admission Trend
@@ -295,7 +295,7 @@ export function AdmittedOverviewTab({
           <EnquiryTrendChart points={trendPoints} />
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
             Seat Utilization
           </h3>
@@ -304,7 +304,7 @@ export function AdmittedOverviewTab({
       </div>
 
       {/* Admitted Students Preview Table */}
-      <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
             Admitted Students ({filtered.length})
@@ -466,7 +466,7 @@ export function AdmittedOverviewTab({
 
       {/* Bottom 2-Column Row: Recent Admissions + Important Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <div className="flex items-center justify-between mb-1">
             <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
               Recent Admissions
@@ -498,7 +498,7 @@ export function AdmittedOverviewTab({
           )}
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-1">
             Important Notes &amp; Reminders
           </h3>

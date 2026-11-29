@@ -88,7 +88,7 @@ export function AdmissionsActivityAndNotes({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Recent Admission Activities (6 cols) */}
-      <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
         <div>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export function AdmissionsActivityAndNotes({
       </section>
 
       {/* Important Notes & Reminders (6 cols) */}
-      <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
         <div>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ export function AdmissionsActivityAndNotes({
                 <button
                   type="submit"
                   disabled={submittingNote}
-                  className="rounded-[8px] bg-[#663CF6] px-3 py-1 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                  className="rounded-[8px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3 py-1 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
                   {submittingNote ? "Saving..." : "Save Reminder"}
                 </button>

@@ -135,7 +135,7 @@ export function AddEditGuardianModal({
       aria-modal="true"
       aria-labelledby="guardian-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
         <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -507,7 +507,7 @@ export function LinkWardModal({
       aria-modal="true"
       aria-labelledby="link-ward-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
         <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
           <h2 id="link-ward-title" className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
             {editingWard ? `Edit Relationship — ${editingWard.studentName}` : `Link Ward to ${guardian.fullName}`}
@@ -682,7 +682,7 @@ export function SendGuardianCommModal({
       aria-modal="true"
       aria-labelledby="comm-modal-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
         <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
           <div>
             <h2 id="comm-modal-title" className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">

@@ -573,7 +573,7 @@ function AcademicsContentSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#141731]"
+            className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
           >
             <Skeleton className="h-9 w-9 rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A]" />
             <Skeleton className="h-3 w-24" />
@@ -581,7 +581,7 @@ function AcademicsContentSkeleton() {
           </div>
         ))}
       </div>
-      <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-10 w-full rounded-xl" />
         <Skeleton className="h-10 w-full rounded-xl" />

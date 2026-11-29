@@ -86,7 +86,7 @@ export function AdmittedReportsTab({
           ].map((card) => (
             <div
               key={card.dataset}
-              className="rounded-[18px] border border-[#D6DBF0] bg-white p-4 shadow-xs flex flex-col justify-between gap-3 dark:border-[#272B4D] dark:bg-[#141731]"
+              className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between gap-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
             >
               <div>
                 <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -106,7 +106,7 @@ export function AdmittedReportsTab({
         </div>
       )}
 
-      <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
           Grade-wise Seat, Document &amp; Fee Readiness Matrix
         </h4>

@@ -79,10 +79,10 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
 
         {/* Highlight Cards: Unique School ID & Unique Portal URL */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="rounded-[20px] border border-[#DDD6FE] bg-gradient-to-br from-[#FAF8FE] via-white to-[#F3EEFF] p-5 shadow-xs dark:border-[#372E66] dark:from-[#1B1740] dark:via-[#141731] dark:to-[#171A38]">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(102,60,246,0.09)] dark:border-[#372E66] dark:from-[#1B1740]/95 dark:via-[#141731]/90 dark:to-[#132042]/88">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-[#663CF6] text-white shadow-sm">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] ring-2 ring-[#DDD5FA]/80 dark:ring-[#4C3F8F]/80">
                   <KeyRound className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -102,7 +102,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                 <button
                   type="button"
                   onClick={() => handleCopy("uniqueId", profile.uniqueId!)}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
                 >
                   {copiedKey === "uniqueId" ? (
                     <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -118,7 +118,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
             </p>
           </section>
 
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(102,60,246,0.08)] dark:border-[#342F68]/90 dark:from-[#141731]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/85 dark:shadow-[0_12px_32px_rgba(3,5,18,0.45)]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -143,7 +143,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                   const origin = typeof window !== "undefined" ? window.location.origin : "";
                   handleCopy("loginUrl", `${origin}${uniqueLoginPath}`);
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#08093B] transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
               >
                 {copiedKey === "loginUrl" ? (
                   <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -161,9 +161,9 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
         </div>
 
         {/* Institutional Details Card */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-6 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-6 shadow-[0_10px_28px_rgba(24,18,77,0.07)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_12px_32px_rgba(3,5,18,0.45)]">
           <div className="flex items-center gap-2.5 border-b border-[#DFE3F5] pb-4 mb-5 dark:border-[#232746]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#D4C5FA] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#43347A]">
               <Building2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>

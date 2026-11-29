@@ -109,7 +109,7 @@ export function AdmissionsKpisAndCharts({
           ===================================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Applications */}
-        <div className="rounded-[20px] border border-[#DDD6FE] bg-gradient-to-br from-white via-[#F6F2FF] to-[#EDE7FF]/70 p-4 sm:p-5 shadow-xs transition hover:shadow-md dark:border-[#372D6B] dark:from-[#161936] dark:via-[#1B183E] dark:to-[#221A4A]">
+        <div className="rounded-[20px] border border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDE7FF]/75 backdrop-blur-md p-4 sm:p-5 shadow-[0_8px_24px_rgba(102,60,246,0.08)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80">
           <div className="flex items-start justify-between gap-2">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#DDD6FE] dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
               <Users className="h-5 w-5" aria-hidden="true" />
@@ -126,7 +126,7 @@ export function AdmissionsKpisAndCharts({
         </div>
 
         {/* Shortlisted */}
-        <div className="rounded-[20px] border border-[#BAE6FD] bg-gradient-to-br from-white via-[#F0F9FF] to-[#E0F2FE]/70 p-4 sm:p-5 shadow-xs transition hover:shadow-md dark:border-[#1E476E] dark:from-[#131934] dark:via-[#11223E] dark:to-[#122949]">
+        <div className="rounded-[20px] border border-[#BAE6FD]/90 bg-gradient-to-br from-white/95 via-[#F0F9FF]/90 to-[#E0F2FE]/70 backdrop-blur-md p-4 sm:p-5 shadow-[0_8px_24px_rgba(2,132,199,0.08)] transition hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#1E476E] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80">
           <div className="flex items-start justify-between gap-2">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#E0F2FE] text-[#0284C7] ring-1 ring-[#BAE6FD] dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function AdmissionsKpisAndCharts({
         </div>
 
         {/* Admitted */}
-        <div className="rounded-[20px] border border-[#DDD6FE] bg-gradient-to-br from-white via-[#FAF5FF] to-[#EDE7FF]/70 p-4 sm:p-5 shadow-xs transition hover:shadow-md dark:border-[#372D6B] dark:from-[#161936] dark:via-[#1B183E] dark:to-[#221A4A]">
+        <div className="rounded-[20px] border border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#FAF5FF]/90 to-[#EDE7FF]/75 backdrop-blur-md p-4 sm:p-5 shadow-[0_8px_24px_rgba(124,58,237,0.08)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(124,58,237,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80">
           <div className="flex items-start justify-between gap-2">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#DDD6FE] dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
               <UserCheck className="h-5 w-5" aria-hidden="true" />
@@ -160,7 +160,7 @@ export function AdmissionsKpisAndCharts({
         </div>
 
         {/* Conversion Rate */}
-        <div className="rounded-[20px] border border-[#DDD6FE] bg-gradient-to-br from-white via-[#F5F3FF] to-[#EDE7FF]/70 p-4 sm:p-5 shadow-xs transition hover:shadow-md dark:border-[#372D6B] dark:from-[#161936] dark:via-[#1B183E] dark:to-[#221A4A]">
+        <div className="rounded-[20px] border border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F5F3FF]/90 to-[#EDE7FF]/75 backdrop-blur-md p-4 sm:p-5 shadow-[0_8px_24px_rgba(79,70,229,0.08)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(79,70,229,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80">
           <div className="flex items-start justify-between gap-2">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#DDD6FE] dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
               <Hourglass className="h-5 w-5" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function AdmissionsKpisAndCharts({
           ===================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Application Funnel (5 cols) */}
-        <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+        <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
           <div className="flex items-center gap-2 mb-4">
             <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
               <Filter className="h-4 w-4" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function AdmissionsKpisAndCharts({
         </div>
 
         {/* Applications Trend (7 cols) */}
-        <div className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+        <div className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -400,7 +400,7 @@ export function AdmissionsKpisAndCharts({
           ===================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Applications by Grade (6 cols) */}
-        <div className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+        <div className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -456,7 +456,7 @@ export function AdmissionsKpisAndCharts({
         </div>
 
         {/* Application Status Donut (6 cols) */}
-        <div className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+        <div className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
           <div className="flex items-center gap-2 mb-4">
             <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
               <PieChart className="h-4 w-4" aria-hidden="true" />

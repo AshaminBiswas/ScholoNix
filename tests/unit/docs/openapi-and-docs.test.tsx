@@ -67,7 +67,8 @@ describe("Swagger OpenAPI Spec, School User Docs, and MIT License", () => {
     expect(
       screen.getByRole("heading", { name: /ScholoNix Multi-Tenant School Management SaaS API/i }),
     ).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:bg-[#090A1A]");
+    expect(container.innerHTML).toContain("dark:opacity-100");
+    expect(container.innerHTML).toContain("dark:text-[#DCE1F9]");
 
     const searchInput = screen.getByLabelText(/Filter API endpoints$/i);
     fireEvent.change(searchInput, { target: { value: "/api/school/students/promote" } });

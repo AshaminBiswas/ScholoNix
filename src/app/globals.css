@@ -266,17 +266,82 @@ dialog::backdrop {
 
 .card-saas {
   background-color: var(--bg-card);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(250, 248, 255, 0.9) 52%,
+    rgba(241, 245, 255, 0.85) 100%
+  );
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border-default);
   color: var(--text-body);
   border-radius: 16px;
   padding: 20px;
   box-shadow: var(--shadow-card);
-  transition: all 200ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, background-color 200ms ease;
 }
+
+:root.dark .card-saas {
+  background-image: linear-gradient(
+    135deg,
+    rgba(20, 23, 49, 0.95) 0%,
+    rgba(24, 27, 58, 0.9) 55%,
+    rgba(18, 24, 52, 0.86) 100%
+  );
+}
+
 .card-saas-hover:hover {
   border-color: var(--border-hover);
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
+}
+
+.surface-glass-chrome {
+  background-color: rgba(255, 255, 255, 0.82);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(247, 249, 255, 0.8) 100%
+  );
+  backdrop-filter: blur(20px);
+}
+
+:root.dark .surface-glass-chrome {
+  background-color: rgba(14, 16, 38, 0.86);
+  background-image: linear-gradient(
+    180deg,
+    rgba(14, 16, 38, 0.9) 0%,
+    rgba(11, 14, 34, 0.84) 100%
+  );
+}
+
+.surface-strip-lavender {
+  background-color: #f5f1fe;
+  background-image: linear-gradient(
+    90deg,
+    rgba(245, 241, 254, 0.94) 0%,
+    rgba(238, 245, 254, 0.94) 100%
+  );
+  backdrop-filter: blur(12px);
+}
+
+:root.dark .surface-strip-lavender {
+  background-color: #1d1940;
+  background-image: linear-gradient(
+    90deg,
+    rgba(29, 25, 64, 0.94) 0%,
+    rgba(24, 34, 69, 0.94) 100%
+  );
+}
+
+@media (forced-colors: active) {
+  .card-saas,
+  .surface-glass-chrome,
+  .surface-strip-lavender {
+    background-image: none;
+    forced-color-adjust: auto;
+    border-color: CanvasText;
+  }
 }
 
 .input-saas {

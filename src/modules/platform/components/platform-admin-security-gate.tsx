@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import type { PlatformAdminRoleValue } from "@/modules/platform/types";
 import {
   authenticatePlatformPasskeyClient,
@@ -391,7 +392,8 @@ export function PlatformAdminSecurityGate({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F4F6FC] flex items-center justify-center p-4 dark:bg-[#090B1A]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center p-4">
+      <AtmosphericBackground />
       <div className="fixed right-4 top-4 z-50 flex items-center gap-2">
         <ThemeToggle />
         <button
@@ -404,7 +406,7 @@ export function PlatformAdminSecurityGate({
         </button>
       </div>
 
-      <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0] bg-white p-6 sm:p-8 shadow-xl dark:border-[#272B4D] dark:bg-[#141731] space-y-5">
+      <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 space-y-5">
         <div className="flex flex-col items-center text-center">
           <BrandLogo className="h-9" asLink={false} />
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -791,7 +793,7 @@ export function PlatformAdminSecurityGate({
                 onClick={() => setEnrollTab("totp")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "totp"
-                    ? "bg-[#663CF6] text-white shadow-xs"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                     : "text-[#4D5072] dark:text-[#B4BDD9]"
                 }`}
               >
@@ -803,7 +805,7 @@ export function PlatformAdminSecurityGate({
                 onClick={() => setEnrollTab("passkey")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "passkey"
-                    ? "bg-[#663CF6] text-white shadow-xs"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                     : "text-[#4D5072] dark:text-[#B4BDD9]"
                 }`}
               >

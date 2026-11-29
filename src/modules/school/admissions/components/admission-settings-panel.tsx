@@ -469,7 +469,7 @@ export function AdmissionSettingsPanel({
       {/* Main 2-Column Configuration Cards Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* 1. Admission Configuration */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<Sliders className="h-4 w-4" aria-hidden="true" />}
             title="Admission Configuration"
@@ -654,7 +654,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 2. Admission Period */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
             title="Admission Period"
@@ -747,7 +747,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 3. Application Form Settings */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<FileText className="h-4 w-4" aria-hidden="true" />}
             title="Application Form Settings"
@@ -820,7 +820,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 4. Document Requirements */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
             title="Document Requirements"
@@ -881,7 +881,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 5. Admission Approval Workflow */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<GitBranch className="h-4 w-4" aria-hidden="true" />}
             title="Admission Approval Workflow"
@@ -938,7 +938,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 6. Admission Criteria */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<Target className="h-4 w-4" aria-hidden="true" />}
             title="Admission Criteria"
@@ -1066,7 +1066,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 7. Seat & Quota Settings */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
             title="Seat & Quota Settings"
@@ -1202,7 +1202,7 @@ export function AdmissionSettingsPanel({
         </section>
 
         {/* 8. Application Status & Communication */}
-        <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
           <CardHeader
             icon={<Mail className="h-4 w-4" aria-hidden="true" />}
             title="Application Status & Communication"
@@ -1292,7 +1292,7 @@ export function AdmissionSettingsPanel({
       </div>
 
       {/* 9. Full-Width Additional Settings Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <CardHeader
           icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
           title="Additional Settings"
@@ -1377,7 +1377,7 @@ export function AdmissionSettingsPanel({
       />
 
       {/* Bottom Notice & Action Footer */}
-      <div className="rounded-[18px] border border-[#D6DBF0] bg-white px-5 py-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md px-5 py-3.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <div className="flex items-center gap-2 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
           <Info className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
           <span>
@@ -1417,7 +1417,7 @@ export function AdmissionSettingsPanel({
         ref={manageDocsDialogRef}
         onClose={() => setManageDocsOpen(false)}
         aria-labelledby="manage-docs-modal-title"
-        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
       >
         <div className="flex items-center justify-between border-b border-[#DFE3F5] px-5 py-4 dark:border-[#232746]">
           <div className="flex items-center gap-2">
@@ -1507,7 +1507,7 @@ export function AdmissionSettingsPanel({
         ref={customFieldsDialogRef}
         onClose={() => setCustomFieldsOpen(false)}
         aria-labelledby="custom-fields-modal-title"
-        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
       >
         <div className="flex items-center justify-between border-b border-[#DFE3F5] px-5 py-4 dark:border-[#232746]">
           <div className="flex items-center gap-2">

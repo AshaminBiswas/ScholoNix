@@ -333,7 +333,7 @@ export function ApplicationsManagementView({
                 onClick={() => setDownloadMenuOpen((prev) => !prev)}
                 aria-expanded={downloadMenuOpen}
                 aria-haspopup="menu"
-                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D6DBF0] bg-white px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
               >
                 <Download className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
                 <span>Download</span>
@@ -407,7 +407,7 @@ export function ApplicationsManagementView({
               className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 active
                   ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-md shadow-[#663CF6]/20"
-                  : "border border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:text-[#D9CEFF]"
+                  : "border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm text-[#4D5072] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731]/85 dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:text-[#D9CEFF]"
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -550,7 +550,7 @@ export function ApplicationsManagementView({
           {/* =================================================================
               FILTER APPLICATIONS CARD
               ================================================================= */}
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-4 sm:p-5 shadow-xs space-y-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 sm:p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
@@ -790,7 +790,7 @@ export function ApplicationsManagementView({
               ================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Application Progress (6 cols) */}
-            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between gap-4 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between gap-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
                   <Settings2 className="h-4 w-4" aria-hidden="true" />
@@ -871,7 +871,7 @@ export function ApplicationsManagementView({
             </section>
 
             {/* Grade-wise Applications (6 cols) */}
-            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -959,7 +959,7 @@ export function ApplicationsManagementView({
               ================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Recently Added Applications (6 cols) */}
-            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
@@ -1048,7 +1048,7 @@ export function ApplicationsManagementView({
             </section>
 
             {/* Quick Actions (6 cols) */}
-            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center gap-2 mb-4">
                 <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
                   <Zap className="h-4 w-4" aria-hidden="true" />
@@ -1062,7 +1062,7 @@ export function ApplicationsManagementView({
                 <button
                   type="button"
                   onClick={() => handleWorkflowSwitch("form")}
-                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-4 text-center transition hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#2A2F56] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-sm px-3 py-4 text-center transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:from-[#F6F2FF] hover:to-[#EEF5FE] hover:shadow-[0_8px_18px_rgba(102,60,246,0.12)] cursor-pointer dark:border-[#2A2F56] dark:from-[#151836]/90 dark:to-[#111938]/90 dark:hover:border-[#8B5CF6] dark:hover:from-[#211D4C] dark:hover:to-[#182348]"
                 >
                   <FileText className="h-5 w-5 text-[#4F27E8] dark:text-[#C4B5FD]" aria-hidden="true" />
                   <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1073,7 +1073,7 @@ export function ApplicationsManagementView({
                 <button
                   type="button"
                   onClick={() => handleWorkflowSwitch("verification")}
-                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-4 text-center transition hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#2A2F56] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-sm px-3 py-4 text-center transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:from-[#F6F2FF] hover:to-[#EEF5FE] hover:shadow-[0_8px_18px_rgba(102,60,246,0.12)] cursor-pointer dark:border-[#2A2F56] dark:from-[#151836]/90 dark:to-[#111938]/90 dark:hover:border-[#8B5CF6] dark:hover:from-[#211D4C] dark:hover:to-[#182348]"
                 >
                   <CheckCircle2 className="h-5 w-5 text-[#4F27E8] dark:text-[#C4B5FD]" aria-hidden="true" />
                   <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1084,7 +1084,7 @@ export function ApplicationsManagementView({
                 <button
                   type="button"
                   onClick={() => handleWorkflowSwitch("shortlisting")}
-                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-4 text-center transition hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#2A2F56] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-sm px-3 py-4 text-center transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:from-[#F6F2FF] hover:to-[#EEF5FE] hover:shadow-[0_8px_18px_rgba(102,60,246,0.12)] cursor-pointer dark:border-[#2A2F56] dark:from-[#151836]/90 dark:to-[#111938]/90 dark:hover:border-[#8B5CF6] dark:hover:from-[#211D4C] dark:hover:to-[#182348]"
                 >
                   <Star className="h-5 w-5 text-[#4F27E8] dark:text-[#C4B5FD]" aria-hidden="true" />
                   <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1095,7 +1095,7 @@ export function ApplicationsManagementView({
                 <button
                   type="button"
                   onClick={() => handleWorkflowSwitch("approvals")}
-                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-4 text-center transition hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#2A2F56] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                  className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-[#DFE3F5]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-sm px-3 py-4 text-center transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:from-[#F6F2FF] hover:to-[#EEF5FE] hover:shadow-[0_8px_18px_rgba(102,60,246,0.12)] cursor-pointer dark:border-[#2A2F56] dark:from-[#151836]/90 dark:to-[#111938]/90 dark:hover:border-[#8B5CF6] dark:hover:from-[#211D4C] dark:hover:to-[#182348]"
                 >
                   <UserCheck className="h-5 w-5 text-[#4F27E8] dark:text-[#C4B5FD]" aria-hidden="true" />
                   <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">

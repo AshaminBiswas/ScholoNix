@@ -59,7 +59,7 @@ export function SchoolHelpArticleView({
       </nav>
 
       {/* Main Article Card */}
-      <article className="rounded-[22px] border border-[#D6DBF0] bg-white p-5 sm:p-8 shadow-xs space-y-6 dark:border-[#272B4D] dark:bg-[#141731]">
+      <article className="relative overflow-hidden rounded-[22px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-5 sm:p-8 shadow-[0_12px_32px_rgba(24,18,77,0.07)] space-y-6 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-[0_12px_32px_rgba(3,5,18,0.45)]">
         <div className="border-b border-[#F0F2FA] pb-5 dark:border-[#232746]">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold mb-3">
             <span className="rounded-full bg-[#EDE7FF] px-3 py-1 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
@@ -108,9 +108,9 @@ export function SchoolHelpArticleView({
             {article.setupSteps.map((step) => (
               <li
                 key={step.number}
-                className="flex items-start gap-3 rounded-[14px] border border-[#E2E6F5] bg-[#FAF8FE] p-4 dark:border-[#2A2F58] dark:bg-[#10142C]"
+                className="flex items-start gap-3 rounded-[14px] border border-[#DDD5FA]/90 bg-gradient-to-r from-[#FAF8FF]/95 to-[#F1F6FF]/95 p-4 dark:border-[#2C285A] dark:from-[#151836]/95 dark:to-[#131D3D]/95"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#663CF6] text-xs font-bold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-xs font-bold text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)]">
                   {step.number}
                 </span>
                 <div>
@@ -139,7 +139,7 @@ export function SchoolHelpArticleView({
                 <Link
                   key={item.title}
                   href={rewriteHelpHref(item.href)}
-                  className="rounded-[14px] border border-[#D6DBF0] bg-white p-3.5 hover:border-[#663CF6] transition flex items-center justify-between gap-2 dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+                  className="rounded-[14px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm p-3.5 hover:border-[#7C3AED] hover:shadow-[0_6px_18px_rgba(102,60,246,0.12)] transition flex items-center justify-between gap-2 dark:border-[#2C3159] dark:bg-[#10142C]/85 dark:hover:border-[#8B5CF6]"
                 >
                   <div>
                     <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">{item.title}</p>
@@ -193,7 +193,7 @@ export function SchoolHelpArticleView({
               <Link
                 key={rel.id}
                 href={buildSchoolRoute(school.slug, `help/${rel.slug}`)}
-                className="rounded-[16px] border border-[#D6DBF0] bg-white p-4 hover:border-[#663CF6] transition dark:border-[#272B4D] dark:bg-[#141731] dark:hover:border-[#8B5CF6]"
+                className="rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 hover:border-[#7C3AED] hover:shadow-[0_8px_22px_rgba(102,60,246,0.12)] transition dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:hover:border-[#8B5CF6]"
               >
                 <span className="text-[10px] font-bold text-[#663CF6] dark:text-[#A78BFA]">{rel.category}</span>
                 <p className="mt-1 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">{rel.title}</p>

@@ -188,7 +188,7 @@ export function NewApplicationModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="new-application-dialog-title"
-      className="m-auto w-[min(95vw,600px)] rounded-[22px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(95vw,600px)] rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
     >
       <div className="flex items-center justify-between border-b border-[#DFE3F5] px-6 py-4 dark:border-[#232746]">
         <div className="flex items-center gap-2.5">
@@ -516,7 +516,7 @@ export function NewEnquiryModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="new-enquiry-dialog-title"
-      className="m-auto w-[min(95vw,520px)] rounded-[22px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(95vw,520px)] rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
     >
       <div className="flex items-center justify-between border-b border-[#DFE3F5] px-6 py-4 dark:border-[#232746]">
         <h1 id="new-enquiry-dialog-title" className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -821,7 +821,7 @@ export function ApplicationDetailModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="app-detail-dialog-title"
-      className="m-auto w-[min(96vw,840px)] max-h-[92vh] overflow-y-auto school-menu-scrollbar rounded-[22px] border border-[#D6DBF0] bg-white p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(96vw,840px)] max-h-[92vh] overflow-y-auto school-menu-scrollbar rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DFE3F5] bg-white px-6 py-4 dark:border-[#232746] dark:bg-[#141731]">
         <div className="flex items-center gap-3 min-w-0">

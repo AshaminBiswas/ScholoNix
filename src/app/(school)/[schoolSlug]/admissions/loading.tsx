@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 export default function AdmissionsLoading() {
   return (
@@ -6,10 +7,11 @@ export default function AdmissionsLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading admissions workspace"
-      className="min-h-screen bg-[#F4F6FC] flex flex-col font-sans dark:bg-[#090B1A]"
+      className="relative min-h-screen overflow-x-clip bg-transparent flex flex-col font-sans"
     >
+      <AtmosphericBackground />
       <span className="sr-only">Loading admissions workspace...</span>
-      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0] bg-white px-4 sm:px-6 flex items-center dark:border-[#272B4D] dark:bg-[#0E1026]">
+      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0]/85 surface-glass-chrome px-4 sm:px-6 flex items-center dark:border-[#2C3159]/85">
         <div className="flex w-full items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Skeleton className="h-9 w-9 rounded-lg" />
@@ -24,7 +26,7 @@ export default function AdmissionsLoading() {
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden lg:block w-64 border-r border-[#D6DBF0] bg-white p-4 space-y-2 dark:border-[#272B4D] dark:bg-[#0E1026]">
+        <aside className="hidden lg:block w-64 border-r border-[#D6DBF0]/85 surface-glass-chrome p-4 space-y-2 dark:border-[#2C3159]/85">
           <Skeleton className="h-10 w-full rounded-[12px]" />
           <Skeleton className="h-10 w-full rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
           {[1, 2, 3, 4, 5].map((i) => (

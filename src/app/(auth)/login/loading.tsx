@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 /**
  * Sign In Page Loading Skeleton Body
@@ -10,11 +11,12 @@ export default function LoginLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading sign in page"
-      className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#F3E8FE]/60 via-[#F0EBFE]/50 to-[#DDF5FE]/60 p-4 dark:from-[#070917] dark:via-[#0D1027] dark:to-[#0B192E]"
+      className="relative flex min-h-screen overflow-x-clip bg-transparent flex-col items-center justify-center p-4"
     >
+      <AtmosphericBackground />
       <span className="sr-only">Loading sign in page...</span>
 
-      <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0] bg-white p-8 shadow-xl shadow-[#663CF6]/8 space-y-6 dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-black/50">
+      <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-8 shadow-[0_20px_48px_rgba(102,60,246,0.12)] space-y-6 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-black/50">
         {/* Header Icon & Title */}
         <div className="flex flex-col items-center text-center space-y-2">
           <Skeleton className="h-12 w-12 rounded-[14px] bg-[#EDE7FF] dark:bg-[#251D4A]" />

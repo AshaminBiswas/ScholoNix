@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 interface TenantUnauthorizedViewProps {
   ownSchoolSlug: string;
@@ -18,11 +19,12 @@ export function TenantUnauthorizedView({
   const ownWorkspaceHref = `/${ownSchoolSlug}` as Route;
 
   return (
-    <div className="relative min-h-screen bg-[#F4F6FC] flex items-center justify-center p-4 font-sans dark:bg-[#090B1A]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center p-4 font-sans">
+      <AtmosphericBackground />
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-md rounded-[24px] border border-[#D6DBF0] bg-white p-7 text-center shadow-xl dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-black/50">
+      <div className="w-full max-w-md rounded-[24px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-7 text-center shadow-[0_20px_48px_rgba(79,39,232,0.12)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-black/50">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600 ring-8 ring-red-50/60 dark:bg-red-950/60 dark:text-red-400 dark:ring-red-950/30">
           <ShieldAlert className="h-7 w-7" />
         </div>

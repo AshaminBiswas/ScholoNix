@@ -11,13 +11,13 @@ export default function RegisterLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading registration wizard"
-      className="relative min-h-screen overflow-x-hidden bg-[#FCFDFE] text-[#1B1D45] dark:bg-[#090B1A] dark:text-[#DCE1F9]"
+      className="relative min-h-screen overflow-x-hidden bg-transparent text-[#1B1D45] dark:text-[#DCE1F9]"
     >
       <span className="sr-only">Loading registration wizard...</span>
       <AtmosphericBackground />
 
       {/* Header Skeleton */}
-      <header className="sticky top-0 z-50 border-b border-[#D6DBF0] bg-white/95 backdrop-blur-md dark:border-[#272B4D] dark:bg-[#0E1026]/95">
+      <header className="sticky top-0 z-50 border-b border-[#D6DBF0]/85 surface-glass-chrome dark:border-[#2C3159]/85">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-9 w-9 rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A]" />

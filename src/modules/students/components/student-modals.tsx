@@ -98,7 +98,7 @@ export function AddEditStudentModal({
       aria-label={mode === "create" ? "Add New Student" : "Edit Student Profile"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
         <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
           <div>
             <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
@@ -392,7 +392,7 @@ export function ImportStudentsModal({
       aria-label="Import Students CSV"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-xl rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-2xl space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="w-full max-w-xl rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 shadow-2xl space-y-4 dark:border-[#2E345B]">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
             Bulk Import Students (CSV)
@@ -455,7 +455,7 @@ export function StudentIdCardsModal({
       aria-label="Student ID Cards"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0] bg-white p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
         <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746] print:hidden">
           <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
             Printable Student ID Cards ({students.length})

@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
+import { Card } from "@/components/ui/card";
+import { StudentKpiCard } from "@/modules/students/components/student-charts-and-cards";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -254,5 +256,45 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     const attendanceLink = screen.getByRole("link", { name: "Attendance" });
     expect(attendanceLink.getAttribute("href")).toBe("/synthetic-demo-academy/attendance");
+  });
+
+  it("renders Homepage atmospheric canvas, frosted glass chrome, and gradient active nav styling in Light & Dark mode", () => {
+    const { container } = render(
+      <SchoolWorkspaceShell school={school} user={user} activeNav="dashboard">
+        <div>Themed Workspace Body</div>
+      </SchoolWorkspaceShell>,
+    );
+
+    const outer = container.firstElementChild;
+    expect(outer?.className).toContain("bg-transparent");
+    expect(container.querySelector('[aria-hidden="true"].fixed.inset-0.-z-10')).not.toBeNull();
+    expect(container.querySelector("header")?.className).toContain("surface-glass-chrome");
+    expect(document.querySelector("#school-sidebar")?.className).toContain("surface-glass-chrome");
+
+    const dashboardLink = screen.getByRole("link", { name: "Dashboard" });
+    expect(dashboardLink.className).toContain("bg-gradient-to-r");
+    expect(dashboardLink.className).toContain("from-[#7C3AED]");
+
+    const { container: cardWrap } = render(
+      <div>
+        <Card data-testid="shared-card">Card Content</Card>
+        <StudentKpiCard
+          label="Enrolled Students"
+          value={480}
+          tone="sky"
+          icon={<span data-testid="kpi-icon" />}
+          subtitle="Active roster"
+        />
+      </div>,
+    );
+    const sharedCard = screen.getByTestId("shared-card");
+    expect(sharedCard.className).toContain("bg-gradient-to-br");
+    expect(sharedCard.className).toContain("backdrop-blur-md");
+    expect(sharedCard.className).toContain("dark:from-[#141731]/95");
+
+    const kpiCard = cardWrap.querySelectorAll("div > div")[1] as HTMLElement;
+    expect(kpiCard.className).toContain("backdrop-blur-md");
+    expect(kpiCard.className).toContain("bg-gradient-to-br");
+    expect(screen.getByTestId("kpi-icon").parentElement?.className).toContain("ring-1");
   });
 });

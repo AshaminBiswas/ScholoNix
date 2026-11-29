@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 export default function SchoolWorkspaceLoading() {
   return (
@@ -6,10 +7,11 @@ export default function SchoolWorkspaceLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading school workspace"
-      className="min-h-screen bg-[#F4F6FC] flex flex-col font-sans dark:bg-[#090B1A]"
+      className="relative min-h-screen overflow-x-clip bg-transparent flex flex-col font-sans"
     >
+      <AtmosphericBackground />
       <span className="sr-only">Loading school workspace...</span>
-      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0] bg-white px-4 sm:px-6 flex items-center dark:border-[#272B4D] dark:bg-[#0E1026]">
+      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0]/85 surface-glass-chrome px-4 sm:px-6 flex items-center dark:border-[#2C3159]/85">
         <div className="flex w-full items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Skeleton className="h-9 w-9 rounded-lg" />
@@ -25,7 +27,7 @@ export default function SchoolWorkspaceLoading() {
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden lg:block w-64 border-r border-[#D6DBF0] bg-white p-4 space-y-2 dark:border-[#272B4D] dark:bg-[#0E1026]">
+        <aside className="hidden lg:block w-64 border-r border-[#D6DBF0]/85 surface-glass-chrome p-4 space-y-2 dark:border-[#2C3159]/85">
           <Skeleton className="h-10 w-full rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Skeleton key={i} className="h-9 w-full rounded-[10px]" />
@@ -41,7 +43,7 @@ export default function SchoolWorkspaceLoading() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#141731]"
+                className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
               >
                 <Skeleton className="h-10 w-10 rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
                 <Skeleton className="h-3 w-24" />

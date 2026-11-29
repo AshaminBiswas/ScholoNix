@@ -146,7 +146,8 @@ export function PlatformKpiCard({
   accentClass?: string;
 }) {
   return (
-    <div className="rounded-[18px] border border-[#D6DBF0] bg-white p-4 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+    <div className="group relative overflow-hidden rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.12)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#0284C7] opacity-0 transition-opacity group-hover:opacity-100" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">{label}</p>
@@ -157,7 +158,7 @@ export function PlatformKpiCard({
             {sublabel}
           </p>
         </div>
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${accentClass}`}>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ring-1 ring-[#DDD5FA]/80 dark:ring-[#3E3375]/80 ${accentClass}`}>
           {icon}
         </span>
       </div>

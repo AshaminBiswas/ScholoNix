@@ -17,6 +17,7 @@ import {
 import type { OpenApiSpecDocument } from "@/modules/docs/openapi-spec";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 interface EndpointRow {
   id: string;
@@ -183,8 +184,9 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCFDFE] text-[#1B1D45] dark:bg-[#090A1A] dark:text-[#DCE1F9]">
-      <header className="sticky top-0 z-30 border-b border-[#D6DBF0] bg-white/90 backdrop-blur-md dark:border-[#272B4D] dark:bg-[#0E1026]/95">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1B1D45] dark:text-[#DCE1F9]">
+      <AtmosphericBackground />
+      <header className="sticky top-0 z-30 border-b border-[#D6DBF0]/85 surface-glass-chrome dark:border-[#2C3159]/85">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 h-16">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo imgClassName="h-7 w-auto" />
@@ -215,7 +217,8 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
-        <section className="rounded-[22px] border border-[#D6DBF0] bg-white p-6 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+        <section className="relative overflow-hidden rounded-[22px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-6 shadow-[0_12px_32px_rgba(102,60,246,0.09)] dark:border-[#3A3570]/90 dark:from-[#141731]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#0284C7]" />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
@@ -283,7 +286,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                   return (
                     <div
                       key={ep.id}
-                      className="rounded-2xl border border-[#D6DBF0] bg-white overflow-hidden dark:border-[#272B4D] dark:bg-[#141731]"
+                      className="rounded-2xl border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md overflow-hidden shadow-[0_6px_18px_rgba(24,18,77,0.05)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
                     >
                       <button
                         type="button"

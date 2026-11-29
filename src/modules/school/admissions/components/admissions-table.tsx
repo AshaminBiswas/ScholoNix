@@ -353,7 +353,7 @@ export function AdmissionsTable({
   };
 
   return (
-    <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+    <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
       {/* Enhanced Toolbar (Mockup layout for Application Management) or Standard Header */}
       {showEnhancedToolbar ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -486,7 +486,7 @@ export function AdmissionsTable({
                 aria-pressed={viewMode === "list"}
                 className={`inline-flex h-7 w-8 items-center justify-center rounded-[8px] transition cursor-pointer ${
                   viewMode === "list"
-                    ? "bg-[#663CF6] text-white shadow-2xs"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                     : "text-[#4D5072] hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
                 }`}
               >
@@ -499,7 +499,7 @@ export function AdmissionsTable({
                 aria-pressed={viewMode === "grid"}
                 className={`inline-flex h-7 w-8 items-center justify-center rounded-[8px] transition cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-[#663CF6] text-white shadow-2xs"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                     : "text-[#4D5072] hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
                 }`}
               >
@@ -583,7 +583,7 @@ export function AdmissionsTable({
                   aria-pressed={viewMode === "list"}
                   className={`inline-flex h-7 w-8 items-center justify-center rounded-[8px] transition cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-[#663CF6] text-white shadow-2xs"
+                      ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                       : "text-[#4D5072] hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
                   }`}
                 >
@@ -596,7 +596,7 @@ export function AdmissionsTable({
                   aria-pressed={viewMode === "grid"}
                   className={`inline-flex h-7 w-8 items-center justify-center rounded-[8px] transition cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-[#663CF6] text-white shadow-2xs"
+                      ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
                       : "text-[#4D5072] hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
                   }`}
                 >
@@ -888,7 +888,7 @@ export function AdmissionsTable({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#F1F5F9] bg-white dark:divide-[#232746] dark:bg-[#141731]">
+            <tbody className="divide-y divide-[#F1F5F9] bg-white/70 dark:divide-[#232746] dark:bg-[#141731]/70">
               {sortedRows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center">
@@ -1088,7 +1088,7 @@ export function AdmissionsTable({
                     aria-current={pagination.page === pageNum ? "page" : undefined}
                     className={`inline-flex h-8 min-w-8 px-2 items-center justify-center rounded-lg border text-xs font-bold transition cursor-pointer ${
                       pagination.page === pageNum
-                        ? "border-[#663CF6] bg-[#663CF6] text-white"
+                        ? "border-[#7C3AED] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.24)]"
                         : "border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
                     }`}
                   >
@@ -1141,7 +1141,7 @@ export function AdmissionsTable({
               left: `${floatingMenu.left}px`,
               width: `${ROW_MENU_WIDTH}px`,
             }}
-            className="z-[80] rounded-[14px] border border-[#D6DBF0] bg-white p-1.5 text-left shadow-2xl ring-1 ring-black/5 dark:border-[#2E345B] dark:bg-[#141731] dark:ring-white/10 dark:shadow-black/75"
+            className="z-[80] rounded-[14px] border border-[#D6DBF0]/95 surface-glass-chrome p-1.5 text-left shadow-2xl ring-1 ring-black/5 dark:border-[#2E345B] dark:ring-white/10 dark:shadow-black/75"
           >
             <div className="mb-1 border-b border-[#EEF1FA] px-2.5 py-1.5 dark:border-[#232746]">
               <p className="truncate text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">

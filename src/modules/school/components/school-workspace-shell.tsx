@@ -39,6 +39,7 @@ import type { StudentNavSection } from "@/modules/students/types";
 import type { ParentNavSection } from "@/modules/parents/types";
 import type { AcademicNavSection } from "@/modules/academics/types";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
 export interface SchoolShellSchool {
   id: string;
@@ -231,11 +232,12 @@ export function SchoolWorkspaceShell({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F4F6FC] text-[#1B1D45] flex flex-col font-sans overflow-x-clip dark:bg-[#090B1A] dark:text-[#DCE1F9] transition-colors duration-200">
+    <div className="relative min-h-screen bg-transparent text-[#1B1D45] flex flex-col font-sans overflow-x-clip dark:text-[#DCE1F9] transition-colors duration-200">
+      <AtmosphericBackground />
       {/* =========================================================================
           1. TOP APP HEADER / BAR (Strictly single-tenant, no multi-school switcher)
           ========================================================================= */}
-      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0] bg-white/98 backdrop-blur-md px-3 sm:px-6 flex items-center shadow-xs dark:border-[#272B4D] dark:bg-[#0E1026]/95">
+      <header className="sticky top-0 z-40 h-14 border-b border-[#D6DBF0]/85 surface-glass-chrome px-3 sm:px-6 flex items-center shadow-[0_6px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/85 dark:shadow-[0_8px_28px_rgba(3,5,18,0.4)]">
         <div className="flex w-full items-center justify-between gap-2 sm:gap-4">
           {/* Left: Sidebar Toggle Controls & Single Verified School Pill */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -243,7 +245,7 @@ export function SchoolWorkspaceShell({
               id="mobile-sidebar-toggle-btn"
               type="button"
               onClick={() => setMobileSidebarOpen((prev) => !prev)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#08093B] shadow-xs transition hover:border-[#663CF6] hover:bg-[#FAF8FE] lg:hidden cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm text-[#08093B] shadow-xs transition hover:border-[#7C3AED] hover:bg-[#FAF8FE] lg:hidden cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47]"
               aria-label={mobileSidebarOpen ? "Hide menu bar" : "Open menu bar"}
               aria-expanded={mobileSidebarOpen}
               aria-controls="school-sidebar"
@@ -255,7 +257,7 @@ export function SchoolWorkspaceShell({
               id="desktop-sidebar-toggle-btn"
               type="button"
               onClick={() => setDesktopSidebarOpen((prev) => !prev)}
-              className="hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#08093B] shadow-xs transition hover:border-[#663CF6] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47] dark:hover:text-[#C4B5FD]"
+              className="hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm text-[#08093B] shadow-xs transition hover:border-[#7C3AED] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47] dark:hover:text-[#C4B5FD]"
               aria-label={desktopSidebarOpen ? "Hide menu bar" : "Open menu bar"}
               aria-expanded={desktopSidebarOpen}
               aria-controls="school-sidebar"
@@ -272,10 +274,10 @@ export function SchoolWorkspaceShell({
             <Link
               id="active-school-badge"
               href={dashboardHref}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#D6DBF0] bg-[#FAF8FE] px-2.5 sm:px-3 py-1 text-xs font-bold text-[#08093B] shadow-xs transition hover:border-[#9B76FF] max-w-[190px] sm:max-w-xs dark:border-[#2E345B] dark:bg-[#181B38] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#D6DBF0]/90 bg-gradient-to-r from-[#FAF8FF]/95 to-[#EFF5FF]/95 px-2.5 sm:px-3 py-1 text-xs font-bold text-[#08093B] shadow-xs transition hover:border-[#9B76FF] max-w-[190px] sm:max-w-xs dark:border-[#2E345B] dark:from-[#181B38]/95 dark:to-[#131C3A]/95 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
               title={school.name}
             >
-              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#663CF6] text-white text-[10px]">
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white text-[10px] shadow-[0_3px_10px_rgba(102,60,246,0.28)]">
                 🎓
               </div>
               <span className="truncate">{school.name}</span>
@@ -288,7 +290,7 @@ export function SchoolWorkspaceShell({
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="flex w-full items-center justify-between rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3.5 py-1.5 text-xs text-[#76799C] transition hover:border-[#663CF6] hover:bg-white cursor-pointer shadow-xs dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                className="flex w-full items-center justify-between rounded-[10px] border border-[#CAD0EB]/90 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 text-xs text-[#76799C] transition hover:border-[#7C3AED] hover:bg-white cursor-pointer shadow-xs dark:border-[#30365C] dark:bg-[#141731]/80 dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
               >
                 <div className="flex items-center gap-2">
                   <Search className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9DA6CC]" />
@@ -301,7 +303,7 @@ export function SchoolWorkspaceShell({
             ) : (
               <Link
                 href={dashboardHref}
-                className="flex w-full items-center justify-between rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3.5 py-1.5 text-xs text-[#76799C] transition hover:border-[#663CF6] hover:bg-white shadow-xs dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                className="flex w-full items-center justify-between rounded-[10px] border border-[#CAD0EB]/90 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 text-xs text-[#76799C] transition hover:border-[#7C3AED] hover:bg-white shadow-xs dark:border-[#30365C] dark:bg-[#141731]/80 dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
               >
                 <div className="flex items-center gap-2">
                   <LayoutDashboard className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -318,7 +320,7 @@ export function SchoolWorkspaceShell({
             {/* Notification Bell with Badge */}
             <button
               type="button"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#D6DBF0] bg-white text-[#4D5072] transition hover:bg-[#F2EEFD] hover:text-[#663CF6] shadow-xs dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6] dark:hover:bg-[#231D4B] dark:hover:text-[#D9CEFF]"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm text-[#4D5072] transition hover:bg-[#F2EEFD] hover:text-[#663CF6] shadow-xs dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6] dark:hover:bg-[#231D4B] dark:hover:text-[#D9CEFF]"
               aria-label="View notifications"
             >
               <Bell className="h-4 w-4" />
@@ -334,7 +336,7 @@ export function SchoolWorkspaceShell({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 rounded-full border border-[#D6DBF0] bg-white p-1 pr-2 sm:pr-3 transition hover:border-[#663CF6] shadow-xs cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36] dark:hover:border-[#8B5CF6]"
+                className="flex items-center gap-2 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm p-1 pr-2 sm:pr-3 transition hover:border-[#7C3AED] shadow-xs cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:hover:border-[#8B5CF6]"
                 aria-expanded={userMenuOpen}
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-[#663CF6] to-[#8B5CF6] text-xs font-bold text-white shadow-xs">
@@ -349,7 +351,7 @@ export function SchoolWorkspaceShell({
 
               {/* User Menu Dropdown */}
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-[#D6DBF0] bg-white p-2 shadow-xl z-50 dark:border-[#2E345B] dark:bg-[#141731] dark:shadow-black/60">
+                <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-[#D6DBF0]/90 surface-glass-chrome p-2 shadow-[0_18px_42px_rgba(24,18,77,0.16)] z-50 dark:border-[#2E345B] dark:shadow-black/60">
                   <div className="px-3 py-2 border-b border-[#DFE3F5] dark:border-[#232746]">
                     <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">{user.name}</p>
                     <p className="text-[11px] text-[#76799C] truncate dark:text-[#9DA6CC]">
@@ -417,7 +419,7 @@ export function SchoolWorkspaceShell({
         <aside
           id="school-sidebar"
           aria-label="School navigation menu"
-          className={`fixed top-14 left-0 bottom-0 z-30 w-64 h-[calc(100dvh-3.5rem)] border-r border-[#D6DBF0] bg-white transform transition-[transform,visibility] duration-300 ease-in-out dark:border-[#272B4D] dark:bg-[#0E1026] ${
+          className={`fixed top-14 left-0 bottom-0 z-30 w-64 h-[calc(100dvh-3.5rem)] border-r border-[#D6DBF0]/85 surface-glass-chrome transform transition-[transform,visibility] duration-300 ease-in-out dark:border-[#2C3159]/85 ${
             mobileSidebarOpen
               ? "translate-x-0 visible pointer-events-auto"
               : "-translate-x-full invisible pointer-events-none"
@@ -448,8 +450,8 @@ export function SchoolWorkspaceShell({
                 }}
                 className={`flex items-center gap-3 rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
                   activeNav === "dashboard" || navigatingNav === "dashboard"
-                    ? "bg-[#663CF6] text-white shadow-md"
-                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                 }`}
               >
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -466,10 +468,10 @@ export function SchoolWorkspaceShell({
                   aria-controls="admissions-submenu"
                   className={`flex w-full items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
                     activeNav === "admissions"
-                      ? "bg-[#663CF6] text-white shadow-md"
+                      ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
                       : admissionsOpen
-                        ? "bg-[#FAF8FE] text-[#663CF6] dark:bg-[#1C1A3D] dark:text-[#C4B5FD]"
-                        : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                        ? "bg-gradient-to-r from-[#F3ECFF] to-[#EBF3FE] text-[#5B2EDB] dark:from-[#1F1A45] dark:to-[#182246] dark:text-[#C4B5FD]"
+                        : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -488,7 +490,7 @@ export function SchoolWorkspaceShell({
                 {admissionsOpen && (
                   <div
                     id="admissions-submenu"
-                    className="mt-1 ml-4 space-y-0.5 rounded-[12px] border border-[#EDE7FF] bg-[#FAF8FE]/80 p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2C285A] dark:bg-[#151836] dark:text-[#B4BDD9]"
+                    className="mt-1 ml-4 space-y-0.5 rounded-[12px] border border-[#DDD5FA]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2E2A5E] dark:text-[#B4BDD9]"
                   >
                     {(
                       [
@@ -536,8 +538,8 @@ export function SchoolWorkspaceShell({
                           }}
                           className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
                             isSubActive
-                              ? "border-[#663CF6] bg-white font-bold text-[#663CF6] shadow-2xs dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"
-                              : "border-transparent text-[#4D5072] hover:border-[#663CF6] hover:bg-white hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
+                              ? "border-[#7C3AED] bg-white/95 font-bold text-[#5B2EDB] shadow-[0_4px_12px_rgba(102,60,246,0.12)] dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"
+                              : "border-transparent text-[#4D5072] hover:border-[#7C3AED]/70 hover:bg-white/85 hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
                           }`}
                         >
                           {subItem.label}
@@ -561,10 +563,10 @@ export function SchoolWorkspaceShell({
                     activeNav === "teachers" ||
                     activeNav === "students" ||
                     activeNav === "parents"
-                      ? "bg-[#663CF6] text-white shadow-md"
+                      ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
                       : academicsOpen
-                        ? "bg-[#FAF8FE] text-[#663CF6] dark:bg-[#1C1A3D] dark:text-[#C4B5FD]"
-                        : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                        ? "bg-gradient-to-r from-[#F3ECFF] to-[#EBF3FE] text-[#5B2EDB] dark:from-[#1F1A45] dark:to-[#182246] dark:text-[#C4B5FD]"
+                        : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -597,7 +599,7 @@ export function SchoolWorkspaceShell({
                 {academicsOpen && (
                   <div
                     id="academics-submenu"
-                    className="mt-1 ml-4 space-y-0.5 rounded-[12px] border border-[#EDE7FF] bg-[#FAF8FE]/80 p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2C285A] dark:bg-[#151836] dark:text-[#B4BDD9]"
+                    className="mt-1 ml-4 space-y-0.5 rounded-[12px] border border-[#DDD5FA]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2E2A5E] dark:text-[#B4BDD9]"
                   >
                     {(
                       [
@@ -657,8 +659,8 @@ export function SchoolWorkspaceShell({
                           }}
                           className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
                             isSubActive
-                              ? "border-[#663CF6] bg-white font-bold text-[#663CF6] shadow-2xs dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"
-                              : "border-transparent text-[#4D5072] hover:border-[#663CF6] hover:bg-white hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
+                              ? "border-[#7C3AED] bg-white/95 font-bold text-[#5B2EDB] shadow-[0_4px_12px_rgba(102,60,246,0.12)] dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"
+                              : "border-transparent text-[#4D5072] hover:border-[#7C3AED]/70 hover:bg-white/85 hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
                           }`}
                         >
                           {subItem.label}
@@ -688,8 +690,8 @@ export function SchoolWorkspaceShell({
                 }}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
                   activeNav === "attendance" || navigatingNav === "attendance"
-                    ? "bg-[#663CF6] text-white shadow-md"
-                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -720,8 +722,8 @@ export function SchoolWorkspaceShell({
                 }}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
                   activeNav === "staff" || navigatingNav === "staff"
-                    ? "bg-[#663CF6] text-white shadow-md"
-                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -772,8 +774,8 @@ export function SchoolWorkspaceShell({
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
                   activeNav === "profile"
-                    ? "bg-[#663CF6] text-white shadow-md"
-                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -792,8 +794,8 @@ export function SchoolWorkspaceShell({
                 onClick={() => setMobileSidebarOpen(false)}
                 className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
                   activeNav === "help"
-                    ? "bg-[#663CF6] text-white shadow-md"
-                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -808,7 +810,7 @@ export function SchoolWorkspaceShell({
             </nav>
 
             {/* Sidebar Bottom Card: Connected School Status */}
-            <div className="mt-6 rounded-[14px] border border-[#DDD6FE] bg-gradient-to-br from-[#EDE7FF]/60 via-white to-[#F6F2FF] p-3 text-center dark:border-[#2E2A5C] dark:from-[#1D1840] dark:via-[#141731] dark:to-[#181B38]">
+            <div className="mt-6 rounded-[14px] border border-[#DDD6FE]/90 bg-gradient-to-br from-[#EDE7FF]/75 via-white/90 to-[#EAF3FE]/85 backdrop-blur-sm p-3 text-center shadow-[0_6px_18px_rgba(102,60,246,0.08)] dark:border-[#342F68] dark:from-[#1D1840]/90 dark:via-[#141731]/90 dark:to-[#132042]/90">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
                 Connected School
               </p>
@@ -883,7 +885,7 @@ export function SchoolWorkspaceShell({
           aria-labelledby="portal-support-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 dark:bg-black/65"
         >
-          <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0] bg-white p-6 shadow-2xl dark:border-[#2E345B] dark:bg-[#141731]">
+          <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-[0_24px_64px_rgba(24,18,77,0.22)] dark:border-[#2E345B] dark:shadow-[0_24px_64px_rgba(3,5,18,0.65)]">
             <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 mb-4 dark:border-[#232746]">
               <div>
                 <h3 id="portal-support-modal-title" className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1002,7 +1004,7 @@ export function SchoolWorkspaceShell({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(102,60,246,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

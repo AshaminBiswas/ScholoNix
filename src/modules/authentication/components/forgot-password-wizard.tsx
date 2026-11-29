@@ -594,7 +594,7 @@ export function ForgotPasswordWizard({
               RIGHT COLUMN: Interactive Step Form Card
               ========================================================================= */}
           <div className="order-1 lg:order-2 lg:col-span-6 w-full flex justify-center">
-            <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0] bg-white/95 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:bg-[#141731]/95 dark:shadow-[0_24px_56px_rgba(3,5,18,0.65)]">
+            <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-[0_24px_56px_rgba(3,5,18,0.65)]">
               {/* Card Header Branding */}
               <div className="flex items-center justify-center mb-4">
                 <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />

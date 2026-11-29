@@ -11,7 +11,7 @@ export default function RootLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading page content"
-      className="relative min-h-screen overflow-x-hidden bg-[#FCFDFE] dark:bg-[#090B1A]"
+      className="relative min-h-screen overflow-x-hidden bg-transparent"
     >
       <span className="sr-only">Loading page content...</span>
 
@@ -19,7 +19,7 @@ export default function RootLoading() {
       <AtmosphericBackground />
 
       {/* 1. Header / Navbar Skeleton */}
-      <header className="sticky top-0 z-50 border-b border-[#D6DBF0] bg-white/95 backdrop-blur-md dark:border-[#272B4D] dark:bg-[#0E1026]/95">
+      <header className="sticky top-0 z-50 border-b border-[#D6DBF0]/85 surface-glass-chrome dark:border-[#2C3159]/85">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           {/* Logo & Brand Skeleton */}
           <div className="flex items-center gap-2.5">
@@ -81,7 +81,7 @@ export default function RootLoading() {
 
           {/* Right Column: Live Mockup Dashboard Card Skeleton */}
           <div className="mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
-            <div className="rounded-[20px] border border-[#D0D6F0] bg-white p-4 sm:p-5 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-[0_20px_48px_rgba(3,5,18,0.5)]">
+            <div className="rounded-[20px] border border-[#D0D6F0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-4 sm:p-5 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-[0_20px_48px_rgba(3,5,18,0.5)]">
               {/* Header inside card */}
               <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
                 <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export default function RootLoading() {
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
-                className="rounded-[16px] border border-[#D6DBF0] bg-white p-5 shadow-[0_8px_24px_rgba(24,18,77,0.08)] space-y-3 dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]"
+                className="rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.08)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]"
               >
                 <Skeleton className="h-11 w-11 rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
                 <Skeleton className="h-5 w-28" />

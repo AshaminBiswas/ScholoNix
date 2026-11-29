@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import type {
   PlatformAdminRoleValue,
   PlatformOverviewData,
@@ -834,10 +835,11 @@ export function CompanyAdminPanel({
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F3EDFF] via-[#ECF2FE] to-[#DFF3FE] text-[#1B1D45] flex dark:from-[#080A1A] dark:via-[#0D1128] dark:to-[#0A172B] dark:text-[#DCE1F9]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1B1D45] flex dark:text-[#DCE1F9]">
+      <AtmosphericBackground />
       {/* Desktop Frosted Lavender Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 border-r border-white/80 bg-white/75 backdrop-blur-xl sticky top-0 h-screen transition-all duration-200 dark:border-[#232746] dark:bg-[#0E1026]/95 ${
+        className={`hidden lg:block shrink-0 border-r border-[#D6DBF0]/85 surface-glass-chrome sticky top-0 h-screen transition-all duration-200 dark:border-[#2C3159]/85 ${
           sidebarCollapsed ? "w-[78px]" : "w-64"
         }`}
       >
@@ -860,7 +862,7 @@ export function CompanyAdminPanel({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Frosted Top Utility Bar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-white/80 bg-white/75 backdrop-blur-xl px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#232746] dark:bg-[#0E1026]/90">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#D6DBF0]/85 surface-glass-chrome px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#2C3159]/85">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <button
               type="button"
@@ -1240,7 +1242,7 @@ export function CompanyAdminPanel({
           aria-label="Quick search registered schools"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0] bg-white p-4 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731] space-y-3">
+          <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(24,18,77,0.22)] dark:border-[#2C3159] space-y-3">
             <div className="flex items-center gap-2 border-b border-[#EEF1FA] pb-2.5 dark:border-[#232746]">
               <Search className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
               <input

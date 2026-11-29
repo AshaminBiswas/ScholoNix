@@ -194,7 +194,7 @@ export function EnquiryDetailView({
 
   if (loading || !enquiry || !dossier) {
     return (
-      <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-10 text-center dark:border-[#272B4D] dark:bg-[#141731]">
+      <div className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-10 text-center shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <p className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
           Loading enquiry dossier...
         </p>
@@ -278,7 +278,7 @@ export function EnquiryDetailView({
       </div>
 
       {/* Header Summary Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4 border-b border-[#DFE3F5] dark:border-[#232746]">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#6366F1] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
@@ -411,7 +411,7 @@ export function EnquiryDetailView({
       {subTab === "details" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-8 space-y-4">
-            <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
                 Student Details
               </h4>
@@ -443,7 +443,7 @@ export function EnquiryDetailView({
               </div>
             </section>
 
-            <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
                 Parent / Enquirer &amp; Address Details
               </h4>
@@ -478,7 +478,7 @@ export function EnquiryDetailView({
               </div>
             </section>
 
-            <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Enquiry Details &amp; Requirements
               </h4>
@@ -511,7 +511,7 @@ export function EnquiryDetailView({
           </div>
 
           <div className="lg:col-span-4 space-y-4">
-            <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
                 Quick Actions
               </h4>
@@ -547,7 +547,7 @@ export function EnquiryDetailView({
               )}
             </section>
 
-            <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                   Recent Activity
@@ -603,7 +603,7 @@ export function EnquiryDetailView({
             ))}
           </div>
 
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Follow-up History
@@ -698,7 +698,7 @@ export function EnquiryDetailView({
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Schedule New Follow-up
               </h4>
@@ -801,7 +801,7 @@ export function EnquiryDetailView({
               </form>
             </section>
 
-            <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Follow-up Insights
               </h4>
@@ -869,7 +869,7 @@ export function EnquiryDetailView({
             ))}
           </div>
 
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Communication History
@@ -957,7 +957,7 @@ export function EnquiryDetailView({
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Send Communication
               </h4>
@@ -1113,7 +1113,7 @@ export function EnquiryDetailView({
             </section>
 
             <div className="lg:col-span-5 space-y-4">
-              <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
+              <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
                 <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
                   Communication Templates
                 </h4>
@@ -1144,7 +1144,7 @@ export function EnquiryDetailView({
                 ))}
               </section>
 
-              <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-2 text-xs dark:border-[#272B4D] dark:bg-[#141731]">
+              <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2 text-xs dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
                 <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
                   Recent Communication Summary
                 </h4>
@@ -1203,7 +1203,7 @@ export function EnquiryDetailView({
             </div>
           </div>
 
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Notes List
@@ -1314,7 +1314,7 @@ export function EnquiryDetailView({
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Add Note
               </h4>
@@ -1393,7 +1393,7 @@ export function EnquiryDetailView({
               </form>
             </section>
 
-            <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-4 dark:border-[#272B4D] dark:bg-[#141731]">
+            <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
               <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Note Insights
               </h4>
@@ -1432,7 +1432,7 @@ export function EnquiryDetailView({
             ))}
           </div>
 
-          <section className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs space-y-3 dark:border-[#272B4D] dark:bg-[#141731]">
+          <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <select
                 value={actFilter}

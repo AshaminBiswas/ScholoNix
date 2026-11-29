@@ -161,19 +161,19 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
 
               {/* 4 Info Meta Chips */}
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold text-[#4D5072] dark:text-[#C5CCF0]">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3 py-1 shadow-xs dark:border-[#2E345B] dark:bg-[#141731]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
                   <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
                   <span>{data.academicSession.currentDate}</span>
                 </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3 py-1 shadow-xs dark:border-[#2E345B] dark:bg-[#141731]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
                   <GraduationCap className="h-3.5 w-3.5 text-[#0284C7] dark:text-sky-400" />
                   <span>Academic Year: {data.academicSession.year}</span>
                 </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3 py-1 shadow-xs dark:border-[#2E345B] dark:bg-[#141731]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
                   <FileText className="h-3.5 w-3.5 text-[#D97706] dark:text-amber-400" />
                   <span>Term: {data.academicSession.term}</span>
                 </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3 py-1 shadow-xs dark:border-[#2E345B] dark:bg-[#141731]">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
                   <Clock className="h-3.5 w-3.5 text-[#15803D] dark:text-emerald-400" />
                   <span>{data.academicSession.workingDaysLeft} Working Days Left</span>
                 </div>
@@ -191,7 +191,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Total Students */}
-            <div className="relative overflow-hidden rounded-[20px] border border-[#DDD6FE]/80 bg-gradient-to-br from-white via-[#F6F2FF] to-[#EDE7FF]/60 p-5 shadow-xs transition hover:shadow-md dark:border-[#372D6B] dark:from-[#161936] dark:via-[#1B183E] dark:to-[#221A4A]">
+            <div className="relative overflow-hidden rounded-[20px] border border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDE7FF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(102,60,246,0.08)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#DDD6FE] dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
                   <Users className="h-5 w-5" />
@@ -211,7 +211,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Total Staff */}
-            <div className="relative overflow-hidden rounded-[20px] border border-[#BAE6FD]/80 bg-gradient-to-br from-white via-[#F0F8FF] to-[#E0F2FE]/60 p-5 shadow-xs transition hover:shadow-md dark:border-[#1E476E] dark:from-[#131934] dark:via-[#11223E] dark:to-[#122949]">
+            <div className="relative overflow-hidden rounded-[20px] border border-[#BAE6FD]/90 bg-gradient-to-br from-white/95 via-[#F0F8FF]/90 to-[#E0F2FE]/70 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(2,132,199,0.08)] transition hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#1E476E] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#E0F2FE] text-[#0284C7] ring-1 ring-[#BAE6FD] dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]">
                   <GraduationCap className="h-5 w-5" />
@@ -231,7 +231,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Pending Admissions */}
-            <div className="relative overflow-hidden rounded-[20px] border border-orange-200/80 bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5]/60 p-5 shadow-xs transition hover:shadow-md dark:border-orange-900/60 dark:from-[#17162E] dark:via-[#261B1A] dark:to-[#2D1E19]">
+            <div className="relative overflow-hidden rounded-[20px] border border-orange-200/90 bg-gradient-to-br from-white/95 via-[#FFF7ED]/90 to-[#FFEDD5]/70 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(234,88,12,0.08)] transition hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-[0_14px_32px_rgba(234,88,12,0.14)] dark:border-orange-900/60 dark:from-[#17162E]/95 dark:via-[#261B1A]/90 dark:to-[#2D1E19]/80">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-orange-100 text-orange-600 ring-1 ring-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:ring-orange-800/70">
                   <FileText className="h-5 w-5" />
@@ -251,7 +251,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Fee Dues */}
-            <div className="relative overflow-hidden rounded-[20px] border border-[#FDE68A]/80 bg-gradient-to-br from-white via-[#FFFBEB] to-[#FEF3C7]/60 p-5 shadow-xs transition hover:shadow-md dark:border-amber-900/60 dark:from-[#16172E] dark:via-[#241E14] dark:to-[#2B2316]">
+            <div className="relative overflow-hidden rounded-[20px] border border-[#FDE68A]/90 bg-gradient-to-br from-white/95 via-[#FFFBEB]/90 to-[#FEF3C7]/70 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(217,119,6,0.08)] transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-[0_14px_32px_rgba(217,119,6,0.14)] dark:border-amber-900/60 dark:from-[#16172E]/95 dark:via-[#241E14]/90 dark:to-[#2B2316]/80">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#FEF3C7] text-[#D97706] ring-1 ring-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/70">
                   <CreditCard className="h-5 w-5" />
@@ -276,7 +276,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Student Overview (5 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
                   <Users className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -287,7 +287,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                   onClick={() =>
                     setStudentSectionFilter((f) => (f === "section" ? "grade" : "section"))
                   }
-                  className="rounded-full border border-[#D6DBF0] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
+                  className="rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C]/85 dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
                 >
                   <span>{studentSectionFilter === "section" ? "By Section" : "By Grade"}</span>
                   <ChevronDown className="h-3 w-3" />
@@ -361,7 +361,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Attendance Today (3 cols) */}
-            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
                   <Clock className="h-4 w-4 text-[#15803D] dark:text-emerald-400" />
@@ -421,7 +421,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Today's Tasks (5 cols) */}
-            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Today&apos;s Tasks</h3>
@@ -490,7 +490,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Fee Collection (8 cols) */}
-            <div className="lg:col-span-8 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-8 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
                   <CreditCard className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -505,7 +505,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                     onClick={() =>
                       setFeeMonthFilter((m) => (m === "This Month" ? "Quarterly" : "This Month"))
                     }
-                    className="rounded-full border border-[#D6DBF0] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
+                    className="rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C]/85 dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
                   >
                     <span>{feeMonthFilter}</span>
                     <ChevronDown className="h-3 w-3" />
@@ -593,7 +593,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Upcoming Events (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -618,10 +618,10 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                   data.upcomingEvents.map((event) => (
                     <div
                       key={event.id}
-                      className="flex items-start gap-3 p-2.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] hover:border-[#9B76FF] transition dark:border-[#2A2F58] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+                      className="flex items-start gap-3 p-2.5 rounded-[14px] border border-[#DFE3F5]/90 bg-gradient-to-r from-[#FAF8FF]/95 to-[#F1F6FF]/95 hover:border-[#8B5CF6] transition dark:border-[#2A2F58] dark:from-[#141733]/90 dark:to-[#111B39]/90 dark:hover:border-[#8B5CF6]"
                     >
                       {/* Date Block */}
-                      <div className="flex flex-col items-center justify-center h-12 w-12 rounded-[10px] bg-[#663CF6] text-white shrink-0 shadow-xs">
+                      <div className="flex flex-col items-center justify-center h-12 w-12 rounded-[10px] bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shrink-0 shadow-[0_6px_14px_rgba(102,60,246,0.28)]">
                         <span className="text-base font-black leading-none">{event.date}</span>
                         <span className="text-[10px] font-bold uppercase">{event.month}</span>
                       </div>
@@ -654,7 +654,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Recent Admissions (5 cols) */}
-            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <UserPlus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -716,7 +716,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Recent Activities (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Clock3 className="h-4 w-4 text-[#0284C7] dark:text-sky-400" />
@@ -756,7 +756,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Quick Actions (3 cols) */}
-            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="h-4 w-4 text-[#D97706] dark:text-amber-400" />
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Quick Actions</h3>
@@ -778,7 +778,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                       key={idx}
                       type="button"
                       onClick={() => setQuickActionModal(act.label)}
-                      className="group flex flex-col items-center justify-center rounded-[14px] border border-[#D6DBF0] bg-white p-3 text-center transition hover:border-[#663CF6] hover:bg-[#FAF8FE] hover:shadow-xs cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1B2042]"
+                      className="group flex flex-col items-center justify-center rounded-[14px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-sm p-3 text-center transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:from-[#F6F2FF] hover:to-[#EEF5FE] hover:shadow-[0_8px_18px_rgba(102,60,246,0.12)] cursor-pointer dark:border-[#2E345B] dark:from-[#161936]/90 dark:to-[#111938]/90 dark:hover:border-[#8B5CF6] dark:hover:from-[#211D4C] dark:hover:to-[#182348]"
                     >
                       <div className={`flex h-8 w-8 items-center justify-center rounded-[10px] ${act.color} transition-transform group-hover:scale-110 mb-1.5`}>
                         <Icon className="h-4 w-4" />
@@ -798,7 +798,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Class-wise Student Strength (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Class-wise Student Strength</h3>
                 <button type="button" className="text-xs font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]">
@@ -832,7 +832,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Fee Overview Donut (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Fee Overview</h3>
               </div>
@@ -922,7 +922,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Communication Summary (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Communication Summary</h3>
                 <button type="button" className="text-xs font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]">
@@ -964,7 +964,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Academic Performance (8 cols) */}
-            <div className="lg:col-span-8 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-8 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
@@ -975,7 +975,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                   onClick={() =>
                     setAcademicTermFilter((t) => (t === "By Term" ? "By Exam" : "By Term"))
                   }
-                  className="rounded-full border border-[#D6DBF0] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
+                  className="rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-[#4D5072] flex items-center gap-1 hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C]/85 dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
                 >
                   <span>{academicTermFilter}</span>
                   <ChevronDown className="h-3 w-3" />
@@ -1027,7 +1027,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Top Performing Classes (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Top Performing Classes</h3>
                 <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">This Term</span>
@@ -1067,7 +1067,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Admission Funnel (5 cols) */}
-            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Admission Funnel</h3>
                 <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">This Academic Year</span>
@@ -1108,7 +1108,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Staff Overview Donut (4 cols) */}
-            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Staff Overview</h3>
               </div>
@@ -1163,7 +1163,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Student by Gender (3 cols) */}
-            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-3 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Student by Gender</h3>
               </div>
@@ -1230,7 +1230,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               ========================================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Key Insights (5 cols) */}
-            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center gap-2 mb-3">
                 <BarChart3 className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
                 <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Key Insights</h3>
@@ -1245,9 +1245,9 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                   data.keyInsights.map((ins) => (
                     <div
                       key={ins.id}
-                      className="flex items-start gap-3 p-3 rounded-[14px] bg-[#FAF8FE] border border-[#DFE3F5] dark:bg-[#10142C] dark:border-[#2A2F58]"
+                      className="flex items-start gap-3 p-3 rounded-[14px] bg-gradient-to-r from-[#FAF8FF]/95 to-[#F1F6FF]/95 border border-[#DFE3F5]/90 dark:from-[#141733]/90 dark:to-[#111B39]/90 dark:border-[#2A2F58]"
                     >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white shadow-xs shrink-0 text-[#663CF6] dark:bg-[#1D1B3F] dark:text-[#C4B5FD]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#F3ECFF] to-[#EAF3FE] ring-1 ring-[#DDD5FA] shadow-xs shrink-0 text-[#663CF6] dark:from-[#231C4A] dark:to-[#192347] dark:ring-[#43347A] dark:text-[#C4B5FD]">
                         <TrendingUp className="h-4 w-4" />
                       </div>
                       <div className="text-xs leading-relaxed">
@@ -1265,7 +1265,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
             </div>
 
             {/* Notices & Announcements (7 cols) */}
-            <div className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Megaphone className="h-4 w-4 text-[#0284C7] dark:text-sky-400" />
@@ -1289,10 +1289,10 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
                   data.notices.map((n) => (
                     <div
                       key={n.id}
-                      className="flex items-start justify-between gap-3 p-3 rounded-[14px] border border-[#DFE3F5] hover:border-[#9B76FF] transition bg-[#FAF8FE] dark:border-[#2A2F58] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+                      className="flex items-start justify-between gap-3 p-3 rounded-[14px] border border-[#DFE3F5]/90 hover:border-[#8B5CF6] transition bg-gradient-to-r from-[#FAF8FF]/95 to-[#F1F6FF]/95 dark:border-[#2A2F58] dark:from-[#141733]/90 dark:to-[#111B39]/90 dark:hover:border-[#8B5CF6]"
                     >
                       <div className="flex items-start gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white text-[#663CF6] shadow-xs shrink-0 dark:bg-[#1D1B3F] dark:text-[#C4B5FD]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#F3ECFF] to-[#EAF3FE] ring-1 ring-[#DDD5FA] text-[#663CF6] shadow-xs shrink-0 dark:from-[#231C4A] dark:to-[#192347] dark:ring-[#43347A] dark:text-[#C4B5FD]">
                           <Calendar className="h-4 w-4" />
                         </span>
                         <div>
@@ -1319,7 +1319,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
       {/* Quick Action Modal Preview */}
       {quickActionModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 dark:bg-black/65">
-          <div className="w-full max-w-md rounded-[20px] bg-white p-6 shadow-2xl border border-[#D6DBF0] dark:bg-[#141731] dark:border-[#2E345B]">
+          <div className="w-full max-w-md rounded-[20px] surface-glass-chrome p-6 shadow-[0_24px_64px_rgba(24,18,77,0.22)] border border-[#D6DBF0]/95 dark:border-[#2E345B] dark:shadow-[0_24px_64px_rgba(3,5,18,0.65)]">
             <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 mb-4 dark:border-[#232746]">
               <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 {quickActionModal}
@@ -1347,7 +1347,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
               <button
                 type="button"
                 onClick={() => setQuickActionModal(null)}
-                className="rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8]"
+                className="rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:brightness-110"
               >
                 Proceed to Module
               </button>
@@ -1367,7 +1367,7 @@ export function SchoolDashboard({ initialData, user }: SchoolDashboardProps) {
           }}
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-xs p-4 pt-20 dark:bg-black/65"
         >
-          <div className="w-full max-w-lg rounded-[20px] bg-white p-4 shadow-2xl border border-[#D6DBF0] dark:bg-[#141731] dark:border-[#2E345B]">
+          <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(24,18,77,0.22)] border border-[#D6DBF0]/95 dark:border-[#2E345B] dark:shadow-[0_24px_64px_rgba(3,5,18,0.65)]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();

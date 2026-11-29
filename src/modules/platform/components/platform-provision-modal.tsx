@@ -97,7 +97,7 @@ export function PlatformProvisionSchoolModal({
       aria-label="Provision New School"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731] space-y-4">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-2xl dark:border-[#2C3159] space-y-4">
         <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-[#663CF6]" />

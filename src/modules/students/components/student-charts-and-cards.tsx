@@ -16,7 +16,7 @@ import type {
 } from "@/modules/students/types";
 
 export const STUDENT_CARD_SURFACE =
-  "rounded-[18px] border border-white/85 bg-white/85 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.06)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:bg-gradient-to-br dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
 
 export function StudentKpiCard({
   label,
@@ -34,16 +34,41 @@ export function StudentKpiCard({
   subtitle?: string;
 }) {
   const iconToneMap: Record<string, string> = {
-    violet: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
-    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300",
-    sky: "bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300",
-    amber: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300",
-    pink: "bg-pink-50 text-pink-600 dark:bg-pink-950/60 dark:text-pink-300",
+    violet:
+      "bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#D4C5FA] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#43347A]",
+    emerald:
+      "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/70",
+    sky: "bg-sky-50 text-sky-600 ring-1 ring-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:ring-sky-800/70",
+    amber:
+      "bg-amber-50 text-amber-600 ring-1 ring-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-800/70",
+    pink: "bg-pink-50 text-pink-600 ring-1 ring-pink-200 dark:bg-pink-950/70 dark:text-pink-300 dark:ring-pink-800/70",
+  };
+  const cardToneMap: Record<string, string> = {
+    violet:
+      "border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDE7FF]/75 shadow-[0_8px_24px_rgba(102,60,246,0.08)] hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80",
+    emerald:
+      "border-emerald-200/90 bg-gradient-to-br from-white/95 via-emerald-50/80 to-teal-50/65 shadow-[0_8px_24px_rgba(5,150,105,0.08)] hover:border-emerald-400 hover:shadow-[0_14px_32px_rgba(5,150,105,0.14)] dark:border-emerald-900/70 dark:from-[#121B2E]/95 dark:via-[#0F262B]/90 dark:to-[#102E30]/80",
+    sky: "border-[#BAE6FD]/90 bg-gradient-to-br from-white/95 via-[#F0F8FF]/90 to-[#E0F2FE]/70 shadow-[0_8px_24px_rgba(2,132,199,0.08)] hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#1E476E] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80",
+    amber:
+      "border-[#FDE68A]/90 bg-gradient-to-br from-white/95 via-[#FFFBEB]/90 to-[#FEF3C7]/70 shadow-[0_8px_24px_rgba(217,119,6,0.08)] hover:border-amber-400 hover:shadow-[0_14px_32px_rgba(217,119,6,0.14)] dark:border-amber-900/70 dark:from-[#16172E]/95 dark:via-[#241E14]/90 dark:to-[#2B2316]/80",
+    pink: "border-pink-200/90 bg-gradient-to-br from-white/95 via-pink-50/80 to-rose-50/65 shadow-[0_8px_24px_rgba(219,39,119,0.08)] hover:border-pink-400 hover:shadow-[0_14px_32px_rgba(219,39,119,0.14)] dark:border-pink-900/70 dark:from-[#17162E]/95 dark:via-[#2A152E]/90 dark:to-[#321734]/80",
+  };
+  const stripeToneMap: Record<string, string> = {
+    violet: "from-[#7C3AED] to-[#4F27E8]",
+    emerald: "from-emerald-500 to-teal-500",
+    sky: "from-[#0284C7] to-[#38BDF8]",
+    amber: "from-amber-500 to-orange-500",
+    pink: "from-pink-500 to-rose-500",
   };
   const positive = (deltaPct ?? 0) >= 0;
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 flex items-start gap-3`}>
+    <div
+      className={`group relative overflow-hidden rounded-[18px] border backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 p-4 flex items-start gap-3 ${cardToneMap[tone]}`}
+    >
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-0 transition-opacity duration-200 group-hover:opacity-100 ${stripeToneMap[tone]}`}
+      />
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconToneMap[tone]}`}
       >
