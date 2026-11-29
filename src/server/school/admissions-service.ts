@@ -4,6 +4,7 @@ import { authorize, hasPermission } from "@/server/authorization/permissions";
 import { runWithTenantContext } from "@/server/tenant/tenant-context";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { tenantCache } from "@/server/integrations/redis";
+import { getAdmissionsFilters, setAdmissionsFilters } from "@/server/integrations/redis/admissions-filter-cache";
 import { logger } from "@/lib/logger";
 import type {
   AdmissionApplicationRecord,
