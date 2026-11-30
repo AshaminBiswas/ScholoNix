@@ -15,15 +15,19 @@ import {
 import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import type {
   TeacherClassAllocation,
+  TeacherGuardianLinkRecord,
   TeacherLifecycleStatus,
   TeacherPortalStatus,
   TeacherRecord,
+  TeacherStudentLinkRecord,
   TeacherWorkspaceSnapshot,
 } from "@/modules/teachers/types";
 import type {
   AssignTeacherAllocationsInput,
   CreateTeacherInput,
+  TeacherLinkStudentParentInput,
   TeacherPortalActionInput,
+  TeacherUnlinkInput,
   UpdateTeacherInput,
 } from "@/modules/teachers/schemas";
 
@@ -44,11 +48,14 @@ const DEFAULT_DEPARTMENTS = [
 
 interface MemoryTeacherState {
   teachers: Record<string, TeacherRecord>;
+  studentLinks: Record<string, TeacherStudentLinkRecord[]>;
+  guardianLinks: Record<string, TeacherGuardianLinkRecord[]>;
 }
 
 const globalForTeachers = globalThis as unknown as {
   __scholonixTeacherMemoryStore?: Record<string, MemoryTeacherState>;
   __scholonixTeacherCaps?: { hasTable: boolean; checkedAt: number };
+  __scholonixTeacherLinkCaps?: { hasTables: boolean; checkedAt: number };
   __scholonixTeacherFlights?: Map<string, Promise<TeacherWorkspaceSnapshot>>;
 };
 
@@ -57,7 +64,11 @@ function getMemoryStore(schoolId: string): MemoryTeacherState {
     globalForTeachers.__scholonixTeacherMemoryStore = {};
   }
   if (!globalForTeachers.__scholonixTeacherMemoryStore[schoolId]) {
-    globalForTeachers.__scholonixTeacherMemoryStore[schoolId] = { teachers: {} };
+    globalForTeachers.__scholonixTeacherMemoryStore[schoolId] = {
+      teachers: {},
+      studentLinks: {},
+      guardianLinks: {},
+    };
   }
   return globalForTeachers.__scholonixTeacherMemoryStore[schoolId]!;
 }
@@ -101,6 +112,192 @@ async function hasTeacherTable(tx: Prisma.TransactionClient): Promise<boolean> {
   }
 }
 
+async function hasTeacherLinkTables(tx: Prisma.TransactionClient): Promise<boolean> {
+  if (
+    globalForTeachers.__scholonixTeacherLinkCaps &&
+    Date.now() - globalForTeachers.__scholonixTeacherLinkCaps.checkedAt < 60_000
+  ) {
+    return globalForTeachers.__scholonixTeacherLinkCaps.hasTables;
+  }
+  try {
+    const rows = (await tx.$queryRaw`
+      SELECT
+        (to_regclass('public.teacher_student_links') IS NOT NULL
+         AND to_regclass('public.teacher_guardian_links') IS NOT NULL) AS ready
+    `) as Array<{ ready: boolean }>;
+    const ready = Boolean(rows[0]?.ready);
+    globalForTeachers.__scholonixTeacherLinkCaps = { hasTables: ready, checkedAt: Date.now() };
+    return ready;
+  } catch {
+    return false;
+  }
+}
+
+async function syncClassTeacherAndStudentParentLinksTx(
+  tx: Prisma.TransactionClient,
+  schoolId: string,
+  teacherId: string,
+  allocations: TeacherClassAllocation[],
+): Promise<void> {
+  if (!allocations.length || !(await hasTeacherLinkTables(tx))) return;
+
+  for (const alloc of allocations) {
+    const students = await tx.student.findMany({
+      where: {
+        schoolId,
+        status: "ACTIVE",
+        currentGrade: alloc.className,
+        currentSection: alloc.sectionName || "A",
+      },
+      select: {
+        id: true,
+        currentAcademicYear: true,
+        currentGrade: true,
+        currentSection: true,
+        guardianLinks: {
+          where: { isActive: true },
+          select: { guardianId: true, isPrimary: true },
+          orderBy: [{ isPrimary: "desc" }, { linkedAt: "asc" }],
+        },
+      },
+    });
+
+    const relationType = alloc.isClassTeacher ? "CLASS_TEACHER" : "SUBJECT_TEACHER";
+
+    for (const s of students) {
+      const primaryGuardianId = s.guardianLinks[0]?.guardianId ?? null;
+
+      await tx.teacherStudentLink.upsert({
+        where: {
+          schoolId_teacherId_studentId_relationType: {
+            schoolId,
+            teacherId,
+            studentId: s.id,
+            relationType,
+          },
+        },
+        update: {
+          guardianId: primaryGuardianId,
+          academicYear: s.currentAcademicYear,
+          className: s.currentGrade,
+          sectionName: s.currentSection,
+          subjectName: alloc.subjectName ?? null,
+          isClassTeacher: alloc.isClassTeacher,
+          isActive: true,
+        },
+        create: {
+          schoolId,
+          teacherId,
+          studentId: s.id,
+          guardianId: primaryGuardianId,
+          academicYear: s.currentAcademicYear,
+          className: s.currentGrade,
+          sectionName: s.currentSection,
+          subjectName: alloc.subjectName ?? null,
+          relationType,
+          isClassTeacher: alloc.isClassTeacher,
+          isActive: true,
+        },
+      });
+
+      for (const gl of s.guardianLinks) {
+        await tx.teacherGuardianLink.upsert({
+          where: {
+            schoolId_teacherId_guardianId_relationType: {
+              schoolId,
+              teacherId,
+              guardianId: gl.guardianId,
+              relationType,
+            },
+          },
+          update: {
+            studentId: s.id,
+            canCommunicate: true,
+            isActive: true,
+          },
+          create: {
+            schoolId,
+            teacherId,
+            guardianId: gl.guardianId,
+            studentId: s.id,
+            relationType,
+            canCommunicate: true,
+            isActive: true,
+          },
+        });
+      }
+    }
+  }
+}
+
+async function fetchTeacherLinksTx(
+  tx: Prisma.TransactionClient,
+  schoolId: string,
+  teacherId: string,
+): Promise<{
+  studentLinks: TeacherStudentLinkRecord[];
+  guardianLinks: TeacherGuardianLinkRecord[];
+}> {
+  if (!(await hasTeacherLinkTables(tx))) {
+    return { studentLinks: [], guardianLinks: [] };
+  }
+
+  const [sRows, gRows] = await Promise.all([
+    tx.teacherStudentLink.findMany({
+      where: { schoolId, teacherId, isActive: true },
+      include: {
+        student: { select: { studentName: true, admissionNumber: true } },
+        guardian: { select: { fullName: true } },
+      },
+      orderBy: [{ isClassTeacher: "desc" }, { linkedAt: "desc" }],
+    }),
+    tx.teacherGuardianLink.findMany({
+      where: { schoolId, teacherId, isActive: true },
+      include: {
+        guardian: { select: { fullName: true, phone: true, email: true } },
+        student: { select: { studentName: true } },
+      },
+      orderBy: { linkedAt: "desc" },
+    }),
+  ]);
+
+  return {
+    studentLinks: sRows.map((r) => ({
+      id: r.id,
+      schoolId: r.schoolId,
+      teacherId: r.teacherId,
+      studentId: r.studentId,
+      studentName: r.student.studentName,
+      admissionNumber: r.student.admissionNumber,
+      guardianId: r.guardianId ?? null,
+      guardianName: r.guardian?.fullName ?? null,
+      academicYear: r.academicYear ?? null,
+      className: r.className ?? null,
+      sectionName: r.sectionName ?? null,
+      subjectName: r.subjectName ?? null,
+      relationType: r.relationType,
+      isClassTeacher: r.isClassTeacher,
+      isActive: r.isActive,
+      linkedAt: r.linkedAt.toISOString(),
+    })),
+    guardianLinks: gRows.map((r) => ({
+      id: r.id,
+      schoolId: r.schoolId,
+      teacherId: r.teacherId,
+      guardianId: r.guardianId,
+      guardianName: r.guardian.fullName,
+      guardianPhone: r.guardian.phone,
+      guardianEmail: r.guardian.email ?? null,
+      studentId: r.studentId ?? null,
+      studentName: r.student?.studentName ?? null,
+      relationType: r.relationType,
+      canCommunicate: r.canCommunicate,
+      isActive: r.isActive,
+      linkedAt: r.linkedAt.toISOString(),
+    })),
+  };
+}
+
 async function runTenantTeacherTx<T>(
   schoolId: string,
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
@@ -120,6 +317,62 @@ async function runTenantTeacherTx<T>(
 
 function generateEmployeeCode(): string {
   return `TCH-${randomBytes(3).toString("hex").toUpperCase()}`;
+}
+
+function buildCombinedTeacherNotes(
+  notes?: string | null,
+  details?: CreateTeacherInput["profileDetails"],
+): string | null {
+  const parts: string[] = [];
+  if (notes && notes.trim()) parts.push(notes.trim());
+  if (details) {
+    const meta: string[] = [];
+    if (details.dateOfBirth) meta.push(`DOB: ${details.dateOfBirth}`);
+    if (details.bloodGroup) meta.push(`Blood Group: ${details.bloodGroup}`);
+    if (details.maritalStatus) meta.push(`Marital Status: ${details.maritalStatus}`);
+    if (details.nationality) meta.push(`Nationality: ${details.nationality}`);
+    if (details.alternatePhone) meta.push(`Alt Phone: ${details.alternatePhone}`);
+    const addressParts = [
+      details.addressLine1,
+      details.addressLine2,
+      details.city,
+      details.state,
+      details.pinCode,
+      details.country,
+    ]
+      .map((s) => s?.trim())
+      .filter(Boolean);
+    if (addressParts.length > 0) meta.push(`Address: ${addressParts.join(", ")}`);
+    if (details.employmentType) meta.push(`Type: ${details.employmentType}`);
+    if (details.workLocation) meta.push(`Location: ${details.workLocation}`);
+    if (details.specialization) meta.push(`Specialization: ${details.specialization}`);
+    if (details.institution) {
+      const instSuffix = details.yearOfPassing ? ` (${details.yearOfPassing})` : "";
+      meta.push(`Institution: ${details.institution}${instSuffix}`);
+    }
+    if (details.percentageOrCgpa) meta.push(`Score: ${details.percentageOrCgpa}`);
+    if (details.previousOrganization) meta.push(`Prev Org: ${details.previousOrganization}`);
+    if (details.bankName && details.bankAccountLast4) {
+      meta.push(`Bank: ${details.bankName} (****${details.bankAccountLast4})`);
+    }
+    if (details.documentNames && details.documentNames.length > 0) {
+      meta.push(`Docs: ${details.documentNames.join(", ")}`);
+    }
+    if (details.teacherRole) meta.push(`Role: ${details.teacherRole}`);
+    if (details.academicCoordinatorRole) {
+      meta.push(`Coordinator: ${details.academicCoordinatorRole}`);
+    }
+    if (details.hodDepartment) meta.push(`HOD: ${details.hodDepartment}`);
+    if (details.timetableGroup) meta.push(`Timetable: ${details.timetableGroup}`);
+    if (details.assignmentRemarks) meta.push(`Assignment Note: ${details.assignmentRemarks}`);
+    if (details.systemRole) {
+      const scopeSuffix = details.accessScope ? ` (${details.accessScope})` : "";
+      meta.push(`Access: ${details.systemRole}${scopeSuffix}`);
+    }
+    if (meta.length > 0) parts.push(meta.join(" | "));
+  }
+  const combined = parts.join("\n").trim();
+  return combined ? combined.slice(0, 1000) : null;
 }
 
 function mapTeacherRow(row: any): TeacherRecord {
@@ -272,10 +525,20 @@ class TeacherRepository extends BaseTenantRepository {
     options?: { asPlatformAdmin?: boolean },
   ): Promise<TeacherRecord> {
     const schoolId = this.requireSchoolId(explicitSchoolId);
-    const snap = await this.getSnapshot(schoolId, options);
+    const [snap, links] = await Promise.all([
+      this.getSnapshot(schoolId, options),
+      this.getTeacherLinks(schoolId, teacherId, options).catch(() => ({
+        studentLinks: [],
+        guardianLinks: [],
+      })),
+    ]);
     const teacher = snap.teachers.find((t) => t.id === teacherId);
     if (!teacher) throw new NotFoundError("Teacher");
-    return teacher;
+    return {
+      ...teacher,
+      studentLinks: links.studentLinks,
+      guardianLinks: links.guardianLinks,
+    };
   }
 
   async createTeacher(
@@ -286,6 +549,7 @@ class TeacherRepository extends BaseTenantRepository {
     const schoolId = this.requireSchoolId(explicitSchoolId);
     const empCode = input.employeeCode?.trim().toUpperCase() || generateEmployeeCode();
     const normPhone = input.phone.trim().replace(/[^0-9+]/g, "") || null;
+    const combinedNotes = buildCombinedTeacherNotes(input.notes, input.profileDetails);
 
     if (await authRepository.canUsePrismaForPlatform()) {
       const created = await runTenantTeacherTx(
@@ -316,9 +580,19 @@ class TeacherRepository extends BaseTenantRepository {
               weeklyLoadPeriods: input.weeklyLoadPeriods,
               portalStatus: "NOT_INVITED",
               status: "ACTIVE",
-              notes: input.notes || null,
+              notes: combinedNotes,
             },
           });
+
+          if ((input.allocations ?? []).length > 0) {
+            await syncClassTeacherAndStudentParentLinksTx(
+              tx,
+              schoolId,
+              row.id,
+              input.allocations ?? [],
+            );
+          }
+
           return mapTeacherRow(row);
         },
         options,
@@ -354,7 +628,7 @@ class TeacherRepository extends BaseTenantRepository {
       weeklyLoadPeriods: input.weeklyLoadPeriods,
       portalStatus: "NOT_INVITED",
       status: "ACTIVE",
-      notes: input.notes || null,
+      notes: combinedNotes,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -496,6 +770,13 @@ class TeacherRepository extends BaseTenantRepository {
             });
           }
 
+          await syncClassTeacherAndStudentParentLinksTx(
+            tx,
+            schoolId,
+            teacherId,
+            input.allocations,
+          );
+
           return mapTeacherRow(row);
         },
         options,
@@ -593,6 +874,324 @@ class TeacherRepository extends BaseTenantRepository {
     mem.teachers[teacherId] = updated;
     await this.invalidateCaches(schoolId);
     return updated;
+  }
+
+  async getTeacherLinks(
+    explicitSchoolId: string,
+    teacherId: string,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (await authRepository.canUsePrismaForPlatform()) {
+      const result = await runTenantTeacherTx(
+        schoolId,
+        async (tx) => {
+          if (!(await hasTeacherTable(tx))) return null;
+          const exists = await tx.teacherProfile.findFirst({
+            where: { id: teacherId, schoolId },
+            select: { id: true },
+          });
+          if (!exists) throw new NotFoundError("Teacher");
+          return fetchTeacherLinksTx(tx, schoolId, teacherId);
+        },
+        options,
+      );
+      if (result) return result;
+    }
+
+    const mem = getMemoryStore(schoolId);
+    if (!mem.teachers[teacherId]) throw new NotFoundError("Teacher");
+    return {
+      studentLinks: (mem.studentLinks[teacherId] ?? []).filter((l) => l.isActive),
+      guardianLinks: (mem.guardianLinks[teacherId] ?? []).filter((l) => l.isActive),
+    };
+  }
+
+  async linkTeacherToStudentAndParent(
+    explicitSchoolId: string,
+    teacherId: string,
+    input: TeacherLinkStudentParentInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (await authRepository.canUsePrismaForPlatform()) {
+      const result = await runTenantTeacherTx(
+        schoolId,
+        async (tx) => {
+          if (!(await hasTeacherTable(tx)) || !(await hasTeacherLinkTables(tx))) return null;
+          const teacher = await tx.teacherProfile.findFirst({
+            where: { id: teacherId, schoolId },
+            select: { id: true },
+          });
+          if (!teacher) throw new NotFoundError("Teacher");
+
+          let studentRow: {
+            id: string;
+            studentName: string;
+            currentAcademicYear: string;
+            currentGrade: string;
+            currentSection: string;
+          } | null = null;
+          if (input.studentId) {
+            studentRow = await tx.student.findFirst({
+              where: { id: input.studentId, schoolId },
+              select: {
+                id: true,
+                studentName: true,
+                currentAcademicYear: true,
+                currentGrade: true,
+                currentSection: true,
+              },
+            });
+            if (!studentRow) throw new NotFoundError("Student");
+          }
+
+          let guardianRow: { id: string } | null = null;
+          if (input.guardianId) {
+            guardianRow = await tx.guardian.findFirst({
+              where: { id: input.guardianId, schoolId },
+              select: { id: true },
+            });
+            if (!guardianRow) throw new NotFoundError("Parent / Guardian");
+          }
+
+          if (studentRow) {
+            await tx.teacherStudentLink.upsert({
+              where: {
+                schoolId_teacherId_studentId_relationType: {
+                  schoolId,
+                  teacherId,
+                  studentId: studentRow.id,
+                  relationType: input.relationType,
+                },
+              },
+              update: {
+                guardianId: guardianRow?.id ?? null,
+                academicYear: studentRow.currentAcademicYear,
+                className: input.className || studentRow.currentGrade,
+                sectionName: input.sectionName || studentRow.currentSection,
+                subjectName: input.subjectName || null,
+                isClassTeacher: input.isClassTeacher,
+                isActive: true,
+              },
+              create: {
+                schoolId,
+                teacherId,
+                studentId: studentRow.id,
+                guardianId: guardianRow?.id ?? null,
+                academicYear: studentRow.currentAcademicYear,
+                className: input.className || studentRow.currentGrade,
+                sectionName: input.sectionName || studentRow.currentSection,
+                subjectName: input.subjectName || null,
+                relationType: input.relationType,
+                isClassTeacher: input.isClassTeacher,
+                isActive: true,
+              },
+            });
+
+            if (input.linkStudentGuardians !== false) {
+              const wardGuardians = await tx.studentGuardianLink.findMany({
+                where: { schoolId, studentId: studentRow.id, isActive: true },
+                select: { guardianId: true },
+              });
+              for (const wg of wardGuardians) {
+                await tx.teacherGuardianLink.upsert({
+                  where: {
+                    schoolId_teacherId_guardianId_relationType: {
+                      schoolId,
+                      teacherId,
+                      guardianId: wg.guardianId,
+                      relationType: input.relationType,
+                    },
+                  },
+                  update: {
+                    studentId: studentRow.id,
+                    canCommunicate: input.canCommunicate,
+                    isActive: true,
+                  },
+                  create: {
+                    schoolId,
+                    teacherId,
+                    guardianId: wg.guardianId,
+                    studentId: studentRow.id,
+                    relationType: input.relationType,
+                    canCommunicate: input.canCommunicate,
+                    isActive: true,
+                  },
+                });
+              }
+            }
+          }
+
+          if (guardianRow) {
+            await tx.teacherGuardianLink.upsert({
+              where: {
+                schoolId_teacherId_guardianId_relationType: {
+                  schoolId,
+                  teacherId,
+                  guardianId: guardianRow.id,
+                  relationType: input.relationType,
+                },
+              },
+              update: {
+                studentId: studentRow?.id ?? null,
+                canCommunicate: input.canCommunicate,
+                isActive: true,
+              },
+              create: {
+                schoolId,
+                teacherId,
+                guardianId: guardianRow.id,
+                studentId: studentRow?.id ?? null,
+                relationType: input.relationType,
+                canCommunicate: input.canCommunicate,
+                isActive: true,
+              },
+            });
+          }
+
+          return fetchTeacherLinksTx(tx, schoolId, teacherId);
+        },
+        options,
+      );
+      if (result) {
+        await this.invalidateCaches(schoolId);
+        return result;
+      }
+    }
+
+    const mem = getMemoryStore(schoolId);
+    if (!mem.teachers[teacherId]) throw new NotFoundError("Teacher");
+    const nowIso = new Date().toISOString();
+
+    if (input.studentId) {
+      const list = mem.studentLinks[teacherId] ?? [];
+      const idx = list.findIndex(
+        (l) => l.studentId === input.studentId && l.relationType === input.relationType,
+      );
+      const record: TeacherStudentLinkRecord = {
+        id: idx >= 0 ? list[idx]!.id : randomUUID(),
+        schoolId,
+        teacherId,
+        studentId: input.studentId,
+        studentName: "Linked Student",
+        admissionNumber: null,
+        guardianId: input.guardianId ?? null,
+        guardianName: input.guardianId ? "Linked Parent" : null,
+        academicYear: null,
+        className: input.className ?? null,
+        sectionName: input.sectionName ?? null,
+        subjectName: input.subjectName ?? null,
+        relationType: input.relationType,
+        isClassTeacher: input.isClassTeacher,
+        isActive: true,
+        linkedAt: nowIso,
+      };
+      if (idx >= 0) list[idx] = record;
+      else list.push(record);
+      mem.studentLinks[teacherId] = list;
+    }
+
+    if (input.guardianId) {
+      const list = mem.guardianLinks[teacherId] ?? [];
+      const idx = list.findIndex(
+        (l) => l.guardianId === input.guardianId && l.relationType === input.relationType,
+      );
+      const record: TeacherGuardianLinkRecord = {
+        id: idx >= 0 ? list[idx]!.id : randomUUID(),
+        schoolId,
+        teacherId,
+        guardianId: input.guardianId,
+        guardianName: "Linked Parent / Guardian",
+        guardianPhone: null,
+        guardianEmail: null,
+        studentId: input.studentId ?? null,
+        studentName: input.studentId ? "Linked Student" : null,
+        relationType: input.relationType,
+        canCommunicate: input.canCommunicate,
+        isActive: true,
+        linkedAt: nowIso,
+      };
+      if (idx >= 0) list[idx] = record;
+      else list.push(record);
+      mem.guardianLinks[teacherId] = list;
+    }
+
+    await this.invalidateCaches(schoolId);
+    return {
+      studentLinks: (mem.studentLinks[teacherId] ?? []).filter((l) => l.isActive),
+      guardianLinks: (mem.guardianLinks[teacherId] ?? []).filter((l) => l.isActive),
+    };
+  }
+
+  async unlinkTeacherLink(
+    explicitSchoolId: string,
+    teacherId: string,
+    input: TeacherUnlinkInput,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (await authRepository.canUsePrismaForPlatform()) {
+      const result = await runTenantTeacherTx(
+        schoolId,
+        async (tx) => {
+          if (!(await hasTeacherTable(tx)) || !(await hasTeacherLinkTables(tx))) return null;
+          if (input.linkType === "student") {
+            const res = await tx.teacherStudentLink.updateMany({
+              where: { id: input.linkId, schoolId, teacherId, isActive: true },
+              data: { isActive: false },
+            });
+            if (res.count === 0) throw new NotFoundError("Teacher student link");
+          } else {
+            const res = await tx.teacherGuardianLink.updateMany({
+              where: { id: input.linkId, schoolId, teacherId, isActive: true },
+              data: { isActive: false },
+            });
+            if (res.count === 0) throw new NotFoundError("Teacher parent link");
+          }
+          return fetchTeacherLinksTx(tx, schoolId, teacherId);
+        },
+        options,
+      );
+      if (result) {
+        await this.invalidateCaches(schoolId);
+        return result;
+      }
+    }
+
+    const mem = getMemoryStore(schoolId);
+    if (!mem.teachers[teacherId]) throw new NotFoundError("Teacher");
+    if (input.linkType === "student") {
+      const found = (mem.studentLinks[teacherId] ?? []).find(
+        (l) => l.id === input.linkId && l.isActive,
+      );
+      if (!found) throw new NotFoundError("Teacher student link");
+      found.isActive = false;
+    } else {
+      const found = (mem.guardianLinks[teacherId] ?? []).find(
+        (l) => l.id === input.linkId && l.isActive,
+      );
+      if (!found) throw new NotFoundError("Teacher parent link");
+      found.isActive = false;
+    }
+
+    await this.invalidateCaches(schoolId);
+    return {
+      studentLinks: (mem.studentLinks[teacherId] ?? []).filter((l) => l.isActive),
+      guardianLinks: (mem.guardianLinks[teacherId] ?? []).filter((l) => l.isActive),
+    };
   }
 }
 

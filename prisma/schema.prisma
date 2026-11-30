@@ -153,6 +153,8 @@ model School {
   academicSubjects              AcademicSubject[]
   classSubjectAssignments       ClassSubjectAssignment[]
   teachers                      TeacherProfile[]
+  teacherStudentLinks           TeacherStudentLink[]
+  teacherGuardianLinks          TeacherGuardianLink[]
   staffShifts                   StaffShift[]
   staffMembers                  StaffMember[]
   staffAttendanceRecords        StaffAttendanceRecord[]
@@ -787,6 +789,8 @@ model Student {
   promotionDecisions     StudentPromotionDecision[]
   guardianLinks          StudentGuardianLink[]
   guardianCommunications GuardianCommunication[]
+  teacherLinks           TeacherStudentLink[]
+  teacherGuardianLinks   TeacherGuardianLink[]
 
   @@unique([schoolId, admissionNumber])
   @@index([schoolId, status, currentGrade, currentSection])
@@ -1189,6 +1193,8 @@ model Guardian {
   school         School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   studentLinks   StudentGuardianLink[]
   communications GuardianCommunication[]
+  teacherLinks   TeacherGuardianLink[]
+  teacherStudentLinks TeacherStudentLink[]
 
   @@unique([schoolId, normalizedPhone])
   @@index([schoolId, status, portalStatus])
@@ -1386,13 +1392,69 @@ model TeacherProfile {
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school        School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  studentLinks  TeacherStudentLink[]
+  guardianLinks TeacherGuardianLink[]
 
   @@unique([schoolId, employeeCode])
   @@index([schoolId, status, department])
   @@index([schoolId, email])
   @@index([schoolId, userId])
   @@map("teachers")
+}
+
+model TeacherStudentLink {
+  id             String   @id @default(uuid()) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  teacherId      String   @map("teacher_id") @db.Uuid
+  studentId      String   @map("student_id") @db.Uuid
+  guardianId     String?  @map("guardian_id") @db.Uuid
+  academicYear   String?  @map("academic_year") @db.VarChar(30)
+  className      String?  @map("class_name") @db.VarChar(60)
+  sectionName    String?  @map("section_name") @db.VarChar(20)
+  subjectName    String?  @map("subject_name") @db.VarChar(120)
+  relationType   String   @default("SUBJECT_TEACHER") @map("relation_type") @db.VarChar(40)
+  isClassTeacher Boolean  @default(false) @map("is_class_teacher")
+  isActive       Boolean  @default(true) @map("is_active")
+  linkedAt       DateTime @default(now()) @map("linked_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacher  TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  student  Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian Guardian?      @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+
+  @@unique([schoolId, teacherId, studentId, relationType])
+  @@index([schoolId, teacherId, isActive])
+  @@index([schoolId, studentId, isActive])
+  @@index([schoolId, guardianId, isActive])
+  @@map("teacher_student_links")
+}
+
+model TeacherGuardianLink {
+  id             String   @id @default(uuid()) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  teacherId      String   @map("teacher_id") @db.Uuid
+  guardianId     String   @map("guardian_id") @db.Uuid
+  studentId      String?  @map("student_id") @db.Uuid
+  relationType   String   @default("ACADEMIC_CONTACT") @map("relation_type") @db.VarChar(40)
+  canCommunicate Boolean  @default(true) @map("can_communicate")
+  isActive       Boolean  @default(true) @map("is_active")
+  linkedAt       DateTime @default(now()) @map("linked_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacher  TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  guardian Guardian       @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  student  Student?       @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@unique([schoolId, teacherId, guardianId, relationType])
+  @@index([schoolId, teacherId, isActive])
+  @@index([schoolId, guardianId, isActive])
+  @@index([schoolId, studentId])
+  @@map("teacher_guardian_links")
 }
 
 // =============================================================================

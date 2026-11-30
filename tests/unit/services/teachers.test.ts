@@ -219,4 +219,72 @@ describe("Teacher Management service, RBAC, analytics & tenant isolation", () =>
     expect(sanitizeTeacherCsvCell("=CMD|'/C calc'!A0")).toBe(`"'=CMD|'/C calc'!A0"`);
     expect(sanitizeTeacherCsvCell("+SUM(A1:A2)")).toBe(`"'+SUM(A1:A2)"`);
   });
+
+  it("links and unlinks teachers with students and parents while enforcing tenant isolation and RBAC", async () => {
+    const teacherInA = await teacherService.createTeacher(principalA, {
+      employeeCode: "TCH-LNK-1",
+      fullName: "Prof. Link Synthetic",
+      phone: "9810002099",
+      department: "Science",
+      designation: "TGT",
+      experienceYears: 6,
+      subjects: ["Science"],
+      allocations: [],
+      weeklyLoadPeriods: 20,
+    });
+
+    const studentUuid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const guardianUuid = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+    const linked = await teacherService.linkTeacherToStudentAndParent(principalA, teacherInA.id, {
+      studentId: studentUuid,
+      guardianId: guardianUuid,
+      className: "Grade 10",
+      sectionName: "A",
+      subjectName: "Science",
+      relationType: "CLASS_TEACHER",
+      isClassTeacher: true,
+      canCommunicate: true,
+      linkStudentGuardians: true,
+    });
+
+    expect(linked.studentLinks).toHaveLength(1);
+    expect(linked.studentLinks[0]?.studentId).toBe(studentUuid);
+    expect(linked.studentLinks[0]?.guardianId).toBe(guardianUuid);
+    expect(linked.guardianLinks).toHaveLength(1);
+    expect(linked.guardianLinks[0]?.guardianId).toBe(guardianUuid);
+    expect(linked.guardianLinks[0]?.studentId).toBe(studentUuid);
+
+    const detail = await teacherService.getTeacherDetail(principalA, teacherInA.id);
+    expect(detail.studentLinks).toHaveLength(1);
+    expect(detail.guardianLinks).toHaveLength(1);
+
+    // Cross-tenant access & RBAC checks
+    await expect(
+      teacherService.getTeacherLinks(principalB, teacherInA.id),
+    ).rejects.toThrow(/not found/i);
+    await expect(
+      teacherService.linkTeacherToStudentAndParent(teacherActorA, teacherInA.id, {
+        studentId: studentUuid,
+        relationType: "MENTOR",
+        isClassTeacher: false,
+        canCommunicate: true,
+        linkStudentGuardians: true,
+      }),
+    ).rejects.toThrow();
+
+    // Unlink student and parent links
+    const afterStudentUnlink = await teacherService.unlinkTeacherLink(principalA, teacherInA.id, {
+      linkType: "student",
+      linkId: linked.studentLinks[0]!.id,
+    });
+    expect(afterStudentUnlink.studentLinks).toHaveLength(0);
+    expect(afterStudentUnlink.guardianLinks).toHaveLength(1);
+
+    const afterGuardianUnlink = await teacherService.unlinkTeacherLink(principalA, teacherInA.id, {
+      linkType: "guardian",
+      linkId: linked.guardianLinks[0]!.id,
+    });
+    expect(afterGuardianUnlink.guardianLinks).toHaveLength(0);
+  });
 });

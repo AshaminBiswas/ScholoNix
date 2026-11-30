@@ -19,6 +19,41 @@ export interface TeacherClassAllocation {
   weeklyPeriods: number;
 }
 
+export interface TeacherStudentLinkRecord {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string | null;
+  guardianId: string | null;
+  guardianName: string | null;
+  academicYear: string | null;
+  className: string | null;
+  sectionName: string | null;
+  subjectName: string | null;
+  relationType: string;
+  isClassTeacher: boolean;
+  isActive: boolean;
+  linkedAt: string;
+}
+
+export interface TeacherGuardianLinkRecord {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  guardianId: string;
+  guardianName: string;
+  guardianPhone: string | null;
+  guardianEmail: string | null;
+  studentId: string | null;
+  studentName: string | null;
+  relationType: string;
+  canCommunicate: boolean;
+  isActive: boolean;
+  linkedAt: string;
+}
+
 export interface TeacherRecord {
   id: string;
   schoolId: string;
@@ -39,6 +74,8 @@ export interface TeacherRecord {
   portalStatus: TeacherPortalStatus;
   status: TeacherLifecycleStatus;
   notes: string | null;
+  studentLinks?: TeacherStudentLinkRecord[];
+  guardianLinks?: TeacherGuardianLinkRecord[];
   createdAt: string;
   updatedAt: string;
 }

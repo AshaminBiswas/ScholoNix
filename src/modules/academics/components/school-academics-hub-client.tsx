@@ -375,6 +375,7 @@ export function SchoolAcademicsHubClient({
         }
         void ensureModuleLoaded("academics", true);
       } else if (area === "teachers") {
+        if (sub === "new") return;
         setActiveModule("teachers");
         if (sub === "assignments" || sub === "workload") {
           setTeacherSection(sub);

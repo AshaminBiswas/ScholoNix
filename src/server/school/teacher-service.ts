@@ -9,13 +9,17 @@ import {
 import type {
   TeacherDashboardAnalytics,
   TeacherFilterParams,
+  TeacherGuardianLinkRecord,
   TeacherRecord,
+  TeacherStudentLinkRecord,
   TeacherWorkspaceSnapshot,
 } from "@/modules/teachers/types";
 import type {
   AssignTeacherAllocationsInput,
   CreateTeacherInput,
+  TeacherLinkStudentParentInput,
   TeacherPortalActionInput,
+  TeacherUnlinkInput,
   UpdateTeacherInput,
 } from "@/modules/teachers/schemas";
 import { teacherRepository } from "./teacher-repository";
@@ -191,6 +195,92 @@ export const teacherService = {
     });
 
     return teacher;
+  },
+
+  async getTeacherLinks(
+    actor: TeacherActorContext,
+    teacherId: string,
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:read",
+    );
+    return teacherRepository.getTeacherLinks(actor.schoolId, teacherId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+  },
+
+  async linkTeacherToStudentAndParent(
+    actor: TeacherActorContext,
+    teacherId: string,
+    input: TeacherLinkStudentParentInput,
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:assign",
+    );
+    const links = await teacherRepository.linkTeacherToStudentAndParent(
+      actor.schoolId,
+      teacherId,
+      input,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_STUDENT_PARENT_LINKED",
+      entityType: "teacher_student_links",
+      entityId: teacherId,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: {
+        studentId: input.studentId ?? null,
+        guardianId: input.guardianId ?? null,
+        relationType: input.relationType,
+      },
+    });
+
+    return links;
+  },
+
+  async unlinkTeacherLink(
+    actor: TeacherActorContext,
+    teacherId: string,
+    input: TeacherUnlinkInput,
+  ): Promise<{
+    studentLinks: TeacherStudentLinkRecord[];
+    guardianLinks: TeacherGuardianLinkRecord[];
+  }> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:assign",
+    );
+    const links = await teacherRepository.unlinkTeacherLink(
+      actor.schoolId,
+      teacherId,
+      input,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_STUDENT_PARENT_UNLINKED",
+      entityType: input.linkType === "student" ? "teacher_student_links" : "teacher_guardian_links",
+      entityId: input.linkId,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { teacherId, linkType: input.linkType },
+    });
+
+    return links;
   },
 
   async assertExportAuthorized(actor: TeacherActorContext, exportedCount: number): Promise<void> {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Award,
   BarChart3,
@@ -277,17 +278,27 @@ export function TeachersManagementWorkspace({
             </button>
           )}
           {permissions.canWrite && (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingTeacher(null);
-                setAddEditOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Teacher
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTeacher(null);
+                  setAddEditOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-xs transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Quick Add Teacher
+              </button>
+              <Link
+                href={buildSchoolRoute(snapshot.schoolSlug, "teachers/new")}
+                title="Open Add New Teacher onboarding page"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7C5CFC] dark:to-[#8B5CF6]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New Teacher
+              </Link>
+            </>
           )}
         </div>
       </div>

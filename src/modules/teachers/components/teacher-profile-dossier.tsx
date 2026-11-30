@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -14,10 +14,15 @@ import {
   Phone,
   ShieldCheck,
   UserCheck,
+  Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
-import type { TeacherRecord } from "../types";
+import type {
+  TeacherGuardianLinkRecord,
+  TeacherRecord,
+  TeacherStudentLinkRecord,
+} from "../types";
 
 interface TeacherProfileDossierProps {
   teacher: TeacherRecord;
@@ -74,6 +79,34 @@ export function TeacherProfileDossier({
     .join("");
 
   const classTeacherAssignments = teacher.allocations.filter((a) => a.isClassTeacher);
+  const [studentLinks, setStudentLinks] = useState<TeacherStudentLinkRecord[]>(
+    teacher.studentLinks ?? [],
+  );
+  const [guardianLinks, setGuardianLinks] = useState<TeacherGuardianLinkRecord[]>(
+    teacher.guardianLinks ?? [],
+  );
+
+  useEffect(() => {
+    setStudentLinks(teacher.studentLinks ?? []);
+    setGuardianLinks(teacher.guardianLinks ?? []);
+  }, [teacher.id, teacher.studentLinks, teacher.guardianLinks]);
+
+  useEffect(() => {
+    if (teacher.studentLinks !== undefined && teacher.guardianLinks !== undefined) return;
+    if (typeof fetch !== "function") return;
+    let active = true;
+    fetch(`/api/school/teachers/${teacher.id}/links`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.success) return;
+        if (Array.isArray(data.studentLinks)) setStudentLinks(data.studentLinks);
+        if (Array.isArray(data.guardianLinks)) setGuardianLinks(data.guardianLinks);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [teacher.id, teacher.studentLinks, teacher.guardianLinks]);
 
   return (
     <div className="space-y-5">
@@ -377,6 +410,92 @@ export function TeacherProfileDossier({
               </table>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Linked Students & Parents Directory */}
+      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              Linked Students &amp; Parents
+            </h3>
+          </div>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+            {studentLinks.length} Students &middot; {guardianLinks.length} Parents
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E96BC]">
+              Linked Students ({studentLinks.length})
+            </p>
+            {studentLinks.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+                No enrolled students linked yet. Assign classes or link students directly via the Teacher Links API.
+              </p>
+            ) : (
+              <ul className="space-y-2 text-xs">
+                {studentLinks.map((link) => (
+                  <li
+                    key={link.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#272B4D] dark:bg-[#141731]"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                        {link.studentName}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                        {[link.className, link.sectionName ? `Sec ${link.sectionName}` : null, link.subjectName]
+                          .filter(Boolean)
+                          .join(" · ") || link.relationType}
+                      </p>
+                    </div>
+                    {link.guardianName && (
+                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        Parent: {link.guardianName}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E96BC]">
+              Linked Parents / Guardians ({guardianLinks.length})
+            </p>
+            {guardianLinks.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+                No parents or guardians linked yet.
+              </p>
+            ) : (
+              <ul className="space-y-2 text-xs">
+                {guardianLinks.map((gLink) => (
+                  <li
+                    key={gLink.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#272B4D] dark:bg-[#141731]"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                        {gLink.guardianName}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                        {gLink.studentName ? `Ward: ${gLink.studentName}` : gLink.relationType}
+                        {gLink.guardianPhone ? ` · ${gLink.guardianPhone}` : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                      {gLink.relationType.replace("_", " ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     </div>
