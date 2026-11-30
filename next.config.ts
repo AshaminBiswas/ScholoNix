@@ -9,8 +9,11 @@ const isCloudflareVinextBuild = Boolean(
     process.argv.some((arg) => arg.includes("vite")),
 );
 
+const isVercelBuild = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+
 const nextConfig: NextConfig = {
-  ...(isCloudflareVinextBuild ? {} : { output: "standalone" }),
+  ...(isCloudflareVinextBuild || isVercelBuild ? {} : { output: "standalone" }),
+  serverExternalPackages: ["bullmq", "ioredis", "nodemailer", "pg", "@prisma/client"],
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,

@@ -372,7 +372,18 @@ export function resolveWebAuthnContext(req: {
     origins.add(req.nextUrl.origin);
   }
 
-  for (const envUrl of [process.env.NEXT_PUBLIC_APP_URL, process.env.APP_URL]) {
+  const vercelCandidates = [
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ];
+
+  for (const envUrl of [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.APP_URL,
+    ...vercelCandidates,
+  ]) {
     if (!envUrl) continue;
     try {
       const parsed = new URL(envUrl);

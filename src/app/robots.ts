@@ -1,0 +1,46 @@
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
+
+export default function robots(): MetadataRoute.Robots {
+  const isVercelPreview = process.env.VERCEL_ENV === "preview";
+
+  if (isVercelPreview) {
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          disallow: "/",
+        },
+      ],
+    };
+  }
+
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: [
+          "/",
+          "/features",
+          "/pricing",
+          "/for-schools",
+          "/contact",
+          "/blog",
+          "/faqs",
+          "/guides",
+          "/help",
+        ],
+        disallow: [
+          "/api/",
+          "/dashboard",
+          "/login",
+          "/register",
+          "/forgot-password",
+          "/reset-password",
+          "/todos",
+        ],
+      },
+    ],
+    sitemap: `${siteConfig.url}/sitemap.xml`,
+  };
+}

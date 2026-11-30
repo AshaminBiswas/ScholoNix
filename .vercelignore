@@ -1,0 +1,14 @@
+# Exclude local, test, and legacy Cloudflare/Vinext artifacts from Vercel uploads
+.vinext
+.cloudflare
+.data
+coverage
+playwright-report
+test-results
+tests
+docker-compose.yml
+cloudflare.config.ts
+vite.config.ts
+*.log
+*.tmp
+*.tmp.*
