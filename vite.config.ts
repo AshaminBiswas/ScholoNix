@@ -14,6 +14,15 @@ const PRISMA_WASM_FILE = path.resolve(
   __dirname,
   "./node_modules/@prisma/client/wasm.js",
 );
+const CLOUDFLARE_NODE_STUB_FILE = path.resolve(
+  __dirname,
+  "./src/lib/runtime/cloudflare-node-stub.ts",
+);
+const CLOUDFLARE_STUBBED_NODE_PACKAGES = new Set([
+  "bullmq",
+  "ioredis",
+  "nodemailer",
+]);
 
 function cloudflareWorkerModuleAliases(): Plugin {
   return {
@@ -29,6 +38,9 @@ function cloudflareWorkerModuleAliases(): Plugin {
       }
       if (source === "@prisma/client") {
         return PRISMA_WASM_FILE;
+      }
+      if (CLOUDFLARE_STUBBED_NODE_PACKAGES.has(source)) {
+        return CLOUDFLARE_NODE_STUB_FILE;
       }
       return null;
     },

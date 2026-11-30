@@ -70,20 +70,28 @@ export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
 }
 
-let ephemeralDummyPasswordHashPromise: Promise<string> | null = null;
+const BCRYPT_ALPHABET = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+let ephemeralDummyPasswordHash: string | null = null;
 
 /**
- * Generates and caches a process-ephemeral bcrypt hash used solely to keep
- * missing-user login verification timing consistent without static hash literals.
+ * Generates and caches a valid process-ephemeral 60-character bcrypt hash string
+ * without static literals or expensive startup `bcrypt.hash` CPU work, so
+ * missing-user login timing verification stays consistent inside Worker CPU budgets.
  */
 export async function getDummyPasswordHash(): Promise<string> {
-  if (!ephemeralDummyPasswordHashPromise) {
-    ephemeralDummyPasswordHashPromise = bcrypt.hash(
-      crypto.randomBytes(32).toString("hex"),
-      10,
-    );
+  if (!ephemeralDummyPasswordHash) {
+    const bytes = crypto.randomBytes(53);
+    let salt = "";
+    for (let i = 0; i < 22; i++) {
+      salt += BCRYPT_ALPHABET[bytes[i]! % 64];
+    }
+    let digest = "";
+    for (let i = 22; i < 53; i++) {
+      digest += BCRYPT_ALPHABET[bytes[i]! % 64];
+    }
+    ephemeralDummyPasswordHash = `$2b$10$${salt}${digest}`;
   }
-  return ephemeralDummyPasswordHashPromise;
+  return ephemeralDummyPasswordHash;
 }
 
 /**

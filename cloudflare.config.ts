@@ -11,6 +11,11 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-30",
     compatibilityFlags: ["nodejs_compat"],
+    observability: {
+      enabled: true,
+      logs: { enabled: true, headSamplingRate: 1 },
+      traces: { enabled: true, headSamplingRate: 0.1 },
+    },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

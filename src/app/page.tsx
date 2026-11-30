@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/modules/marketing/components/landing-page";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "ScholoNix | Run Your School Smarter, Simpler & More Efficiently",
   description:

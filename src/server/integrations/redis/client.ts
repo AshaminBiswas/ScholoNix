@@ -1,7 +1,11 @@
 import "server-only";
 import Redis, { type RedisOptions } from "ioredis";
 import { Redis as UpstashRedis } from "@upstash/redis";
-import { getRuntimeEnvVar, isServerlessRuntime } from "@/lib/runtime/cloudflare";
+import {
+  getRuntimeEnvVar,
+  isCloudflareWorkersRuntime,
+  isServerlessRuntime,
+} from "@/lib/runtime/cloudflare";
 
 const globalForRedis = globalThis as unknown as {
   redisClient: Redis | undefined;
@@ -88,7 +92,7 @@ export function createUpstashRedisClient(
 }
 
 export const upstashRedis: UpstashRedis | null =
-  process.env.NODE_ENV === "test"
+  process.env.NODE_ENV === "test" || isCloudflareWorkersRuntime()
     ? null
     : process.env.NODE_ENV === "development"
       ? (globalForRedis.upstashRedisClient ?? createUpstashRedisClient())
@@ -172,17 +176,33 @@ function createRedisClient(): Redis {
   return client;
 }
 
-export const redis: Redis = globalForRedis.redisClient ?? createRedisClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForRedis.redisClient = redis;
+function getTcpRedisClient(): Redis {
+  if (globalForRedis.redisClient) {
+    return globalForRedis.redisClient;
+  }
+  const client = createRedisClient();
+  if (process.env.NODE_ENV !== "production" && !isServerlessWithoutTcpRedis()) {
+    globalForRedis.redisClient = client;
+  } else if (process.env.NODE_ENV === "production" && !isServerlessWithoutTcpRedis()) {
+    globalForRedis.redisClient = client;
+  }
+  return client;
 }
+
+export const redis: Redis = new Proxy({} as Redis, {
+  get(_target, prop) {
+    const client = getTcpRedisClient() as unknown as Record<PropertyKey, unknown>;
+    const value = client[prop];
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
 
 /**
  * Graceful shutdown hook for the Redis client.
  */
 export async function closeRedisConnection(): Promise<void> {
-  if (redis.status === "ready" || redis.status === "connecting") {
-    await redis.quit();
+  const client = globalForRedis.redisClient;
+  if (client && (client.status === "ready" || client.status === "connecting")) {
+    await client.quit();
   }
 }

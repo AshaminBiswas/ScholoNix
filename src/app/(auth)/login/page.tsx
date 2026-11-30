@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SchoolLoginPage } from "@/modules/authentication/components/school-login-page";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "School Login | ScholoNix",
   description:
