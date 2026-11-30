@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertCircle,
-  ArrowRight,
   BarChart3,
   Bell,
   BookOpen,
@@ -26,7 +25,6 @@ import {
   HelpCircle,
   IndianRupee,
   LayoutDashboard,
-  LifeBuoy,
   LogOut,
   Megaphone,
   Menu,
@@ -788,33 +786,9 @@ export function CompanyAdminPanel({
         </nav>
       </div>
 
-      {/* Bottom Support Card & Footer */}
+      {/* Bottom Footer */}
       <div className="space-y-2.5 pt-3">
-        {!collapsed ? (
-          <div className="rounded-[16px] border border-[#DDD6FE] bg-white/85 p-3.5 space-y-2.5 shadow-xs dark:border-[#322960] dark:bg-[#181538]">
-            <div className="flex items-start gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
-                <LifeBuoy className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                  Need Help?
-                </p>
-                <p className="text-[10px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-                  Triage open tenant tickets &amp; escalations.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigateTab("support")}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-3 py-2 text-[11px] font-extrabold text-white shadow-xs hover:opacity-95 cursor-pointer"
-            >
-              <span>Open Support Queue</span>
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          </div>
-        ) : (
+        {collapsed ? (
           <button
             type="button"
             title="Sign Out"
@@ -823,9 +797,7 @@ export function CompanyAdminPanel({
           >
             <LogOut className="h-4 w-4" />
           </button>
-        )}
-
-        {!collapsed && (
+        ) : (
           <p className="text-center text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
             v1.0.0 &nbsp;|&nbsp; © 2026 ScholoNix
           </p>
