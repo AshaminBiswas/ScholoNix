@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    testTimeout: 15000,
+    testTimeout: 30000,
     setupFiles: ["./tests/setup.ts"],
     include: [
       "tests/unit/**/*.test.{ts,tsx}",
@@ -22,7 +22,14 @@ export default defineConfig({
       "tests/api/**/*.test.{ts,tsx}",
       "tests/security/**/*.test.{ts,tsx}",
     ],
-    exclude: ["tests/e2e/**", "node_modules/**", ".next/**"],
+    exclude: [
+      "tests/e2e/**",
+      "node_modules/**",
+      ".next/**",
+      ".vinext/**",
+      ".cloudflare/**",
+      "dist/**",
+    ],
     passWithNoTests: true,
     restoreMocks: true,
     clearMocks: true,

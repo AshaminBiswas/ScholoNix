@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
+const isCloudflareVinextBuild = Boolean(
+  process.env.CF_PAGES ||
+    process.env.WORKERS_CI ||
+    process.env.CLOUDFLARE ||
+    process.env.VINEXT_CLOUDFLARE === "true" ||
+    process.argv.some((arg) => arg.includes("vite")),
+);
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  ...(isCloudflareVinextBuild ? {} : { output: "standalone" }),
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,

@@ -1,6 +1,6 @@
 import "server-only";
 import { logger } from "@/lib/logger";
-import { db } from "@/server/database/client";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 
 export interface AuditEventPayload {
   schoolId?: string;
@@ -90,7 +90,7 @@ export async function logAuditEvent(payload: AuditEventPayload): Promise<void> {
     auditRingBuffer.length = 250;
   }
 
-  if (process.env.NODE_ENV !== "test" && Boolean(process.env.DATABASE_URL?.trim())) {
+  if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
     try {
       await db.auditLog.create({
         data: {

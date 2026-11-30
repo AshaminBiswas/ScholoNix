@@ -1,5 +1,6 @@
 import "server-only";
 import { maskPhone, normalizePhone } from "@/server/security/crypto";
+import { AppError, ValidationError } from "@/lib/errors";
 
 export interface SendOtpSmsParams {
   phone: string;
@@ -70,14 +71,14 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
       console.error(
         `[SmsService:Renflair] SMS_PROVIDER is set to "renflair", but RENFLAIR_API_KEY is missing or invalid in production.`,
       );
-      throw new Error("Renflair API key is not configured.");
+      throw new AppError("Renflair API key is not configured.", 502, "SMS_CONFIG_MISSING");
     }
 
     try {
       // Renflair operates strictly on 10-digit Indian mobile numbers without country code or leading zeros
       const cleanDigits = normalized.replace(/\D/g, "").slice(-10);
       if (cleanDigits.length !== 10) {
-        throw new Error(
+        throw new ValidationError(
           `Renflair requires a valid 10-digit Indian mobile number. Received: ${maskPhone(normalized)}`,
         );
       }
@@ -117,12 +118,16 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
             (typeof responseData.msg === "string" && responseData.msg) ||
             (typeof responseData.error === "string" && responseData.error) ||
             `Renflair dispatch failed (HTTP ${response.status})`;
-          throw new Error(errorMsg);
+          throw new AppError(errorMsg, 502, "SMS_DELIVERY_FAILED");
         }
       } else {
         const lower = responseText.toLowerCase();
         if (!response.ok || lower.includes("error") || lower.includes("invalid api") || lower.includes("fail")) {
-          throw new Error(responseText.trim() || `Renflair dispatch failed (HTTP ${response.status})`);
+          throw new AppError(
+            responseText.trim() || `Renflair dispatch failed (HTTP ${response.status})`,
+            502,
+            "SMS_DELIVERY_FAILED",
+          );
         }
       }
 
@@ -142,7 +147,14 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
       if (process.env.NODE_ENV !== "production") {
         return { success: true, messageId: `sim_sms_${Date.now()}`, simulated: true };
       }
-      throw error;
+      if (error instanceof AppError) {
+        throw error;
+      }
+      throw new AppError(
+        error instanceof Error ? error.message : "Failed to dispatch SMS OTP via Renflair.",
+        502,
+        "SMS_DELIVERY_FAILED",
+      );
     }
   }
 
@@ -230,7 +242,14 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
       if (process.env.NODE_ENV !== "production") {
         return { success: true, messageId: `sim_sms_${Date.now()}`, simulated: true };
       }
-      throw error;
+      if (error instanceof AppError) {
+        throw error;
+      }
+      throw new AppError(
+        error instanceof Error ? error.message : "Failed to dispatch SMS OTP via Renflair.",
+        502,
+        "SMS_DELIVERY_FAILED",
+      );
     }
   }
 

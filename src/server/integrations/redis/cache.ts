@@ -1,5 +1,9 @@
 import "server-only";
-import { redis, upstashRedis } from "./client";
+import {
+  getUpstashRedis,
+  isServerlessWithoutTcpRedis,
+  redis,
+} from "./client";
 
 /**
  * Tenant-safe Redis cache key namespace generator.
@@ -117,12 +121,12 @@ function delL1Cached(fullKey: string): void {
 }
 
 function isLocalRedisCircuitOpen(): boolean {
-  if (isTestRuntime() || upstashRedis) return false;
+  if (isTestRuntime() || getUpstashRedis() || isServerlessWithoutTcpRedis()) return false;
   return (globalForCache.__scholonixRedisDisabledUntilMs ?? 0) > Date.now();
 }
 
 function tripLocalRedisCircuit(): void {
-  if (isTestRuntime() || upstashRedis) return;
+  if (isTestRuntime() || getUpstashRedis()) return;
   globalForCache.__scholonixRedisDisabledUntilMs = Date.now() + REDIS_CIRCUIT_COOLDOWN_MS;
 }
 
@@ -147,8 +151,9 @@ async function getCachedByFullKey<T>(fullKey: string): Promise<T | null> {
   }
 
   try {
-    if (upstashRedis) {
-      const data = await withFastRedisTimeout(upstashRedis.get<T>(fullKey));
+    const upstash = getUpstashRedis();
+    if (upstash) {
+      const data = await withFastRedisTimeout(upstash.get<T>(fullKey));
       const parsed = parseUpstashValue<T>(data);
       if (parsed !== null) {
         setL1Cached(fullKey, parsed, L1_CACHE_MAX_TTL_SECONDS);
@@ -156,7 +161,11 @@ async function getCachedByFullKey<T>(fullKey: string): Promise<T | null> {
       return parsed;
     }
 
-    if (process.env.NODE_ENV === "test" || isLocalRedisCircuitOpen()) {
+    if (
+      process.env.NODE_ENV === "test" ||
+      isServerlessWithoutTcpRedis() ||
+      isLocalRedisCircuitOpen()
+    ) {
       return null;
     }
 
@@ -179,12 +188,17 @@ async function setCachedByFullKey<T>(
   setL1Cached(fullKey, value, ttlSeconds);
 
   try {
-    if (upstashRedis) {
-      await withFastRedisTimeout(upstashRedis.set(fullKey, value, { ex: ttlSeconds }));
+    const upstash = getUpstashRedis();
+    if (upstash) {
+      await withFastRedisTimeout(upstash.set(fullKey, value, { ex: ttlSeconds }));
       return;
     }
 
-    if (process.env.NODE_ENV === "test" || isLocalRedisCircuitOpen()) {
+    if (
+      process.env.NODE_ENV === "test" ||
+      isServerlessWithoutTcpRedis() ||
+      isLocalRedisCircuitOpen()
+    ) {
       return;
     }
 
@@ -199,12 +213,17 @@ async function delCachedByFullKey(fullKey: string): Promise<void> {
   delL1Cached(fullKey);
 
   try {
-    if (upstashRedis) {
-      await withFastRedisTimeout(upstashRedis.del(fullKey));
+    const upstash = getUpstashRedis();
+    if (upstash) {
+      await withFastRedisTimeout(upstash.del(fullKey));
       return;
     }
 
-    if (process.env.NODE_ENV === "test" || isLocalRedisCircuitOpen()) {
+    if (
+      process.env.NODE_ENV === "test" ||
+      isServerlessWithoutTcpRedis() ||
+      isLocalRedisCircuitOpen()
+    ) {
       return;
     }
 
@@ -252,15 +271,20 @@ export const tenantCache = {
     delL1Cached(fullKey);
 
     try {
-      if (upstashRedis) {
-        const nextVal = await withFastRedisTimeout(upstashRedis.incr(fullKey));
-        await withFastRedisTimeout(upstashRedis.expire(fullKey, ttlSeconds));
+      const upstash = getUpstashRedis();
+      if (upstash) {
+        const nextVal = await withFastRedisTimeout(upstash.incr(fullKey));
+        await withFastRedisTimeout(upstash.expire(fullKey, ttlSeconds));
         const normalized = Math.max(prev + 1, Number(nextVal) || 2);
         setL1Cached(fullKey, normalized, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));
         return normalized;
       }
 
-      if (process.env.NODE_ENV !== "test" && !isLocalRedisCircuitOpen()) {
+      if (
+        process.env.NODE_ENV !== "test" &&
+        !isServerlessWithoutTcpRedis() &&
+        !isLocalRedisCircuitOpen()
+      ) {
         const nextVal = await withFastRedisTimeout(redis.incr(fullKey));
         await withFastRedisTimeout(redis.expire(fullKey, ttlSeconds));
         const normalized = Math.max(prev + 1, Number(nextVal) || 2);
@@ -301,14 +325,19 @@ export const systemCache = {
     const fullKey = buildSystemCacheKey(key);
     delL1Cached(fullKey);
     try {
-      if (upstashRedis) {
-        const nextVal = await withFastRedisTimeout(upstashRedis.incr(fullKey));
-        await withFastRedisTimeout(upstashRedis.expire(fullKey, ttlSeconds));
+      const upstash = getUpstashRedis();
+      if (upstash) {
+        const nextVal = await withFastRedisTimeout(upstash.incr(fullKey));
+        await withFastRedisTimeout(upstash.expire(fullKey, ttlSeconds));
         setL1Cached(fullKey, nextVal, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));
         return Number(nextVal) || 1;
       }
 
-      if (process.env.NODE_ENV !== "test" && !isLocalRedisCircuitOpen()) {
+      if (
+        process.env.NODE_ENV !== "test" &&
+        !isServerlessWithoutTcpRedis() &&
+        !isLocalRedisCircuitOpen()
+      ) {
         const nextVal = await withFastRedisTimeout(redis.incr(fullKey));
         await withFastRedisTimeout(redis.expire(fullKey, ttlSeconds));
         setL1Cached(fullKey, nextVal, Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS));

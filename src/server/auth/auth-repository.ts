@@ -3,7 +3,8 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import { db } from "@/server/database/client";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { isServerlessRuntime } from "@/lib/runtime/cloudflare";
 import {
   generateSchoolUniqueIdCandidate,
   generateSecureToken,
@@ -198,14 +199,6 @@ function saveStore(state: AuthStoreState): void {
   }
 }
 
-function isServerlessRuntime(): boolean {
-  return Boolean(
-    process.env.VERCEL ||
-      process.env.VERCEL_ENV ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME,
-  );
-}
-
 storeMemory = isServerlessRuntime() ? storeMemory : loadStore();
 
 /**
@@ -259,7 +252,7 @@ async function isPrismaWorking(): Promise<boolean> {
   if (process.env.NODE_ENV === "test") {
     return false;
   }
-  if (!process.env.DATABASE_URL?.trim()) {
+  if (!hasConfiguredDatabaseUrl()) {
     return false;
   }
   // In serverless production, never silence Prisma with a process-wide cooldown that falls back

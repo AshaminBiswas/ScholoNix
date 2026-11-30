@@ -1,8 +1,16 @@
 import "server-only";
+import { cache } from "react";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import {
+  getHyperdriveConnectionString,
+  getRuntimeEnvVar,
+  isCloudflareWorkersRuntime,
+  isServerlessRuntime,
+} from "@/lib/runtime/cloudflare";
 
 /**
- * Global singleton pattern for PrismaClient.
+ * Global singleton pattern for PrismaClient in long-lived Node.js runtimes.
  * Prevents multiple instances being created during Next.js Hot Module Reloading (HMR)
  * in development, which would exhaust PostgreSQL connection limits.
  */
@@ -16,11 +24,7 @@ const globalForPrisma = globalThis as unknown as {
 export function normalizePoolerDatabaseUrl(rawUrl?: string): string | undefined {
   const raw = rawUrl?.trim();
   if (!raw) return undefined;
-  const isServerless = Boolean(
-    process.env.VERCEL ||
-      process.env.VERCEL_ENV ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME,
-  );
+  const isServerless = isServerlessRuntime();
 
   try {
     const parsed = new URL(raw);
@@ -51,7 +55,49 @@ export function normalizePoolerDatabaseUrl(rawUrl?: string): string | undefined 
   }
 }
 
+export function hasConfiguredDatabaseUrl(): boolean {
+  return Boolean(
+    getHyperdriveConnectionString() || getRuntimeEnvVar("DATABASE_URL")?.trim(),
+  );
+}
+
+const PRISMA_LOG_LEVELS =
+  process.env.NODE_ENV === "development"
+    ? [
+        { emit: "stdout" as const, level: "warn" as const },
+        { emit: "stdout" as const, level: "error" as const },
+      ]
+    : [{ emit: "stdout" as const, level: "error" as const }];
+
 export function createConfiguredPrismaClient(databaseUrl?: string): PrismaClient {
+  if (isCloudflareWorkersRuntime()) {
+    const connectionString =
+      databaseUrl?.trim() ||
+      getHyperdriveConnectionString() ||
+      getRuntimeEnvVar("DATABASE_URL")?.trim();
+
+    if (!connectionString) {
+      throw new Error(
+        "PostgreSQL connection unavailable: configure Cloudflare Hyperdrive (HYPERDRIVE) or DATABASE_URL.",
+      );
+    }
+
+    const adapter = new PrismaPg({
+      connectionString,
+      max: 1,
+      idleTimeoutMillis: 50,
+    });
+
+    return new PrismaClient({
+      adapter,
+      transactionOptions: {
+        maxWait: 10_000,
+        timeout: 25_000,
+      },
+      log: PRISMA_LOG_LEVELS,
+    });
+  }
+
   const resolved = normalizePoolerDatabaseUrl(databaseUrl);
   return new PrismaClient({
     ...(resolved ? { datasources: { db: { url: resolved } } } : {}),
@@ -59,13 +105,23 @@ export function createConfiguredPrismaClient(databaseUrl?: string): PrismaClient
       maxWait: 10_000,
       timeout: 25_000,
     },
-    log:
-      process.env.NODE_ENV === "development"
-        ? [
-            { emit: "stdout", level: "warn" },
-            { emit: "stdout", level: "error" },
-          ]
-        : [{ emit: "stdout", level: "error" }],
+    log: PRISMA_LOG_LEVELS,
+  });
+}
+
+const getRequestScopedPrimaryPrisma = cache(() => createConfiguredPrismaClient());
+const getRequestScopedReadPrisma = cache(() => {
+  const readUrl = getRuntimeEnvVar("DATABASE_READ_URL")?.trim();
+  return readUrl ? createConfiguredPrismaClient(readUrl) : getRequestScopedPrimaryPrisma();
+});
+
+function createWorkersPrismaProxy(getClient: () => PrismaClient): PrismaClient {
+  return new Proxy({} as PrismaClient, {
+    get(_target, prop) {
+      const client = getClient() as unknown as Record<PropertyKey, unknown>;
+      const value = client[prop];
+      return typeof value === "function" ? value.bind(client) : value;
+    },
   });
 }
 
@@ -74,8 +130,9 @@ const resolvedReadDatabaseUrl = normalizePoolerDatabaseUrl(
   process.env.DATABASE_READ_URL?.trim() || process.env.DATABASE_URL,
 );
 
-export const db: PrismaClient =
-  globalForPrisma.prisma && globalForPrisma.prismaUrl === resolvedDatabaseUrl
+export const db: PrismaClient = isCloudflareWorkersRuntime()
+  ? createWorkersPrismaProxy(getRequestScopedPrimaryPrisma)
+  : globalForPrisma.prisma && globalForPrisma.prismaUrl === resolvedDatabaseUrl
     ? globalForPrisma.prisma
     : createConfiguredPrismaClient(process.env.DATABASE_URL);
 
@@ -89,14 +146,20 @@ export const hasDedicatedReadReplica: boolean = Boolean(
  * Read-replica Prisma client (DATABASE_READ_URL). Falls back seamlessly to primary `db`
  * when no separate read replica URL is provisioned.
  */
-export const dbRead: PrismaClient = !hasDedicatedReadReplica
-  ? db
-  : globalForPrisma.prismaRead && globalForPrisma.prismaReadUrl === resolvedReadDatabaseUrl
-    ? globalForPrisma.prismaRead
-    : createConfiguredPrismaClient(process.env.DATABASE_READ_URL);
+export const dbRead: PrismaClient = isCloudflareWorkersRuntime()
+  ? createWorkersPrismaProxy(getRequestScopedReadPrisma)
+  : !hasDedicatedReadReplica
+    ? db
+    : globalForPrisma.prismaRead && globalForPrisma.prismaReadUrl === resolvedReadDatabaseUrl
+      ? globalForPrisma.prismaRead
+      : createConfiguredPrismaClient(process.env.DATABASE_READ_URL);
 
-// Cache PrismaClient across module reloads and warm serverless container invocations
-globalForPrisma.prisma = db;
-globalForPrisma.prismaUrl = resolvedDatabaseUrl;
-globalForPrisma.prismaRead = dbRead;
-globalForPrisma.prismaReadUrl = resolvedReadDatabaseUrl;
+// Cache PrismaClient across module reloads in long-lived Node.js runtimes only.
+if (!isCloudflareWorkersRuntime()) {
+  globalForPrisma.prisma = db;
+  globalForPrisma.prismaUrl = resolvedDatabaseUrl;
+  if (hasDedicatedReadReplica) {
+    globalForPrisma.prismaRead = dbRead;
+    globalForPrisma.prismaReadUrl = resolvedReadDatabaseUrl;
+  }
+}

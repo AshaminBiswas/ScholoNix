@@ -1,5 +1,9 @@
 import "server-only";
-import { redis, upstashRedis } from "./client";
+import {
+  getUpstashRedis,
+  isServerlessWithoutTcpRedis,
+  redis,
+} from "./client";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -45,17 +49,13 @@ export async function checkRateLimit(
   windowSeconds: number = 60,
 ): Promise<RateLimitResult> {
   const redisKey = `ratelimit:${key}`;
-  const isServerlessWithoutTcpRedis =
-    Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) &&
-    (!process.env.REDIS_URL ||
-      process.env.REDIS_URL.includes("localhost") ||
-      process.env.REDIS_URL.includes("127.0.0.1"));
 
   if (process.env.NODE_ENV === "test") {
     return checkMemoryRateLimit(redisKey, limit, windowSeconds);
   }
 
-  if (!upstashRedis && (isServerlessWithoutTcpRedis || redis.status === "end")) {
+  const upstash = getUpstashRedis();
+  if (!upstash && (isServerlessWithoutTcpRedis() || redis.status === "end")) {
     return checkMemoryRateLimit(redisKey, limit, windowSeconds);
   }
 
@@ -63,8 +63,8 @@ export async function checkRateLimit(
     let current: number;
     let ttl: number;
 
-    if (upstashRedis) {
-      const [nextCount, existingTtl] = await upstashRedis
+    if (upstash) {
+      const [nextCount, existingTtl] = await upstash
         .pipeline()
         .incr(redisKey)
         .ttl(redisKey)
@@ -73,7 +73,7 @@ export async function checkRateLimit(
       current = nextCount;
       ttl = existingTtl;
       if (current === 1 || ttl < 0) {
-        await upstashRedis.expire(redisKey, windowSeconds);
+        await upstash.expire(redisKey, windowSeconds);
         ttl = windowSeconds;
       }
     } else {

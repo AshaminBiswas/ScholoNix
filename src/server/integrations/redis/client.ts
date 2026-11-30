@@ -1,6 +1,7 @@
 import "server-only";
 import Redis, { type RedisOptions } from "ioredis";
 import { Redis as UpstashRedis } from "@upstash/redis";
+import { getRuntimeEnvVar, isServerlessRuntime } from "@/lib/runtime/cloudflare";
 
 const globalForRedis = globalThis as unknown as {
   redisClient: Redis | undefined;
@@ -30,6 +31,17 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+export function hasExplicitTcpRedisUrl(): boolean {
+  const redisUrl = sanitizeEnvValue(getRuntimeEnvVar("REDIS_URL"));
+  return Boolean(
+    redisUrl && !redisUrl.includes("localhost") && !redisUrl.includes("127.0.0.1"),
+  );
+}
+
+export function isServerlessWithoutTcpRedis(): boolean {
+  return isServerlessRuntime() && !hasExplicitTcpRedisUrl();
+}
+
 /**
  * Resolves Upstash REST credentials from UPSTASH_REDIS_REST_* or Vercel KV aliases.
  */
@@ -38,12 +50,12 @@ export function getUpstashRedisConfig(
 ): UpstashRedisConfig | null {
   const url =
     sanitizeEnvValue(overrides?.url) ??
-    sanitizeEnvValue(process.env.UPSTASH_REDIS_REST_URL) ??
-    sanitizeEnvValue(process.env.KV_REST_API_URL);
+    sanitizeEnvValue(getRuntimeEnvVar("UPSTASH_REDIS_REST_URL")) ??
+    sanitizeEnvValue(getRuntimeEnvVar("KV_REST_API_URL"));
   const token =
     sanitizeEnvValue(overrides?.token) ??
-    sanitizeEnvValue(process.env.UPSTASH_REDIS_REST_TOKEN) ??
-    sanitizeEnvValue(process.env.KV_REST_API_TOKEN);
+    sanitizeEnvValue(getRuntimeEnvVar("UPSTASH_REDIS_REST_TOKEN")) ??
+    sanitizeEnvValue(getRuntimeEnvVar("KV_REST_API_TOKEN"));
 
   if (!url || !token || !isValidHttpUrl(url)) {
     return null;
@@ -86,16 +98,33 @@ if (process.env.NODE_ENV === "development" && upstashRedis) {
   globalForRedis.upstashRedisClient = upstashRedis;
 }
 
+/**
+ * Lazily resolves Upstash Redis client for runtimes (such as Cloudflare Workers)
+ * where Worker bindings/secrets may only become available during request handling.
+ */
+export function getUpstashRedis(): UpstashRedis | null {
+  if (process.env.NODE_ENV === "test") {
+    return null;
+  }
+  if (upstashRedis) {
+    return upstashRedis;
+  }
+  if (globalForRedis.upstashRedisClient) {
+    return globalForRedis.upstashRedisClient;
+  }
+  const created = createUpstashRedisClient();
+  if (created && !isServerlessRuntime()) {
+    globalForRedis.upstashRedisClient = created;
+  }
+  return created;
+}
+
 export { UpstashRedis };
 
 function createRedisClient(): Redis {
-  const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
-  const hasExplicitRedis = Boolean(
-    process.env.REDIS_URL && !process.env.REDIS_URL.includes("localhost") && !process.env.REDIS_URL.includes("127.0.0.1"),
-  );
+  const redisUrl = getRuntimeEnvVar("REDIS_URL") || "redis://localhost:6379";
   const disableRetry =
-    process.env.NODE_ENV === "test" ||
-    (Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) && !hasExplicitRedis);
+    process.env.NODE_ENV === "test" || isServerlessWithoutTcpRedis();
 
   const options: RedisOptions = {
     lazyConnect: true,

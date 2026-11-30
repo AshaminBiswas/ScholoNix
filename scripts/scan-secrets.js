@@ -1,5 +1,5 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
 const secretPatterns = [
   { name: 'Private Key', regex: /-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/i },
@@ -13,7 +13,7 @@ const secretPatterns = [
   { name: 'Exposed Verification/Session Token', regex: /(?:verificationToken|sessionToken)\s*[:=]\s*['"][a-f0-9]{32,}['"]/i },
 ];
 
-const ignoredDirs = new Set(['.git', 'node_modules', '.next', 'dist', 'build', '.gemini']);
+const ignoredDirs = new Set(['.git', 'node_modules', '.next', '.vinext', '.cloudflare', 'dist', 'build', '.gemini']);
 const ignoredFiles = new Set(['.env', '.env.local', 'package-lock.json', 'scan-secrets.js']);
 
 let findings = [];

@@ -10,12 +10,9 @@ import { admissionsRepository } from "@/server/school/admissions-repository";
 import { schoolDashboardService } from "@/server/school/school-dashboard-service";
 import { staffService } from "@/server/school/staff-service";
 import { tenantShardRouter } from "@/server/tenant/shard-router";
-import {
-  createTenantQueue,
-  createTenantWorker,
-  dispatchTenantJob,
-  type TenantJobPayload,
-} from "./index";
+import { hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { isServerlessRuntime } from "@/lib/runtime/cloudflare";
+import type { TenantJobPayload } from "./index";
 
 export type SchoolJobType =
   | "STAFF_PAYROLL_RUN"
@@ -99,8 +96,7 @@ function shouldUseBullMqRuntime(): boolean {
   }
   const redisUrl = process.env.REDIS_URL?.trim();
   if (!redisUrl) return false;
-  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-  if (isServerless && (redisUrl.includes("localhost") || redisUrl.includes("127.0.0.1"))) {
+  if (isServerlessRuntime() && (redisUrl.includes("localhost") || redisUrl.includes("127.0.0.1"))) {
     return false;
   }
   return true;
@@ -258,7 +254,7 @@ export async function processSchoolJobPayload(
         let eligibleAuditLogs = 0;
         let eligibleAttendanceEntries = 0;
 
-        if (process.env.NODE_ENV !== "test" && process.env.DATABASE_URL?.trim()) {
+        if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
           const counts = await tenantShardRouter.runTenantTx(
             schoolId,
             async (tx) => {
@@ -381,6 +377,7 @@ export const schoolJobsService = {
     };
 
     if (shouldUseBullMqRuntime()) {
+      const { createTenantQueue, dispatchTenantJob } = await import("./index");
       const queue = createTenantQueue<typeof fullPayload, SchoolJobType>(JOB_QUEUE_NAME);
       await dispatchTenantJob(queue, input.jobType, fullPayload, {
         jobId: `${actor.schoolId}:${input.jobType}:${cleanKey}`,
@@ -422,9 +419,10 @@ export const schoolJobsService = {
   },
 };
 
-export function startSchoolJobWorkers(
+export async function startSchoolJobWorkers(
   concurrency: number = 8,
-): Worker<TenantJobPayload & { jobType: SchoolJobType; idempotencyKey: string; actor: SchoolJobActor }> {
+): Promise<Worker<TenantJobPayload & { jobType: SchoolJobType; idempotencyKey: string; actor: SchoolJobActor }>> {
+  const { createTenantWorker } = await import("./index");
   return createTenantWorker(
     JOB_QUEUE_NAME,
     async (job) => {

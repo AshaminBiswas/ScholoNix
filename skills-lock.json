@@ -1,6 +1,13 @@
 {
   "version": 2,
   "skills": {
+    "migrate-to-vinext": {
+      "source": "cloudflare/vinext",
+      "commit": "1bbd820e403d5bd5b9e72e528c2c813d74be3eea",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/migrate-to-vinext/SKILL.md",
+      "computedHash": "a989206e5d67f43fc45d4b0c845c802a331d70417bacb3b8c1eed0c14e61a09f"
+    },
     "supabase": {
       "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",

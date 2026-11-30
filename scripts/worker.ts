@@ -3,7 +3,7 @@ import { closeRedisConnection } from "@/server/integrations/redis";
 import { startSchoolJobWorkers } from "@/server/jobs/school-jobs";
 
 const concurrency = Math.max(1, Number(process.env.WORKER_CONCURRENCY || "8"));
-const worker = startSchoolJobWorkers(concurrency);
+const worker = await startSchoolJobWorkers(concurrency);
 
 logger.info({ concurrency }, "[Worker] ScholoNix BullMQ school job worker started");
 

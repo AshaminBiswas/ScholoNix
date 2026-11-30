@@ -7,6 +7,7 @@ import {
   dbRead,
   hasDedicatedReadReplica,
 } from "@/server/database/client";
+import { isCloudflareWorkersRuntime } from "@/lib/runtime/cloudflare";
 import { logger } from "@/lib/logger";
 import { TenantNotFoundError } from "@/lib/errors";
 
@@ -113,6 +114,9 @@ function getOrCreateShardClient(shardKey: string): PrismaClient {
   const targetUrl = shardMap[shardKey];
   if (!targetUrl) {
     return db;
+  }
+  if (isCloudflareWorkersRuntime()) {
+    return createConfiguredPrismaClient(targetUrl);
   }
   const pool = getShardClientPool();
   const existing = pool.get(shardKey);

@@ -4,7 +4,8 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/server/database/client";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { isServerlessRuntime } from "@/lib/runtime/cloudflare";
 import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import {
@@ -123,12 +124,6 @@ let storeMemory: AdmissionsStoreState = {
   activities: [],
 };
 
-function isServerlessRuntime(): boolean {
-  return Boolean(
-    process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME,
-  );
-}
-
 function loadStore(): AdmissionsStoreState {
   if (process.env.NODE_ENV === "test") {
     return storeMemory;
@@ -222,7 +217,7 @@ async function canUsePrisma(): Promise<boolean> {
   if (process.env.NODE_ENV === "test") {
     return false;
   }
-  if (!process.env.DATABASE_URL?.trim()) {
+  if (!hasConfiguredDatabaseUrl()) {
     return false;
   }
   // In serverless production, always fail fast cleanly via handlePrismaError rather than

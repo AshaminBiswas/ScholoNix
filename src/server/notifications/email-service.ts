@@ -1,7 +1,6 @@
 import "server-only";
 import fs from "fs";
 import path from "path";
-import nodemailer from "nodemailer";
 import { maskEmail } from "@/server/security/crypto";
 import { AppError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -79,7 +78,7 @@ export function getSenderAddress(): string {
 /**
  * Creates a configured Nodemailer transporter or returns null if not configured.
  */
-function getTransporter() {
+async function getTransporter() {
   const host = stripSurroundingQuotes(process.env.SMTP_HOST || process.env.EMAIL_HOST);
   const port = parseInt(
     stripSurroundingQuotes(process.env.SMTP_PORT || process.env.EMAIL_PORT) || "587",
@@ -92,6 +91,8 @@ function getTransporter() {
     return null;
   }
 
+  const nodemailerModule = await import("nodemailer");
+  const nodemailer = nodemailerModule.default ?? nodemailerModule;
   return nodemailer.createTransport({
     host,
     port,
@@ -118,7 +119,7 @@ export async function sendOtpEmail(params: SendOtpEmailParams): Promise<{
   }
 
   const fromAddress = getSenderAddress();
-  const transporter = getTransporter();
+  const transporter = await getTransporter();
 
   const subjectMap = {
     REGISTRATION: "ScholoNix — Verify Your Email Address",
@@ -369,7 +370,7 @@ export async function sendTransactionalEmail(params: {
   }
 
   const fromAddress = getSenderAddress();
-  const transporter = getTransporter();
+  const transporter = await getTransporter();
   const html =
     params.html ||
     `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827">${params.text

@@ -1,5 +1,10 @@
 import "server-only";
-import { isUpstashConfigured, redis, upstashRedis } from "./client";
+import {
+  getUpstashRedis,
+  isServerlessWithoutTcpRedis,
+  isUpstashConfigured,
+  redis,
+} from "./client";
 
 export interface RedisHealthResult {
   status: "healthy" | "unhealthy";
@@ -13,13 +18,10 @@ export interface RedisHealthResult {
  */
 export async function checkRedisHealth(): Promise<RedisHealthResult> {
   const startTime = Date.now();
-  const activeProvider: "upstash" | "ioredis" | "unconfigured" = upstashRedis
+  const upstash = getUpstashRedis();
+  const activeProvider: "upstash" | "ioredis" | "unconfigured" = upstash
     ? "upstash"
-    : process.env.NODE_ENV === "test" ||
-        (Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) &&
-          (!process.env.REDIS_URL ||
-            process.env.REDIS_URL.includes("localhost") ||
-            process.env.REDIS_URL.includes("127.0.0.1")))
+    : process.env.NODE_ENV === "test" || isServerlessWithoutTcpRedis()
       ? "unconfigured"
       : "ioredis";
 
@@ -35,8 +37,8 @@ export async function checkRedisHealth(): Promise<RedisHealthResult> {
   }
 
   try {
-    const pong = upstashRedis
-      ? await upstashRedis.ping()
+    const pong = upstash
+      ? await upstash.ping()
       : await (async () => {
           if (redis.status === "wait") {
             await redis.connect();
