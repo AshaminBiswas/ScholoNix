@@ -48,6 +48,18 @@ import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { CountryCodeSelect, COUNTRIES } from "@/components/ui/country-code-select";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import type {
+  RegistrationDocumentType,
+  SchoolRegistrationDocumentInput,
+} from "@/modules/schools/schemas/registration";
+
+const REG_DOC_TYPE_OPTIONS: Array<{ value: RegistrationDocumentType; label: string }> = [
+  { value: "GOVT_REGISTRATION_CERTIFICATE", label: "Government Registration Certificate" },
+  { value: "UDISE_CERTIFICATE", label: "U-DISE Code Certificate" },
+  { value: "AFFILIATION_CERTIFICATE", label: "Board Affiliation Certificate" },
+  { value: "TRUST_SOCIETY_DEED", label: "Trust / Society Registration Deed" },
+  { value: "OTHER", label: "Other Supporting Document" },
+];
 
 const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -244,6 +256,8 @@ export function RegisterSchoolPage() {
     name: "",
     category: "Co-Educational School",
     affiliationBoard: "CBSE",
+    govtRegistrationNo: "",
+    udiseCode: "",
     contactPhone: "",
     website: "",
     addressLine: "",
@@ -253,7 +267,12 @@ export function RegisterSchoolPage() {
     pinCode: "",
     country: "India",
     logoUrl: "",
+    registrationDocuments: [] as SchoolRegistrationDocumentInput[],
   });
+  const [selectedDocType, setSelectedDocType] = useState<RegistrationDocumentType>(
+    "GOVT_REGISTRATION_CERTIFICATE",
+  );
+  const [isUploadingRegDoc, setIsUploadingRegDoc] = useState(false);
 
   // Step 2: Administrator Details
   const [admin, setAdmin] = useState({
@@ -373,7 +392,17 @@ export function RegisterSchoolPage() {
       const saved = localStorage.getItem("school_registration_draft");
       if (saved) {
         const draft = JSON.parse(saved);
-        if (draft.institution) setInstitution(draft.institution);
+        if (draft.institution) {
+          setInstitution((prev) => ({
+            ...prev,
+            ...draft.institution,
+            govtRegistrationNo: draft.institution.govtRegistrationNo || "",
+            udiseCode: draft.institution.udiseCode || "",
+            registrationDocuments: Array.isArray(draft.institution.registrationDocuments)
+              ? draft.institution.registrationDocuments
+              : [],
+          }));
+        }
         if (draft.admin) setAdmin(draft.admin);
         if (draft.selectedPlan) setSelectedPlan(draft.selectedPlan);
         if (draft.billingCycle) setBillingCycle(draft.billingCycle);
@@ -528,6 +557,12 @@ export function RegisterSchoolPage() {
   // Step 1 validation
   const validateStep1 = () => {
     if (!institution.name.trim()) return "Please enter School / Institution Name";
+    if (
+      institution.udiseCode.trim() &&
+      !/^\d{11}$/.test(institution.udiseCode.replace(/\s+/g, "").trim())
+    ) {
+      return "U-DISE Code must be an 11-digit numeric code (e.g. 09100100101)";
+    }
     if (!institution.contactPhone.trim()) return "Please enter School Contact Phone";
     if (!institution.addressLine.trim()) return "Please enter Address Line";
     if (!institution.city.trim()) return "Please enter City";
@@ -956,6 +991,68 @@ export function RegisterSchoolPage() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleRegistrationDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (institution.registrationDocuments.length >= 6) {
+      setErrorMessage("Maximum 6 supporting documents can be attached during registration.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage("Supporting document exceeds the 5 MB upload limit.");
+      return;
+    }
+
+    setErrorMessage(null);
+    setIsUploadingRegDoc(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("documentType", selectedDocType);
+      const matchedLabel =
+        REG_DOC_TYPE_OPTIONS.find((opt) => opt.value === selectedDocType)?.label ||
+        "Supporting Registration Document";
+      formData.append("documentLabel", matchedLabel);
+      if (registrationSessionId) {
+        formData.append("registrationSessionId", registrationSessionId);
+      }
+
+      const res = await fetch("/api/auth/register-school/documents", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.document) {
+        throw new Error(json?.error?.message || "Failed to upload registration document.");
+      }
+
+      setInstitution((prev) => ({
+        ...prev,
+        registrationDocuments: [
+          ...prev.registrationDocuments,
+          json.document as SchoolRegistrationDocumentInput,
+        ],
+      }));
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Failed to upload registration document.",
+      );
+    } finally {
+      setIsUploadingRegDoc(false);
+    }
+  };
+
+  const handleRemoveRegDoc = (storageKey: string) => {
+    setInstitution((prev) => ({
+      ...prev,
+      registrationDocuments: prev.registrationDocuments.filter(
+        (doc) => doc.storageKey !== storageKey,
+      ),
+    }));
   };
 
   return (
@@ -1397,6 +1494,58 @@ export function RegisterSchoolPage() {
                         </div>
                       </div>
 
+                      {/* Government Registration & U-DISE Code */}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="register-govt-reg-no"
+                            className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                          >
+                            Government Registration No{" "}
+                            <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                              (Optional)
+                            </span>
+                          </Label>
+                          <Input
+                            id="register-govt-reg-no"
+                            placeholder="e.g. REG/EDU/2024/004512"
+                            maxLength={80}
+                            value={institution.govtRegistrationNo}
+                            onChange={(e) =>
+                              setInstitution({
+                                ...institution,
+                                govtRegistrationNo: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="register-udise-code"
+                            className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                          >
+                            U-DISE Code{" "}
+                            <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                              (Optional · 11 digits)
+                            </span>
+                          </Label>
+                          <Input
+                            id="register-udise-code"
+                            inputMode="numeric"
+                            placeholder="e.g. 09100100101"
+                            maxLength={11}
+                            value={institution.udiseCode}
+                            onChange={(e) =>
+                              setInstitution({
+                                ...institution,
+                                udiseCode: e.target.value.replace(/\D/g, "").slice(0, 11),
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+
                       {/* Official Website */}
                       <div className="space-y-1.5">
                         <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1594,6 +1743,97 @@ export function RegisterSchoolPage() {
                             </p>
                           </div>
                         </div>
+                      </div>
+
+                      {/* Related Registration Documents */}
+                      <div className="space-y-2.5 pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              Related Registration Documents{" "}
+                              <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                                (Optional)
+                              </span>
+                            </Label>
+                            <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                              Upload Government Registration certificate, U-DISE certificate, or board affiliation proof (PDF, JPG, PNG, WEBP • Max 5 MB).
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[14px] border border-[#D6DBF0] bg-[#F7F9FE] p-3.5 dark:border-[#2C3159] dark:bg-[#10132C]">
+                          <div className="flex-1">
+                            <Select
+                              aria-label="Registration Document Type"
+                              value={selectedDocType}
+                              onChange={(e) =>
+                                setSelectedDocType(e.target.value as RegistrationDocumentType)
+                              }
+                              options={REG_DOC_TYPE_OPTIONS}
+                            />
+                          </div>
+
+                          <label
+                            className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#C8B8FF] dark:border-[#4B3D91] bg-[#EDE7FF] dark:bg-[#251D4A] px-4 py-2.5 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#DDD2FE] dark:hover:bg-[#3A2D75] ${
+                              isUploadingRegDoc ? "opacity-60 pointer-events-none" : ""
+                            }`}
+                          >
+                            {isUploadingRegDoc ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Upload className="h-4 w-4" />
+                            )}
+                            <span>
+                              {isUploadingRegDoc ? "Uploading..." : "Upload Document"}
+                            </span>
+                            <input
+                              type="file"
+                              aria-label="Upload Registration Document"
+                              accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              disabled={isUploadingRegDoc}
+                              onChange={handleRegistrationDocUpload}
+                            />
+                          </label>
+                        </div>
+
+                        {institution.registrationDocuments.length > 0 && (
+                          <ul className="space-y-2">
+                            {institution.registrationDocuments.map((doc) => {
+                              const kb = Math.max(1, Math.round(doc.sizeBytes / 1024));
+                              const sizeText =
+                                kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+                              return (
+                                <li
+                                  key={doc.storageKey}
+                                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#D9DDF0] bg-white px-3.5 py-2.5 text-xs dark:border-[#2C3159] dark:bg-[#171B38]"
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                                      <FileText className="h-4 w-4" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                                        {doc.documentLabel}
+                                      </p>
+                                      <p className="text-[11px] font-medium text-[#4D5072] truncate dark:text-[#B4B9DA]">
+                                        {doc.fileName} &middot; {sizeText}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${doc.fileName}`}
+                                    onClick={() => handleRemoveRegDoc(doc.storageKey)}
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E6F5] text-[#4D5072] hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:border-[#2C3159] dark:text-[#B4B9DA] dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
                       </div>
 
                       {/* Form Actions */}
@@ -2738,6 +2978,26 @@ export function RegisterSchoolPage() {
                               <span>Board / Affiliation</span>
                               <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
                                 {institution.affiliationBoard}
+                              </strong>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
+                              <span>Govt. Registration No</span>
+                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                                {institution.govtRegistrationNo || "Not provided"}
+                              </strong>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
+                              <span>U-DISE Code</span>
+                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold font-mono">
+                                {institution.udiseCode || "Not provided"}
+                              </strong>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
+                              <span>Uploaded Documents</span>
+                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                                {institution.registrationDocuments.length > 0
+                                  ? `${institution.registrationDocuments.length} file(s)`
+                                  : "None attached"}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">

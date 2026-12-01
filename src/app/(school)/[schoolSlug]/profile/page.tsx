@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { authRepository } from "@/server/auth/auth-repository";
 import { buildSchoolShellProps } from "@/modules/school/utils/shell-props";
 import { SchoolProfileView } from "@/modules/school/components/school-profile-view";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
@@ -38,6 +39,9 @@ export default async function SchoolProfilePage({ params }: SchoolProfilePagePro
   }
 
   const { school, user } = buildSchoolShellProps(access.school, access.session.user);
+  const registrationDocuments = await authRepository.listSchoolRegistrationDocuments(
+    access.school.id,
+  );
 
   return (
     <SchoolProfileView
@@ -51,6 +55,8 @@ export default async function SchoolProfilePage({ params }: SchoolProfilePagePro
         code: access.school.code || "",
         category: access.school.category || "Co-Educational School",
         affiliationBoard: access.school.affiliationBoard || "CBSE",
+        govtRegistrationNo: access.school.govtRegistrationNo ?? null,
+        udiseCode: access.school.udiseCode ?? null,
         contactPhone: access.school.contactPhone ?? null,
         contactEmail: access.school.contactEmail ?? null,
         website: access.school.website ?? null,
@@ -61,6 +67,14 @@ export default async function SchoolProfilePage({ params }: SchoolProfilePagePro
         country: access.school.country || "India",
         status: access.school.status || "TRIAL",
         plan: access.school.plan ?? null,
+        registrationDocuments: registrationDocuments.map((d) => ({
+          id: d.id,
+          documentType: d.documentType,
+          documentLabel: d.documentLabel,
+          fileName: d.fileName,
+          sizeBytes: d.sizeBytes,
+          verificationStatus: d.verificationStatus,
+        })),
       }}
     />
   );

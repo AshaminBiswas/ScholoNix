@@ -74,6 +74,10 @@ import {
   PlatformUsersTab,
 } from "./platform-operations-tabs";
 import { PlatformCompanyOpsTab } from "./platform-company-ops-tabs";
+import {
+  PlatformEmployeesTab,
+  type EmployeesSubView,
+} from "./platform-employees-tab";
 import { formatDateShort } from "./platform-shared";
 
 interface CompanyAdminPanelProps {
@@ -142,6 +146,7 @@ export function CompanyAdminPanel({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [provisionModalOpen, setProvisionModalOpen] = useState(false);
+  const [employeesSubView, setEmployeesSubView] = useState<EmployeesSubView>("all");
 
   const showToast = (type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -363,6 +368,13 @@ export function CompanyAdminPanel({
         : "text-[#383A63] hover:bg-white/80 hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:bg-[#1B1F3F] dark:hover:text-[#F3F5FF]"
     }`;
 
+  const subBtnCls = (isActive: boolean) =>
+    `w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+      isActive
+        ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
+        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+    }`;
+
   const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex h-full flex-col justify-between p-3.5 overflow-y-auto no-scrollbar">
       <div className="space-y-3.5">
@@ -440,19 +452,70 @@ export function CompanyAdminPanel({
               { tab: "tasks", label: "Tasks", icon: <CheckSquare className="h-4 w-4 shrink-0" /> },
             ] as const
           ).map((item) => (
-            <button
-              key={item.tab}
-              type="button"
-              title={item.label}
-              aria-current={activeTab === item.tab ? "page" : undefined}
-              onClick={() => navigateTab(item.tab)}
-              className={navBtnCls(activeTab === item.tab)}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                {item.icon}
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </span>
-            </button>
+            <div key={item.tab}>
+              <button
+                type="button"
+                title={item.label}
+                aria-current={activeTab === item.tab ? "page" : undefined}
+                onClick={() => {
+                  if (item.tab === "employees") {
+                    setEmployeesSubView("all");
+                  }
+                  navigateTab(item.tab);
+                }}
+                className={navBtnCls(activeTab === item.tab)}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {item.icon}
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </span>
+              </button>
+
+              {item.tab === "employees" && activeTab === "employees" && !collapsed && (
+                <div className="ml-5 mt-1 space-y-0.5 border-l border-[#DDD6FE] pl-2.5 dark:border-[#322960]">
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesSubView("all")}
+                    className={subBtnCls(employeesSubView === "all")}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
+                    <span className="truncate">All Employees</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesSubView("add")}
+                    className={subBtnCls(employeesSubView === "add")}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
+                    <span className="truncate">Add Employee</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesSubView("departments")}
+                    className={subBtnCls(employeesSubView === "departments")}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
+                    <span className="truncate">Departments</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesSubView("designations")}
+                    className={subBtnCls(employeesSubView === "designations")}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
+                    <span className="truncate">Designations</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEmployeesSubView("org-chart")}
+                    className={subBtnCls(employeesSubView === "org-chart")}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
+                    <span className="truncate">Organization Chart</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ))}
 
           {/* Clients Accordion (Schools & Global Users) */}
@@ -1052,8 +1115,17 @@ export function CompanyAdminPanel({
             />
           )}
 
-          {(activeTab === "employees" ||
-            activeTab === "recruitment" ||
+          {activeTab === "employees" && (
+            <PlatformEmployeesTab
+              currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
+              activeSubView={employeesSubView}
+              onChangeSubView={setEmployeesSubView}
+              onNavigateTab={navigateTab}
+              onToast={showToast}
+            />
+          )}
+
+          {(activeTab === "recruitment" ||
             activeTab === "attendance" ||
             activeTab === "leaves" ||
             activeTab === "payroll" ||

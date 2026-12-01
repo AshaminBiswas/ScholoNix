@@ -301,6 +301,183 @@ export const platformContactOtpVerifySchema = z.object({
   phone: z.string().trim().max(20).optional().or(z.literal("")),
 });
 
+export const platformEmployeeProfileDataSchema = z
+  .object({
+    dateOfBirth: z.string().trim().max(32).optional(),
+    gender: z.string().trim().max(40).optional(),
+    maritalStatus: z.string().trim().max(40).optional(),
+    bloodGroup: z.string().trim().max(16).optional(),
+    personalEmail: z.string().trim().max(255).optional(),
+    employmentType: z.string().trim().max(50).optional(),
+    address: z
+      .object({
+        line1: z.string().trim().max(300).optional(),
+        city: z.string().trim().max(100).optional(),
+        state: z.string().trim().max(100).optional(),
+        pinCode: z.string().trim().max(20).optional(),
+      })
+      .optional(),
+    emergencyContact: z
+      .object({
+        name: z.string().trim().max(120).optional(),
+        relationship: z.string().trim().max(60).optional(),
+        phone: z.string().trim().max(30).optional(),
+      })
+      .optional(),
+    qualifications: z
+      .array(
+        z.object({
+          qualification: z.string().trim().min(1).max(150),
+          institution: z.string().trim().min(1).max(200),
+          boardOrCouncil: z.string().trim().max(120).optional(),
+          passingYear: z.string().trim().min(2).max(16),
+          percentageOrCgpa: z.string().trim().min(1).max(30),
+        }),
+      )
+      .max(20)
+      .optional(),
+    experiences: z
+      .array(
+        z.object({
+          company: z.string().trim().min(1).max(180),
+          jobTitle: z.string().trim().min(1).max(150),
+          employmentType: z.string().trim().max(50).optional(),
+          fromDate: z.string().trim().min(4).max(32),
+          toDate: z.string().trim().min(4).max(32),
+          durationLabel: z.string().trim().max(60).optional(),
+        }),
+      )
+      .max(20)
+      .optional(),
+    noWorkExperience: z.boolean().optional(),
+    academic: z
+      .object({
+        highestQualification: z.string().trim().max(120).optional(),
+        specialization: z.string().trim().max(120).optional(),
+        institution: z.string().trim().max(180).optional(),
+        passingYear: z.string().trim().max(10).optional(),
+        gradeOrCgpa: z.string().trim().max(30).optional(),
+        totalExperienceYears: z.string().trim().max(20).optional(),
+        previousCompany: z.string().trim().max(160).optional(),
+        previousRole: z.string().trim().max(120).optional(),
+        skills: z.string().trim().max(300).optional(),
+      })
+      .optional(),
+    employment: z
+      .object({
+        employeeCode: z.string().trim().max(30).optional(),
+        shift: z.string().trim().max(60).optional(),
+        jobGrade: z.string().trim().max(60).optional(),
+        payrollGroup: z.string().trim().max(80).optional(),
+        salaryType: z.string().trim().max(60).optional(),
+        salaryAmount: z.string().trim().max(40).optional(),
+        currency: z.string().trim().max(24).optional(),
+        payFrequency: z.string().trim().max(40).optional(),
+        probationApplicable: z.boolean().optional(),
+        probationMonths: z.string().trim().max(30).optional(),
+        probationEndDate: z.string().trim().max(32).optional(),
+        isContractEmployee: z.boolean().optional(),
+        contractStartDate: z.string().trim().max(32).optional(),
+        contractEndDate: z.string().trim().max(32).optional(),
+        noticePeriodDays: z.string().trim().max(20).optional(),
+        monthlyCtc: z.string().trim().max(40).optional(),
+      })
+      .optional(),
+    bankAccount: z
+      .object({
+        accountHolderName: z.string().trim().max(150).optional(),
+        bankName: z.string().trim().max(120).optional(),
+        accountNumberLast4: z.string().trim().max(8).optional(),
+        accountNumber: z.string().trim().max(40).optional(),
+        ifscCode: z.string().trim().max(24).optional(),
+        accountType: z.string().trim().max(40).optional(),
+      })
+      .optional(),
+    access: z
+      .object({
+        grantSystemAccess: z.boolean().optional(),
+        portalRole: z.string().trim().max(60).optional(),
+        rolePreset: z.string().trim().max(60).optional(),
+        loginEmail: z.string().trim().max(255).optional(),
+        loginUsername: z.string().trim().max(100).optional(),
+        sendCredentialsEmail: z.boolean().optional(),
+        permissions: z.array(z.string().trim().max(60)).max(25).optional(),
+        requireTwoFactor: z.boolean().optional(),
+      })
+      .optional(),
+    notifications: z
+      .object({
+        email: z.boolean().optional(),
+        inApp: z.boolean().optional(),
+        sms: z.boolean().optional(),
+      })
+      .optional(),
+    workSchedule: z
+      .object({
+        schedule: z.string().trim().max(80).optional(),
+        shift: z.string().trim().max(80).optional(),
+        weeklyOff: z.string().trim().max(60).optional(),
+        workingHoursStart: z.string().trim().max(16).optional(),
+        workingHoursEnd: z.string().trim().max(16).optional(),
+        timeZone: z.string().trim().max(100).optional(),
+      })
+      .optional(),
+    documents: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(80),
+          title: z.string().trim().min(1).max(160),
+          category: z.string().trim().min(1).max(80),
+          fileName: z.string().trim().min(1).max(200),
+          sizeLabel: z.string().trim().max(40).optional(),
+          uploadedAt: z.string().trim().min(4).max(40),
+          verified: z.boolean().optional(),
+          notes: z.string().trim().max(400).optional(),
+        }),
+      )
+      .max(30)
+      .optional(),
+  })
+  .optional();
+
+export const createPlatformEmployeeSchema = z.object({
+  employeeCode: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .or(z.literal("")),
+  fullName: z.string().trim().min(2, "Full name is required").max(255),
+  email: z.string().trim().toLowerCase().email("Valid company email is required").max(255),
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  department: z.string().trim().min(2, "Department is required").max(100),
+  designation: z.string().trim().min(2, "Designation is required").max(120),
+  status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]).default("ACTIVE"),
+  workLocation: z.string().trim().max(120).optional().or(z.literal("")),
+  joinedAt: z.string().trim().max(32).optional().or(z.literal("")),
+  reportingToId: z.string().uuid().optional().nullable().or(z.literal("")),
+  avatarUrl: z.string().max(400_000).optional().nullable().or(z.literal("")),
+  profileData: platformEmployeeProfileDataSchema.nullable(),
+  notes: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+export const updatePlatformEmployeeSchema = z.object({
+  id: z.string().uuid(),
+  employeeCode: z.string().trim().min(2).max(30).optional(),
+  fullName: z.string().trim().min(2).max(255).optional(),
+  email: z.string().trim().toLowerCase().email().max(255).optional(),
+  phone: z.string().trim().max(30).optional().nullable().or(z.literal("")),
+  department: z.string().trim().min(2).max(100).optional(),
+  designation: z.string().trim().min(2).max(120).optional(),
+  status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]).optional(),
+  workLocation: z.string().trim().max(120).optional().nullable().or(z.literal("")),
+  joinedAt: z.string().trim().max(32).optional().nullable().or(z.literal("")),
+  reportingToId: z.string().uuid().optional().nullable().or(z.literal("")),
+  avatarUrl: z.string().max(400_000).optional().nullable().or(z.literal("")),
+  profileData: platformEmployeeProfileDataSchema.nullable(),
+  notes: z.string().trim().max(1000).optional().nullable().or(z.literal("")),
+});
+
 export type ProvisionSchoolInput = z.input<typeof provisionSchoolSchema>;
 export type UpdatePlatformSchoolInput = z.infer<typeof updatePlatformSchoolSchema>;
 export type CreatePlatformSchoolUserInput = z.input<typeof createPlatformSchoolUserSchema>;
@@ -322,3 +499,5 @@ export type PlatformPasskeyRegisterInput = z.infer<typeof platformPasskeyRegiste
 export type PlatformPasskeyVerifyInput = z.infer<typeof platformPasskeyVerifySchema>;
 export type PlatformContactOtpSendInput = z.infer<typeof platformContactOtpSendSchema>;
 export type PlatformContactOtpVerifyInput = z.infer<typeof platformContactOtpVerifySchema>;
+export type CreatePlatformEmployeeInput = z.input<typeof createPlatformEmployeeSchema>;
+export type UpdatePlatformEmployeeInput = z.infer<typeof updatePlatformEmployeeSchema>;

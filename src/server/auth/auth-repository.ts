@@ -47,6 +47,21 @@ export interface UserRecord {
   school?: SchoolRecord | null;
 }
 
+export interface SchoolRegistrationDocumentRecord {
+  id: string;
+  schoolId: string;
+  documentType: string;
+  documentLabel: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  storageKey: string;
+  storageProvider: string;
+  fileUrl?: string | null;
+  verificationStatus: string;
+  createdAt: Date | string;
+}
+
 export interface SchoolRecord {
   id: string;
   name: string;
@@ -55,6 +70,8 @@ export interface SchoolRecord {
   code: string;
   category?: string | null;
   affiliationBoard?: string | null;
+  govtRegistrationNo?: string | null;
+  udiseCode?: string | null;
   contactPhone?: string | null;
   contactEmail?: string | null;
   website?: string | null;
@@ -76,6 +93,7 @@ export interface SchoolRecord {
   onboardingStep?: number;
   onboardingDone?: boolean;
   trialEndsAt?: Date | string | null;
+  registrationDocuments?: SchoolRegistrationDocumentRecord[];
   createdAt: Date;
   updatedAt?: Date | null;
 }
@@ -1250,6 +1268,8 @@ export const authRepository = {
       code: string;
       category: string;
       affiliationBoard?: string;
+      govtRegistrationNo?: string;
+      udiseCode?: string;
       contactPhone?: string;
       contactEmail?: string;
       website?: string;
@@ -1258,7 +1278,18 @@ export const authRepository = {
       state?: string;
       pinCode?: string;
       country?: string;
+      logoUrl?: string;
       plan?: string;
+      registrationDocuments?: Array<{
+        documentType: string;
+        documentLabel: string;
+        fileName: string;
+        mimeType: string;
+        sizeBytes: number;
+        storageKey: string;
+        storageProvider: string;
+        fileUrl?: string | null;
+      }>;
     };
     user: {
       name: string;
@@ -1276,6 +1307,23 @@ export const authRepository = {
     const resolvedUniqueId =
       params.school.uniqueId?.trim().toUpperCase() || generateSchoolUniqueIdCandidate();
 
+    const docRecords: SchoolRegistrationDocumentRecord[] = (
+      params.school.registrationDocuments ?? []
+    ).map((doc) => ({
+      id: randomUUID(),
+      schoolId,
+      documentType: doc.documentType,
+      documentLabel: doc.documentLabel,
+      fileName: doc.fileName,
+      mimeType: doc.mimeType,
+      sizeBytes: doc.sizeBytes,
+      storageKey: doc.storageKey,
+      storageProvider: doc.storageProvider,
+      fileUrl: doc.fileUrl ?? null,
+      verificationStatus: "PENDING",
+      createdAt: now,
+    }));
+
     const schoolRecord: SchoolRecord = {
       id: schoolId,
       name: params.school.name.trim(),
@@ -1284,6 +1332,8 @@ export const authRepository = {
       code: params.school.code.trim(),
       category: params.school.category,
       affiliationBoard: params.school.affiliationBoard || "CBSE",
+      govtRegistrationNo: params.school.govtRegistrationNo?.trim() || null,
+      udiseCode: params.school.udiseCode?.trim() || null,
       contactPhone: params.school.contactPhone || null,
       contactEmail: params.school.contactEmail || null,
       website: params.school.website || null,
@@ -1292,8 +1342,10 @@ export const authRepository = {
       state: params.school.state || null,
       pinCode: params.school.pinCode || null,
       country: params.school.country || "India",
+      logoUrl: params.school.logoUrl || null,
       status: "TRIAL",
       plan: params.school.plan || "starter",
+      registrationDocuments: docRecords,
       createdAt: now,
     };
 
@@ -1317,6 +1369,8 @@ export const authRepository = {
     if (await isPrismaWorking()) {
       try {
         const result = await (db as any).$transaction(async (tx: any) => {
+          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+
           const createdSchool = await tx.school.create({
             data: {
               id: schoolId,
@@ -1326,6 +1380,8 @@ export const authRepository = {
               code: schoolRecord.code,
               category: schoolRecord.category,
               affiliationBoard: schoolRecord.affiliationBoard,
+              govtRegistrationNo: schoolRecord.govtRegistrationNo,
+              udiseCode: schoolRecord.udiseCode,
               contactPhone: schoolRecord.contactPhone || "",
               contactEmail: schoolRecord.contactEmail,
               website: schoolRecord.website,
@@ -1334,9 +1390,28 @@ export const authRepository = {
               state: schoolRecord.state || "",
               pinCode: schoolRecord.pinCode || "",
               country: schoolRecord.country,
+              logoUrl: schoolRecord.logoUrl,
               status: "TRIAL",
             },
           });
+
+          if (docRecords.length > 0 && tx.schoolRegistrationDocument) {
+            await tx.schoolRegistrationDocument.createMany({
+              data: docRecords.map((doc) => ({
+                id: doc.id,
+                schoolId: createdSchool.id,
+                documentType: doc.documentType,
+                documentLabel: doc.documentLabel,
+                fileName: doc.fileName,
+                mimeType: doc.mimeType,
+                sizeBytes: doc.sizeBytes,
+                storageKey: doc.storageKey,
+                storageProvider: doc.storageProvider,
+                fileUrl: doc.fileUrl,
+                verificationStatus: doc.verificationStatus,
+              })),
+            });
+          }
 
           const createdUser = await tx.user.create({
             data: {
@@ -1358,7 +1433,10 @@ export const authRepository = {
           return { createdSchool, createdUser };
         });
 
-        const createdSchoolRecord = result.createdSchool as unknown as SchoolRecord;
+        const createdSchoolRecord: SchoolRecord = {
+          ...(result.createdSchool as unknown as SchoolRecord),
+          registrationDocuments: docRecords,
+        };
         const createdUserRecord = {
           ...(result.createdUser as unknown as UserRecord),
           school: createdSchoolRecord,
@@ -1723,6 +1801,28 @@ export const authRepository = {
 
   commitPlatformAuthStore(): void {
     saveStore(storeMemory);
+  },
+
+  async listSchoolRegistrationDocuments(
+    schoolId: string,
+  ): Promise<SchoolRegistrationDocumentRecord[]> {
+    if (!schoolId) return [];
+    if (await isPrismaWorking()) {
+      try {
+        const rows = await (db as any).$transaction(async (tx: any) => {
+          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          if (!tx.schoolRegistrationDocument) return [];
+          return tx.schoolRegistrationDocument.findMany({
+            where: { schoolId },
+            orderBy: { createdAt: "desc" },
+          });
+        });
+        return rows as SchoolRegistrationDocumentRecord[];
+      } catch {
+        // Fallback below if table not present
+      }
+    }
+    return storeMemory.schools[schoolId]?.registrationDocuments ?? [];
   },
 
   async canUsePrismaForPlatform(): Promise<boolean> {

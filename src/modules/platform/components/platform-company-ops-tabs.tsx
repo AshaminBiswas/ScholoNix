@@ -15,11 +15,9 @@ import {
   Receipt,
   TrendingUp,
   UserPlus,
-  Users,
 } from "lucide-react";
 import {
   SAAS_PLAN_CATALOG,
-  type PlatformAdminRecord,
   type PlatformOverviewData,
   type PlatformSchoolEntry,
   type PlatformTab,
@@ -27,7 +25,6 @@ import {
 import { exportRowsToCsv, formatDateShort, formatInrFromPaise } from "./platform-shared";
 
 type OpsTabKey =
-  | "employees"
   | "recruitment"
   | "attendance"
   | "leaves"
@@ -70,18 +67,6 @@ const OPS_CONFIGS: Record<
   Exclude<OpsTabKey, "sales" | "reports">,
   OpsModuleConfig
 > = {
-  employees: {
-    title: "Company Employees & Departments",
-    subtitle: "Manage internal ScholoNix workforce records alongside active Company Admins.",
-    emptyTitle: "No additional employee records logged in this session",
-    emptyDesc: "Active platform team members appear automatically above. Add department staff records as needed.",
-    addLabel: "Add Employee Record",
-    titlePlaceholder: "Full name (e.g., Operations Specialist)",
-    subtitlePlaceholder: "Department & role (e.g., Onboarding · Mumbai)",
-    categories: ["Engineering", "Operations", "Sales", "Support", "Finance"],
-    statuses: ["ACTIVE", "ONBOARDING", "ON_LEAVE"],
-    icon: <Users className="h-5 w-5" />,
-  },
   recruitment: {
     title: "Recruitment & Open Positions",
     subtitle: "Track company hiring requisitions, interviews, and candidate pipelines.",
@@ -196,8 +181,6 @@ export function PlatformCompanyOpsTab({
   onToast: (type: "success" | "error", text: string) => void;
 }) {
   const [recordsByTab, setRecordsByTab] = useState<Record<string, OpsRecordItem[]>>({});
-  const [admins, setAdmins] = useState<PlatformAdminRecord[]>([]);
-  const [loadingAdmins, setLoadingAdmins] = useState(false);
 
   const [titleInput, setTitleInput] = useState("");
   const [subtitleInput, setSubtitleInput] = useState("");
@@ -211,17 +194,6 @@ export function PlatformCompanyOpsTab({
     setCategoryInput("");
     setAmountRupeesInput("");
     setStatusFilter("ALL");
-
-    if (tab === "employees") {
-      setLoadingAdmins(true);
-      fetch("/api/platform/admins", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => {
-          if (j?.success && Array.isArray(j.admins)) setAdmins(j.admins);
-        })
-        .catch(() => {})
-        .finally(() => setLoadingAdmins(false));
-    }
   }, [tab]);
 
   const currentRecords = useMemo(() => recordsByTab[tab] ?? [], [recordsByTab, tab]);
@@ -514,58 +486,7 @@ export function PlatformCompanyOpsTab({
             <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">{cfg.subtitle}</p>
           </div>
         </div>
-        {tab === "employees" && (
-          <button
-            type="button"
-            onClick={() => onNavigateTab("admins")}
-            className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
-          >
-            <span>Manage Company Admins</span>
-          </button>
-        )}
       </div>
-
-      {tab === "employees" && (
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              Registered Platform Team ({admins.length})
-            </h3>
-            {loadingAdmins && (
-              <span className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
-                Loading...
-              </span>
-            )}
-          </div>
-          {admins.length === 0 ? (
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
-              Company Admins appear here when loaded by a Super Admin.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {admins.map((a) => (
-                <div
-                  key={a.id}
-                  className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]"
-                >
-                  <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
-                    {a.name}
-                  </p>
-                  <p className="text-[11px] text-[#4D5072] truncate dark:text-[#9DA6CC]">{a.email}</p>
-                  <div className="mt-2 flex items-center justify-between text-[10px] font-bold">
-                    <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
-                      {a.role}
-                    </span>
-                    <span className="text-[#76799C] dark:text-[#9DA6CC]">
-                      {a.department || "Executive"}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {/* Interactive Create Form */}
       <form onSubmit={handleAddRecord} className={`${CARD_SURFACE} p-5 space-y-3`}>

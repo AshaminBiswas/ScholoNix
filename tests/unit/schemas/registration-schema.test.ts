@@ -11,6 +11,8 @@ describe("School Registration Schemas", () => {
       name: "Synthetic Test Academy",
       category: "Co-Educational School",
       affiliationBoard: "CBSE",
+      govtRegistrationNo: "REG/EDU/2026/00123",
+      udiseCode: "09100100101",
       contactPhone: "+91 98765 43210",
       website: "https://www.synthetic-test.example",
       addressLine: "Plot 1, Test Road",
@@ -19,10 +21,57 @@ describe("School Registration Schemas", () => {
       state: "Uttar Pradesh",
       pinCode: "201301",
       country: "India",
+      registrationDocuments: [
+        {
+          documentType: "UDISE_CERTIFICATE",
+          documentLabel: "U-DISE Code Certificate",
+          fileName: "udise-cert.pdf",
+          mimeType: "application/pdf",
+          sizeBytes: 12048,
+          storageKey: "schools/registration-pending/sess_demo123/udise.pdf",
+          storageProvider: "memory",
+        },
+      ],
     };
 
     const parsed = institutionDetailsSchema.safeParse(validData);
     expect(parsed.success).toBe(true);
+  });
+
+  it("rejects non-11-digit U-DISE codes and unsafe registration document storage keys", () => {
+    const badUdise = institutionDetailsSchema.safeParse({
+      name: "Synthetic Test Academy",
+      category: "Co-Educational School",
+      udiseCode: "12345",
+      contactPhone: "+91 98765 43210",
+      addressLine: "Plot 1, Test Road",
+      city: "Testpur",
+      state: "Uttar Pradesh",
+      pinCode: "201301",
+    });
+    expect(badUdise.success).toBe(false);
+
+    const badDocKey = institutionDetailsSchema.safeParse({
+      name: "Synthetic Test Academy",
+      category: "Co-Educational School",
+      contactPhone: "+91 98765 43210",
+      addressLine: "Plot 1, Test Road",
+      city: "Testpur",
+      state: "Uttar Pradesh",
+      pinCode: "201301",
+      registrationDocuments: [
+        {
+          documentType: "OTHER",
+          documentLabel: "Other",
+          fileName: "hack.pdf",
+          mimeType: "application/pdf",
+          sizeBytes: 1024,
+          storageKey: "schools/other-tenant/secret.pdf",
+          storageProvider: "memory",
+        },
+      ],
+    });
+    expect(badDocKey.success).toBe(false);
   });
 
   it("rejects invalid Indian PIN codes", () => {

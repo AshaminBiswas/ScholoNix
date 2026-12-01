@@ -2,6 +2,41 @@ import { z } from "zod";
 
 const phoneRegex = /^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/;
 const pinCodeRegex = /^[1-9][0-9]{5}$/;
+const udiseCodeRegex = /^\d{11}$/;
+
+export const REGISTRATION_DOCUMENT_TYPES = [
+  "GOVT_REGISTRATION_CERTIFICATE",
+  "UDISE_CERTIFICATE",
+  "AFFILIATION_CERTIFICATE",
+  "TRUST_SOCIETY_DEED",
+  "OTHER",
+] as const;
+
+export type RegistrationDocumentType = (typeof REGISTRATION_DOCUMENT_TYPES)[number];
+
+export const schoolRegistrationDocumentSchema = z.object({
+  documentType: z.enum(REGISTRATION_DOCUMENT_TYPES),
+  documentLabel: z.string().trim().min(2).max(160),
+  fileName: z.string().trim().min(1).max(255),
+  mimeType: z.enum(["application/pdf", "image/jpeg", "image/png", "image/webp"]),
+  sizeBytes: z.number().int().positive().max(5 * 1024 * 1024),
+  storageKey: z
+    .string()
+    .trim()
+    .min(10)
+    .max(500)
+    .refine(
+      (key) =>
+        key.startsWith("schools/registration-pending/") &&
+        !key.includes("..") &&
+        !key.includes("\\"),
+      { message: "Invalid registration document storage reference." },
+    ),
+  storageProvider: z.enum(["imagekit", "r2", "local", "memory"]),
+  fileUrl: z.string().trim().max(1000).optional().nullable(),
+});
+
+export type SchoolRegistrationDocumentInput = z.infer<typeof schoolRegistrationDocumentSchema>;
 
 export const institutionDetailsSchema = z.object({
   name: z
@@ -13,6 +48,20 @@ export const institutionDetailsSchema = z.object({
     .min(1, "Please select a school type or category")
     .default("Co-Educational School"),
   affiliationBoard: z.string().optional().default("CBSE"),
+  govtRegistrationNo: z
+    .string()
+    .trim()
+    .max(80, "Government Registration No cannot exceed 80 characters")
+    .optional()
+    .or(z.literal("")),
+  udiseCode: z
+    .string()
+    .trim()
+    .refine((val) => !val || udiseCodeRegex.test(val.replace(/\s+/g, "")), {
+      message: "U-DISE Code must be an 11-digit numeric code (e.g. 09100100101)",
+    })
+    .optional()
+    .or(z.literal("")),
   contactPhone: z
     .string()
     .min(10, "Please enter a valid contact phone number")
@@ -34,6 +83,7 @@ export const institutionDetailsSchema = z.object({
   }),
   country: z.string().default("India"),
   logoUrl: z.string().optional().nullable(),
+  registrationDocuments: z.array(schoolRegistrationDocumentSchema).max(6).optional(),
 });
 
 export const administratorDetailsSchema = z

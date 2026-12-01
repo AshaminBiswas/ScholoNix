@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  AppError,
   RateLimitExceededError,
   ValidationError,
   toErrorResponse,
@@ -75,6 +76,9 @@ export async function POST(req: NextRequest) {
         userAgent,
       });
     } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
       const msg = err instanceof Error ? err.message : "Failed to send verification code.";
       if (msg.toLowerCase().includes("please wait")) {
         throw new RateLimitExceededError(msg);

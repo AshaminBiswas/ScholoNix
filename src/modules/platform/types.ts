@@ -33,6 +33,141 @@ export type PlatformAdminRoleValue =
   | "SUPPORT_AGENT";
 
 export type PlatformAdminStatusValue = "ACTIVE" | "SUSPENDED" | "INACTIVE";
+export type PlatformEmployeeStatusValue = "ACTIVE" | "ON_LEAVE" | "INACTIVE";
+
+export interface PlatformEmployeeQualificationItem {
+  qualification: string;
+  institution: string;
+  boardOrCouncil?: string;
+  passingYear: string;
+  percentageOrCgpa: string;
+}
+
+export interface PlatformEmployeeExperienceItem {
+  company: string;
+  jobTitle: string;
+  employmentType?: string;
+  fromDate: string;
+  toDate: string;
+  durationLabel?: string;
+}
+
+export interface PlatformEmployeeDocumentItem {
+  id: string;
+  title: string;
+  category: string;
+  fileName: string;
+  sizeLabel?: string;
+  uploadedAt: string;
+  verified?: boolean;
+  notes?: string;
+}
+
+export interface PlatformEmployeeProfileData {
+  dateOfBirth?: string;
+  gender?: string;
+  maritalStatus?: string;
+  bloodGroup?: string;
+  personalEmail?: string;
+  employmentType?: string;
+  address?: {
+    line1?: string;
+    city?: string;
+    state?: string;
+    pinCode?: string;
+  };
+  emergencyContact?: {
+    name?: string;
+    relationship?: string;
+    phone?: string;
+  };
+  qualifications?: PlatformEmployeeQualificationItem[];
+  experiences?: PlatformEmployeeExperienceItem[];
+  noWorkExperience?: boolean;
+  academic?: {
+    highestQualification?: string;
+    specialization?: string;
+    institution?: string;
+    passingYear?: string;
+    gradeOrCgpa?: string;
+    totalExperienceYears?: string;
+    previousCompany?: string;
+    previousRole?: string;
+    skills?: string;
+  };
+  employment?: {
+    employeeCode?: string;
+    shift?: string;
+    jobGrade?: string;
+    payrollGroup?: string;
+    salaryType?: string;
+    salaryAmount?: string;
+    currency?: string;
+    payFrequency?: string;
+    probationApplicable?: boolean;
+    probationMonths?: string;
+    probationEndDate?: string;
+    isContractEmployee?: boolean;
+    contractStartDate?: string;
+    contractEndDate?: string;
+    noticePeriodDays?: string;
+    monthlyCtc?: string;
+  };
+  bankAccount?: {
+    accountHolderName?: string;
+    bankName?: string;
+    accountNumberLast4?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    accountType?: string;
+  };
+  access?: {
+    grantSystemAccess?: boolean;
+    portalRole?: string;
+    rolePreset?: string;
+    loginEmail?: string;
+    loginUsername?: string;
+    sendCredentialsEmail?: boolean;
+    permissions?: string[];
+    requireTwoFactor?: boolean;
+  };
+  notifications?: {
+    email?: boolean;
+    inApp?: boolean;
+    sms?: boolean;
+  };
+  workSchedule?: {
+    schedule?: string;
+    shift?: string;
+    weeklyOff?: string;
+    workingHoursStart?: string;
+    workingHoursEnd?: string;
+    timeZone?: string;
+  };
+  documents?: PlatformEmployeeDocumentItem[];
+}
+
+export interface PlatformEmployeeRecord {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  department: string;
+  designation: string;
+  status: PlatformEmployeeStatusValue;
+  workLocation: string | null;
+  joinedAt: string | null;
+  reportingToId: string | null;
+  linkedAdminId: string | null;
+  avatarUrl: string | null;
+  profileData?: PlatformEmployeeProfileData | null;
+  notes: string | null;
+  source?: "employee" | "admin";
+  adminRole?: PlatformAdminRoleValue | null;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface PlatformAdminPasskeyRecord {
   id: string;

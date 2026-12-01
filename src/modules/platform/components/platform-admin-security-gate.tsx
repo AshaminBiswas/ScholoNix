@@ -200,8 +200,18 @@ export function PlatformAdminSecurityGate({
   const handleSendContactOtp = async (channel: "EMAIL" | "SMS") => {
     setError(null);
     setNotice(null);
-    if (channel === "EMAIL") setEmailSending(true);
-    else setPhoneSending(true);
+    if (channel === "EMAIL") {
+      if (emailSending || emailCooldown > 0 || stateAdmin.emailVerifiedAt) return;
+      setEmailSending(true);
+    } else {
+      if (phoneSending || phoneCooldown > 0 || stateAdmin.phoneVerifiedAt) return;
+      const digits = phoneInput.replace(/\D/g, "");
+      if (digits.length < 10 || digits.length > 15) {
+        setError("Enter a valid phone number (10 to 15 digits with country code).");
+        return;
+      }
+      setPhoneSending(true);
+    }
     try {
       const res = await fetch("/api/platform/auth/verify-contact/send", {
         method: "POST",
@@ -212,7 +222,11 @@ export function PlatformAdminSecurityGate({
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Failed to send verification OTP.");
+        const errMsg = json?.error?.message || "Failed to send verification OTP.";
+        if (errMsg.toLowerCase().includes("already verified")) {
+          router.refresh();
+        }
+        throw new Error(errMsg);
       }
       if (channel === "EMAIL") {
         setEmailOtpSent(true);

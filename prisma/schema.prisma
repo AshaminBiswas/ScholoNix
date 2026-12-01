@@ -82,6 +82,8 @@ model School {
   code               String?                @unique @db.VarChar(50)
   category           String                 @default("Co-Educational School") @db.VarChar(100)
   affiliationBoard   String?                @map("affiliation_board") @db.VarChar(100)
+  govtRegistrationNo String?                @map("govt_registration_no") @db.VarChar(80)
+  udiseCode          String?                @map("udise_code") @db.VarChar(20)
   contactPhone       String                 @map("contact_phone") @db.VarChar(20)
   contactEmail       String?                @map("contact_email") @db.VarChar(255)
   website            String?                @db.VarChar(255)
@@ -177,12 +179,37 @@ model School {
   attendanceEntries             AttendanceEntry[]
   attendanceCorrections         AttendanceCorrectionLog[]
   schoolCalendarEvents          SchoolCalendarEvent[]
+  registrationDocuments         SchoolRegistrationDocument[]
 
   @@index([status])
   @@index([plan])
   @@index([slug])
   @@index([uniqueId])
+  @@index([udiseCode])
+  @@index([govtRegistrationNo])
   @@map("schools")
+}
+
+model SchoolRegistrationDocument {
+  id                 String   @id @default(uuid()) @db.Uuid
+  schoolId           String   @map("school_id") @db.Uuid
+  documentType       String   @map("document_type") @db.VarChar(60)
+  documentLabel      String   @map("document_label") @db.VarChar(160)
+  fileName           String   @map("file_name") @db.VarChar(255)
+  mimeType           String   @map("mime_type") @db.VarChar(120)
+  sizeBytes          Int      @map("size_bytes")
+  storageKey         String   @map("storage_key") @db.VarChar(500)
+  storageProvider    String   @map("storage_provider") @db.VarChar(40)
+  fileUrl            String?  @map("file_url") @db.Text
+  verificationStatus String   @default("PENDING") @map("verification_status") @db.VarChar(30)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, createdAt])
+  @@index([schoolId, documentType])
+  @@map("school_registration_documents")
 }
 
 // =============================================================================
@@ -2154,4 +2181,35 @@ model PlatformAdminSession {
   @@index([adminId])
   @@index([expiresAt])
   @@map("platform_admin_sessions")
+}
+
+enum PlatformEmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+}
+
+model PlatformEmployee {
+  id               String                 @id @default(uuid()) @db.Uuid
+  employeeCode     String                 @unique @map("employee_code") @db.VarChar(30)
+  fullName         String                 @map("full_name") @db.VarChar(255)
+  email            String                 @unique @db.VarChar(255)
+  phone            String?                @db.VarChar(30)
+  department       String                 @db.VarChar(100)
+  designation      String                 @db.VarChar(120)
+  status           PlatformEmployeeStatus @default(ACTIVE)
+  workLocation     String?                @map("work_location") @db.VarChar(120)
+  joinedAt         DateTime?              @map("joined_at") @db.Date
+  reportingToId    String?                @map("reporting_to_id") @db.Uuid
+  linkedAdminId    String?                @map("linked_admin_id") @db.Uuid
+  avatarUrl        String?                @map("avatar_url") @db.Text
+  profileData      Json?                  @map("profile_data") @db.JsonB
+  notes            String?                @db.Text
+  createdByAdminId String?                @map("created_by_admin_id") @db.Uuid
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([department, status])
+  @@index([status])
+  @@map("platform_employees")
 }

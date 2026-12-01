@@ -12,6 +12,7 @@ import {
   MapPin,
   Globe,
   BadgeCheck,
+  FileText,
 } from "lucide-react";
 import {
   SchoolWorkspaceShell,
@@ -27,6 +28,8 @@ export interface SchoolProfileDetails {
   code: string;
   category: string;
   affiliationBoard: string;
+  govtRegistrationNo?: string | null;
+  udiseCode?: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
   website: string | null;
@@ -37,6 +40,14 @@ export interface SchoolProfileDetails {
   country: string;
   status: string;
   plan: string | null;
+  registrationDocuments?: Array<{
+    id: string;
+    documentType: string;
+    documentLabel: string;
+    fileName: string;
+    sizeBytes: number;
+    verificationStatus: string;
+  }>;
 }
 
 interface SchoolProfileViewProps {
@@ -190,6 +201,20 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
               <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">{profile.affiliationBoard}</dd>
             </div>
             <div>
+              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                Government Registration No
+              </dt>
+              <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {profile.govtRegistrationNo || "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">U-DISE Code</dt>
+              <dd className="mt-1 font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {profile.udiseCode || "—"}
+              </dd>
+            </div>
+            <div>
               <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Category</dt>
               <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">{profile.category}</dd>
             </div>
@@ -247,6 +272,36 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                 </dd>
               </div>
             </div>
+            {profile.registrationDocuments && profile.registrationDocuments.length > 0 && (
+              <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC] mb-2">
+                  Uploaded Registration Documents
+                </dt>
+                <dd className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {profile.registrationDocuments.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE0F4] bg-white/80 px-3 py-2 dark:border-[#2C3159] dark:bg-[#10142C]/80"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                            {doc.documentLabel}
+                          </p>
+                          <p className="text-[11px] text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                            {doc.fileName}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        {doc.verificationStatus}
+                      </span>
+                    </div>
+                  ))}
+                </dd>
+              </div>
+            )}
           </dl>
         </section>
       </div>
