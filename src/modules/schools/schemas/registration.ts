@@ -51,17 +51,14 @@ export const institutionDetailsSchema = z.object({
   govtRegistrationNo: z
     .string()
     .trim()
-    .max(80, "Government Registration No cannot exceed 80 characters")
-    .optional()
-    .or(z.literal("")),
+    .min(3, "Government Registration No is required (minimum 3 characters)")
+    .max(80, "Government Registration No cannot exceed 80 characters"),
   udiseCode: z
     .string()
     .trim()
-    .refine((val) => !val || udiseCodeRegex.test(val.replace(/\s+/g, "")), {
-      message: "U-DISE Code must be an 11-digit numeric code (e.g. 09100100101)",
-    })
-    .optional()
-    .or(z.literal("")),
+    .refine((val) => udiseCodeRegex.test(val.replace(/\s+/g, "")), {
+      message: "U-DISE Code is required and must be an 11-digit numeric code (e.g. 09100100101)",
+    }),
   contactPhone: z
     .string()
     .min(10, "Please enter a valid contact phone number")
@@ -118,8 +115,16 @@ export const administratorDetailsSchema = z
 export const completeRegistrationSchema = z.object({
   institution: institutionDetailsSchema,
   administrator: administratorDetailsSchema,
-  plan: z.enum(["starter", "professional", "enterprise"]).optional().default("professional"),
+  plan: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2)
+    .max(60)
+    .optional()
+    .default("professional"),
   billingCycle: z.enum(["monthly", "yearly"]).optional().default("monthly"),
+  couponCode: z.string().trim().max(40).nullable().optional(),
   registrationSessionId: z.string().max(128).nullable().optional(),
   emailVerificationToken: z.string().nullable().optional(),
   mobileVerificationToken: z.string().nullable().optional(),

@@ -478,6 +478,84 @@ export const updatePlatformEmployeeSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable().or(z.literal("")),
 });
 
+export const createPlatformPlanSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-_]{1,58}$/, "Plan code must be 2–60 lowercase letters, numbers, or hyphens"),
+  name: z.string().trim().min(2, "Plan name is required").max(120),
+  tagline: z.string().trim().min(4, "Plan tagline is required").max(255),
+  basePlanTier: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).default("PROFESSIONAL"),
+  monthlyRupees: z.coerce.number().min(0).max(10_000_000).default(0),
+  yearlyRupees: z.coerce.number().min(0).max(100_000_000).default(0),
+  isCustomPricing: z.boolean().default(false),
+  customPriceLabel: z.string().trim().max(60).optional().nullable().or(z.literal("")),
+  maxStudents: z.coerce.number().int().min(10).max(1_000_000).default(500),
+  maxStaff: z.coerce.number().int().min(1).max(100_000).default(50),
+  badgeText: z.string().trim().max(40).optional().nullable().or(z.literal("")),
+  isMostPopular: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  showOnWebsite: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().min(0).max(1000).default(10),
+  features: z.array(z.string().trim().min(1).max(160)).min(1, "Add at least one feature").max(20),
+});
+
+export const updatePlatformPlanSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(2).max(120).optional(),
+  tagline: z.string().trim().min(4).max(255).optional(),
+  basePlanTier: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).optional(),
+  monthlyRupees: z.coerce.number().min(0).max(10_000_000).optional(),
+  yearlyRupees: z.coerce.number().min(0).max(100_000_000).optional(),
+  isCustomPricing: z.boolean().optional(),
+  customPriceLabel: z.string().trim().max(60).optional().nullable().or(z.literal("")),
+  maxStudents: z.coerce.number().int().min(10).max(1_000_000).optional(),
+  maxStaff: z.coerce.number().int().min(1).max(100_000).optional(),
+  badgeText: z.string().trim().max(40).optional().nullable().or(z.literal("")),
+  isMostPopular: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  showOnWebsite: z.boolean().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(1000).optional(),
+  features: z.array(z.string().trim().min(1).max(160)).min(1).max(20).optional(),
+});
+
+export const createPlatformCouponSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_-]{3,40}$/, "Coupon code must be 3–40 uppercase alphanumeric characters"),
+  title: z.string().trim().min(2, "Offer title is required").max(140),
+  discountType: z.enum(["PERCENT", "FLAT_PAISE"]).default("PERCENT"),
+  discountValue: z.coerce.number().int().min(1).max(10_000_000),
+  applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+  maxRedemptions: z.coerce.number().int().min(1).max(1_000_000).optional().nullable(),
+  expiresAt: z.string().trim().optional().nullable().or(z.literal("")),
+  isActive: z.boolean().default(true),
+});
+
+export const updatePlatformCouponSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(2).max(140).optional(),
+  discountType: z.enum(["PERCENT", "FLAT_PAISE"]).optional(),
+  discountValue: z.coerce.number().int().min(1).max(10_000_000).optional(),
+  applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+  maxRedemptions: z.coerce.number().int().min(1).max(1_000_000).optional().nullable(),
+  expiresAt: z.string().trim().optional().nullable().or(z.literal("")),
+  isActive: z.boolean().optional(),
+});
+
+export const updatePlatformPlanSettingsSchema = z.object({
+  defaultTrialDays: z.coerce.number().int().min(0).max(365).optional(),
+  yearlyDiscountPercent: z.coerce.number().int().min(0).max(80).optional(),
+  currencyCode: z.string().trim().min(2).max(10).optional(),
+  currencySymbol: z.string().trim().min(1).max(8).optional(),
+  gstTaxPercent: z.coerce.number().int().min(0).max(50).optional(),
+  showPricingOnWebsite: z.boolean().optional(),
+  allowTrialWithoutCard: z.boolean().optional(),
+});
+
 export type ProvisionSchoolInput = z.input<typeof provisionSchoolSchema>;
 export type UpdatePlatformSchoolInput = z.infer<typeof updatePlatformSchoolSchema>;
 export type CreatePlatformSchoolUserInput = z.input<typeof createPlatformSchoolUserSchema>;

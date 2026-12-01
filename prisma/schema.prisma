@@ -96,6 +96,7 @@ model School {
   logoUrl            String?                @map("logo_url") @db.Text
   status             SchoolStatus           @default(TRIAL)
   plan               SaaSPlan               @default(STARTER)
+  planCode           String?                @map("plan_code") @db.VarChar(60)
   billingCycle       SaaSBillingCycle       @default(MONTHLY) @map("billing_cycle")
   subscriptionStatus SaaSSubscriptionStatus @default(TRIALING) @map("subscription_status")
   maxStudentsLimit   Int                    @default(500) @map("max_students_limit")
@@ -2032,6 +2033,8 @@ model PlatformSubscriptionInvoice {
   plan             SaaSPlan
   billingCycle     SaaSBillingCycle      @map("billing_cycle")
   amountPaise      Int                   @map("amount_paise")
+  couponCode       String?               @map("coupon_code") @db.VarChar(40)
+  discountPaise    Int                   @default(0) @map("discount_paise")
   currency         String                @default("INR") @db.VarChar(10)
   periodStart      DateTime              @map("period_start") @db.Timestamptz(6)
   periodEnd        DateTime              @map("period_end") @db.Timestamptz(6)
@@ -2212,4 +2215,61 @@ model PlatformEmployee {
   @@index([department, status])
   @@index([status])
   @@map("platform_employees")
+}
+
+model PlatformPlan {
+  id                 String   @id @default(uuid()) @db.Uuid
+  code               String   @unique @db.VarChar(60)
+  name               String   @db.VarChar(120)
+  tagline            String   @db.VarChar(255)
+  basePlanTier       SaaSPlan @default(PROFESSIONAL) @map("base_plan_tier")
+  monthlyPaise       Int      @default(0) @map("monthly_paise")
+  yearlyPaise        Int      @default(0) @map("yearly_paise")
+  isCustomPricing    Boolean  @default(false) @map("is_custom_pricing")
+  customPriceLabel   String?  @map("custom_price_label") @db.VarChar(60)
+  maxStudents        Int      @default(500) @map("max_students")
+  maxStaff           Int      @default(50) @map("max_staff")
+  badgeText          String?  @map("badge_text") @db.VarChar(40)
+  isMostPopular      Boolean  @default(false) @map("is_most_popular")
+  isActive           Boolean  @default(true) @map("is_active")
+  showOnWebsite      Boolean  @default(true) @map("show_on_website")
+  sortOrder          Int      @default(0) @map("sort_order")
+  features           Json     @default("[]") @db.JsonB
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isActive, showOnWebsite, sortOrder])
+  @@map("platform_plans")
+}
+
+model PlatformCoupon {
+  id                  String    @id @default(uuid()) @db.Uuid
+  code                String    @unique @db.VarChar(40)
+  title               String    @db.VarChar(140)
+  discountType        String    @default("PERCENT") @map("discount_type") @db.VarChar(20)
+  discountValue       Int       @map("discount_value")
+  applicablePlanCodes Json      @default("[]") @map("applicable_plan_codes") @db.JsonB
+  maxRedemptions      Int?      @map("max_redemptions")
+  redemptionsCount    Int       @default(0) @map("redemptions_count")
+  expiresAt           DateTime? @map("expires_at") @db.Timestamptz(6)
+  isActive            Boolean   @default(true) @map("is_active")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isActive, expiresAt])
+  @@map("platform_coupons")
+}
+
+model PlatformPlanSettings {
+  id                      String   @id @default("default") @db.VarChar(40)
+  defaultTrialDays        Int      @default(14) @map("default_trial_days")
+  yearlyDiscountPercent   Int      @default(20) @map("yearly_discount_percent")
+  currencyCode            String   @default("INR") @map("currency_code") @db.VarChar(10)
+  currencySymbol          String   @default("₹") @map("currency_symbol") @db.VarChar(8)
+  gstTaxPercent           Int      @default(18) @map("gst_tax_percent")
+  showPricingOnWebsite    Boolean  @default(true) @map("show_pricing_on_website")
+  allowTrialWithoutCard   Boolean  @default(true) @map("allow_trial_without_card")
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_plan_settings")
 }

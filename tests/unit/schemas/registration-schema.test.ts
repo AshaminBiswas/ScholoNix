@@ -38,10 +38,23 @@ describe("School Registration Schemas", () => {
     expect(parsed.success).toBe(true);
   });
 
-  it("rejects non-11-digit U-DISE codes and unsafe registration document storage keys", () => {
+  it("requires Government Registration No and valid 11-digit U-DISE Code and rejects unsafe document storage keys", () => {
+    const missingGovtReg = institutionDetailsSchema.safeParse({
+      name: "Synthetic Test Academy",
+      category: "Co-Educational School",
+      udiseCode: "09100100101",
+      contactPhone: "+91 98765 43210",
+      addressLine: "Plot 1, Test Road",
+      city: "Testpur",
+      state: "Uttar Pradesh",
+      pinCode: "201301",
+    });
+    expect(missingGovtReg.success).toBe(false);
+
     const badUdise = institutionDetailsSchema.safeParse({
       name: "Synthetic Test Academy",
       category: "Co-Educational School",
+      govtRegistrationNo: "REG/EDU/2026/00123",
       udiseCode: "12345",
       contactPhone: "+91 98765 43210",
       addressLine: "Plot 1, Test Road",
@@ -54,6 +67,8 @@ describe("School Registration Schemas", () => {
     const badDocKey = institutionDetailsSchema.safeParse({
       name: "Synthetic Test Academy",
       category: "Co-Educational School",
+      govtRegistrationNo: "REG/EDU/2026/00123",
+      udiseCode: "09100100101",
       contactPhone: "+91 98765 43210",
       addressLine: "Plot 1, Test Road",
       city: "Testpur",
@@ -78,6 +93,8 @@ describe("School Registration Schemas", () => {
     const invalidData = {
       name: "Synthetic Test Academy",
       category: "Co-Educational School",
+      govtRegistrationNo: "REG/EDU/2026/00123",
+      udiseCode: "09100100101",
       contactPhone: "+91 98765 43210",
       addressLine: "Plot 1, Test Road",
       city: "Testpur",

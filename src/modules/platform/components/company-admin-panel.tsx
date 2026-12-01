@@ -69,11 +69,14 @@ import { PlatformProvisionSchoolModal } from "./platform-provision-modal";
 import {
   PlatformAnnouncementsTab,
   PlatformAuditHealthTab,
-  PlatformBillingTab,
   PlatformSupportTab,
   PlatformUsersTab,
 } from "./platform-operations-tabs";
 import { PlatformCompanyOpsTab } from "./platform-company-ops-tabs";
+import {
+  PlatformPlansManagementTab,
+  type PlansSubView,
+} from "./platform-plans-management-tab";
 import {
   PlatformEmployeesTab,
   type EmployeesSubView,
@@ -147,6 +150,7 @@ export function CompanyAdminPanel({
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [provisionModalOpen, setProvisionModalOpen] = useState(false);
   const [employeesSubView, setEmployeesSubView] = useState<EmployeesSubView>("all");
+  const [plansSubView, setPlansSubView] = useState<PlansSubView>("plans");
 
   const showToast = (type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -725,17 +729,40 @@ export function CompanyAdminPanel({
             </button>
             {!collapsed && billingMenuOpen && (
               <div className="mt-1 ml-5 space-y-0.5 border-l border-[#D6DBF0] pl-2.5 dark:border-[#272B4D]">
-                <button
-                  type="button"
-                  onClick={() => navigateTab("billing")}
-                  className={`w-full text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "billing"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
-                  }`}
-                >
-                  Invoices &amp; MRR
-                </button>
+                {(
+                  [
+                    { id: "plans", label: "Subscription Plans" },
+                    { id: "subscriptions", label: "Active Subscriptions" },
+                    { id: "invoices", label: "Billing & Invoices" },
+                    { id: "payments", label: "Payment History" },
+                    { id: "coupons", label: "Coupons & Offers" },
+                    { id: "settings", label: "Plan Settings" },
+                  ] as const
+                ).map((item) => {
+                  const activeItem = activeTab === "billing" && plansSubView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setPlansSubView(item.id);
+                        navigateTab("billing");
+                      }}
+                      className={`w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
+                        activeItem
+                          ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
+                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full bg-current shrink-0 ${
+                          activeItem ? "" : "opacity-60"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1245,7 +1272,16 @@ export function CompanyAdminPanel({
           )}
 
           {activeTab === "billing" && (
-            <PlatformBillingTab schools={schools} onToast={showToast} />
+            <PlatformPlansManagementTab
+              schools={schools}
+              overview={overview}
+              activeSubView={plansSubView}
+              onChangeSubView={setPlansSubView}
+              onSelectSchool={handleSelectSchoolFromAnywhere}
+              onRefreshSchools={refreshSchools}
+              onNavigateTab={navigateTab}
+              onToast={showToast}
+            />
           )}
 
           {activeTab === "support" && <PlatformSupportTab onToast={showToast} />}

@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
+import type {
+  PlatformPlanRecord,
+  PlatformPlanSettingsRecord,
+} from "@/modules/platform/types";
 import {
   GraduationCap,
   Sprout,
@@ -33,12 +38,17 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface PricingTier {
-  id: "starter" | "professional" | "enterprise";
+  id: string;
+  baseTier?: "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
   name: string;
   tagline: string;
   monthlyPrice: number;
   yearlyPrice: number;
+  yearlyTotalPrice?: number;
+  isCustomPricing?: boolean;
+  customPriceLabel?: string | null;
   popular?: boolean;
+  badgeText?: string | null;
   iconBg: string;
   iconColor: string;
   iconRing: string;
@@ -271,13 +281,87 @@ const FAQS = [
   },
 ];
 
-export function PricingPage() {
+function mapDbPlanToPricingTier(plan: PlatformPlanRecord, idx: number): PricingTier {
+  const paletteIdx =
+    plan.basePlanTier === "STARTER"
+      ? 0
+      : plan.basePlanTier === "PROFESSIONAL"
+        ? 1
+        : plan.basePlanTier === "ENTERPRISE"
+          ? 2
+          : idx % 3;
+  const template = PRICING_TIERS[paletteIdx] ?? PRICING_TIERS[1]!;
+  const monthlyRupees = Math.round(plan.monthlyPaise / 100);
+  const yearlyTotalRupees = Math.round(plan.yearlyPaise / 100);
+  const yearlyMonthlyEquiv = Math.round(plan.yearlyPaise / 1200);
+
+  return {
+    ...template,
+    id: plan.code,
+    baseTier: plan.basePlanTier,
+    name: plan.name,
+    tagline: plan.tagline,
+    monthlyPrice: monthlyRupees,
+    yearlyPrice: yearlyMonthlyEquiv,
+    yearlyTotalPrice: yearlyTotalRupees,
+    isCustomPricing: plan.isCustomPricing,
+    customPriceLabel: plan.customPriceLabel,
+    popular: plan.isMostPopular,
+    badgeText: plan.badgeText,
+    ctaVariant: plan.isMostPopular ? "gradient" : "secondary",
+    features: plan.features.length > 0 ? plan.features : template.features,
+  };
+}
+
+export function PricingPage({
+  initialPlans,
+  initialSettings,
+}: {
+  initialPlans?: PlatformPlanRecord[];
+  initialSettings?: PlatformPlanSettingsRecord;
+} = {}) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [selectedPlan, setSelectedPlan] = useState<"starter" | "professional" | "enterprise">("professional");
+  const [selectedPlan, setSelectedPlan] = useState<string>(
+    initialPlans?.find((p) => p.isMostPopular)?.code || initialPlans?.[0]?.code || "professional",
+  );
+  const [livePlans, setLivePlans] = useState<PlatformPlanRecord[] | undefined>(initialPlans);
+  const [planSettings, setPlanSettings] = useState<PlatformPlanSettingsRecord | undefined>(
+    initialSettings,
+  );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/public/plans", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.success) return;
+        if (Array.isArray(json.plans) && json.plans.length > 0) {
+          setLivePlans(json.plans);
+        }
+        if (json.settings) {
+          setPlanSettings(json.settings);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayedTiers = useMemo(() => {
+    if (livePlans && livePlans.length > 0) {
+      return livePlans.map((p, idx) => mapDbPlanToPricingTier(p, idx));
+    }
+    return PRICING_TIERS;
+  }, [livePlans]);
+
+  const currencySymbol = planSettings?.currencySymbol || "₹";
+  const yearlySavePercent = planSettings?.yearlyDiscountPercent ?? 20;
+  const showPricing = planSettings?.showPricingOnWebsite ?? true;
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -476,9 +560,9 @@ export function PricingPage() {
                 >
                   Yearly
                 </button>
-                {/* Save 20% Floating Tag */}
+                {/* Save Discount Floating Tag */}
                 <span className="absolute -top-3.5 -right-3 sm:-right-4 z-20 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#15803D] to-[#16A34A] px-2 py-0.5 text-[9px] font-extrabold tracking-tight text-white shadow-sm ring-2 ring-white dark:ring-[#141731]">
-                  Save 20%
+                  Save {yearlySavePercent}%
                 </span>
               </div>
             </div>
@@ -487,160 +571,197 @@ export function PricingPage() {
       </section>
 
       {/* =========================================================================
-          3. PRICING CARDS (3 TIERS)
+          3. PRICING CARDS (LIVE FROM PLAN MANAGEMENT SYSTEM)
           ========================================================================= */}
       <section className="py-6 sm:py-8 lg:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:gap-8">
-            {PRICING_TIERS.map((tier) => {
-              const price =
-                billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
-              const isSelected = selectedPlan === tier.id;
-              const registerUrl = `/register?step=1&plan=${tier.id}&billing=${billingCycle}`;
+          {!showPricing ? (
+            <div className="rounded-[24px] border border-[#D6DBF0] bg-white/95 p-8 text-center shadow-sm dark:border-[#2C3159] dark:bg-[#141731]">
+              <h2 className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                Custom Institutional Plans
+              </h2>
+              <p className="mx-auto mt-2 max-w-xl text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                Public pricing cards are currently disabled by the Company Administrator. Register your school for a {planSettings?.defaultTrialDays ?? 14}-day free trial or contact sales.
+              </p>
+              <div className="mt-5 flex justify-center gap-3">
+                <Link href={"/register?step=1" as Route}>
+                  <Button variant="gradient" className="rounded-[12px] px-6 py-2.5 text-xs font-bold">
+                    Register Now &rarr;
+                  </Button>
+                </Link>
+                <Link href={"/contact" as Route}>
+                  <Button variant="secondary" className="rounded-[12px] px-6 py-2.5 text-xs font-bold">
+                    Contact Sales
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div
+              className={`grid grid-cols-1 items-stretch gap-6 ${
+                displayedTiers.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3 lg:gap-8"
+              }`}
+            >
+              {displayedTiers.map((tier) => {
+                const price =
+                  billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
+                const annualTotal = tier.yearlyTotalPrice ?? price * 12;
+                const isSelected = selectedPlan === tier.id;
+                const registerUrl = (
+                  tier.isCustomPricing
+                    ? "/contact"
+                    : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}`
+                ) as Route;
 
-              return (
-                <div
-                  key={tier.id}
-                  onClick={() => setSelectedPlan(tier.id)}
-                  className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-6 sm:p-8 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
-                    isSelected
-                      ? "border-[3.5px] border-[#663CF6] dark:border-[#8B5CF6] shadow-[0_22px_50px_rgba(102,60,246,0.22)] ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35 scale-[1.02] -translate-y-1.5"
-                      : `border ${tier.borderColor} ${tier.shadow} hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 hover:shadow-[0_16px_36px_rgba(24,18,77,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
-                  }`}
-                >
-                  {/* Clipped background elements container */}
-                  <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]">
-                    {/* Top Accent Gradient Stripe (Glows when selected or on hover) */}
-                    <div
-                      className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${tier.topStripe} transition-opacity duration-300 ${
-                        isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                      }`}
-                    />
-
-                    {/* Ambient corner glow */}
-                    <div
-                      className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full ${tier.blobColor} blur-2xl transition-all duration-500 ${
-                        isSelected ? "opacity-100 scale-125" : "opacity-40 group-hover:opacity-80 group-hover:scale-110"
-                      }`}
-                    />
-
-                    {/* Shimmer sweep effect on hover */}
-                    <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 dark:via-white/10 to-transparent transition-transform duration-1000 ease-in-out group-hover:translate-x-full" />
-                  </div>
-
-                  {/* Floating Most Popular Badge (outside overflow-hidden so not clipped) */}
-                  {tier.popular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md ring-2 ring-white dark:ring-[#141731]">
-                        <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
-                        Most Popular
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Direct Child div containing h3 to satisfy div:has(> div > h3) selector */}
-                  <div className="relative z-10">
-                    {/* Top Row: Icon Badge + Interactive Selection Pill */}
-                    <div className="flex items-center justify-between">
+                return (
+                  <div
+                    key={tier.id}
+                    onClick={() => setSelectedPlan(tier.id)}
+                    className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-6 sm:p-8 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
+                      isSelected
+                        ? "border-[3.5px] border-[#663CF6] dark:border-[#8B5CF6] shadow-[0_22px_50px_rgba(102,60,246,0.22)] ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35 scale-[1.02] -translate-y-1.5"
+                        : `border ${tier.borderColor} ${tier.shadow} hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 hover:shadow-[0_16px_36px_rgba(24,18,77,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
+                    }`}
+                  >
+                    {/* Clipped background elements container */}
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]">
                       <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-[16px] ${tier.iconBg} ${tier.iconColor} ring-1 ${tier.iconRing} shadow-xs transition-all duration-400 group-hover:scale-110 group-hover:rotate-6`}
-                      >
-                        {tier.id === "starter" && <Sprout className="h-6 w-6" />}
-                        {tier.id === "professional" && <GraduationCap className="h-6 w-6" />}
-                        {tier.id === "enterprise" && <Crown className="h-6 w-6" />}
+                        className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${tier.topStripe} transition-opacity duration-300 ${
+                          isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                        }`}
+                      />
+                      <div
+                        className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full ${tier.blobColor} blur-2xl transition-all duration-500 ${
+                          isSelected ? "opacity-100 scale-125" : "opacity-40 group-hover:opacity-80 group-hover:scale-110"
+                        }`}
+                      />
+                      <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 dark:via-white/10 to-transparent transition-transform duration-1000 ease-in-out group-hover:translate-x-full" />
+                    </div>
+
+                    {tier.popular && (
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md ring-2 ring-white dark:ring-[#141731]">
+                          <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+                          {tier.badgeText || "Most Popular"}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between">
+                        <div
+                          className={`flex h-12 w-12 items-center justify-center rounded-[16px] ${tier.iconBg} ${tier.iconColor} ring-1 ${tier.iconRing} shadow-xs transition-all duration-400 group-hover:scale-110 group-hover:rotate-6`}
+                        >
+                          {(tier.baseTier === "STARTER" || tier.id === "starter") && (
+                            <Sprout className="h-6 w-6" />
+                          )}
+                          {(tier.baseTier === "ENTERPRISE" || tier.id === "enterprise") && (
+                            <Crown className="h-6 w-6" />
+                          )}
+                          {tier.baseTier !== "STARTER" &&
+                            tier.baseTier !== "ENTERPRISE" &&
+                            tier.id !== "starter" &&
+                            tier.id !== "enterprise" && <GraduationCap className="h-6 w-6" />}
+                        </div>
+
+                        <div
+                          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
+                            isSelected
+                              ? "bg-[#663CF6] text-white shadow-xs scale-105"
+                              : "bg-white/80 dark:bg-[#141731]/80 text-[#4D5072] dark:text-[#B4B9DA] border border-[#D6DBF0]/70 dark:border-[#2C3159]/80 group-hover:border-[#663CF6]/50 dark:group-hover:border-[#9D7CFE]/70 group-hover:text-[#663CF6] dark:group-hover:text-[#C4B5FD]"
+                          }`}
+                        >
+                          {isSelected ? (
+                            <>
+                              <Check className="h-3 w-3 stroke-[3]" />
+                              <span>Active Selection</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8] group-hover:bg-[#663CF6]" />
+                              <span>Select Plan</span>
+                            </>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Interactive Selection Status Pill */}
-                      <div
-                        className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                          isSelected
-                            ? "bg-[#663CF6] text-white shadow-xs scale-105"
-                            : "bg-white/80 dark:bg-[#141731]/80 text-[#4D5072] dark:text-[#B4B9DA] border border-[#D6DBF0]/70 dark:border-[#2C3159]/80 group-hover:border-[#663CF6]/50 dark:group-hover:border-[#9D7CFE]/70 group-hover:text-[#663CF6] dark:group-hover:text-[#C4B5FD]"
-                        }`}
-                      >
-                        {isSelected ? (
-                          <>
-                            <Check className="h-3 w-3 stroke-[3]" />
-                            <span>Active Selection</span>
-                          </>
+                      <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                        {tier.name}
+                      </h3>
+                      <p className="mt-1 text-xs font-medium leading-relaxed text-[#4D5072] dark:text-[#B4B9DA] min-h-[36px]">
+                        {tier.tagline}
+                      </p>
+
+                      {/* Price Display */}
+                      <div className="mt-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+                        {tier.isCustomPricing ? (
+                          <div className="text-3xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                            {tier.customPriceLabel || "Contact Us"}
+                          </div>
                         ) : (
                           <>
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8] group-hover:bg-[#663CF6]" />
-                            <span>Select Plan</span>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] transition-all duration-300">
+                                {currencySymbol}
+                                {price.toLocaleString("en-IN")}
+                              </span>
+                              <span className="text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+                                /month
+                              </span>
+                            </div>
+                            {billingCycle === "yearly" && (
+                              <p className="mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
+                                Billed annually ({currencySymbol}
+                                {annualTotal.toLocaleString("en-IN")}/year)
+                              </p>
+                            )}
                           </>
                         )}
                       </div>
-                    </div>
 
-                    {/* Tier Title & Description */}
-                    <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-                      {tier.name}
-                    </h3>
-                    <p className="mt-1 text-xs font-medium leading-relaxed text-[#4D5072] dark:text-[#B4B9DA] min-h-[36px]">
-                      {tier.tagline}
-                    </p>
-
-                    {/* Price Display */}
-                    <div className="mt-4 pb-4 border-b border-black/[0.06]">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] transition-all duration-300">
-                          ₹{price.toLocaleString("en-IN")}
-                        </span>
-                        <span className="text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
-                          /month
-                        </span>
+                      <div className="mt-5">
+                        <Link href={registerUrl} className="block w-full">
+                          <Button
+                            variant={isSelected ? "gradient" : "secondary"}
+                            className={`w-full rounded-[12px] py-3 text-xs font-bold transition-all duration-300 ${
+                              !isSelected
+                                ? "border-[1.5px] border-[#8B5CF6] dark:border-[#9D7CFE] text-[#663CF6] dark:text-[#B59CFF] hover:bg-[#F5F2FE] dark:hover:bg-[#251E4C]"
+                                : "shadow-md hover:opacity-95 hover:scale-[1.01]"
+                            }`}
+                          >
+                            <span>{tier.isCustomPricing ? "Contact Sales" : "Register Now"}</span>
+                            <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                          </Button>
+                        </Link>
                       </div>
-                      {billingCycle === "yearly" && (
-                        <p className="mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                          Billed annually (₹{(price * 12).toLocaleString("en-IN")}/year)
-                        </p>
-                      )}
-                    </div>
 
-                    {/* Primary CTA Button */}
-                    <div className="mt-5">
-                      <Link href={registerUrl} className="block w-full">
-                        <Button
-                          variant={isSelected ? "gradient" : "secondary"}
-                          className={`w-full rounded-[12px] py-3 text-xs font-bold transition-all duration-300 ${
-                            !isSelected
-                              ? "border-[1.5px] border-[#8B5CF6] dark:border-[#9D7CFE] text-[#663CF6] dark:text-[#B59CFF] hover:bg-[#F5F2FE] dark:hover:bg-[#251E4C]"
-                              : "shadow-md hover:opacity-95 hover:scale-[1.01]"
-                          }`}
-                        >
-                          <span>Register Now</span>
-                          <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                        </Button>
-                      </Link>
-                    </div>
-
-                    {/* Features List */}
-                    <div className="mt-5 space-y-2.5">
-                      {tier.features.map((feature, idx) => {
-                        const isPriority = feature.includes("Priority Support");
-                        return (
-                          <div key={idx} className="flex items-start gap-2.5">
-                            <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] mt-0.5 shadow-2xs">
-                              <Check className="h-3 w-3 stroke-[3]" />
+                      <div className="mt-5 space-y-2.5">
+                        {tier.features.map((feature, idx) => {
+                          const isPriority = feature.includes("Priority Support");
+                          return (
+                            <div key={idx} className="flex items-start gap-2.5">
+                              <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] mt-0.5 shadow-2xs">
+                                <Check className="h-3 w-3 stroke-[3]" />
+                              </div>
+                              <span
+                                className={`text-xs ${
+                                  isPriority
+                                    ? "font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
+                                    : "font-medium text-[#1B1D45] dark:text-[#F3F5FF]"
+                                }`}
+                              >
+                                {feature}
+                              </span>
                             </div>
-                            <span
-                              className={`text-xs ${
-                                isPriority
-                                  ? "font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
-                                  : "font-medium text-[#1B1D45] dark:text-[#F3F5FF]"
-                              }`}
-                            >
-                              {feature}
-                            </span>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

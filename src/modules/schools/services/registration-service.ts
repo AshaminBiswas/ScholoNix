@@ -8,6 +8,7 @@ import {
 import { authRepository } from "@/server/auth/auth-repository";
 import { otpService } from "@/server/auth/otp-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import { platformPlansService } from "@/server/platform/platform-plans-service";
 import { ConflictError, ValidationError, VerificationRequiredError } from "@/lib/errors";
 import type { CompleteRegistrationInput } from "../schemas/registration";
 
@@ -258,15 +259,46 @@ export async function registerSchool(
     );
   }
 
-  // 3. Generate opaque URL slug, Unique School ID, and institutional code
+  // 3. Resolve live subscription plan & trial settings from database catalog
+  const { plans: publicPlans, settings: planSettings } =
+    await platformPlansService.listPublicPlansAndSettings();
+  const requestedPlanCode = (plan || "professional").trim().toLowerCase();
+  const matchedPlan =
+    publicPlans.find((p) => p.code.toLowerCase() === requestedPlanCode) ??
+    publicPlans.find((p) => p.basePlanTier.toLowerCase() === requestedPlanCode) ??
+    publicPlans[0];
+  const resolvedBasePlanTier =
+    matchedPlan?.basePlanTier ??
+    (requestedPlanCode === "starter"
+      ? "STARTER"
+      : requestedPlanCode === "enterprise"
+        ? "ENTERPRISE"
+        : "PROFESSIONAL");
+  const resolvedPlanCode = matchedPlan?.code || requestedPlanCode;
+  const resolvedTrialEndsAt = new Date(
+    Date.now() + Math.max(1, planSettings.defaultTrialDays || 14) * 86_400_000,
+  );
+
+  // Validate optional coupon cleanly server-side without trusting client calculations
+  let validatedCouponCode: string | null = null;
+  if (input.couponCode?.trim() && matchedPlan && !matchedPlan.isCustomPricing) {
+    const couponCheck = await platformPlansService.validatePublicCoupon({
+      code: input.couponCode.trim(),
+      planCode: resolvedPlanCode,
+      billingCycle: input.billingCycle === "yearly" ? "YEARLY" : "MONTHLY",
+    });
+    validatedCouponCode = couponCheck.couponCode;
+  }
+
+  // 4. Generate opaque URL slug, Unique School ID, and institutional code
   const slug = await generateUniqueSchoolSlug(institution.name);
   const uniqueId = await generateUniqueSchoolId();
   const code = generateSchoolCode(institution.name, institution.pinCode);
 
-  // 4. Hash administrator password
+  // 5. Hash administrator password
   const passwordHash = await hashPassword(administrator.password);
 
-  // 5. Create School tenant & Admin User transactionally
+  // 6. Create School tenant & Admin User transactionally
   const { school, user } = await authRepository.createUserWithSchool({
     school: {
       name: institution.name.trim(),
@@ -286,7 +318,12 @@ export async function registerSchool(
       pinCode: institution.pinCode.trim(),
       country: institution.country.trim() || "India",
       logoUrl: institution.logoUrl || undefined,
-      plan,
+      plan: resolvedBasePlanTier,
+      planCode: resolvedPlanCode,
+      billingCycle: input.billingCycle === "yearly" ? "YEARLY" : "MONTHLY",
+      maxStudentsLimit: matchedPlan?.maxStudents,
+      maxStaffLimit: matchedPlan?.maxStaff,
+      trialEndsAt: resolvedTrialEndsAt,
       registrationDocuments: institution.registrationDocuments ?? [],
     },
     user: {
@@ -322,6 +359,8 @@ export async function registerSchool(
       govtRegistrationNo: school.govtRegistrationNo || null,
       udiseCode: school.udiseCode || null,
       documentsCount: institution.registrationDocuments?.length ?? 0,
+      couponCode: validatedCouponCode,
+      planCode: resolvedPlanCode,
       adminName: user.name,
       adminPhone: user.phone,
       adminEmail: user.email,

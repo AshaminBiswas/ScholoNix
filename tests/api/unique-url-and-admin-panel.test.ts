@@ -39,6 +39,8 @@ async function registerSyntheticSchool(tag: string) {
         name: `Horizon Public Academy ${tag} ${rand}`,
         category: "Co-Educational School",
         affiliationBoard: "CBSE",
+        govtRegistrationNo: `REG/EDU/2026/${rand.toUpperCase()}`,
+        udiseCode: "27250100101",
         contactPhone: phone,
         addressLine: "100 Education Lane",
         locality: "Shivajinagar",

@@ -38,6 +38,7 @@ import {
   ArrowRight,
   MessageSquare,
   Copy,
+  Tag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,10 @@ import type {
   RegistrationDocumentType,
   SchoolRegistrationDocumentInput,
 } from "@/modules/schools/schemas/registration";
+import type {
+  PlatformPlanRecord,
+  PlatformPlanSettingsRecord,
+} from "@/modules/platform/types";
 
 const REG_DOC_TYPE_OPTIONS: Array<{ value: RegistrationDocumentType; label: string }> = [
   { value: "GOVT_REGISTRATION_CERTIFICATE", label: "Government Registration Certificate" },
@@ -156,14 +161,36 @@ const NEXT_STEPS = [
   },
 ];
 
-const PLANS = [
+interface RegistrationPlanCard {
+  id: string;
+  name: string;
+  tagline: string;
+  monthlyPaise: number;
+  yearlyPaise: number;
+  isCustomPricing: boolean;
+  customPriceLabel: string | null;
+  iconBg: string;
+  popular: boolean;
+  features: string[];
+}
+
+const PLAN_ICON_PALETTES = [
+  "bg-[#EAF7FE] dark:bg-[#12233E] text-[#0891B2] dark:text-[#38D6DC]",
+  "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]",
+  "bg-[#EFF6FF] dark:bg-[#172554] text-[#2563EB] dark:text-[#60A5FA]",
+  "bg-[#F0F2FF] dark:bg-[#1F234A] text-[#4F46E5] dark:text-[#A5B4FC]",
+];
+
+const FALLBACK_PLANS: RegistrationPlanCard[] = [
   {
-    id: "starter" as const,
+    id: "starter",
     name: "Starter",
     tagline: "A great start for small schools.",
-    monthlyPrice: "₹1,999",
-    yearlyPrice: "₹1,599",
-    iconBg: "bg-[#EAF7FE] dark:bg-[#12233E] text-[#0891B2] dark:text-[#38D6DC]",
+    monthlyPaise: 199900,
+    yearlyPaise: 1918800,
+    isCustomPricing: false,
+    customPriceLabel: null,
+    iconBg: PLAN_ICON_PALETTES[0]!,
     popular: false,
     features: [
       "Up to 500 students",
@@ -175,12 +202,14 @@ const PLANS = [
     ],
   },
   {
-    id: "professional" as const,
+    id: "professional",
     name: "Professional",
     tagline: "Complete school management for growing schools.",
-    monthlyPrice: "₹3,999",
-    yearlyPrice: "₹3,199",
-    iconBg: "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]",
+    monthlyPaise: 399900,
+    yearlyPaise: 3838800,
+    isCustomPricing: false,
+    customPriceLabel: null,
+    iconBg: PLAN_ICON_PALETTES[1]!,
     popular: true,
     features: [
       "Up to 2,000 students",
@@ -192,12 +221,14 @@ const PLANS = [
     ],
   },
   {
-    id: "enterprise" as const,
+    id: "enterprise",
     name: "Enterprise",
     tagline: "For large schools with advanced requirements.",
-    monthlyPrice: "₹7,999",
-    yearlyPrice: "₹6,399",
-    iconBg: "bg-[#F0F2FF] dark:bg-[#1F234A] text-[#4F46E5] dark:text-[#A5B4FC]",
+    monthlyPaise: 799900,
+    yearlyPaise: 7678800,
+    isCustomPricing: false,
+    customPriceLabel: null,
+    iconBg: PLAN_ICON_PALETTES[3]!,
     popular: false,
     features: [
       "Unlimited students",
@@ -210,12 +241,53 @@ const PLANS = [
   },
 ];
 
+function formatRegisterRupees(paise: number, symbol = "₹"): string {
+  return `${symbol}${Math.round(paise / 100).toLocaleString("en-IN")}`;
+}
+
+function mapPlatformPlanToCard(plan: PlatformPlanRecord, index: number): RegistrationPlanCard {
+  return {
+    id: plan.code,
+    name: plan.name,
+    tagline: plan.tagline,
+    monthlyPaise: plan.monthlyPaise,
+    yearlyPaise: plan.yearlyPaise,
+    isCustomPricing: plan.isCustomPricing,
+    customPriceLabel: plan.customPriceLabel,
+    iconBg: PLAN_ICON_PALETTES[index % PLAN_ICON_PALETTES.length]!,
+    popular: plan.isMostPopular,
+    features: plan.features,
+  };
+}
+
 export function RegisterSchoolPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [selectedPlan, setSelectedPlan] = useState<"starter" | "professional" | "enterprise">("professional");
+  const [livePlans, setLivePlans] = useState<RegistrationPlanCard[]>(FALLBACK_PLANS);
+  const [planSettings, setPlanSettings] = useState<{
+    defaultTrialDays: number;
+    yearlyDiscountPercent: number;
+    currencySymbol: string;
+  }>({
+    defaultTrialDays: 14,
+    yearlyDiscountPercent: 20,
+    currencySymbol: "₹",
+  });
+  const [selectedPlan, setSelectedPlan] = useState<string>("professional");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [isPlanSkipped, setIsPlanSkipped] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    couponCode: string;
+    title: string;
+    baseAmountPaise: number;
+    discountPaise: number;
+    finalAmountPaise: number;
+    planCode: string;
+    billingCycle: "monthly" | "yearly";
+  } | null>(null);
 
   const goToStep = (step: 1 | 2 | 3 | 4 | 5, options?: { replace?: boolean }) => {
     setCurrentStep(step);
@@ -246,6 +318,99 @@ export function RegisterSchoolPage() {
       document.body.scrollTop = 0;
     }
   }, [currentStep]);
+
+  // Load live plans & global plan settings from Company Admin catalog
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/public/plans", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            plans?: PlatformPlanRecord[];
+            settings?: PlatformPlanSettingsRecord;
+          } | null,
+        ) => {
+          if (cancelled || !data) return;
+          if (data.settings) {
+            setPlanSettings({
+              defaultTrialDays: data.settings.defaultTrialDays,
+              yearlyDiscountPercent: data.settings.yearlyDiscountPercent,
+              currencySymbol: data.settings.currencySymbol || "₹",
+            });
+          }
+          if (Array.isArray(data.plans) && data.plans.length > 0) {
+            const mapped = data.plans.map(mapPlatformPlanToCard);
+            setLivePlans(mapped);
+            setSelectedPlan((prev) => {
+              if (mapped.some((p) => p.id === prev)) return prev;
+              const popular = mapped.find((p) => p.popular);
+              return popular ? popular.id : mapped[0]!.id;
+            });
+          }
+        },
+      )
+      .catch(() => {
+        // Keep instant fallback catalog if offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Clear stale coupon calculation when selected plan or billing cycle changes
+  useEffect(() => {
+    if (
+      appliedCoupon &&
+      (appliedCoupon.planCode !== selectedPlan || appliedCoupon.billingCycle !== billingCycle)
+    ) {
+      setAppliedCoupon(null);
+      setCouponError("Plan or billing cycle changed — re-apply your coupon if applicable.");
+    }
+  }, [selectedPlan, billingCycle, appliedCoupon]);
+
+  const handleApplyCoupon = async () => {
+    const cleanCode = couponInput.trim().toUpperCase();
+    if (!cleanCode) {
+      setCouponError("Enter a coupon code to apply.");
+      return;
+    }
+
+    setIsValidatingCoupon(true);
+    setCouponError(null);
+    try {
+      const res = await fetch("/api/public/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: cleanCode,
+          planCode: selectedPlan,
+          billingCycle: billingCycle === "yearly" ? "YEARLY" : "MONTHLY",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAppliedCoupon(null);
+        setCouponError(data?.error?.message || "Invalid or inapplicable coupon code.");
+        return;
+      }
+
+      setCouponInput(data.couponCode);
+      setAppliedCoupon({
+        couponCode: data.couponCode,
+        title: data.title,
+        baseAmountPaise: data.baseAmountPaise,
+        discountPaise: data.discountPaise,
+        finalAmountPaise: data.finalAmountPaise,
+        planCode: selectedPlan,
+        billingCycle,
+      });
+    } catch {
+      setCouponError("Unable to validate coupon right now. Please try again.");
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
 
   // Country code states
   const [schoolCountryCode, setSchoolCountryCode] = useState<string>("+91");
@@ -293,8 +458,8 @@ export function RegisterSchoolPage() {
       const stepParam = params.get("step");
 
       const planParam = params.get("plan");
-      if (planParam === "starter" || planParam === "professional" || planParam === "enterprise") {
-        setSelectedPlan(planParam);
+      if (planParam && planParam.trim()) {
+        setSelectedPlan(planParam.trim().toLowerCase());
       }
       const billingParam = params.get("billing");
       if (billingParam === "monthly" || billingParam === "yearly") {
@@ -557,11 +722,14 @@ export function RegisterSchoolPage() {
   // Step 1 validation
   const validateStep1 = () => {
     if (!institution.name.trim()) return "Please enter School / Institution Name";
+    if (!institution.govtRegistrationNo.trim() || institution.govtRegistrationNo.trim().length < 3) {
+      return "Please enter a valid Government Registration No (minimum 3 characters)";
+    }
     if (
-      institution.udiseCode.trim() &&
+      !institution.udiseCode.trim() ||
       !/^\d{11}$/.test(institution.udiseCode.replace(/\s+/g, "").trim())
     ) {
-      return "U-DISE Code must be an 11-digit numeric code (e.g. 09100100101)";
+      return "Please enter a valid 11-digit U-DISE Code (e.g. 09100100101)";
     }
     if (!institution.contactPhone.trim()) return "Please enter School Contact Phone";
     if (!institution.addressLine.trim()) return "Please enter Address Line";
@@ -912,6 +1080,7 @@ export function RegisterSchoolPage() {
         },
         plan: selectedPlan,
         billingCycle,
+        couponCode: !isPlanSkipped && appliedCoupon ? appliedCoupon.couponCode : undefined,
         registrationSessionId: registrationSessionId || undefined,
         mobileVerificationToken:
           backendStatus?.mobileVerificationToken || mobileVerificationToken || undefined,
@@ -1502,12 +1671,11 @@ export function RegisterSchoolPage() {
                             className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
                           >
                             Government Registration No{" "}
-                            <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
-                              (Optional)
-                            </span>
+                            <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Input
                             id="register-govt-reg-no"
+                            required
                             placeholder="e.g. REG/EDU/2024/004512"
                             maxLength={80}
                             value={institution.govtRegistrationNo}
@@ -1525,13 +1693,12 @@ export function RegisterSchoolPage() {
                             htmlFor="register-udise-code"
                             className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
                           >
-                            U-DISE Code{" "}
-                            <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
-                              (Optional · 11 digits)
-                            </span>
+                            U-DISE Code (11 digits){" "}
+                            <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Input
                             id="register-udise-code"
+                            required
                             inputMode="numeric"
                             placeholder="e.g. 09100100101"
                             maxLength={11}
@@ -2761,16 +2928,26 @@ export function RegisterSchoolPage() {
                           >
                             <span>Yearly</span>
                             <span className="rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] px-2 py-0.5 text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                              Save up to 20%
+                              Save up to {planSettings.yearlyDiscountPercent}%
                             </span>
                           </button>
                         </div>
                       </div>
 
-                      {/* 3 Pricing Cards Grid */}
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-4 items-stretch pt-2">
-                        {PLANS.map((plan) => {
+                      {/* Dynamic Pricing Cards Grid */}
+                      <div
+                        className={`grid grid-cols-1 gap-4 lg:gap-4 items-stretch pt-2 ${
+                          livePlans.length >= 4
+                            ? "md:grid-cols-2 xl:grid-cols-4"
+                            : "md:grid-cols-3"
+                        }`}
+                      >
+                        {livePlans.map((plan) => {
                           const isSelected = selectedPlan === plan.id;
+                          const monthlyEquiv =
+                            billingCycle === "yearly"
+                              ? Math.round(plan.yearlyPaise / 12)
+                              : plan.monthlyPaise;
                           return (
                             <div
                               key={plan.id}
@@ -2810,18 +2987,29 @@ export function RegisterSchoolPage() {
 
                                 {/* Price */}
                                 <div className="mt-3 flex items-baseline">
-                                  <span
-                                    className={`text-2xl font-black ${
-                                      plan.popular ? "text-[#4F27E8] dark:text-[#C4B5FD]" : "text-[#08093B] dark:text-[#F3F5FF]"
-                                    }`}
-                                  >
-                                    {billingCycle === "yearly"
-                                      ? plan.yearlyPrice
-                                      : plan.monthlyPrice}
-                                  </span>
-                                  <span className="ml-1 text-xs font-normal text-[#666987] dark:text-[#AEB4D8]">
-                                    /month
-                                  </span>
+                                  {plan.isCustomPricing ? (
+                                    <span className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                                      {plan.customPriceLabel || "Contact Us"}
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <span
+                                        className={`text-2xl font-black ${
+                                          plan.popular
+                                            ? "text-[#4F27E8] dark:text-[#C4B5FD]"
+                                            : "text-[#08093B] dark:text-[#F3F5FF]"
+                                        }`}
+                                      >
+                                        {formatRegisterRupees(
+                                          monthlyEquiv,
+                                          planSettings.currencySymbol,
+                                        )}
+                                      </span>
+                                      <span className="ml-1 text-xs font-normal text-[#666987] dark:text-[#AEB4D8]">
+                                        /month
+                                      </span>
+                                    </>
+                                  )}
                                 </div>
 
                                 {/* Features Checklist */}
@@ -2858,6 +3046,96 @@ export function RegisterSchoolPage() {
                             </div>
                           );
                         })}
+                      </div>
+
+                      {/* Coupon & Promotional Offer Code */}
+                      <div className="rounded-[14px] border border-[#E2E6F6] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 shadow-xs">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-start gap-2.5">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                              <Tag className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                Have a Coupon or Offer Code?
+                              </h4>
+                              <p className="text-[11px] text-[#4D5072] dark:text-[#B4B9DA]">
+                                Apply an institutional launch code or partner discount before
+                                completing setup.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 w-full sm:w-auto">
+                            <Input
+                              id="registration-coupon-input"
+                              type="text"
+                              value={couponInput}
+                              onChange={(e) => {
+                                setCouponInput(e.target.value.toUpperCase());
+                                if (couponError) setCouponError(null);
+                              }}
+                              placeholder="e.g. LAUNCH20"
+                              className="h-9 w-full sm:w-44 uppercase font-mono text-xs bg-[#F8F9FE] dark:bg-[#1A1F3D] border-[#D9DDF0] dark:border-[#343A68] text-[#08093B] dark:text-[#F3F5FF]"
+                            />
+                            <Button
+                              id="apply-coupon-btn"
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={handleApplyCoupon}
+                              disabled={isValidatingCoupon || !couponInput.trim()}
+                              className="h-9 shrink-0 rounded-lg border border-[#8B5CF6] dark:border-[#9D7CFE] text-[#4F27E8] dark:text-[#C4B5FD] text-xs font-bold hover:bg-[#F2EEFD] dark:hover:bg-[#261E52]"
+                            >
+                              {isValidatingCoupon ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                "Apply"
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {couponError && (
+                          <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                            {couponError}
+                          </p>
+                        )}
+
+                        {appliedCoupon && (
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#ECFDF5] dark:bg-[#0F2C24] border border-[#BBF7D0] dark:border-[#1E4E3D] px-3 py-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-2 text-[#15803D] dark:text-[#4ADE80]">
+                              <CheckCircle2 className="h-4 w-4 shrink-0" />
+                              <span className="font-bold font-mono">
+                                {appliedCoupon.couponCode}
+                              </span>
+                              <span>({appliedCoupon.title}) applied!</span>
+                              <span className="font-bold">
+                                Save{" "}
+                                {formatRegisterRupees(
+                                  appliedCoupon.discountPaise,
+                                  planSettings.currencySymbol,
+                                )}{" "}
+                                · Final:{" "}
+                                {formatRegisterRupees(
+                                  appliedCoupon.finalAmountPaise,
+                                  planSettings.currencySymbol,
+                                )}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppliedCoupon(null);
+                                setCouponInput("");
+                                setCouponError(null);
+                              }}
+                              className="text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80] hover:underline"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Not sure which plan to choose? Callout */}
@@ -3164,7 +3442,7 @@ export function RegisterSchoolPage() {
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-[#F8F7FE] dark:bg-[#171B38] p-3.5 text-xs gap-2">
                             <div>
                               <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] text-sm">
-                                14-Day Free Trial
+                                {planSettings.defaultTrialDays}-Day Free Trial
                               </span>
                               <span className="ml-2.5 text-[10px] font-bold text-[#663CF6] dark:text-[#B59CFF] bg-[#EDE7FF] dark:bg-[#251D4A] px-2 py-0.5 rounded-full">
                                 Plan Selection Skipped
@@ -3184,23 +3462,59 @@ export function RegisterSchoolPage() {
                             </Button>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between rounded-xl bg-[#F8F7FE] dark:bg-[#171B38] p-3.5 text-xs">
-                            <div>
-                              <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] capitalize text-sm">
-                                {selectedPlan} Plan
-                              </span>
-                              <span className="ml-2.5 text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80] bg-[#DCFCE7] dark:bg-[#0F2C24] px-2 py-0.5 rounded-full">
-                                {billingCycle === "yearly" ? "Billed Annually (20% off)" : "Billed Monthly"}
-                              </span>
-                            </div>
-                            <span className="text-sm font-black text-[#4F27E8] dark:text-[#C4B5FD]">
-                              {selectedPlan === "starter"
-                                ? billingCycle === "yearly" ? "₹1,599/mo" : "₹1,999/mo"
-                                : selectedPlan === "enterprise"
-                                  ? billingCycle === "yearly" ? "₹6,399/mo" : "₹7,999/mo"
-                                  : billingCycle === "yearly" ? "₹3,199/mo" : "₹3,999/mo"}
-                            </span>
-                          </div>
+                          (() => {
+                            const activeCard =
+                              livePlans.find((p) => p.id === selectedPlan) ?? livePlans[0];
+                            const monthlyEquiv = activeCard
+                              ? billingCycle === "yearly"
+                                ? Math.round(activeCard.yearlyPaise / 12)
+                                : activeCard.monthlyPaise
+                              : 399900;
+                            return (
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between rounded-xl bg-[#F8F7FE] dark:bg-[#171B38] p-3.5 text-xs">
+                                  <div>
+                                    <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] text-sm">
+                                      {activeCard ? activeCard.name : selectedPlan} Plan
+                                    </span>
+                                    <span className="ml-2.5 text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80] bg-[#DCFCE7] dark:bg-[#0F2C24] px-2 py-0.5 rounded-full">
+                                      {billingCycle === "yearly"
+                                        ? `Billed Annually (${planSettings.yearlyDiscountPercent}% off)`
+                                        : "Billed Monthly"}
+                                    </span>
+                                  </div>
+                                  <span className="text-sm font-black text-[#4F27E8] dark:text-[#C4B5FD]">
+                                    {activeCard?.isCustomPricing
+                                      ? activeCard.customPriceLabel || "Contact Us"
+                                      : `${formatRegisterRupees(monthlyEquiv, planSettings.currencySymbol)}/mo`}
+                                  </span>
+                                </div>
+                                {appliedCoupon && (
+                                  <div className="flex items-center justify-between rounded-lg bg-[#ECFDF5] dark:bg-[#0F2C24] border border-[#BBF7D0] dark:border-[#1E4E3D] px-3 py-2 text-[11px] font-semibold text-[#15803D] dark:text-[#4ADE80]">
+                                    <span>
+                                      Coupon{" "}
+                                      <strong className="font-mono">
+                                        {appliedCoupon.couponCode}
+                                      </strong>{" "}
+                                      applied (-
+                                      {formatRegisterRupees(
+                                        appliedCoupon.discountPaise,
+                                        planSettings.currencySymbol,
+                                      )}
+                                      )
+                                    </span>
+                                    <span>
+                                      Net First Cycle:{" "}
+                                      {formatRegisterRupees(
+                                        appliedCoupon.finalAmountPaise,
+                                        planSettings.currencySymbol,
+                                      )}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()
                         )}
                       </div>
 

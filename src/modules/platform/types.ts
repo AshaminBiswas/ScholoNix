@@ -325,6 +325,7 @@ export interface PlatformSchoolItem {
   country: string;
   status: SchoolStatusValue | string;
   plan: SaaSPlanValue;
+  planCode?: string | null;
   billingCycle: SaaSBillingCycleValue;
   subscriptionStatus: SaaSSubscriptionStatusValue;
   maxStudentsLimit: number;
@@ -578,4 +579,55 @@ export interface PlatformSchoolDataInspectResult {
   }>;
   saasInvoices?: PlatformInvoiceRecord[];
   supportTickets?: PlatformSupportTicketRecord[];
+}
+
+export interface PlatformPlanRecord {
+  id: string;
+  code: string;
+  name: string;
+  tagline: string;
+  basePlanTier: SaaSPlanValue;
+  monthlyPaise: number;
+  yearlyPaise: number;
+  isCustomPricing: boolean;
+  customPriceLabel: string | null;
+  maxStudents: number;
+  maxStaff: number;
+  badgeText: string | null;
+  isMostPopular: boolean;
+  isActive: boolean;
+  showOnWebsite: boolean;
+  sortOrder: number;
+  features: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PlatformCouponDiscountType = "PERCENT" | "FLAT_PAISE";
+
+export interface PlatformCouponRecord {
+  id: string;
+  code: string;
+  title: string;
+  discountType: PlatformCouponDiscountType;
+  discountValue: number;
+  applicablePlanCodes: string[];
+  maxRedemptions: number | null;
+  redemptionsCount: number;
+  expiresAt: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformPlanSettingsRecord {
+  id: string;
+  defaultTrialDays: number;
+  yearlyDiscountPercent: number;
+  currencyCode: string;
+  currencySymbol: string;
+  gstTaxPercent: number;
+  showPricingOnWebsite: boolean;
+  allowTrialWithoutCard: boolean;
+  updatedAt: string;
 }

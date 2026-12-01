@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
+import { platformPlansService } from "@/server/platform/platform-plans-service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Simple & Transparent Pricing | ScholoNix",
@@ -59,14 +62,31 @@ const jsonLd = {
   ],
 };
 
-export default function PricingRoutePage() {
+export default async function PricingRoutePage() {
+  const { plans, settings } = await platformPlansService.listPublicPlansAndSettings();
+  const dynamicOffers = plans
+    .filter((p) => !p.isCustomPricing)
+    .map((p) => ({
+      "@type": "Offer",
+      name: `${p.name} Plan`,
+      price: String(Math.round(p.monthlyPaise / 100)),
+      priceCurrency: settings.currencyCode || "INR",
+      billingDuration: "P1M",
+      description: p.tagline,
+    }));
+
+  const dynamicJsonLd = {
+    ...jsonLd,
+    offers: dynamicOffers.length > 0 ? dynamicOffers : jsonLd.offers,
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(dynamicJsonLd) }}
       />
-      <PricingPage />
+      <PricingPage initialPlans={plans} initialSettings={settings} />
     </>
   );
 }

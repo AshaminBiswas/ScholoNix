@@ -175,7 +175,7 @@ describe("CompanyAdminPanel UI", () => {
 
     // Switch to Plans & Billing, Support, Security & Health (Audit + Company Admins), Announcements
     await actor.click(screen.getByTitle("Plans & Billing"));
-    expect(screen.getByText(/SaaS Subscriptions & Company Billing/i)).toBeTruthy();
+    expect(screen.getByText(/Subscription Plan Management/i)).toBeTruthy();
 
     await actor.click(screen.getByTitle("Support & Feedback"));
     expect(screen.getByText(/Support, Contact & Feedback Inbox/i)).toBeTruthy();

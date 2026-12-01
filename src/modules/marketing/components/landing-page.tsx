@@ -173,7 +173,13 @@ const FEATURE_MODULES: FeatureModuleConfig[] = [
   },
 ];
 
-export function LandingPage() {
+export function LandingPage({
+  startingMonthlyPriceRupees = 1999,
+  currencySymbol = "₹",
+}: {
+  startingMonthlyPriceRupees?: number;
+  currencySymbol?: string;
+} = {}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -871,7 +877,8 @@ export function LandingPage() {
               <div className="text-center sm:text-left lg:col-span-4">
                 <span className="text-xs font-bold text-[#4D5072] dark:text-[#B4B9DA]">Starting from</span>
                 <div className="mt-0.5 text-3xl sm:text-4xl font-black text-[#4F27E8] dark:text-[#C4B5FD]">
-                  ₹1,999
+                  {currencySymbol}
+                  {startingMonthlyPriceRupees.toLocaleString("en-IN")}
                   <span className="text-sm font-normal text-[#4D5072] dark:text-[#B4B9DA]">/month</span>
                 </div>
               </div>

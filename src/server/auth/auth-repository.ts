@@ -83,6 +83,7 @@ export interface SchoolRecord {
   logoUrl?: string | null;
   status: string;
   plan?: string | null;
+  planCode?: string | null;
   billingCycle?: string | null;
   subscriptionStatus?: string | null;
   maxStudentsLimit?: number;
@@ -1280,6 +1281,11 @@ export const authRepository = {
       country?: string;
       logoUrl?: string;
       plan?: string;
+      planCode?: string;
+      billingCycle?: string;
+      maxStudentsLimit?: number;
+      maxStaffLimit?: number;
+      trialEndsAt?: Date | null;
       registrationDocuments?: Array<{
         documentType: string;
         documentLabel: string;
@@ -1344,7 +1350,12 @@ export const authRepository = {
       country: params.school.country || "India",
       logoUrl: params.school.logoUrl || null,
       status: "TRIAL",
-      plan: params.school.plan || "starter",
+      plan: params.school.plan || "STARTER",
+      planCode: params.school.planCode || null,
+      billingCycle: params.school.billingCycle || "MONTHLY",
+      maxStudentsLimit: params.school.maxStudentsLimit,
+      maxStaffLimit: params.school.maxStaffLimit,
+      trialEndsAt: params.school.trialEndsAt ?? null,
       registrationDocuments: docRecords,
       createdAt: now,
     };
@@ -1392,6 +1403,19 @@ export const authRepository = {
               country: schoolRecord.country,
               logoUrl: schoolRecord.logoUrl,
               status: "TRIAL",
+              plan:
+                schoolRecord.plan === "STARTER" ||
+                schoolRecord.plan === "PROFESSIONAL" ||
+                schoolRecord.plan === "ENTERPRISE"
+                  ? schoolRecord.plan
+                  : "STARTER",
+              planCode: schoolRecord.planCode,
+              billingCycle: schoolRecord.billingCycle === "YEARLY" ? "YEARLY" : "MONTHLY",
+              ...(schoolRecord.maxStudentsLimit
+                ? { maxStudentsLimit: schoolRecord.maxStudentsLimit }
+                : {}),
+              ...(schoolRecord.maxStaffLimit ? { maxStaffLimit: schoolRecord.maxStaffLimit } : {}),
+              ...(schoolRecord.trialEndsAt ? { trialEndsAt: schoolRecord.trialEndsAt } : {}),
             },
           });
 

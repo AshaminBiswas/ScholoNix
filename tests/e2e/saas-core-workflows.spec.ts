@@ -134,6 +134,8 @@ test.describe("ScholoNix SaaS Core E2E Workflows", () => {
     await expect(page).toHaveURL(/step=1/);
 
     await page.locator("input[placeholder*='Sunrise']").fill(`Synthetic Academy ${suffix}`);
+    await page.locator("#register-govt-reg-no").fill(`REG/EDU/2026/${suffix}`);
+    await page.locator("#register-udise-code").fill("29200100101");
     await page.locator("input[placeholder*='98765 43210']").first().fill(phone);
     await page.locator("input[placeholder*='Green Valley Road']").fill("Plot 12, Sector 4");
     await page.locator("input[placeholder*='Noida']").fill("Bengaluru");

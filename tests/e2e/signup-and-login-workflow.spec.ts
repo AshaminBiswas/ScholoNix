@@ -14,6 +14,8 @@ test.describe("Full School Signup & Login End-to-End Workflow", () => {
 
     // STEP 1: Institution Details
     await page.locator("input[placeholder*='Sunrise']").fill(schoolName);
+    await page.locator("#register-govt-reg-no").fill(`REG/EDU/2026/${randomSuffix}`);
+    await page.locator("#register-udise-code").fill("29200100102");
     await page.locator("input[placeholder*='98765 43210']").first().fill(testPhone);
     await page.locator("input[placeholder*='Green Valley Road']").fill("Plot 10, Knowledge Park");
     await page.locator("input[placeholder*='Noida']").fill("Bengaluru");
