@@ -17,6 +17,16 @@ import {
   GET as settingsGet,
   PATCH as settingsPatch,
 } from "@/app/api/platform/plan-settings/route";
+import {
+  GET as campaignsGet,
+  POST as campaignsPost,
+  PATCH as campaignsPatch,
+  DELETE as campaignsDelete,
+} from "@/app/api/platform/campaigns/route";
+import {
+  GET as redemptionsGet,
+  PATCH as redemptionsPatch,
+} from "@/app/api/platform/coupon-redemptions/route";
 import { GET as publicPlansGet } from "@/app/api/public/plans/route";
 import { POST as publicCouponValidatePost } from "@/app/api/public/coupons/validate/route";
 import { resetPlatformPlansMemoryForTests } from "@/server/platform/platform-plans-service";
@@ -326,6 +336,40 @@ describe("Company Admin Plan Management System & Public Website Sync API", () =>
         code: "654321",
       });
 
+      // Launch promotional campaign linked to Business Plus & auto-create NEWYEAR25 coupon
+      const campRes = await campaignsPost(
+        new NextRequest("http://localhost/api/platform/campaigns", {
+          method: "POST",
+          headers: {
+            cookie: superAdmin.cookieHeader,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            name: "New Year Sale",
+            slug: "new-year-sale",
+            campaignType: "SEASONAL",
+            offerHeadline: "Flat 25% off Business Plus annual plans",
+            discountType: "PERCENT",
+            discountValue: 25,
+            promoCode: "NEWYEAR25",
+            applicablePlanCodes: ["business-plus"],
+            showBannerOnWebsite: true,
+            isActive: true,
+            autoCreateCoupon: true,
+          }),
+        }),
+      );
+      expect(campRes.status).toBe(201);
+      const campJson = await campRes.json();
+      expect(campJson.campaign.promoCode).toBe("NEWYEAR25");
+
+      // Public plans endpoint exposes live promotional campaign banner
+      const publicCatalogRes = await publicPlansGet();
+      const publicCatalogJson = await publicCatalogRes.json();
+      expect(
+        publicCatalogJson.activeCampaigns.map((c: { promoCode: string | null }) => c.promoCode),
+      ).toContain("NEWYEAR25");
+
       const result = await registerSchool({
         institution: {
           name: `Apex Horizon School ${suffix}`,
@@ -334,7 +378,7 @@ describe("Company Admin Plan Management System & Public Website Sync API", () =>
           govtRegistrationNo: "REG/EDU/2026/004512",
           udiseCode: "09100100101",
           contactPhone: mobile,
-          website: "",
+          website: "https://apexhorizon.edu.in",
           addressLine: "12 MG Road",
           locality: "Civil Lines",
           city: "Jaipur",
@@ -354,6 +398,7 @@ describe("Company Admin Plan Management System & Public Website Sync API", () =>
         },
         plan: "business-plus",
         billingCycle: "yearly",
+        couponCode: "NEWYEAR25",
         mobileVerificationToken: mobileVerified.verificationToken,
         emailVerificationToken: emailVerified.verificationToken,
       });
@@ -366,6 +411,57 @@ describe("Company Admin Plan Management System & Public Website Sync API", () =>
       expect(schoolRecord?.maxStaffLimit).toBe(180);
       expect(schoolRecord?.billingCycle).toBe("YEARLY");
       expect(schoolRecord?.trialEndsAt).toBeTruthy();
+
+      // Verify Redeem History & Campaign Metrics updated automatically
+      const rdmRes = await redemptionsGet(
+        new NextRequest("http://localhost/api/platform/coupon-redemptions", {
+          headers: { cookie: superAdmin.cookieHeader },
+        }),
+      );
+      expect(rdmRes.status).toBe(200);
+      const rdmJson = await rdmRes.json();
+      expect(rdmJson.redemptions.length).toBe(1);
+      expect(rdmJson.redemptions[0].codeApplied).toBe("NEWYEAR25");
+      expect(rdmJson.redemptions[0].sourceType).toBe("OFFER");
+      expect(rdmJson.redemptions[0].planCode).toBe("business-plus");
+      expect(rdmJson.redemptions[0].orderAmountPaise).toBe(5999000);
+      expect(rdmJson.redemptions[0].discountPaise).toBe(1499750);
+      expect(rdmJson.redemptions[0].finalAmountPaise).toBe(4499250);
+
+      // Reverse redemption & verify campaign CRUD endpoints work cleanly
+      const revRes = await redemptionsPatch(
+        new NextRequest("http://localhost/api/platform/coupon-redemptions", {
+          method: "PATCH",
+          headers: { cookie: superAdmin.cookieHeader, "content-type": "application/json" },
+          body: JSON.stringify({ id: rdmJson.redemptions[0].id, status: "REVERSED" }),
+        }),
+      );
+      expect(revRes.status).toBe(200);
+      expect((await revRes.json()).redemption.status).toBe("REVERSED");
+
+      const updCampRes = await campaignsPatch(
+        new NextRequest("http://localhost/api/platform/campaigns", {
+          method: "PATCH",
+          headers: { cookie: superAdmin.cookieHeader, "content-type": "application/json" },
+          body: JSON.stringify({ id: campJson.campaign.id, showBannerOnWebsite: false }),
+        }),
+      );
+      expect(updCampRes.status).toBe(200);
+
+      const listCampRes = await campaignsGet(
+        new NextRequest("http://localhost/api/platform/campaigns", {
+          headers: { cookie: superAdmin.cookieHeader },
+        }),
+      );
+      expect(listCampRes.status).toBe(200);
+
+      const delCampRes = await campaignsDelete(
+        new NextRequest(`http://localhost/api/platform/campaigns?id=${campJson.campaign.id}`, {
+          method: "DELETE",
+          headers: { cookie: superAdmin.cookieHeader },
+        }),
+      );
+      expect(delCampRes.status).toBe(200);
     } finally {
       setOtpGeneratorForTesting(undefined);
     }

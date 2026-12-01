@@ -4,8 +4,12 @@ import { Prisma } from "@prisma/client";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import type {
+  PlatformCampaignRecord,
+  PlatformCampaignType,
   PlatformCouponDiscountType,
   PlatformCouponRecord,
+  PlatformCouponRedemptionRecord,
+  PlatformCouponRedemptionStatus,
   PlatformPlanRecord,
   PlatformPlanSettingsRecord,
   SaaSBillingCycleValue,
@@ -120,6 +124,8 @@ function defaultSeedSettings(nowIso = new Date().toISOString()): PlatformPlanSet
 const globalForPlans = globalThis as unknown as {
   __platformPlansMem?: PlatformPlanRecord[];
   __platformCouponsMem?: PlatformCouponRecord[];
+  __platformCampaignsMem?: PlatformCampaignRecord[];
+  __platformRedemptionsMem?: PlatformCouponRedemptionRecord[];
   __platformPlanSettingsMem?: PlatformPlanSettingsRecord;
 };
 
@@ -137,6 +143,20 @@ function getMemCoupons(): PlatformCouponRecord[] {
   return globalForPlans.__platformCouponsMem;
 }
 
+function getMemCampaigns(): PlatformCampaignRecord[] {
+  if (!globalForPlans.__platformCampaignsMem) {
+    globalForPlans.__platformCampaignsMem = [];
+  }
+  return globalForPlans.__platformCampaignsMem;
+}
+
+function getMemRedemptions(): PlatformCouponRedemptionRecord[] {
+  if (!globalForPlans.__platformRedemptionsMem) {
+    globalForPlans.__platformRedemptionsMem = [];
+  }
+  return globalForPlans.__platformRedemptionsMem;
+}
+
 function getMemSettings(): PlatformPlanSettingsRecord {
   if (!globalForPlans.__platformPlanSettingsMem) {
     globalForPlans.__platformPlanSettingsMem = defaultSeedSettings();
@@ -147,6 +167,8 @@ function getMemSettings(): PlatformPlanSettingsRecord {
 export function resetPlatformPlansMemoryForTests(): void {
   globalForPlans.__platformPlansMem = defaultSeedPlans();
   globalForPlans.__platformCouponsMem = [];
+  globalForPlans.__platformCampaignsMem = [];
+  globalForPlans.__platformRedemptionsMem = [];
   globalForPlans.__platformPlanSettingsMem = defaultSeedSettings();
 }
 
@@ -219,13 +241,18 @@ function mapCouponRow(row: {
   id: string;
   code: string;
   title: string;
+  description: string | null;
   discountType: string;
   discountValue: number;
   applicablePlanCodes: Prisma.JsonValue;
   maxRedemptions: number | null;
   redemptionsCount: number;
+  totalDiscountPaise: number;
+  totalRevenuePaise: number;
+  startsAt: Date | null;
   expiresAt: Date | null;
   isActive: boolean;
+  campaignId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }): PlatformCouponRecord {
@@ -236,6 +263,7 @@ function mapCouponRow(row: {
     id: row.id,
     code: row.code,
     title: row.title,
+    description: row.description ?? null,
     discountType: (row.discountType === "FLAT_PAISE"
       ? "FLAT_PAISE"
       : "PERCENT") as PlatformCouponDiscountType,
@@ -243,11 +271,137 @@ function mapCouponRow(row: {
     applicablePlanCodes: codes,
     maxRedemptions: row.maxRedemptions ?? null,
     redemptionsCount: row.redemptionsCount,
+    totalDiscountPaise: row.totalDiscountPaise,
+    totalRevenuePaise: row.totalRevenuePaise,
+    startsAt: row.startsAt ? row.startsAt.toISOString().slice(0, 10) : null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString().slice(0, 10) : null,
     isActive: row.isActive,
+    campaignId: row.campaignId ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+function mapCampaignRow(row: {
+  id: string;
+  name: string;
+  slug: string;
+  campaignType: string;
+  offerHeadline: string;
+  description: string | null;
+  discountType: string;
+  discountValue: number;
+  promoCode: string | null;
+  applicablePlanCodes: Prisma.JsonValue;
+  startsAt: Date | null;
+  endsAt: Date | null;
+  showBannerOnWebsite: boolean;
+  isActive: boolean;
+  participationCount: number;
+  revenueImpactPaise: number;
+  totalDiscountPaise: number;
+  createdAt: Date;
+  updatedAt: Date;
+}): PlatformCampaignRecord {
+  const codes = Array.isArray(row.applicablePlanCodes)
+    ? row.applicablePlanCodes.map((c) => String(c)).filter(Boolean)
+    : [];
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    campaignType: (
+      ["SEASONAL", "PROMOTIONAL", "DISCOUNT", "LIMITED_TIME", "REFERRAL"].includes(
+        row.campaignType,
+      )
+        ? row.campaignType
+        : "SEASONAL"
+    ) as PlatformCampaignType,
+    offerHeadline: row.offerHeadline,
+    description: row.description ?? null,
+    discountType: (row.discountType === "FLAT_PAISE"
+      ? "FLAT_PAISE"
+      : "PERCENT") as PlatformCouponDiscountType,
+    discountValue: row.discountValue,
+    promoCode: row.promoCode ?? null,
+    applicablePlanCodes: codes,
+    startsAt: row.startsAt ? row.startsAt.toISOString().slice(0, 10) : null,
+    endsAt: row.endsAt ? row.endsAt.toISOString().slice(0, 10) : null,
+    showBannerOnWebsite: row.showBannerOnWebsite,
+    isActive: row.isActive,
+    participationCount: row.participationCount,
+    revenueImpactPaise: row.revenueImpactPaise,
+    totalDiscountPaise: row.totalDiscountPaise,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function mapRedemptionRow(row: {
+  id: string;
+  redemptionCode: string;
+  schoolId: string | null;
+  schoolName: string;
+  schoolDomain: string | null;
+  couponId: string | null;
+  campaignId: string | null;
+  codeApplied: string;
+  sourceType: string;
+  planCode: string;
+  planName: string;
+  billingCycle: SaaSBillingCycleValue;
+  discountLabel: string;
+  orderAmountPaise: number;
+  discountPaise: number;
+  finalAmountPaise: number;
+  status: string;
+  invoiceId: string | null;
+  redeemedAt: Date;
+  createdAt: Date;
+}): PlatformCouponRedemptionRecord {
+  return {
+    id: row.id,
+    redemptionCode: row.redemptionCode,
+    schoolId: row.schoolId ?? null,
+    schoolName: row.schoolName,
+    schoolDomain: row.schoolDomain ?? null,
+    couponId: row.couponId ?? null,
+    campaignId: row.campaignId ?? null,
+    codeApplied: row.codeApplied,
+    sourceType: row.sourceType === "OFFER" ? "OFFER" : "COUPON",
+    planCode: row.planCode,
+    planName: row.planName,
+    billingCycle: row.billingCycle,
+    discountLabel: row.discountLabel,
+    orderAmountPaise: row.orderAmountPaise,
+    discountPaise: row.discountPaise,
+    finalAmountPaise: row.finalAmountPaise,
+    status: (["REDEEMED", "PENDING", "REVERSED"].includes(row.status)
+      ? row.status
+      : "REDEEMED") as PlatformCouponRedemptionStatus,
+    invoiceId: row.invoiceId ?? null,
+    redeemedAt: row.redeemedAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function isWithinCampaignWindow(campaign: {
+  isActive: boolean;
+  showBannerOnWebsite: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+}): boolean {
+  if (!campaign.isActive || !campaign.showBannerOnWebsite) return false;
+  const now = Date.now();
+  if (campaign.startsAt) {
+    const startMs = new Date(`${campaign.startsAt}T00:00:00.000Z`).getTime();
+    if (!Number.isNaN(startMs) && now < startMs) return false;
+  }
+  if (campaign.endsAt) {
+    const endMs = new Date(`${campaign.endsAt}T23:59:59.999Z`).getTime();
+    if (!Number.isNaN(endMs) && now > endMs) return false;
+  }
+  return true;
 }
 
 function mapSettingsRow(row: {
@@ -346,34 +500,42 @@ export const platformPlansService = {
   async listPublicPlansAndSettings(): Promise<{
     plans: PlatformPlanRecord[];
     settings: PlatformPlanSettingsRecord;
+    activeCampaigns: PlatformCampaignRecord[];
   }> {
     if (!canUsePrismaForPlans()) {
       const settings = getMemSettings();
       const plans = [...getMemPlans()]
         .filter((p) => p.isActive && p.showOnWebsite)
         .sort((a, b) => a.sortOrder - b.sortOrder);
-      return { plans, settings };
+      const activeCampaigns = getMemCampaigns().filter(isWithinCampaignWindow);
+      return { plans, settings, activeCampaigns };
     }
 
     try {
       await ensureSeededPlansInDb();
-      const [rows, settingsRow] = await runPlanTx("public", (tx) =>
+      const [rows, settingsRow, campaignRows] = await runPlanTx("public", (tx) =>
         Promise.all([
           tx.platformPlan.findMany({
             where: { isActive: true, showOnWebsite: true },
             orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
           }),
           tx.platformPlanSettings.findUnique({ where: { id: "default" } }),
+          tx.platformCampaign.findMany({
+            where: { isActive: true, showBannerOnWebsite: true },
+            orderBy: { createdAt: "desc" },
+          }),
         ]),
       );
       return {
         plans: rows.map(mapPlanRow),
         settings: settingsRow ? mapSettingsRow(settingsRow) : defaultSeedSettings(),
+        activeCampaigns: campaignRows.map(mapCampaignRow).filter(isWithinCampaignWindow),
       };
     } catch {
       return {
         plans: defaultSeedPlans(),
         settings: defaultSeedSettings(),
+        activeCampaigns: [],
       };
     }
   },
@@ -620,17 +782,24 @@ export const platformPlansService = {
   async createCoupon(input: {
     code: string;
     title: string;
+    description?: string | null;
     discountType: PlatformCouponDiscountType;
     discountValue: number;
     applicablePlanCodes: string[];
     maxRedemptions?: number | null;
+    startsAt?: string | null;
     expiresAt?: string | null;
     isActive: boolean;
+    campaignId?: string | null;
   }): Promise<PlatformCouponRecord> {
     const code = input.code.trim().toUpperCase();
     if (input.discountType === "PERCENT" && input.discountValue > 90) {
       throw new ValidationError("Percentage discount cannot exceed 90%.");
     }
+
+    const normalizedPlans = Array.from(
+      new Set(input.applicablePlanCodes.map((p) => p.trim().toLowerCase()).filter(Boolean)),
+    );
 
     if (!canUsePrismaForPlans()) {
       const list = getMemCoupons();
@@ -642,13 +811,18 @@ export const platformPlansService = {
         id: randomUUID(),
         code,
         title: input.title.trim(),
+        description: input.description?.trim() || null,
         discountType: input.discountType,
         discountValue: input.discountValue,
-        applicablePlanCodes: input.applicablePlanCodes,
+        applicablePlanCodes: normalizedPlans,
         maxRedemptions: input.maxRedemptions ?? null,
         redemptionsCount: 0,
+        totalDiscountPaise: 0,
+        totalRevenuePaise: 0,
+        startsAt: input.startsAt?.trim() || null,
         expiresAt: input.expiresAt?.trim() || null,
         isActive: input.isActive,
+        campaignId: input.campaignId?.trim() || null,
         createdAt: now,
         updatedAt: now,
       };
@@ -663,12 +837,15 @@ export const platformPlansService = {
         data: {
           code,
           title: input.title.trim(),
+          description: input.description?.trim() || null,
           discountType: input.discountType,
           discountValue: input.discountValue,
-          applicablePlanCodes: input.applicablePlanCodes,
+          applicablePlanCodes: normalizedPlans,
           maxRedemptions: input.maxRedemptions ?? null,
+          startsAt: input.startsAt?.trim() ? new Date(input.startsAt.trim()) : null,
           expiresAt: input.expiresAt?.trim() ? new Date(input.expiresAt.trim()) : null,
           isActive: input.isActive,
+          campaignId: input.campaignId?.trim() || null,
         },
       });
     });
@@ -679,13 +856,23 @@ export const platformPlansService = {
   async updateCoupon(input: {
     id: string;
     title?: string;
+    description?: string | null;
     discountType?: PlatformCouponDiscountType;
     discountValue?: number;
     applicablePlanCodes?: string[];
     maxRedemptions?: number | null;
+    startsAt?: string | null;
     expiresAt?: string | null;
     isActive?: boolean;
+    campaignId?: string | null;
   }): Promise<PlatformCouponRecord> {
+    const normalizedPlans =
+      input.applicablePlanCodes === undefined
+        ? undefined
+        : Array.from(
+            new Set(input.applicablePlanCodes.map((p) => p.trim().toLowerCase()).filter(Boolean)),
+          );
+
     if (!canUsePrismaForPlans()) {
       const list = getMemCoupons();
       const idx = list.findIndex((c) => c.id === input.id);
@@ -694,14 +881,19 @@ export const platformPlansService = {
       const updated: PlatformCouponRecord = {
         ...current,
         title: input.title ? input.title.trim() : current.title,
+        description:
+          input.description === undefined ? current.description : input.description?.trim() || null,
         discountType: input.discountType ?? current.discountType,
         discountValue: input.discountValue ?? current.discountValue,
-        applicablePlanCodes: input.applicablePlanCodes ?? current.applicablePlanCodes,
+        applicablePlanCodes: normalizedPlans ?? current.applicablePlanCodes,
         maxRedemptions:
           input.maxRedemptions === undefined ? current.maxRedemptions : input.maxRedemptions,
+        startsAt: input.startsAt === undefined ? current.startsAt : input.startsAt?.trim() || null,
         expiresAt:
           input.expiresAt === undefined ? current.expiresAt : input.expiresAt?.trim() || null,
         isActive: input.isActive ?? current.isActive,
+        campaignId:
+          input.campaignId === undefined ? current.campaignId : input.campaignId?.trim() || null,
         updatedAt: new Date().toISOString(),
       };
       list[idx] = updated;
@@ -713,16 +905,24 @@ export const platformPlansService = {
       if (!existing) throw new NotFoundError("Coupon");
       const data: Prisma.PlatformCouponUpdateInput = {};
       if (input.title !== undefined) data.title = input.title.trim();
+      if (input.description !== undefined) data.description = input.description?.trim() || null;
       if (input.discountType !== undefined) data.discountType = input.discountType;
       if (input.discountValue !== undefined) data.discountValue = input.discountValue;
-      if (input.applicablePlanCodes !== undefined) {
-        data.applicablePlanCodes = input.applicablePlanCodes;
+      if (normalizedPlans !== undefined) {
+        data.applicablePlanCodes = normalizedPlans;
       }
       if (input.maxRedemptions !== undefined) data.maxRedemptions = input.maxRedemptions;
+      if (input.startsAt !== undefined) {
+        data.startsAt = input.startsAt?.trim() ? new Date(input.startsAt.trim()) : null;
+      }
       if (input.expiresAt !== undefined) {
         data.expiresAt = input.expiresAt?.trim() ? new Date(input.expiresAt.trim()) : null;
       }
       if (input.isActive !== undefined) data.isActive = input.isActive;
+      if (input.campaignId !== undefined) {
+        const cleanCampaignId = input.campaignId?.trim() || null;
+        data.campaign = cleanCampaignId ? { connect: { id: cleanCampaignId } } : { disconnect: true };
+      }
       return tx.platformCoupon.update({ where: { id: input.id }, data });
     });
 
@@ -751,10 +951,14 @@ export const platformPlansService = {
     billingCycle: SaaSBillingCycleValue;
   }): Promise<{
     valid: true;
+    couponId: string;
+    campaignId: string | null;
+    sourceType: "COUPON" | "OFFER";
     couponCode: string;
     title: string;
     discountType: PlatformCouponDiscountType;
     discountValue: number;
+    planName: string;
     baseAmountPaise: number;
     discountPaise: number;
     finalAmountPaise: number;
@@ -785,7 +989,10 @@ export const platformPlansService = {
     if (!coupon || !coupon.isActive) {
       throw new ValidationError("Coupon code is invalid or inactive.");
     }
-    if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now() - 86_400_000) {
+    if (coupon.startsAt && new Date(`${coupon.startsAt}T00:00:00.000Z`).getTime() > Date.now()) {
+      throw new ValidationError("This offer has not started yet.");
+    }
+    if (coupon.expiresAt && new Date(`${coupon.expiresAt}T23:59:59.999Z`).getTime() < Date.now()) {
       throw new ValidationError("This coupon code has expired.");
     }
     if (coupon.maxRedemptions !== null && coupon.redemptionsCount >= coupon.maxRedemptions) {
@@ -795,7 +1002,9 @@ export const platformPlansService = {
       coupon.applicablePlanCodes.length > 0 &&
       !coupon.applicablePlanCodes.some((p) => p.toLowerCase() === cleanPlan)
     ) {
-      throw new ValidationError("This coupon does not apply to the selected plan.");
+      throw new ValidationError(
+        `This coupon applies only to ${coupon.applicablePlanCodes.join(", ")} plan(s).`,
+      );
     }
 
     const baseAmountPaise =
@@ -810,14 +1019,422 @@ export const platformPlansService = {
 
     return {
       valid: true,
+      couponId: coupon.id,
+      campaignId: coupon.campaignId ?? null,
+      sourceType: coupon.campaignId ? "OFFER" : "COUPON",
       couponCode: coupon.code,
       title: coupon.title,
       discountType: coupon.discountType,
       discountValue: coupon.discountValue,
+      planName: targetPlan.name,
       baseAmountPaise,
       discountPaise,
       finalAmountPaise,
     };
+  },
+
+  async listCampaigns(): Promise<PlatformCampaignRecord[]> {
+    if (!canUsePrismaForPlans()) {
+      return [...getMemCampaigns()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
+
+    try {
+      const rows = await runPlanTx("admin", (tx) =>
+        tx.platformCampaign.findMany({ orderBy: { createdAt: "desc" } }),
+      );
+      return rows.map(mapCampaignRow);
+    } catch {
+      return [...getMemCampaigns()];
+    }
+  },
+
+  async createCampaign(input: {
+    name: string;
+    slug: string;
+    campaignType: PlatformCampaignType;
+    offerHeadline: string;
+    description?: string | null;
+    discountType: PlatformCouponDiscountType;
+    discountValue: number;
+    promoCode?: string | null;
+    applicablePlanCodes: string[];
+    startsAt?: string | null;
+    endsAt?: string | null;
+    showBannerOnWebsite: boolean;
+    isActive: boolean;
+    autoCreateCoupon?: boolean;
+  }): Promise<PlatformCampaignRecord> {
+    const slug = input.slug.trim().toLowerCase();
+    const promoCode = input.promoCode?.trim().toUpperCase() || null;
+    if (input.discountType === "PERCENT" && input.discountValue > 90) {
+      throw new ValidationError("Percentage discount cannot exceed 90%.");
+    }
+    const normalizedPlans = Array.from(
+      new Set(input.applicablePlanCodes.map((p) => p.trim().toLowerCase()).filter(Boolean)),
+    );
+
+    if (!canUsePrismaForPlans()) {
+      const list = getMemCampaigns();
+      if (list.some((c) => c.slug.toLowerCase() === slug)) {
+        throw new ValidationError(`Campaign slug "${slug}" already exists.`);
+      }
+      const now = new Date().toISOString();
+      const created: PlatformCampaignRecord = {
+        id: randomUUID(),
+        name: input.name.trim(),
+        slug,
+        campaignType: input.campaignType,
+        offerHeadline: input.offerHeadline.trim(),
+        description: input.description?.trim() || null,
+        discountType: input.discountType,
+        discountValue: input.discountValue,
+        promoCode,
+        applicablePlanCodes: normalizedPlans,
+        startsAt: input.startsAt?.trim() || null,
+        endsAt: input.endsAt?.trim() || null,
+        showBannerOnWebsite: input.showBannerOnWebsite,
+        isActive: input.isActive,
+        participationCount: 0,
+        revenueImpactPaise: 0,
+        totalDiscountPaise: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+      list.unshift(created);
+
+      if (promoCode && input.autoCreateCoupon !== false) {
+        const coupons = getMemCoupons();
+        const existingCoupon = coupons.find((c) => c.code.toUpperCase() === promoCode);
+        if (!existingCoupon) {
+          coupons.unshift({
+            id: randomUUID(),
+            code: promoCode,
+            title: created.name,
+            description: created.offerHeadline,
+            discountType: created.discountType,
+            discountValue: created.discountValue,
+            applicablePlanCodes: normalizedPlans,
+            maxRedemptions: null,
+            redemptionsCount: 0,
+            totalDiscountPaise: 0,
+            totalRevenuePaise: 0,
+            startsAt: created.startsAt,
+            expiresAt: created.endsAt,
+            isActive: created.isActive,
+            campaignId: created.id,
+            createdAt: now,
+            updatedAt: now,
+          });
+        } else if (!existingCoupon.campaignId) {
+          existingCoupon.campaignId = created.id;
+        }
+      }
+      return created;
+    }
+
+    const row = await runPlanTx("admin", async (tx) => {
+      const dup = await tx.platformCampaign.findUnique({ where: { slug } });
+      if (dup) throw new ValidationError(`Campaign slug "${slug}" already exists.`);
+
+      const createdRow = await tx.platformCampaign.create({
+        data: {
+          name: input.name.trim(),
+          slug,
+          campaignType: input.campaignType,
+          offerHeadline: input.offerHeadline.trim(),
+          description: input.description?.trim() || null,
+          discountType: input.discountType,
+          discountValue: input.discountValue,
+          promoCode,
+          applicablePlanCodes: normalizedPlans,
+          startsAt: input.startsAt?.trim() ? new Date(input.startsAt.trim()) : null,
+          endsAt: input.endsAt?.trim() ? new Date(input.endsAt.trim()) : null,
+          showBannerOnWebsite: input.showBannerOnWebsite,
+          isActive: input.isActive,
+        },
+      });
+
+      if (promoCode && input.autoCreateCoupon !== false) {
+        const existingCoupon = await tx.platformCoupon.findUnique({
+          where: { code: promoCode },
+        });
+        if (!existingCoupon) {
+          await tx.platformCoupon.create({
+            data: {
+              code: promoCode,
+              title: input.name.trim(),
+              description: input.offerHeadline.trim(),
+              discountType: input.discountType,
+              discountValue: input.discountValue,
+              applicablePlanCodes: normalizedPlans,
+              startsAt: input.startsAt?.trim() ? new Date(input.startsAt.trim()) : null,
+              expiresAt: input.endsAt?.trim() ? new Date(input.endsAt.trim()) : null,
+              isActive: input.isActive,
+              campaignId: createdRow.id,
+            },
+          });
+        } else if (!existingCoupon.campaignId) {
+          await tx.platformCoupon.update({
+            where: { id: existingCoupon.id },
+            data: { campaignId: createdRow.id },
+          });
+        }
+      }
+
+      return createdRow;
+    });
+
+    return mapCampaignRow(row);
+  },
+
+  async updateCampaign(input: {
+    id: string;
+    name?: string;
+    campaignType?: PlatformCampaignType;
+    offerHeadline?: string;
+    description?: string | null;
+    discountType?: PlatformCouponDiscountType;
+    discountValue?: number;
+    promoCode?: string | null;
+    applicablePlanCodes?: string[];
+    startsAt?: string | null;
+    endsAt?: string | null;
+    showBannerOnWebsite?: boolean;
+    isActive?: boolean;
+  }): Promise<PlatformCampaignRecord> {
+    const normalizedPlans =
+      input.applicablePlanCodes === undefined
+        ? undefined
+        : Array.from(
+            new Set(input.applicablePlanCodes.map((p) => p.trim().toLowerCase()).filter(Boolean)),
+          );
+
+    if (!canUsePrismaForPlans()) {
+      const list = getMemCampaigns();
+      const idx = list.findIndex((c) => c.id === input.id);
+      if (idx === -1) throw new NotFoundError("Campaign");
+      const current = list[idx]!;
+      const updated: PlatformCampaignRecord = {
+        ...current,
+        name: input.name ? input.name.trim() : current.name,
+        campaignType: input.campaignType ?? current.campaignType,
+        offerHeadline: input.offerHeadline ? input.offerHeadline.trim() : current.offerHeadline,
+        description:
+          input.description === undefined ? current.description : input.description?.trim() || null,
+        discountType: input.discountType ?? current.discountType,
+        discountValue: input.discountValue ?? current.discountValue,
+        promoCode:
+          input.promoCode === undefined
+            ? current.promoCode
+            : input.promoCode?.trim().toUpperCase() || null,
+        applicablePlanCodes: normalizedPlans ?? current.applicablePlanCodes,
+        startsAt: input.startsAt === undefined ? current.startsAt : input.startsAt?.trim() || null,
+        endsAt: input.endsAt === undefined ? current.endsAt : input.endsAt?.trim() || null,
+        showBannerOnWebsite: input.showBannerOnWebsite ?? current.showBannerOnWebsite,
+        isActive: input.isActive ?? current.isActive,
+        updatedAt: new Date().toISOString(),
+      };
+      list[idx] = updated;
+      return updated;
+    }
+
+    const row = await runPlanTx("admin", async (tx) => {
+      const existing = await tx.platformCampaign.findUnique({ where: { id: input.id } });
+      if (!existing) throw new NotFoundError("Campaign");
+      const data: Prisma.PlatformCampaignUpdateInput = {};
+      if (input.name !== undefined) data.name = input.name.trim();
+      if (input.campaignType !== undefined) data.campaignType = input.campaignType;
+      if (input.offerHeadline !== undefined) data.offerHeadline = input.offerHeadline.trim();
+      if (input.description !== undefined) data.description = input.description?.trim() || null;
+      if (input.discountType !== undefined) data.discountType = input.discountType;
+      if (input.discountValue !== undefined) data.discountValue = input.discountValue;
+      if (input.promoCode !== undefined) {
+        data.promoCode = input.promoCode?.trim().toUpperCase() || null;
+      }
+      if (normalizedPlans !== undefined) data.applicablePlanCodes = normalizedPlans;
+      if (input.startsAt !== undefined) {
+        data.startsAt = input.startsAt?.trim() ? new Date(input.startsAt.trim()) : null;
+      }
+      if (input.endsAt !== undefined) {
+        data.endsAt = input.endsAt?.trim() ? new Date(input.endsAt.trim()) : null;
+      }
+      if (input.showBannerOnWebsite !== undefined) {
+        data.showBannerOnWebsite = input.showBannerOnWebsite;
+      }
+      if (input.isActive !== undefined) data.isActive = input.isActive;
+      return tx.platformCampaign.update({ where: { id: input.id }, data });
+    });
+
+    return mapCampaignRow(row);
+  },
+
+  async deleteCampaign(id: string): Promise<void> {
+    if (!canUsePrismaForPlans()) {
+      const list = getMemCampaigns();
+      const idx = list.findIndex((c) => c.id === id);
+      if (idx === -1) throw new NotFoundError("Campaign");
+      list.splice(idx, 1);
+      return;
+    }
+
+    await runPlanTx("admin", async (tx) => {
+      const existing = await tx.platformCampaign.findUnique({ where: { id } });
+      if (!existing) throw new NotFoundError("Campaign");
+      await tx.platformCampaign.delete({ where: { id } });
+    });
+  },
+
+  async listRedemptions(): Promise<PlatformCouponRedemptionRecord[]> {
+    if (!canUsePrismaForPlans()) {
+      return [...getMemRedemptions()].sort((a, b) => b.redeemedAt.localeCompare(a.redeemedAt));
+    }
+
+    try {
+      const rows = await runPlanTx("admin", (tx) =>
+        tx.platformCouponRedemption.findMany({ orderBy: { redeemedAt: "desc" }, take: 500 }),
+      );
+      return rows.map(mapRedemptionRow);
+    } catch {
+      return [...getMemRedemptions()];
+    }
+  },
+
+  async recordCouponRedemption(params: {
+    schoolId?: string | null;
+    schoolName: string;
+    schoolDomain?: string | null;
+    code: string;
+    planCode: string;
+    billingCycle: SaaSBillingCycleValue;
+    invoiceId?: string | null;
+  }): Promise<PlatformCouponRedemptionRecord> {
+    const check = await this.validatePublicCoupon({
+      code: params.code,
+      planCode: params.planCode,
+      billingCycle: params.billingCycle,
+    });
+    const discountLabel =
+      check.discountType === "PERCENT"
+        ? `${check.discountValue}%`
+        : `₹${Math.round(check.discountPaise / 100).toLocaleString("en-IN")}`;
+    const redemptionCode = `RDM-${new Date().getFullYear()}-${randomUUID().slice(0, 6).toUpperCase()}`;
+
+    if (!canUsePrismaForPlans()) {
+      const now = new Date().toISOString();
+      const rec: PlatformCouponRedemptionRecord = {
+        id: randomUUID(),
+        redemptionCode,
+        schoolId: params.schoolId ?? null,
+        schoolName: params.schoolName,
+        schoolDomain: params.schoolDomain ?? null,
+        couponId: check.couponId,
+        campaignId: check.campaignId,
+        codeApplied: check.couponCode,
+        sourceType: check.sourceType,
+        planCode: params.planCode.trim().toLowerCase(),
+        planName: check.planName,
+        billingCycle: params.billingCycle,
+        discountLabel,
+        orderAmountPaise: check.baseAmountPaise,
+        discountPaise: check.discountPaise,
+        finalAmountPaise: check.finalAmountPaise,
+        status: "REDEEMED",
+        invoiceId: params.invoiceId ?? null,
+        redeemedAt: now,
+        createdAt: now,
+      };
+      getMemRedemptions().unshift(rec);
+
+      const coupon = getMemCoupons().find((c) => c.id === check.couponId);
+      if (coupon) {
+        coupon.redemptionsCount += 1;
+        coupon.totalDiscountPaise += check.discountPaise;
+        coupon.totalRevenuePaise += check.finalAmountPaise;
+      }
+      if (check.campaignId) {
+        const campaign = getMemCampaigns().find((cm) => cm.id === check.campaignId);
+        if (campaign) {
+          campaign.participationCount += 1;
+          campaign.totalDiscountPaise += check.discountPaise;
+          campaign.revenueImpactPaise += check.finalAmountPaise;
+        }
+      }
+      return rec;
+    }
+
+    const row = await runPlanTx("admin", async (tx) => {
+      const created = await tx.platformCouponRedemption.create({
+        data: {
+          redemptionCode,
+          schoolId: params.schoolId ?? null,
+          schoolName: params.schoolName,
+          schoolDomain: params.schoolDomain ?? null,
+          couponId: check.couponId,
+          campaignId: check.campaignId,
+          codeApplied: check.couponCode,
+          sourceType: check.sourceType,
+          planCode: params.planCode.trim().toLowerCase(),
+          planName: check.planName,
+          billingCycle: params.billingCycle,
+          discountLabel,
+          orderAmountPaise: check.baseAmountPaise,
+          discountPaise: check.discountPaise,
+          finalAmountPaise: check.finalAmountPaise,
+          status: "REDEEMED",
+          invoiceId: params.invoiceId ?? null,
+        },
+      });
+
+      await tx.platformCoupon.update({
+        where: { id: check.couponId },
+        data: {
+          redemptionsCount: { increment: 1 },
+          totalDiscountPaise: { increment: check.discountPaise },
+          totalRevenuePaise: { increment: check.finalAmountPaise },
+        },
+      });
+
+      if (check.campaignId) {
+        await tx.platformCampaign.update({
+          where: { id: check.campaignId },
+          data: {
+            participationCount: { increment: 1 },
+            totalDiscountPaise: { increment: check.discountPaise },
+            revenueImpactPaise: { increment: check.finalAmountPaise },
+          },
+        });
+      }
+
+      return created;
+    });
+
+    return mapRedemptionRow(row);
+  },
+
+  async updateRedemptionStatus(input: {
+    id: string;
+    status: PlatformCouponRedemptionStatus;
+  }): Promise<PlatformCouponRedemptionRecord> {
+    if (!canUsePrismaForPlans()) {
+      const list = getMemRedemptions();
+      const idx = list.findIndex((r) => r.id === input.id);
+      if (idx === -1) throw new NotFoundError("Redemption record");
+      const current = list[idx]!;
+      const updated: PlatformCouponRedemptionRecord = { ...current, status: input.status };
+      list[idx] = updated;
+      return updated;
+    }
+
+    const row = await runPlanTx("admin", async (tx) => {
+      const existing = await tx.platformCouponRedemption.findUnique({ where: { id: input.id } });
+      if (!existing) throw new NotFoundError("Redemption record");
+      return tx.platformCouponRedemption.update({
+        where: { id: input.id },
+        data: { status: input.status },
+      });
+    });
+
+    return mapRedemptionRow(row);
   },
 
   async getPlanSettings(): Promise<PlatformPlanSettingsRecord> {

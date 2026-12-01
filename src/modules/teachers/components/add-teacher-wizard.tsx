@@ -1293,14 +1293,20 @@ export function AddTeacherWizard({
             </button>
           </div>
 
-          {/* Back to Teachers List */}
-          <div className="mt-6">
+          {/* Back to Teachers / Staff Directory */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
             <Link
               href={buildSchoolRoute(schoolSlug, "teachers")}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#663CF6] transition hover:underline dark:text-[#C4B5FD]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to Teachers List
+            </Link>
+            <Link
+              href={buildSchoolRoute(schoolSlug, "staff")}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4D5072] transition hover:text-[#663CF6] hover:underline dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
+            >
+              View in Staff Directory &rarr;
             </Link>
           </div>
         </div>

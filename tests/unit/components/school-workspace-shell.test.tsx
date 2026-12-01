@@ -244,18 +244,52 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(onSelectAcademicsNav).toHaveBeenCalledWith("academics");
   });
 
-  it("renders Staff navigation link pointing to the school staff hub", () => {
+  it("renders Staff navigation dropdown linked with Add Teachers (/teachers/new) and Staff sub-routes", async () => {
+    const userActor = userEvent.setup();
     render(
-      <SchoolWorkspaceShell school={school} user={user} activeNav="staff">
-        <div>Staff Body</div>
+      <SchoolWorkspaceShell school={school} user={user} activeNav="dashboard">
+        <div>Dashboard Body</div>
       </SchoolWorkspaceShell>,
     );
 
     const staffLink = screen.getByRole("link", { name: "Staff" });
     expect(staffLink.getAttribute("href")).toBe("/synthetic-demo-academy/staff");
 
+    const toggleBtn = document.querySelector("#staff-dropdown-btn") as HTMLButtonElement;
+    expect(toggleBtn).not.toBeNull();
+    expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
+
+    await userActor.click(toggleBtn);
+    expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
+
+    const addTeacherLink = screen.getByRole("link", { name: /Add Teachers/i });
+    expect(addTeacherLink.getAttribute("href")).toBe("/synthetic-demo-academy/teachers/new");
+    expect(screen.getByRole("link", { name: "Staff Directory" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/staff",
+    );
+    expect(screen.getByRole("link", { name: "Teachers Directory" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/teachers",
+    );
+
     const attendanceLink = screen.getByRole("link", { name: "Attendance" });
     expect(attendanceLink.getAttribute("href")).toBe("/synthetic-demo-academy/attendance");
+  });
+
+  it("auto-expands Staff submenu and highlights Add Teachers when activeSubNav='add-teacher'", () => {
+    render(
+      <SchoolWorkspaceShell
+        school={school}
+        user={user}
+        activeNav="teachers"
+        activeSubNav="add-teacher"
+      >
+        <div>Wizard Body</div>
+      </SchoolWorkspaceShell>,
+    );
+
+    const addTeacherLink = screen.getByRole("link", { name: /Add Teachers/i });
+    expect(addTeacherLink.getAttribute("aria-current")).toBe("page");
+    expect(addTeacherLink.getAttribute("href")).toBe("/synthetic-demo-academy/teachers/new");
   });
 
   it("renders Homepage atmospheric canvas, frosted glass chrome, and gradient active nav styling in Light & Dark mode", () => {

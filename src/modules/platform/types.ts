@@ -605,19 +605,78 @@ export interface PlatformPlanRecord {
 
 export type PlatformCouponDiscountType = "PERCENT" | "FLAT_PAISE";
 
+export type PlatformCampaignType =
+  | "SEASONAL"
+  | "PROMOTIONAL"
+  | "DISCOUNT"
+  | "LIMITED_TIME"
+  | "REFERRAL";
+
+export type PlatformCouponRedemptionStatus = "REDEEMED" | "PENDING" | "REVERSED";
+
 export interface PlatformCouponRecord {
   id: string;
   code: string;
   title: string;
+  description: string | null;
   discountType: PlatformCouponDiscountType;
   discountValue: number;
   applicablePlanCodes: string[];
   maxRedemptions: number | null;
   redemptionsCount: number;
+  totalDiscountPaise: number;
+  totalRevenuePaise: number;
+  startsAt: string | null;
   expiresAt: string | null;
   isActive: boolean;
+  campaignId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PlatformCampaignRecord {
+  id: string;
+  name: string;
+  slug: string;
+  campaignType: PlatformCampaignType;
+  offerHeadline: string;
+  description: string | null;
+  discountType: PlatformCouponDiscountType;
+  discountValue: number;
+  promoCode: string | null;
+  applicablePlanCodes: string[];
+  startsAt: string | null;
+  endsAt: string | null;
+  showBannerOnWebsite: boolean;
+  isActive: boolean;
+  participationCount: number;
+  revenueImpactPaise: number;
+  totalDiscountPaise: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlatformCouponRedemptionRecord {
+  id: string;
+  redemptionCode: string;
+  schoolId: string | null;
+  schoolName: string;
+  schoolDomain: string | null;
+  couponId: string | null;
+  campaignId: string | null;
+  codeApplied: string;
+  sourceType: "COUPON" | "OFFER";
+  planCode: string;
+  planName: string;
+  billingCycle: SaaSBillingCycleValue;
+  discountLabel: string;
+  orderAmountPaise: number;
+  discountPaise: number;
+  finalAmountPaise: number;
+  status: PlatformCouponRedemptionStatus;
+  invoiceId: string | null;
+  redeemedAt: string;
+  createdAt: string;
 }
 
 export interface PlatformPlanSettingsRecord {

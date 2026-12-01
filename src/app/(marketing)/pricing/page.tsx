@@ -63,7 +63,8 @@ const jsonLd = {
 };
 
 export default async function PricingRoutePage() {
-  const { plans, settings } = await platformPlansService.listPublicPlansAndSettings();
+  const { plans, settings, activeCampaigns } =
+    await platformPlansService.listPublicPlansAndSettings();
   const dynamicOffers = plans
     .filter((p) => !p.isCustomPricing)
     .map((p) => ({
@@ -86,7 +87,11 @@ export default async function PricingRoutePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dynamicJsonLd) }}
       />
-      <PricingPage initialPlans={plans} initialSettings={settings} />
+      <PricingPage
+        initialPlans={plans}
+        initialSettings={settings}
+        initialCampaigns={activeCampaigns}
+      />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import {
@@ -33,6 +34,11 @@ export async function POST(req: NextRequest) {
     const parsed = createPlatformCouponSchema.parse(body);
 
     const coupon = await platformPlansService.createCoupon(parsed);
+    try {
+      revalidatePath("/");
+      revalidatePath("/pricing");
+      revalidatePath("/register");
+    } catch {}
 
     await logAuditEvent({
       schoolId: "platform",
@@ -66,6 +72,11 @@ export async function PATCH(req: NextRequest) {
     const parsed = updatePlatformCouponSchema.parse(body);
 
     const coupon = await platformPlansService.updateCoupon(parsed);
+    try {
+      revalidatePath("/");
+      revalidatePath("/pricing");
+      revalidatePath("/register");
+    } catch {}
 
     await logAuditEvent({
       schoolId: "platform",

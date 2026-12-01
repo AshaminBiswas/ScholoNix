@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Printer, X } from "lucide-react";
+import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STAFF_CATEGORIES } from "../schemas";
 import { formatPaiseToInr } from "../analytics";
 import type {
@@ -27,6 +29,7 @@ const MODAL_SHELL_CLASS =
 export function AddEditStaffModal({
   open,
   staff,
+  schoolSlug,
   branches = [],
   shifts,
   departments,
@@ -35,6 +38,7 @@ export function AddEditStaffModal({
 }: {
   open: boolean;
   staff?: StaffMemberRecord | null;
+  schoolSlug?: string;
   branches?: SchoolBranchRecord[];
   shifts: StaffShiftRecord[];
   departments: string[];
@@ -263,6 +267,18 @@ export function AddEditStaffModal({
                   </option>
                 ))}
               </select>
+              {!isEdit && schoolSlug && staffCategory === "TEACHING" && (
+                <p className="mt-1 text-[11px] text-indigo-600 dark:text-[#C4B5FD]">
+                  Need subjects &amp; timetable allocations?{" "}
+                  <Link
+                    href={buildSchoolRoute(schoolSlug, "teachers/new")}
+                    onClick={onClose}
+                    className="font-bold underline"
+                  >
+                    Open Add Teachers Wizard &rarr;
+                  </Link>
+                </p>
+              )}
             </div>
             <div>
               <label className={LABEL_CLASS}>Department</label>

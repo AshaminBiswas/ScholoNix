@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  Calendar,
   Check,
   CheckCircle2,
   CreditCard,
@@ -13,6 +14,7 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Gift,
   Globe,
   Home,
   Hourglass,
@@ -20,9 +22,9 @@ import {
   LayoutGrid,
   List,
   Loader2,
+  Megaphone,
   MoreHorizontal,
   Pencil,
-  Percent,
   Plus,
   Search,
   Settings,
@@ -31,15 +33,15 @@ import {
   Star,
   Tag,
   ThumbsUp,
-  Trash2,
   TrendingUp,
   Users,
   X,
   XCircle,
 } from "lucide-react";
 import type {
-  PlatformCouponDiscountType,
+  PlatformCampaignRecord,
   PlatformCouponRecord,
+  PlatformCouponRedemptionRecord,
   PlatformInvoiceRecord,
   PlatformOverviewData,
   PlatformPlanRecord,
@@ -50,6 +52,10 @@ import type {
   SaaSPlanValue,
   SaaSSubscriptionStatusValue,
 } from "@/modules/platform/types";
+import {
+  PlatformCouponsOffersSection,
+  type CouponInnerView,
+} from "./platform-coupons-offers-section";
 import { exportRowsToCsv, formatDateShort, formatInrFromPaise } from "./platform-shared";
 
 export type PlansSubView =
@@ -128,6 +134,9 @@ export function PlatformPlansManagementTab({
   const [subView, setSubView] = useState<PlansSubView>(activeSubView);
   const [plans, setPlans] = useState<PlatformPlanRecord[]>([]);
   const [coupons, setCoupons] = useState<PlatformCouponRecord[]>([]);
+  const [campaigns, setCampaigns] = useState<PlatformCampaignRecord[]>([]);
+  const [redemptions, setRedemptions] = useState<PlatformCouponRedemptionRecord[]>([]);
+  const [couponInnerTab, setCouponInnerTab] = useState<CouponInnerView>("coupons");
   const [settings, setSettings] = useState<PlatformPlanSettingsRecord>({
     id: "default",
     defaultTrialDays: 14,
@@ -201,16 +210,6 @@ export function PlatformPlansManagementTab({
   const [payStatusFilter, setPayStatusFilter] = useState("ALL");
   const [payMethodFilter, setPayMethodFilter] = useState("ALL");
 
-  // Coupons controls
-  const [couponModalOpen, setCouponModalOpen] = useState(false);
-  const [cCode, setCCode] = useState("");
-  const [cTitle, setCTitle] = useState("");
-  const [cType, setCType] = useState<PlatformCouponDiscountType>("PERCENT");
-  const [cValue, setCValue] = useState("20");
-  const [cMaxRedemptions, setCMaxRedemptions] = useState("100");
-  const [cExpiresAt, setCExpiresAt] = useState("");
-  const [savingCoupon, setSavingCoupon] = useState(false);
-
   // Plan Settings saving state
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -242,9 +241,11 @@ export function PlatformPlansManagementTab({
   const loadAllBillingData = useCallback(async () => {
     setLoading(true);
     try {
-      const [plansRes, couponsRes, billingRes] = await Promise.all([
+      const [plansRes, couponsRes, campaignsRes, redemptionsRes, billingRes] = await Promise.all([
         fetch("/api/platform/plans?includeInactive=true", { cache: "no-store" }),
         fetch("/api/platform/coupons", { cache: "no-store" }),
+        fetch("/api/platform/campaigns", { cache: "no-store" }),
+        fetch("/api/platform/coupon-redemptions", { cache: "no-store" }),
         fetch("/api/platform/billing", { cache: "no-store" }),
       ]);
       if (plansRes.ok) {
@@ -258,6 +259,18 @@ export function PlatformPlansManagementTab({
         const json = await couponsRes.json();
         if (json?.success && Array.isArray(json.coupons)) {
           setCoupons(json.coupons);
+        }
+      }
+      if (campaignsRes.ok) {
+        const json = await campaignsRes.json();
+        if (json?.success && Array.isArray(json.campaigns)) {
+          setCampaigns(json.campaigns);
+        }
+      }
+      if (redemptionsRes.ok) {
+        const json = await redemptionsRes.json();
+        if (json?.success && Array.isArray(json.redemptions)) {
+          setRedemptions(json.redemptions);
         }
       }
       if (billingRes.ok) {
@@ -624,64 +637,6 @@ export function PlatformPlansManagementTab({
     }
   };
 
-  const handleCreateCoupon = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingCoupon(true);
-    try {
-      const numericVal =
-        cType === "FLAT_PAISE" ? Math.round(Number(cValue || 0) * 100) : Number(cValue || 0);
-      const res = await fetch("/api/platform/coupons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code: cCode.trim().toUpperCase(),
-          title: cTitle.trim(),
-          discountType: cType,
-          discountValue: numericVal,
-          applicablePlanCodes: [],
-          maxRedemptions: cMaxRedemptions ? Number(cMaxRedemptions) : null,
-          expiresAt: cExpiresAt || null,
-          isActive: true,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Unable to create coupon.");
-      }
-      setCouponModalOpen(false);
-      setCCode("");
-      setCTitle("");
-      onToast("success", `Coupon ${json.coupon.code} created and active.`);
-      await loadAllBillingData();
-    } catch (err) {
-      onToast("error", err instanceof Error ? err.message : "Failed to create coupon.");
-    } finally {
-      setSavingCoupon(false);
-    }
-  };
-
-  const handleToggleCoupon = async (coupon: PlatformCouponRecord) => {
-    const res = await fetch("/api/platform/coupons", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: coupon.id, isActive: !coupon.isActive }),
-    });
-    if (res.ok) {
-      onToast("success", `${coupon.code} marked ${coupon.isActive ? "Inactive" : "Active"}.`);
-      await loadAllBillingData();
-    }
-  };
-
-  const handleDeleteCoupon = async (id: string) => {
-    const res = await fetch(`/api/platform/coupons?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      onToast("success", "Coupon deleted.");
-      await loadAllBillingData();
-    }
-  };
-
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
@@ -733,10 +688,24 @@ export function PlatformPlansManagementTab({
           subtitle: "Track subscription transactions, payment methods, and download receipts.",
         };
       case "coupons":
+        if (couponInnerTab === "campaigns") {
+          return {
+            crumb: "Coupons & Offers > Offers & Campaigns",
+            title: "Offers & Campaigns",
+            subtitle: "Create, manage, and track promotional campaigns synced to your website plans.",
+          };
+        }
+        if (couponInnerTab === "history") {
+          return {
+            crumb: "Coupons & Offers > Redeem History",
+            title: "Redeem History",
+            subtitle: "Track all coupon and offer redemptions, usage details, and plan discounts.",
+          };
+        }
         return {
           crumb: "Coupons & Offers",
           title: "Coupons & Offers",
-          subtitle: "Create promotional codes redeemable on your website pricing and signup flow.",
+          subtitle: "Create and manage discount coupons, promotional offers, and special deals for your subscription plans.",
         };
       case "analytics":
         return {
@@ -757,7 +726,7 @@ export function PlatformPlansManagementTab({
           subtitle: "Create, manage, and sync subscription plans live with your public website.",
         };
     }
-  }, [subView]);
+  }, [subView, couponInnerTab]);
 
   const subsPageSize = 5;
   const subTotalPages = Math.max(1, Math.ceil(filteredSubscriptions.length / subsPageSize));
@@ -842,16 +811,7 @@ export function PlatformPlansManagementTab({
               <Plus className="h-4 w-4" />
               <span>Generate Invoice</span>
             </button>
-          ) : subView === "coupons" ? (
-            <button
-              type="button"
-              onClick={() => setCouponModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create Coupon</span>
-            </button>
-          ) : (
+          ) : subView === "coupons" ? null : (
             <button
               type="button"
               onClick={openCreatePlanModal}
@@ -960,6 +920,199 @@ export function PlatformPlansManagementTab({
             </div>
           </div>
         </div>
+      ) : subView === "coupons" ? (
+        (() => {
+          const now = Date.now();
+          if (couponInnerTab === "campaigns") {
+            const activeCount = campaigns.filter(
+              (c) => c.isActive && (!c.startsAt || new Date(`${c.startsAt}T00:00:00Z`).getTime() <= now) && (!c.endsAt || new Date(`${c.endsAt}T23:59:59Z`).getTime() >= now),
+            ).length;
+            const scheduledCount = campaigns.filter(
+              (c) => c.isActive && c.startsAt && new Date(`${c.startsAt}T00:00:00Z`).getTime() > now,
+            ).length;
+            const completedCount = campaigns.filter(
+              (c) => c.endsAt && new Date(`${c.endsAt}T23:59:59Z`).getTime() < now,
+            ).length;
+            const totalParticipation = campaigns.reduce((s, c) => s + c.participationCount, 0);
+            const totalRev = campaigns.reduce((s, c) => s + c.revenueImpactPaise, 0);
+            return (
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <Megaphone className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Campaigns</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{campaigns.length}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Active Campaigns</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{activeCount}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
+                    <Calendar className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Scheduled</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{scheduledCount}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
+                    <ThumbsUp className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Completed</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{completedCount}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <Users className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Participation</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{totalParticipation}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <TrendingUp className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Revenue Impact</p>
+                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalRev)}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (couponInnerTab === "history") {
+            const validR = redemptions.filter((r) => r.status !== "REVERSED");
+            const uniqueSchools = new Set(validR.map((r) => r.schoolId || r.schoolName)).size;
+            const totalDiscount = validR.reduce((s, r) => s + r.discountPaise, 0);
+            const totalRev = validR.reduce((s, r) => s + r.finalAmountPaise, 0);
+            const ratePct = schools.length > 0 ? Math.min(100, Math.round((uniqueSchools / schools.length) * 1000) / 10) : 0;
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <Tag className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Redemptions</p>
+                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{validR.length}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <Layers className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Unique Customers</p>
+                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{uniqueSchools}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <TrendingUp className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Discount Given</p>
+                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalDiscount)}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <CreditCard className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Revenue Generated</p>
+                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalRev)}</p>
+                  </div>
+                </div>
+                <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
+                    <BarChart3 className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Redemption Rate</p>
+                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{ratePct}%</p>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          const activeCoupons = coupons.filter(
+            (c) => c.isActive && (!c.startsAt || new Date(`${c.startsAt}T00:00:00Z`).getTime() <= now) && (!c.expiresAt || new Date(`${c.expiresAt}T23:59:59Z`).getTime() >= now),
+          ).length;
+          const scheduledOffers = campaigns.filter(
+            (c) => c.isActive && c.startsAt && new Date(`${c.startsAt}T00:00:00Z`).getTime() > now,
+          ).length;
+          const totalRedemptionsCount = coupons.reduce((s, c) => s + c.redemptionsCount, 0) || redemptions.filter((r) => r.status !== "REVERSED").length;
+          const totalDiscountPaise =
+            coupons.reduce((s, c) => s + c.totalDiscountPaise, 0) ||
+            redemptions.reduce((s, r) => s + (r.status !== "REVERSED" ? r.discountPaise : 0), 0);
+
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <Tag className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Coupons</p>
+                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{coupons.length}</p>
+                </div>
+              </div>
+              <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <Gift className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Active Coupons</p>
+                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{activeCoupons}</p>
+                </div>
+              </div>
+              <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
+                  <Hourglass className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Scheduled Offers</p>
+                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{scheduledOffers}</p>
+                </div>
+              </div>
+              <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <Layers className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Redemptions</p>
+                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{totalRedemptionsCount}</p>
+                </div>
+              </div>
+              <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <TrendingUp className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Discount Given</p>
+                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalDiscountPaise)}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })()
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
@@ -2053,86 +2206,18 @@ export function PlatformPlansManagementTab({
         </div>
       )}
 
-      {/* VIEW 5: COUPONS & OFFERS */}
+      {/* VIEW 5: COUPONS, OFFERS & REDEEM HISTORY */}
       {subView === "coupons" && (
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-                Active Promotional Coupons ({coupons.length})
-              </h3>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
-                Schools can apply these coupon codes during website checkout &amp; registration.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setCouponModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-3.5 py-1.5 text-xs font-extrabold text-white cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New Coupon</span>
-            </button>
-          </div>
-
-          {coupons.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#76799C]">
-              No coupons created yet. Add an offer code (e.g., LAUNCH20) to drive website signups.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {coupons.map((c) => (
-                <div
-                  key={c.id}
-                  className="rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF] p-4 dark:border-[#272B4D] dark:bg-[#191D3D]"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EDE7FF] px-2.5 py-0.5 font-mono text-xs font-black text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
-                        <Percent className="h-3 w-3" />
-                        {c.code}
-                      </span>
-                      <p className="mt-2 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                        {c.title}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
-                        {c.discountType === "PERCENT"
-                          ? `${c.discountValue}% off`
-                          : `${formatInrFromPaise(c.discountValue)} flat discount`}
-                        {c.expiresAt ? ` · Expires ${c.expiresAt}` : ""}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={`Delete coupon ${c.code}`}
-                      onClick={() => void handleDeleteCoupon(c.id)}
-                      className="text-rose-600 hover:text-rose-700 cursor-pointer dark:text-rose-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-[#E5E8F5] pt-2.5 text-[11px] dark:border-[#272B4D]">
-                    <span className="text-[#76799C] dark:text-[#9DA6CC]">
-                      Used {c.redemptionsCount}
-                      {c.maxRedemptions ? ` / ${c.maxRedemptions}` : ""}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleCoupon(c)}
-                      className={`rounded-full px-2.5 py-0.5 font-bold cursor-pointer ${
-                        c.isActive
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                          : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                      }`}
-                    >
-                      {c.isActive ? "Active" : "Paused"}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <PlatformCouponsOffersSection
+          innerTab={couponInnerTab}
+          onChangeInnerTab={setCouponInnerTab}
+          plans={plans}
+          coupons={coupons}
+          campaigns={campaigns}
+          redemptions={redemptions}
+          onReload={loadAllBillingData}
+          onToast={onToast}
+        />
       )}
 
       {/* VIEW 6: ANALYTICS */}
@@ -2768,116 +2853,6 @@ export function PlatformPlansManagementTab({
         </div>
       )}
 
-      {/* MODAL: Create Coupon */}
-      {couponModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Create promotional coupon"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
-                Create Promotional Coupon
-              </h3>
-              <button
-                type="button"
-                aria-label="Close coupon modal"
-                onClick={() => setCouponModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={handleCreateCoupon} className="mt-4 space-y-3">
-              <div>
-                <label className="mb-1 block text-[11px] font-bold">Coupon Code *</label>
-                <input
-                  type="text"
-                  required
-                  value={cCode}
-                  onChange={(e) => setCCode(e.target.value.toUpperCase())}
-                  placeholder="LAUNCH20"
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-[11px] font-bold">Offer Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={cTitle}
-                  onChange={(e) => setCTitle(e.target.value)}
-                  placeholder="Launch Offer 20% Off"
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold">Discount Type</label>
-                  <select
-                    value={cType}
-                    onChange={(e) => setCType(e.target.value as PlatformCouponDiscountType)}
-                    className={`${SELECT_CLS} w-full`}
-                  >
-                    <option value="PERCENT">Percentage (%)</option>
-                    <option value="FLAT_PAISE">Flat Amount (₹)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold">Value *</label>
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={cValue}
-                    onChange={(e) => setCValue(e.target.value)}
-                    className={INPUT_CLS}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold">Max Redemptions</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={cMaxRedemptions}
-                    onChange={(e) => setCMaxRedemptions(e.target.value)}
-                    className={INPUT_CLS}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold">Expires On</label>
-                  <input
-                    type="date"
-                    value={cExpiresAt}
-                    onChange={(e) => setCExpiresAt(e.target.value)}
-                    className={INPUT_CLS}
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setCouponModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingCoupon}
-                  className="rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
-                >
-                  {savingCoupon ? "Creating..." : "Save Coupon"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

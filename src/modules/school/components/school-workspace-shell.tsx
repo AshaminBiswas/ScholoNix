@@ -75,6 +75,17 @@ interface SchoolWorkspaceShellProps {
     | "staff"
     | "profile"
     | "help";
+  activeSubNav?:
+    | "staff-directory"
+    | "add-teacher"
+    | "teachers"
+    | "staff-attendance"
+    | "staff-leaves"
+    | "staff-payroll"
+    | "staff-departments"
+    | "staff-organization"
+    | "staff-growth"
+    | "staff-profile";
   activeAdmissionsTab?: AdmissionsTab;
   onSelectAdmissionsTab?: (tab: AdmissionsTab) => void;
   onSelectAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
@@ -91,6 +102,7 @@ export function SchoolWorkspaceShell({
   school,
   user,
   activeNav,
+  activeSubNav,
   activeAdmissionsTab,
   onSelectAdmissionsTab,
   onSelectAcademicsNav,
@@ -108,6 +120,9 @@ export function SchoolWorkspaceShell({
       activeNav === "teachers" ||
       activeNav === "students" ||
       activeNav === "parents",
+  );
+  const [staffOpen, setStaffOpen] = useState(
+    activeNav === "staff" || activeSubNav === "add-teacher",
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [navigatingNav, setNavigatingNav] = useState<string | null>(null);
@@ -140,6 +155,8 @@ export function SchoolWorkspaceShell({
       buildSchoolRoute(school.slug, "academics"),
       buildSchoolRoute(school.slug, "attendance"),
       buildSchoolRoute(school.slug, "staff"),
+      buildSchoolRoute(school.slug, "teachers/new"),
+      buildSchoolRoute(school.slug, "teachers"),
     ];
     for (const target of routesToWarm) {
       router.prefetch(target);
@@ -704,37 +721,126 @@ export function SchoolWorkspaceShell({
                 />
               </Link>
 
-              <Link
-                href={buildSchoolRoute(school.slug, "staff")}
-                onMouseEnter={() => {
-                  if (activeNav !== "staff" && typeof router.prefetch === "function") {
-                    router.prefetch(buildSchoolRoute(school.slug, "staff"));
-                  }
-                }}
-                onFocus={() => {
-                  if (activeNav !== "staff" && typeof router.prefetch === "function") {
-                    router.prefetch(buildSchoolRoute(school.slug, "staff"));
-                  }
-                }}
-                onClick={() => {
-                  setMobileSidebarOpen(false);
-                  if (activeNav !== "staff") setNavigatingNav("staff");
-                }}
-                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
-                  activeNav === "staff" || navigatingNav === "staff"
-                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
-                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                  <span>Staff</span>
+              {/* Expandable Staff Dropdown linking Staff HR & Add Teachers */}
+              <div className="pt-1">
+                <div
+                  className={`flex w-full items-center justify-between rounded-[12px] text-xs font-bold transition ${
+                    activeNav === "staff" ||
+                    activeSubNav === "add-teacher" ||
+                    navigatingNav === "staff"
+                      ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                      : staffOpen
+                        ? "bg-gradient-to-r from-[#F3ECFF] to-[#EBF3FE] text-[#5B2EDB] dark:from-[#1F1A45] dark:to-[#182246] dark:text-[#C4B5FD]"
+                        : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                  }`}
+                >
+                  <Link
+                    href={buildSchoolRoute(school.slug, "staff")}
+                    onMouseEnter={() => {
+                      if (activeNav !== "staff" && typeof router.prefetch === "function") {
+                        router.prefetch(buildSchoolRoute(school.slug, "staff"));
+                      }
+                    }}
+                    onFocus={() => {
+                      if (activeNav !== "staff" && typeof router.prefetch === "function") {
+                        router.prefetch(buildSchoolRoute(school.slug, "staff"));
+                      }
+                    }}
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      setStaffOpen(true);
+                      if (activeNav !== "staff") setNavigatingNav("staff");
+                    }}
+                    className="flex flex-1 items-center gap-3 px-3.5 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[12px]"
+                  >
+                    <Users className="h-4 w-4" aria-hidden="true" />
+                    <span>Staff</span>
+                  </Link>
+                  <button
+                    id="staff-dropdown-btn"
+                    type="button"
+                    onClick={() => setStaffOpen((prev) => !prev)}
+                    aria-expanded={staffOpen}
+                    aria-controls="staff-submenu"
+                    aria-label="Toggle Staff menu"
+                    className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                  >
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                        staffOpen
+                          ? `rotate-180 ${
+                              activeNav === "staff" || activeSubNav === "add-teacher"
+                                ? "text-white"
+                                : "text-[#663CF6] dark:text-[#A78BFA]"
+                            }`
+                          : `rotate-0 ${
+                              activeNav === "staff" || activeSubNav === "add-teacher"
+                                ? "text-white"
+                                : "text-[#76799C] dark:text-[#9DA6CC]"
+                            }`
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
-                <ChevronRight
-                  className={`h-3 w-3 ${activeNav === "staff" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
-                  aria-hidden="true"
-                />
-              </Link>
+
+                {staffOpen && (
+                  <div
+                    id="staff-submenu"
+                    className="mt-1 ml-4 space-y-0.5 rounded-[12px] border border-[#DDD5FA]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2E2A5E] dark:text-[#B4BDD9]"
+                  >
+                    {(
+                      [
+                        { label: "Staff Directory", key: "staff-directory", subPath: "staff" },
+                        { label: "Add Teachers", key: "add-teacher", subPath: "teachers/new" },
+                        { label: "Teachers Directory", key: "teachers", subPath: "teachers" },
+                        { label: "Staff Attendance", key: "staff-attendance", subPath: "staff/attendance" },
+                        { label: "Leave Requests", key: "staff-leaves", subPath: "staff/leaves" },
+                        { label: "Payroll & Payslips", key: "staff-payroll", subPath: "staff/payroll" },
+                        { label: "Departments & Shifts", key: "staff-departments", subPath: "staff/departments" },
+                      ] as const
+                    ).map((subItem) => {
+                      const isSubActive =
+                        activeSubNav === subItem.key ||
+                        (activeNav === "staff" && !activeSubNav && subItem.key === "staff-directory");
+                      const href = buildSchoolRoute(school.slug, subItem.subPath);
+                      return (
+                        <Link
+                          key={subItem.key}
+                          href={href}
+                          prefetch={false}
+                          aria-current={isSubActive ? "page" : undefined}
+                          onMouseEnter={() => {
+                            if (typeof router.prefetch === "function") {
+                              router.prefetch(href);
+                            }
+                          }}
+                          onFocus={() => {
+                            if (typeof router.prefetch === "function") {
+                              router.prefetch(href);
+                            }
+                          }}
+                          onClick={() => {
+                            setMobileSidebarOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                            isSubActive
+                              ? "border-[#7C3AED] bg-white/95 font-bold text-[#5B2EDB] shadow-[0_4px_12px_rgba(102,60,246,0.12)] dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]"
+                              : "border-transparent text-[#4D5072] hover:border-[#7C3AED]/70 hover:bg-white/85 hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
+                          }`}
+                        >
+                          <span>{subItem.label}</span>
+                          {subItem.key === "add-teacher" && (
+                            <span className="rounded-full bg-[#EDE7FF] px-1.5 py-0.5 text-[9px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                              Wizard
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {[
                 { icon: Calendar, label: "Timetable" },

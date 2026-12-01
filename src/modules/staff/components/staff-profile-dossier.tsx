@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   Award,
@@ -8,12 +9,14 @@ import {
   Building,
   Calendar,
   Edit3,
+  GraduationCap,
   IndianRupee,
   Mail,
   Phone,
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import { formatPaiseToInr } from "../analytics";
 import type {
@@ -27,6 +30,7 @@ import type {
 
 export function StaffProfileDossier({
   staff,
+  schoolSlug,
   salary,
   balances,
   payrollRuns,
@@ -41,6 +45,7 @@ export function StaffProfileDossier({
   onPreviewPayslip,
 }: {
   staff: StaffMemberRecord;
+  schoolSlug?: string;
   salary?: StaffSalaryRecord | null;
   balances: StaffLeaveBalanceRecord[];
   payrollRuns: PayrollRunRecord[];
@@ -105,6 +110,15 @@ export function StaffProfileDossier({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          {schoolSlug && staff.teacherProfileId && (
+            <Link
+              href={buildSchoolRoute(schoolSlug, `teachers/${staff.teacherProfileId}`)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+            >
+              <GraduationCap className="h-3.5 w-3.5" />
+              Teacher 360° &amp; Classes
+            </Link>
+          )}
           {permissions.canPayrollWrite && (
             <button
               type="button"

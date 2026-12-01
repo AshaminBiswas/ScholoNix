@@ -345,6 +345,18 @@ export async function registerSchool(
     await otpService.consumeVerificationToken(activeEmailToken);
   }
 
+  // Record verified promotional coupon / campaign redemption cleanly
+  if (validatedCouponCode) {
+    await platformPlansService.recordCouponRedemption({
+      schoolId: school.id,
+      schoolName: school.name,
+      schoolDomain: institution.website?.trim() || null,
+      code: validatedCouponCode,
+      planCode: resolvedPlanCode,
+      billingCycle: input.billingCycle === "yearly" ? "YEARLY" : "MONTHLY",
+    });
+  }
+
   // 7. Record immutable audit log
   await logAuditEvent({
     schoolId: school.id,

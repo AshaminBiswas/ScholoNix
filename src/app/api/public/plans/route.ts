@@ -6,12 +6,14 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { plans, settings } = await platformPlansService.listPublicPlansAndSettings();
+    const { plans, settings, activeCampaigns } =
+      await platformPlansService.listPublicPlansAndSettings();
     return NextResponse.json(
       {
         success: true,
         plans,
         settings,
+        activeCampaigns,
       },
       {
         headers: {

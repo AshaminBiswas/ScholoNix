@@ -446,6 +446,9 @@ describe("StaffManagementWorkspace", () => {
 
     expect(screen.getByText(/Page 1 of 410 \(20500 total staff\)/i)).toBeTruthy();
 
+    const addTeachersBtn = screen.getByRole("link", { name: /Add Teachers/i });
+    expect(addTeachersBtn.getAttribute("href")).toContain("/teachers/new");
+
     fireEvent.click(screen.getByRole("tab", { name: /Departments & Shifts/i }));
     expect(screen.getByText("School Branches & Campuses")).toBeTruthy();
     expect(screen.getByText("Main Academic Campus")).toBeTruthy();

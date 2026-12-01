@@ -11,7 +11,9 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { PlatformPlansManagementTab } from "@/modules/platform/components/platform-plans-management-tab";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
 import type {
+  PlatformCampaignRecord,
   PlatformCouponRecord,
+  PlatformCouponRedemptionRecord,
   PlatformInvoiceRecord,
   PlatformOverviewData,
   PlatformPlanRecord,
@@ -102,15 +104,69 @@ const mockCoupons: PlatformCouponRecord[] = [
     id: "cp-1",
     code: "LAUNCH20",
     title: "Launch 20% Off",
+    description: "20% off first subscription cycle",
     discountType: "PERCENT",
     discountValue: 20,
     applicablePlanCodes: ["business"],
     maxRedemptions: 100,
     redemptionsCount: 4,
+    totalDiscountPaise: 399920,
+    totalRevenuePaise: 1599680,
+    startsAt: null,
     expiresAt: null,
     isActive: true,
+    campaignId: null,
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
+  },
+];
+
+const mockCampaigns: PlatformCampaignRecord[] = [
+  {
+    id: "camp-1",
+    name: "Back to School Sale",
+    slug: "back-to-school",
+    campaignType: "SEASONAL",
+    offerHeadline: "Flat 25% off Business yearly plan!",
+    description: "Limited admission season institutional offer",
+    discountType: "PERCENT",
+    discountValue: 25,
+    promoCode: "SCHOOL25",
+    applicablePlanCodes: ["business"],
+    startsAt: null,
+    endsAt: null,
+    showBannerOnWebsite: true,
+    isActive: true,
+    participationCount: 12,
+    revenueImpactPaise: 4499100,
+    totalDiscountPaise: 1499700,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+  },
+];
+
+const mockRedemptions: PlatformCouponRedemptionRecord[] = [
+  {
+    id: "rdm-1",
+    redemptionCode: "RDM-2026-0001",
+    schoolId: "s-1",
+    schoolName: "Acme Academy",
+    schoolDomain: "acme.example",
+    couponId: "cp-1",
+    campaignId: "camp-1",
+    codeApplied: "SCHOOL25",
+    sourceType: "OFFER",
+    planCode: "business",
+    planName: "Business",
+    billingCycle: "YEARLY",
+    discountLabel: "25%",
+    orderAmountPaise: 4999000,
+    discountPaise: 1249750,
+    finalAmountPaise: 3749250,
+    status: "REDEEMED",
+    invoiceId: null,
+    redeemedAt: "2026-12-01T10:00:00.000Z",
+    createdAt: "2026-12-01T10:00:00.000Z",
   },
 ];
 
@@ -263,6 +319,16 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
             status: 200,
           });
         }
+        if (url.includes("/api/platform/campaigns")) {
+          return new Response(JSON.stringify({ success: true, campaigns: mockCampaigns }), {
+            status: 200,
+          });
+        }
+        if (url.includes("/api/platform/coupon-redemptions")) {
+          return new Response(JSON.stringify({ success: true, redemptions: mockRedemptions }), {
+            status: 200,
+          });
+        }
         if (url.includes("/api/platform/billing")) {
           return new Response(
             JSON.stringify({ success: true, invoices: mockInvoices }),
@@ -271,7 +337,12 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
         }
         if (url.includes("/api/public/plans")) {
           return new Response(
-            JSON.stringify({ success: true, plans: mockPlans, settings: mockSettings }),
+            JSON.stringify({
+              success: true,
+              plans: mockPlans,
+              settings: mockSettings,
+              activeCampaigns: mockCampaigns,
+            }),
             { status: 200 },
           );
         }
@@ -315,10 +386,25 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
       expect(screen.getByText("INV-2026-0496")).toBeTruthy();
     });
 
-    // Switch to Coupons & Offers tab
+    // Switch to Coupons & Offers tab (and verify Coupons, Offers & Campaigns, and Redemption History)
     fireEvent.click(screen.getByRole("tab", { name: /Coupons & Offers/i }));
     await waitFor(() => {
-      expect(screen.getByText("LAUNCH20")).toBeTruthy();
+      expect(screen.getAllByText("LAUNCH20").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Business").length).toBeGreaterThan(0);
+    });
+
+    // Switch to Offers & Campaigns inner tab
+    fireEvent.click(screen.getByRole("tab", { name: /Offers & Campaigns/i }));
+    await waitFor(() => {
+      expect(screen.getAllByText(/Back to School Sale/i).length).toBeGreaterThan(0);
+      expect(screen.getByText(/Code: SCHOOL25/i)).toBeTruthy();
+    });
+
+    // Switch to Redemption History inner tab
+    fireEvent.click(screen.getByRole("tab", { name: /Redemption History/i }));
+    await waitFor(() => {
+      expect(screen.getByText("RDM-2026-0001")).toBeTruthy();
+      expect(screen.getAllByText(/SCHOOL25/).length).toBeGreaterThan(0);
     });
 
     // Switch to Plan Settings view
@@ -334,16 +420,22 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
     });
   });
 
-  it("renders Website PricingPage directly from Company Admin live plans & settings with theme toggle parity", async () => {
+  it("renders Website PricingPage directly from Company Admin live plans & active campaign banners with theme toggle parity", async () => {
     render(
       <ThemeProvider>
-        <PricingPage initialPlans={mockPlans} initialSettings={mockSettings} />
+        <PricingPage
+          initialPlans={mockPlans}
+          initialSettings={mockSettings}
+          initialCampaigns={mockCampaigns}
+        />
       </ThemeProvider>,
     );
 
     expect(screen.getByText("Business")).toBeTruthy();
     expect(screen.getByText("₹4,999")).toBeTruthy();
     expect(screen.getAllByText("Contact Us").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Back to School Sale/i)).toBeTruthy();
+    expect(screen.getByText(/Code: SCHOOL25/i)).toBeTruthy();
 
     // Toggle to Yearly billing
     fireEvent.click(screen.getByRole("button", { name: /Yearly/i }));

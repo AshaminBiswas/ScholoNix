@@ -181,6 +181,7 @@ model School {
   attendanceCorrections         AttendanceCorrectionLog[]
   schoolCalendarEvents          SchoolCalendarEvent[]
   registrationDocuments         SchoolRegistrationDocument[]
+  couponRedemptions             PlatformCouponRedemption[]
 
   @@index([status])
   @@index([plan])
@@ -2242,22 +2243,93 @@ model PlatformPlan {
   @@map("platform_plans")
 }
 
+model PlatformCampaign {
+  id                  String    @id @default(uuid()) @db.Uuid
+  name                String    @db.VarChar(140)
+  slug                String    @unique @db.VarChar(80)
+  campaignType        String    @default("SEASONAL") @map("campaign_type") @db.VarChar(30) // SEASONAL | PROMOTIONAL | DISCOUNT | LIMITED_TIME | REFERRAL
+  offerHeadline       String    @map("offer_headline") @db.VarChar(220)
+  description         String?   @db.Text
+  discountType        String    @default("PERCENT") @map("discount_type") @db.VarChar(20)
+  discountValue       Int       @default(0) @map("discount_value")
+  promoCode           String?   @map("promo_code") @db.VarChar(40)
+  applicablePlanCodes Json      @default("[]") @map("applicable_plan_codes") @db.JsonB
+  startsAt            DateTime? @map("starts_at") @db.Timestamptz(6)
+  endsAt              DateTime? @map("ends_at") @db.Timestamptz(6)
+  showBannerOnWebsite Boolean   @default(true) @map("show_banner_on_website")
+  isActive            Boolean   @default(true) @map("is_active")
+  participationCount  Int       @default(0) @map("participation_count")
+  revenueImpactPaise  Int       @default(0) @map("revenue_impact_paise")
+  totalDiscountPaise  Int       @default(0) @map("total_discount_paise")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  coupons     PlatformCoupon[]
+  redemptions PlatformCouponRedemption[]
+
+  @@index([isActive, showBannerOnWebsite])
+  @@index([startsAt, endsAt])
+  @@map("platform_campaigns")
+}
+
 model PlatformCoupon {
   id                  String    @id @default(uuid()) @db.Uuid
   code                String    @unique @db.VarChar(40)
   title               String    @db.VarChar(140)
+  description         String?   @db.Text
   discountType        String    @default("PERCENT") @map("discount_type") @db.VarChar(20)
   discountValue       Int       @map("discount_value")
   applicablePlanCodes Json      @default("[]") @map("applicable_plan_codes") @db.JsonB
   maxRedemptions      Int?      @map("max_redemptions")
   redemptionsCount    Int       @default(0) @map("redemptions_count")
+  totalDiscountPaise  Int       @default(0) @map("total_discount_paise")
+  totalRevenuePaise   Int       @default(0) @map("total_revenue_paise")
+  startsAt            DateTime? @map("starts_at") @db.Timestamptz(6)
   expiresAt           DateTime? @map("expires_at") @db.Timestamptz(6)
   isActive            Boolean   @default(true) @map("is_active")
+  campaignId          String?   @map("campaign_id") @db.Uuid
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  campaign    PlatformCampaign?          @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  redemptions PlatformCouponRedemption[]
+
   @@index([isActive, expiresAt])
+  @@index([campaignId])
   @@map("platform_coupons")
+}
+
+model PlatformCouponRedemption {
+  id               String           @id @default(uuid()) @db.Uuid
+  redemptionCode   String           @unique @map("redemption_code") @db.VarChar(40)
+  schoolId         String?          @map("school_id") @db.Uuid
+  schoolName       String           @map("school_name") @db.VarChar(200)
+  schoolDomain     String?          @map("school_domain") @db.VarChar(160)
+  couponId         String?          @map("coupon_id") @db.Uuid
+  campaignId       String?          @map("campaign_id") @db.Uuid
+  codeApplied      String           @map("code_applied") @db.VarChar(40)
+  sourceType       String           @default("COUPON") @map("source_type") @db.VarChar(20) // COUPON | OFFER
+  planCode         String           @map("plan_code") @db.VarChar(60)
+  planName         String           @map("plan_name") @db.VarChar(120)
+  billingCycle     SaaSBillingCycle @default(MONTHLY) @map("billing_cycle")
+  discountLabel    String           @map("discount_label") @db.VarChar(40)
+  orderAmountPaise Int              @map("order_amount_paise")
+  discountPaise    Int              @map("discount_paise")
+  finalAmountPaise Int              @map("final_amount_paise")
+  status           String           @default("REDEEMED") @db.VarChar(20) // REDEEMED | PENDING | REVERSED
+  invoiceId        String?          @map("invoice_id") @db.Uuid
+  redeemedAt       DateTime         @default(now()) @map("redeemed_at") @db.Timestamptz(6)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school   School?           @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  coupon   PlatformCoupon?   @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  campaign PlatformCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId])
+  @@index([couponId])
+  @@index([campaignId])
+  @@index([status, redeemedAt])
+  @@map("platform_coupon_redemptions")
 }
 
 model PlatformPlanSettings {

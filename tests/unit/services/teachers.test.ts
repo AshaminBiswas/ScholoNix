@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { teacherService } from "@/server/school/teacher-service";
+import { staffService } from "@/server/school/staff-service";
 import { resetInMemoryTeacherStoreForTests } from "@/server/school/teacher-repository";
+import { resetInMemoryStaffStoreForTests } from "@/server/school/staff-repository";
 import {
   computeTeacherAnalytics,
   filterAndSortTeachers,
@@ -286,5 +288,34 @@ describe("Teacher Management service, RBAC, analytics & tenant isolation", () =>
       linkId: linked.guardianLinks[0]!.id,
     });
     expect(afterGuardianUnlink.guardianLinks).toHaveLength(0);
+  });
+
+  it("syncs newly created teachers into the Staff HR directory automatically", async () => {
+    resetInMemoryStaffStoreForTests();
+    // Initialize staff snapshot for schoolA
+    await staffService.getDashboardData(principalA);
+
+    const created = await teacherService.createTeacher(principalA, {
+      employeeCode: "TCH-SYNC-001",
+      fullName: "Meera Synthetic Teacher",
+      phone: "9810002099",
+      email: "meera@synthetic.test",
+      department: "STEM",
+      designation: "PGT Physics",
+      qualification: "M.Sc. Physics, B.Ed.",
+      experienceYears: 7,
+      subjects: ["Physics"],
+      allocations: [],
+      weeklyLoadPeriods: 22,
+    });
+
+    const staffDash = await staffService.getDashboardData(principalA);
+    const syncedStaff = staffDash.snapshot.staff.find(
+      (s) => s.teacherProfileId === created.id || s.employeeCode === "TCH-SYNC-001",
+    );
+    expect(syncedStaff).toBeTruthy();
+    expect(syncedStaff?.staffCategory).toBe("TEACHING");
+    expect(syncedStaff?.teacherProfileId).toBe(created.id);
+    expect(syncedStaff?.fullName).toBe("Meera Synthetic Teacher");
   });
 });

@@ -527,23 +527,89 @@ export const createPlatformCouponSchema = z.object({
     .toUpperCase()
     .regex(/^[A-Z0-9_-]{3,40}$/, "Coupon code must be 3–40 uppercase alphanumeric characters"),
   title: z.string().trim().min(2, "Offer title is required").max(140),
+  description: z.string().trim().max(500).optional().nullable().or(z.literal("")),
   discountType: z.enum(["PERCENT", "FLAT_PAISE"]).default("PERCENT"),
   discountValue: z.coerce.number().int().min(1).max(10_000_000),
   applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
   maxRedemptions: z.coerce.number().int().min(1).max(1_000_000).optional().nullable(),
+  startsAt: z.string().trim().optional().nullable().or(z.literal("")),
   expiresAt: z.string().trim().optional().nullable().or(z.literal("")),
   isActive: z.boolean().default(true),
+  campaignId: z.string().uuid().optional().nullable().or(z.literal("")),
 });
 
 export const updatePlatformCouponSchema = z.object({
   id: z.string().uuid(),
   title: z.string().trim().min(2).max(140).optional(),
+  description: z.string().trim().max(500).optional().nullable().or(z.literal("")),
   discountType: z.enum(["PERCENT", "FLAT_PAISE"]).optional(),
   discountValue: z.coerce.number().int().min(1).max(10_000_000).optional(),
   applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
   maxRedemptions: z.coerce.number().int().min(1).max(1_000_000).optional().nullable(),
+  startsAt: z.string().trim().optional().nullable().or(z.literal("")),
   expiresAt: z.string().trim().optional().nullable().or(z.literal("")),
   isActive: z.boolean().optional(),
+  campaignId: z.string().uuid().optional().nullable().or(z.literal("")),
+});
+
+export const createPlatformCampaignSchema = z.object({
+  name: z.string().trim().min(2, "Campaign name is required").max(140),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-_]{1,78}$/, "Slug must be 2–80 lowercase letters, numbers, or hyphens"),
+  campaignType: z
+    .enum(["SEASONAL", "PROMOTIONAL", "DISCOUNT", "LIMITED_TIME", "REFERRAL"])
+    .default("SEASONAL"),
+  offerHeadline: z.string().trim().min(3, "Offer details headline is required").max(220),
+  description: z.string().trim().max(1000).optional().nullable().or(z.literal("")),
+  discountType: z.enum(["PERCENT", "FLAT_PAISE"]).default("PERCENT"),
+  discountValue: z.coerce.number().int().min(1).max(10_000_000),
+  promoCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_-]{3,40}$/, "Promo code must be 3–40 uppercase alphanumeric characters")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+  startsAt: z.string().trim().optional().nullable().or(z.literal("")),
+  endsAt: z.string().trim().optional().nullable().or(z.literal("")),
+  showBannerOnWebsite: z.boolean().default(true),
+  isActive: z.boolean().default(true),
+  autoCreateCoupon: z.boolean().default(true),
+});
+
+export const updatePlatformCampaignSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(2).max(140).optional(),
+  campaignType: z
+    .enum(["SEASONAL", "PROMOTIONAL", "DISCOUNT", "LIMITED_TIME", "REFERRAL"])
+    .optional(),
+  offerHeadline: z.string().trim().min(3).max(220).optional(),
+  description: z.string().trim().max(1000).optional().nullable().or(z.literal("")),
+  discountType: z.enum(["PERCENT", "FLAT_PAISE"]).optional(),
+  discountValue: z.coerce.number().int().min(1).max(10_000_000).optional(),
+  promoCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_-]{3,40}$/)
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  applicablePlanCodes: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+  startsAt: z.string().trim().optional().nullable().or(z.literal("")),
+  endsAt: z.string().trim().optional().nullable().or(z.literal("")),
+  showBannerOnWebsite: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const updatePlatformRedemptionSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["REDEEMED", "PENDING", "REVERSED"]),
 });
 
 export const updatePlatformPlanSettingsSchema = z.object({

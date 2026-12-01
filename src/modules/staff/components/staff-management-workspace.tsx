@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Award,
   Building2,
@@ -11,6 +12,7 @@ import {
   Edit3,
   Eye,
   FileSpreadsheet,
+  GraduationCap,
   IndianRupee,
   Plus,
   Search,
@@ -444,6 +446,14 @@ export function StaffManagementWorkspace({
                 <Plus className="h-3.5 w-3.5" />
                 Add Staff
               </button>
+              <Link
+                href={buildSchoolRoute(snapshot.schoolSlug, "teachers/new")}
+                title="Open 4-step Add Teachers wizard"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#431FD9]"
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                Add Teachers
+              </Link>
             </>
           )}
         </div>
@@ -501,6 +511,7 @@ export function StaffManagementWorkspace({
       {activeSection === "profile" && selectedStaff && (
         <StaffProfileDossier
           staff={selectedStaff}
+          schoolSlug={snapshot.schoolSlug}
           salary={
             snapshot.salaryStructures.find((sal) => sal.staffId === selectedStaff.id) ?? null
           }
@@ -746,6 +757,18 @@ export function StaffManagementWorkspace({
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
+                            {s.teacherProfileId && (
+                              <Link
+                                href={buildSchoolRoute(
+                                  snapshot.schoolSlug,
+                                  `teachers/${s.teacherProfileId}`,
+                                )}
+                                title="Open Teacher 360° & Assignments"
+                                className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                              >
+                                <GraduationCap className="h-3.5 w-3.5" />
+                              </Link>
+                            )}
                             {permissions.canWrite && (
                               <button
                                 type="button"
@@ -1277,6 +1300,7 @@ export function StaffManagementWorkspace({
       <AddEditStaffModal
         open={addEditOpen}
         staff={editingStaff}
+        schoolSlug={snapshot.schoolSlug}
         shifts={snapshot.shifts}
         departments={snapshot.departments}
         branches={snapshot.branches ?? []}

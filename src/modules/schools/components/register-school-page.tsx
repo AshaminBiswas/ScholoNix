@@ -54,6 +54,7 @@ import type {
   SchoolRegistrationDocumentInput,
 } from "@/modules/schools/schemas/registration";
 import type {
+  PlatformCampaignRecord,
   PlatformPlanRecord,
   PlatformPlanSettingsRecord,
 } from "@/modules/platform/types";
@@ -279,6 +280,7 @@ export function RegisterSchoolPage() {
   const [couponInput, setCouponInput] = useState("");
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [activeCampaigns, setActiveCampaigns] = useState<PlatformCampaignRecord[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<{
     couponCode: string;
     title: string;
@@ -329,6 +331,7 @@ export function RegisterSchoolPage() {
           data: {
             plans?: PlatformPlanRecord[];
             settings?: PlatformPlanSettingsRecord;
+            activeCampaigns?: PlatformCampaignRecord[];
           } | null,
         ) => {
           if (cancelled || !data) return;
@@ -338,6 +341,9 @@ export function RegisterSchoolPage() {
               yearlyDiscountPercent: data.settings.yearlyDiscountPercent,
               currencySymbol: data.settings.currencySymbol || "₹",
             });
+          }
+          if (Array.isArray(data.activeCampaigns)) {
+            setActiveCampaigns(data.activeCampaigns);
           }
           if (Array.isArray(data.plans) && data.plans.length > 0) {
             const mapped = data.plans.map(mapPlatformPlanToCard);
@@ -369,11 +375,14 @@ export function RegisterSchoolPage() {
     }
   }, [selectedPlan, billingCycle, appliedCoupon]);
 
-  const handleApplyCoupon = async () => {
-    const cleanCode = couponInput.trim().toUpperCase();
+  const handleApplyCoupon = async (overrideCode?: string) => {
+    const cleanCode = (overrideCode ?? couponInput).trim().toUpperCase();
     if (!cleanCode) {
       setCouponError("Enter a coupon code to apply.");
       return;
+    }
+    if (overrideCode) {
+      setCouponInput(cleanCode);
     }
 
     setIsValidatingCoupon(true);
@@ -464,6 +473,10 @@ export function RegisterSchoolPage() {
       const billingParam = params.get("billing");
       if (billingParam === "monthly" || billingParam === "yearly") {
         setBillingCycle(billingParam);
+      }
+      const couponParam = params.get("coupon");
+      if (couponParam && couponParam.trim()) {
+        setCouponInput(couponParam.trim().toUpperCase());
       }
 
       if (stepParam === "2") {
@@ -3083,7 +3096,7 @@ export function RegisterSchoolPage() {
                               type="button"
                               size="sm"
                               variant="secondary"
-                              onClick={handleApplyCoupon}
+                              onClick={() => void handleApplyCoupon()}
                               disabled={isValidatingCoupon || !couponInput.trim()}
                               className="h-9 shrink-0 rounded-lg border border-[#8B5CF6] dark:border-[#9D7CFE] text-[#4F27E8] dark:text-[#C4B5FD] text-xs font-bold hover:bg-[#F2EEFD] dark:hover:bg-[#261E52]"
                             >
@@ -3095,6 +3108,41 @@ export function RegisterSchoolPage() {
                             </Button>
                           </div>
                         </div>
+
+                        {activeCampaigns.some(
+                          (cm) =>
+                            Boolean(cm.promoCode) &&
+                            (cm.applicablePlanCodes.length === 0 ||
+                              cm.applicablePlanCodes.some(
+                                (p) => p.toLowerCase() === selectedPlan.toLowerCase(),
+                              )),
+                        ) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F0F2FA] pt-2.5 dark:border-[#23284A]">
+                            <span className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                              Available Offers:
+                            </span>
+                            {activeCampaigns
+                              .filter(
+                                (cm) =>
+                                  Boolean(cm.promoCode) &&
+                                  (cm.applicablePlanCodes.length === 0 ||
+                                    cm.applicablePlanCodes.some(
+                                      (p) => p.toLowerCase() === selectedPlan.toLowerCase(),
+                                    )),
+                              )
+                              .map((cm) => (
+                                <button
+                                  key={cm.id}
+                                  type="button"
+                                  onClick={() => void handleApplyCoupon(cm.promoCode || undefined)}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4FE] bg-[#F8F5FF] px-3 py-1 text-[11px] font-bold text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#42357D] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                                >
+                                  <span className="font-mono font-black">{cm.promoCode}</span>
+                                  <span>· {cm.name}</span>
+                                </button>
+                              ))}
+                          </div>
+                        )}
 
                         {couponError && (
                           <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">

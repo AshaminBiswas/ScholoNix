@@ -85,11 +85,37 @@ export async function renderSchoolStaffWorkspacePage({
     schoolName: access.school.name,
   };
 
+  const staffSubNavMap: Record<
+    StaffNavSection,
+    | "staff-directory"
+    | "staff-attendance"
+    | "staff-leaves"
+    | "staff-payroll"
+    | "staff-departments"
+    | "staff-organization"
+    | "staff-growth"
+    | "staff-profile"
+  > = {
+    directory: "staff-directory",
+    attendance: "staff-attendance",
+    leaves: "staff-leaves",
+    payroll: "staff-payroll",
+    departments: "staff-departments",
+    organization: "staff-organization",
+    growth: "staff-growth",
+    profile: "staff-profile",
+  };
+
   try {
     const dash = await staffService.getDashboardData(actorCtx);
 
     return (
-      <SchoolWorkspaceShell school={school} user={user} activeNav="staff">
+      <SchoolWorkspaceShell
+        school={school}
+        user={user}
+        activeNav="staff"
+        activeSubNav={staffSubNavMap[section]}
+      >
         <StaffManagementWorkspace
           initialSnapshot={dash.snapshot}
           initialAnalytics={dash.analytics}

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import type {
+  PlatformCampaignRecord,
   PlatformPlanRecord,
   PlatformPlanSettingsRecord,
 } from "@/modules/platform/types";
@@ -316,9 +317,11 @@ function mapDbPlanToPricingTier(plan: PlatformPlanRecord, idx: number): PricingT
 export function PricingPage({
   initialPlans,
   initialSettings,
+  initialCampaigns,
 }: {
   initialPlans?: PlatformPlanRecord[];
   initialSettings?: PlatformPlanSettingsRecord;
+  initialCampaigns?: PlatformCampaignRecord[];
 } = {}) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [selectedPlan, setSelectedPlan] = useState<string>(
@@ -327,6 +330,9 @@ export function PricingPage({
   const [livePlans, setLivePlans] = useState<PlatformPlanRecord[] | undefined>(initialPlans);
   const [planSettings, setPlanSettings] = useState<PlatformPlanSettingsRecord | undefined>(
     initialSettings,
+  );
+  const [liveCampaigns, setLiveCampaigns] = useState<PlatformCampaignRecord[]>(
+    initialCampaigns ?? [],
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -344,6 +350,9 @@ export function PricingPage({
         }
         if (json.settings) {
           setPlanSettings(json.settings);
+        }
+        if (Array.isArray(json.activeCampaigns)) {
+          setLiveCampaigns(json.activeCampaigns);
         }
       })
       .catch(() => {});
@@ -575,6 +584,47 @@ export function PricingPage({
           ========================================================================= */}
       <section className="py-6 sm:py-8 lg:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {liveCampaigns.length > 0 && (
+            <div className="mb-6 space-y-2.5">
+              {liveCampaigns.slice(0, 2).map((campaign) => {
+                const targetPlanParam = campaign.applicablePlanCodes[0]
+                  ? `&plan=${encodeURIComponent(campaign.applicablePlanCodes[0])}`
+                  : "";
+                const couponParam = campaign.promoCode
+                  ? `&coupon=${encodeURIComponent(campaign.promoCode)}`
+                  : "";
+                return (
+                  <div
+                    key={campaign.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#D4C4FE] bg-gradient-to-r from-[#F5F1FF] via-[#FAF8FF] to-[#EEF7FF] px-5 py-3.5 shadow-xs dark:border-[#3B306E] dark:from-[#1B1740] dark:via-[#141731] dark:to-[#112238]"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#663CF6] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                        <Sparkles className="h-3 w-3" />
+                        {campaign.name}
+                      </span>
+                      <p className="text-xs sm:text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {campaign.offerHeadline}
+                      </p>
+                      {campaign.promoCode && (
+                        <span className="rounded-lg border border-[#D4C4FE] bg-white px-2.5 py-0.5 font-mono text-xs font-black text-[#4F27E8] dark:border-[#42357D] dark:bg-[#10142C] dark:text-[#CBB8FF]">
+                          Code: {campaign.promoCode}
+                        </span>
+                      )}
+                    </div>
+                    <Link
+                      href={`/register?step=1${targetPlanParam}${couponParam}` as Route}
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-4 py-1.5 text-xs font-extrabold text-white hover:bg-[#572EE6] shrink-0"
+                    >
+                      <span>Claim Offer</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {!showPricing ? (
             <div className="rounded-[24px] border border-[#D6DBF0] bg-white/95 p-8 text-center shadow-sm dark:border-[#2C3159] dark:bg-[#141731]">
               <h2 className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
@@ -607,10 +657,23 @@ export function PricingPage({
                   billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
                 const annualTotal = tier.yearlyTotalPrice ?? price * 12;
                 const isSelected = selectedPlan === tier.id;
+                const matchingCampaign = !tier.isCustomPricing
+                  ? liveCampaigns.find(
+                      (c) =>
+                        Boolean(c.promoCode) &&
+                        (c.applicablePlanCodes.length === 0 ||
+                          c.applicablePlanCodes.some(
+                            (p) => p.toLowerCase() === tier.id.toLowerCase(),
+                          )),
+                    )
+                  : undefined;
+                const couponQuery = matchingCampaign?.promoCode
+                  ? `&coupon=${encodeURIComponent(matchingCampaign.promoCode)}`
+                  : "";
                 const registerUrl = (
                   tier.isCustomPricing
                     ? "/contact"
-                    : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}`
+                    : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}${couponQuery}`
                 ) as Route;
 
                 return (

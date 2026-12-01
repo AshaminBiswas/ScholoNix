@@ -56,7 +56,14 @@ const globalForTeachers = globalThis as unknown as {
   __scholonixTeacherMemoryStore?: Record<string, MemoryTeacherState>;
   __scholonixTeacherCaps?: { hasTable: boolean; checkedAt: number };
   __scholonixTeacherLinkCaps?: { hasTables: boolean; checkedAt: number };
+  __scholonixTeacherStaffCaps?: { hasTable: boolean; checkedAt: number };
   __scholonixTeacherFlights?: Map<string, Promise<TeacherWorkspaceSnapshot>>;
+  __scholonixStaffMemoryStore?: Record<
+    string,
+    {
+      staff: Record<string, Record<string, unknown>>;
+    }
+  >;
 };
 
 function getMemoryStore(schoolId: string): MemoryTeacherState {
@@ -110,6 +117,34 @@ async function hasTeacherTable(tx: Prisma.TransactionClient): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+async function hasStaffTableTx(tx: Prisma.TransactionClient): Promise<boolean> {
+  if (
+    globalForTeachers.__scholonixTeacherStaffCaps &&
+    Date.now() - globalForTeachers.__scholonixTeacherStaffCaps.checkedAt < 60_000
+  ) {
+    return globalForTeachers.__scholonixTeacherStaffCaps.hasTable;
+  }
+  try {
+    const rows = (await tx.$queryRaw`
+      SELECT to_regclass('public.staff_members') IS NOT NULL AS ready
+    `) as Array<{ ready: boolean }>;
+    const ready = Boolean(rows[0]?.ready);
+    globalForTeachers.__scholonixTeacherStaffCaps = { hasTable: ready, checkedAt: Date.now() };
+    return ready;
+  } catch {
+    return false;
+  }
+}
+
+function mapTeacherEmploymentType(raw?: string | null): string {
+  const norm = (raw || "").trim().toUpperCase().replace(/[\s-]+/g, "_");
+  if (norm === "PART_TIME") return "PART_TIME";
+  if (norm === "CONTRACT" || norm === "CONTRACTUAL") return "CONTRACT";
+  if (norm === "PROBATION") return "PROBATION";
+  if (norm === "VISITING") return "VISITING";
+  return "FULL_TIME";
 }
 
 async function hasTeacherLinkTables(tx: Prisma.TransactionClient): Promise<boolean> {
@@ -415,6 +450,7 @@ class TeacherRepository extends BaseTenantRepository {
   async invalidateCaches(schoolId: string): Promise<void> {
     await Promise.all([
       tenantCache.del(schoolId, TEACHERS_CACHE_KEY).catch(() => {}),
+      tenantCache.del(schoolId, "staff:snapshot:v2").catch(() => {}),
       tenantCache.del(schoolId, "academics:snapshot:v1").catch(() => {}),
       tenantCache.del(schoolId, "students:snapshot:v1").catch(() => {}),
       tenantCache.bumpVersion(schoolId, "attendance").catch(() => {}),
@@ -593,6 +629,65 @@ class TeacherRepository extends BaseTenantRepository {
             );
           }
 
+          if (await hasStaffTableTx(tx)) {
+            const existingStaff = await (tx as any).staffMember.findFirst({
+              where: {
+                schoolId,
+                OR: [{ teacherProfileId: row.id }, { employeeCode: empCode }],
+              },
+              select: { id: true },
+            });
+            if (existingStaff) {
+              await (tx as any).staffMember
+                .update({
+                  where: { id: existingStaff.id },
+                  data: {
+                    teacherProfileId: row.id,
+                    staffCategory: "TEACHING",
+                    fullName: input.fullName,
+                    phone: input.phone,
+                    normalizedPhone: normPhone,
+                    email: input.email ? input.email.trim() : null,
+                    department: input.department || "General",
+                    designation: input.designation || "Teacher",
+                  },
+                })
+                .catch(() => {});
+            } else {
+              await (tx as any).staffMember
+                .create({
+                  data: {
+                    schoolId,
+                    teacherProfileId: row.id,
+                    employeeCode: empCode,
+                    fullName: input.fullName,
+                    phone: input.phone,
+                    normalizedPhone: normPhone,
+                    email: input.email ? input.email.trim() : null,
+                    gender: input.gender ?? null,
+                    staffCategory: "TEACHING",
+                    department: input.department || "General",
+                    designation: input.designation || "Teacher",
+                    employmentType: mapTeacherEmploymentType(input.profileDetails?.employmentType),
+                    qualification: input.qualification || null,
+                    experienceYears: input.experienceYears,
+                    joiningDate: input.joiningDate ? new Date(input.joiningDate) : null,
+                    emergencyContactName: null,
+                    emergencyContactPhone: input.profileDetails?.alternatePhone?.trim() || null,
+                    bankName: input.profileDetails?.bankName?.trim() || null,
+                    bankAccountMasked: input.profileDetails?.bankAccountLast4
+                      ? `****${input.profileDetails.bankAccountLast4}`
+                      : null,
+                    ifscCode: input.profileDetails?.ifscCode?.trim() || null,
+                    portalStatus: "NOT_INVITED",
+                    status: "ACTIVE",
+                    notes: combinedNotes,
+                  },
+                })
+                .catch(() => {});
+            }
+          }
+
           return mapTeacherRow(row);
         },
         options,
@@ -633,6 +728,56 @@ class TeacherRepository extends BaseTenantRepository {
       updatedAt: nowIso,
     };
     mem.teachers[rec.id] = rec;
+
+    const memStaffStore = globalForTeachers.__scholonixStaffMemoryStore?.[schoolId];
+    if (memStaffStore) {
+      const existingStaffEntry = Object.values(memStaffStore.staff).find(
+        (s) => s.teacherProfileId === rec.id || s.employeeCode === rec.employeeCode,
+      );
+      if (!existingStaffEntry) {
+        const staffId = randomUUID();
+        memStaffStore.staff[staffId] = {
+          id: staffId,
+          schoolId,
+          userId: null,
+          teacherProfileId: rec.id,
+          branchId: null,
+          branchName: null,
+          shiftId: null,
+          shiftName: "General Morning Shift",
+          reportingManagerId: null,
+          employeeCode: rec.employeeCode,
+          fullName: rec.fullName,
+          phone: rec.phone,
+          email: rec.email,
+          gender: rec.gender,
+          staffCategory: "TEACHING",
+          department: rec.department,
+          designation: rec.designation,
+          employmentType: mapTeacherEmploymentType(input.profileDetails?.employmentType),
+          qualification: rec.qualification,
+          experienceYears: rec.experienceYears,
+          joiningDate: rec.joiningDate,
+          emergencyContactName: null,
+          emergencyContactPhone: input.profileDetails?.alternatePhone?.trim() || null,
+          bankName: input.profileDetails?.bankName?.trim() || null,
+          bankAccountMasked: input.profileDetails?.bankAccountLast4
+            ? `****${input.profileDetails.bankAccountLast4}`
+            : null,
+          ifscCode: input.profileDetails?.ifscCode?.trim() || null,
+          panMasked: null,
+          portalStatus: "NOT_INVITED",
+          status: "ACTIVE",
+          exitDate: null,
+          exitReason: null,
+          salaryNetPaise: null,
+          notes: rec.notes,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+      }
+    }
+
     await this.invalidateCaches(schoolId);
     return rec;
   }
@@ -686,6 +831,29 @@ class TeacherRepository extends BaseTenantRepository {
               ...(input.notes !== undefined ? { notes: input.notes || null } : {}),
             },
           });
+
+          if (await hasStaffTableTx(tx)) {
+            await (tx as any).staffMember
+              .updateMany({
+                where: { schoolId, teacherProfileId: teacherId },
+                data: {
+                  fullName: row.fullName,
+                  phone: row.phone,
+                  normalizedPhone: row.normalizedPhone,
+                  email: row.email,
+                  gender: row.gender,
+                  department: row.department,
+                  designation: row.designation,
+                  qualification: row.qualification,
+                  experienceYears: row.experienceYears,
+                  joiningDate: row.joiningDate,
+                  status: row.status,
+                  notes: row.notes,
+                },
+              })
+              .catch(() => {});
+          }
+
           return mapTeacherRow(row);
         },
         options,
@@ -851,6 +1019,16 @@ class TeacherRepository extends BaseTenantRepository {
             where: { id: teacherId },
             data: { userId, portalStatus: targetStatus },
           });
+
+          if (await hasStaffTableTx(tx)) {
+            await (tx as any).staffMember
+              .updateMany({
+                where: { schoolId, teacherProfileId: teacherId },
+                data: { userId, portalStatus: targetStatus },
+              })
+              .catch(() => {});
+          }
+
           return mapTeacherRow(row);
         },
         options,
