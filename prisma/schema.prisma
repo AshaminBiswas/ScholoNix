@@ -1060,7 +1060,7 @@ model StudentNoteRemark {
   id          String    @id @default(uuid()) @db.Uuid
   schoolId    String    @map("school_id") @db.Uuid
   studentId   String    @map("student_id") @db.Uuid
-  tabScope    String    @db.VarChar(30) // PROFILE | ACADEMIC | ATTENDANCE | FEES | DOCUMENTS | ACTIVITIES | HISTORY
+  tabScope    String    @map("tab_scope") @db.VarChar(30) // PROFILE | ACADEMIC | ATTENDANCE | FEES | DOCUMENTS | ACTIVITIES | HISTORY
   kind        String    @default("REMARK") @db.VarChar(30) // REMARK | TASK | ACHIEVEMENT
   title       String?   @db.VarChar(200)
   body        String    @db.Text

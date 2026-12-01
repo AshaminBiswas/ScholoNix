@@ -37,11 +37,24 @@ export function normalizePoolerDatabaseUrl(rawUrl?: string): string | undefined 
     if (!currentPoolTimeout || currentPoolTimeout < 20) {
       parsed.searchParams.set("pool_timeout", "20");
     }
-    // Automatically enable PgBouncer transaction-mode compatibility for Supabase / pooled ports
+    const hostnameLower = parsed.hostname.toLowerCase();
+    // Automatically enable PgBouncer transaction-mode compatibility for Neon (-pooler.) / Supabase (pooler. / :6543)
     const usesPoolerHost =
-      parsed.port === "6543" || parsed.hostname.toLowerCase().includes("pooler.");
+      parsed.port === "6543" ||
+      hostnameLower.includes("-pooler.") ||
+      hostnameLower.includes("pooler.");
     if (usesPoolerHost && !parsed.searchParams.has("pgbouncer")) {
       parsed.searchParams.set("pgbouncer", "true");
+    }
+    // Ensure TLS and cold-start wake timeout for Neon serverless Postgres hosts
+    if (hostnameLower.endsWith(".neon.tech")) {
+      if (!parsed.searchParams.has("sslmode")) {
+        parsed.searchParams.set("sslmode", "require");
+      }
+      const currentConnectTimeout = Number(parsed.searchParams.get("connect_timeout") || "0");
+      if (!currentConnectTimeout || currentConnectTimeout < 15) {
+        parsed.searchParams.set("connect_timeout", "15");
+      }
     }
     return parsed.toString();
   } catch {

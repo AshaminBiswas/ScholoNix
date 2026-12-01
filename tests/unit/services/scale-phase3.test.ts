@@ -64,6 +64,23 @@ describe("Phase 3 Scalability: PgBouncer Pooler, Read-Replica Health, Multi-Shar
     expect(d.searchParams.get("connection_limit")).toBe("25");
     expect(d.searchParams.get("pool_timeout")).toBe("30");
     expect(d.searchParams.has("pgbouncer")).toBe(false);
+
+    const neonPooled = normalizePoolerDatabaseUrl(
+      "postgresql://ep-cool-rain-123456-pooler.ap-southeast-1.aws.neon.tech/neondb",
+    );
+    const np = new URL(neonPooled!);
+    expect(np.searchParams.get("pgbouncer")).toBe("true");
+    expect(np.searchParams.get("sslmode")).toBe("require");
+    expect(Number(np.searchParams.get("connect_timeout"))).toBeGreaterThanOrEqual(15);
+    expect(Number(np.searchParams.get("connection_limit"))).toBeGreaterThanOrEqual(5);
+
+    const neonDirect = normalizePoolerDatabaseUrl(
+      "postgresql://ep-cool-rain-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=verify-full&connect_timeout=30",
+    );
+    const nd = new URL(neonDirect!);
+    expect(nd.searchParams.has("pgbouncer")).toBe(false);
+    expect(nd.searchParams.get("sslmode")).toBe("verify-full");
+    expect(nd.searchParams.get("connect_timeout")).toBe("30");
   });
 
   it("distributes 1,000+ schoolIds deterministically across tenant shards, respects overrides, and never exposes URLs in topology", () => {
