@@ -182,7 +182,7 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Teachers" }));
     expect(screen.getByText(/Class & Subject Teachers/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Academic Years" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Academic Years & Terms" }));
     expect(screen.getByPlaceholderText("Search academic year...")).toBeInTheDocument();
     expect(screen.getByText("Year Information")).toBeInTheDocument();
     expect(screen.getByText("Year Summary")).toBeInTheDocument();

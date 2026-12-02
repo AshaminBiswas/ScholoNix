@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdmissionsWorkspace } from "@/modules/school/admissions/components/admissions-workspace";
 import { DEFAULT_ADMISSION_GRADES, type AdmissionsOverviewData } from "@/modules/school/admissions/types";
@@ -117,13 +117,14 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(document.querySelector("#school-portal-help-btn")).toBeNull();
 
     // Switch via sidebar Admissions dropdown links
-    await actor.click(screen.getByRole("link", { name: "Enquiries" }));
+    const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Enquiries" }));
     expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
 
-    await actor.click(screen.getByRole("link", { name: "Admitted Students" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admitted Students" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
 
-    await actor.click(screen.getByRole("link", { name: "Admission Settings" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
     expect(
       screen.queryByText(
@@ -188,18 +189,19 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     );
 
     // Submenu is open automatically while on admissions routes
-    await actor.click(screen.getByRole("link", { name: "Enquiries" }));
+    const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Enquiries" }));
     expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Enquiries" }).getAttribute("aria-current")).toBe("page");
+    expect(primaryNav.getByRole("link", { name: "Enquiries" }).getAttribute("aria-current")).toBe("page");
     expect(window.history.state).toEqual({ __NA: true, tree: ["root"] });
 
-    await actor.click(screen.getByRole("link", { name: "Admitted Students" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admitted Students" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Admitted Students" }).getAttribute("aria-current"),
+      primaryNav.getByRole("link", { name: "Admitted Students" }).getAttribute("aria-current"),
     ).toBe("page");
 
-    await actor.click(screen.getByRole("link", { name: "Admission Settings" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
     expect(
       screen.queryByText(
@@ -209,7 +211,7 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(document.querySelector("#admissions-download-report-btn")).toBeNull();
     expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Admission Settings" }).getAttribute("aria-current"),
+      primaryNav.getByRole("link", { name: "Admission Settings" }).getAttribute("aria-current"),
     ).toBe("page");
 
     // Client-side instant switching must not issue slow network round-trips

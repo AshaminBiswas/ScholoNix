@@ -292,7 +292,7 @@ describe("AddTeacherWizard", () => {
     fireEvent.click(screen.getByRole("button", { name: /Create Teacher/i }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenCalledTimes(4);
       expect(onCreated).toHaveBeenCalledTimes(1);
     });
 
@@ -317,6 +317,8 @@ describe("AddTeacherWizard", () => {
     expect(firstCallBody.profileDetails.password).toBeUndefined();
     expect(fetchMock.mock.calls[1]![0]).toBe("/api/school/teachers/tch-new-1/portal");
     expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toEqual({ action: "INVITE" });
+    expect(fetchMock.mock.calls[2]![0]).toBe("/api/school/teachers/tch-new-1/documents");
+    expect(fetchMock.mock.calls[3]![0]).toBe("/api/school/teachers/tch-new-1/documents");
 
     // Verify Success Page view
     expect(screen.getByText("Teacher Created Successfully!")).toBeTruthy();
