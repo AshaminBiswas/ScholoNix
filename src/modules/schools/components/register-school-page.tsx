@@ -184,9 +184,9 @@ const PLAN_ICON_PALETTES = [
 
 const FALLBACK_PLANS: RegistrationPlanCard[] = [
   {
-    id: "starter",
-    name: "Starter",
-    tagline: "A great start for small schools.",
+    id: "essential",
+    name: "Essential",
+    tagline: "Core ERP foundation for growing schools.",
     monthlyPaise: 199900,
     yearlyPaise: 1918800,
     isCustomPricing: false,
@@ -194,18 +194,17 @@ const FALLBACK_PLANS: RegistrationPlanCard[] = [
     iconBg: PLAN_ICON_PALETTES[0]!,
     popular: false,
     features: [
-      "Up to 500 students",
-      "Student & Staff Management",
-      "Attendance Management",
-      "Academic Setup (Classes, Sections)",
-      "Notices & Messaging",
-      "Basic Reports",
+      "Up to 500 students & 50 staff",
+      "School Admin & Teacher Portal",
+      "Attendance & Academic Tree",
+      "Admissions & Fee Ledgers",
+      "Reports & CSV Exports",
     ],
   },
   {
     id: "professional",
     name: "Professional",
-    tagline: "Complete school management for growing schools.",
+    tagline: "Complete school management with Student & Parent Portals.",
     monthlyPaise: 399900,
     yearlyPaise: 3838800,
     isCustomPricing: false,
@@ -213,18 +212,17 @@ const FALLBACK_PLANS: RegistrationPlanCard[] = [
     iconBg: PLAN_ICON_PALETTES[1]!,
     popular: true,
     features: [
-      "Up to 2,000 students",
-      "All Starter features",
-      "Fees & Online Payments",
-      "Exams & Results",
-      "Parent-Teacher Meetings (PTM)",
-      "Advanced Reports & Exports",
+      "Up to 2,500 students & 3 branches",
+      "All Essential features",
+      "Student & Parent Portals Included",
+      "Exams & Grading Report Cards",
+      "Broadcast Notices & SMS Alerts",
     ],
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    tagline: "For large schools with advanced requirements.",
+    tagline: "For large institutions & multi-campus groups.",
     monthlyPaise: 799900,
     yearlyPaise: 7678800,
     isCustomPricing: false,
@@ -232,12 +230,28 @@ const FALLBACK_PLANS: RegistrationPlanCard[] = [
     iconBg: PLAN_ICON_PALETTES[3]!,
     popular: false,
     features: [
-      "Unlimited students",
+      "Up to 25,000 students & 25 campuses",
       "All Professional features",
-      "Multi-branch / Multiple Campuses",
-      "Advanced Analytics & Dashboards",
-      "API & Integrations (if applicable)",
-      "Priority Support",
+      "Multi-Branch Governance",
+      "REST API & CRM Integrations",
+      "Dedicated Account Manager",
+    ],
+  },
+  {
+    id: "custom",
+    name: "Custom",
+    tagline: "Bespoke Feature Engine limits & custom institutional SLA.",
+    monthlyPaise: 0,
+    yearlyPaise: 0,
+    isCustomPricing: true,
+    customPriceLabel: "Custom Quote",
+    iconBg: PLAN_ICON_PALETTES[2]!,
+    popular: false,
+    features: [
+      "Custom Student & Staff Limits",
+      "Per-Module Feature Overrides",
+      "All 4 Tenant Portals Enabled",
+      "Custom Onboarding & SLA",
     ],
   },
 ];
@@ -349,7 +363,8 @@ export function RegisterSchoolPage() {
             const mapped = data.plans.map(mapPlatformPlanToCard);
             setLivePlans(mapped);
             setSelectedPlan((prev) => {
-              if (mapped.some((p) => p.id === prev)) return prev;
+              const normalizedPrev = prev === "starter" ? "essential" : prev;
+              if (mapped.some((p) => p.id === normalizedPrev)) return normalizedPrev;
               const popular = mapped.find((p) => p.popular);
               return popular ? popular.id : mapped[0]!.id;
             });
@@ -3195,8 +3210,8 @@ export function RegisterSchoolPage() {
                               Not sure which plan to choose?{" "}
                             </span>
                             <span className="text-xs text-[#4D5072] dark:text-[#B4B9DA]">
-                              You can start with the Starter plan and upgrade later, or
-                              contact our team for a recommendation.
+                              You can start with the Essential plan and upgrade later, or
+                              contact our team for a Custom recommendation.
                             </span>
                           </div>
                         </div>
@@ -4037,26 +4052,14 @@ export function RegisterSchoolPage() {
               </div>
             </div>
 
-            {/* CTA Button and Dashboard Link */}
+            {/* CTA Dashboard Button */}
             <div className="mt-7 flex flex-col items-center">
               <Link
-                href={`/${registrationSuccess.slug || "workspace"}?onboarding=true` as Route}
-                className="w-full max-w-sm"
-              >
-                <Button
-                  id="start-onboarding-wizard-btn"
-                  className="w-full rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(102,60,246,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2"
-                >
-                  <span>Start Onboarding Wizard</span>
-                  <ArrowRight className="h-4 w-4 stroke-[2.5]" />
-                </Button>
-              </Link>
-
-              <Link
                 href={`/${registrationSuccess.slug || "workspace"}` as Route}
-                className="mt-3.5 text-sm font-bold text-[#4F27E8] dark:text-[#C4B5FD] underline hover:text-[#381AB5] dark:hover:text-[#D8B4FE] transition-colors"
+                className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(102,60,246,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
               >
-                Go to Dashboard
+                <span>Go to Dashboard</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.5]" />
               </Link>
             </div>
 

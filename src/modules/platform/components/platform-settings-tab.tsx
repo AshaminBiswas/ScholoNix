@@ -311,8 +311,8 @@ export function PlatformSettingsTab({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {(["STARTER", "PROFESSIONAL", "ENTERPRISE"] as const).map((key) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(["ESSENTIAL", "PROFESSIONAL", "ENTERPRISE", "CUSTOM"] as const).map((key) => {
             const cat = SAAS_PLAN_CATALOG[key];
             return (
               <div
@@ -323,10 +323,16 @@ export function PlatformSettingsTab({
                   {cat.name}
                 </p>
                 <p className="mt-1 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
-                  {formatInrFromPaise(cat.monthlyPaise)}
-                  <span className="text-xs font-semibold text-[#76799C] dark:text-[#9DA6CC]">
-                    /mo
-                  </span>
+                  {key === "CUSTOM" ? (
+                    "Custom Quote"
+                  ) : (
+                    <>
+                      {formatInrFromPaise(cat.monthlyPaise)}
+                      <span className="text-xs font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                        /mo
+                      </span>
+                    </>
+                  )}
                 </p>
                 <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
                   Yearly: {formatInrFromPaise(cat.yearlyMonthlyEquivalentPaise)}/mo · Up to{" "}

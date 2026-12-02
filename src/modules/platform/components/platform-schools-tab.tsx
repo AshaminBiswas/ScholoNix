@@ -163,7 +163,7 @@ export function PlatformSchoolsTab({
   const [savingProfile, setSavingProfile] = useState(false);
 
   // Plan & Modules state
-  const [planVal, setPlanVal] = useState<SaaSPlanValue>("STARTER");
+  const [planVal, setPlanVal] = useState<SaaSPlanValue>("ESSENTIAL");
   const [billingCycleVal, setBillingCycleVal] = useState<SaaSBillingCycleValue>("MONTHLY");
   const [subStatusVal, setSubStatusVal] = useState<SaaSSubscriptionStatusValue>("TRIALING");
   const [maxStudentsVal, setMaxStudentsVal] = useState(500);
@@ -857,9 +857,10 @@ export function PlatformSchoolsTab({
                 className="md:col-span-2 rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
               >
                 <option value="ALL">All Plans</option>
-                <option value="STARTER">Starter</option>
+                <option value="ESSENTIAL">Essential</option>
                 <option value="PROFESSIONAL">Professional</option>
                 <option value="ENTERPRISE">Enterprise</option>
+                <option value="CUSTOM">Custom</option>
               </select>
               <button
                 type="submit"
@@ -2080,9 +2081,10 @@ export function PlatformSchoolsTab({
                         }}
                         className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
                       >
-                        <option value="STARTER">Starter (₹1,999/mo)</option>
+                        <option value="ESSENTIAL">Essential (₹1,999/mo)</option>
                         <option value="PROFESSIONAL">Professional (₹3,999/mo)</option>
                         <option value="ENTERPRISE">Enterprise (₹7,999/mo)</option>
+                        <option value="CUSTOM">Custom (Tailored)</option>
                       </select>
                     </div>
                     <div>

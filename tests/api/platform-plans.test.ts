@@ -111,7 +111,7 @@ describe("Company Admin Plan Management System & Public Website Sync API", () =>
     );
     expect(initialAdminRes.status).toBe(200);
     const initialAdminJson = await initialAdminRes.json();
-    expect(initialAdminJson.plans.length).toBe(3);
+    expect(initialAdminJson.plans.length).toBe(4);
 
     // Create a new Business plan visible on the website
     const createRes = await plansPost(

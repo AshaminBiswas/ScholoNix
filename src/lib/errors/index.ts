@@ -33,6 +33,49 @@ export class AuthorizationError extends AppError {
   }
 }
 
+export class FeatureNotEntitledError extends AppError {
+  constructor(
+    moduleKey: string,
+    planLabel?: string,
+    message?: string,
+  ) {
+    super(
+      message ||
+        `Module '${moduleKey}' is not included in your school's${planLabel ? ` ${planLabel}` : ""} plan.`,
+      403,
+      "FEATURE_NOT_ENTITLED",
+      { moduleKey, ...(planLabel ? { planLabel } : {}) },
+    );
+  }
+}
+
+export class QuotaExceededError extends AppError {
+  constructor(
+    limitKey: string,
+    currentCount: number,
+    maxAllowed: number,
+    planLabel?: string,
+  ) {
+    super(
+      `Plan limit reached for '${limitKey}' (${currentCount}/${maxAllowed}). Upgrade your subscription plan to add more.`,
+      403,
+      "QUOTA_EXCEEDED",
+      { limitKey, currentCount, maxAllowed, ...(planLabel ? { planLabel } : {}) },
+    );
+  }
+}
+
+export class PortalAccessDeniedError extends AppError {
+  constructor(portal: string, role: string) {
+    super(
+      `Role '${role}' is not authorized to access the ${portal} portal.`,
+      403,
+      "PORTAL_ACCESS_DENIED",
+      { portal, role },
+    );
+  }
+}
+
 export class VerificationRequiredError extends AppError {
   constructor(message: string = "Verification required before proceeding") {
     super(message, 403, "VERIFICATION_REQUIRED");

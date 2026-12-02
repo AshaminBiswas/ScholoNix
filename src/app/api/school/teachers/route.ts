@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { teacherService } from "@/server/school/teacher-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
 import { parseTeacherFiltersFromUrl } from "@/modules/teachers/analytics";
 import { createTeacherSchema } from "@/modules/teachers/schemas";
 
@@ -9,7 +10,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:read",
+      allowedPortals: ["admin", "teacher"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const filters = parseTeacherFiltersFromUrl(new URL(req.url));
@@ -38,8 +43,21 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:write",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
+
+    const existing = await teacherService.getDashboardData(resolved.ctx);
+    await entitlementService.assertQuotaAvailable(
+      resolved.ctx.schoolId,
+      "maxTeachers",
+      existing.snapshot.teachers.length,
+      1,
+      { userId: resolved.ctx.userId, role: resolved.ctx.role },
+    );
 
     const body = await req.json();
     const parsed = createTeacherSchema.parse(body);

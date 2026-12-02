@@ -10,6 +10,10 @@ vi.mock("next/navigation", () => ({
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { PlatformPlansManagementTab } from "@/modules/platform/components/platform-plans-management-tab";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
+import {
+  PLAN_TIER_ENTITLEMENTS,
+  extractPortalEntitlements,
+} from "@/modules/platform/feature-engine";
 import type {
   PlatformCampaignRecord,
   PlatformCouponRecord,
@@ -23,23 +27,28 @@ import type {
 
 const mockPlans: PlatformPlanRecord[] = [
   {
-    id: "plan-starter",
-    code: "starter",
-    name: "Starter",
+    id: "plan-essential",
+    code: "essential",
+    name: "Essential",
     tagline: "Perfect for small schools",
-    basePlanTier: "STARTER",
+    basePlanTier: "ESSENTIAL",
     monthlyPaise: 99900,
     yearlyPaise: 999000,
     isCustomPricing: false,
     customPriceLabel: null,
     maxStudents: 50,
     maxStaff: 25,
+    maxTeachers: 20,
+    maxBranches: 1,
+    maxStorageMb: 2048,
     badgeText: null,
     isMostPopular: false,
     isActive: true,
     showOnWebsite: true,
     sortOrder: 10,
     features: ["Up to 50 Students", "Attendance & Leave"],
+    moduleEntitlements: { ...PLAN_TIER_ENTITLEMENTS.ESSENTIAL.modules },
+    portalEntitlements: extractPortalEntitlements(PLAN_TIER_ENTITLEMENTS.ESSENTIAL.modules),
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
   },
@@ -55,12 +64,17 @@ const mockPlans: PlatformPlanRecord[] = [
     customPriceLabel: null,
     maxStudents: 1000,
     maxStaff: 120,
+    maxTeachers: 80,
+    maxBranches: 3,
+    maxStorageMb: 10240,
     badgeText: "Most Popular",
     isMostPopular: true,
     isActive: true,
     showOnWebsite: true,
     sortOrder: 20,
     features: ["Up to 1,000 Students", "Advanced Reports"],
+    moduleEntitlements: { ...PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.modules },
+    portalEntitlements: extractPortalEntitlements(PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.modules),
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
   },
@@ -76,12 +90,17 @@ const mockPlans: PlatformPlanRecord[] = [
     customPriceLabel: "Contact Us",
     maxStudents: 999999,
     maxStaff: 99999,
+    maxTeachers: 1500,
+    maxBranches: 25,
+    maxStorageMb: 102400,
     badgeText: null,
     isMostPopular: false,
     isActive: true,
     showOnWebsite: true,
     sortOrder: 30,
     features: ["Unlimited Students", "Dedicated Account Manager"],
+    moduleEntitlements: { ...PLAN_TIER_ENTITLEMENTS.ENTERPRISE.modules },
+    portalEntitlements: extractPortalEntitlements(PLAN_TIER_ENTITLEMENTS.ENTERPRISE.modules),
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
   },
@@ -369,9 +388,15 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Subscription Plan Management")).toBeTruthy();
-      expect(screen.getByText("Starter")).toBeTruthy();
+      expect(screen.getByText("Essential")).toBeTruthy();
       expect(screen.getByText("Business")).toBeTruthy();
       expect(screen.getByText("Contact Us")).toBeTruthy();
+    });
+
+    // Switch to Feature Engine tab
+    fireEvent.click(screen.getByRole("tab", { name: /Feature Engine/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Plan Engine · Modules, Entitlements & Quotas/i)).toBeTruthy();
     });
 
     // Switch to Active Subscriptions tab

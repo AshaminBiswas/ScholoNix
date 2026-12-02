@@ -133,6 +133,39 @@ export interface NoticeItem {
   iconType: "calendar" | "info" | "bell";
 }
 
+export interface StrengthSummariesData {
+  students: number;
+  parents: number;
+  teachers: number;
+  staff: number;
+}
+
+export interface UpcomingExamWidgetItem {
+  id: string;
+  title: string;
+  date: string;
+  classScope: string;
+  eventType: string;
+}
+
+export interface PendingApprovalItem {
+  id: string;
+  title: string;
+  category: "Admissions" | "Staff Leave" | "Attendance" | "Documents";
+  count: number;
+  href: string;
+}
+
+export interface DashboardNotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  timeLabel: string;
+  severity: "info" | "warning" | "urgent";
+  unread: boolean;
+  href?: string;
+}
+
 export interface SchoolDashboardData {
   school: {
     id: string;
@@ -183,4 +216,8 @@ export interface SchoolDashboardData {
     smsDelivered: number;
     emailsDelivered: number;
   };
+  strengthSummaries?: StrengthSummariesData;
+  upcomingExaminations?: UpcomingExamWidgetItem[];
+  pendingApprovals?: PendingApprovalItem[];
+  unreadNotifications?: DashboardNotificationItem[];
 }

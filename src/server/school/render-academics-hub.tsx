@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
-import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { academicsService } from "@/server/school/academics-service";
 import { teacherService } from "@/server/school/teacher-service";
 import { studentService } from "@/server/school/student-service";
@@ -13,6 +13,7 @@ import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import {
   SchoolAcademicsHubClient,
   type AcademicsHubModule,
@@ -45,11 +46,28 @@ export async function renderSchoolAcademicsHubPage({
   parentSection?: ParentNavSection;
   guardianId?: string | null;
 }) {
-  const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/${routeSubPath}`);
+  const access = await resolvePortalRouteAccess({
+    schoolSlug,
+    portal: "admin",
+    requiredModule: initialModule,
+    callbackPath: `/${schoolSlug}/${routeSubPath}`,
+  });
 
   if (!access.authorized) {
     if (access.reason === "SERVICE_UNAVAILABLE") {
       return <TenantServiceUnavailableView schoolSlug={schoolSlug} message={access.message} />;
+    }
+    if (access.reason === "FEATURE_NOT_ENTITLED") {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={access.entitlements.planName}
+          moduleLabel={access.moduleLabel}
+          moduleKey={access.moduleKey}
+          userRole={access.userRole}
+        />
+      );
     }
     return (
       <TenantUnauthorizedView

@@ -359,9 +359,8 @@ test.describe("School Registration Page Visual & Workflow", () => {
     await expect(page.getByText("Access Your School Web Panel")).toBeVisible();
 
     // Action button & links
-    const startWizardBtn = page.locator("#start-onboarding-wizard-btn");
-    await expect(startWizardBtn).toBeVisible();
-    await expect(startWizardBtn).toContainText("Start Onboarding Wizard");
+    await expect(page.locator("#start-onboarding-wizard-btn")).toHaveCount(0);
+    await expect(page.getByText("Start Onboarding Wizard")).toHaveCount(0);
 
     const dashboardLink = page.getByRole("link", { name: "Go to Dashboard" });
     await expect(dashboardLink).toBeVisible();
@@ -394,7 +393,8 @@ test.describe("School Registration Page Visual & Workflow", () => {
     ).toBeVisible();
     await expect(page.getByText("Onboarding Wizard Ready")).toBeVisible();
     await expect(page.getByText("Access Your School Web Panel")).toBeVisible();
-    await expect(page.locator("#start-onboarding-wizard-btn")).toBeVisible();
+    await expect(page.locator("#start-onboarding-wizard-btn")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Go to Dashboard" })).toBeVisible();
   });
 
   test("supports selecting country code in registration step 1 and step 2", async ({ page }) => {

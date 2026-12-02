@@ -24,9 +24,10 @@ enum SchoolStatus {
 }
 
 enum SaaSPlan {
-  STARTER
+  ESSENTIAL
   PROFESSIONAL
   ENTERPRISE
+  CUSTOM
 }
 
 enum SaaSBillingCycle {
@@ -95,13 +96,17 @@ model School {
   country            String                 @default("India") @db.VarChar(100)
   logoUrl            String?                @map("logo_url") @db.Text
   status             SchoolStatus           @default(TRIAL)
-  plan               SaaSPlan               @default(STARTER)
+  plan               SaaSPlan               @default(ESSENTIAL)
   planCode           String?                @map("plan_code") @db.VarChar(60)
   billingCycle       SaaSBillingCycle       @default(MONTHLY) @map("billing_cycle")
   subscriptionStatus SaaSSubscriptionStatus @default(TRIALING) @map("subscription_status")
   maxStudentsLimit   Int                    @default(500) @map("max_students_limit")
   maxStaffLimit      Int                    @default(50) @map("max_staff_limit")
+  maxTeachersLimit   Int                    @default(25) @map("max_teachers_limit")
+  maxBranchesLimit   Int                    @default(1) @map("max_branches_limit")
+  maxStorageMb       Int                    @default(2048) @map("max_storage_mb")
   enabledModules     Json?                  @map("enabled_modules") @db.JsonB
+  featureOverrides   Json?                  @map("feature_overrides") @db.JsonB
   suspendedReason    String?                @map("suspended_reason") @db.Text
   internalNotes      String?                @map("internal_notes") @db.Text
   onboardingStep     Int                    @default(1) @map("onboarding_step")
@@ -182,6 +187,7 @@ model School {
   schoolCalendarEvents          SchoolCalendarEvent[]
   registrationDocuments         SchoolRegistrationDocument[]
   couponRedemptions             PlatformCouponRedemption[]
+  featureEntitlements           SchoolFeatureEntitlement[]
 
   @@index([status])
   @@index([plan])
@@ -2230,17 +2236,81 @@ model PlatformPlan {
   customPriceLabel   String?  @map("custom_price_label") @db.VarChar(60)
   maxStudents        Int      @default(500) @map("max_students")
   maxStaff           Int      @default(50) @map("max_staff")
+  maxTeachers        Int      @default(25) @map("max_teachers")
+  maxBranches        Int      @default(1) @map("max_branches")
+  maxStorageMb       Int      @default(2048) @map("max_storage_mb")
   badgeText          String?  @map("badge_text") @db.VarChar(40)
   isMostPopular      Boolean  @default(false) @map("is_most_popular")
   isActive           Boolean  @default(true) @map("is_active")
   showOnWebsite      Boolean  @default(true) @map("show_on_website")
   sortOrder          Int      @default(0) @map("sort_order")
   features           Json     @default("[]") @db.JsonB
+  moduleEntitlements Json     @default("{}") @map("module_entitlements") @db.JsonB
+  portalEntitlements Json     @default("{}") @map("portal_entitlements") @db.JsonB
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  entitlements PlatformPlanEntitlement[]
+
   @@index([isActive, showOnWebsite, sortOrder])
   @@map("platform_plans")
+}
+
+model PlatformFeatureModule {
+  id             String   @id @default(uuid()) @db.Uuid
+  key            String   @unique @db.VarChar(60)
+  name           String   @db.VarChar(120)
+  category       String   @default("CORE") @db.VarChar(40) // CORE | ACADEMIC | OPERATIONS | PORTALS | ENTERPRISE
+  description    String   @db.VarChar(300)
+  isCore         Boolean  @default(false) @map("is_core")
+  defaultEnabled Boolean  @default(true) @map("default_enabled")
+  sortOrder      Int      @default(0) @map("sort_order")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  planEntitlements   PlatformPlanEntitlement[]
+  schoolEntitlements SchoolFeatureEntitlement[]
+
+  @@index([category, sortOrder])
+  @@index([isActive, sortOrder])
+  @@map("platform_feature_modules")
+}
+
+model PlatformPlanEntitlement {
+  id         String   @id @default(uuid()) @db.Uuid
+  planId     String   @map("plan_id") @db.Uuid
+  moduleKey  String   @map("module_key") @db.VarChar(60)
+  enabled    Boolean  @default(true)
+  limitsJson Json?    @map("limits_json") @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plan   PlatformPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  module PlatformFeatureModule @relation(fields: [moduleKey], references: [key], onDelete: Cascade)
+
+  @@unique([planId, moduleKey])
+  @@index([moduleKey, enabled])
+  @@map("platform_plan_entitlements")
+}
+
+model SchoolFeatureEntitlement {
+  id                 String   @id @default(uuid()) @db.Uuid
+  schoolId           String   @map("school_id") @db.Uuid
+  moduleKey          String   @map("module_key") @db.VarChar(60)
+  enabled            Boolean  @default(true)
+  overrideLimitsJson Json?    @map("override_limits_json") @db.JsonB
+  notes              String?  @db.VarChar(300)
+  updatedByAdminId   String?  @map("updated_by_admin_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  module PlatformFeatureModule @relation(fields: [moduleKey], references: [key], onDelete: Cascade)
+
+  @@unique([schoolId, moduleKey])
+  @@index([schoolId, enabled])
+  @@map("school_feature_entitlements")
 }
 
 model PlatformCampaign {

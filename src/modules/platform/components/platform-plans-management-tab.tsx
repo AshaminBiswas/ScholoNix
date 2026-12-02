@@ -29,6 +29,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sliders,
   Sprout,
   Star,
   Tag,
@@ -56,10 +57,12 @@ import {
   PlatformCouponsOffersSection,
   type CouponInnerView,
 } from "./platform-coupons-offers-section";
+import { PlatformFeatureEngineSection } from "./platform-feature-engine-section";
 import { exportRowsToCsv, formatDateShort, formatInrFromPaise } from "./platform-shared";
 
 export type PlansSubView =
   | "plans"
+  | "features"
   | "subscriptions"
   | "invoices"
   | "payments"
@@ -105,6 +108,7 @@ const PLAN_SUB_TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "plans", label: "Subscription Plans", icon: Layers },
+  { id: "features", label: "Feature Engine", icon: Sliders },
   { id: "subscriptions", label: "Active Subscriptions", icon: Users },
   { id: "invoices", label: "Billing & Invoices", icon: FileText },
   { id: "payments", label: "Payment History", icon: CreditCard },
@@ -1280,9 +1284,9 @@ export function PlatformPlansManagementTab({
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
-                              {plan.basePlanTier === "STARTER" ? (
+                              {plan.basePlanTier === "ESSENTIAL" ? (
                                 <Sprout className="h-4 w-4" />
-                              ) : plan.basePlanTier === "ENTERPRISE" ? (
+                              ) : plan.basePlanTier === "ENTERPRISE" || plan.basePlanTier === "CUSTOM" ? (
                                 <Crown className="h-4 w-4" />
                               ) : (
                                 <ShieldCheck className="h-4 w-4" />
@@ -1632,9 +1636,10 @@ export function PlatformPlansManagementTab({
                 className={SELECT_CLS}
               >
                 <option value="ALL">Plan: All Plans</option>
-                <option value="STARTER">Starter</option>
+                <option value="ESSENTIAL">Essential</option>
                 <option value="PROFESSIONAL">Professional</option>
                 <option value="ENTERPRISE">Enterprise</option>
+                <option value="CUSTOM">Custom</option>
               </select>
 
               <select
@@ -1887,9 +1892,10 @@ export function PlatformPlansManagementTab({
                 className={SELECT_CLS}
               >
                 <option value="ALL">Plan: All Plans</option>
-                <option value="STARTER">Starter</option>
+                <option value="ESSENTIAL">Essential</option>
                 <option value="PROFESSIONAL">Professional</option>
                 <option value="ENTERPRISE">Enterprise</option>
+                <option value="CUSTOM">Custom</option>
               </select>
               <select
                 value={invStatusFilter}
@@ -2206,6 +2212,19 @@ export function PlatformPlansManagementTab({
         </div>
       )}
 
+      {/* VIEW 1B: FEATURE ENGINE */}
+      {subView === "features" && (
+        <PlatformFeatureEngineSection
+          plans={plans}
+          schools={schools}
+          onPlansUpdated={async () => {
+            await loadAllBillingData();
+            await onRefreshSchools?.();
+          }}
+          onNotify={onToast}
+        />
+      )}
+
       {/* VIEW 5: COUPONS, OFFERS & REDEEM HISTORY */}
       {subView === "coupons" && (
         <PlatformCouponsOffersSection
@@ -2486,9 +2505,10 @@ export function PlatformPlansManagementTab({
                     onChange={(e) => setPBaseTier(e.target.value as SaaSPlanValue)}
                     className={`${SELECT_CLS} w-full`}
                   >
-                    <option value="STARTER">Starter</option>
+                    <option value="ESSENTIAL">Essential</option>
                     <option value="PROFESSIONAL">Professional</option>
                     <option value="ENTERPRISE">Enterprise</option>
+                    <option value="CUSTOM">Custom</option>
                   </select>
                 </div>
                 <div>
@@ -2780,9 +2800,10 @@ export function PlatformPlansManagementTab({
                     onChange={(e) => setInvPlanTier(e.target.value as SaaSPlanValue)}
                     className={`${SELECT_CLS} w-full`}
                   >
-                    <option value="STARTER">Starter</option>
+                    <option value="ESSENTIAL">Essential</option>
                     <option value="PROFESSIONAL">Professional</option>
                     <option value="ENTERPRISE">Enterprise</option>
+                    <option value="CUSTOM">Custom</option>
                   </select>
                 </div>
                 <div>

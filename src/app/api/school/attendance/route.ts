@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "attendance",
+      requiredPermission: "attendance:read",
+      allowedPortals: ["admin", "teacher"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const url = new URL(req.url);
@@ -27,7 +31,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "attendance",
+      requiredPermission: "attendance:write",
+      allowedPortals: ["admin", "teacher"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const body = await req.json();

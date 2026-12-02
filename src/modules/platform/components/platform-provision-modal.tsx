@@ -24,7 +24,7 @@ export function PlatformProvisionSchoolModal({
     contactEmail: "",
     city: "",
     state: "",
-    plan: "STARTER" as SaaSPlanValue,
+    plan: "ESSENTIAL" as SaaSPlanValue,
     status: "ACTIVE" as SchoolStatusValue,
     trialDays: 14,
     adminName: "",
@@ -72,7 +72,7 @@ export function PlatformProvisionSchoolModal({
         contactEmail: "",
         city: "",
         state: "",
-        plan: "STARTER",
+        plan: "ESSENTIAL",
         status: "ACTIVE",
         trialDays: 14,
         adminName: "",
@@ -196,9 +196,10 @@ export function PlatformProvisionSchoolModal({
                 onChange={(e) => setForm((p) => ({ ...p, plan: e.target.value as SaaSPlanValue }))}
                 className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
               >
-                <option value="STARTER">Starter</option>
+                <option value="ESSENTIAL">Essential</option>
                 <option value="PROFESSIONAL">Professional</option>
                 <option value="ENTERPRISE">Enterprise</option>
+                <option value="CUSTOM">Custom</option>
               </select>
             </div>
             <div>

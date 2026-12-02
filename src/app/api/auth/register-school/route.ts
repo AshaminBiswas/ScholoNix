@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         message: "School registered and activated successfully",
         data: {
           ...result,
-          redirectTo: `/${result.slug}?onboarding=true`,
+          redirectTo: `/${result.slug}`,
         },
       },
       { status: 201 },

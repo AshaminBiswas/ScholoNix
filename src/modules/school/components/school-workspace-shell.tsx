@@ -38,6 +38,7 @@ import type { AdmissionsTab } from "@/modules/school/admissions/types";
 import type { StudentNavSection } from "@/modules/students/types";
 import type { ParentNavSection } from "@/modules/parents/types";
 import type { AcademicNavSection } from "@/modules/academics/types";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
@@ -93,6 +94,7 @@ interface SchoolWorkspaceShellProps {
   activeAcademicSection?: AcademicNavSection;
   activeStudentSection?: StudentNavSection;
   activeParentSection?: ParentNavSection;
+  entitlements?: EffectiveTenantEntitlements;
   noticeCount?: number;
   onOpenSearch?: () => void;
   children: React.ReactNode;
@@ -107,6 +109,7 @@ export function SchoolWorkspaceShell({
   onSelectAdmissionsTab,
   onSelectAcademicsNav,
   onPrefetchAcademicsNav,
+  entitlements,
   noticeCount = 0,
   onOpenSearch,
   children,
@@ -840,6 +843,41 @@ export function SchoolWorkspaceShell({
                     })}
                   </div>
                 )}
+              </div>
+
+              {/* Role-Scoped Tenant Portals */}
+              <div className="pt-2 border-t border-[#E5E8F5] dark:border-[#242848]">
+                <p className="px-3.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#76799C] dark:text-[#8E96C0]">
+                  Tenant Portals
+                </p>
+                {(
+                  [
+                    { label: "Teacher Portal", href: buildSchoolRoute(school.slug, "teacher"), key: "portalTeacher" as const },
+                    { label: "Parent Portal", href: buildSchoolRoute(school.slug, "parent"), key: "portalParent" as const },
+                    { label: "Student Portal", href: buildSchoolRoute(school.slug, "student"), key: "portalStudent" as const },
+                  ]
+                ).map((p) => {
+                  const enabled = entitlements ? Boolean(entitlements.modules[p.key]) : true;
+                  return (
+                    <Link
+                      key={p.key}
+                      href={p.href}
+                      onClick={() => setMobileSidebarOpen(false)}
+                      className="flex w-full items-center justify-between rounded-[10px] px-3.5 py-1.5 text-left text-xs font-semibold text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] transition dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                    >
+                      <span>{p.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                          enabled
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                            : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                        }`}
+                      >
+                        {enabled ? "Live" : "Locked"}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
 
               {[

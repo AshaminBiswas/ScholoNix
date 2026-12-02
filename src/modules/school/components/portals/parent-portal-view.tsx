@@ -1,0 +1,247 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import type { Route } from "next";
+import {
+  Award,
+  CreditCard,
+  GraduationCap,
+  MessageSquare,
+  Receipt,
+  UserCheck,
+  Users,
+} from "lucide-react";
+import type { ParentPortalPayload } from "@/modules/school/portals";
+
+const CARD =
+  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+
+function formatInr(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+}
+
+export function ParentPortalView({
+  schoolSlug,
+  data,
+}: {
+  schoolSlug: string;
+  data: ParentPortalPayload;
+}) {
+  if (!data.linked || !data.guardian) {
+    return (
+      <div className={`${CARD} text-center py-12`}>
+        <Users className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
+        <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          No Parent / Guardian Profile Linked Yet
+        </h2>
+        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          {data.isPreviewMode
+            ? "Add an active guardian with a linked student in Parents & Guardians to preview the Parent Portal."
+            : "Your account does not have an active guardian-student link yet. Please contact your school office."}
+        </p>
+      </div>
+    );
+  }
+
+  const child = data.selectedChild;
+
+  return (
+    <div className="space-y-6">
+      {/* Linked Children Switcher */}
+      <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3.5`}>
+        <div>
+          <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            Guardian: {data.guardian.fullName}
+          </p>
+          <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+            {data.children.length} linked student{data.children.length === 1 ? "" : "s"}
+          </p>
+        </div>
+
+        {data.children.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {data.children.map((ch) => {
+              const active = child?.id === ch.studentId;
+              return (
+                <Link
+                  key={ch.studentId}
+                  href={`/${schoolSlug}/parent?studentId=${encodeURIComponent(ch.studentId)}` as Route}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    active
+                      ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
+                      : "border border-[#CAD0EB] bg-white text-[#1B1D45] hover:bg-[#F5F7FD] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  }`}
+                >
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>
+                    {ch.studentName} ({ch.grade}-{ch.section})
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {child ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className={CARD}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Selected Ward</span>
+                <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              </div>
+              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                {child.studentName}
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                {child.currentGrade} - {child.currentSection} · {child.admissionNumber}
+              </p>
+            </div>
+
+            <div className={CARD}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Ward Attendance</span>
+                <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                {data.attendanceSummary.attendancePct}%
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                {data.attendanceSummary.presentDays} present · {data.attendanceSummary.absentDays} absent
+              </p>
+            </div>
+
+            <div className={CARD}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Outstanding Fees</span>
+                <CreditCard className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              </div>
+              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                {formatInr(data.feeSummary.outstandingPaise)}
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                Total Paid: {formatInr(data.feeSummary.paidPaise)}
+              </p>
+            </div>
+
+            <div className={CARD}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Assigned Teachers</span>
+                <Users className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+              </div>
+              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                {data.teachers.length} Faculty
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                Direct guardian communication channel
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className={CARD}>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <Receipt className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                Fee Receipts &amp; Payments
+              </h2>
+              {data.feeSummary.recentReceipts.length === 0 ? (
+                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  No fee receipts recorded for {child.studentName}.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  {data.feeSummary.recentReceipts.map((r) => (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                    >
+                      <div>
+                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {r.receiptNumber} · {r.feeHead}
+                        </p>
+                        <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                          {new Date(r.paymentDate).toLocaleDateString("en-IN")} · {r.paymentMode}
+                        </p>
+                      </div>
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {formatInr(r.amountPaise)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className={CARD}>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                Academic Marks &amp; Grades
+              </h2>
+              {data.examResults.length === 0 ? (
+                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  No exam results available yet.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  {data.examResults.slice(0, 6).map((res) => (
+                    <div
+                      key={res.id}
+                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                    >
+                      <div>
+                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{res.subject}</p>
+                        <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{res.term}</p>
+                      </div>
+                      <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        {res.marksObtained}/{res.maxMarks} ({res.grade})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className={`${CARD} lg:col-span-2`}>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <MessageSquare className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+                School &amp; Teacher Communications
+              </h2>
+              {data.communications.length === 0 ? (
+                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  No guardian communications sent yet.
+                </p>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {data.communications.slice(0, 6).map((comm) => (
+                    <div
+                      key={comm.id}
+                      className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {comm.subject || "School Update"}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                          {new Date(comm.createdAt).toLocaleDateString("en-IN")}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        {comm.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </>
+      ) : (
+        <div className={`${CARD} text-center py-8 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+          No student record is currently linked to this guardian account.
+        </div>
+      )}
+    </div>
+  );
+}

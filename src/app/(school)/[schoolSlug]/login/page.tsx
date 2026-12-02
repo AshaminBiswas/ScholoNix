@@ -5,6 +5,7 @@ import { authRepository } from "@/server/auth/auth-repository";
 import { getSessionCookieName, sessionService } from "@/server/auth/session-service";
 import { isReservedSchoolSlug } from "@/modules/schools/services/registration-service";
 import { SchoolLoginPage } from "@/modules/authentication/components/school-login-page";
+import { buildPortalPath, resolvePrimaryPortalForRole } from "@/modules/school/portals";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,9 @@ export default async function SchoolUniqueLoginPage({ params }: SchoolUniqueLogi
         session?.user &&
         (session.user.role === "PLATFORM_SUPER_ADMIN" || session.user.schoolId === school.id)
       ) {
-        redirect(`/${school.slug}`);
+        redirect(
+          buildPortalPath(school.slug, resolvePrimaryPortalForRole(session.user.role)),
+        );
       }
     } catch {
       // Allow rendering the login page if session lookup fails transiently

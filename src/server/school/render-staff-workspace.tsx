@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
-import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { staffService } from "@/server/school/staff-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
@@ -10,6 +10,7 @@ import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { StaffManagementWorkspace } from "@/modules/staff/components/staff-management-workspace";
 import type { StaffNavSection } from "@/modules/staff/types";
 
@@ -29,11 +30,28 @@ export async function renderSchoolStaffWorkspacePage({
         ? `staff/${staffId}`
         : `staff/${section}`;
 
-  const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/${subPath}`);
+  const access = await resolvePortalRouteAccess({
+    schoolSlug,
+    portal: "admin",
+    requiredModule: "staff",
+    callbackPath: `/${schoolSlug}/${subPath}`,
+  });
 
   if (!access.authorized) {
     if (access.reason === "SERVICE_UNAVAILABLE") {
       return <TenantServiceUnavailableView schoolSlug={schoolSlug} message={access.message} />;
+    }
+    if (access.reason === "FEATURE_NOT_ENTITLED") {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={access.entitlements.planName}
+          moduleLabel={access.moduleLabel}
+          moduleKey={access.moduleKey}
+          userRole={access.userRole}
+        />
+      );
     }
     return (
       <TenantUnauthorizedView

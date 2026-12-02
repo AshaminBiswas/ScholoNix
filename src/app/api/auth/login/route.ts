@@ -8,6 +8,7 @@ import { getDummyPasswordHash, verifyPassword } from "@/server/security/crypto";
 import { sessionService } from "@/server/auth/session-service";
 import { otpService, OtpChannel } from "@/server/auth/otp-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import { buildPortalPath, resolvePrimaryPortalForRole } from "@/modules/school/portals";
 
 export const dynamic = "force-dynamic";
 
@@ -200,7 +201,7 @@ export async function POST(req: NextRequest) {
       });
 
       const redirectTo = activeSchool?.slug
-        ? `/${activeSchool.slug}`
+        ? buildPortalPath(activeSchool.slug, resolvePrimaryPortalForRole(user.role))
         : user.role === "PLATFORM_SUPER_ADMIN"
           ? getPlatformAdminPath()
           : "/dashboard";
@@ -350,7 +351,7 @@ export async function POST(req: NextRequest) {
     });
 
     const redirectTo = activeSchool?.slug
-      ? `/${activeSchool.slug}`
+      ? buildPortalPath(activeSchool.slug, resolvePrimaryPortalForRole(user.role))
       : user.role === "PLATFORM_SUPER_ADMIN"
         ? getPlatformAdminPath()
         : "/dashboard";

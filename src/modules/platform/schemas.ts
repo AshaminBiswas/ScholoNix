@@ -1,6 +1,20 @@
 import { z } from "zod";
 import { updateAdmissionsSettingsSchema } from "@/modules/school/admissions/schemas";
 
+export const saasPlanTierSchema = z
+  .union([
+    z.enum(["ESSENTIAL", "PROFESSIONAL", "ENTERPRISE", "CUSTOM"]),
+    z.enum(["STARTER", "essential", "professional", "enterprise", "custom", "starter"]),
+  ])
+  .transform((value) => {
+    const upper = value.toUpperCase();
+    return (upper === "STARTER" ? "ESSENTIAL" : upper) as
+      | "ESSENTIAL"
+      | "PROFESSIONAL"
+      | "ENTERPRISE"
+      | "CUSTOM";
+  });
+
 const optionalEmailSchema = z
   .string()
   .trim()
@@ -16,16 +30,32 @@ const optionalDateSchema = z
   .nullable()
   .or(z.literal(""));
 
-export const platformModuleFlagsSchema = z.object({
-  admissions: z.boolean().default(true),
-  enquiries: z.boolean().default(true),
-  admittedStudents: z.boolean().default(true),
-  feeLedgers: z.boolean().default(true),
-  customFields: z.boolean().default(true),
-  crmIntegration: z.boolean().default(true),
-  reportsExport: z.boolean().default(true),
-  smsAlerts: z.boolean().default(true),
-});
+export const platformModuleFlagsSchema = z
+  .object({
+    admissions: z.boolean().default(true),
+    enquiries: z.boolean().default(true),
+    admittedStudents: z.boolean().default(true),
+    feeLedgers: z.boolean().default(true),
+    customFields: z.boolean().default(true),
+    crmIntegration: z.boolean().default(true),
+    reportsExport: z.boolean().default(true),
+    smsAlerts: z.boolean().default(true),
+    academics: z.boolean().optional(),
+    students: z.boolean().optional(),
+    parents: z.boolean().optional(),
+    teachers: z.boolean().optional(),
+    staff: z.boolean().optional(),
+    attendance: z.boolean().optional(),
+    examsResults: z.boolean().optional(),
+    communications: z.boolean().optional(),
+    portalAdmin: z.boolean().optional(),
+    portalTeacher: z.boolean().optional(),
+    portalParent: z.boolean().optional(),
+    portalStudent: z.boolean().optional(),
+    multiBranch: z.boolean().optional(),
+    apiAccess: z.boolean().optional(),
+  })
+  .catchall(z.boolean());
 
 export const provisionSchoolSchema = z.object({
   name: z.string().trim().min(3, "School name is required").max(255),
@@ -41,7 +71,7 @@ export const provisionSchoolSchema = z.object({
   pinCode: z.string().trim().max(20).default(""),
   country: z.string().trim().max(100).default("India"),
   status: z.enum(["TRIAL", "ACTIVE", "SUSPENDED", "INACTIVE"]).default("ACTIVE"),
-  plan: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).default("STARTER"),
+  plan: saasPlanTierSchema.default("ESSENTIAL"),
   billingCycle: z.enum(["MONTHLY", "YEARLY"]).default("MONTHLY"),
   trialDays: z.coerce.number().int().min(0).max(365).default(14),
   adminName: z.string().trim().min(2, "Primary admin name is required").max(120),
@@ -68,12 +98,17 @@ export const updatePlatformSchoolSchema = z.object({
   pinCode: z.string().trim().max(20).optional(),
   country: z.string().trim().max(100).optional(),
   status: z.enum(["TRIAL", "ACTIVE", "SUSPENDED", "INACTIVE"]).optional(),
-  plan: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).optional(),
+  plan: saasPlanTierSchema.optional(),
+  planCode: z.string().trim().max(60).optional().nullable(),
   billingCycle: z.enum(["MONTHLY", "YEARLY"]).optional(),
   subscriptionStatus: z.enum(["TRIALING", "ACTIVE", "PAST_DUE", "CANCELED"]).optional(),
   maxStudentsLimit: z.coerce.number().int().min(10).max(1_000_000).optional(),
   maxStaffLimit: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxTeachersLimit: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxBranchesLimit: z.coerce.number().int().min(1).max(10_000).optional(),
+  maxStorageMb: z.coerce.number().int().min(128).max(10_000_000).optional(),
   enabledModules: platformModuleFlagsSchema.optional(),
+  featureOverrides: z.record(z.string(), z.boolean()).optional().nullable(),
   suspendedReason: z.string().trim().max(1000).optional().nullable(),
   internalNotes: z.string().trim().max(2000).optional().nullable(),
   trialEndsAt: optionalDateSchema,
@@ -141,7 +176,7 @@ export const platformSchoolDataPatchSchema = z.discriminatedUnion("action", [
 export const createPlatformInvoiceSchema = z.object({
   schoolId: z.string().uuid("Invalid school ID"),
   idempotencyKey: z.string().trim().min(8).max(80),
-  plan: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]),
+  plan: saasPlanTierSchema,
   billingCycle: z.enum(["MONTHLY", "YEARLY"]),
   amountRupees: z.coerce.number().min(0).max(100_000_000),
   periodStart: z.string().trim().min(8),
@@ -171,7 +206,7 @@ export const createAnnouncementSchema = z.object({
   title: z.string().trim().min(3, "Title is required").max(200),
   message: z.string().trim().min(5, "Message is required").max(2000),
   severity: z.enum(["INFO", "WARNING", "MAINTENANCE"]).default("INFO"),
-  targetPlan: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).optional().nullable(),
+  targetPlan: saasPlanTierSchema.optional().nullable(),
   targetSchoolId: z.string().uuid().optional().nullable().or(z.literal("")),
   isActive: z.boolean().default(true),
   endsAt: optionalDateSchema,
@@ -486,38 +521,48 @@ export const createPlatformPlanSchema = z.object({
     .regex(/^[a-z0-9][a-z0-9-_]{1,58}$/, "Plan code must be 2–60 lowercase letters, numbers, or hyphens"),
   name: z.string().trim().min(2, "Plan name is required").max(120),
   tagline: z.string().trim().min(4, "Plan tagline is required").max(255),
-  basePlanTier: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).default("PROFESSIONAL"),
+  basePlanTier: saasPlanTierSchema.default("PROFESSIONAL"),
   monthlyRupees: z.coerce.number().min(0).max(10_000_000).default(0),
   yearlyRupees: z.coerce.number().min(0).max(100_000_000).default(0),
   isCustomPricing: z.boolean().default(false),
   customPriceLabel: z.string().trim().max(60).optional().nullable().or(z.literal("")),
   maxStudents: z.coerce.number().int().min(10).max(1_000_000).default(500),
   maxStaff: z.coerce.number().int().min(1).max(100_000).default(50),
+  maxTeachers: z.coerce.number().int().min(1).max(100_000).default(35),
+  maxBranches: z.coerce.number().int().min(1).max(10_000).default(1),
+  maxStorageMb: z.coerce.number().int().min(128).max(10_000_000).default(2048),
   badgeText: z.string().trim().max(40).optional().nullable().or(z.literal("")),
   isMostPopular: z.boolean().default(false),
   isActive: z.boolean().default(true),
   showOnWebsite: z.boolean().default(true),
   sortOrder: z.coerce.number().int().min(0).max(1000).default(10),
   features: z.array(z.string().trim().min(1).max(160)).min(1, "Add at least one feature").max(20),
+  moduleEntitlements: z.record(z.string(), z.boolean()).optional(),
+  portalEntitlements: z.record(z.string(), z.boolean()).optional(),
 });
 
 export const updatePlatformPlanSchema = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(2).max(120).optional(),
   tagline: z.string().trim().min(4).max(255).optional(),
-  basePlanTier: z.enum(["STARTER", "PROFESSIONAL", "ENTERPRISE"]).optional(),
+  basePlanTier: saasPlanTierSchema.optional(),
   monthlyRupees: z.coerce.number().min(0).max(10_000_000).optional(),
   yearlyRupees: z.coerce.number().min(0).max(100_000_000).optional(),
   isCustomPricing: z.boolean().optional(),
   customPriceLabel: z.string().trim().max(60).optional().nullable().or(z.literal("")),
   maxStudents: z.coerce.number().int().min(10).max(1_000_000).optional(),
   maxStaff: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxTeachers: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxBranches: z.coerce.number().int().min(1).max(10_000).optional(),
+  maxStorageMb: z.coerce.number().int().min(128).max(10_000_000).optional(),
   badgeText: z.string().trim().max(40).optional().nullable().or(z.literal("")),
   isMostPopular: z.boolean().optional(),
   isActive: z.boolean().optional(),
   showOnWebsite: z.boolean().optional(),
   sortOrder: z.coerce.number().int().min(0).max(1000).optional(),
   features: z.array(z.string().trim().min(1).max(160)).min(1).max(20).optional(),
+  moduleEntitlements: z.record(z.string(), z.boolean()).optional(),
+  portalEntitlements: z.record(z.string(), z.boolean()).optional(),
 });
 
 export const createPlatformCouponSchema = z.object({
@@ -620,6 +665,31 @@ export const updatePlatformPlanSettingsSchema = z.object({
   gstTaxPercent: z.coerce.number().int().min(0).max(50).optional(),
   showPricingOnWebsite: z.boolean().optional(),
   allowTrialWithoutCard: z.boolean().optional(),
+});
+
+export const updatePlanFeatureEntitlementsSchema = z.object({
+  action: z.literal("update_plan_entitlements"),
+  planId: z.string().uuid(),
+  maxStudents: z.coerce.number().int().min(10).max(1_000_000).optional(),
+  maxStaff: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxTeachers: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxBranches: z.coerce.number().int().min(1).max(10_000).optional(),
+  maxStorageMb: z.coerce.number().int().min(128).max(10_000_000).optional(),
+  moduleEntitlements: z.record(z.string(), z.boolean()),
+});
+
+export const updateSchoolFeatureEntitlementsSchema = z.object({
+  action: z.literal("update_school_entitlements"),
+  schoolId: z.string().uuid(),
+  plan: saasPlanTierSchema.optional(),
+  planCode: z.string().trim().max(60).optional().nullable(),
+  maxStudentsLimit: z.coerce.number().int().min(10).max(1_000_000).optional(),
+  maxStaffLimit: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxTeachersLimit: z.coerce.number().int().min(1).max(100_000).optional(),
+  maxBranchesLimit: z.coerce.number().int().min(1).max(10_000).optional(),
+  maxStorageMb: z.coerce.number().int().min(128).max(10_000_000).optional(),
+  featureOverrides: z.record(z.string(), z.boolean()),
+  notes: z.string().trim().max(300).optional().nullable(),
 });
 
 export type ProvisionSchoolInput = z.input<typeof provisionSchoolSchema>;

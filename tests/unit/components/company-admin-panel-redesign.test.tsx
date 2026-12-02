@@ -46,9 +46,10 @@ const mockOverview: PlatformOverviewData = {
     ticketsGrowthPct: 100,
   },
   planBreakdown: [
-    { plan: "STARTER", label: "Starter", count: 1, percentage: 50 },
+    { plan: "ESSENTIAL", label: "Essential", count: 1, percentage: 50 },
     { plan: "PROFESSIONAL", label: "Professional", count: 1, percentage: 50 },
     { plan: "ENTERPRISE", label: "Enterprise", count: 0, percentage: 0 },
+    { plan: "CUSTOM", label: "Custom", count: 0, percentage: 0 },
   ],
   subscriptionBreakdown: [
     { status: "ACTIVE", label: "Active", count: 1, percentage: 50 },

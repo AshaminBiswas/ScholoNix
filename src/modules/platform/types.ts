@@ -1,3 +1,35 @@
+import type {
+  EffectiveTenantEntitlements,
+  FeatureModuleCategory,
+  FeatureModuleKey,
+  ModuleEntitlementMap,
+  PortalEntitlementFlags,
+  SaaSPlanValue as EngineSaaSPlanValue,
+  TenantLimits,
+} from "./feature-engine";
+import {
+  PLAN_TIER_ENTITLEMENTS,
+} from "./feature-engine";
+
+export type {
+  EffectiveTenantEntitlements,
+  FeatureModuleCategory,
+  FeatureModuleKey,
+  ModuleEntitlementMap,
+  PortalEntitlementFlags,
+  TenantLimits,
+};
+export {
+  FEATURE_MODULE_DEFINITIONS,
+  FEATURE_MODULE_KEYS,
+  PLAN_TIER_ENTITLEMENTS,
+  extractPortalEntitlements,
+  normalizeModuleEntitlementMap,
+  normalizePlanCode,
+  normalizePlanTier,
+  resolveEffectiveTenantEntitlements,
+} from "./feature-engine";
+
 export type PlatformTab =
   | "overview"
   | "employees"
@@ -201,7 +233,7 @@ export interface PlatformAdminRecord {
 }
 
 export type SchoolStatusValue = "TRIAL" | "ACTIVE" | "SUSPENDED" | "INACTIVE";
-export type SaaSPlanValue = "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
+export type SaaSPlanValue = EngineSaaSPlanValue;
 export type SaaSBillingCycleValue = "MONTHLY" | "YEARLY";
 export type SaaSSubscriptionStatusValue = "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELED";
 export type PlatformInvoiceStatusValue = "PENDING" | "PAID" | "OVERDUE" | "VOID";
@@ -219,6 +251,20 @@ export interface PlatformModuleFlags {
   crmIntegration: boolean;
   reportsExport: boolean;
   smsAlerts: boolean;
+  academics?: boolean;
+  students?: boolean;
+  parents?: boolean;
+  teachers?: boolean;
+  staff?: boolean;
+  attendance?: boolean;
+  examsResults?: boolean;
+  communications?: boolean;
+  portalAdmin?: boolean;
+  portalTeacher?: boolean;
+  portalParent?: boolean;
+  portalStudent?: boolean;
+  multiBranch?: boolean;
+  apiAccess?: boolean;
 }
 
 export const DEFAULT_PLATFORM_MODULE_FLAGS: PlatformModuleFlags = {
@@ -239,7 +285,7 @@ export function mergePlatformModuleFlags(
     return { ...DEFAULT_PLATFORM_MODULE_FLAGS };
   }
   const src = raw as Record<string, unknown>;
-  return {
+  const result: PlatformModuleFlags = {
     admissions: typeof src.admissions === "boolean" ? src.admissions : true,
     enquiries: typeof src.enquiries === "boolean" ? src.enquiries : true,
     admittedStudents:
@@ -251,6 +297,29 @@ export function mergePlatformModuleFlags(
     reportsExport: typeof src.reportsExport === "boolean" ? src.reportsExport : true,
     smsAlerts: typeof src.smsAlerts === "boolean" ? src.smsAlerts : true,
   };
+  const extendedKeys: Array<keyof PlatformModuleFlags> = [
+    "academics",
+    "students",
+    "parents",
+    "teachers",
+    "staff",
+    "attendance",
+    "examsResults",
+    "communications",
+    "portalAdmin",
+    "portalTeacher",
+    "portalParent",
+    "portalStudent",
+    "multiBranch",
+    "apiAccess",
+  ];
+  const ext = result as unknown as Record<string, boolean>;
+  for (const key of extendedKeys) {
+    if (typeof src[key] === "boolean") {
+      ext[key] = src[key] as boolean;
+    }
+  }
+  return result;
 }
 
 export const SAAS_PLAN_CATALOG: Record<
@@ -262,31 +331,54 @@ export const SAAS_PLAN_CATALOG: Record<
     yearlyTotalPaise: number;
     defaultMaxStudents: number;
     defaultMaxStaff: number;
+    defaultMaxTeachers: number;
+    defaultMaxBranches: number;
+    defaultMaxStorageMb: number;
   }
 > = {
-  STARTER: {
-    name: "Starter",
+  ESSENTIAL: {
+    name: "Essential",
     monthlyPaise: 199_900, // ₹1,999
     yearlyMonthlyEquivalentPaise: 159_900, // ₹1,599/mo
     yearlyTotalPaise: 1_918_800, // ₹19,188/yr
-    defaultMaxStudents: 500,
-    defaultMaxStaff: 50,
+    defaultMaxStudents: PLAN_TIER_ENTITLEMENTS.ESSENTIAL.defaultLimits.maxStudents,
+    defaultMaxStaff: PLAN_TIER_ENTITLEMENTS.ESSENTIAL.defaultLimits.maxStaff,
+    defaultMaxTeachers: PLAN_TIER_ENTITLEMENTS.ESSENTIAL.defaultLimits.maxTeachers,
+    defaultMaxBranches: PLAN_TIER_ENTITLEMENTS.ESSENTIAL.defaultLimits.maxBranches,
+    defaultMaxStorageMb: PLAN_TIER_ENTITLEMENTS.ESSENTIAL.defaultLimits.maxStorageMb,
   },
   PROFESSIONAL: {
     name: "Professional",
     monthlyPaise: 399_900, // ₹3,999
     yearlyMonthlyEquivalentPaise: 319_900, // ₹3,199/mo
     yearlyTotalPaise: 3_838_800, // ₹38,388/yr
-    defaultMaxStudents: 2000,
-    defaultMaxStaff: 200,
+    defaultMaxStudents: PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.defaultLimits.maxStudents,
+    defaultMaxStaff: PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.defaultLimits.maxStaff,
+    defaultMaxTeachers: PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.defaultLimits.maxTeachers,
+    defaultMaxBranches: PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.defaultLimits.maxBranches,
+    defaultMaxStorageMb: PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.defaultLimits.maxStorageMb,
   },
   ENTERPRISE: {
     name: "Enterprise",
     monthlyPaise: 799_900, // ₹7,999
     yearlyMonthlyEquivalentPaise: 639_900, // ₹6,399/mo
     yearlyTotalPaise: 7_678_800, // ₹76,788/yr
-    defaultMaxStudents: 10000,
-    defaultMaxStaff: 1000,
+    defaultMaxStudents: PLAN_TIER_ENTITLEMENTS.ENTERPRISE.defaultLimits.maxStudents,
+    defaultMaxStaff: PLAN_TIER_ENTITLEMENTS.ENTERPRISE.defaultLimits.maxStaff,
+    defaultMaxTeachers: PLAN_TIER_ENTITLEMENTS.ENTERPRISE.defaultLimits.maxTeachers,
+    defaultMaxBranches: PLAN_TIER_ENTITLEMENTS.ENTERPRISE.defaultLimits.maxBranches,
+    defaultMaxStorageMb: PLAN_TIER_ENTITLEMENTS.ENTERPRISE.defaultLimits.maxStorageMb,
+  },
+  CUSTOM: {
+    name: "Custom",
+    monthlyPaise: 0,
+    yearlyMonthlyEquivalentPaise: 0,
+    yearlyTotalPaise: 0,
+    defaultMaxStudents: PLAN_TIER_ENTITLEMENTS.CUSTOM.defaultLimits.maxStudents,
+    defaultMaxStaff: PLAN_TIER_ENTITLEMENTS.CUSTOM.defaultLimits.maxStaff,
+    defaultMaxTeachers: PLAN_TIER_ENTITLEMENTS.CUSTOM.defaultLimits.maxTeachers,
+    defaultMaxBranches: PLAN_TIER_ENTITLEMENTS.CUSTOM.defaultLimits.maxBranches,
+    defaultMaxStorageMb: PLAN_TIER_ENTITLEMENTS.CUSTOM.defaultLimits.maxStorageMb,
   },
 };
 
@@ -330,7 +422,11 @@ export interface PlatformSchoolItem {
   subscriptionStatus: SaaSSubscriptionStatusValue;
   maxStudentsLimit: number;
   maxStaffLimit: number;
+  maxTeachersLimit?: number;
+  maxBranchesLimit?: number;
+  maxStorageMb?: number;
   enabledModules: PlatformModuleFlags;
+  featureOverrides?: Record<string, boolean> | null;
   suspendedReason: string | null;
   internalNotes: string | null;
   onboardingStep: number;
@@ -593,14 +689,36 @@ export interface PlatformPlanRecord {
   customPriceLabel: string | null;
   maxStudents: number;
   maxStaff: number;
+  maxTeachers: number;
+  maxBranches: number;
+  maxStorageMb: number;
   badgeText: string | null;
   isMostPopular: boolean;
   isActive: boolean;
   showOnWebsite: boolean;
   sortOrder: number;
   features: string[];
+  moduleEntitlements: ModuleEntitlementMap;
+  portalEntitlements: PortalEntitlementFlags;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PlatformFeatureModuleRecord {
+  id: string;
+  key: FeatureModuleKey;
+  name: string;
+  category: FeatureModuleCategory;
+  description: string;
+  isCore: boolean;
+  defaultEnabled: boolean;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface PlatformFeatureEngineSnapshot {
+  modules: PlatformFeatureModuleRecord[];
+  plans: PlatformPlanRecord[];
 }
 
 export type PlatformCouponDiscountType = "PERCENT" | "FLAT_PAISE";

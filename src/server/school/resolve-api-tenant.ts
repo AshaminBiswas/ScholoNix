@@ -4,6 +4,13 @@ import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
 import { checkRateLimit } from "@/server/integrations/redis/rate-limit";
 import type { AdmissionsActorContext } from "@/server/school/admissions-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
+import { hasPermission, type Permission } from "@/server/authorization/permissions";
+import type { FeatureModuleKey } from "@/modules/platform/feature-engine";
+import {
+  resolvePrimaryPortalForRole,
+  type SchoolPortalId,
+} from "@/modules/school/portals";
 import type {
   AdmissionApplicationStatusType,
   AdmissionsDatePreset,
@@ -16,6 +23,9 @@ export interface ResolveApiTenantOptions {
   rateLimitBucket?: "read" | "write" | "heavy";
   rateLimit?: number;
   windowSeconds?: number;
+  requiredModule?: FeatureModuleKey;
+  requiredPermission?: Permission;
+  allowedPortals?: SchoolPortalId[];
 }
 
 function inferRateLimitPolicy(
@@ -96,6 +106,90 @@ export async function resolveApiTenantActor(
           { status: 404 },
         ),
       };
+    }
+
+    if (
+      school.status === "SUSPENDED" ||
+      school.status === "INACTIVE"
+    ) {
+      return {
+        response: NextResponse.json(
+          {
+            error: {
+              code: "SCHOOL_SUSPENDED",
+              message: "School workspace is currently suspended or inactive.",
+            },
+          },
+          { status: 403 },
+        ),
+      };
+    }
+
+    // Layer 3: Role Permission & Portal Scope
+    if (options?.allowedPortals && options.allowedPortals.length > 0) {
+      const userPortal = resolvePrimaryPortalForRole(session.user.role);
+      const isSchoolLeadership =
+        session.user.role === "SCHOOL_ADMIN" || session.user.role === "PRINCIPAL";
+      if (!isSchoolLeadership && !options.allowedPortals.includes(userPortal)) {
+        return {
+          response: NextResponse.json(
+            {
+              error: {
+                code: "PORTAL_ACCESS_DENIED",
+                message: `Your role (${session.user.role}) cannot access this portal endpoint.`,
+              },
+            },
+            { status: 403 },
+          ),
+        };
+      }
+    }
+
+    if (
+      options?.requiredPermission &&
+      !hasPermission(
+        { id: session.user.id, role: session.user.role, schoolId: school.id },
+        options.requiredPermission,
+      )
+    ) {
+      return {
+        response: NextResponse.json(
+          {
+            error: {
+              code: "FORBIDDEN",
+              message: `Action requires '${options.requiredPermission}' permission.`,
+            },
+          },
+          { status: 403 },
+        ),
+      };
+    }
+
+    // Layer 2: Feature Entitlement Verification
+    if (options?.requiredModule) {
+      try {
+        await entitlementService.assertModuleEntitled(school, options.requiredModule, {
+          userId: session.user.id,
+          role: session.user.role,
+        });
+      } catch (entErr: unknown) {
+        const message =
+          entErr instanceof Error
+            ? entErr.message
+            : "This module is not enabled in your school subscription plan.";
+        return {
+          response: NextResponse.json(
+            {
+              error: {
+                code: "FEATURE_NOT_ENTITLED",
+                moduleKey: options.requiredModule,
+                message,
+              },
+            },
+            { status: 403 },
+          ),
+        };
+      }
     }
 
     const policy = inferRateLimitPolicy(req, url.pathname, options);

@@ -202,7 +202,7 @@ export function PlatformBillingTab({
   const [invoices, setInvoices] = useState<PlatformInvoiceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [schoolId, setSchoolId] = useState(schools[0]?.school.id || "");
-  const [plan, setPlan] = useState<SaaSPlanValue>("STARTER");
+  const [plan, setPlan] = useState<SaaSPlanValue>("ESSENTIAL");
   const [billingCycle, setBillingCycle] = useState<SaaSBillingCycleValue>("MONTHLY");
   const [amountRupees, setAmountRupees] = useState("1999");
   const [status, setStatus] = useState<"PENDING" | "PAID">("PAID");
@@ -343,9 +343,10 @@ export function PlatformBillingTab({
             }}
             className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
           >
-            <option value="STARTER">Starter</option>
+            <option value="ESSENTIAL">Essential</option>
             <option value="PROFESSIONAL">Professional</option>
             <option value="ENTERPRISE">Enterprise</option>
+            <option value="CUSTOM">Custom</option>
           </select>
           <select
             value={billingCycle}
@@ -858,9 +859,10 @@ export function PlatformAnnouncementsTab({
             className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
           >
             <option value="">All SaaS Plans</option>
-            <option value="STARTER">Starter Only</option>
+            <option value="ESSENTIAL">Essential Only</option>
             <option value="PROFESSIONAL">Professional Only</option>
             <option value="ENTERPRISE">Enterprise Only</option>
+            <option value="CUSTOM">Custom Only</option>
           </select>
           <select
             value={targetSchoolId}

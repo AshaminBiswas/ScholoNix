@@ -732,6 +732,7 @@ export function CompanyAdminPanel({
                 {(
                   [
                     { id: "plans", label: "Subscription Plans" },
+                    { id: "features", label: "Feature Engine" },
                     { id: "subscriptions", label: "Active Subscriptions" },
                     { id: "invoices", label: "Billing & Invoices" },
                     { id: "payments", label: "Payment History" },

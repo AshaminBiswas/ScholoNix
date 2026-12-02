@@ -9,6 +9,7 @@ import { ADMISSION_STATUS_META } from "@/modules/school/admissions/types";
 import type { SchoolDashboardData } from "@/modules/school/types";
 import { admissionsRepository } from "./admissions-repository";
 import { roundToOneDecimal } from "./admissions-analytics";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 
 function getCurrentAcademicSession(): SchoolDashboardData["academicSession"] {
   const now = new Date();
@@ -220,6 +221,15 @@ function buildEmptyDashboardData(
       smsDelivered: 0,
       emailsDelivered: 0,
     },
+    strengthSummaries: {
+      students: 0,
+      parents: 0,
+      teachers: 0,
+      staff: 0,
+    },
+    upcomingExaminations: [],
+    pendingApprovals: [],
+    unreadNotifications: [],
   };
 }
 
@@ -299,6 +309,268 @@ async function buildLiveDashboardData(
       timestamp: formatSafeIstDate(act.createdAt, true),
       type: "admission",
     }));
+
+    // Query live cross-module tenant aggregates (students, parents, teachers, staff, attendance, fees, calendar, approvals)
+    if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
+      try {
+        const todayStart = new Date();
+        todayStart.setUTCHours(0, 0, 0, 0);
+        const todayEnd = new Date(todayStart);
+        todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
+
+        const agg = await db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${school.id}, true)`;
+          const [
+            studentCount,
+            parentCount,
+            teacherCount,
+            staffCount,
+            gradeGroups,
+            todayAttendance,
+            feeLedgerAgg,
+            feePaidAgg,
+            calendarEvents,
+            pendingLeavesCount,
+            pendingCorrectionsCount,
+          ] = await Promise.all([
+            tx.student.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+            tx.guardian.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+            tx.teacherProfile.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+            tx.staffMember.count({
+              where: { schoolId: school.id, status: { not: "INACTIVE" } },
+            }),
+            tx.student.groupBy({
+              by: ["currentGrade"],
+              where: { schoolId: school.id, status: "ACTIVE" },
+              _count: { _all: true },
+            }),
+            tx.studentAttendanceRecord.groupBy({
+              by: ["status"],
+              where: {
+                schoolId: school.id,
+                attendanceDate: { gte: todayStart, lt: todayEnd },
+              },
+              _count: { _all: true },
+            }),
+            tx.admissionFeeLedger.aggregate({
+              where: { schoolId: school.id },
+              _sum: { totalFeePaise: true, concessionPaise: true },
+            }),
+            tx.admissionFeePayment.aggregate({
+              where: { schoolId: school.id },
+              _sum: { amountPaise: true },
+            }),
+            tx.schoolCalendarEvent.findMany({
+              where: { schoolId: school.id, startDate: { gte: todayStart } },
+              orderBy: { startDate: "asc" },
+              take: 12,
+            }),
+            tx.staffLeaveRequest.count({
+              where: { schoolId: school.id, status: "PENDING" },
+            }),
+            tx.attendanceCorrectionLog.count({
+              where: { schoolId: school.id, createdAt: { gte: todayStart } },
+            }),
+          ]);
+
+          return {
+            studentCount,
+            parentCount,
+            teacherCount,
+            staffCount,
+            gradeGroups,
+            todayAttendance,
+            feeLedgerAgg,
+            feePaidAgg,
+            calendarEvents,
+            pendingLeavesCount,
+            pendingCorrectionsCount,
+          };
+        });
+
+        const effectiveStudents = Math.max(agg.studentCount, base.kpis.totalStudents.value);
+        const effectiveStaff = Math.max(agg.staffCount, base.kpis.totalStaff.value);
+        base.kpis.totalStudents.value = effectiveStudents;
+        base.kpis.totalStaff.value = effectiveStaff;
+        base.strengthSummaries = {
+          students: effectiveStudents,
+          parents: agg.parentCount,
+          teachers: agg.teacherCount,
+          staff: effectiveStaff,
+        };
+        base.staffOverview = {
+          total: effectiveStaff,
+          teaching: agg.teacherCount,
+          teachingPercentage:
+            effectiveStaff > 0 ? Math.round((agg.teacherCount / effectiveStaff) * 100) : 0,
+          nonTeaching: Math.max(0, effectiveStaff - agg.teacherCount),
+          nonTeachingPercentage:
+            effectiveStaff > 0
+              ? Math.round((Math.max(0, effectiveStaff - agg.teacherCount) / effectiveStaff) * 100)
+              : 0,
+          administrative: 0,
+          adminPercentage: 0,
+        };
+
+        // Class strength breakdown
+        base.classStrength = agg.gradeGroups
+          .map((g) => ({
+            range: g.currentGrade,
+            count: g._count._all,
+          }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
+
+        // Today's student attendance
+        const present =
+          agg.todayAttendance.find((a) => a.status === "PRESENT")?._count._all ?? 0;
+        const absent =
+          agg.todayAttendance.find((a) => a.status === "ABSENT")?._count._all ?? 0;
+        const leave =
+          agg.todayAttendance.find((a) => a.status === "LEAVE")?._count._all ?? 0;
+        const markedTotal = present + absent + leave;
+        base.attendanceToday = {
+          present,
+          absent: absent + leave,
+          notMarked: Math.max(0, effectiveStudents - markedTotal),
+          rate: markedTotal > 0 ? roundToOneDecimal((present / markedTotal) * 100) : 0,
+        };
+
+        // Fee collection & pending dues
+        const totalFeeRupees = Math.round(
+          Math.max(
+            0,
+            (agg.feeLedgerAgg._sum.totalFeePaise ?? 0) -
+              (agg.feeLedgerAgg._sum.concessionPaise ?? 0),
+          ) / 100,
+        );
+        const collectedRupees = Math.round((agg.feePaidAgg._sum.amountPaise ?? 0) / 100);
+        const pendingRupees = Math.max(0, totalFeeRupees - collectedRupees);
+        base.feeCollection = {
+          totalFee: totalFeeRupees,
+          collectedAmount: collectedRupees,
+          pendingFee: pendingRupees,
+          overdueFee: 0,
+          collectionRate:
+            totalFeeRupees > 0 ? roundToOneDecimal((collectedRupees / totalFeeRupees) * 100) : 0,
+          monthlyTrends: [],
+        };
+        base.kpis.feeDues.value = pendingRupees;
+
+        // Upcoming examinations & school calendar events / notices
+        const examEvents = agg.calendarEvents.filter((e) => e.eventType === "EXAM");
+        const otherEvents = agg.calendarEvents.filter((e) => e.eventType !== "EXAM");
+        base.upcomingExaminations = examEvents.slice(0, 4).map((e) => ({
+          id: e.id,
+          title: e.title,
+          date: formatSafeIstDate(e.startDate.toISOString(), false),
+          classScope: e.classScope || "All Classes",
+          eventType: e.eventType,
+        }));
+        base.upcomingEvents = otherEvents.slice(0, 5).map((e) => {
+          const d = e.startDate;
+          return {
+            id: e.id,
+            date: formatSafeIstDate(d.toISOString(), false),
+            day: String(d.getUTCDate()).padStart(2, "0"),
+            month: d.toLocaleString("en-US", { month: "short", timeZone: "UTC" }),
+            title: e.title,
+            time: e.isAllDay ? "All Day" : e.startTime || "Scheduled",
+            category:
+              e.eventType === "PTM"
+                ? "PTM"
+                : e.eventType === "ACTIVITY"
+                  ? "Sports"
+                  : "Academic",
+            badgeBg: "bg-[#EDE7FF] dark:bg-[#251D4A]",
+            badgeText: "text-[#5B21B6] dark:text-[#C4B5FD]",
+          };
+        });
+        base.notices = agg.calendarEvents.slice(0, 4).map((e) => ({
+          id: e.id,
+          title: e.title,
+          summary: e.description || `${e.eventType} scheduled`,
+          date: formatSafeIstDate(e.startDate.toISOString(), false),
+          iconType: e.eventType === "EXAM" ? "calendar" : "bell",
+        }));
+
+        // Pending approvals & unread notifications
+        const approvals: NonNullable<SchoolDashboardData["pendingApprovals"]> = [];
+        const notifications: NonNullable<SchoolDashboardData["unreadNotifications"]> = [];
+
+        if (summary.pendingApplications > 0) {
+          approvals.push({
+            id: "appr-admissions",
+            title: `${summary.pendingApplications} Admissions waiting review`,
+            category: "Admissions",
+            count: summary.pendingApplications,
+            href: `/${school.slug}/admissions?tab=applications`,
+          });
+          notifications.push({
+            id: "notif-admissions",
+            title: "Pending Admission Reviews",
+            message: `${summary.pendingApplications} student application(s) await verification.`,
+            timeLabel: "Active",
+            severity: "warning",
+            unread: true,
+            href: `/${school.slug}/admissions?tab=applications`,
+          });
+        }
+        if (agg.pendingLeavesCount > 0) {
+          approvals.push({
+            id: "appr-leaves",
+            title: `${agg.pendingLeavesCount} Staff leave request(s)`,
+            category: "Staff Leave",
+            count: agg.pendingLeavesCount,
+            href: `/${school.slug}/staff/leaves`,
+          });
+          notifications.push({
+            id: "notif-leaves",
+            title: "Staff Leave Requests",
+            message: `${agg.pendingLeavesCount} staff leave application(s) require approval.`,
+            timeLabel: "Pending",
+            severity: "urgent",
+            unread: true,
+            href: `/${school.slug}/staff/leaves`,
+          });
+        }
+        if (agg.pendingCorrectionsCount > 0) {
+          approvals.push({
+            id: "appr-attendance",
+            title: `${agg.pendingCorrectionsCount} Attendance correction(s) today`,
+            category: "Attendance",
+            count: agg.pendingCorrectionsCount,
+            href: `/${school.slug}/attendance/corrections`,
+          });
+        }
+        if (pendingRupees > 0) {
+          notifications.push({
+            id: "notif-dues",
+            title: "Fee Dues Summary",
+            message: `₹${pendingRupees.toLocaleString("en-IN")} total pending fee balance.`,
+            timeLabel: "Current",
+            severity: "info",
+            unread: true,
+            href: `/${school.slug}/admissions?tab=admitted`,
+          });
+        }
+
+        base.pendingApprovals = approvals;
+        base.unreadNotifications = notifications;
+      } catch (aggErr) {
+        logger.warn(
+          { schoolId: school.id, err: aggErr },
+          "[DashboardService] Live tenant aggregates partially skipped",
+        );
+      }
+    } else {
+      base.strengthSummaries = {
+        students: base.kpis.totalStudents.value,
+        parents: 0,
+        teachers: 0,
+        staff: base.kpis.totalStaff.value,
+      };
+    }
 
     return base;
   } catch (err) {

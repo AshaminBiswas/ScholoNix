@@ -40,7 +40,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface PricingTier {
   id: string;
-  baseTier?: "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
+  baseTier?: "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTOM";
   name: string;
   tagline: string;
   monthlyPrice: number;
@@ -65,8 +65,9 @@ interface PricingTier {
 
 const PRICING_TIERS: PricingTier[] = [
   {
-    id: "starter",
-    name: "Starter",
+    id: "essential",
+    baseTier: "ESSENTIAL",
+    name: "Essential",
     tagline: "Ideal for small schools getting started with digital school management.",
     monthlyPrice: 1999,
     yearlyPrice: 1599,
@@ -82,14 +83,15 @@ const PRICING_TIERS: PricingTier[] = [
     ctaVariant: "secondary",
     features: [
       "Up to 500 Students",
-      "Core School Modules",
-      "Online Fee Collection",
+      "School Admin & Teacher Portal",
+      "Admissions, Attendance & Fee Ledgers",
       "Reports & Analytics",
       "Email Support",
     ],
   },
   {
     id: "professional",
+    baseTier: "PROFESSIONAL",
     name: "Professional",
     tagline: "Perfect for growing schools with advanced needs and more users.",
     monthlyPrice: 3999,
@@ -107,7 +109,7 @@ const PRICING_TIERS: PricingTier[] = [
     ctaVariant: "gradient",
     features: [
       "Up to 2,500 Students",
-      "All Starter Features",
+      "All Essential Features",
       "Advanced Academics & Exams",
       "Parent & Student Portal",
       "Priority Support",
@@ -115,6 +117,7 @@ const PRICING_TIERS: PricingTier[] = [
   },
   {
     id: "enterprise",
+    baseTier: "ENTERPRISE",
     name: "Enterprise",
     tagline: "Best for large schools or school groups with multi-branch requirements.",
     monthlyPrice: 7999,
@@ -130,77 +133,60 @@ const PRICING_TIERS: PricingTier[] = [
     ctaText: "Register Now",
     ctaVariant: "secondary",
     features: [
-      "Unlimited Students",
+      "Up to 25,000 Students",
       "All Professional Features",
       "Multi-Branch / Multi-School",
-      "Advanced Reports & Integrations",
+      "REST API & Integrations",
       "Dedicated Account Manager",
+    ],
+  },
+  {
+    id: "custom",
+    baseTier: "CUSTOM",
+    name: "Custom",
+    tagline: "Tailored contracts, bespoke modules, and custom SLA per institution.",
+    monthlyPrice: 0,
+    yearlyPrice: 0,
+    isCustomPricing: true,
+    customPriceLabel: "Custom Quote",
+    iconBg: "bg-[#ECFDF5] dark:bg-[#0D2E25]",
+    iconColor: "text-[#059669] dark:text-[#34D399]",
+    iconRing: "ring-[#A7F3D0] dark:ring-[#1E5B48]",
+    borderColor: "border-[#A7F3D0]/80 dark:border-[#1E5B48]/90",
+    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#141731]/95 via-[#ECFDF5]/90 dark:via-[#0F2721]/90 to-[#D1FAE5]/75 dark:to-[#132E27]/85",
+    shadow: "shadow-[0_8px_30px_rgba(5,150,105,0.06)]",
+    topStripe: "from-[#059669] via-[#10B981] to-[#34D399]",
+    blobColor: "bg-[#10B981]/15",
+    ctaText: "Contact Sales",
+    ctaVariant: "secondary",
+    features: [
+      "Custom Student & Staff Quotas",
+      "Feature Engine Module Overrides",
+      "All 4 Tenant Portals Included",
+      "Dedicated Multi-Region Isolation",
+      "24/7 Solutions Architect",
     ],
   },
 ];
 
 interface ComparisonFeature {
   name: string;
-  starter: boolean | string;
+  essential: boolean | string;
   professional: boolean | string;
   enterprise: boolean | string;
+  custom: boolean | string;
 }
 
 const COMPARISON_FEATURES: ComparisonFeature[] = [
-  {
-    name: "Student Management",
-    starter: true,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Admissions Management",
-    starter: true,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Academics (Classes, Subjects, Timetable)",
-    starter: true,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Attendance Management",
-    starter: true,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Fee Management & Online Payments",
-    starter: true,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Examinations & Report Cards",
-    starter: false,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Parent & Student Portal",
-    starter: false,
-    professional: true,
-    enterprise: true,
-  },
-  {
-    name: "Multi-Branch / Multi-School",
-    starter: false,
-    professional: false,
-    enterprise: true,
-  },
-  {
-    name: "Dedicated Support",
-    starter: "Email",
-    professional: "Priority",
-    enterprise: "Dedicated Manager",
-  },
+  { name: "Student & Staff Management", essential: true, professional: true, enterprise: true, custom: true },
+  { name: "School Admin & Teacher Portal", essential: true, professional: true, enterprise: true, custom: true },
+  { name: "Admissions & Fee Ledgers", essential: true, professional: true, enterprise: true, custom: true },
+  { name: "Attendance & Academic Tree", essential: true, professional: true, enterprise: true, custom: true },
+  { name: "Examinations & Report Cards", essential: false, professional: true, enterprise: true, custom: true },
+  { name: "Parent & Student Portal", essential: false, professional: true, enterprise: true, custom: true },
+  { name: "Multi-Branch / Multi-School", essential: false, professional: false, enterprise: true, custom: true },
+  { name: "Feature Engine Overrides & API", essential: false, professional: false, enterprise: true, custom: true },
+  { name: "Support Tier", essential: "Email", professional: "Priority", enterprise: "Dedicated Manager", custom: "24/7 Custom SLA" },
 ];
 
 const TRUST_BADGES = [
@@ -284,13 +270,15 @@ const FAQS = [
 
 function mapDbPlanToPricingTier(plan: PlatformPlanRecord, idx: number): PricingTier {
   const paletteIdx =
-    plan.basePlanTier === "STARTER"
+    plan.basePlanTier === "ESSENTIAL"
       ? 0
       : plan.basePlanTier === "PROFESSIONAL"
         ? 1
         : plan.basePlanTier === "ENTERPRISE"
           ? 2
-          : idx % 3;
+          : plan.basePlanTier === "CUSTOM"
+            ? 3
+            : idx % 4;
   const template = PRICING_TIERS[paletteIdx] ?? PRICING_TIERS[1]!;
   const monthlyRupees = Math.round(plan.monthlyPaise / 100);
   const yearlyTotalRupees = Math.round(plan.yearlyPaise / 100);
@@ -715,16 +703,21 @@ export function PricingPage({
                         <div
                           className={`flex h-12 w-12 items-center justify-center rounded-[16px] ${tier.iconBg} ${tier.iconColor} ring-1 ${tier.iconRing} shadow-xs transition-all duration-400 group-hover:scale-110 group-hover:rotate-6`}
                         >
-                          {(tier.baseTier === "STARTER" || tier.id === "starter") && (
+                          {(tier.baseTier === "ESSENTIAL" || tier.id === "essential") && (
                             <Sprout className="h-6 w-6" />
                           )}
                           {(tier.baseTier === "ENTERPRISE" || tier.id === "enterprise") && (
                             <Crown className="h-6 w-6" />
                           )}
-                          {tier.baseTier !== "STARTER" &&
+                          {(tier.baseTier === "CUSTOM" || tier.id === "custom") && (
+                            <Sparkles className="h-6 w-6" />
+                          )}
+                          {tier.baseTier !== "ESSENTIAL" &&
                             tier.baseTier !== "ENTERPRISE" &&
-                            tier.id !== "starter" &&
-                            tier.id !== "enterprise" && <GraduationCap className="h-6 w-6" />}
+                            tier.baseTier !== "CUSTOM" &&
+                            tier.id !== "essential" &&
+                            tier.id !== "enterprise" &&
+                            tier.id !== "custom" && <GraduationCap className="h-6 w-6" />}
                         </div>
 
                         <div
@@ -858,19 +851,19 @@ export function PricingPage({
               <table className="w-full min-w-[640px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#DFE3F5] dark:border-[#2C3159]">
-                    <th className="pb-4 text-xs font-bold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF] w-[34%]">
+                    <th className="pb-4 text-left text-xs font-bold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF] w-[28%]">
                       Features
                     </th>
-                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] w-[22%]">
+                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] w-[18%]">
                       <div className="flex flex-col items-center gap-1">
                         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] shadow-xs">
                           <Sprout className="h-4 w-4" />
                         </div>
-                        <span>Starter</span>
+                        <span>Essential</span>
                       </div>
                     </th>
                     {/* Professional Column Header (Highlighted lavender tint) */}
-                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] bg-gradient-to-b from-[#F3EFFF] dark:from-[#1E1A42] to-[#FAF8FF] rounded-t-2xl w-[22%] border-x border-t border-[#E4DCFD]/80 dark:border-[#39306B]/90 shadow-xs">
+                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] bg-gradient-to-b from-[#F3EFFF] dark:from-[#1E1A42] to-[#FAF8FF] rounded-t-2xl w-[18%] border-x border-t border-[#E4DCFD]/80 dark:border-[#39306B]/90 shadow-xs">
                       <div className="flex flex-col items-center gap-1 pt-2 pb-1">
                         <span className="inline-block rounded-full bg-[#663CF6] px-2 py-0.5 text-[9px] font-extrabold tracking-wide uppercase text-white shadow-2xs">
                           Recommended
@@ -881,12 +874,20 @@ export function PricingPage({
                         <span className="text-[#663CF6] dark:text-[#B59CFF] font-extrabold">Professional</span>
                       </div>
                     </th>
-                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] w-[22%]">
+                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] w-[18%]">
                       <div className="flex flex-col items-center gap-1">
                         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FEF3C7] dark:bg-[#2B2010] text-[#D97706] dark:text-[#FBBF24] shadow-xs">
                           <Crown className="h-4 w-4" />
                         </div>
                         <span>Enterprise</span>
+                      </div>
+                    </th>
+                    <th className="pb-4 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] w-[18%]">
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ECFDF5] dark:bg-[#0D2E25] text-[#059669] dark:text-[#34D399] shadow-xs">
+                          <Sparkles className="h-4 w-4" />
+                        </div>
+                        <span>Custom</span>
                       </div>
                     </th>
                   </tr>
@@ -902,10 +903,10 @@ export function PricingPage({
                         {item.name}
                       </td>
 
-                      {/* Starter Value */}
+                      {/* Essential Value */}
                       <td className="py-3.5 text-center text-[#4D5072] dark:text-[#B4B9DA]">
-                        {typeof item.starter === "boolean" ? (
-                          item.starter ? (
+                        {typeof item.essential === "boolean" ? (
+                          item.essential ? (
                             <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
                               <Check className="h-3.5 w-3.5 stroke-[3]" />
                             </div>
@@ -915,7 +916,7 @@ export function PricingPage({
                             </div>
                           )
                         ) : (
-                          <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{item.starter}</span>
+                          <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{item.essential}</span>
                         )}
                       </td>
 
@@ -950,6 +951,23 @@ export function PricingPage({
                           )
                         ) : (
                           <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{item.enterprise}</span>
+                        )}
+                      </td>
+
+                      {/* Custom Value */}
+                      <td className="py-3.5 text-center text-[#4D5072] dark:text-[#B4B9DA]">
+                        {typeof item.custom === "boolean" ? (
+                          item.custom ? (
+                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
+                              <Check className="h-3.5 w-3.5 stroke-[3]" />
+                            </div>
+                          ) : (
+                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#94A3B8] dark:text-[#8E95BA]">
+                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                            </div>
+                          )
+                        ) : (
+                          <span className="font-bold text-[#059669] dark:text-[#34D399]">{item.custom}</span>
                         )}
                       </td>
                     </tr>

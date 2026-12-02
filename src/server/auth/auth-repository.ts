@@ -88,7 +88,11 @@ export interface SchoolRecord {
   subscriptionStatus?: string | null;
   maxStudentsLimit?: number;
   maxStaffLimit?: number;
+  maxTeachersLimit?: number;
+  maxBranchesLimit?: number;
+  maxStorageMb?: number;
   enabledModules?: Record<string, unknown> | null;
+  featureOverrides?: Record<string, boolean> | null;
   suspendedReason?: string | null;
   internalNotes?: string | null;
   onboardingStep?: number;
@@ -1285,6 +1289,11 @@ export const authRepository = {
       billingCycle?: string;
       maxStudentsLimit?: number;
       maxStaffLimit?: number;
+      maxTeachersLimit?: number;
+      maxBranchesLimit?: number;
+      maxStorageMb?: number;
+      enabledModules?: Record<string, unknown> | null;
+      featureOverrides?: Record<string, boolean> | null;
       trialEndsAt?: Date | null;
       registrationDocuments?: Array<{
         documentType: string;
@@ -1350,11 +1359,19 @@ export const authRepository = {
       country: params.school.country || "India",
       logoUrl: params.school.logoUrl || null,
       status: "TRIAL",
-      plan: params.school.plan || "STARTER",
+      plan:
+        params.school.plan && params.school.plan.toUpperCase() !== "STARTER"
+          ? params.school.plan.toUpperCase()
+          : "ESSENTIAL",
       planCode: params.school.planCode || null,
       billingCycle: params.school.billingCycle || "MONTHLY",
       maxStudentsLimit: params.school.maxStudentsLimit,
       maxStaffLimit: params.school.maxStaffLimit,
+      maxTeachersLimit: params.school.maxTeachersLimit,
+      maxBranchesLimit: params.school.maxBranchesLimit,
+      maxStorageMb: params.school.maxStorageMb,
+      enabledModules: params.school.enabledModules ?? null,
+      featureOverrides: params.school.featureOverrides ?? null,
       trialEndsAt: params.school.trialEndsAt ?? null,
       registrationDocuments: docRecords,
       createdAt: now,
@@ -1404,17 +1421,31 @@ export const authRepository = {
               logoUrl: schoolRecord.logoUrl,
               status: "TRIAL",
               plan:
-                schoolRecord.plan === "STARTER" ||
+                schoolRecord.plan === "ESSENTIAL" ||
                 schoolRecord.plan === "PROFESSIONAL" ||
-                schoolRecord.plan === "ENTERPRISE"
+                schoolRecord.plan === "ENTERPRISE" ||
+                schoolRecord.plan === "CUSTOM"
                   ? schoolRecord.plan
-                  : "STARTER",
+                  : "ESSENTIAL",
               planCode: schoolRecord.planCode,
               billingCycle: schoolRecord.billingCycle === "YEARLY" ? "YEARLY" : "MONTHLY",
               ...(schoolRecord.maxStudentsLimit
                 ? { maxStudentsLimit: schoolRecord.maxStudentsLimit }
                 : {}),
               ...(schoolRecord.maxStaffLimit ? { maxStaffLimit: schoolRecord.maxStaffLimit } : {}),
+              ...(schoolRecord.maxTeachersLimit
+                ? { maxTeachersLimit: schoolRecord.maxTeachersLimit }
+                : {}),
+              ...(schoolRecord.maxBranchesLimit
+                ? { maxBranchesLimit: schoolRecord.maxBranchesLimit }
+                : {}),
+              ...(schoolRecord.maxStorageMb ? { maxStorageMb: schoolRecord.maxStorageMb } : {}),
+              ...(schoolRecord.enabledModules
+                ? { enabledModules: schoolRecord.enabledModules }
+                : {}),
+              ...(schoolRecord.featureOverrides
+                ? { featureOverrides: schoolRecord.featureOverrides }
+                : {}),
               ...(schoolRecord.trialEndsAt ? { trialEndsAt: schoolRecord.trialEndsAt } : {}),
             },
           });
@@ -1847,6 +1878,31 @@ export const authRepository = {
       }
     }
     return storeMemory.schools[schoolId]?.registrationDocuments ?? [];
+  },
+
+  async updateSchoolRecord(
+    schoolId: string,
+    patch: Partial<SchoolRecord>,
+  ): Promise<SchoolRecord | null> {
+    const existing = storeMemory.schools[schoolId];
+    if (!existing) {
+      storeMemory = loadStore();
+    }
+    const target = storeMemory.schools[schoolId];
+    if (!target) return null;
+    const updated: SchoolRecord = {
+      ...target,
+      ...patch,
+      updatedAt: new Date(),
+    };
+    storeMemory.schools[schoolId] = updated;
+    for (const u of Object.values(storeMemory.users)) {
+      if (u.schoolId === schoolId) {
+        u.school = updated;
+      }
+    }
+    saveStore(storeMemory);
+    return updated;
   },
 
   async canUsePrismaForPlatform(): Promise<boolean> {

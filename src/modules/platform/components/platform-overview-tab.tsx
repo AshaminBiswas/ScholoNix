@@ -212,11 +212,13 @@ export function PlatformOverviewTab({
         count: item.count,
         percentage: item.percentage,
         color:
-          item.plan === "STARTER"
+          item.plan === "ESSENTIAL"
             ? "#0EA5E9"
             : item.plan === "PROFESSIONAL"
               ? "#663CF6"
-              : "#10B981",
+              : item.plan === "ENTERPRISE"
+                ? "#10B981"
+                : "#F59E0B",
       })),
     [planBreakdown],
   );
@@ -928,9 +930,10 @@ export function PlatformOverviewTab({
               className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#141731]"
             >
               <option value="ALL">All Plans</option>
-              <option value="STARTER">Starter</option>
+              <option value="ESSENTIAL">Essential</option>
               <option value="PROFESSIONAL">Professional</option>
               <option value="ENTERPRISE">Enterprise</option>
+              <option value="CUSTOM">Custom</option>
             </select>
             {(statusFilter !== "ALL" || planFilter !== "ALL" || dirSearch) && (
               <button

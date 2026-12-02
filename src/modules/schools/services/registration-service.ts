@@ -262,18 +262,17 @@ export async function registerSchool(
   // 3. Resolve live subscription plan & trial settings from database catalog
   const { plans: publicPlans, settings: planSettings } =
     await platformPlansService.listPublicPlansAndSettings();
-  const requestedPlanCode = (plan || "professional").trim().toLowerCase();
+  const { normalizePlanCode, normalizePlanTier } = await import(
+    "@/modules/platform/feature-engine"
+  );
+  const requestedPlanCode = normalizePlanCode(plan || "professional");
   const matchedPlan =
     publicPlans.find((p) => p.code.toLowerCase() === requestedPlanCode) ??
     publicPlans.find((p) => p.basePlanTier.toLowerCase() === requestedPlanCode) ??
     publicPlans[0];
   const resolvedBasePlanTier =
     matchedPlan?.basePlanTier ??
-    (requestedPlanCode === "starter"
-      ? "STARTER"
-      : requestedPlanCode === "enterprise"
-        ? "ENTERPRISE"
-        : "PROFESSIONAL");
+    normalizePlanTier(requestedPlanCode);
   const resolvedPlanCode = matchedPlan?.code || requestedPlanCode;
   const resolvedTrialEndsAt = new Date(
     Date.now() + Math.max(1, planSettings.defaultTrialDays || 14) * 86_400_000,
@@ -323,6 +322,10 @@ export async function registerSchool(
       billingCycle: input.billingCycle === "yearly" ? "YEARLY" : "MONTHLY",
       maxStudentsLimit: matchedPlan?.maxStudents,
       maxStaffLimit: matchedPlan?.maxStaff,
+      maxTeachersLimit: matchedPlan?.maxTeachers,
+      maxBranchesLimit: matchedPlan?.maxBranches,
+      maxStorageMb: matchedPlan?.maxStorageMb,
+      enabledModules: matchedPlan?.moduleEntitlements ?? undefined,
       trialEndsAt: resolvedTrialEndsAt,
       registrationDocuments: institution.registrationDocuments ?? [],
     },

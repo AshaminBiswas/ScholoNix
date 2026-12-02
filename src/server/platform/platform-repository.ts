@@ -20,6 +20,7 @@ import {
 import {
   SAAS_PLAN_CATALOG,
   mergePlatformModuleFlags,
+  normalizePlanTier,
   type PlatformAnnouncementRecord,
   type PlatformAuditLogRecord,
   type PlatformHealthSnapshot,
@@ -138,10 +139,11 @@ async function runScopedTenantTx<T>(
 }
 
 function normalizePlan(raw?: string | null): SaaSPlanValue {
-  const upper = String(raw || "STARTER").trim().toUpperCase();
+  const upper = String(raw || "ESSENTIAL").trim().toUpperCase();
   if (upper === "PROFESSIONAL" || upper === "PRO") return "PROFESSIONAL";
   if (upper === "ENTERPRISE") return "ENTERPRISE";
-  return "STARTER";
+  if (upper === "CUSTOM") return "CUSTOM";
+  return normalizePlanTier(upper);
 }
 
 function mapSchoolItem(row: any): PlatformSchoolItem {
@@ -171,7 +173,14 @@ function mapSchoolItem(row: any): PlatformSchoolItem {
       (row.status === "ACTIVE" ? "ACTIVE" : "TRIALING"),
     maxStudentsLimit: Number(row.maxStudentsLimit || catalog.defaultMaxStudents),
     maxStaffLimit: Number(row.maxStaffLimit || catalog.defaultMaxStaff),
+    maxTeachersLimit: Number(row.maxTeachersLimit || catalog.defaultMaxTeachers),
+    maxBranchesLimit: Number(row.maxBranchesLimit || catalog.defaultMaxBranches),
+    maxStorageMb: Number(row.maxStorageMb || catalog.defaultMaxStorageMb),
     enabledModules: mergePlatformModuleFlags(row.enabledModules),
+    featureOverrides:
+      row.featureOverrides && typeof row.featureOverrides === "object"
+        ? (row.featureOverrides as Record<string, boolean>)
+        : null,
     suspendedReason: row.suspendedReason ?? null,
     internalNotes: row.internalNotes ?? null,
     onboardingStep: Number(row.onboardingStep ?? 1),
@@ -207,11 +216,16 @@ function getSchoolSelect(caps: PlatformSchemaCaps) {
     ...(caps.hasSchoolSaasCols
       ? {
           plan: true,
+          planCode: true,
           billingCycle: true,
           subscriptionStatus: true,
           maxStudentsLimit: true,
           maxStaffLimit: true,
+          maxTeachersLimit: true,
+          maxBranchesLimit: true,
+          maxStorageMb: true,
           enabledModules: true,
+          featureOverrides: true,
           suspendedReason: true,
           internalNotes: true,
         }
@@ -677,7 +691,7 @@ export const platformRepository = {
     _actorId: string,
     input: ProvisionSchoolInput,
   ): Promise<PlatformSchoolEntry> {
-    const plan = input.plan ?? "STARTER";
+    const plan = normalizePlan(input.plan ?? "ESSENTIAL");
     const catalog = SAAS_PLAN_CATALOG[plan];
     const billingCycle = input.billingCycle ?? "MONTHLY";
     const status = input.status ?? "ACTIVE";
@@ -910,11 +924,16 @@ export const platformRepository = {
         }
         if (caps.hasSchoolSaasCols) {
           if (input.plan !== undefined) data.plan = input.plan;
+          if (input.planCode !== undefined) data.planCode = input.planCode;
           if (input.billingCycle !== undefined) data.billingCycle = input.billingCycle;
           if (input.subscriptionStatus !== undefined) data.subscriptionStatus = input.subscriptionStatus;
           if (input.maxStudentsLimit !== undefined) data.maxStudentsLimit = input.maxStudentsLimit;
           if (input.maxStaffLimit !== undefined) data.maxStaffLimit = input.maxStaffLimit;
+          if (input.maxTeachersLimit !== undefined) data.maxTeachersLimit = input.maxTeachersLimit;
+          if (input.maxBranchesLimit !== undefined) data.maxBranchesLimit = input.maxBranchesLimit;
+          if (input.maxStorageMb !== undefined) data.maxStorageMb = input.maxStorageMb;
           if (input.enabledModules !== undefined) data.enabledModules = input.enabledModules;
+          if (input.featureOverrides !== undefined) data.featureOverrides = input.featureOverrides;
           if (input.suspendedReason !== undefined) data.suspendedReason = input.suspendedReason;
           if (input.internalNotes !== undefined) data.internalNotes = input.internalNotes;
         }
@@ -961,11 +980,16 @@ export const platformRepository = {
     if (input.country !== undefined) s.country = input.country;
     if (input.status !== undefined) s.status = input.status;
     if (input.plan !== undefined) s.plan = input.plan;
+    if (input.planCode !== undefined) s.planCode = input.planCode;
     if (input.billingCycle !== undefined) s.billingCycle = input.billingCycle;
     if (input.subscriptionStatus !== undefined) s.subscriptionStatus = input.subscriptionStatus;
     if (input.maxStudentsLimit !== undefined) s.maxStudentsLimit = input.maxStudentsLimit;
     if (input.maxStaffLimit !== undefined) s.maxStaffLimit = input.maxStaffLimit;
+    if (input.maxTeachersLimit !== undefined) s.maxTeachersLimit = input.maxTeachersLimit;
+    if (input.maxBranchesLimit !== undefined) s.maxBranchesLimit = input.maxBranchesLimit;
+    if (input.maxStorageMb !== undefined) s.maxStorageMb = input.maxStorageMb;
     if (input.enabledModules !== undefined) s.enabledModules = input.enabledModules;
+    if (input.featureOverrides !== undefined) s.featureOverrides = input.featureOverrides;
     if (input.suspendedReason !== undefined) s.suspendedReason = input.suspendedReason;
     if (input.internalNotes !== undefined) s.internalNotes = input.internalNotes;
     if (input.trialEndsAt !== undefined) {
@@ -1738,7 +1762,7 @@ export const platformRepository = {
       schoolUniqueId: school.uniqueId ?? null,
       invoiceNumber: `INV-${yr}-${String(seq).padStart(4, "0")}`,
       idempotencyKey: input.idempotencyKey,
-      plan: input.plan,
+      plan: normalizePlan(input.plan),
       billingCycle: input.billingCycle,
       amountPaise,
       currency: "INR",
@@ -2046,7 +2070,7 @@ export const platformRepository = {
       title: input.title,
       message: input.message,
       severity: input.severity ?? "INFO",
-      targetPlan: input.targetPlan || null,
+      targetPlan: input.targetPlan ? normalizePlan(input.targetPlan) : null,
       targetSchoolId: input.targetSchoolId || null,
       targetSchoolName,
       isActive: input.isActive ?? true,
@@ -2345,9 +2369,10 @@ export const platformRepository = {
     }).length;
 
     const planCounts = new Map<SaaSPlanValue, number>([
-      ["STARTER", 0],
+      ["ESSENTIAL", 0],
       ["PROFESSIONAL", 0],
       ["ENTERPRISE", 0],
+      ["CUSTOM", 0],
     ]);
     const subCounts = new Map<SaaSSubscriptionStatusValue, number>([
       ["ACTIVE", 0],
@@ -2368,7 +2393,7 @@ export const platformRepository = {
     }
 
     const planBreakdown: PlatformOverviewData["planBreakdown"] = (
-      ["STARTER", "PROFESSIONAL", "ENTERPRISE"] as SaaSPlanValue[]
+      ["ESSENTIAL", "PROFESSIONAL", "ENTERPRISE", "CUSTOM"] as SaaSPlanValue[]
     ).map((plan) => {
       const count = planCounts.get(plan) ?? 0;
       return {

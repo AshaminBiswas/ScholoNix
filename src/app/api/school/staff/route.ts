@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { staffService } from "@/server/school/staff-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
 import { parseStaffFiltersFromUrl } from "@/modules/staff/analytics";
 import { createStaffSchema } from "@/modules/staff/schemas";
 
@@ -9,7 +10,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "staff",
+      requiredPermission: "staff:read",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const url = new URL(req.url);
@@ -35,8 +40,21 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "staff",
+      requiredPermission: "staff:write",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
+
+    const existing = await staffService.getDashboardData(resolved.ctx);
+    await entitlementService.assertQuotaAvailable(
+      resolved.ctx.schoolId,
+      "maxStaff",
+      existing.snapshot.staff.length,
+      1,
+      { userId: resolved.ctx.userId, role: resolved.ctx.role },
+    );
 
     const body = await req.json();
     const parsed = createStaffSchema.parse(body);

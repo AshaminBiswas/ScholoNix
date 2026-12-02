@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { schoolDashboardService } from "@/server/school/school-dashboard-service";
 import { SchoolDashboard } from "@/modules/school/components/school-dashboard";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { getConfiguredPlatformAdminSlug } from "@/server/platform/admin-route-config";
 import { renderCompanyAdminPage } from "@/server/platform/render-company-admin";
 import { captureException } from "@/lib/observability/sentry";
@@ -28,7 +29,11 @@ export default async function SchoolWorkspacePage({ params }: SchoolWorkspacePag
   if (configuredAdminSlug && schoolSlug.trim().toLowerCase() === configuredAdminSlug) {
     return renderCompanyAdminPage(configuredAdminSlug);
   }
-  const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}`);
+  const access = await resolvePortalRouteAccess({
+    schoolSlug,
+    portal: "admin",
+    callbackPath: `/${schoolSlug}`,
+  });
 
   if (!access.authorized) {
     if (access.reason === "SERVICE_UNAVAILABLE") {
@@ -36,6 +41,18 @@ export default async function SchoolWorkspacePage({ params }: SchoolWorkspacePag
         <TenantServiceUnavailableView
           schoolSlug={schoolSlug}
           message={access.message}
+        />
+      );
+    }
+    if (access.reason === "FEATURE_NOT_ENTITLED") {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={access.entitlements.planName}
+          moduleLabel={access.moduleLabel}
+          moduleKey={access.moduleKey}
+          userRole={access.userRole}
         />
       );
     }
@@ -69,6 +86,7 @@ export default async function SchoolWorkspacePage({ params }: SchoolWorkspacePag
   return (
     <SchoolDashboard
       initialData={dashboardData}
+      entitlements={access.entitlements}
       user={{
         id: access.session.user.id,
         name: access.session.user.name,

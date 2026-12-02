@@ -10,11 +10,20 @@ import type {
   PlatformCouponRecord,
   PlatformCouponRedemptionRecord,
   PlatformCouponRedemptionStatus,
+  PlatformFeatureModuleRecord,
   PlatformPlanRecord,
   PlatformPlanSettingsRecord,
   SaaSBillingCycleValue,
   SaaSPlanValue,
 } from "@/modules/platform/types";
+import {
+  FEATURE_MODULE_DEFINITIONS,
+  PLAN_TIER_ENTITLEMENTS,
+  extractPortalEntitlements,
+  normalizeModuleEntitlementMap,
+  normalizePlanCode,
+  normalizePlanTier,
+} from "@/modules/platform/feature-engine";
 
 const PLAN_TX_OPTIONS = {
   maxWait: 10_000,
@@ -22,31 +31,41 @@ const PLAN_TX_OPTIONS = {
 };
 
 function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord[] {
+  const essentialModules = { ...PLAN_TIER_ENTITLEMENTS.ESSENTIAL.modules };
+  const professionalModules = { ...PLAN_TIER_ENTITLEMENTS.PROFESSIONAL.modules };
+  const enterpriseModules = { ...PLAN_TIER_ENTITLEMENTS.ENTERPRISE.modules };
+  const customModules = { ...PLAN_TIER_ENTITLEMENTS.CUSTOM.modules };
+
   return [
     {
       id: "10000000-0000-4000-8000-000000000001",
-      code: "starter",
-      name: "Starter",
-      tagline: "Ideal for small schools getting started with digital school management.",
-      basePlanTier: "STARTER",
+      code: "essential",
+      name: "Essential",
+      tagline: "Ideal for growing schools getting digitized with core operations.",
+      basePlanTier: "ESSENTIAL",
       monthlyPaise: 199_900,
       yearlyPaise: 1_918_800,
       isCustomPricing: false,
       customPriceLabel: null,
       maxStudents: 500,
       maxStaff: 50,
+      maxTeachers: 35,
+      maxBranches: 1,
+      maxStorageMb: 2048,
       badgeText: null,
       isMostPopular: false,
       isActive: true,
       showOnWebsite: true,
       sortOrder: 1,
       features: [
-        "Up to 500 Students",
-        "Core School Modules",
-        "Online Fee Collection",
-        "Reports & Analytics",
+        "Up to 500 Students & 50 Staff",
+        "School Admin & Teacher Portal",
+        "Admissions, Attendance & Fee Ledgers",
+        "Reports & CSV Exports",
         "Email Support",
       ],
+      moduleEntitlements: essentialModules,
+      portalEntitlements: extractPortalEntitlements(essentialModules),
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -54,7 +73,7 @@ function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord
       id: "10000000-0000-4000-8000-000000000002",
       code: "professional",
       name: "Professional",
-      tagline: "Perfect for growing schools with advanced needs and more users.",
+      tagline: "Perfect for modern schools needing Parent & Student Portals + Exams.",
       basePlanTier: "PROFESSIONAL",
       monthlyPaise: 399_900,
       yearlyPaise: 3_838_800,
@@ -62,18 +81,23 @@ function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord
       customPriceLabel: null,
       maxStudents: 2500,
       maxStaff: 250,
+      maxTeachers: 150,
+      maxBranches: 3,
+      maxStorageMb: 10_240,
       badgeText: "Most Popular",
       isMostPopular: true,
       isActive: true,
       showOnWebsite: true,
       sortOrder: 2,
       features: [
-        "Up to 2,500 Students",
-        "All Starter Features",
-        "Advanced Academics & Exams",
-        "Parent & Student Portal",
+        "Up to 2,500 Students & 3 Branches",
+        "All 4 Portals (Admin, Teacher, Parent, Student)",
+        "Examinations, Grading & Report Cards",
+        "Broadcast Notices & SMS Alerts",
         "Priority Support",
       ],
+      moduleEntitlements: professionalModules,
+      portalEntitlements: extractPortalEntitlements(professionalModules),
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -81,26 +105,63 @@ function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord
       id: "10000000-0000-4000-8000-000000000003",
       code: "enterprise",
       name: "Enterprise",
-      tagline: "Best for large schools or school groups with multi-branch requirements.",
+      tagline: "Best for large institutions & school groups with multi-branch control.",
       basePlanTier: "ENTERPRISE",
       monthlyPaise: 799_900,
       yearlyPaise: 7_678_800,
       isCustomPricing: false,
       customPriceLabel: null,
-      maxStudents: 25000,
+      maxStudents: 25_000,
       maxStaff: 2500,
+      maxTeachers: 1500,
+      maxBranches: 25,
+      maxStorageMb: 102_400,
       badgeText: null,
       isMostPopular: false,
       isActive: true,
       showOnWebsite: true,
       sortOrder: 3,
       features: [
-        "Unlimited Students",
-        "All Professional Features",
-        "Multi-Branch / Multi-School",
-        "Advanced Reports & Integrations",
+        "Up to 25,000 Students & 25 Campuses",
+        "All Professional Modules & Portals",
+        "Multi-Branch Campus Governance",
+        "REST API Access & CRM Integrations",
         "Dedicated Account Manager",
       ],
+      moduleEntitlements: enterpriseModules,
+      portalEntitlements: extractPortalEntitlements(enterpriseModules),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000004",
+      code: "custom",
+      name: "Custom",
+      tagline: "Tailored entitlements, custom limits, and dedicated SLA per institution.",
+      basePlanTier: "CUSTOM",
+      monthlyPaise: 0,
+      yearlyPaise: 0,
+      isCustomPricing: true,
+      customPriceLabel: "Custom Quote",
+      maxStudents: 50_000,
+      maxStaff: 5000,
+      maxTeachers: 3000,
+      maxBranches: 50,
+      maxStorageMb: 204_800,
+      badgeText: "Tailored SLA",
+      isMostPopular: false,
+      isActive: true,
+      showOnWebsite: true,
+      sortOrder: 4,
+      features: [
+        "Custom Student, Staff & Branch Quotas",
+        "Custom Feature Engine Module Overrides",
+        "Dedicated Multi-Region Isolation",
+        "Custom Integrations & Onboarding SLA",
+        "24/7 Solutions Architect",
+      ],
+      moduleEntitlements: customModules,
+      portalEntitlements: extractPortalEntitlements(customModules),
       createdAt: nowIso,
       updatedAt: nowIso,
     },
@@ -195,43 +256,64 @@ function mapPlanRow(row: {
   code: string;
   name: string;
   tagline: string;
-  basePlanTier: SaaSPlanValue;
+  basePlanTier: string;
   monthlyPaise: number;
   yearlyPaise: number;
   isCustomPricing: boolean;
   customPriceLabel: string | null;
   maxStudents: number;
   maxStaff: number;
+  maxTeachers?: number;
+  maxBranches?: number;
+  maxStorageMb?: number;
   badgeText: string | null;
   isMostPopular: boolean;
   isActive: boolean;
   showOnWebsite: boolean;
   sortOrder: number;
   features: Prisma.JsonValue;
+  moduleEntitlements?: Prisma.JsonValue;
+  portalEntitlements?: Prisma.JsonValue;
   createdAt: Date;
   updatedAt: Date;
 }): PlatformPlanRecord {
   const feats = Array.isArray(row.features)
     ? row.features.map((item) => String(item)).filter(Boolean)
     : [];
+  const tier = normalizePlanTier(row.basePlanTier);
+  const tierDefaults = PLAN_TIER_ENTITLEMENTS[tier].defaultLimits;
+  const modMap = normalizeModuleEntitlementMap(
+    tier,
+    (row.moduleEntitlements && typeof row.moduleEntitlements === "object"
+      ? (row.moduleEntitlements as Record<string, unknown>)
+      : null),
+    (row.portalEntitlements && typeof row.portalEntitlements === "object"
+      ? (row.portalEntitlements as Record<string, unknown>)
+      : null),
+  );
   return {
     id: row.id,
-    code: row.code,
+    code: normalizePlanCode(row.code),
     name: row.name,
     tagline: row.tagline,
-    basePlanTier: row.basePlanTier,
+    basePlanTier: tier,
     monthlyPaise: row.monthlyPaise,
     yearlyPaise: row.yearlyPaise,
     isCustomPricing: row.isCustomPricing,
     customPriceLabel: row.customPriceLabel ?? null,
     maxStudents: row.maxStudents,
     maxStaff: row.maxStaff,
+    maxTeachers: row.maxTeachers ?? tierDefaults.maxTeachers,
+    maxBranches: row.maxBranches ?? tierDefaults.maxBranches,
+    maxStorageMb: row.maxStorageMb ?? tierDefaults.maxStorageMb,
     badgeText: row.badgeText ?? null,
     isMostPopular: row.isMostPopular,
     isActive: row.isActive,
     showOnWebsite: row.showOnWebsite,
     sortOrder: row.sortOrder,
     features: feats,
+    moduleEntitlements: modMap,
+    portalEntitlements: extractPortalEntitlements(modMap),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -430,30 +512,64 @@ function mapSettingsRow(row: {
 
 async function ensureSeededPlansInDb(): Promise<void> {
   await runPlanTx("admin", async (tx) => {
-    const count = await tx.platformPlan.count();
-    if (count === 0) {
-      const seeds = defaultSeedPlans();
-      await tx.platformPlan.createMany({
-        data: seeds.map((p) => ({
-          id: p.id,
-          code: p.code,
-          name: p.name,
-          tagline: p.tagline,
-          basePlanTier: p.basePlanTier,
-          monthlyPaise: p.monthlyPaise,
-          yearlyPaise: p.yearlyPaise,
-          isCustomPricing: p.isCustomPricing,
-          customPriceLabel: p.customPriceLabel,
-          maxStudents: p.maxStudents,
-          maxStaff: p.maxStaff,
-          badgeText: p.badgeText,
-          isMostPopular: p.isMostPopular,
-          isActive: p.isActive,
-          showOnWebsite: p.showOnWebsite,
-          sortOrder: p.sortOrder,
-          features: p.features,
-        })),
-        skipDuplicates: true,
+    const seeds = defaultSeedPlans();
+    const existingPlans = await tx.platformPlan.findMany({ select: { id: true, code: true } });
+    const existingCodes = new Set(existingPlans.map((p) => p.code.toLowerCase()));
+
+    for (const p of seeds) {
+      if (!existingCodes.has(p.code)) {
+        await tx.platformPlan.upsert({
+          where: { code: p.code },
+          update: {},
+          create: {
+            id: p.id,
+            code: p.code,
+            name: p.name,
+            tagline: p.tagline,
+            basePlanTier: p.basePlanTier,
+            monthlyPaise: p.monthlyPaise,
+            yearlyPaise: p.yearlyPaise,
+            isCustomPricing: p.isCustomPricing,
+            customPriceLabel: p.customPriceLabel,
+            maxStudents: p.maxStudents,
+            maxStaff: p.maxStaff,
+            maxTeachers: p.maxTeachers,
+            maxBranches: p.maxBranches,
+            maxStorageMb: p.maxStorageMb,
+            badgeText: p.badgeText,
+            isMostPopular: p.isMostPopular,
+            isActive: p.isActive,
+            showOnWebsite: p.showOnWebsite,
+            sortOrder: p.sortOrder,
+            features: p.features,
+            moduleEntitlements: p.moduleEntitlements,
+            portalEntitlements: p.portalEntitlements as unknown as Prisma.InputJsonValue,
+          },
+        });
+      }
+    }
+
+    // Seed Feature Engine modules catalog idempotently
+    for (const modDef of FEATURE_MODULE_DEFINITIONS) {
+      await tx.platformFeatureModule.upsert({
+        where: { key: modDef.key },
+        update: {
+          name: modDef.name,
+          category: modDef.category,
+          description: modDef.description,
+          isCore: modDef.isCore,
+          sortOrder: modDef.sortOrder,
+        },
+        create: {
+          key: modDef.key,
+          name: modDef.name,
+          category: modDef.category,
+          description: modDef.description,
+          isCore: modDef.isCore,
+          defaultEnabled: modDef.isCore,
+          sortOrder: modDef.sortOrder,
+          isActive: true,
+        },
       });
     }
 
@@ -551,14 +667,30 @@ export const platformPlansService = {
     customPriceLabel?: string | null;
     maxStudents: number;
     maxStaff: number;
+    maxTeachers?: number;
+    maxBranches?: number;
+    maxStorageMb?: number;
     badgeText?: string | null;
     isMostPopular: boolean;
     isActive: boolean;
     showOnWebsite: boolean;
     sortOrder: number;
     features: string[];
+    moduleEntitlements?: Record<string, boolean>;
+    portalEntitlements?: Record<string, boolean>;
   }): Promise<PlatformPlanRecord> {
-    const code = input.code.trim().toLowerCase();
+    const code = normalizePlanCode(input.code);
+    const tier = normalizePlanTier(input.basePlanTier);
+    const tierDefaults = PLAN_TIER_ENTITLEMENTS[tier].defaultLimits;
+    const maxTeachers = input.maxTeachers ?? tierDefaults.maxTeachers;
+    const maxBranches = input.maxBranches ?? tierDefaults.maxBranches;
+    const maxStorageMb = input.maxStorageMb ?? tierDefaults.maxStorageMb;
+    const modEntitlements = normalizeModuleEntitlementMap(
+      tier,
+      input.moduleEntitlements ?? null,
+      input.portalEntitlements ?? null,
+    );
+    const portalEntitlements = extractPortalEntitlements(modEntitlements);
     const monthlyPaise = input.isCustomPricing ? 0 : Math.round(input.monthlyRupees * 100);
     const yearlyPaise = input.isCustomPricing ? 0 : Math.round(input.yearlyRupees * 100);
 
@@ -576,19 +708,24 @@ export const platformPlansService = {
         code,
         name: input.name.trim(),
         tagline: input.tagline.trim(),
-        basePlanTier: input.basePlanTier,
+        basePlanTier: tier,
         monthlyPaise,
         yearlyPaise,
         isCustomPricing: input.isCustomPricing,
         customPriceLabel: input.customPriceLabel?.trim() || null,
         maxStudents: input.maxStudents,
         maxStaff: input.maxStaff,
+        maxTeachers,
+        maxBranches,
+        maxStorageMb,
         badgeText: input.badgeText?.trim() || (input.isMostPopular ? "Most Popular" : null),
         isMostPopular: input.isMostPopular,
         isActive: input.isActive,
         showOnWebsite: input.showOnWebsite,
         sortOrder: input.sortOrder,
         features: input.features,
+        moduleEntitlements: modEntitlements,
+        portalEntitlements,
         createdAt: now,
         updatedAt: now,
       };
@@ -613,19 +750,24 @@ export const platformPlansService = {
           code,
           name: input.name.trim(),
           tagline: input.tagline.trim(),
-          basePlanTier: input.basePlanTier,
+          basePlanTier: tier,
           monthlyPaise,
           yearlyPaise,
           isCustomPricing: input.isCustomPricing,
           customPriceLabel: input.customPriceLabel?.trim() || null,
           maxStudents: input.maxStudents,
           maxStaff: input.maxStaff,
+          maxTeachers,
+          maxBranches,
+          maxStorageMb,
           badgeText: input.badgeText?.trim() || (input.isMostPopular ? "Most Popular" : null),
           isMostPopular: input.isMostPopular,
           isActive: input.isActive,
           showOnWebsite: input.showOnWebsite,
           sortOrder: input.sortOrder,
           features: input.features,
+          moduleEntitlements: modEntitlements,
+          portalEntitlements: portalEntitlements as unknown as Prisma.InputJsonValue,
         },
       });
     });
@@ -644,12 +786,17 @@ export const platformPlansService = {
     customPriceLabel?: string | null;
     maxStudents?: number;
     maxStaff?: number;
+    maxTeachers?: number;
+    maxBranches?: number;
+    maxStorageMb?: number;
     badgeText?: string | null;
     isMostPopular?: boolean;
     isActive?: boolean;
     showOnWebsite?: boolean;
     sortOrder?: number;
     features?: string[];
+    moduleEntitlements?: Record<string, boolean>;
+    portalEntitlements?: Record<string, boolean>;
   }): Promise<PlatformPlanRecord> {
     if (!canUsePrismaForPlans()) {
       const list = getMemPlans();
@@ -661,12 +808,21 @@ export const platformPlansService = {
           if (item.id !== input.id) item.isMostPopular = false;
         }
       }
+      const nextTier = input.basePlanTier ? normalizePlanTier(input.basePlanTier) : current.basePlanTier;
       const nextCustom = input.isCustomPricing ?? current.isCustomPricing;
+      const nextMods =
+        input.moduleEntitlements || input.portalEntitlements
+          ? normalizeModuleEntitlementMap(
+              nextTier,
+              { ...current.moduleEntitlements, ...(input.moduleEntitlements || {}) },
+              { ...current.portalEntitlements, ...(input.portalEntitlements || {}) },
+            )
+          : current.moduleEntitlements;
       const updated: PlatformPlanRecord = {
         ...current,
         name: input.name ? input.name.trim() : current.name,
         tagline: input.tagline ? input.tagline.trim() : current.tagline,
-        basePlanTier: input.basePlanTier ?? current.basePlanTier,
+        basePlanTier: nextTier,
         isCustomPricing: nextCustom,
         monthlyPaise: nextCustom
           ? 0
@@ -684,6 +840,9 @@ export const platformPlansService = {
             : input.customPriceLabel?.trim() || null,
         maxStudents: input.maxStudents ?? current.maxStudents,
         maxStaff: input.maxStaff ?? current.maxStaff,
+        maxTeachers: input.maxTeachers ?? current.maxTeachers,
+        maxBranches: input.maxBranches ?? current.maxBranches,
+        maxStorageMb: input.maxStorageMb ?? current.maxStorageMb,
         badgeText:
           input.badgeText === undefined ? current.badgeText : input.badgeText?.trim() || null,
         isMostPopular: input.isMostPopular ?? current.isMostPopular,
@@ -691,6 +850,8 @@ export const platformPlansService = {
         showOnWebsite: input.showOnWebsite ?? current.showOnWebsite,
         sortOrder: input.sortOrder ?? current.sortOrder,
         features: input.features ?? current.features,
+        moduleEntitlements: nextMods,
+        portalEntitlements: extractPortalEntitlements(nextMods),
         updatedAt: new Date().toISOString(),
       };
       list[idx] = updated;
@@ -707,11 +868,14 @@ export const platformPlansService = {
           data: { isMostPopular: false },
         });
       }
+      const nextTier = input.basePlanTier
+        ? normalizePlanTier(input.basePlanTier)
+        : normalizePlanTier(existing.basePlanTier);
       const nextCustom = input.isCustomPricing ?? existing.isCustomPricing;
       const data: Prisma.PlatformPlanUpdateInput = {};
       if (input.name !== undefined) data.name = input.name.trim();
       if (input.tagline !== undefined) data.tagline = input.tagline.trim();
-      if (input.basePlanTier !== undefined) data.basePlanTier = input.basePlanTier;
+      if (input.basePlanTier !== undefined) data.basePlanTier = nextTier;
       if (input.isCustomPricing !== undefined) data.isCustomPricing = input.isCustomPricing;
       if (nextCustom) {
         data.monthlyPaise = 0;
@@ -725,12 +889,28 @@ export const platformPlansService = {
       }
       if (input.maxStudents !== undefined) data.maxStudents = input.maxStudents;
       if (input.maxStaff !== undefined) data.maxStaff = input.maxStaff;
+      if (input.maxTeachers !== undefined) data.maxTeachers = input.maxTeachers;
+      if (input.maxBranches !== undefined) data.maxBranches = input.maxBranches;
+      if (input.maxStorageMb !== undefined) data.maxStorageMb = input.maxStorageMb;
       if (input.badgeText !== undefined) data.badgeText = input.badgeText?.trim() || null;
       if (input.isMostPopular !== undefined) data.isMostPopular = input.isMostPopular;
       if (input.isActive !== undefined) data.isActive = input.isActive;
       if (input.showOnWebsite !== undefined) data.showOnWebsite = input.showOnWebsite;
       if (input.sortOrder !== undefined) data.sortOrder = input.sortOrder;
       if (input.features !== undefined) data.features = input.features;
+
+      if (input.moduleEntitlements || input.portalEntitlements) {
+        const currentMapped = mapPlanRow(existing);
+        const mergedMods = normalizeModuleEntitlementMap(
+          nextTier,
+          { ...currentMapped.moduleEntitlements, ...(input.moduleEntitlements || {}) },
+          { ...currentMapped.portalEntitlements, ...(input.portalEntitlements || {}) },
+        );
+        data.moduleEntitlements = mergedMods;
+        data.portalEntitlements = extractPortalEntitlements(
+          mergedMods,
+        ) as unknown as Prisma.InputJsonValue;
+      }
 
       return tx.platformPlan.update({ where: { id: input.id }, data });
     });
@@ -739,13 +919,14 @@ export const platformPlansService = {
   },
 
   async deletePlan(id: string): Promise<void> {
+    const protectedCodes = ["starter", "essential", "professional", "enterprise", "custom"];
     if (!canUsePrismaForPlans()) {
       const list = getMemPlans();
       const idx = list.findIndex((p) => p.id === id);
       if (idx === -1) throw new NotFoundError("Subscription Plan");
-      if (["starter", "professional", "enterprise"].includes(list[idx]!.code)) {
+      if (protectedCodes.includes(list[idx]!.code)) {
         throw new ValidationError(
-          "Core Starter, Professional, and Enterprise tiers cannot be deleted; mark inactive instead.",
+          "Core Essential, Professional, Enterprise, and Custom tiers cannot be deleted; mark inactive instead.",
         );
       }
       list.splice(idx, 1);
@@ -755,9 +936,9 @@ export const platformPlansService = {
     await runPlanTx("admin", async (tx) => {
       const existing = await tx.platformPlan.findUnique({ where: { id } });
       if (!existing) throw new NotFoundError("Subscription Plan");
-      if (["starter", "professional", "enterprise"].includes(existing.code)) {
+      if (protectedCodes.includes(existing.code.toLowerCase())) {
         throw new ValidationError(
-          "Core Starter, Professional, and Enterprise tiers cannot be deleted; mark inactive instead.",
+          "Core Essential, Professional, Enterprise, and Custom tiers cannot be deleted; mark inactive instead.",
         );
       }
       await tx.platformPlan.delete({ where: { id } });
@@ -964,11 +1145,11 @@ export const platformPlansService = {
     finalAmountPaise: number;
   }> {
     const cleanCode = params.code.trim().toUpperCase();
-    const cleanPlan = params.planCode.trim().toLowerCase();
+    const cleanPlan = normalizePlanCode(params.planCode);
     if (!cleanCode) throw new ValidationError("Enter a coupon code.");
 
     const { plans } = await this.listPublicPlansAndSettings();
-    const targetPlan = plans.find((p) => p.code.toLowerCase() === cleanPlan);
+    const targetPlan = plans.find((p) => normalizePlanCode(p.code) === cleanPlan);
     if (!targetPlan) {
       throw new ValidationError("Selected plan is unavailable.");
     }
@@ -1502,5 +1683,185 @@ export const platformPlansService = {
     );
 
     return mapSettingsRow(row);
+  },
+
+  async listFeatureModules(): Promise<PlatformFeatureModuleRecord[]> {
+    const fallbackModules: PlatformFeatureModuleRecord[] = FEATURE_MODULE_DEFINITIONS.map((m) => ({
+      id: `mod_${m.key}`,
+      key: m.key,
+      name: m.name,
+      category: m.category,
+      description: m.description,
+      isCore: m.isCore,
+      defaultEnabled: m.isCore,
+      sortOrder: m.sortOrder,
+      isActive: true,
+    }));
+
+    if (!canUsePrismaForPlans()) {
+      return fallbackModules;
+    }
+
+    try {
+      await ensureSeededPlansInDb();
+      const rows = await runPlanTx("admin", (tx) =>
+        tx.platformFeatureModule.findMany({ orderBy: { sortOrder: "asc" } }),
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        key: r.key as PlatformFeatureModuleRecord["key"],
+        name: r.name,
+        category: r.category as PlatformFeatureModuleRecord["category"],
+        description: r.description,
+        isCore: r.isCore,
+        defaultEnabled: r.defaultEnabled,
+        sortOrder: r.sortOrder,
+        isActive: r.isActive,
+      }));
+    } catch {
+      return fallbackModules;
+    }
+  },
+
+  async getFeatureEngineSnapshot(): Promise<{
+    modules: PlatformFeatureModuleRecord[];
+    plans: PlatformPlanRecord[];
+  }> {
+    const [modules, plans] = await Promise.all([
+      this.listFeatureModules(),
+      this.listPlans({ includeInactive: true }),
+    ]);
+    return { modules, plans };
+  },
+
+  async updatePlanEntitlements(input: {
+    planId: string;
+    maxStudents?: number;
+    maxStaff?: number;
+    maxTeachers?: number;
+    maxBranches?: number;
+    maxStorageMb?: number;
+    moduleEntitlements: Record<string, boolean>;
+  }): Promise<PlatformPlanRecord> {
+    const updated = await this.updatePlan({
+      id: input.planId,
+      maxStudents: input.maxStudents,
+      maxStaff: input.maxStaff,
+      maxTeachers: input.maxTeachers,
+      maxBranches: input.maxBranches,
+      maxStorageMb: input.maxStorageMb,
+      moduleEntitlements: input.moduleEntitlements,
+    });
+
+    if (canUsePrismaForPlans()) {
+      await runPlanTx("admin", async (tx) => {
+        for (const def of FEATURE_MODULE_DEFINITIONS) {
+          const enabled = updated.moduleEntitlements[def.key] ?? def.isCore;
+          await tx.platformPlanEntitlement.upsert({
+            where: {
+              planId_moduleKey: {
+                planId: updated.id,
+                moduleKey: def.key,
+              },
+            },
+            update: { enabled },
+            create: {
+              planId: updated.id,
+              moduleKey: def.key,
+              enabled,
+            },
+          });
+        }
+      });
+    }
+
+    return updated;
+  },
+
+  async updateSchoolEntitlements(input: {
+    schoolId: string;
+    plan?: SaaSPlanValue;
+    planCode?: string | null;
+    maxStudentsLimit?: number;
+    maxStaffLimit?: number;
+    maxTeachersLimit?: number;
+    maxBranchesLimit?: number;
+    maxStorageMb?: number;
+    featureOverrides: Record<string, boolean>;
+    notes?: string | null;
+    adminId?: string;
+  }): Promise<void> {
+    const normalizedTier = input.plan ? normalizePlanTier(input.plan) : undefined;
+    const normalizedOverrides: Record<string, boolean> = {};
+    for (const def of FEATURE_MODULE_DEFINITIONS) {
+      if (typeof input.featureOverrides[def.key] === "boolean") {
+        normalizedOverrides[def.key] =
+          def.key === "portalAdmin" ? true : Boolean(input.featureOverrides[def.key]);
+      }
+    }
+
+    if (!canUsePrismaForPlans()) {
+      const { authRepository } = await import("@/server/auth/auth-repository");
+      await authRepository.updateSchoolRecord(input.schoolId, {
+        ...(normalizedTier ? { plan: normalizedTier } : {}),
+        ...(input.planCode !== undefined
+          ? { planCode: input.planCode ? normalizePlanCode(input.planCode) : null }
+          : {}),
+        ...(input.maxStudentsLimit !== undefined ? { maxStudentsLimit: input.maxStudentsLimit } : {}),
+        ...(input.maxStaffLimit !== undefined ? { maxStaffLimit: input.maxStaffLimit } : {}),
+        ...(input.maxTeachersLimit !== undefined ? { maxTeachersLimit: input.maxTeachersLimit } : {}),
+        ...(input.maxBranchesLimit !== undefined ? { maxBranchesLimit: input.maxBranchesLimit } : {}),
+        ...(input.maxStorageMb !== undefined ? { maxStorageMb: input.maxStorageMb } : {}),
+        featureOverrides: normalizedOverrides,
+        enabledModules: normalizedOverrides,
+      });
+      return;
+    }
+
+    await ensureSeededPlansInDb();
+    await runPlanTx("admin", async (tx) => {
+      const school = await tx.school.findUnique({ where: { id: input.schoolId } });
+      if (!school) throw new NotFoundError("School");
+
+      await tx.school.update({
+        where: { id: input.schoolId },
+        data: {
+          ...(normalizedTier ? { plan: normalizedTier } : {}),
+          ...(input.planCode !== undefined
+            ? { planCode: input.planCode ? normalizePlanCode(input.planCode) : null }
+            : {}),
+          ...(input.maxStudentsLimit !== undefined ? { maxStudentsLimit: input.maxStudentsLimit } : {}),
+          ...(input.maxStaffLimit !== undefined ? { maxStaffLimit: input.maxStaffLimit } : {}),
+          ...(input.maxTeachersLimit !== undefined ? { maxTeachersLimit: input.maxTeachersLimit } : {}),
+          ...(input.maxBranchesLimit !== undefined ? { maxBranchesLimit: input.maxBranchesLimit } : {}),
+          ...(input.maxStorageMb !== undefined ? { maxStorageMb: input.maxStorageMb } : {}),
+          featureOverrides: normalizedOverrides,
+          enabledModules: normalizedOverrides,
+        },
+      });
+
+      for (const [moduleKey, enabled] of Object.entries(normalizedOverrides)) {
+        await tx.schoolFeatureEntitlement.upsert({
+          where: {
+            schoolId_moduleKey: {
+              schoolId: input.schoolId,
+              moduleKey,
+            },
+          },
+          update: {
+            enabled,
+            notes: input.notes?.trim() || null,
+            updatedByAdminId: input.adminId || null,
+          },
+          create: {
+            schoolId: input.schoolId,
+            moduleKey,
+            enabled,
+            notes: input.notes?.trim() || null,
+            updatedByAdminId: input.adminId || null,
+          },
+        });
+      }
+    });
   },
 };

@@ -35,10 +35,11 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
     await expect(page.getByRole("button", { name: "Yearly" })).toBeVisible();
     await expect(page.getByText("Save 20%")).toBeVisible();
 
-    // 4. 3 Pricing Cards
-    await expect(page.getByRole("heading", { name: "Starter", level: 3 })).toBeVisible();
+    // 4. 4 Pricing Cards
+    await expect(page.getByRole("heading", { name: "Essential", level: 3 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Professional", level: 3 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Enterprise", level: 3 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Custom", level: 3 })).toBeVisible();
     await expect(page.getByText("Most Popular")).toBeVisible();
 
     // Initial Monthly Prices
@@ -51,8 +52,8 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
       page.getByRole("heading", { name: "Feature Comparison", level: 2 }),
     ).toBeVisible();
     const table = page.locator("table");
-    await expect(table.getByRole("cell", { name: "Student Management" })).toBeVisible();
-    await expect(table.getByRole("cell", { name: "Fee Management & Online Payments" })).toBeVisible();
+    await expect(table.getByRole("cell", { name: "Student & Staff Management" })).toBeVisible();
+    await expect(table.getByRole("cell", { name: "School Admin & Teacher Portal" })).toBeVisible();
     await expect(table.getByRole("cell", { name: "Examinations & Report Cards" })).toBeVisible();
     await expect(table.getByRole("cell", { name: "Parent & Student Portal" })).toBeVisible();
     await expect(table.getByRole("cell", { name: "Multi-Branch / Multi-School" })).toBeVisible();
@@ -142,9 +143,9 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
   }) => {
     await page.goto("/pricing");
 
-    // Test Starter CTA link
-    const starterLink = page.locator('a[href*="/register?step=1&plan=starter"]').first();
-    await expect(starterLink).toBeVisible();
+    // Test Essential CTA link
+    const essentialLink = page.locator('a[href*="/register?step=1&plan=essential"]').first();
+    await expect(essentialLink).toBeVisible();
 
     // Test Professional CTA link
     const proLink = page.locator('a[href*="/register?step=1&plan=professional"]').first();
@@ -163,13 +164,13 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
     await expect(proCard).toHaveClass(/border-\[3\.5px\]/);
     await expect(proCard).toHaveClass(/border-\[#663CF6\]/);
 
-    // Click Starter card
-    const starterCard = page.locator('div:has(> div > h3:has-text("Starter"))').first();
-    await starterCard.click();
+    // Click Essential card
+    const essentialCard = page.locator('div:has(> div > h3:has-text("Essential"))').first();
+    await essentialCard.click();
 
-    // Starter now has thick border
-    await expect(starterCard).toHaveClass(/border-\[3\.5px\]/);
-    await expect(starterCard).toHaveClass(/border-\[#663CF6\]/);
+    // Essential now has thick border
+    await expect(essentialCard).toHaveClass(/border-\[3\.5px\]/);
+    await expect(essentialCard).toHaveClass(/border-\[#663CF6\]/);
 
     // Click Enterprise card
     const enterpriseCard = page.locator('div:has(> div > h3:has-text("Enterprise"))').first();
