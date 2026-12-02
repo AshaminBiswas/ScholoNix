@@ -1884,6 +1884,47 @@ export const authRepository = {
     schoolId: string,
     patch: Partial<SchoolRecord>,
   ): Promise<SchoolRecord | null> {
+    const dbPatch: Record<string, unknown> = {};
+    const dbFields: Array<keyof SchoolRecord> = [
+      "name",
+      "category",
+      "affiliationBoard",
+      "govtRegistrationNo",
+      "udiseCode",
+      "contactPhone",
+      "contactEmail",
+      "website",
+      "addressLine",
+      "city",
+      "state",
+      "pinCode",
+      "country",
+      "logoUrl",
+    ];
+    for (const key of dbFields) {
+      if (patch[key] !== undefined) {
+        dbPatch[key] = patch[key];
+      }
+    }
+
+    if (await isPrismaWorking()) {
+      try {
+        const updatedRow = await db.school.update({
+          where: { id: schoolId },
+          data: dbPatch as any,
+        });
+        const existingMem = storeMemory.schools[schoolId];
+        const merged = {
+          ...(existingMem ?? {}),
+          ...(updatedRow as unknown as SchoolRecord),
+        };
+        storeMemory.schools[schoolId] = merged;
+        return merged;
+      } catch {
+        // Fall through to memory store if unavailable
+      }
+    }
+
     const existing = storeMemory.schools[schoolId];
     if (!existing) {
       storeMemory = loadStore();

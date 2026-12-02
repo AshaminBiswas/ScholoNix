@@ -65,10 +65,12 @@ function validateFileSignature(buf: Buffer, ext: string): boolean {
   return false;
 }
 
+export type ResourceStorageFolder = "resources" | "documents" | "branding";
+
 export function assertTenantScopedResourceKey(
   schoolId: string,
   storageKey: string,
-  folder: "resources" | "documents" = "resources",
+  folder: ResourceStorageFolder = "resources",
 ): void {
   const normalized = storageKey.replace(/\\/g, "/").replace(/^\/+/, "");
   if (!normalized.startsWith(`${schoolId}/${folder}/`)) {
@@ -82,7 +84,7 @@ export const resourceStorage = {
     fileName: string;
     mimeType: string;
     buffer: Buffer;
-    folder?: "resources" | "documents";
+    folder?: ResourceStorageFolder;
   }): Promise<{
     storageKey: string;
     fileName: string;
@@ -149,7 +151,7 @@ export const resourceStorage = {
   async readStudyFile(params: {
     schoolId: string;
     storageKey: string;
-    folder?: "resources" | "documents";
+    folder?: ResourceStorageFolder;
   }) {
     assertTenantScopedResourceKey(params.schoolId, params.storageKey, params.folder ?? "resources");
     const adapter = getObjectStorageAdapter();
@@ -163,7 +165,7 @@ export const resourceStorage = {
   async deleteStudyFile(params: {
     schoolId: string;
     storageKey: string;
-    folder?: "resources" | "documents";
+    folder?: ResourceStorageFolder;
   }): Promise<void> {
     assertTenantScopedResourceKey(params.schoolId, params.storageKey, params.folder ?? "resources");
     const adapter = getObjectStorageAdapter();

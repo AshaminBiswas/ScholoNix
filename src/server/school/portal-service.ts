@@ -14,6 +14,8 @@ import { communicationService } from "@/server/school/communication-service";
 import { resourceService } from "@/server/school/resource-service";
 import { leaderboardService } from "@/server/school/leaderboard-service";
 import { documentsService } from "@/server/school/documents-service";
+import { libraryService } from "@/server/school/library-service";
+import { transportService } from "@/server/school/transport-service";
 import { teacherRepository } from "@/server/school/teacher-repository";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
@@ -373,6 +375,8 @@ async function buildPortalEnrichment(params: {
   leaderboardSummary: StudentPortalPayload["leaderboardSummary"];
   issuedCertificates: NonNullable<StudentPortalPayload["issuedCertificates"]>;
   studentDocuments: NonNullable<StudentPortalPayload["studentDocuments"]>;
+  libraryBooks: NonNullable<StudentPortalPayload["libraryBooks"]>;
+  transportAssignment: StudentPortalPayload["transportAssignment"];
   notifications: NonNullable<StudentPortalPayload["notifications"]>;
   helpdeskRequests: NonNullable<StudentPortalPayload["helpdeskRequests"]>;
 }> {
@@ -385,6 +389,8 @@ async function buildPortalEnrichment(params: {
     rawStudyResources,
     leaderboardSummary,
     docsBundle,
+    libraryBooks,
+    transportAssignment,
   ] = await Promise.all([
     resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
     examsService
@@ -450,6 +456,18 @@ async function buildPortalEnrichment(params: {
         studentId: params.studentId,
       })
       .catch(() => ({ issuedCertificates: [], studentDocuments: [] })),
+    libraryService
+      .getStudentPortalBooks({
+        schoolId: params.actor.schoolId,
+        studentId: params.studentId,
+      })
+      .catch(() => []),
+    transportService
+      .getStudentPortalAssignment({
+        schoolId: params.actor.schoolId,
+        studentId: params.studentId,
+      })
+      .catch(() => null),
   ]);
 
   // Published Exam Schedules matching student's class (or ALL)
@@ -534,6 +552,8 @@ async function buildPortalEnrichment(params: {
     leaderboardSummary,
     issuedCertificates: docsBundle.issuedCertificates,
     studentDocuments: docsBundle.studentDocuments,
+    libraryBooks,
+    transportAssignment,
     studyResources: rawStudyResources.map((r) => ({
       id: r.id,
       title: r.title,
@@ -1160,6 +1180,8 @@ export const portalService = {
         leaderboardSummary: enrichment.leaderboardSummary,
         issuedCertificates: enrichment.issuedCertificates,
         studentDocuments: enrichment.studentDocuments,
+        libraryBooks: enrichment.libraryBooks,
+        transportAssignment: enrichment.transportAssignment,
         studyResources: enrichment.studyResources,
         feeSummary: enrichment.feeSummary,
         notices: visibleEvents.map((ev) => ({
@@ -1270,6 +1292,8 @@ export const portalService = {
           leaderboardSummary: enrichment.leaderboardSummary,
           issuedCertificates: enrichment.issuedCertificates,
           studentDocuments: enrichment.studentDocuments,
+          libraryBooks: enrichment.libraryBooks,
+          transportAssignment: enrichment.transportAssignment,
           studyResources: enrichment.studyResources,
           feeSummary: enrichment.feeSummary,
           notices: subDetails.notices,
@@ -1481,6 +1505,8 @@ export const portalService = {
         leaderboardSummary: enrichment.leaderboardSummary,
         issuedCertificates: enrichment.issuedCertificates,
         studentDocuments: enrichment.studentDocuments,
+        libraryBooks: enrichment.libraryBooks,
+        transportAssignment: enrichment.transportAssignment,
         studyResources: enrichment.studyResources,
         homework: (dossier?.homeworkItems ?? []).map((h) => ({
           id: h.id,
@@ -1647,6 +1673,8 @@ export const portalService = {
           leaderboardSummary: enrichment.leaderboardSummary,
           issuedCertificates: enrichment.issuedCertificates,
           studentDocuments: enrichment.studentDocuments,
+          libraryBooks: enrichment.libraryBooks,
+          transportAssignment: enrichment.transportAssignment,
           studyResources: enrichment.studyResources,
           homework: subDetails.homework,
           feeSummary: enrichment.feeSummary,

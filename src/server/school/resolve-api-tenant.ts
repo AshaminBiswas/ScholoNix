@@ -6,6 +6,7 @@ import { checkRateLimit } from "@/server/integrations/redis/rate-limit";
 import type { AdmissionsActorContext } from "@/server/school/admissions-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { hasPermission, type Permission } from "@/server/authorization/permissions";
+import { rolePermissionsStore } from "@/server/authorization/role-permissions-store";
 import type { FeatureModuleKey } from "@/modules/platform/feature-engine";
 import {
   resolvePrimaryPortalForRole,
@@ -67,6 +68,21 @@ export async function resolveApiTenantActor(
           },
         },
         { status: 401 },
+      ),
+    };
+  }
+
+  if (session.user.status === "SUSPENDED" || session.user.status === "INACTIVE") {
+    return {
+      response: NextResponse.json(
+        {
+          authenticated: false,
+          error: {
+            code: "ACCOUNT_SUSPENDED",
+            message: "Access denied: Your user account is currently suspended or inactive.",
+          },
+        },
+        { status: 403 },
       ),
     };
   }
@@ -144,6 +160,8 @@ export async function resolveApiTenantActor(
         };
       }
     }
+
+    await rolePermissionsStore.ensureLoaded(school.id);
 
     if (
       options?.requiredPermission &&

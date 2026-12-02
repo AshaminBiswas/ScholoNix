@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { DatabaseZap, ShieldAlert } from "lucide-react";
+import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { reportsService } from "@/server/school/reports-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
+import { hasPermission } from "@/server/authorization/permissions";
+import { ServiceUnavailableError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import { captureException } from "@/lib/observability/sentry";
+import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/shell-props";
+import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
+import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
+import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
+import { ReportsWorkspace } from "@/modules/reports/components/reports-workspace";
+
+export async function renderSchoolReportsWorkspacePage({
+  schoolSlug,
+}: {
+  schoolSlug: string;
+}) {
+  const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/reports`);
+
+  if (!access.authorized) {
+    if (access.reason === "SERVICE_UNAVAILABLE") {
+      return <TenantServiceUnavailableView schoolSlug={schoolSlug} message={access.message} />;
+    }
+    return (
+      <TenantUnauthorizedView
+        ownSchoolSlug={access.ownSchool.slug}
+        ownSchoolName={access.ownSchool.name}
+      />
+    );
+  }
+
+  const { school, user } = buildSchoolShellProps(access.school, access.session.user);
+  const permActor = {
+    id: access.session.user.id,
+    role: access.session.user.role,
+    schoolId: access.school.id,
+  };
+
+  if (!hasPermission(permActor, "reports:view")) {
+    return (
+      <SchoolWorkspaceShell school={school} user={user} activeNav="reports">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#141731]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            Reports Center Restricted
+          </h1>
+          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            Your current role ({user.displayRole}) does not have permission to view school reports.
+          </p>
+          <Link
+            href={buildSchoolRoute(school.slug)}
+            className="inline-flex items-center justify-center rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8]"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
+      </SchoolWorkspaceShell>
+    );
+  }
+
+  try {
+    const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(access.school);
+    if (!entitlements.modules.students) {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={entitlements.planName}
+          moduleLabel="Reports & Analytics – Core"
+          moduleKey="students"
+          userRole={access.session.user.role}
+        />
+      );
+    }
+
+    const snapshot = await reportsService.getWorkspace({
+      userId: access.session.user.id,
+      userName: access.session.user.name,
+      userEmail: access.session.user.email,
+      role: access.session.user.role,
+      schoolId: access.school.id,
+      schoolSlug: access.school.slug,
+      schoolName: access.school.name,
+    });
+
+    return (
+      <SchoolWorkspaceShell
+        school={school}
+        user={user}
+        activeNav="reports"
+        entitlements={entitlements}
+      >
+        <ReportsWorkspace initialWorkspace={snapshot} planTier={entitlements.planName} />
+      </SchoolWorkspaceShell>
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Reports center unavailable.";
+    logger.error(
+      { schoolId: access.school.id, error: message },
+      "[renderSchoolReportsWorkspacePage] Failed to load reports workspace",
+    );
+    captureException(err, {
+      schoolId: access.school.id,
+      userId: access.session.user.id,
+      tags: { area: "renderSchoolReportsWorkspacePage" },
+    });
+
+    return (
+      <SchoolWorkspaceShell school={school} user={user} activeNav="reports">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#141731]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+            <DatabaseZap className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            Unable to Load Reports
+          </h1>
+          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            {err instanceof ServiceUnavailableError ? err.message : message}
+          </p>
+        </div>
+      </SchoolWorkspaceShell>
+    );
+  }
+}

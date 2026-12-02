@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { sessionService } from "@/server/auth/session-service";
 import { checkRedisHealth } from "@/server/integrations/redis";
 import { admissionsRepository } from "@/server/school/admissions-repository";
 import { getRecentInMemoryAuditEntries } from "@/server/security/audit-logger";
@@ -1215,30 +1216,47 @@ export const platformRepository = {
           data: data as any,
         });
 
-        if (
+        const shouldRevoke =
           input.revokeSessions ||
+          input.role !== undefined ||
+          Boolean(input.newPassword) ||
           input.status === "SUSPENDED" ||
-          input.status === "INACTIVE"
-        ) {
-          await tx.userSession.updateMany({
+          input.status === "INACTIVE";
+
+        let revokedHashes: string[] = [];
+        if (shouldRevoke) {
+          const activeRows = await tx.userSession.findMany({
             where: { userId, revokedAt: null },
-            data: { revokedAt: new Date() },
+            select: { tokenHash: true },
           });
+          revokedHashes = activeRows.map((r) => r.tokenHash);
+          if (revokedHashes.length > 0) {
+            await tx.userSession.updateMany({
+              where: { userId, revokedAt: null },
+              data: { revokedAt: new Date() },
+            });
+          }
         }
 
         return {
-          id: updated.id,
-          schoolId: updated.schoolId,
-          name: updated.name,
-          email: updated.email,
-          phone: updated.phone,
-          role: updated.role,
-          status: updated.status,
-          emailVerified: updated.emailVerified,
-          phoneVerified: updated.phoneVerified,
-          createdAt: updated.createdAt.toISOString(),
+          revokedHashes,
+          user: {
+            id: updated.id,
+            schoolId: updated.schoolId,
+            name: updated.name,
+            email: updated.email,
+            phone: updated.phone,
+            role: updated.role,
+            status: updated.status,
+            emailVerified: updated.emailVerified,
+            phoneVerified: updated.phoneVerified,
+            createdAt: updated.createdAt.toISOString(),
+          },
         };
-      }).then(async (user) => {
+      }).then(async ({ user, revokedHashes }) => {
+        if (revokedHashes.length > 0) {
+          await sessionService.invalidateSessionsByTokenHashes(revokedHashes);
+        }
         await platformCache.invalidateSchool(schoolId);
         return user;
       });
@@ -1254,17 +1272,26 @@ export const platformRepository = {
     if (input.phoneVerified !== undefined) u.phoneVerified = input.phoneVerified;
     if (input.newPassword) u.passwordHash = await hashPassword(input.newPassword);
 
+    const revokedHashes: string[] = [];
     if (
       input.revokeSessions ||
+      input.role !== undefined ||
+      Boolean(input.newPassword) ||
       input.status === "SUSPENDED" ||
       input.status === "INACTIVE"
     ) {
       const now = new Date();
       for (const s of Object.values(store.sessions)) {
-        if (s.userId === userId && !s.revokedAt) s.revokedAt = now;
+        if (s.userId === userId && !s.revokedAt) {
+          s.revokedAt = now;
+          revokedHashes.push(s.tokenHash);
+        }
       }
     }
     authRepository.commitPlatformAuthStore();
+    if (revokedHashes.length > 0) {
+      await sessionService.invalidateSessionsByTokenHashes(revokedHashes);
+    }
     await platformCache.invalidateSchool(schoolId);
     return {
       id: u.id,

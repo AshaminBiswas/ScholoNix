@@ -21,9 +21,11 @@ import {
   PortalExamScheduleCard,
   PortalFeeReceiptsCard,
   PortalLeaderboardSummaryCard,
+  PortalLibraryBooksCard,
   PortalNotificationsAndHelpdeskPanel,
   PortalSchoolInfoBanner,
   PortalStudyResourcesCard,
+  PortalTransportCard,
 } from "./portal-core-widgets";
 
 const CARD =
@@ -318,6 +320,10 @@ export function StudentPortalView({
           certificates={data.issuedCertificates ?? []}
           documents={data.studentDocuments ?? []}
         />
+
+        <PortalLibraryBooksCard books={data.libraryBooks ?? []} />
+
+        <PortalTransportCard transport={data.transportAssignment} />
       </div>
 
       <PortalNotificationsAndHelpdeskPanel

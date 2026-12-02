@@ -601,6 +601,17 @@ export const documentsService = {
       ),
     }));
 
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "REPOSITORY_DOCUMENT_DOWNLOADED",
+      entityType: "school_documents",
+      entityId: doc.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { ownerType: doc.ownerType, ownerId: doc.ownerId },
+    });
+
     if (doc.storageKey) {
       const obj = await resourceStorage.readStudyFile({
         schoolId: actor.schoolId,

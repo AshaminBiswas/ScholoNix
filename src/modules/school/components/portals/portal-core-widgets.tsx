@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import {
   Bell,
+  BookMarked,
   Building2,
+  Bus,
   CalendarClock,
   CheckCheck,
   FileDown,
@@ -303,6 +305,115 @@ export function PortalDocumentsAndCertificatesCard({
               </a>
             </div>
           ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function PortalLibraryBooksCard({
+  books = [],
+}: {
+  books?: NonNullable<StudentPortalPayload["libraryBooks"]>;
+}) {
+  return (
+    <section className={CARD}>
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <BookMarked className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+        <span>Library Books Issued ({books.length})</span>
+      </h2>
+      {books.length === 0 ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          No library books issued or borrowed under this profile yet.
+        </p>
+      ) : (
+        <div className="mt-4 space-y-2">
+          {books.slice(0, 6).map((b) => (
+            <div
+              key={b.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+            >
+              <div>
+                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  {b.bookTitle}{" "}
+                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    {b.accessionCode}
+                  </span>
+                </p>
+                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  Issued {b.issueDate} · Due {b.dueDate}
+                  {b.returnDate ? ` · Returned ${b.returnDate}` : ""}
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                  b.status === "RETURNED"
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : b.status === "OVERDUE"
+                      ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                      : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                }`}
+              >
+                {b.status}
+                {b.overdueDays > 0 && b.status !== "RETURNED" ? ` (${b.overdueDays}d)` : ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function PortalTransportCard({
+  transport,
+}: {
+  transport?: StudentPortalPayload["transportAssignment"];
+}) {
+  return (
+    <section className={CARD}>
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <Bus className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" aria-hidden="true" />
+        <span>School Transport Details</span>
+      </h2>
+      {!transport ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          No school bus or transport route allocated to this student profile yet.
+        </p>
+      ) : (
+        <div className="mt-4 space-y-2.5 text-xs">
+          <div className={`${SUBTLE} flex flex-wrap items-center justify-between gap-2`}>
+            <div>
+              <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                {transport.routeCode} · {transport.routeName}
+              </p>
+              <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                Stop: {transport.stopName} · Pickup {transport.pickupTime} · Drop{" "}
+                {transport.dropTime}
+              </p>
+            </div>
+            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              {transport.tripMode.replace("_", " ")}
+            </span>
+          </div>
+          <div className={`${SUBTLE} grid grid-cols-1 gap-2 sm:grid-cols-2 text-[11px]`}>
+            <div>
+              <span className="font-semibold text-[#5E638B] dark:text-[#98A0CA]">Vehicle</span>
+              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {transport.vehicleCode ?? "—"} ({transport.registrationNumber ?? "TBA"})
+              </p>
+            </div>
+            <div>
+              <span className="font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                Driver &amp; Emergency
+              </span>
+              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {transport.driverName ?? "TBA"}
+                {transport.driverPhone ? ` · ${transport.driverPhone}` : ""}
+                {transport.emergencyContact ? ` (SOS: ${transport.emergencyContact})` : ""}
+              </p>
+            </div>
+          </div>
         </div>
       )}
     </section>

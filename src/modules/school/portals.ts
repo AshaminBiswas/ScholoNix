@@ -260,6 +260,32 @@ export interface StudentPortalPayload {
     uploadedAt: string;
     downloadUrl: string;
   }>;
+  libraryBooks?: Array<{
+    id: string;
+    circulationRef: string;
+    bookTitle: string;
+    accessionCode: string;
+    issueDate: string;
+    dueDate: string;
+    returnDate: string | null;
+    status: string;
+    overdueDays: number;
+  }>;
+  transportAssignment?: {
+    allocationRef: string;
+    routeCode: string;
+    routeName: string;
+    stopName: string;
+    pickupTime: string;
+    dropTime: string;
+    tripMode: string;
+    vehicleCode: string | null;
+    registrationNumber: string | null;
+    driverName: string | null;
+    driverPhone: string | null;
+    attendantName: string | null;
+    emergencyContact: string | null;
+  } | null;
   studyResources?: Array<{
     id: string;
     title: string;
@@ -356,6 +382,32 @@ export interface ParentPortalPayload {
     uploadedAt: string;
     downloadUrl: string;
   }>;
+  libraryBooks?: Array<{
+    id: string;
+    circulationRef: string;
+    bookTitle: string;
+    accessionCode: string;
+    issueDate: string;
+    dueDate: string;
+    returnDate: string | null;
+    status: string;
+    overdueDays: number;
+  }>;
+  transportAssignment?: {
+    allocationRef: string;
+    routeCode: string;
+    routeName: string;
+    stopName: string;
+    pickupTime: string;
+    dropTime: string;
+    tripMode: string;
+    vehicleCode: string | null;
+    registrationNumber: string | null;
+    driverName: string | null;
+    driverPhone: string | null;
+    attendantName: string | null;
+    emergencyContact: string | null;
+  } | null;
   studyResources?: Array<{
     id: string;
     title: string;

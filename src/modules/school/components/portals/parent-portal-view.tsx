@@ -20,9 +20,11 @@ import {
 import {
   PortalDocumentsAndCertificatesCard,
   PortalExamScheduleCard,
+  PortalLibraryBooksCard,
   PortalNotificationsAndHelpdeskPanel,
   PortalSchoolInfoBanner,
   PortalStudyResourcesCard,
+  PortalTransportCard,
 } from "./portal-core-widgets";
 
 const CARD =
@@ -287,6 +289,10 @@ export function ParentPortalView({
               certificates={data.issuedCertificates ?? []}
               documents={data.studentDocuments ?? []}
             />
+
+            <PortalLibraryBooksCard books={data.libraryBooks ?? []} />
+
+            <PortalTransportCard transport={data.transportAssignment} />
 
             <section className={`${CARD} lg:col-span-2`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
