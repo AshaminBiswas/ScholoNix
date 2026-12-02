@@ -16,6 +16,12 @@ import {
 } from "lucide-react";
 import type { StudentPortalPayload } from "@/modules/school/portals";
 import { PortalTimetableWidget } from "./portal-events-timetable-widgets";
+import {
+  PortalExamScheduleCard,
+  PortalFeeReceiptsCard,
+  PortalNotificationsAndHelpdeskPanel,
+  PortalSchoolInfoBanner,
+} from "./portal-core-widgets";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
@@ -51,6 +57,7 @@ export function StudentPortalView({
 
   return (
     <div className="space-y-6">
+      <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
       {data.isPreviewMode && data.studentOptions && data.studentOptions.length > 1 && (
         <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
           <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
@@ -295,7 +302,18 @@ export function StudentPortalView({
           slots={data.timetableSlots ?? []}
           classSpanTwo
         />
+
+        <PortalExamScheduleCard schedules={data.publishedExamSchedules ?? []} />
+
+        <PortalFeeReceiptsCard feeSummary={data.feeSummary} />
       </div>
+
+      <PortalNotificationsAndHelpdeskPanel
+        portalType="student"
+        studentId={st.id}
+        initialNotifications={data.notifications ?? []}
+        initialRequests={data.helpdeskRequests ?? []}
+      />
     </div>
   );
 }

@@ -1,0 +1,273 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import "server-only";
+import { randomUUID } from "crypto";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { authRepository } from "@/server/auth/auth-repository";
+import { NotFoundError } from "@/lib/errors";
+import type {
+  PortalHelpdeskCategory,
+  PortalHelpdeskRequestItem,
+  PortalHelpdeskStatus,
+  PortalNotificationItem,
+} from "@/modules/school/portals";
+
+interface StoredPortalNotification {
+  id: string;
+  targetUserId: string | null; // null = broadcast to portal audience
+  title: string;
+  message: string;
+  category: string;
+  createdAt: string;
+  readByUserIds: string[];
+}
+
+interface TenantPortalCoreState {
+  helpdeskRequests: PortalHelpdeskRequestItem[];
+  notifications: StoredPortalNotification[];
+}
+
+const globalForPortalCore = globalThis as unknown as {
+  __scholonixPortalCoreStore?: Record<string, TenantPortalCoreState>;
+};
+
+function defaultState(): TenantPortalCoreState {
+  return {
+    helpdeskRequests: [],
+    notifications: [],
+  };
+}
+
+function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined): TenantPortalCoreState {
+  const base = defaultState();
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    helpdeskRequests: Array.isArray(raw.helpdeskRequests) ? raw.helpdeskRequests : [],
+    notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+  };
+}
+
+function getMemoryState(schoolId: string): TenantPortalCoreState {
+  if (!globalForPortalCore.__scholonixPortalCoreStore) {
+    globalForPortalCore.__scholonixPortalCoreStore = {};
+  }
+  if (!globalForPortalCore.__scholonixPortalCoreStore[schoolId]) {
+    globalForPortalCore.__scholonixPortalCoreStore[schoolId] = defaultState();
+  }
+  return globalForPortalCore.__scholonixPortalCoreStore[schoolId]!;
+}
+
+async function canUseDb(): Promise<boolean> {
+  if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
+  return authRepository.canUsePrismaForPlatform();
+}
+
+async function getState(schoolId: string): Promise<TenantPortalCoreState> {
+  if (await canUseDb()) {
+    try {
+      const res = await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+        const setting = await (tx as any).admissionSetting.findUnique({
+          where: { schoolId },
+          select: { extendedConfig: true },
+        });
+        const ext =
+          setting?.extendedConfig && typeof setting.extendedConfig === "object"
+            ? (setting.extendedConfig as Record<string, unknown>)
+            : null;
+        return ext?.portalCoreV1 as Partial<TenantPortalCoreState> | undefined;
+      });
+      return normalizeState(res);
+    } catch {
+      return getMemoryState(schoolId);
+    }
+  }
+  return getMemoryState(schoolId);
+}
+
+async function saveState(
+  schoolId: string,
+  updater: (current: TenantPortalCoreState) => TenantPortalCoreState,
+): Promise<TenantPortalCoreState> {
+  if (await canUseDb()) {
+    try {
+      return await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+        const existing = await (tx as any).admissionSetting.findUnique({
+          where: { schoolId },
+          select: { id: true, extendedConfig: true },
+        });
+        const existingExt =
+          existing?.extendedConfig && typeof existing.extendedConfig === "object"
+            ? { ...(existing.extendedConfig as Record<string, unknown>) }
+            : {};
+        const current = normalizeState(
+          existingExt.portalCoreV1 as Partial<TenantPortalCoreState> | undefined,
+        );
+        const next = updater(current);
+        existingExt.portalCoreV1 = next;
+
+        if (existing) {
+          await (tx as any).admissionSetting.update({
+            where: { schoolId },
+            data: { extendedConfig: existingExt as any },
+          });
+        } else {
+          await (tx as any).admissionSetting.create({
+            data: {
+              schoolId,
+              currentAcademicYear: "2026 – 2027",
+              enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
+              extendedConfig: existingExt as any,
+            },
+          });
+        }
+        return next;
+      });
+    } catch {
+      // Fallback cleanly to ephemeral store
+    }
+  }
+
+  const mem = getMemoryState(schoolId);
+  const next = updater(mem);
+  globalForPortalCore.__scholonixPortalCoreStore![schoolId] = next;
+  return next;
+}
+
+export const portalCoreStore = {
+  async getFeedForUser(params: {
+    schoolId: string;
+    userId: string;
+    isLeadership: boolean;
+  }): Promise<{
+    helpdeskRequests: PortalHelpdeskRequestItem[];
+    notifications: PortalNotificationItem[];
+  }> {
+    const state = await getState(params.schoolId);
+    const helpdeskRequests = params.isLeadership
+      ? state.helpdeskRequests
+      : state.helpdeskRequests.filter((r) => r.requesterUserId === params.userId);
+
+    const notifications: PortalNotificationItem[] = state.notifications
+      .filter((n) => !n.targetUserId || n.targetUserId === params.userId || params.isLeadership)
+      .slice(0, 20)
+      .map((n) => ({
+        id: n.id,
+        title: n.title,
+        message: n.message,
+        category: n.category,
+        createdAt: n.createdAt,
+        isRead: n.readByUserIds.includes(params.userId),
+      }));
+
+    return { helpdeskRequests: helpdeskRequests.slice(0, 30), notifications };
+  },
+
+  async createHelpdeskRequest(params: {
+    schoolId: string;
+    requesterUserId: string;
+    requesterRole: string;
+    requesterName: string;
+    studentId: string | null;
+    studentName: string | null;
+    category: PortalHelpdeskCategory;
+    subject: string;
+    message: string;
+  }): Promise<PortalHelpdeskRequestItem> {
+    const nowIso = new Date().toISOString();
+    const ticket: PortalHelpdeskRequestItem = {
+      id: randomUUID(),
+      schoolId: params.schoolId,
+      requesterUserId: params.requesterUserId,
+      requesterRole: params.requesterRole,
+      requesterName: params.requesterName,
+      studentId: params.studentId,
+      studentName: params.studentName,
+      category: params.category,
+      subject: params.subject.trim(),
+      message: params.message.trim(),
+      status: "OPEN",
+      replyNote: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      helpdeskRequests: [ticket, ...state.helpdeskRequests].slice(0, 120),
+      notifications: [
+        {
+          id: randomUUID(),
+          targetUserId: params.requesterUserId,
+          title: `Helpdesk Ticket Logged: ${ticket.subject}`,
+          message: "Your request has been received by the school administration team.",
+          category: "HELPDESK",
+          createdAt: nowIso,
+          readByUserIds: [],
+        },
+        ...state.notifications,
+      ].slice(0, 120),
+    }));
+
+    return ticket;
+  },
+
+  async updateHelpdeskStatus(params: {
+    schoolId: string;
+    requestId: string;
+    status: PortalHelpdeskStatus;
+    replyNote?: string | null;
+  }): Promise<PortalHelpdeskRequestItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: PortalHelpdeskRequestItem;
+
+    await saveState(params.schoolId, (state) => {
+      const idx = state.helpdeskRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Helpdesk request not found.");
+      const prev = state.helpdeskRequests[idx]!;
+      updated = {
+        ...prev,
+        status: params.status,
+        replyNote: params.replyNote?.trim() || prev.replyNote,
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.helpdeskRequests];
+      nextList[idx] = updated;
+      return {
+        ...state,
+        helpdeskRequests: nextList,
+        notifications: [
+          {
+            id: randomUUID(),
+            targetUserId: prev.requesterUserId,
+            title: `Helpdesk Update (${params.status}): ${prev.subject}`,
+            message: updated.replyNote || `Status updated to ${params.status}.`,
+            category: "HELPDESK",
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...state.notifications,
+        ].slice(0, 120),
+      };
+    });
+
+    return updated;
+  },
+
+  async markNotificationsRead(params: {
+    schoolId: string;
+    userId: string;
+    notificationId?: string | null;
+  }): Promise<void> {
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      notifications: state.notifications.map((n) => {
+        if (params.notificationId && params.notificationId !== "ALL" && n.id !== params.notificationId) {
+          return n;
+        }
+        if (n.readByUserIds.includes(params.userId)) return n;
+        return { ...n, readByUserIds: [...n.readByUserIds, params.userId] };
+      }),
+    }));
+  },
+};

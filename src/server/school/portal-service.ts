@@ -1,10 +1,25 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { authRepository } from "@/server/auth/auth-repository";
+import { studentRepository } from "@/server/school/student-repository";
+import { studentDossierRepository } from "@/server/school/student-dossier-repository";
+import { parentRepository } from "@/server/school/parent-repository";
+import { academicsRepository } from "@/server/school/academics-repository";
+import { attendanceRepository } from "@/server/school/attendance-repository";
+import { examsService } from "@/server/school/exams-service";
+import { feesService } from "@/server/school/fees-service";
+import { portalCoreStore } from "@/server/school/portal-core-store";
+import { AuthorizationError } from "@/lib/errors";
+import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 import { academicStructureStore } from "./academic-structure-store";
 import type {
   ParentPortalPayload,
+  PortalExamScheduleItem,
+  PortalHelpdeskCategory,
+  PortalHelpdeskStatus,
+  PortalSchoolInfoSummary,
   StudentPortalPayload,
   TeacherPortalPayload,
 } from "@/modules/school/portals";
@@ -56,6 +71,36 @@ function emptyAttendanceSummary(): StudentPortalPayload["attendanceSummary"] {
     leaveDays: 0,
     attendancePct: 100,
     recent: [],
+  };
+}
+
+function summarizeAttendanceRecords(
+  records: Array<{ id: string; attendanceDate: string; status: string; remarks: string | null }>,
+): StudentPortalPayload["attendanceSummary"] {
+  const presentDays = records.filter((r) => r.status === "PRESENT").length;
+  const absentDays = records.filter((r) => r.status === "ABSENT").length;
+  const lateDays = records.filter((r) => r.status === "LATE").length;
+  const leaveDays = records.filter((r) => r.status === "LEAVE").length;
+  const halfDays = records.filter((r) => r.status === "HALF_DAY").length;
+  const excusedDays = records.filter((r) => r.status === "EXCUSED").length;
+  const totalMarked = presentDays + absentDays + lateDays + leaveDays + halfDays + excusedDays;
+  const attendedPoints = presentDays + lateDays + excusedDays + halfDays * 0.5;
+  const attendancePct =
+    totalMarked > 0 ? Math.round((attendedPoints / totalMarked) * 1000) / 10 : 100;
+
+  return {
+    presentDays,
+    absentDays,
+    lateDays,
+    leaveDays,
+    attendancePct,
+    publishedToParents: true,
+    recent: records.slice(0, 15).map((r) => ({
+      id: r.id,
+      date: r.attendanceDate,
+      status: r.status,
+      remarks: r.remarks ?? null,
+    })),
   };
 }
 
@@ -286,6 +331,150 @@ async function loadStudentSubDetails(
   };
 }
 
+async function resolveSchoolInfo(schoolId: string, fallbackName: string): Promise<PortalSchoolInfoSummary> {
+  const school = await authRepository.findSchoolById(schoolId).catch(() => null);
+  return {
+    name: school?.name ?? fallbackName,
+    code: school?.code ?? "SCH",
+    category: school?.category ?? "School",
+    affiliationBoard: school?.affiliationBoard ?? "CBSE",
+    city: school?.city ?? "",
+    state: school?.state ?? "",
+  };
+}
+
+async function buildPortalEnrichment(params: {
+  actor: PortalActorContext;
+  studentId: string | null;
+  className: string | null;
+  baseExamResults: StudentPortalPayload["examResults"];
+  baseFeeSummary: StudentPortalPayload["feeSummary"];
+}): Promise<{
+  schoolInfo: PortalSchoolInfoSummary;
+  publishedExamSchedules: PortalExamScheduleItem[];
+  examResults: StudentPortalPayload["examResults"];
+  feeSummary: StudentPortalPayload["feeSummary"];
+  notifications: NonNullable<StudentPortalPayload["notifications"]>;
+  helpdeskRequests: NonNullable<StudentPortalPayload["helpdeskRequests"]>;
+}> {
+  const [schoolInfo, examsWs, feesWs, coreFeed] = await Promise.all([
+    resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
+    examsService
+      .getWorkspace(
+        {
+          userId: params.actor.userId,
+          userName: params.actor.userName,
+          userEmail: params.actor.email,
+          role: params.actor.role,
+          schoolId: params.actor.schoolId,
+          schoolSlug: params.actor.schoolSlug,
+          schoolName: params.actor.schoolName,
+        },
+        { studentId: params.studentId },
+      )
+      .catch(() => null),
+    feesService
+      .getWorkspace({
+        userId: params.actor.userId,
+        userName: params.actor.userName,
+        userEmail: params.actor.email,
+        role: params.actor.role,
+        schoolId: params.actor.schoolId,
+        schoolSlug: params.actor.schoolSlug,
+        schoolName: params.actor.schoolName,
+      })
+      .catch(() => null),
+    portalCoreStore.getFeedForUser({
+      schoolId: params.actor.schoolId,
+      userId: params.actor.userId,
+      isLeadership: isSchoolLeadership(params.actor.role),
+    }),
+  ]);
+
+  // Published Exam Schedules matching student's class (or ALL)
+  const publishedExamSchedules: PortalExamScheduleItem[] = [];
+  if (examsWs) {
+    const examById = new Map(examsWs.exams.map((ex) => [ex.id, ex]));
+    for (const paper of examsWs.papers) {
+      const exam = examById.get(paper.examId);
+      if (!exam || exam.status === "DRAFT") continue;
+      if (
+        params.className &&
+        paper.className.toLowerCase() !== "all" &&
+        paper.className.toLowerCase() !== params.className.toLowerCase()
+      ) {
+        continue;
+      }
+      publishedExamSchedules.push({
+        id: paper.id,
+        examId: exam.id,
+        examTitle: exam.title,
+        term: exam.term,
+        subjectName: paper.subjectName,
+        examDate: paper.examDate,
+        startTime: paper.startTime,
+        endTime: paper.endTime,
+        roomName: paper.roomName,
+        maxMarks: paper.maxMarks,
+      });
+    }
+  }
+
+  // Merge published Exam Results from examsModuleV1 when DB exam rows are absent
+  let examResults = [...params.baseExamResults];
+  if (examsWs && params.studentId) {
+    const historyItems = examsWs.studentHistory.flatMap((hist) =>
+      hist.subjects
+        .filter((s) => s.status !== "PENDING")
+        .map((s) => ({
+          id: `${hist.examId}-${s.paperId}`,
+          term: hist.term,
+          subject: s.subjectName,
+          marksObtained: s.isAbsent ? 0 : Number(s.marksObtained ?? 0),
+          maxMarks: s.maxMarks,
+          grade: s.grade,
+        })),
+    );
+    if (historyItems.length > 0 && examResults.length === 0) {
+      examResults = historyItems;
+    }
+  }
+
+  // Merge Fee Ledger & Sequential Receipts from feesModuleV1
+  let feeSummary = params.baseFeeSummary;
+  if (feesWs && params.studentId) {
+    const ledger = feesWs.studentLedgers.find((l) => l.studentId === params.studentId);
+    const stuPayments = feesWs.payments.filter(
+      (p) => p.studentId === params.studentId && !p.isReversed,
+    );
+    if (ledger && (ledger.grossFeePaise > 0 || stuPayments.length > 0)) {
+      feeSummary = {
+        totalFeePaise: ledger.grossFeePaise,
+        concessionPaise: ledger.concessionPaise,
+        paidPaise: ledger.paidPaise,
+        outstandingPaise: ledger.outstandingPaise,
+        recentReceipts: stuPayments.slice(0, 10).map((p) => ({
+          id: p.id,
+          receiptNumber: p.receiptNumber,
+          feeHead: p.feeHeadLabel,
+          amountPaise: p.amountPaise,
+          paymentDate: p.paymentDate,
+          paymentMode: p.paymentMode,
+        })),
+      };
+    }
+  }
+
+  return {
+    schoolInfo,
+    publishedExamSchedules,
+    examResults,
+    feeSummary,
+    notifications: coreFeed.notifications,
+    helpdeskRequests: coreFeed.helpdeskRequests,
+  };
+}
+
 export const portalService = {
   async getStudentPortalData(
     actor: PortalActorContext,
@@ -294,16 +483,178 @@ export const portalService = {
     const isPreviewMode = isSchoolLeadership(actor.role);
 
     if (!canUseDb()) {
+      const [studentSnap, acadSnap, attSnap, structure] = await Promise.all([
+        studentRepository.getSnapshot(actor.schoolId),
+        academicsRepository.getSnapshot(actor.schoolId),
+        attendanceRepository.getSnapshot({
+          schoolId: actor.schoolId,
+          actorUserId: actor.userId,
+          actorRole: actor.role,
+          asPlatformAdmin: isPreviewMode,
+        }),
+        academicStructureStore.getState(actor.schoolId),
+      ]);
+
+      const actorEmail = (actor.email ?? "").trim().toLowerCase();
+      const actorPhone = (actor.phone ?? "").trim();
+      const studentOptions = isPreviewMode
+        ? studentSnap.students.slice(0, 30).map((s) => ({
+            id: s.id,
+            studentName: s.studentName,
+            grade: s.currentGrade,
+            section: s.currentSection || "A",
+          }))
+        : undefined;
+
+      const student = isPreviewMode
+        ? ((requestedStudentId
+            ? studentSnap.students.find((s) => s.id === requestedStudentId)
+            : null) ?? studentSnap.students[0] ?? null)
+        : (studentSnap.students.find(
+            (s) =>
+              (actorEmail && s.email && s.email.trim().toLowerCase() === actorEmail) ||
+              (actorPhone && s.phone && s.phone.trim() === actorPhone),
+          ) ?? null);
+
+      if (!student) {
+        const enrichment = await buildPortalEnrichment({
+          actor,
+          studentId: null,
+          className: null,
+          baseExamResults: [],
+          baseFeeSummary: emptyFeeSummary(),
+        });
+        return {
+          linked: false,
+          isPreviewMode,
+          schoolInfo: enrichment.schoolInfo,
+          studentOptions,
+          student: null,
+          attendanceSummary: emptyAttendanceSummary(),
+          subjects: [],
+          homework: [],
+          examResults: [],
+          feeSummary: emptyFeeSummary(),
+          notices: [],
+          notifications: enrichment.notifications,
+          helpdeskRequests: enrichment.helpdeskRequests,
+        };
+      }
+
+      const dossier = await studentDossierRepository
+        .getDossier(actor.schoolId, student.id, {
+          asPlatformAdmin: true,
+          actorUserId: actor.userId,
+          actorRole: actor.role,
+        })
+        .catch(() => null);
+
+      const classNode = acadSnap.classes.find(
+        (c) => c.name.toLowerCase() === student.currentGrade.toLowerCase(),
+      );
+      const subjects: StudentPortalPayload["subjects"] = (classNode?.subjects ?? [])
+        .filter((s) => s.isActive)
+        .map((s) => ({
+          id: s.id,
+          code: s.subjectCode,
+          name: s.subjectName,
+          category: s.subjectCategory,
+          teacherName: s.teacherName,
+          weeklyPeriods: s.weeklyPeriods,
+        }));
+
+      const publishedSlots =
+        structure.timetable.status === "PUBLISHED"
+          ? structure.timetable.slots
+              .filter(
+                (slot) =>
+                  slot.className.toLowerCase() === student.currentGrade.toLowerCase() &&
+                  (!student.currentSection ||
+                    slot.sectionName.toLowerCase() === student.currentSection.toLowerCase()),
+              )
+              .map((slot) => ({
+                id: slot.id,
+                dayOfWeek: slot.dayOfWeek,
+                periodNumber: slot.periodNumber,
+                startTime: slot.startTime,
+                endTime: slot.endTime,
+                subjectName: slot.subjectName,
+                teacherName: slot.teacherName,
+                roomNumber: slot.roomNumber,
+              }))
+          : [];
+
+      const visibleEvents = attSnap.calendarEvents.filter((ev) =>
+        isCalendarEventVisibleToRole({
+          audienceRoles: ev.audienceRoles ?? ["ALL"],
+          classScope: ev.classScope,
+          viewerRole: isPreviewMode ? "STUDENT" : actor.role,
+          viewerClassNames: [student.currentGrade],
+        }),
+      );
+
+      const baseExamResults: StudentPortalPayload["examResults"] = (dossier?.examResults ?? []).map((e) => ({
+        id: e.id,
+        term: e.term,
+        subject: e.subject,
+        marksObtained: e.marksObtained,
+        maxMarks: e.maxMarks,
+        grade: e.grade,
+      }));
+
+      const enrichment = await buildPortalEnrichment({
+        actor,
+        studentId: student.id,
+        className: student.currentGrade,
+        baseExamResults,
+        baseFeeSummary: emptyFeeSummary(),
+      });
+
       return {
-        linked: false,
+        linked: true,
         isPreviewMode,
-        student: null,
-        attendanceSummary: emptyAttendanceSummary(),
-        subjects: [],
-        homework: [],
-        examResults: [],
-        feeSummary: emptyFeeSummary(),
-        notices: [],
+        schoolInfo: enrichment.schoolInfo,
+        studentOptions,
+        student: {
+          id: student.id,
+          admissionNumber: student.admissionNumber,
+          studentName: student.studentName,
+          currentGrade: student.currentGrade,
+          currentSection: student.currentSection || "A",
+          currentAcademicYear: student.currentAcademicYear,
+          currentRollNumber: student.currentRollNumber,
+          status: student.status,
+          guardianName: student.guardianName,
+          guardianPhone: student.guardianPhone,
+        },
+        attendanceSummary: dossier
+          ? summarizeAttendanceRecords(dossier.attendanceRecords)
+          : emptyAttendanceSummary(),
+        subjects,
+        homework: (dossier?.homeworkItems ?? []).map((h) => ({
+          id: h.id,
+          subject: h.subject,
+          title: h.title,
+          dueDate: h.dueDate,
+          status: h.status,
+        })),
+        examResults: enrichment.examResults,
+        publishedExamSchedules: enrichment.publishedExamSchedules,
+        feeSummary: enrichment.feeSummary,
+        notices: visibleEvents.map((ev) => ({
+          id: ev.id,
+          title: ev.title,
+          body: ev.description || `${ev.eventType} event`,
+          date: ev.startDate,
+          type: ev.eventType,
+          startTime: ev.startTime ?? null,
+          endTime: ev.endTime ?? null,
+          venue: ev.venue ?? null,
+          classScope: ev.classScope ?? null,
+        })),
+        timetableSlots: publishedSlots,
+        notifications: enrichment.notifications,
+        helpdeskRequests: enrichment.helpdeskRequests,
       };
     }
 
@@ -365,9 +716,17 @@ export const portalService = {
           student,
           isPreviewMode ? "STUDENT" : actor.role,
         );
+        const enrichment = await buildPortalEnrichment({
+          actor,
+          studentId: student.id,
+          className: student.currentGrade,
+          baseExamResults: subDetails.examResults,
+          baseFeeSummary: subDetails.feeSummary,
+        });
         return {
           linked: true,
           isPreviewMode,
+          schoolInfo: enrichment.schoolInfo,
           studentOptions,
           student: {
             id: student.id,
@@ -384,10 +743,13 @@ export const portalService = {
           attendanceSummary: subDetails.attendanceSummary,
           subjects: subDetails.subjects,
           homework: subDetails.homework,
-          examResults: subDetails.examResults,
-          feeSummary: subDetails.feeSummary,
+          examResults: enrichment.examResults,
+          publishedExamSchedules: enrichment.publishedExamSchedules,
+          feeSummary: enrichment.feeSummary,
           notices: subDetails.notices,
           timetableSlots: subDetails.timetableSlots,
+          notifications: enrichment.notifications,
+          helpdeskRequests: enrichment.helpdeskRequests,
         };
       });
     } catch (err) {
@@ -413,18 +775,206 @@ export const portalService = {
     const isPreviewMode = isSchoolLeadership(actor.role);
 
     if (!canUseDb()) {
+      const [parentSnap, studentSnap, attSnap, structure] = await Promise.all([
+        parentRepository.getSnapshot(actor.schoolId),
+        studentRepository.getSnapshot(actor.schoolId),
+        attendanceRepository.getSnapshot({
+          schoolId: actor.schoolId,
+          actorUserId: actor.userId,
+          actorRole: actor.role,
+          asPlatformAdmin: isPreviewMode,
+        }),
+        academicStructureStore.getState(actor.schoolId),
+      ]);
+
+      const actorEmail = (actor.email ?? "").trim().toLowerCase();
+      const actorPhone = (actor.phone ?? "").trim();
+      const guardian = isPreviewMode
+        ? (parentSnap.guardians[0] ?? null)
+        : (parentSnap.guardians.find(
+            (g) =>
+              g.userId === actor.userId ||
+              (actorEmail && g.email && g.email.trim().toLowerCase() === actorEmail) ||
+              (actorPhone && g.phone && g.phone.trim() === actorPhone),
+          ) ?? null);
+
+      // Also fallback match guardian directly by guardianEmail / guardianPhone on student record
+      const fallbackLinkedStudents = !guardian && !isPreviewMode
+        ? studentSnap.students.filter(
+            (s) =>
+              (actorEmail && s.guardianEmail && s.guardianEmail.trim().toLowerCase() === actorEmail) ||
+              (actorPhone && s.guardianPhone && s.guardianPhone.trim() === actorPhone),
+          )
+        : [];
+
+      const children: ParentPortalPayload["children"] = guardian
+        ? guardian.wards.map((w) => ({
+            studentId: w.studentId,
+            studentName: w.studentName,
+            admissionNumber: w.admissionNumber,
+            grade: w.currentGrade,
+            section: w.currentSection || "A",
+            relation: w.relation,
+          }))
+        : fallbackLinkedStudents.map((s) => ({
+            studentId: s.id,
+            studentName: s.studentName,
+            admissionNumber: s.admissionNumber,
+            grade: s.currentGrade,
+            section: s.currentSection || "A",
+            relation: s.guardianRelation,
+          }));
+
+      if (!guardian && children.length === 0) {
+        const enrichment = await buildPortalEnrichment({
+          actor,
+          studentId: null,
+          className: null,
+          baseExamResults: [],
+          baseFeeSummary: emptyFeeSummary(),
+        });
+        return {
+          linked: false,
+          isPreviewMode,
+          schoolInfo: enrichment.schoolInfo,
+          guardian: null,
+          children: [],
+          selectedChild: null,
+          attendanceSummary: emptyAttendanceSummary(),
+          examResults: [],
+          homework: [],
+          feeSummary: emptyFeeSummary(),
+          communications: [],
+          teachers: [],
+          notifications: enrichment.notifications,
+          helpdeskRequests: enrichment.helpdeskRequests,
+        };
+      }
+
+      const activeChildMeta =
+        (requestedStudentId ? children.find((c) => c.studentId === requestedStudentId) : null) ??
+        children[0] ??
+        null;
+      const selectedStudentRecord = activeChildMeta
+        ? (studentSnap.students.find((s) => s.id === activeChildMeta.studentId) ?? null)
+        : null;
+
+      const dossier = selectedStudentRecord
+        ? await studentDossierRepository
+            .getDossier(actor.schoolId, selectedStudentRecord.id, {
+              asPlatformAdmin: true,
+              actorUserId: actor.userId,
+              actorRole: actor.role,
+            })
+            .catch(() => null)
+        : null;
+
+      const enrichment = await buildPortalEnrichment({
+        actor,
+        studentId: selectedStudentRecord?.id ?? null,
+        className: selectedStudentRecord?.currentGrade ?? null,
+        baseExamResults: (dossier?.examResults ?? []).map((e) => ({
+          id: e.id,
+          term: e.term,
+          subject: e.subject,
+          marksObtained: e.marksObtained,
+          maxMarks: e.maxMarks,
+          grade: e.grade,
+        })),
+        baseFeeSummary: emptyFeeSummary(),
+      });
+
+      const publishedSlots =
+        selectedStudentRecord && structure.timetable.status === "PUBLISHED"
+          ? structure.timetable.slots
+              .filter(
+                (slot) =>
+                  slot.className.toLowerCase() === selectedStudentRecord.currentGrade.toLowerCase() &&
+                  (!selectedStudentRecord.currentSection ||
+                    slot.sectionName.toLowerCase() === selectedStudentRecord.currentSection.toLowerCase()),
+              )
+              .map((slot) => ({
+                id: slot.id,
+                dayOfWeek: slot.dayOfWeek,
+                periodNumber: slot.periodNumber,
+                startTime: slot.startTime,
+                endTime: slot.endTime,
+                subjectName: slot.subjectName,
+                teacherName: slot.teacherName,
+                roomNumber: slot.roomNumber,
+              }))
+          : [];
+
+      const visibleEvents = attSnap.calendarEvents.filter((ev) =>
+        isCalendarEventVisibleToRole({
+          audienceRoles: ev.audienceRoles ?? ["ALL"],
+          classScope: ev.classScope,
+          viewerRole: isPreviewMode ? "PARENT" : actor.role,
+          viewerClassNames: selectedStudentRecord ? [selectedStudentRecord.currentGrade] : undefined,
+        }),
+      );
+
       return {
-        linked: false,
+        linked: true,
         isPreviewMode,
-        guardian: null,
-        children: [],
-        selectedChild: null,
-        attendanceSummary: emptyAttendanceSummary(),
-        examResults: [],
-        homework: [],
-        feeSummary: emptyFeeSummary(),
+        schoolInfo: enrichment.schoolInfo,
+        guardian: guardian
+          ? {
+              id: guardian.id,
+              fullName: guardian.fullName,
+              phone: guardian.phone,
+              email: guardian.email,
+            }
+          : {
+              id: "guardian-linked",
+              fullName: selectedStudentRecord?.guardianName ?? actor.userName,
+              phone: selectedStudentRecord?.guardianPhone ?? "",
+              email: actor.email,
+            },
+        children,
+        selectedChild: selectedStudentRecord
+          ? {
+              id: selectedStudentRecord.id,
+              admissionNumber: selectedStudentRecord.admissionNumber,
+              studentName: selectedStudentRecord.studentName,
+              currentGrade: selectedStudentRecord.currentGrade,
+              currentSection: selectedStudentRecord.currentSection || "A",
+              currentAcademicYear: selectedStudentRecord.currentAcademicYear,
+              currentRollNumber: selectedStudentRecord.currentRollNumber,
+              status: selectedStudentRecord.status,
+              guardianName: selectedStudentRecord.guardianName,
+              guardianPhone: selectedStudentRecord.guardianPhone,
+            }
+          : null,
+        attendanceSummary: dossier
+          ? summarizeAttendanceRecords(dossier.attendanceRecords)
+          : emptyAttendanceSummary(),
+        examResults: enrichment.examResults,
+        publishedExamSchedules: enrichment.publishedExamSchedules,
+        homework: (dossier?.homeworkItems ?? []).map((h) => ({
+          id: h.id,
+          subject: h.subject,
+          title: h.title,
+          dueDate: h.dueDate,
+          status: h.status,
+        })),
+        feeSummary: enrichment.feeSummary,
         communications: [],
         teachers: [],
+        upcomingEvents: visibleEvents.map((ev) => ({
+          id: ev.id,
+          title: ev.title,
+          eventType: ev.eventType,
+          startDate: ev.startDate,
+          startTime: ev.startTime ?? null,
+          endTime: ev.endTime ?? null,
+          venue: ev.venue ?? null,
+          description: ev.description ?? null,
+          classScope: ev.classScope ?? null,
+        })),
+        timetableSlots: publishedSlots,
+        notifications: enrichment.notifications,
+        helpdeskRequests: enrichment.helpdeskRequests,
       };
     }
 
@@ -529,9 +1079,17 @@ export const portalService = {
           activeLink.student,
           isPreviewMode ? "PARENT" : actor.role,
         );
+        const enrichment = await buildPortalEnrichment({
+          actor,
+          studentId: activeLink.student.id,
+          className: activeLink.student.currentGrade,
+          baseExamResults: subDetails.examResults,
+          baseFeeSummary: subDetails.feeSummary,
+        });
         return {
           linked: true,
           isPreviewMode,
+          schoolInfo: enrichment.schoolInfo,
           guardian: {
             id: guardian.id,
             fullName: guardian.fullName,
@@ -552,9 +1110,10 @@ export const portalService = {
             guardianPhone: activeLink.student.guardianPhone,
           },
           attendanceSummary: subDetails.attendanceSummary,
-          examResults: subDetails.examResults,
+          examResults: enrichment.examResults,
+          publishedExamSchedules: enrichment.publishedExamSchedules,
           homework: subDetails.homework,
-          feeSummary: subDetails.feeSummary,
+          feeSummary: enrichment.feeSummary,
           communications: commRows.map((c) => ({
             id: c.id,
             senderName: c.senderName,
@@ -572,6 +1131,8 @@ export const portalService = {
           })),
           upcomingEvents: subDetails.upcomingEvents,
           timetableSlots: subDetails.timetableSlots,
+          notifications: enrichment.notifications,
+          helpdeskRequests: enrichment.helpdeskRequests,
         };
       });
     } catch (err) {
@@ -813,5 +1374,117 @@ export const portalService = {
         upcomingEvents: [],
       };
     }
+  },
+
+  async createHelpdeskRequest(
+    actor: PortalActorContext,
+    input: {
+      studentId?: string | null;
+      category: PortalHelpdeskCategory;
+      subject: string;
+      message: string;
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    let resolvedStudentName: string | null = null;
+
+    if (input.studentId) {
+      const studentSnap = await studentRepository.getSnapshot(actor.schoolId);
+      const match = studentSnap.students.find((s) => s.id === input.studentId);
+      if (!match) {
+        throw new AuthorizationError("Student not found in your school workspace.");
+      }
+      if (!isLeadership) {
+        const actorEmail = (actor.email ?? "").trim().toLowerCase();
+        const actorPhone = (actor.phone ?? "").trim();
+        if (upperRole === "STUDENT") {
+          const owns =
+            (actorEmail && match.email && match.email.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && match.phone && match.phone.trim() === actorPhone);
+          if (!owns) {
+            throw new AuthorizationError("Forbidden: You may only submit helpdesk requests for your own profile.");
+          }
+        } else if (upperRole === "PARENT" || upperRole === "GUARDIAN") {
+          const parentSnap = await parentRepository.getSnapshot(actor.schoolId);
+          const linkedByParentRepo = parentSnap.guardians.some(
+            (g) =>
+              (g.userId === actor.userId ||
+                (actorEmail && g.email && g.email.trim().toLowerCase() === actorEmail) ||
+                (actorPhone && g.phone && g.phone.trim() === actorPhone)) &&
+              g.wards.some((w) => w.studentId === match.id),
+          );
+          const linkedByStudentRow =
+            (actorEmail && match.guardianEmail && match.guardianEmail.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && match.guardianPhone && match.guardianPhone.trim() === actorPhone);
+          if (!linkedByParentRepo && !linkedByStudentRow) {
+            throw new AuthorizationError("Forbidden: You may only submit requests for your linked children.");
+          }
+        }
+      }
+      resolvedStudentName = match.studentName;
+    }
+
+    const ticket = await portalCoreStore.createHelpdeskRequest({
+      schoolId: actor.schoolId,
+      requesterUserId: actor.userId,
+      requesterRole: actor.role,
+      requesterName: actor.userName,
+      studentId: input.studentId ?? null,
+      studentName: resolvedStudentName,
+      category: input.category,
+      subject: input.subject,
+      message: input.message,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_HELPDESK_CREATED",
+      entityType: "portal_helpdesk",
+      entityId: ticket.id,
+      details: { category: ticket.category, role: actor.role },
+    });
+
+    return ticket;
+  },
+
+  async updateHelpdeskStatus(
+    actor: PortalActorContext,
+    input: {
+      requestId: string;
+      status: PortalHelpdeskStatus;
+      replyNote?: string | null;
+    },
+  ) {
+    if (!isSchoolLeadership(actor.role) && actor.role.toUpperCase() !== "STAFF") {
+      throw new AuthorizationError("Only School Administrators or Staff can update helpdesk ticket status.");
+    }
+    const updated = await portalCoreStore.updateHelpdeskStatus({
+      schoolId: actor.schoolId,
+      requestId: input.requestId,
+      status: input.status,
+      replyNote: input.replyNote,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_HELPDESK_UPDATED",
+      entityType: "portal_helpdesk",
+      entityId: updated.id,
+      details: { status: updated.status },
+    });
+    return updated;
+  },
+
+  async markNotificationsRead(
+    actor: PortalActorContext,
+    notificationId?: string | null,
+  ) {
+    await portalCoreStore.markNotificationsRead({
+      schoolId: actor.schoolId,
+      userId: actor.userId,
+      notificationId,
+    });
   },
 };

@@ -17,6 +17,11 @@ import {
   PortalTimetableWidget,
   PortalUpcomingEventsWidget,
 } from "./portal-events-timetable-widgets";
+import {
+  PortalExamScheduleCard,
+  PortalNotificationsAndHelpdeskPanel,
+  PortalSchoolInfoBanner,
+} from "./portal-core-widgets";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
@@ -52,6 +57,7 @@ export function ParentPortalView({
 
   return (
     <div className="space-y-6">
+      <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
       {/* Linked Children Switcher */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3.5`}>
         <div>
@@ -271,6 +277,8 @@ export function ParentPortalView({
               slots={data.timetableSlots ?? []}
             />
 
+            <PortalExamScheduleCard schedules={data.publishedExamSchedules ?? []} />
+
             <section className={`${CARD} lg:col-span-2`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -321,6 +329,13 @@ export function ParentPortalView({
               )}
             </section>
           </div>
+
+          <PortalNotificationsAndHelpdeskPanel
+            portalType="parent"
+            studentId={child.id}
+            initialNotifications={data.notifications ?? []}
+            initialRequests={data.helpdeskRequests ?? []}
+          />
         </>
       ) : (
         <div className={`${CARD} text-center py-8 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>

@@ -54,6 +54,51 @@ export interface TeacherGuardianLinkRecord {
   linkedAt: string;
 }
 
+export type TeacherDocumentCategory =
+  | "QUALIFICATION_CERTIFICATE"
+  | "EXPERIENCE_LETTER"
+  | "ID_PROOF"
+  | "APPOINTMENT_LETTER"
+  | "RESUME"
+  | "OTHER";
+
+export interface TeacherDocumentSummary {
+  id: string;
+  teacherId: string;
+  title: string;
+  category: TeacherDocumentCategory;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedByName: string;
+  uploadedAt: string;
+}
+
+export interface TeacherEmploymentDetails {
+  employmentType: string | null;
+  specialization: string | null;
+  institution: string | null;
+  yearOfPassing: string | null;
+  percentageOrCgpa: string | null;
+  workLocation: string | null;
+  previousOrganization: string | null;
+  teacherRole: string | null;
+  hodDepartment: string | null;
+  timetableGroup: string | null;
+}
+
+export interface TeacherTimetableSlotSummary {
+  id: string;
+  className: string;
+  sectionName: string;
+  dayOfWeek: string;
+  periodNumber: number;
+  startTime: string;
+  endTime: string;
+  subjectName: string;
+  roomNumber: string | null;
+}
+
 export interface TeacherRecord {
   id: string;
   schoolId: string;
@@ -76,6 +121,9 @@ export interface TeacherRecord {
   notes: string | null;
   studentLinks?: TeacherStudentLinkRecord[];
   guardianLinks?: TeacherGuardianLinkRecord[];
+  documents?: TeacherDocumentSummary[];
+  employmentDetails?: TeacherEmploymentDetails | null;
+  timetableSlots?: TeacherTimetableSlotSummary[];
   createdAt: string;
   updatedAt: string;
 }

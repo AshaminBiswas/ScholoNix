@@ -203,6 +203,18 @@ export const processStaffExitSchema = z.object({
   clearanceDone: z.boolean().default(true),
 });
 
+export const upsertDepartmentRecordSchema = z.object({
+  id: z.string().trim().optional(),
+  departmentName: CLEAN_TEXT(80),
+  designations: z
+    .array(CLEAN_TEXT(80))
+    .min(1, "Provide at least one designation for this department.")
+    .max(30),
+  headOfDepartment: OPT_TEXT(120),
+  description: OPT_TEXT(300),
+});
+
+export type UpsertDepartmentRecordInput = z.infer<typeof upsertDepartmentRecordSchema>;
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 export type BulkImportStaffInput = z.infer<typeof bulkImportStaffSchema>;

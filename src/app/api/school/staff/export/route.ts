@@ -9,7 +9,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "staff",
+      requiredPermission: "staff:export",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     authorize(

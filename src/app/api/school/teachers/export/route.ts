@@ -11,7 +11,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:export",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const filters = parseTeacherFiltersFromUrl(new URL(req.url));

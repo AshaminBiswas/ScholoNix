@@ -1015,6 +1015,27 @@ class TeacherRepository extends BaseTenantRepository {
             }
           }
 
+          if (userId) {
+            await (tx as any).user
+              .update({
+                where: { id: userId },
+                data: {
+                  status:
+                    action === "ACTIVATE"
+                      ? "ACTIVE"
+                      : action === "SUSPEND"
+                        ? "SUSPENDED"
+                        : "PENDING_VERIFICATION",
+                },
+              })
+              .catch(() => {});
+            if (action === "SUSPEND") {
+              await (tx as any).session
+                .deleteMany({ where: { userId } })
+                .catch(() => {});
+            }
+          }
+
           const row = await (tx as any).teacherProfile.update({
             where: { id: teacherId },
             data: { userId, portalStatus: targetStatus },

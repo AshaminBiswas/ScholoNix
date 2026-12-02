@@ -382,4 +382,15 @@ export interface StaffWorkspaceSnapshot {
   performanceReviews?: StaffPerformanceReviewRecord[];
   statusHistory?: StaffStatusHistoryRecord[];
   departments: string[];
+  departmentCatalog?: StaffDepartmentDesignationRecord[];
+}
+
+export interface StaffDepartmentDesignationRecord {
+  id: string;
+  schoolId: string;
+  departmentName: string;
+  designations: string[];
+  headOfDepartment: string | null;
+  description: string | null;
+  updatedAt: string;
 }

@@ -90,9 +90,68 @@ export function canRoleAccessPortal(role: string | undefined | null, portal: Sch
   return false;
 }
 
+export type PortalHelpdeskCategory =
+  | "ATTENDANCE"
+  | "EXAMS"
+  | "FEES"
+  | "TIMETABLE"
+  | "TRANSPORT"
+  | "GENERAL";
+
+export type PortalHelpdeskStatus = "OPEN" | "IN_REVIEW" | "RESOLVED";
+
+export interface PortalHelpdeskRequestItem {
+  id: string;
+  schoolId: string;
+  requesterUserId: string;
+  requesterRole: string;
+  requesterName: string;
+  studentId: string | null;
+  studentName: string | null;
+  category: PortalHelpdeskCategory;
+  subject: string;
+  message: string;
+  status: PortalHelpdeskStatus;
+  replyNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PortalNotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  category: string;
+  createdAt: string;
+  isRead: boolean;
+}
+
+export interface PortalSchoolInfoSummary {
+  name: string;
+  code: string;
+  category: string;
+  affiliationBoard: string;
+  city: string;
+  state: string;
+}
+
+export interface PortalExamScheduleItem {
+  id: string;
+  examId: string;
+  examTitle: string;
+  term: string;
+  subjectName: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomName: string | null;
+  maxMarks: number;
+}
+
 export interface StudentPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
   studentOptions?: Array<{ id: string; studentName: string; grade: string; section: string }>;
   student: {
     id: string;
@@ -173,11 +232,15 @@ export interface StudentPortalPayload {
     teacherName: string | null;
     roomNumber: string | null;
   }>;
+  publishedExamSchedules?: PortalExamScheduleItem[];
+  notifications?: PortalNotificationItem[];
+  helpdeskRequests?: PortalHelpdeskRequestItem[];
 }
 
 export interface ParentPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
   guardian: {
     id: string;
     fullName: string;
@@ -224,6 +287,9 @@ export interface ParentPortalPayload {
     classScope?: string | null;
   }>;
   timetableSlots?: StudentPortalPayload["timetableSlots"];
+  publishedExamSchedules?: PortalExamScheduleItem[];
+  notifications?: PortalNotificationItem[];
+  helpdeskRequests?: PortalHelpdeskRequestItem[];
 }
 
 export interface TeacherPortalPayload {

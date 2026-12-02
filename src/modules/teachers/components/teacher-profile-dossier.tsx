@@ -8,20 +8,29 @@ import {
   Award,
   BookOpen,
   Calendar,
+  CalendarClock,
+  Download,
   Edit3,
+  FileText,
   Layers,
   Mail,
   Phone,
+  Plus,
   ShieldCheck,
+  Trash2,
   UserCheck,
   Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import type {
+  TeacherDocumentCategory,
+  TeacherDocumentSummary,
+  TeacherEmploymentDetails,
   TeacherGuardianLinkRecord,
   TeacherRecord,
   TeacherStudentLinkRecord,
+  TeacherTimetableSlotSummary,
 } from "../types";
 
 interface TeacherProfileDossierProps {
@@ -85,28 +94,108 @@ export function TeacherProfileDossier({
   const [guardianLinks, setGuardianLinks] = useState<TeacherGuardianLinkRecord[]>(
     teacher.guardianLinks ?? [],
   );
+  const [documents, setDocuments] = useState<TeacherDocumentSummary[]>(
+    teacher.documents ?? [],
+  );
+  const [employmentDetails, setEmploymentDetails] = useState<TeacherEmploymentDetails | null>(
+    teacher.employmentDetails ?? null,
+  );
+  const [timetableSlots, setTimetableSlots] = useState<TeacherTimetableSlotSummary[]>(
+    teacher.timetableSlots ?? [],
+  );
+  const [docTitle, setDocTitle] = useState("");
+  const [docCategory, setDocCategory] = useState<TeacherDocumentCategory>("QUALIFICATION_CERTIFICATE");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docBusy, setDocBusy] = useState(false);
+  const [docMessage, setDocMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setStudentLinks(teacher.studentLinks ?? []);
     setGuardianLinks(teacher.guardianLinks ?? []);
-  }, [teacher.id, teacher.studentLinks, teacher.guardianLinks]);
+    setDocuments(teacher.documents ?? []);
+    setEmploymentDetails(teacher.employmentDetails ?? null);
+    setTimetableSlots(teacher.timetableSlots ?? []);
+  }, [
+    teacher.id,
+    teacher.studentLinks,
+    teacher.guardianLinks,
+    teacher.documents,
+    teacher.employmentDetails,
+    teacher.timetableSlots,
+  ]);
 
   useEffect(() => {
-    if (teacher.studentLinks !== undefined && teacher.guardianLinks !== undefined) return;
+    if (
+      teacher.studentLinks !== undefined &&
+      teacher.guardianLinks !== undefined &&
+      teacher.documents !== undefined
+    ) {
+      return;
+    }
     if (typeof fetch !== "function") return;
     let active = true;
-    fetch(`/api/school/teachers/${teacher.id}/links`)
+    fetch(`/api/school/teachers/${teacher.id}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!active || !data?.success) return;
-        if (Array.isArray(data.studentLinks)) setStudentLinks(data.studentLinks);
-        if (Array.isArray(data.guardianLinks)) setGuardianLinks(data.guardianLinks);
+        if (!active || !data?.success || !data.teacher) return;
+        const full = data.teacher as TeacherRecord;
+        if (Array.isArray(full.studentLinks)) setStudentLinks(full.studentLinks);
+        if (Array.isArray(full.guardianLinks)) setGuardianLinks(full.guardianLinks);
+        if (Array.isArray(full.documents)) setDocuments(full.documents);
+        if (full.employmentDetails !== undefined) setEmploymentDetails(full.employmentDetails);
+        if (Array.isArray(full.timetableSlots)) setTimetableSlots(full.timetableSlots);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [teacher.id, teacher.studentLinks, teacher.guardianLinks]);
+  }, [teacher.id, teacher.studentLinks, teacher.guardianLinks, teacher.documents]);
+
+  const handleUploadDocument = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!docFile || !docTitle.trim()) return;
+    setDocBusy(true);
+    setDocMessage(null);
+    try {
+      const fd = new FormData();
+      fd.set("title", docTitle.trim());
+      fd.set("category", docCategory);
+      fd.set("file", docFile);
+      const res = await fetch(`/api/school/teachers/${teacher.id}/documents`, {
+        method: "POST",
+        body: fd,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.document) {
+        setDocMessage(json?.error?.message || "Failed to upload document.");
+        return;
+      }
+      setDocuments((prev) => [json.document as TeacherDocumentSummary, ...prev]);
+      setDocTitle("");
+      setDocFile(null);
+      setDocMessage("Document uploaded securely.");
+    } catch {
+      setDocMessage("Network error uploading teacher document.");
+    } finally {
+      setDocBusy(false);
+    }
+  };
+
+  const handleDeleteDocument = async (documentId: string) => {
+    setDocBusy(true);
+    setDocMessage(null);
+    try {
+      const res = await fetch(
+        `/api/school/teachers/${teacher.id}/documents?documentId=${encodeURIComponent(documentId)}`,
+        { method: "DELETE" },
+      );
+      if (res.ok) {
+        setDocuments((prev) => prev.filter((d) => d.id !== documentId));
+      }
+    } finally {
+      setDocBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -295,6 +384,31 @@ export function TeacherProfileDossier({
                   : "Not specified"}
               </dd>
             </div>
+            {employmentDetails?.employmentType && (
+              <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+                <Layers className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                  Employment
+                </dt>
+                <dd>
+                  {employmentDetails.employmentType}
+                  {employmentDetails.workLocation ? ` · ${employmentDetails.workLocation}` : ""}
+                </dd>
+              </div>
+            )}
+            {employmentDetails?.institution && (
+              <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
+                <Award className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
+                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                  University
+                </dt>
+                <dd>
+                  {employmentDetails.institution}
+                  {employmentDetails.yearOfPassing ? ` (${employmentDetails.yearOfPassing})` : ""}
+                  {employmentDetails.specialization ? ` · ${employmentDetails.specialization}` : ""}
+                </dd>
+              </div>
+            )}
           </dl>
 
           <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
@@ -410,7 +524,142 @@ export function TeacherProfileDossier({
               </table>
             </div>
           )}
+
+          {/* Timetable Allocations Preview */}
+          <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+            <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#E2E6FA]">
+              <CalendarClock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              Scheduled Timetable Periods ({timetableSlots.length})
+            </h4>
+            {timetableSlots.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+                No weekday timetable periods mapped to this faculty member yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {timetableSlots.slice(0, 8).map((slot) => (
+                  <div
+                    key={slot.id}
+                    className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                  >
+                    <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                      {slot.dayOfWeek} P{slot.periodNumber} &middot; {slot.subjectName}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                      {slot.className}-{slot.sectionName} &middot; {slot.startTime}&ndash;{slot.endTime}
+                      {slot.roomNumber ? ` · Room ${slot.roomNumber}` : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+      </div>
+
+      {/* Teacher Document Uploads Vault */}
+      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              Teacher Documents &amp; Credentials Vault
+            </h3>
+          </div>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+            {documents.length} Uploaded
+          </span>
+        </div>
+
+        {docMessage && (
+          <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">{docMessage}</p>
+        )}
+
+        {permissions.canWrite && (
+          <form
+            onSubmit={handleUploadDocument}
+            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+          >
+            <input
+              type="text"
+              required
+              value={docTitle}
+              onChange={(e) => setDocTitle(e.target.value)}
+              placeholder="Document title (e.g. M.Sc. Degree)"
+              className="sm:col-span-4 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            />
+            <select
+              value={docCategory}
+              onChange={(e) => setDocCategory(e.target.value as TeacherDocumentCategory)}
+              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            >
+              <option value="QUALIFICATION_CERTIFICATE">Qualification Cert</option>
+              <option value="EXPERIENCE_LETTER">Experience Letter</option>
+              <option value="ID_PROOF">ID Proof</option>
+              <option value="APPOINTMENT_LETTER">Appointment Letter</option>
+              <option value="RESUME">Resume / CV</option>
+              <option value="OTHER">Other Document</option>
+            </select>
+            <input
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
+              onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+              className="sm:col-span-3 text-xs text-slate-700 dark:text-[#D5DBFA]"
+            />
+            <button
+              type="submit"
+              disabled={docBusy || !docFile}
+              className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Upload</span>
+            </button>
+          </form>
+        )}
+
+        {documents.length === 0 ? (
+          <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+            No documents uploaded yet for this teacher. Upload certificates, ID proof, or appointment letters above.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {documents.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-slate-900 dark:text-[#F3F5FF]">
+                    {doc.title}
+                  </p>
+                  <p className="truncate text-[10px] text-slate-500 dark:text-[#9CA5C7]">
+                    {doc.category.replace(/_/g, " ")} &middot; {Math.max(1, Math.round(doc.sizeBytes / 1024))} KB
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <a
+                    href={`/api/school/teachers/${teacher.id}/documents?documentId=${encodeURIComponent(doc.id)}&download=1`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    <span>Get</span>
+                  </a>
+                  {permissions.canWrite && (
+                    <button
+                      type="button"
+                      disabled={docBusy}
+                      aria-label={`Delete ${doc.title}`}
+                      onClick={() => void handleDeleteDocument(doc.id)}
+                      className="rounded-lg border border-rose-200 p-1 text-rose-600 hover:bg-rose-50 dark:border-rose-800/70 dark:text-rose-400"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Linked Students & Parents Directory */}

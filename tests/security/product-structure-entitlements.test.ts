@@ -124,21 +124,31 @@ describe("Product Structure: Plan Engine, Feature Engine, 4 Portals & 3-Layer Se
     expect(buildPortalPath("sc_abc", resolvePrimaryPortalForRole("SCHOOL_ADMIN"))).toBe("/sc_abc");
   });
 
-  it("enforces Feature Engine entitlements (Essential locks Student/Parent portal, Professional unlocks them, Custom overrides work)", async () => {
+  it("enforces Feature Engine entitlements (Essential includes Starter Portals, locks Enterprise API, and Custom overrides unlock it)", async () => {
     const essentialTenant = await seedTenantWithUsers("ESSENTIAL");
 
-    // On Essential plan, Student & Parent Portals are disabled in Feature Engine
-    const lockedStudentRes = await portalApiGet(
+    // Starter/Essential plan now entitles Student & Parent Portals
+    const starterStudentRes = await portalApiGet(
       new NextRequest("http://localhost/api/school/portals/student", {
         headers: { cookie: essentialTenant.student.cookieHeader },
       }),
       { params: Promise.resolve({ portal: "student" }) },
     );
-    expect(lockedStudentRes.status).toBe(403);
-    const lockedJson = await lockedStudentRes.json();
-    expect(lockedJson.error.code).toBe("FEATURE_NOT_ENTITLED");
+    expect(starterStudentRes.status).toBe(200);
 
-    // Company Admin upgrades/overrides tenant to CUSTOM with portalStudent unlocked
+    const starterEntRes = await portalApiGet(
+      new NextRequest("http://localhost/api/school/portals/entitlements", {
+        headers: { cookie: essentialTenant.adminCookie },
+      }),
+      { params: Promise.resolve({ portal: "entitlements" }) },
+    );
+    expect(starterEntRes.status).toBe(200);
+    const starterEntJson = await starterEntRes.json();
+    expect(starterEntJson.entitlements.modules.portalStudent).toBe(true);
+    expect(starterEntJson.entitlements.modules.portalParent).toBe(true);
+    expect(starterEntJson.entitlements.modules.apiAccess).toBe(false);
+
+    // Company Admin upgrades/overrides tenant to CUSTOM with Enterprise API unlocked
     const feSnapRes = await featureEngineGet(
       new NextRequest("http://localhost/api/platform/feature-engine", {
         headers: { cookie: essentialTenant.superAdminCookie },
@@ -164,8 +174,7 @@ describe("Product Structure: Plan Engine, Feature Engine, 4 Portals & 3-Layer Se
           planCode: "custom",
           maxStudentsLimit: 1200,
           featureOverrides: {
-            portalStudent: true,
-            portalParent: true,
+            apiAccess: true,
           },
           notes: "Bespoke Custom upgrade",
         }),
@@ -173,14 +182,14 @@ describe("Product Structure: Plan Engine, Feature Engine, 4 Portals & 3-Layer Se
     );
     expect(overrideRes.status).toBe(200);
 
-    // Student Portal is now unlocked for this tenant's STUDENT user!
-    const unlockedStudentRes = await portalApiGet(
-      new NextRequest("http://localhost/api/school/portals/student", {
-        headers: { cookie: essentialTenant.student.cookieHeader },
+    const updatedEntRes = await portalApiGet(
+      new NextRequest("http://localhost/api/school/portals/entitlements", {
+        headers: { cookie: essentialTenant.adminCookie },
       }),
-      { params: Promise.resolve({ portal: "student" }) },
+      { params: Promise.resolve({ portal: "entitlements" }) },
     );
-    expect(unlockedStudentRes.status).toBe(200);
+    const updatedEntJson = await updatedEntRes.json();
+    expect(updatedEntJson.entitlements.modules.apiAccess).toBe(true);
   });
 
   it("enforces Role & Portal Isolation, Login portal redirect, and Tenant Quotas", async () => {

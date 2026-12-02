@@ -23,6 +23,10 @@ import type {
   UpdateTeacherInput,
 } from "@/modules/teachers/schemas";
 import { teacherRepository } from "./teacher-repository";
+import { teacherDirectoryStore } from "./teacher-directory-store";
+import { academicStructureStore } from "./academic-structure-store";
+import type { UploadTeacherDocumentInput } from "@/modules/teachers/document-schemas";
+import type { TeacherDocumentSummary } from "@/modules/teachers/types";
 
 export interface TeacherActorContext {
   userId: string;
@@ -81,9 +85,47 @@ export const teacherService = {
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "teachers:read",
     );
-    return teacherRepository.getTeacherById(actor.schoolId, teacherId, {
-      asPlatformAdmin: isPlatformRole(actor.role),
-    });
+    const [teacher, meta, structure] = await Promise.all([
+      teacherRepository.getTeacherById(actor.schoolId, teacherId, {
+        asPlatformAdmin: isPlatformRole(actor.role),
+      }),
+      teacherDirectoryStore.getTeacherMetadata(actor.schoolId, teacherId),
+      academicStructureStore.getState(actor.schoolId),
+    ]);
+
+    const normalizedTeacherName = teacher.fullName.trim().toLowerCase();
+    const allocationKeys = new Set(
+      teacher.allocations.map(
+        (a) =>
+          `${a.className.trim().toLowerCase()}::${a.sectionName.trim().toLowerCase()}::${(a.subjectName ?? "").trim().toLowerCase()}`,
+      ),
+    );
+    const timetableSlots = structure.timetable.slots
+      .filter((slot) => {
+        if (slot.teacherName && slot.teacherName.trim().toLowerCase() === normalizedTeacherName) {
+          return true;
+        }
+        const key = `${slot.className.trim().toLowerCase()}::${slot.sectionName.trim().toLowerCase()}::${slot.subjectName.trim().toLowerCase()}`;
+        return allocationKeys.has(key);
+      })
+      .map((slot) => ({
+        id: slot.id,
+        className: slot.className,
+        sectionName: slot.sectionName,
+        dayOfWeek: slot.dayOfWeek,
+        periodNumber: slot.periodNumber,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        subjectName: slot.subjectName,
+        roomNumber: slot.roomNumber,
+      }));
+
+    return {
+      ...teacher,
+      documents: meta.documents,
+      employmentDetails: meta.employmentDetails,
+      timetableSlots,
+    };
   },
 
   async createTeacher(
@@ -97,6 +139,21 @@ export const teacherService = {
     const teacher = await teacherRepository.createTeacher(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
+
+    if (input.profileDetails) {
+      await teacherDirectoryStore.saveEmploymentDetails(actor.schoolId, teacher.id, {
+        employmentType: input.profileDetails.employmentType ?? null,
+        specialization: input.profileDetails.specialization ?? null,
+        institution: input.profileDetails.institution ?? null,
+        yearOfPassing: input.profileDetails.yearOfPassing ?? null,
+        percentageOrCgpa: input.profileDetails.percentageOrCgpa ?? null,
+        workLocation: input.profileDetails.workLocation ?? null,
+        previousOrganization: input.profileDetails.previousOrganization ?? null,
+        teacherRole: input.profileDetails.teacherRole ?? null,
+        hodDepartment: input.profileDetails.hodDepartment ?? null,
+        timetableGroup: input.profileDetails.timetableGroup ?? null,
+      });
+    }
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -296,6 +353,91 @@ export const teacherService = {
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
       details: { exportedCount },
+    });
+  },
+
+  async listTeacherDocuments(
+    actor: TeacherActorContext,
+    teacherId: string,
+  ): Promise<TeacherDocumentSummary[]> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:read",
+    );
+    await teacherRepository.getTeacherById(actor.schoolId, teacherId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    return teacherDirectoryStore.listDocuments(actor.schoolId, teacherId);
+  },
+
+  async getTeacherDocumentBinary(
+    actor: TeacherActorContext,
+    teacherId: string,
+    documentId: string,
+  ) {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:read",
+    );
+    await teacherRepository.getTeacherById(actor.schoolId, teacherId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    return teacherDirectoryStore.getDocumentBinary(actor.schoolId, teacherId, documentId);
+  },
+
+  async uploadTeacherDocument(
+    actor: TeacherActorContext,
+    teacherId: string,
+    input: UploadTeacherDocumentInput,
+  ): Promise<TeacherDocumentSummary> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:write",
+    );
+    await teacherRepository.getTeacherById(actor.schoolId, teacherId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    const doc = await teacherDirectoryStore.uploadDocument({
+      schoolId: actor.schoolId,
+      teacherId,
+      uploadedByName: actor.userName,
+      input,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_DOCUMENT_UPLOADED",
+      entityType: "teacher_documents",
+      entityId: doc.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { teacherId, category: doc.category, fileName: doc.fileName },
+    });
+    return doc;
+  },
+
+  async deleteTeacherDocument(
+    actor: TeacherActorContext,
+    teacherId: string,
+    documentId: string,
+  ): Promise<void> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "teachers:write",
+    );
+    await teacherRepository.getTeacherById(actor.schoolId, teacherId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    await teacherDirectoryStore.deleteDocument(actor.schoolId, teacherId, documentId);
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_DOCUMENT_DELETED",
+      entityType: "teacher_documents",
+      entityId: documentId,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { teacherId },
     });
   },
 };

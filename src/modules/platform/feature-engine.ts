@@ -306,6 +306,8 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "reportsExport",
       "portalAdmin",
       "portalTeacher",
+      "portalParent",
+      "portalStudent",
     ]),
   },
   PROFESSIONAL: {

@@ -42,6 +42,9 @@ import type {
   UpsertShiftInput,
 } from "@/modules/staff/schemas";
 import { staffRepository } from "./staff-repository";
+import { teacherDirectoryStore } from "./teacher-directory-store";
+import type { UpsertDepartmentRecordInput } from "@/modules/staff/schemas";
+import type { StaffDepartmentDesignationRecord } from "@/modules/staff/types";
 
 export interface StaffActorContext {
   userId: string;
@@ -96,10 +99,13 @@ export const staffService = {
     authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
 
     const asPlatformAdmin = isPlatformRole(actor.role);
-    const rawSnapshot = await staffRepository.getSnapshot(actor.schoolId, {
-      asPlatformAdmin,
-      attendanceDate: options?.attendanceDate,
-    });
+    const [rawSnapshot, departmentCatalog] = await Promise.all([
+      staffRepository.getSnapshot(actor.schoolId, {
+        asPlatformAdmin,
+        attendanceDate: options?.attendanceDate,
+      }),
+      teacherDirectoryStore.getDepartmentCatalog(actor.schoolId),
+    ]);
 
     const paged = filters
       ? await staffRepository.queryPaginatedDirectory(actor.schoolId, filters, { asPlatformAdmin })
@@ -136,6 +142,7 @@ export const staffService = {
       },
       salaryStructures: canReadPayroll ? rawSnapshot.salaryStructures : [],
       payrollRuns: canReadPayroll ? rawSnapshot.payrollRuns : [],
+      departmentCatalog,
     };
 
     const analytics = computeStaffAnalytics({
@@ -620,5 +627,34 @@ export const staffService = {
       details: { staffId: review.staffId, rating: review.rating },
     });
     return review;
+  },
+
+  async listDepartments(actor: StaffActorContext): Promise<StaffDepartmentDesignationRecord[]> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:read");
+    return teacherDirectoryStore.getDepartmentCatalog(actor.schoolId);
+  },
+
+  async upsertDepartmentRecord(
+    actor: StaffActorContext,
+    input: UpsertDepartmentRecordInput,
+  ): Promise<StaffDepartmentDesignationRecord> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
+    const rec = await teacherDirectoryStore.upsertDepartmentRecord(actor.schoolId, input);
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "STAFF_DEPARTMENT_UPDATED",
+      entityType: "staff_departments",
+      entityId: rec.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { departmentName: rec.departmentName, designationsCount: rec.designations.length },
+    });
+    return rec;
+  },
+
+  async deleteDepartmentRecord(actor: StaffActorContext, id: string): Promise<void> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "staff:write");
+    await teacherDirectoryStore.deleteDepartmentRecord(actor.schoolId, id);
   },
 };

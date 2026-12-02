@@ -77,6 +77,7 @@ interface UploadedDocMeta {
   name: string;
   size: number;
   type: string;
+  file?: File;
 }
 
 interface WizardFormState {
@@ -544,7 +545,7 @@ export function AddTeacherWizard({
       ...prev,
       documents: {
         ...prev.documents,
-        [slot]: { name: file.name, size: file.size, type: file.type },
+        [slot]: { name: file.name, size: file.size, type: file.type, file },
       },
     }));
   };
@@ -982,6 +983,25 @@ export function AddTeacherWizard({
             created = { ...created, ...(portalJson.teacher as Partial<TeacherRecord>) };
           }
         }
+      }
+
+      const slotCategoryMap: Record<TeacherDocSlotKey, string> = {
+        aadhaarCard: "ID_PROOF",
+        highestQualificationCert: "QUALIFICATION_CERTIFICATE",
+        otherQualificationCert: "QUALIFICATION_CERTIFICATE",
+        experienceCert: "EXPERIENCE_LETTER",
+        otherDocument: "OTHER",
+      };
+      for (const [slotKey, meta] of Object.entries(form.documents)) {
+        if (!meta?.file) continue;
+        const fd = new FormData();
+        fd.set("title", meta.name);
+        fd.set("category", slotCategoryMap[slotKey as TeacherDocSlotKey] ?? "OTHER");
+        fd.set("file", meta.file);
+        await fetch(`/api/school/teachers/${created.id}/documents`, {
+          method: "POST",
+          body: fd,
+        }).catch(() => {});
       }
 
       setCreatedTeacher(created);

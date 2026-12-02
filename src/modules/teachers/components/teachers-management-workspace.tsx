@@ -33,6 +33,7 @@ import type {
 } from "../types";
 import { AddEditTeacherModal, AssignTeacherAllocationsModal } from "./teacher-modals";
 import { TeacherProfileDossier } from "./teacher-profile-dossier";
+import { StaffDirectoryCoreMicroStrip } from "@/modules/staff/components/staff-directory-core-micro-strip";
 
 interface TeachersManagementWorkspaceProps {
   initialSnapshot: TeacherWorkspaceSnapshot;
@@ -252,6 +253,15 @@ export function TeachersManagementWorkspace({
 
   return (
     <div className="space-y-6">
+      <StaffDirectoryCoreMicroStrip
+        schoolSlug={snapshot.schoolSlug}
+        mode="teachers"
+        totalStaffCount={analytics.kpis.totalTeachers}
+        teachersCount={analytics.kpis.totalTeachers}
+        activeAccountsCount={analytics.kpis.portalActivated}
+        departmentsCount={snapshot.departments.length}
+      />
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

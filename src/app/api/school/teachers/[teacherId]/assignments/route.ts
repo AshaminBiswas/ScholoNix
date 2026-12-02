@@ -11,7 +11,11 @@ export async function POST(
   context: { params: Promise<{ teacherId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:assign",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { teacherId } = await context.params;

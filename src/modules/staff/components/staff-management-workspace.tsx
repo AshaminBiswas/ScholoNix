@@ -70,6 +70,7 @@ import {
   StaffExitModal,
 } from "./staff-enterprise-panels";
 import { StaffProfileDossier } from "./staff-profile-dossier";
+import { StaffDirectoryCoreMicroStrip } from "./staff-directory-core-micro-strip";
 
 interface StaffManagementWorkspaceProps {
   initialSnapshot: StaffWorkspaceSnapshot;
@@ -400,6 +401,15 @@ export function StaffManagementWorkspace({
 
   return (
     <div className="space-y-6">
+      <StaffDirectoryCoreMicroStrip
+        schoolSlug={snapshot.schoolSlug}
+        mode="staff"
+        totalStaffCount={analytics.kpis.totalStaff}
+        teachersCount={snapshot.staff.filter((s) => s.staffCategory === "TEACHING").length}
+        activeAccountsCount={analytics.kpis.portalActivated}
+        departmentsCount={(snapshot.departmentCatalog ?? snapshot.departments).length}
+      />
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -840,6 +850,7 @@ export function StaffManagementWorkspace({
           branches={snapshot.branches ?? []}
           shifts={snapshot.shifts}
           departmentBreakdown={analytics.departmentBreakdown}
+          departmentCatalog={snapshot.departmentCatalog ?? []}
           canWrite={permissions.canWrite}
           onBranchSaved={(branch: SchoolBranchRecord) => {
             recompute({
@@ -850,6 +861,16 @@ export function StaffManagementWorkspace({
               ],
             });
             showToast(`Saved branch ${branch.name}`);
+          }}
+          onDepartmentCatalogUpdated={(list) => {
+            recompute({
+              ...snapshot,
+              departmentCatalog: list,
+              departments: Array.from(
+                new Set([...snapshot.departments, ...list.map((d) => d.departmentName)]),
+              ),
+            });
+            showToast("Updated department & designation catalog");
           }}
           onOpenNewShift={() => setShiftModalOpen(true)}
         />

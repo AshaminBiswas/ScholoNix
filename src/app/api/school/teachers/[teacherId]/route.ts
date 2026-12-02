@@ -11,7 +11,11 @@ export async function GET(
   context: { params: Promise<{ teacherId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:read",
+      allowedPortals: ["admin", "teacher"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { teacherId } = await context.params;
@@ -27,7 +31,11 @@ export async function PATCH(
   context: { params: Promise<{ teacherId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "teachers",
+      requiredPermission: "teachers:write",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { teacherId } = await context.params;

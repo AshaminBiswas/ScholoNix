@@ -11,7 +11,11 @@ export async function GET(
   { params }: { params: Promise<{ staffId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "staff",
+      requiredPermission: "staff:read",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { staffId } = await params;
@@ -27,7 +31,11 @@ export async function PATCH(
   { params }: { params: Promise<{ staffId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "staff",
+      requiredPermission: "staff:write",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { staffId } = await params;

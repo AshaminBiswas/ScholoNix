@@ -18,6 +18,7 @@ import {
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import type {
   SchoolBranchRecord,
+  StaffDepartmentDesignationRecord,
   StaffLeaveTransactionRecord,
   StaffMemberRecord,
   StaffPerformanceReviewRecord,
@@ -260,21 +261,69 @@ export function OrganizationBranchesPanel({
   branches,
   shifts,
   departmentBreakdown,
+  departmentCatalog = [],
   canWrite,
   onBranchSaved,
+  onDepartmentCatalogUpdated,
   onOpenNewShift,
 }: {
   branches: SchoolBranchRecord[];
   shifts: StaffShiftRecord[];
   departmentBreakdown: Array<{ department: string; totalStaff: number; activeStaff: number; categories: string[] }>;
+  departmentCatalog?: StaffDepartmentDesignationRecord[];
   canWrite: boolean;
   onBranchSaved: (branch: SchoolBranchRecord) => void;
+  onDepartmentCatalogUpdated?: (list: StaffDepartmentDesignationRecord[]) => void;
   onOpenNewShift: () => void;
 }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [city, setCity] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [deptName, setDeptName] = useState("");
+  const [designationsText, setDesignationsText] = useState("");
+  const [hodName, setHodName] = useState("");
+  const [deptBusy, setDeptBusy] = useState(false);
+
+  const handleSaveDepartment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const list = designationsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!deptName.trim() || list.length === 0) return;
+    setDeptBusy(true);
+    try {
+      const res = await fetch("/api/school/staff/departments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          departmentName: deptName.trim(),
+          designations: list,
+          headOfDepartment: hodName.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.department) {
+        const saved = json.department as StaffDepartmentDesignationRecord;
+        const nextList = [
+          saved,
+          ...departmentCatalog.filter(
+            (d) =>
+              d.id !== saved.id &&
+              d.departmentName.toLowerCase() !== saved.departmentName.toLowerCase(),
+          ),
+        ];
+        onDepartmentCatalogUpdated?.(nextList);
+        setDeptName("");
+        setDesignationsText("");
+        setHodName("");
+      }
+    } finally {
+      setDeptBusy(false);
+    }
+  };
 
   const handleAddBranch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -300,6 +349,91 @@ export function OrganizationBranchesPanel({
 
   return (
     <div className="space-y-5">
+      {/* Department & Designation Records Catalog */}
+      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              Staff Department &amp; Designation Records
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              Maintain canonical departments, designation titles, and department heads across teaching and support staff.
+            </p>
+          </div>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+            {departmentCatalog.length} Departments Configured
+          </span>
+        </div>
+
+        {canWrite && (
+          <form
+            onSubmit={handleSaveDepartment}
+            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+          >
+            <input
+              type="text"
+              required
+              value={deptName}
+              onChange={(e) => setDeptName(e.target.value)}
+              placeholder="Department name (e.g. Science)"
+              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            />
+            <input
+              type="text"
+              required
+              value={designationsText}
+              onChange={(e) => setDesignationsText(e.target.value)}
+              placeholder="Designations (comma separated: HOD, PGT, Lab Asst)"
+              className="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            />
+            <input
+              type="text"
+              value={hodName}
+              onChange={(e) => setHodName(e.target.value)}
+              placeholder="Dept Head (Optional)"
+              className="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            />
+            <button
+              type="submit"
+              disabled={deptBusy}
+              className="sm:col-span-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              Save Dept
+            </button>
+          </form>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {departmentCatalog.map((dept) => (
+            <div
+              key={dept.id}
+              className="rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                  {dept.departmentName}
+                </p>
+                {dept.headOfDepartment && (
+                  <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                    Head: {dept.headOfDepartment}
+                  </span>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {dept.designations.map((des) => (
+                  <span
+                    key={des}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#D5DBFA]"
+                  >
+                    {des}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
           <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
