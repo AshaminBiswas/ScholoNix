@@ -1,4 +1,13 @@
-export type AdmissionsTab = "overview" | "applications" | "enquiries" | "admitted" | "settings";
+export type AdmissionsTab =
+  | "overview"
+  | "enquiries"
+  | "new-admission"
+  | "applications"
+  | "id-cards"
+  | "archive"
+  | "documents"
+  | "admitted"
+  | "settings";
 
 export type AdmissionEnquiryStatusType =
   | "NEW"

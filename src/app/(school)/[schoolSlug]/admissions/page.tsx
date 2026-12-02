@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShieldAlert, DatabaseZap } from "lucide-react";
 import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { admissionsService } from "@/server/school/admissions-service";
+import { studentService } from "@/server/school/student-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -14,6 +15,7 @@ import { TenantServiceUnavailableView } from "@/modules/school/components/tenant
 import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { AdmissionsWorkspace } from "@/modules/school/admissions/components/admissions-workspace";
 import type { AdmissionsOverviewData, AdmissionsTab } from "@/modules/school/admissions/types";
+import type { StudentWorkspaceSnapshot } from "@/modules/students/types";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +26,12 @@ interface SchoolAdmissionsPageProps {
 
 const VALID_TABS = new Set<AdmissionsTab>([
   "overview",
-  "applications",
   "enquiries",
+  "new-admission",
+  "applications",
+  "id-cards",
+  "archive",
+  "documents",
   "admitted",
   "settings",
 ]);
@@ -127,21 +133,40 @@ export default async function SchoolAdmissionsPage({
     );
   }
 
+  const canReadStudents = hasPermission(
+    {
+      id: access.session.user.id,
+      role: access.session.user.role,
+      schoolId: access.school.id,
+    },
+    "students:read",
+  );
+
   let initialData: AdmissionsOverviewData | null = null;
+  let initialStudentSnapshot: StudentWorkspaceSnapshot | null = null;
   let loadErrorMessage: string | null = null;
 
+  const actorCtx = {
+    userId: access.session.user.id,
+    userName: access.session.user.name,
+    role: access.session.user.role,
+    schoolId: access.school.id,
+    schoolSlug: access.school.slug,
+    schoolName: access.school.name,
+  };
+
   try {
-    initialData = await admissionsService.getOverview(
-      {
-        userId: access.session.user.id,
-        userName: access.session.user.name,
-        role: access.session.user.role,
-        schoolId: access.school.id,
-        schoolSlug: access.school.slug,
-        schoolName: access.school.name,
-      },
-      initialSearch ? { search: initialSearch } : undefined,
-    );
+    const [overviewResult, studentResult] = await Promise.all([
+      admissionsService.getOverview(
+        actorCtx,
+        initialSearch ? { search: initialSearch } : undefined,
+      ),
+      canReadStudents
+        ? studentService.getDashboardData(actorCtx).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    initialData = overviewResult;
+    initialStudentSnapshot = studentResult?.snapshot ?? null;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Admissions service unavailable.";
     logger.error(
@@ -206,6 +231,7 @@ export default async function SchoolAdmissionsPage({
       user={user}
       initialData={initialData}
       initialTab={activeTab}
+      initialStudentSnapshot={initialStudentSnapshot}
       entitlements={access.entitlements}
     />
   );

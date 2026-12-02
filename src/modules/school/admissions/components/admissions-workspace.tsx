@@ -1,14 +1,27 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
-  Download,
-  Calendar,
-  CheckCircle2,
   AlertCircle,
+  CheckCircle2,
+  CheckSquare,
+  ChevronRight,
+  Download,
+  FolderOpen,
+  GraduationCap,
+  Headset,
+  History,
+  Home,
+  IdCard,
+  Settings,
+  ShieldCheck,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import {
   SchoolWorkspaceShell,
+  buildSchoolRoute,
   type SchoolShellSchool,
   type SchoolShellUser,
 } from "@/modules/school/components/school-workspace-shell";
@@ -16,38 +29,68 @@ import {
   DEFAULT_ENQUIRY_SOURCES,
   type AdmissionApplicationRecord,
   type AdmissionApplicationStatusType,
+  type AdmissionDocumentType,
   type AdmissionEnquiryRecord,
-  type AdmissionsDatePreset,
   type AdmissionsOverviewData,
   type AdmissionsOverviewFilters,
   type AdmissionsTab,
-  type AdmissionsTrendGranularity,
   type DocumentVerificationStatusType,
 } from "@/modules/school/admissions/types";
-import { AdmissionsKpisAndCharts } from "./admissions-kpis-and-charts";
-import { AdmissionsTable } from "./admissions-table";
-import { AdmissionsActivityAndNotes } from "./admissions-activity-and-notes";
+import type { StudentRecord, StudentWorkspaceSnapshot } from "@/modules/students/types";
+import { StudentIdCardsModal } from "@/modules/students/components/student-modals";
 import { ApplicationsManagementView } from "./applications-management-view";
 import { EnquiriesWorkspace } from "./enquiries/enquiries-workspace";
-import { AdmittedWorkspace } from "./admitted/admitted-workspace";
 import {
   AdmissionSettingsPanel,
   type AdmissionSettingsSavePayload,
 } from "./admission-settings-panel";
+import { ApplicationFormWizard } from "./application-form/application-form-wizard";
+import { AdmittedDocumentsTab } from "./admitted/admitted-documents-tab";
+import { ApplicationDetailModal, NewEnquiryModal } from "./admissions-modals";
+import { SisUnifiedStudentView } from "./sis-unified-student-view";
+import { SisArchiveAndHistoryTab, SisIdCardGenerationTab } from "./sis-sub-views";
 import {
-  ApplicationDetailModal,
-  NewEnquiryModal,
-} from "./admissions-modals";
-import { SisPlanMicroStrip } from "@/modules/students/components/sis-plan-micro-strip";
-import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
+  buildFallbackStudentSettings,
+  uploadAdmittedStudentDocument,
+  verifyAllStudentChecklistDocs,
+} from "../utils/admitted-api";
+import {
+  resolveEffectiveTenantEntitlements,
+  type EffectiveTenantEntitlements,
+} from "@/modules/platform/feature-engine";
 
 interface AdmissionsWorkspaceProps {
   school: SchoolShellSchool;
   user: SchoolShellUser;
   initialData: AdmissionsOverviewData;
   initialTab: AdmissionsTab;
+  initialStudentSnapshot?: StudentWorkspaceSnapshot | null;
   entitlements?: EffectiveTenantEntitlements;
 }
+
+const VALID_TABS = new Set<AdmissionsTab>([
+  "overview",
+  "enquiries",
+  "new-admission",
+  "applications",
+  "id-cards",
+  "archive",
+  "documents",
+  "admitted",
+  "settings",
+]);
+
+const TAB_BREADCRUMB_LABELS: Record<AdmissionsTab, string> = {
+  overview: "Student Information",
+  enquiries: "Admission Enquiries",
+  "new-admission": "New Admission",
+  applications: "Admission Checklist",
+  "id-cards": "ID Card Generation",
+  archive: "Student Archive & History",
+  admitted: "Student Archive & History",
+  documents: "Document Repository",
+  settings: "Admission Settings",
+};
 
 function buildFilterQueryString(filters: AdmissionsOverviewFilters, schoolSlug: string): string {
   const sp = new URLSearchParams();
@@ -73,6 +116,7 @@ export function AdmissionsWorkspace({
   user,
   initialData,
   initialTab,
+  initialStudentSnapshot = null,
   entitlements,
 }: AdmissionsWorkspaceProps) {
   const [data, setData] = useState<AdmissionsOverviewData>(initialData);
@@ -84,42 +128,45 @@ export function AdmissionsWorkspace({
     text: string;
   } | null>(null);
 
-  // Modals & full-form edit state
   const [newEnqOpen, setNewEnqOpen] = useState(false);
   const [inspectApp, setInspectApp] = useState<AdmissionApplicationRecord | null>(null);
   const [editingApp, setEditingApp] = useState<AdmissionApplicationRecord | null>(null);
   const [searchFocusNonce, setSearchFocusNonce] = useState(0);
+  const [idCardModalStudents, setIdCardModalStudents] = useState<StudentRecord[] | null>(null);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const filtersRef = useRef<AdmissionsOverviewFilters>(initialData.filters);
   const clientQueryCacheRef = useRef<Map<string, AdmissionsOverviewData>>(new Map());
   const activeFetchAbortRef = useRef<AbortController | null>(null);
 
+  const effectiveEntitlements = useMemo(
+    () =>
+      entitlements ??
+      resolveEffectiveTenantEntitlements({
+        planTier: "ESSENTIAL",
+        planCode: "essential",
+        planName: "Essential",
+      }),
+    [entitlements],
+  );
+
   const applyOverviewSnapshot = useCallback((nextData: AdmissionsOverviewData) => {
     setData(nextData);
   }, []);
 
-  // Seed client query cache with initial server-rendered data
   useEffect(() => {
     const initialQs = buildFilterQueryString(initialData.filters, school.slug);
     clientQueryCacheRef.current.set(initialQs, initialData);
   }, [initialData, school.slug]);
 
-  // Sync tab when sidebar links update URL query via initialTab or browser Back/Forward
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
 
   useEffect(() => {
     const handlePopState = () => {
-      const tabParam = new URLSearchParams(window.location.search).get("tab");
-      if (
-        tabParam === "overview" ||
-        tabParam === "applications" ||
-        tabParam === "enquiries" ||
-        tabParam === "admitted" ||
-        tabParam === "settings"
-      ) {
+      const tabParam = new URLSearchParams(window.location.search).get("tab") as AdmissionsTab | null;
+      if (tabParam && VALID_TABS.has(tabParam)) {
         setActiveTab(tabParam);
       }
     };
@@ -208,7 +255,7 @@ export function AdmissionsWorkspace({
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
       applyFilterUpdate({ search: value, page: 1 });
-    }, 250);
+    }, 220);
   };
 
   const handleSearchSubmit = useCallback(
@@ -254,7 +301,7 @@ export function AdmissionsWorkspace({
 
   const handleTabSelect = useCallback((tab: AdmissionsTab) => {
     setActiveTab(tab);
-    if (tab !== "applications") {
+    if (tab !== "applications" && tab !== "new-admission") {
       setEditingApp(null);
     }
     if (typeof window !== "undefined") {
@@ -439,47 +486,6 @@ export function AdmissionsWorkspace({
     await fetchOverview(filters, { bypassClientCache: true });
   };
 
-  const handleCreateReminder = async (input: {
-    title: string;
-    academicYear?: string;
-    priority: "INFO" | "WARNING";
-  }) => {
-    const res = await fetch(
-      `/api/school/admissions/reminders?schoolSlug=${encodeURIComponent(school.slug)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
-      },
-    );
-    const json = await res.json();
-    if (!res.ok || !json.success) {
-      showToast("error", json?.error?.message || "Unable to add reminder.");
-      return;
-    }
-    await fetchOverview(filters, { bypassClientCache: true });
-  };
-
-  const handleToggleReminder = async (reminderId: string, isCompleted: boolean) => {
-    const res = await fetch(
-      `/api/school/admissions/reminders/${encodeURIComponent(reminderId)}?schoolSlug=${encodeURIComponent(school.slug)}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isCompleted }),
-      },
-    );
-    if (res.ok) await fetchOverview(filters, { bypassClientCache: true });
-  };
-
-  const handleDeleteReminder = async (reminderId: string) => {
-    const res = await fetch(
-      `/api/school/admissions/reminders/${encodeURIComponent(reminderId)}?schoolSlug=${encodeURIComponent(school.slug)}`,
-      { method: "DELETE" },
-    );
-    if (res.ok) await fetchOverview(filters, { bypassClientCache: true });
-  };
-
   const handleSaveSettings = async (payload: AdmissionSettingsSavePayload) => {
     const res = await fetch(
       `/api/school/admissions/settings?schoolSlug=${encodeURIComponent(school.slug)}`,
@@ -499,6 +505,47 @@ export function AdmissionsWorkspace({
     await fetchOverview(filters, { bypassClientCache: true });
   };
 
+  const handleUploadRepoDoc = async (
+    applicationId: string,
+    docType: AdmissionDocumentType,
+    file: File,
+  ) => {
+    const pool = [...data.admittedStudents, ...data.applications];
+    await uploadAdmittedStudentDocument({
+      schoolSlug: school.slug,
+      applicationId,
+      docType,
+      file,
+      existingRecord: pool.find((s) => s.id === applicationId),
+    });
+    showToast("success", "Document uploaded and attached to student record.");
+    await fetchOverview(filters, { bypassClientCache: true });
+  };
+
+  const handleVerifyRepoDocs = async (stu: AdmissionApplicationRecord) => {
+    try {
+      await verifyAllStudentChecklistDocs({ schoolSlug: school.slug, student: stu });
+      showToast("success", `Verified documents for ${stu.studentName}.`);
+      await fetchOverview(filters, { bypassClientCache: true });
+    } catch {
+      showToast("error", "Unable to verify documents.");
+    }
+  };
+
+  const totalUsedSeats =
+    initialStudentSnapshot?.students.length ?? data.admittedStudents.length ?? 0;
+
+  const primaryTabPills: Array<{
+    tab: AdmissionsTab;
+    label: string;
+    Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  }> = [
+    { tab: "overview", label: "Student List", Icon: Users },
+    { tab: "enquiries", label: "Admission Enquiries", Icon: Headset },
+    { tab: "new-admission", label: "New Admission", Icon: UserPlus },
+    { tab: "applications", label: "Admission Checklist", Icon: CheckSquare },
+  ];
+
   return (
     <SchoolWorkspaceShell
       school={school}
@@ -506,42 +553,174 @@ export function AdmissionsWorkspace({
       activeNav="admissions"
       activeAdmissionsTab={activeTab}
       onSelectAdmissionsTab={handleTabSelect}
+      entitlements={effectiveEntitlements}
+      academicSessionLabel={data.settings.currentAcademicYear}
       noticeCount={data.reminders.length}
       onOpenSearch={handleOpenGlobalSearch}
     >
-      {/* Page Header (Overview, Enquiries, Admitted — Applications and Settings render their own top headers) */}
-      {activeTab !== "applications" && activeTab !== "settings" && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08093B] tracking-tight dark:text-[#F3F5FF]">
-              Admissions
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-              Manage enquiries, applications, document verification, and student admissions in one place.
-            </p>
+      {/* Unified Breadcrumb & SIS Header (shown on all SIS tabs; Settings renders its dedicated H1) */}
+      {activeTab !== "settings" && (
+        <div className="space-y-2.5">
+          {/* Compact Breadcrumb + Starter Plan Quota Chip */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1 text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]"
+            >
+              <Link
+                href={buildSchoolRoute(school.slug)}
+                className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+              >
+                <Home className="h-3 w-3" aria-hidden="true" />
+                <span>Home</span>
+              </Link>
+              <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => handleTabSelect("overview")}
+                className="hover:text-[#663CF6] cursor-pointer dark:hover:text-[#C4B5FD]"
+              >
+                Admissions
+              </button>
+              <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {TAB_BREADCRUMB_LABELS[activeTab]}
+              </span>
+            </nav>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F2FF] px-2.5 py-0.5 text-[10.5px] font-bold text-[#5B21B6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              <span>
+                {effectiveEntitlements.planName === "Essential"
+                  ? "Starter (Essential) Plan"
+                  : `${effectiveEntitlements.planName} Plan`}{" "}
+                · {totalUsedSeats.toLocaleString("en-IN")} /{" "}
+                {effectiveEntitlements.limits.maxStudents.toLocaleString("en-IN")} Seats
+              </span>
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {data.permissions.canExport && (
+          {/* Main SIS Page Title Row */}
+          <div className="flex items-start gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                Student Information System
+              </h1>
+              <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                Manage students, admissions, profiles, documents, and related records in one place.
+              </p>
+            </div>
+          </div>
+
+          {/* Pill Tab Navigation Strip + Right Quick Utilities */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div
+              role="group"
+              aria-label="Student information workflows"
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5"
+            >
+              {primaryTabPills.map(({ tab, label, Icon }) => {
+                const isActive = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => handleTabSelect(tab)}
+                    aria-pressed={isActive}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition-all active:scale-[0.98] motion-reduce:transition-none cursor-pointer ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)]"
+                        : "border border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden={true} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               <button
-                id="admissions-download-report-btn"
                 type="button"
-                onClick={handleDownloadReport}
-                className="inline-flex items-center gap-2 rounded-[12px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                onClick={() => handleTabSelect("id-cards")}
+                aria-pressed={activeTab === "id-cards"}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
+                  activeTab === "id-cards"
+                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                }`}
               >
-                <Download className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-                <span>Download Report</span>
+                <IdCard className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                <span>ID Cards</span>
               </button>
-            )}
+
+              <button
+                type="button"
+                onClick={() => handleTabSelect("archive")}
+                aria-pressed={activeTab === "archive" || activeTab === "admitted"}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
+                  activeTab === "archive" || activeTab === "admitted"
+                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                }`}
+              >
+                <History className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                <span>History</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabSelect("documents")}
+                aria-pressed={activeTab === "documents"}
+                title="Document Repository"
+                aria-label="Document Repository"
+                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
+                  activeTab === "documents"
+                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                }`}
+              >
+                <FolderOpen className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                <span className="hidden md:inline">Documents</span>
+              </button>
+
+              {data.permissions.canExport && (
+                <button
+                  id="admissions-download-report-btn"
+                  type="button"
+                  onClick={handleDownloadReport}
+                  title="Download CSV Report"
+                  aria-label="Download Report"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#D6DBF0] bg-white/95 px-2.5 py-1.5 text-[11.5px] font-bold text-[#08093B] hover:border-[#663CF6] active:scale-[0.98] transition cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                  <span className="hidden xl:inline">Export</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleTabSelect("settings")}
+                title="Admission Settings"
+                aria-label="Open Admission Settings"
+                className="inline-flex items-center justify-center rounded-xl border border-[#D6DBF0] bg-white/95 p-1.5 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] transition cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Status Toast / Alert */}
+      {/* Feedback Banner */}
       {feedbackBanner && (
         <div
           role={feedbackBanner.type === "error" ? "alert" : "status"}
-          className={`flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-xs font-semibold ${
+          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
             feedbackBanner.type === "success"
               ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
               : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
@@ -565,198 +744,26 @@ export function AdmissionsWorkspace({
         </div>
       )}
 
-      {/* Plan-Aware SIS Micro-Structure Strip */}
-      <SisPlanMicroStrip
-        schoolSlug={school.slug}
-        activeArea="admissions"
-        entitlements={entitlements}
-        totalStudentsCount={data.funnel.admitted}
-        pendingApplicantsCount={data.funnel.shortlistedPipeline}
-      />
-
-      {/* =====================================================================
-          FILTER CONTROL BAR (Overview / Enquiries / Admitted)
-          ===================================================================== */}
-      {activeTab !== "settings" && activeTab !== "applications" && (
-        <div className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-3.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Academic Year Filter */}
-            <label className="flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]">
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Academic Year:</span>
-              <select
-                aria-label="Filter by academic year"
-                value={filters.academicYear}
-                onChange={(e) => applyFilterUpdate({ academicYear: e.target.value })}
-                className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
-              >
-                <option value="all">All Years</option>
-                {data.availableAcademicYears.map((ay) => (
-                  <option key={ay} value={ay}>
-                    {ay}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* Admission Grade Filter */}
-            <label className="flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]">
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Admission Grade:</span>
-              <select
-                aria-label="Filter by admission grade"
-                value={filters.grade}
-                onChange={(e) => applyFilterUpdate({ grade: e.target.value })}
-                className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
-              >
-                <option value="all">All Grades</option>
-                {data.availableGrades.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* Status Filter */}
-            <label className="flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]">
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Status:</span>
-              <select
-                aria-label="Filter by status"
-                value={filters.status}
-                onChange={(e) =>
-                  applyFilterUpdate({
-                    status: e.target.value as AdmissionApplicationStatusType | "all",
-                  })
-                }
-                className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
-              >
-                <option value="all">All Status</option>
-                <option value="UNDER_REVIEW">Under Review</option>
-                <option value="DOCUMENTS_PENDING">Documents Pending</option>
-                <option value="SHORTLISTED">Shortlisted</option>
-                <option value="ADMITTED">Admitted</option>
-                <option value="REJECTED">Rejected</option>
-              </select>
-            </label>
-
-            {/* Date Range Filter */}
-            <label className="flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]">
-              <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-              <select
-                aria-label="Filter by date range"
-                value={filters.datePreset}
-                onChange={(e) =>
-                  applyFilterUpdate({ datePreset: e.target.value as AdmissionsDatePreset })
-                }
-                className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
-              >
-                <option value="all">All Dates</option>
-                <option value="year">Selected Academic Year</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="90d">Last 90 Days</option>
-                <option value="custom">Custom Range</option>
-              </select>
-            </label>
-
-            {filters.datePreset === "custom" && (
-              <div className="flex items-center gap-1.5 text-xs">
-                <input
-                  type="date"
-                  aria-label="From date"
-                  value={filters.from}
-                  onChange={(e) => applyFilterUpdate({ from: e.target.value })}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
-                />
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">–</span>
-                <input
-                  type="date"
-                  aria-label="To date"
-                  value={filters.to}
-                  onChange={(e) => applyFilterUpdate({ to: e.target.value })}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          ADMISSIONS SECTION PANELS
-          ===================================================================== */}
+      {/* TAB 1 (DEFAULT): Unified Student List & Combined Roster */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
-          <AdmissionsKpisAndCharts
-            data={data}
-            granularity={filters.granularity}
-            onGranularityChange={(g: AdmissionsTrendGranularity) =>
-              applyFilterUpdate({ granularity: g, page: filters.page })
-            }
-            onViewGradeDetails={() => handleTabSelect("applications")}
-          />
-
-          <AdmissionsTable
-            schoolSlug={school.slug}
-            applications={data.applications}
-            pagination={data.pagination}
-            searchQuery={searchInput}
-            onSearchChange={handleSearchChange}
-            verificationFilter={filters.verificationStatus}
-            onVerificationFilterChange={(verificationStatus) =>
-              applyFilterUpdate({ verificationStatus })
-            }
-            onPageChange={(page) => applyFilterUpdate({ page })}
-            onPageSizeChange={(pageSize) => applyFilterUpdate({ pageSize, page: 1 })}
-            onInspectApplication={(app) => setInspectApp(app)}
-            onEditApplication={handleStartEditApplication}
-            onQuickUpdateApplication={handleQuickUpdateApplication}
-            canWrite={data.permissions.canWrite}
-            canVerify={data.permissions.canVerify}
-          />
-
-          <AdmissionsActivityAndNotes
-            activities={data.activities}
-            reminders={data.reminders}
-            academicYear={filters.academicYear}
-            canWrite={data.permissions.canWrite}
-            onCreateReminder={handleCreateReminder}
-            onToggleReminder={handleToggleReminder}
-            onDeleteReminder={handleDeleteReminder}
-          />
-        </div>
-      )}
-
-      {activeTab === "applications" && (
-        <ApplicationsManagementView
-          schoolName={school.name}
+        <SisUnifiedStudentView
           schoolSlug={school.slug}
-          schoolContactEmail={school.contactEmail}
-          schoolContactPhone={school.contactPhone}
-          data={data}
-          filters={filters}
-          searchInput={searchInput}
-          searchFocusNonce={searchFocusNonce}
-          editingApplication={editingApp}
-          onClearEditingApplication={() => setEditingApp(null)}
-          onSearchChange={handleSearchChange}
-          onSearchSubmit={handleSearchSubmit}
-          onApplyFilterUpdate={applyFilterUpdate}
-          onResetFilters={handleResetFilters}
+          admissionsData={data}
+          studentSnapshot={initialStudentSnapshot}
+          growthPct={data.kpis.totalApplications.deltaPercent}
           onInspectApplication={(app, mode = "view") => {
-            if (mode === "edit") {
-              handleStartEditApplication(app);
-            } else {
-              setInspectApp(app);
-            }
+            if (mode === "edit") handleStartEditApplication(app);
+            else setInspectApp(app);
           }}
-          onQuickUpdateApplication={handleQuickUpdateApplication}
-          onBulkUpdateApplications={handleBulkUpdateApplications}
-          onCreateApplication={handleCreateApplication}
-          onUpdateApplication={handleQuickUpdateApplication}
-          onDownloadReport={handleDownloadReport}
-          onDownloadImportTemplate={handleDownloadImportTemplate}
+          onSelectStudentIdCards={(studentsForCards) =>
+            setIdCardModalStudents(studentsForCards)
+          }
+          onOpenQuickTab={(target) => handleTabSelect(target)}
+          onExportCsv={data.permissions.canExport ? handleDownloadReport : undefined}
         />
       )}
 
+      {/* TAB 2: Admission Enquiries */}
       {activeTab === "enquiries" && (
         <EnquiriesWorkspace
           schoolName={school.name}
@@ -790,21 +797,72 @@ export function AdmissionsWorkspace({
         />
       )}
 
-      {activeTab === "admitted" && (
-        <AdmittedWorkspace
+      {/* TAB 3: New Admission Wizard */}
+      {activeTab === "new-admission" && (
+        <ApplicationFormWizard
           schoolName={school.name}
           schoolSlug={school.slug}
-          students={data.admittedStudents}
-          allSubmittedApplicationsCount={data.kpis.totalApplications.value}
-          ledgers={data.admittedFeeLedgers ?? []}
-          payments={data.admittedFeePayments ?? []}
-          settings={data.settings}
-          activities={data.activities}
-          availableAcademicYears={data.availableAcademicYears}
+          schoolContactEmail={school.contactEmail}
+          schoolContactPhone={school.contactPhone}
           availableGrades={data.availableGrades}
+          availableAcademicYears={data.availableAcademicYears}
+          defaultAcademicYear={data.settings.currentAcademicYear}
+          drafts={data.applications.filter((a) => a.isDraft)}
+          editingApplication={editingApp}
           canWrite={data.permissions.canWrite}
-          canVerify={data.permissions.canVerify}
-          canExport={data.permissions.canExport}
+          onViewApplications={() => handleTabSelect("applications")}
+          onCreateApplication={handleCreateApplication}
+          onUpdateApplication={handleQuickUpdateApplication}
+        />
+      )}
+
+      {/* TAB 4: Admission Checklist & Applications Review */}
+      {activeTab === "applications" && (
+        <ApplicationsManagementView
+          schoolName={school.name}
+          schoolSlug={school.slug}
+          schoolContactEmail={school.contactEmail}
+          schoolContactPhone={school.contactPhone}
+          data={data}
+          filters={filters}
+          searchInput={searchInput}
+          searchFocusNonce={searchFocusNonce}
+          editingApplication={editingApp}
+          onClearEditingApplication={() => setEditingApp(null)}
+          onSearchChange={handleSearchChange}
+          onSearchSubmit={handleSearchSubmit}
+          onApplyFilterUpdate={applyFilterUpdate}
+          onResetFilters={handleResetFilters}
+          onInspectApplication={(app, mode = "view") => {
+            if (mode === "edit") handleStartEditApplication(app);
+            else setInspectApp(app);
+          }}
+          onQuickUpdateApplication={handleQuickUpdateApplication}
+          onBulkUpdateApplications={handleBulkUpdateApplications}
+          onCreateApplication={handleCreateApplication}
+          onUpdateApplication={handleQuickUpdateApplication}
+          onDownloadReport={handleDownloadReport}
+          onDownloadImportTemplate={handleDownloadImportTemplate}
+        />
+      )}
+
+      {/* TAB 5: ID Card Generation Studio */}
+      {activeTab === "id-cards" && (
+        <SisIdCardGenerationTab
+          schoolName={school.name}
+          admissionsData={data}
+          studentSnapshot={initialStudentSnapshot}
+        />
+      )}
+
+      {/* TAB 6 / ALIAS: Student Archive, History & Admitted Cohort */}
+      {(activeTab === "archive" || activeTab === "admitted") && (
+        <SisArchiveAndHistoryTab
+          schoolName={school.name}
+          schoolSlug={school.slug}
+          admissionsData={data}
+          studentSnapshot={initialStudentSnapshot}
+          activities={data.activities}
           onRefreshOverview={() => fetchOverview(filters, { bypassClientCache: true })}
           onViewStudent={(stu) => setInspectApp(stu)}
           onEditStudent={handleStartEditApplication}
@@ -812,6 +870,24 @@ export function AdmissionsWorkspace({
         />
       )}
 
+      {/* TAB 7: Document Repository */}
+      {activeTab === "documents" && (
+        <AdmittedDocumentsTab
+          schoolSlug={school.slug}
+          students={[...data.admittedStudents, ...data.applications]}
+          settings={data.settings}
+          activities={data.activities}
+          canWrite={data.permissions.canWrite}
+          canVerify={data.permissions.canVerify}
+          canExport={data.permissions.canExport}
+          onViewStudent={(stu) => setInspectApp(stu)}
+          onUploadDocument={handleUploadRepoDoc}
+          onMarkStudentDocsVerified={handleVerifyRepoDocs}
+          onExportDocumentsCsv={handleDownloadReport}
+        />
+      )}
+
+      {/* TAB 8: Admission Settings */}
       {activeTab === "settings" && (
         <AdmissionSettingsPanel
           schoolName={school.name}
@@ -821,7 +897,7 @@ export function AdmissionsWorkspace({
         />
       )}
 
-      {/* Modals */}
+      {/* Modals (Mounted only when open) */}
       <NewEnquiryModal
         open={newEnqOpen}
         onClose={() => setNewEnqOpen(false)}
@@ -841,6 +917,13 @@ export function AdmissionsWorkspace({
         canWrite={data.permissions.canWrite}
         canVerify={data.permissions.canVerify}
         onSave={handleQuickUpdateApplication}
+      />
+
+      <StudentIdCardsModal
+        students={idCardModalStudents}
+        schoolName={school.name}
+        settings={initialStudentSnapshot?.settings ?? buildFallbackStudentSettings(data.schoolId)}
+        onClose={() => setIdCardModalStudents(null)}
       />
     </SchoolWorkspaceShell>
   );

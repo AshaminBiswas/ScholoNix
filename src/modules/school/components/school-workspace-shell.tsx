@@ -390,7 +390,9 @@ export function SchoolWorkspaceShell({
     <>
       {ADMISSIONS_SUB_ITEMS.map((subItem) => {
         const isSubActive =
-          activeNav === "admissions" && (activeAdmissionsTab ?? "overview") === subItem.tab;
+          activeNav === "admissions" &&
+          ((activeAdmissionsTab ?? "overview") === subItem.tab ||
+            (activeAdmissionsTab === "admitted" && subItem.tab === "archive"));
         const href = buildSchoolRoute(school.slug, `admissions?tab=${subItem.tab}`);
         return (
           <Link
@@ -416,11 +418,19 @@ export function SchoolWorkspaceShell({
                 onSelectAdmissionsTab(subItem.tab);
               }
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
-            {subItem.label}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#663CF6] dark:bg-[#A78BFA]"
+                  : "bg-[#CAD0EB] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}

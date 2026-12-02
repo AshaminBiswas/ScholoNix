@@ -62,10 +62,13 @@ export interface AdmissionsSubItemConfig {
 }
 
 export const ADMISSIONS_SUB_ITEMS: readonly AdmissionsSubItemConfig[] = [
-  { label: "Overview", tab: "overview" },
-  { label: "Applications", tab: "applications" },
-  { label: "Enquiries", tab: "enquiries" },
-  { label: "Admitted Students", tab: "admitted" },
+  { label: "Student Information", tab: "overview" },
+  { label: "Admission Enquiries", tab: "enquiries" },
+  { label: "New Admission", tab: "new-admission" },
+  { label: "Admission Checklist", tab: "applications" },
+  { label: "ID Card Generation", tab: "id-cards" },
+  { label: "Student Archive & History", tab: "archive" },
+  { label: "Document Repository", tab: "documents" },
   { label: "Admission Settings", tab: "settings" },
 ];
 

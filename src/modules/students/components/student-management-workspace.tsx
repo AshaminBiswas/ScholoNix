@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -245,29 +245,36 @@ export function StudentManagementWorkspace({
     setFilters((prev) => ({ ...prev, ...patch }));
   };
 
+  const deferredSearch = useDeferredValue(filters.search);
+
+  const effectiveFilters = useMemo(
+    () => ({ ...filters, search: deferredSearch }),
+    [filters, deferredSearch],
+  );
+
   const analytics = useMemo(() => {
     const hasCustomFilters = Boolean(
-      filters.academicYear ||
-        filters.grade ||
-        filters.section ||
-        (filters.status && filters.status !== "ALL") ||
-        filters.gender ||
-        filters.search ||
-        filters.fromDate ||
-        filters.groupId,
+      effectiveFilters.academicYear ||
+        effectiveFilters.grade ||
+        effectiveFilters.section ||
+        (effectiveFilters.status && effectiveFilters.status !== "ALL") ||
+        effectiveFilters.gender ||
+        effectiveFilters.search ||
+        effectiveFilters.fromDate ||
+        effectiveFilters.groupId,
     );
     if (!hasCustomFilters && initialAnalytics && snapshot === initialSnapshot) {
       return initialAnalytics;
     }
-    return computeStudentAnalytics(snapshot.students, filters, snapshot.grades);
-  }, [snapshot, filters, initialAnalytics, initialSnapshot]);
+    return computeStudentAnalytics(snapshot.students, effectiveFilters, snapshot.grades);
+  }, [snapshot, effectiveFilters, initialAnalytics, initialSnapshot]);
 
   const tableResult = useMemo(() => {
-    const allMatching = filterAndSortStudents(snapshot.students, filters);
-    const pageSize = filters.pageSize || 10;
+    const allMatching = filterAndSortStudents(snapshot.students, effectiveFilters);
+    const pageSize = effectiveFilters.pageSize || 10;
     const total = allMatching.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const page = Math.min(Math.max(1, filters.page || 1), totalPages);
+    const page = Math.min(Math.max(1, effectiveFilters.page || 1), totalPages);
     const start = (page - 1) * pageSize;
     return {
       allMatching,
@@ -277,7 +284,7 @@ export function StudentManagementWorkspace({
       pageSize,
       totalPages,
     };
-  }, [snapshot.students, filters]);
+  }, [snapshot.students, effectiveFilters]);
 
   const selectedProfileStudent = useMemo(
     () => snapshot.students.find((s) => s.id === selectedStudentId) || null,

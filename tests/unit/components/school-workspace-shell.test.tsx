@@ -115,22 +115,31 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(admissionsBtn).not.toBeNull();
     expect(admissionsBtn.getAttribute("aria-expanded")).toBe("false");
     expect(document.querySelector("#admissions-submenu")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Applications" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
 
     await userActor.click(admissionsBtn);
     expect(admissionsBtn.getAttribute("aria-expanded")).toBe("true");
     expect(document.querySelector("#admissions-submenu")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Student Information" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=overview",
     );
-    expect(screen.getByRole("link", { name: "Applications" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=applications",
-    );
-    expect(screen.getByRole("link", { name: "Enquiries" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Admission Enquiries" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=enquiries",
     );
-    expect(screen.getByRole("link", { name: "Admitted Students" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=admitted",
+    expect(screen.getByRole("link", { name: "New Admission" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=new-admission",
+    );
+    expect(screen.getByRole("link", { name: "Admission Checklist" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=applications",
+    );
+    expect(screen.getByRole("link", { name: "ID Card Generation" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=id-cards",
+    );
+    expect(screen.getByRole("link", { name: "Student Archive & History" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=archive",
+    );
+    expect(screen.getByRole("link", { name: "Document Repository" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=documents",
     );
     expect(screen.getByRole("link", { name: "Admission Settings" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=settings",
@@ -157,8 +166,8 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    const applicationsLink = screen.getByRole("link", { name: "Applications" });
-    await userActor.click(applicationsLink);
+    const checklistLink = screen.getByRole("link", { name: "Admission Checklist" });
+    await userActor.click(checklistLink);
     expect(onSelectAdmissionsTab).toHaveBeenCalledWith("applications");
 
     await userActor.click(screen.getByRole("link", { name: "Admission Settings" }));

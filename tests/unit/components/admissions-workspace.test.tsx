@@ -97,7 +97,7 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     permissions: { canWrite: true, canVerify: true, canExport: true, canManageSettings: true },
   };
 
-  it("renders real empty states without hardcoded dummy records and switches tabs cleanly", async () => {
+  it("renders real empty states without hardcoded dummy records and switches SIS tabs cleanly under Starter Plan", async () => {
     const actor = userEvent.setup();
     render(
       <AdmissionsWorkspace
@@ -108,29 +108,38 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Admissions", level: 1 })).toBeTruthy();
-    expect(screen.queryByRole("tablist")).toBeNull();
-    expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
-    expect(screen.getByText(/No admission applications found/i)).toBeTruthy();
-    expect(screen.getByText(/No admission activity yet/i)).toBeTruthy();
-    expect(screen.getByText(/All caught up/i)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Student Information System", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy();
+    expect(screen.getByText(/Starter \(Essential\) Plan/i)).toBeTruthy();
+    const workflowsGroup = within(
+      screen.getByRole("group", { name: "Student information workflows" }),
+    );
+    expect(workflowsGroup.getByRole("button", { name: "Student List" })).toBeTruthy();
+    expect(workflowsGroup.getByRole("button", { name: "Admission Enquiries" })).toBeTruthy();
+    expect(workflowsGroup.getByRole("button", { name: "New Admission" })).toBeTruthy();
+    expect(workflowsGroup.getByRole("button", { name: "Admission Checklist" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "ID Cards" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "History" })).toBeTruthy();
+    expect(screen.getByText(/No matching students or applicants found/i)).toBeTruthy();
     expect(document.querySelector("#school-portal-help-btn")).toBeNull();
 
     // Switch via sidebar Admissions dropdown links
     const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
-    await actor.click(primaryNav.getByRole("link", { name: "Enquiries" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admission Enquiries" }));
     expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
 
-    await actor.click(primaryNav.getByRole("link", { name: "Admitted Students" }));
+    await actor.click(primaryNav.getByRole("link", { name: "New Admission" }));
+    expect(screen.getByRole("heading", { name: "Application Form", level: 2 })).toBeTruthy();
+
+    await actor.click(primaryNav.getByRole("link", { name: "ID Card Generation" }));
+    expect(screen.getByRole("heading", { name: "ID Card Generation Studio", level: 2 })).toBeTruthy();
+
+    await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
-    expect(
-      screen.queryByText(
-        "Manage enquiries, applications, document verification, and student admissions in one place.",
-      ),
-    ).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Student Information System", level: 1 })).toBeNull();
     expect(document.querySelector("#admissions-download-report-btn")).toBeNull();
     expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
     // Preserved core controls alongside new customizable sections
@@ -160,7 +169,7 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.getByDisplayValue("New Subject")).toBeTruthy();
   });
 
-  it("does not render New Application button on Admissions Overview", () => {
+  it("does not render New Application button on Student Information System overview", () => {
     render(
       <AdmissionsWorkspace
         school={school}
@@ -190,26 +199,21 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
 
     // Submenu is open automatically while on admissions routes
     const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
-    await actor.click(primaryNav.getByRole("link", { name: "Enquiries" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Admission Enquiries" }));
     expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
-    expect(primaryNav.getByRole("link", { name: "Enquiries" }).getAttribute("aria-current")).toBe("page");
+    expect(
+      primaryNav.getByRole("link", { name: "Admission Enquiries" }).getAttribute("aria-current"),
+    ).toBe("page");
     expect(window.history.state).toEqual({ __NA: true, tree: ["root"] });
 
-    await actor.click(primaryNav.getByRole("link", { name: "Admitted Students" }));
+    await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
     expect(
-      primaryNav.getByRole("link", { name: "Admitted Students" }).getAttribute("aria-current"),
+      primaryNav.getByRole("link", { name: "Student Archive & History" }).getAttribute("aria-current"),
     ).toBe("page");
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
-    expect(
-      screen.queryByText(
-        "Manage enquiries, applications, document verification, and student admissions in one place.",
-      ),
-    ).toBeNull();
-    expect(document.querySelector("#admissions-download-report-btn")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
     expect(
       primaryNav.getByRole("link", { name: "Admission Settings" }).getAttribute("aria-current"),
     ).toBe("page");
@@ -219,56 +223,100 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     fetchSpy.mockRestore();
   });
 
-  it("never renders Syncing indicator and serves cached filter queries without redundant API fetches", async () => {
+  it("combines enrolled Students and Admission Applicants into one fast filterable table with zero network lag", async () => {
     const actor = userEvent.setup();
-    const filteredResponse: AdmissionsOverviewData = {
-      ...emptyOverview,
-      filters: {
-        ...emptyOverview.filters,
-        academicYear: "all",
-        status: "SHORTLISTED",
-      },
-    };
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ success: true, data: filteredResponse }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      }),
-    );
+    const mixedOverview: AdmissionsOverviewData = {
+      ...emptyOverview,
+      applications: [
+        {
+          id: "app-2026-1",
+          schoolId: school.id,
+          applicationCode: "APP-2026-01",
+          admissionNumber: null,
+          enquiryId: null,
+          studentName: "Ritvik Applicant",
+          gender: "Male",
+          dateOfBirth: "2016-03-11",
+          gradeApplied: "Class VII",
+          academicYear: "2026 – 2027",
+          guardianName: "Subho Guardian",
+          guardianRelation: "Father",
+          guardianPhone: "+919000000010",
+          guardianEmail: null,
+          previousSchool: null,
+          status: "UNDER_REVIEW",
+          verificationStatus: "PENDING",
+          verificationNotes: null,
+          documentsChecklist: [],
+          appliedAt: "2026-04-02T10:00:00.000Z",
+          shortlistedAt: null,
+          admittedAt: null,
+          rejectedAt: null,
+          verifiedAt: null,
+          createdAt: "2026-04-02T10:00:00.000Z",
+          updatedAt: "2026-04-02T10:00:00.000Z",
+        },
+      ],
+      admittedStudents: [
+        {
+          id: "stu-2026-1",
+          schoolId: school.id,
+          applicationCode: "APP-2026-00",
+          admissionNumber: "ADM-2026-0001",
+          enquiryId: null,
+          studentName: "Aarav Active",
+          gender: "Male",
+          dateOfBirth: "2014-05-09",
+          gradeApplied: "Class X",
+          academicYear: "2026 – 2027",
+          guardianName: "Rohit Guardian",
+          guardianRelation: "Father",
+          guardianPhone: "+919000000011",
+          guardianEmail: null,
+          previousSchool: null,
+          status: "ADMITTED",
+          verificationStatus: "VERIFIED",
+          verificationNotes: null,
+          documentsChecklist: [],
+          enrollmentStatus: "ACTIVE",
+          appliedAt: "2026-04-01T10:00:00.000Z",
+          shortlistedAt: null,
+          admittedAt: "2026-04-03T10:00:00.000Z",
+          rejectedAt: null,
+          verifiedAt: null,
+          createdAt: "2026-04-01T10:00:00.000Z",
+          updatedAt: "2026-04-03T10:00:00.000Z",
+        },
+      ],
+    };
 
     render(
       <AdmissionsWorkspace
         school={school}
         user={user}
-        initialData={emptyOverview}
+        initialData={mixedOverview}
         initialTab="overview"
       />,
     );
 
-    // Selecting Custom Range before picking dates from default "all" should not trigger a fetch or Syncing text
-    await actor.selectOptions(screen.getByLabelText("Filter by date range"), "custom");
-    expect(screen.queryByText(/Syncing/i)).toBeNull();
+    expect(screen.getByText("Aarav Active")).toBeTruthy();
+    expect(screen.getByText("Ritvik Applicant")).toBeTruthy();
+
+    // Clicking "Applicants" KPI card filters instantly to Applicants without network fetch
+    await actor.click(screen.getByRole("button", { name: /Applicants/i }));
+    expect(screen.queryByText("Aarav Active")).toBeNull();
+    expect(screen.getByText("Ritvik Applicant")).toBeTruthy();
+
+    // Selecting row reveals bulk selection bar for ID Cards & Export
+    await actor.click(screen.getByLabelText("Select Ritvik Applicant"));
+    expect(screen.getByText("1 selected")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Generate ID Cards" })).toBeTruthy();
+
+    await actor.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("Aarav Active")).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
-
-    // Return Date Range to "all" (matches initial filter state -> still 0 fetches)
-    await actor.selectOptions(screen.getByLabelText("Filter by date range"), "all");
-    expect(fetchSpy).not.toHaveBeenCalled();
-
-    // Change Academic Year to "all" (cold client cache -> 1 fetch) and then Status to "SHORTLISTED" (1 fetch)
-    await actor.selectOptions(screen.getByLabelText("Filter by academic year"), "all");
-    await actor.selectOptions(screen.getByLabelText("Filter by status"), "SHORTLISTED");
-    expect(screen.queryByText(/Syncing/i)).toBeNull();
-    const callsAfterWarmup = fetchSpy.mock.calls.length;
-    expect(callsAfterWarmup).toBe(2);
-
-    // Switch back to already-cached Academic Year="all", Status="all" -> hits client cache (0 new fetches)
-    await actor.selectOptions(screen.getByLabelText("Filter by status"), "all");
-    // Switch back to initial seeded combination -> hits client cache (0 new fetches)
-    await actor.selectOptions(screen.getByLabelText("Filter by academic year"), "2026 – 2027");
-    expect(screen.queryByText(/Syncing/i)).toBeNull();
-    expect(fetchSpy).toHaveBeenCalledTimes(callsAfterWarmup);
-
     fetchSpy.mockRestore();
   });
 

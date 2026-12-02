@@ -19,6 +19,10 @@ import { AdmittedDocumentsTab } from "./admitted-documents-tab";
 import { AdmittedFeesTab } from "./admitted-fees-tab";
 import { AdmittedReportsTab } from "./admitted-reports-tab";
 import {
+  uploadAdmittedStudentDocument,
+  verifyAllStudentChecklistDocs,
+} from "../../utils/admitted-api";
+import {
   DirectAdmitModal,
   FeeReceiptModal,
   IdCardsModal,
@@ -182,67 +186,25 @@ export function AdmittedWorkspace({
     docType: AdmissionDocumentType,
     file: File,
   ) => {
-    const fd = new FormData();
-    fd.append("applicationId", applicationId);
-    fd.append("docType", docType);
-    fd.append("file", file);
-    const uploadRes = await fetch(
-      `/api/school/admissions/documents?schoolSlug=${encodeURIComponent(schoolSlug)}`,
-      { method: "POST", body: fd },
-    );
-    const uploadJson = (await uploadRes.json().catch(() => ({}))) as {
-      error?: { message?: string };
-      document?: Record<string, unknown>;
-    };
-    if (!uploadRes.ok || !uploadJson.document) {
-      throw new Error(uploadJson.error?.message || "Failed to upload document.");
-    }
-
-    const stu = students.find((s) => s.id === applicationId);
-    const prevDocs = Array.isArray(stu?.uploadedDocuments) ? stu.uploadedDocuments : [];
-    const nextDocs = [...prevDocs.filter((d) => d.docType !== docType), uploadJson.document];
-    const patchRes = await fetch(
-      `/api/school/admissions/applications/${encodeURIComponent(
-        applicationId,
-      )}?schoolSlug=${encodeURIComponent(schoolSlug)}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uploadedDocuments: nextDocs }),
-      },
-    );
-    if (!patchRes.ok) {
-      throw new Error("Failed to link uploaded document to student record.");
-    }
+    await uploadAdmittedStudentDocument({
+      schoolSlug,
+      applicationId,
+      docType,
+      file,
+      existingRecord: students.find((s) => s.id === applicationId),
+    });
     onShowToast("success", "Document uploaded and attached to student profile.");
     await onRefreshOverview();
   };
 
   const handleMarkStudentDocsVerified = async (stu: AdmissionApplicationRecord) => {
-    const updatedChecklist = (stu.documentsChecklist || []).map((item) => ({
-      ...item,
-      submitted: true,
-      verified: true,
-    }));
-    const res = await fetch(
-      `/api/school/admissions/applications/${encodeURIComponent(
-        stu.id,
-      )}?schoolSlug=${encodeURIComponent(schoolSlug)}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          verificationStatus: "VERIFIED",
-          documentsChecklist: updatedChecklist,
-        }),
-      },
-    );
-    if (!res.ok) {
+    try {
+      await verifyAllStudentChecklistDocs({ schoolSlug, student: stu });
+      onShowToast("success", `Verified documents for ${stu.studentName}.`);
+      await onRefreshOverview();
+    } catch {
       onShowToast("error", "Unable to mark documents verified.");
-      return;
     }
-    onShowToast("success", `Verified documents for ${stu.studentName}.`);
-    await onRefreshOverview();
   };
 
   const handleSaveFeeLedger = async (payload: {
