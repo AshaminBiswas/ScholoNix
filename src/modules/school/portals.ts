@@ -292,9 +292,90 @@ export interface ParentPortalPayload {
   helpdeskRequests?: PortalHelpdeskRequestItem[];
 }
 
+export type TeacherLeaveType = "CASUAL" | "SICK" | "EARNED" | "DUTY" | "UNPAID";
+export type TeacherLeaveStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface TeacherLeaveRequestItem {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  teacherName: string;
+  requesterUserId: string;
+  leaveType: TeacherLeaveType;
+  fromDate: string;
+  toDate: string;
+  daysCount: number;
+  reason: string;
+  status: TeacherLeaveStatus;
+  reviewerNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeacherRosterStudentItem {
+  id: string;
+  studentId: string;
+  admissionNumber: string;
+  studentName: string;
+  className: string;
+  sectionName: string;
+  rollNumber: string | null;
+  guardianName: string | null;
+  guardianPhone: string | null;
+  subjectName: string | null;
+  isClassTeacher: boolean;
+}
+
+export interface TeacherExamPaperOption {
+  examId: string;
+  examTitle: string;
+  examStatus: string;
+  term: string;
+  academicYear: string;
+  paperId: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  maxMarks: number;
+  passingMarks: number;
+}
+
+export interface TeacherExamMarkItem {
+  examId: string;
+  paperId: string;
+  studentId: string;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  remarks: string | null;
+}
+
+export interface TeacherAttendanceSessionSummary {
+  className: string;
+  sectionName: string;
+  attendanceDate: string;
+  totalStudents: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  leaveCount: number;
+  statusByStudentId: Record<string, string>;
+}
+
+export interface TeacherNoticeItem {
+  id: string;
+  title: string;
+  body: string;
+  date: string;
+  type: string;
+}
+
 export interface TeacherPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
   teacherOptions?: Array<{ id: string; fullName: string; department: string }>;
   teacher: {
     id: string;
@@ -311,9 +392,11 @@ export interface TeacherPortalPayload {
   classAssignments: Array<{
     id: string;
     className: string;
+    sectionName?: string;
     subjectName: string;
     academicYear: string;
     weeklyPeriods: number;
+    isClassTeacher?: boolean;
   }>;
   linkedStudents: Array<{
     id: string;
@@ -325,6 +408,7 @@ export interface TeacherPortalPayload {
     relationType: string;
     isClassTeacher: boolean;
   }>;
+  rosterStudents?: TeacherRosterStudentItem[];
   linkedGuardians: Array<{
     id: string;
     guardianId: string;
@@ -355,4 +439,11 @@ export interface TeacherPortalPayload {
     subjectName: string;
     roomNumber: string | null;
   }>;
+  attendanceDate?: string;
+  todayAttendanceSessions?: TeacherAttendanceSessionSummary[];
+  assignedExamPapers?: TeacherExamPaperOption[];
+  existingExamMarks?: TeacherExamMarkItem[];
+  notices?: TeacherNoticeItem[];
+  notifications?: PortalNotificationItem[];
+  leaveRequests?: TeacherLeaveRequestItem[];
 }

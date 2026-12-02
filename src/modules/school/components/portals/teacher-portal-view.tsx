@@ -1,13 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import {
+  Award,
+  Bell,
   BookOpen,
+  Calendar,
+  ClipboardCheck,
   Clock,
   GraduationCap,
+  LayoutGrid,
   Phone,
+  Search,
   Users,
 } from "lucide-react";
 import type { TeacherPortalPayload } from "@/modules/school/portals";
@@ -15,9 +21,33 @@ import {
   PortalTimetableWidget,
   PortalUpcomingEventsWidget,
 } from "./portal-events-timetable-widgets";
+import { PortalSchoolInfoBanner } from "./portal-core-widgets";
+import {
+  TeacherAttendanceMarkingPanel,
+  TeacherExamMarksPanel,
+  TeacherLeaveAndNoticesPanel,
+} from "./teacher-portal-interactive-panels";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+const SUBTLE =
+  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]";
+const INPUT =
+  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+
+type TeacherPortalTab = "overview" | "timetable" | "attendance" | "marks" | "notices";
+
+const TABS: Array<{
+  id: TeacherPortalTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: "overview", label: "Overview & Roster", icon: LayoutGrid },
+  { id: "timetable", label: "My Timetable", icon: Calendar },
+  { id: "attendance", label: "Mark Attendance", icon: ClipboardCheck },
+  { id: "marks", label: "Marks Entry", icon: Award },
+  { id: "notices", label: "Notices, Calendar & Leave", icon: Bell },
+];
 
 export function TeacherPortalView({
   schoolSlug,
@@ -26,26 +56,75 @@ export function TeacherPortalView({
   schoolSlug: string;
   data: TeacherPortalPayload;
 }) {
+  const [activeTab, setActiveTab] = useState<TeacherPortalTab>("overview");
+  const [rosterFilterClass, setRosterFilterClass] = useState<string>("ALL");
+  const [rosterSearch, setRosterSearch] = useState<string>("");
+
+  const roster = useMemo(() => {
+    if (data.rosterStudents && data.rosterStudents.length > 0) {
+      return data.rosterStudents;
+    }
+    return data.linkedStudents.map((st) => ({
+      id: st.id,
+      studentId: st.studentId,
+      admissionNumber: "LINKED",
+      studentName: st.studentName,
+      className: st.className || "General",
+      sectionName: st.sectionName || "A",
+      rollNumber: null,
+      guardianName: null,
+      guardianPhone: null,
+      subjectName: st.subjectName,
+      isClassTeacher: st.isClassTeacher,
+    }));
+  }, [data.rosterStudents, data.linkedStudents]);
+
+  const classFilterOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of roster) set.add(r.className);
+    return Array.from(set).sort();
+  }, [roster]);
+
+  const filteredRoster = useMemo(() => {
+    const query = rosterSearch.trim().toLowerCase();
+    return roster.filter((st) => {
+      if (rosterFilterClass !== "ALL" && st.className !== rosterFilterClass) return false;
+      if (!query) return true;
+      return (
+        st.studentName.toLowerCase().includes(query) ||
+        st.admissionNumber.toLowerCase().includes(query) ||
+        st.className.toLowerCase().includes(query)
+      );
+    });
+  }, [roster, rosterFilterClass, rosterSearch]);
+
   if (!data.linked || !data.teacher) {
     return (
-      <div className={`${CARD} text-center py-12`}>
-        <BookOpen className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
-        <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-          No Teacher Profile Linked Yet
-        </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-          {data.isPreviewMode
-            ? "Add a teacher via Staff -> Add Teacher to preview the dedicated Teacher Portal."
-            : "Your login account is not yet linked to a faculty profile. Contact your school administrator."}
-        </p>
+      <div className="space-y-6">
+        <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
+        <div className={`${CARD} text-center py-12`}>
+          <BookOpen className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            No Teacher Profile Linked Yet
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            {data.isPreviewMode
+              ? "Add a teacher via Staff Directory -> Add Teacher to preview the dedicated Teacher Portal."
+              : "Your login account is not yet linked to a faculty profile. Contact your school administrator."}
+          </p>
+        </div>
       </div>
     );
   }
 
   const t = data.teacher;
+  const defaultDate = data.attendanceDate ?? new Date().toISOString().slice(0, 10);
+  const pendingLeavesCount = (data.leaveRequests ?? []).filter((l) => l.status === "PENDING").length;
 
   return (
     <div className="space-y-6">
+      <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
+
       {data.isPreviewMode && data.teacherOptions && data.teacherOptions.length > 1 && (
         <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
           <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
@@ -73,7 +152,9 @@ export function TeacherPortalView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Faculty Profile</span>
+            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              Faculty Profile
+            </span>
             <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
           </div>
           <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
@@ -86,11 +167,13 @@ export function TeacherPortalView({
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Class Assignments</span>
+            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              Assigned Classes
+            </span>
             <Clock className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
           </div>
           <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            {data.classAssignments.length || t.assignedClasses.length} Classes
+            {data.classAssignments.length || t.assignedClasses.length} Assignments
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
             Weekly target load: {t.weeklyLoadPeriods} periods
@@ -99,151 +182,245 @@ export function TeacherPortalView({
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Assigned Students</span>
-            <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              Assigned Roster
+            </span>
+            <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            {data.linkedStudents.length} Students
+            {roster.length} Students
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-            Mentoring &amp; subject roster
+            {(data.todayAttendanceSessions ?? []).length} session(s) marked today
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Parent Contacts</span>
-            <Users className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              Exams &amp; Leave
+            </span>
+            <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
           <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            {data.linkedGuardians.length} Guardians
+            {(data.assignedExamPapers ?? []).length} Exam Papers
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-            Verified family connections
+            {pendingLeavesCount} pending leave · {t.department}
           </p>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-            Assigned Classes &amp; Subjects
-          </h2>
-          {data.classAssignments.length === 0 ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {t.subjects.length > 0 ? (
-                t.subjects.map((subj) => (
-                  <span
-                    key={subj}
-                    className="rounded-full bg-[#EDE7FF] px-3 py-1 text-xs font-bold text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#C4B5FD]"
-                  >
-                    {subj}
-                  </span>
-                ))
-              ) : (
-                <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-                  No subject allocations assigned yet.
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="mt-4 space-y-2">
-              {data.classAssignments.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-                >
-                  <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                      {a.className} · {a.subjectName}
-                    </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{a.academicYear}</p>
-                  </div>
-                  <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
-                    {a.weeklyPeriods} periods/wk
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+      {/* Micro-structure Sub-Navigation */}
+      <nav
+        aria-label="Teacher Portal Sections"
+        role="tablist"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+      >
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const selected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                selected
+                  ? "bg-[#663CF6] text-white shadow-xs"
+                  : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-        <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            Student Roster ({data.linkedStudents.length})
-          </h2>
-          {data.linkedStudents.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-              No linked students assigned yet.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-2 max-h-72 overflow-y-auto pr-1">
-              {data.linkedStudents.map((st) => (
-                <div
-                  key={st.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-                >
-                  <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{st.studentName}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
-                      {st.className} - {st.sectionName}
-                      {st.subjectName ? ` · ${st.subjectName}` : ""}
-                    </p>
-                  </div>
-                  {st.isClassTeacher && (
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      Class Teacher
+      {/* Active Micro-View */}
+      {activeTab === "overview" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <section className={CARD}>
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              Class &amp; Subject Allocations
+            </h2>
+            {data.classAssignments.length === 0 ? (
+              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                Assigned subjects: {t.subjects.join(", ") || "None yet"}
+              </p>
+            ) : (
+              <div className="mt-4 space-y-2">
+                {data.classAssignments.map((a) => (
+                  <div key={a.id} className={`${SUBTLE} flex items-center justify-between gap-2`}>
+                    <div>
+                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {a.className}
+                        {a.sectionName ? ` - ${a.sectionName}` : ""} · {a.subjectName}
+                      </p>
+                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        {a.academicYear}
+                        {a.isClassTeacher ? " · Class Teacher" : ""}
+                      </p>
+                    </div>
+                    <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                      {a.weeklyPeriods} periods/wk
                     </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Phone className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
-            Guardian Contacts
-          </h2>
-          {data.linkedGuardians.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-              No guardian contacts linked directly.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-2">
-              {data.linkedGuardians.slice(0, 8).map((g) => (
-                <div
-                  key={g.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-                >
-                  <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{g.guardianName}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{g.phone}</p>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-                    {g.relationType}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className={CARD}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                Assigned Class Student Roster ({filteredRoster.length})
+              </h2>
             </div>
-          )}
-        </section>
 
-        <PortalUpcomingEventsWidget
-          title="Upcoming School Calendar"
-          events={data.upcomingEvents}
-        />
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  aria-label="Search roster students"
+                  placeholder="Search name or admission no..."
+                  value={rosterSearch}
+                  onChange={(e) => setRosterSearch(e.target.value)}
+                  className={`${INPUT} pl-8`}
+                />
+              </div>
+              <select
+                aria-label="Filter roster by class"
+                className={INPUT}
+                value={rosterFilterClass}
+                onChange={(e) => setRosterFilterClass(e.target.value)}
+              >
+                <option value="ALL">All Assigned Classes ({roster.length})</option>
+                {classFilterOptions.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        <PortalTimetableWidget
-          title="My Teaching Timetable"
-          slots={data.timetableSlots ?? []}
-          classSpanTwo
+            {filteredRoster.length === 0 ? (
+              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                No students matched your current roster filter.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2 max-h-72 overflow-y-auto pr-1">
+                {filteredRoster.map((st) => (
+                  <div
+                    key={st.studentId}
+                    className={`${SUBTLE} flex items-center justify-between gap-2`}
+                  >
+                    <div>
+                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {st.studentName}
+                      </p>
+                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        {st.className} - {st.sectionName} · Adm {st.admissionNumber}
+                        {st.subjectName ? ` · ${st.subjectName}` : ""}
+                      </p>
+                    </div>
+                    {st.isClassTeacher && (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        Class Teacher
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className={CARD}>
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Phone className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+              Guardian Contacts
+            </h2>
+            {data.linkedGuardians.length === 0 ? (
+              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                Guardian contacts appear here once students and guardians are linked in the directory.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-2">
+                {data.linkedGuardians.slice(0, 8).map((g) => (
+                  <div key={g.id} className={`${SUBTLE} flex items-center justify-between`}>
+                    <div>
+                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {g.guardianName}
+                      </p>
+                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{g.phone}</p>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      {g.relationType}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <PortalUpcomingEventsWidget
+            title="Upcoming School Calendar"
+            events={data.upcomingEvents}
+          />
+        </div>
+      )}
+
+      {activeTab === "timetable" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <PortalTimetableWidget
+            title="My Personal Teaching Timetable"
+            slots={data.timetableSlots ?? []}
+            classSpanTwo
+          />
+        </div>
+      )}
+
+      {activeTab === "attendance" && (
+        <TeacherAttendanceMarkingPanel
+          defaultDate={defaultDate}
+          classAssignments={data.classAssignments}
+          rosterStudents={roster}
+          initialSessions={data.todayAttendanceSessions ?? []}
         />
-      </div>
+      )}
+
+      {activeTab === "marks" && (
+        <TeacherExamMarksPanel
+          assignedExamPapers={data.assignedExamPapers ?? []}
+          existingExamMarks={data.existingExamMarks ?? []}
+          rosterStudents={roster}
+        />
+      )}
+
+      {activeTab === "notices" && (
+        <div className="space-y-6">
+          <TeacherLeaveAndNoticesPanel
+            teacherId={t.id}
+            defaultDate={defaultDate}
+            initialLeaveRequests={data.leaveRequests ?? []}
+            initialNotifications={data.notifications ?? []}
+            notices={data.notices ?? []}
+          />
+          <PortalUpcomingEventsWidget
+            title="School Academic Calendar & Events"
+            events={data.upcomingEvents}
+          />
+        </div>
+      )}
     </div>
   );
 }

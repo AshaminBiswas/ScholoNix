@@ -1,0 +1,490 @@
+import { randomBytes } from "crypto";
+import { NextRequest } from "next/server";
+import { describe, expect, it } from "vitest";
+import { GET as portalGet, POST as portalPost } from "@/app/api/school/portals/[portal]/route";
+import { POST as loginPost } from "@/app/api/auth/login/route";
+import { POST as studentsPost } from "@/app/api/school/students/route";
+import { POST as teachersPost } from "@/app/api/school/teachers/route";
+import { POST as academicsPost } from "@/app/api/school/academics/route";
+import { GET as examsGet, POST as examsPost } from "@/app/api/school/exams/route";
+import { authRepository } from "@/server/auth/auth-repository";
+import { platformRepository } from "@/server/platform/platform-repository";
+import { getSessionCookieName, sessionService } from "@/server/auth/session-service";
+import { hashPassword } from "@/server/security/crypto";
+
+async function seedTeacherPortalTenant(tag: string) {
+  const unique = `${tag}-${Date.now()}-${randomBytes(3).toString("hex")}`;
+  // gitleaks:allow — ephemeral randomized test credential, never static
+  const password = ["Sec", randomBytes(8).toString("hex"), "6!"].join("");
+  const passwordHash = await hashPassword(password);
+
+  const { school, user: admin } = await authRepository.createUserWithSchool({
+    school: {
+      name: `Teacher Portal School ${unique}`,
+      slug: `tp-school-${unique.toLowerCase()}`,
+      code: `TP-${randomBytes(2).toString("hex").toUpperCase()}`,
+      category: "Co-Educational School",
+      affiliationBoard: "CBSE",
+      city: "Pune",
+      state: "Maharashtra",
+      pinCode: "411001",
+      country: "India",
+      plan: "ESSENTIAL",
+      planCode: "essential",
+    },
+    user: {
+      name: `Principal ${tag}`,
+      email: `tp-admin-${unique.toLowerCase()}@scholonix.example`,
+      phone: `+9194${Math.floor(10000000 + Math.random() * 89999999)}`,
+      passwordHash,
+      role: "SCHOOL_ADMIN",
+      phoneVerified: true,
+      emailVerified: true,
+    },
+  });
+
+  const teacherEmail = `tp-teacher-${unique.toLowerCase()}@scholonix.example`;
+  const teacherPhone = `+9193${Math.floor(10000000 + Math.random() * 89999999)}`;
+
+  const teacherUser = await platformRepository.createSchoolUser(school.id, {
+    name: "Dr. Kavita Iyer",
+    email: teacherEmail,
+    phone: teacherPhone,
+    password,
+    role: "TEACHER",
+    status: "ACTIVE",
+    emailVerified: true,
+    phoneVerified: true,
+  });
+
+  const studentUser = await platformRepository.createSchoolUser(school.id, {
+    name: "Rohan Mehta",
+    email: `tp-stu-${unique.toLowerCase()}@scholonix.example`,
+    phone: `+9192${Math.floor(10000000 + Math.random() * 89999999)}`,
+    password,
+    role: "STUDENT",
+    status: "ACTIVE",
+    emailVerified: true,
+    phoneVerified: true,
+  });
+
+  const cookieName = getSessionCookieName();
+  const adminSess = await sessionService.createSession({ ...admin, school });
+  const fullTeacher = await authRepository.findUserById(teacherUser.id);
+  const teacherSess = await sessionService.createSession({ ...fullTeacher!, school });
+  const fullStudent = await authRepository.findUserById(studentUser.id);
+  const studentSess = await sessionService.createSession({ ...fullStudent!, school });
+
+  const adminCookie = `${cookieName}=${adminSess.token}`;
+  const teacherCookie = `${cookieName}=${teacherSess.token}`;
+  const studentCookie = `${cookieName}=${studentSess.token}`;
+
+  const tRes = await teachersPost(
+    new NextRequest("http://localhost:3000/api/school/teachers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: adminCookie },
+      body: JSON.stringify({
+        employeeCode: `EMP-${randomBytes(2).toString("hex").toUpperCase()}`,
+        fullName: "Dr. Kavita Iyer",
+        phone: teacherPhone,
+        email: teacherEmail,
+        gender: "Female",
+        department: "Science",
+        designation: "PGT Physics",
+        qualification: "M.Sc. Physics, B.Ed.",
+        experienceYears: 7,
+        subjects: ["Physics"],
+        allocations: [
+          {
+            className: "Class V",
+            sectionName: "A",
+            subjectName: "Physics",
+            isClassTeacher: true,
+            weeklyPeriods: 6,
+          },
+        ],
+      }),
+    }),
+  );
+  expect(tRes.status).toBe(201);
+  const teacherProfile = (await tRes.json()).teacher;
+
+  async function enrollStudent(studentName: string, grade: string, section: string) {
+    const res = await studentsPost(
+      new NextRequest("http://localhost:3000/api/school/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          studentName,
+          email: `${studentName.toLowerCase().replace(/[^a-z0-9]/g, "")}-${unique.toLowerCase()}@scholonix.example`,
+          grade,
+          section,
+          academicYear: "2026 – 2027",
+          guardianName: "Parent Demo",
+          guardianRelation: "Father",
+          guardianPhone: "+919500099999",
+        }),
+      }),
+    );
+    expect(res.status).toBe(201);
+    return String((await res.json()).student.id);
+  }
+
+  const classVStudent1Id = await enrollStudent("Rohan Mehta", "Class V", "A");
+  const classVStudent2Id = await enrollStudent("Sneha Nair", "Class V", "A");
+  const unassignedStudentId = await enrollStudent("Kabir Verma", "Class VII", "B");
+
+  return {
+    school,
+    password,
+    teacherEmail,
+    teacherProfile,
+    adminCookie,
+    teacherCookie,
+    studentCookie,
+    classVStudent1Id,
+    classVStudent2Id,
+    unassignedStudentId,
+  };
+}
+
+describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Marks & Leave", () => {
+  it("enforces authentication, login redirect, role authorization, assignment scope, and leave approval guard", async () => {
+    const unauthGet = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher"),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(unauthGet.status).toBe(401);
+
+    const tenant = await seedTeacherPortalTenant("rbac");
+
+    // 1. Teacher password login resolves to /{slug}/teacher
+    const loginRes = await loginPost(
+      new NextRequest("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "password",
+          identifier: tenant.teacherEmail,
+          password: tenant.password,
+          schoolSlug: tenant.school.slug,
+        }),
+      }),
+    );
+    expect(loginRes.status).toBe(200);
+    expect((await loginRes.json()).data.redirectTo).toBe(`/${tenant.school.slug}/teacher`);
+
+    // 2. Student cannot open Teacher Portal API
+    const studentForbidden = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: tenant.studentCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(studentForbidden.status).toBe(403);
+
+    // 3. Teacher cannot mark attendance for an unassigned class (Class VII - B)
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const wrongClassAttRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate: todayIso,
+          className: "Class VII",
+          sectionName: "B",
+          entries: [{ studentId: tenant.unassignedStudentId, status: "PRESENT" }],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(wrongClassAttRes.status).toBe(403);
+
+    // 4. Teacher cannot review/approve leave requests
+    const reviewForbidden = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "REVIEW_LEAVE_REQUEST",
+          requestId: "non-existent",
+          status: "APPROVED",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(reviewForbidden.status).toBe(403);
+  });
+
+  it("delivers full Teacher Portal core workflow: roster, timetable, attendance marking, exam marks entry, calendar/notices, and leave requests", async () => {
+    const tenant = await seedTeacherPortalTenant("e2e");
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    // 1. Setup Personal Published Timetable + Unrelated Teacher Slot
+    await academicsPost(
+      new NextRequest("http://localhost:3000/api/school/academics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          dayOfWeek: "MON",
+          periodNumber: 2,
+          startTime: "09:15",
+          endTime: "10:00",
+          subjectName: "Physics",
+          subjectCode: "PHY",
+          teacherName: "Dr. Kavita Iyer",
+          roomNumber: "Lab 2",
+        }),
+      }),
+    );
+    await academicsPost(
+      new NextRequest("http://localhost:3000/api/school/academics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class VII",
+          sectionName: "B",
+          dayOfWeek: "MON",
+          periodNumber: 2,
+          startTime: "09:15",
+          endTime: "10:00",
+          subjectName: "History",
+          subjectCode: "HIS",
+          teacherName: "Other Faculty",
+          roomNumber: "205",
+        }),
+      }),
+    );
+    await academicsPost(
+      new NextRequest("http://localhost:3000/api/school/academics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({ action: "PUBLISH_TIMETABLE", status: "PUBLISHED" }),
+      }),
+    );
+
+    // 2. Create Exam with Assigned Physics paper + Unassigned Mathematics paper
+    const exRes = await examsPost(
+      new NextRequest("http://localhost:3000/api/school/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "CREATE_EXAM",
+          title: "Mid-Term Assessment",
+          academicYear: "2026 – 2027",
+          term: "Term 1",
+          classScope: "ALL",
+          startDate: "2026-09-10",
+          endDate: "2026-09-20",
+        }),
+      }),
+    );
+    const { examId } = await exRes.json();
+
+    await examsPost(
+      new NextRequest("http://localhost:3000/api/school/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_PAPER",
+          examId,
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          examDate: "2026-09-12",
+          startTime: "09:00",
+          endTime: "11:00",
+          roomName: "Hall 1",
+          maxMarks: 100,
+          passingMarks: 35,
+        }),
+      }),
+    );
+    await examsPost(
+      new NextRequest("http://localhost:3000/api/school/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_PAPER",
+          examId,
+          className: "Class VII",
+          sectionName: "B",
+          subjectName: "History",
+          examDate: "2026-09-14",
+          startTime: "09:00",
+          endTime: "11:00",
+          roomName: "Hall 2",
+          maxMarks: 100,
+          passingMarks: 35,
+        }),
+      }),
+    );
+
+    const exWs = await (
+      await examsGet(
+        new NextRequest("http://localhost:3000/api/school/exams", {
+          headers: { cookie: tenant.adminCookie },
+        }),
+      )
+    ).json();
+    const physicsPaper = exWs.workspace.papers.find(
+      (p: { className: string; subjectName: string }) =>
+        p.className === "Class V" && p.subjectName === "Physics",
+    );
+    const historyPaper = exWs.workspace.papers.find(
+      (p: { className: string; subjectName: string }) =>
+        p.className === "Class VII" && p.subjectName === "History",
+    );
+    expect(physicsPaper).toBeTruthy();
+    expect(historyPaper).toBeTruthy();
+
+    // 3. Teacher loads portal payload
+    const initialGet = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: tenant.teacherCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(initialGet.status).toBe(200);
+    const payload = (await initialGet.json()).data;
+
+    expect(payload.linked).toBe(true);
+    expect(payload.teacher.fullName).toBe("Dr. Kavita Iyer");
+    expect(payload.schoolInfo.name).toContain("Teacher Portal School");
+    // Only assigned Class V - A students should appear in roster
+    const rosterIds = payload.rosterStudents.map((s: { studentId: string }) => s.studentId);
+    expect(rosterIds).toContain(tenant.classVStudent1Id);
+    expect(rosterIds).toContain(tenant.classVStudent2Id);
+    expect(rosterIds).not.toContain(tenant.unassignedStudentId);
+    // Personal timetable contains only Dr. Kavita Iyer slots
+    expect(payload.timetableSlots).toHaveLength(1);
+    expect(payload.timetableSlots[0].subjectName).toBe("Physics");
+    // Assigned exam papers only include Class V Physics
+    expect(payload.assignedExamPapers).toHaveLength(1);
+    expect(payload.assignedExamPapers[0].paperId).toBe(physicsPaper.id);
+
+    // 4. Teacher cannot save marks for unassigned History paper
+    const forbiddenMarks = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_MARKS",
+          examId,
+          paperId: historyPaper.id,
+          entries: [{ studentId: tenant.unassignedStudentId, marksObtained: 80, isAbsent: false }],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(forbiddenMarks.status).toBe(403);
+
+    // 5. Teacher marks attendance for assigned Class V - A
+    const attPost = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate: todayIso,
+          className: "Class V",
+          sectionName: "A",
+          entries: [
+            { studentId: tenant.classVStudent1Id, status: "PRESENT" },
+            { studentId: tenant.classVStudent2Id, status: "ABSENT" },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(attPost.status).toBe(200);
+
+    // 6. Teacher saves marks for assigned Class V - Physics paper
+    const marksPost = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_MARKS",
+          examId,
+          paperId: physicsPaper.id,
+          entries: [
+            { studentId: tenant.classVStudent1Id, marksObtained: 89, isAbsent: false },
+            { studentId: tenant.classVStudent2Id, marksObtained: null, isAbsent: true },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(marksPost.status).toBe(200);
+
+    // 7. Teacher submits basic leave request -> Admin approves -> Teacher marks notification read
+    const leaveSubmit = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SUBMIT_LEAVE_REQUEST",
+          leaveType: "CASUAL",
+          fromDate: "2026-10-12",
+          toDate: "2026-10-13",
+          reason: "Attending national science curriculum seminar.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(leaveSubmit.status).toBe(201);
+    const leaveBody = await leaveSubmit.json();
+    expect(leaveBody.leaveRequest.daysCount).toBe(2);
+    expect(leaveBody.leaveRequest.status).toBe("PENDING");
+
+    const leaveReview = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "REVIEW_LEAVE_REQUEST",
+          requestId: leaveBody.leaveRequest.id,
+          status: "APPROVED",
+          reviewerNote: "Approved; substitute arranged.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(leaveReview.status).toBe(200);
+
+    // Verify all persisted updates in refreshed Teacher Portal payload
+    const refreshedGet = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: tenant.teacherCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(refreshedGet.status).toBe(200);
+    const refreshed = (await refreshedGet.json()).data;
+
+    expect(refreshed.todayAttendanceSessions).toHaveLength(1);
+    expect(refreshed.todayAttendanceSessions[0].presentCount).toBe(1);
+    expect(refreshed.todayAttendanceSessions[0].absentCount).toBe(1);
+    expect(refreshed.existingExamMarks).toHaveLength(2);
+    expect(refreshed.leaveRequests[0].status).toBe("APPROVED");
+    expect(refreshed.notifications.length).toBeGreaterThan(0);
+
+    const markReadRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({ action: "MARK_NOTIFICATION_READ", notificationId: "ALL" }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(markReadRes.status).toBe(200);
+  });
+});

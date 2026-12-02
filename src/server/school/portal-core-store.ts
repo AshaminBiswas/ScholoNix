@@ -9,6 +9,9 @@ import type {
   PortalHelpdeskRequestItem,
   PortalHelpdeskStatus,
   PortalNotificationItem,
+  TeacherLeaveRequestItem,
+  TeacherLeaveStatus,
+  TeacherLeaveType,
 } from "@/modules/school/portals";
 
 interface StoredPortalNotification {
@@ -24,6 +27,7 @@ interface StoredPortalNotification {
 interface TenantPortalCoreState {
   helpdeskRequests: PortalHelpdeskRequestItem[];
   notifications: StoredPortalNotification[];
+  teacherLeaveRequests: TeacherLeaveRequestItem[];
 }
 
 const globalForPortalCore = globalThis as unknown as {
@@ -34,6 +38,7 @@ function defaultState(): TenantPortalCoreState {
   return {
     helpdeskRequests: [],
     notifications: [],
+    teacherLeaveRequests: [],
   };
 }
 
@@ -43,6 +48,7 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
   return {
     helpdeskRequests: Array.isArray(raw.helpdeskRequests) ? raw.helpdeskRequests : [],
     notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+    teacherLeaveRequests: Array.isArray(raw.teacherLeaveRequests) ? raw.teacherLeaveRequests : [],
   };
 }
 
@@ -269,5 +275,110 @@ export const portalCoreStore = {
         return { ...n, readByUserIds: [...n.readByUserIds, params.userId] };
       }),
     }));
+  },
+
+  async listTeacherLeaveRequests(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership: boolean;
+  }): Promise<TeacherLeaveRequestItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.teacherId
+      ? state.teacherLeaveRequests.filter((l) => l.teacherId === params.teacherId)
+      : params.isLeadership
+        ? state.teacherLeaveRequests
+        : [];
+    return items.slice(0, 40);
+  },
+
+  async createTeacherLeaveRequest(params: {
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    requesterUserId: string;
+    leaveType: TeacherLeaveType;
+    fromDate: string;
+    toDate: string;
+    daysCount: number;
+    reason: string;
+  }): Promise<TeacherLeaveRequestItem> {
+    const nowIso = new Date().toISOString();
+    const record: TeacherLeaveRequestItem = {
+      id: randomUUID(),
+      schoolId: params.schoolId,
+      teacherId: params.teacherId,
+      teacherName: params.teacherName,
+      requesterUserId: params.requesterUserId,
+      leaveType: params.leaveType,
+      fromDate: params.fromDate,
+      toDate: params.toDate,
+      daysCount: params.daysCount,
+      reason: params.reason.trim(),
+      status: "PENDING",
+      reviewerNote: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      teacherLeaveRequests: [record, ...state.teacherLeaveRequests].slice(0, 200),
+      notifications: [
+        {
+          id: randomUUID(),
+          targetUserId: params.requesterUserId,
+          title: `Leave Request Submitted (${record.leaveType})`,
+          message: `Leave from ${record.fromDate} to ${record.toDate} (${record.daysCount} day${record.daysCount === 1 ? "" : "s"}) is pending review.`,
+          category: "LEAVE",
+          createdAt: nowIso,
+          readByUserIds: [],
+        },
+        ...state.notifications,
+      ].slice(0, 120),
+    }));
+
+    return record;
+  },
+
+  async reviewTeacherLeaveRequest(params: {
+    schoolId: string;
+    requestId: string;
+    status: Exclude<TeacherLeaveStatus, "PENDING">;
+    reviewerNote?: string | null;
+  }): Promise<TeacherLeaveRequestItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherLeaveRequestItem;
+
+    await saveState(params.schoolId, (state) => {
+      const idx = state.teacherLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Teacher leave request not found.");
+      const prev = state.teacherLeaveRequests[idx]!;
+      updated = {
+        ...prev,
+        status: params.status,
+        reviewerNote: params.reviewerNote?.trim() || prev.reviewerNote,
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.teacherLeaveRequests];
+      nextList[idx] = updated;
+      return {
+        ...state,
+        teacherLeaveRequests: nextList,
+        notifications: [
+          {
+            id: randomUUID(),
+            targetUserId: prev.requesterUserId,
+            title: `Leave Request ${params.status}: ${prev.fromDate} to ${prev.toDate}`,
+            message: updated.reviewerNote || `Your leave request was ${params.status.toLowerCase()}.`,
+            category: "LEAVE",
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...state.notifications,
+        ].slice(0, 120),
+      };
+    });
+
+    return updated;
   },
 };

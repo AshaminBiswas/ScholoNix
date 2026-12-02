@@ -83,6 +83,8 @@ interface SharedGlobalMemoryView {
         {
           id: string;
           userId: string | null;
+          email?: string | null;
+          phone?: string | null;
           fullName: string;
           status: string;
           allocations: TeacherAssignedSlot[];
@@ -247,6 +249,8 @@ export function canTeacherAccessClassSection(params: {
 export function resolveMemoryTeacherSlots(
   schoolId: string,
   userId: string,
+  userEmail?: string | null,
+  userPhone?: string | null,
 ): { teacherName: string | null; teacherProfileId: string | null; slots: TeacherAssignedSlot[] } {
   const shared = getSharedMemory();
   const attMem = shared.__scholonixAttMemoryStore?.[schoolId];
@@ -256,10 +260,17 @@ export function resolveMemoryTeacherSlots(
   let teacherName: string | null = fromAtt?.teacherName ?? null;
   let teacherProfileId: string | null = fromAtt?.teacherProfileId ?? null;
 
+  const normEmail = (userEmail ?? "").trim().toLowerCase();
+  const normPhone = (userPhone ?? "").trim();
+
   const teacherMem = shared.__scholonixTeacherMemoryStore?.[schoolId];
   if (teacherMem) {
     const matchedTeacher = Object.values(teacherMem.teachers).find(
-      (t) => t.userId === userId && t.status === "ACTIVE",
+      (t) =>
+        t.status === "ACTIVE" &&
+        (t.userId === userId ||
+          (normEmail && t.email && t.email.trim().toLowerCase() === normEmail) ||
+          (normPhone && t.phone && t.phone.trim() === normPhone)),
     );
     if (matchedTeacher) {
       teacherName = teacherName ?? matchedTeacher.fullName;

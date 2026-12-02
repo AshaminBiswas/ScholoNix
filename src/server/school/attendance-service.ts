@@ -23,6 +23,8 @@ import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils
 export interface AttendanceActorContext {
   userId: string;
   userName: string;
+  userEmail?: string | null;
+  userPhone?: string | null;
   role: string;
   schoolId: string;
   schoolSlug: string;
@@ -59,6 +61,8 @@ export const attendanceService = {
       attendanceRepository.getSnapshot({
         schoolId: actor.schoolId,
         actorUserId: actor.userId,
+        actorEmail: actor.userEmail,
+        actorPhone: actor.userPhone,
         actorRole: actor.role,
         selectedDate,
         className: rosterScope?.className,
@@ -113,6 +117,8 @@ export const attendanceService = {
       schoolId: actor.schoolId,
       actorUserId: actor.userId,
       actorName: actor.userName,
+      actorEmail: actor.userEmail,
+      actorPhone: actor.userPhone,
       actorRole: actor.role,
       input,
       asPlatformAdmin: isPlatformRole(actor.role),

@@ -1,0 +1,934 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import {
+  Award,
+  Bell,
+  CalendarPlus,
+  CheckCheck,
+  ClipboardCheck,
+  Send,
+  UserCheck,
+} from "lucide-react";
+import type {
+  PortalNotificationItem,
+  TeacherAttendanceSessionSummary,
+  TeacherExamMarkItem,
+  TeacherExamPaperOption,
+  TeacherLeaveRequestItem,
+  TeacherLeaveType,
+  TeacherNoticeItem,
+  TeacherPortalPayload,
+  TeacherRosterStudentItem,
+} from "@/modules/school/portals";
+
+const CARD =
+  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+const SUBTLE =
+  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+const INPUT =
+  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+
+type QuickAttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "LEAVE";
+
+const STATUS_BADGE: Record<QuickAttendanceStatus, string> = {
+  PRESENT:
+    "bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-[#042416] dark:border-emerald-400",
+  ABSENT:
+    "bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:text-white dark:border-rose-400",
+  LATE:
+    "bg-amber-600 text-white border-amber-600 dark:bg-amber-400 dark:text-[#1F1202] dark:border-amber-300",
+  LEAVE:
+    "bg-sky-600 text-white border-sky-600 dark:bg-sky-400 dark:text-[#051B2C] dark:border-sky-300",
+};
+
+const INACTIVE_STATUS_BTN =
+  "border-[#D4DAF0] bg-white text-[#3F446E] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#B9C1E8] dark:hover:bg-[#191E42]";
+
+function deriveClassOptions(
+  classAssignments: TeacherPortalPayload["classAssignments"],
+  rosterStudents: TeacherRosterStudentItem[],
+): Array<{ key: string; className: string; sectionName: string }> {
+  const map = new Map<string, { key: string; className: string; sectionName: string }>();
+
+  for (const a of classAssignments) {
+    const cls = a.className.trim();
+    const sec = (a.sectionName || "A").trim() || "A";
+    const key = `${cls}::${sec}`;
+    if (!map.has(key)) map.set(key, { key, className: cls, sectionName: sec });
+  }
+
+  for (const r of rosterStudents) {
+    const cls = r.className.trim();
+    const sec = (r.sectionName || "A").trim() || "A";
+    const key = `${cls}::${sec}`;
+    if (!map.has(key)) map.set(key, { key, className: cls, sectionName: sec });
+  }
+
+  return Array.from(map.values());
+}
+
+export function TeacherAttendanceMarkingPanel({
+  defaultDate,
+  classAssignments,
+  rosterStudents,
+  initialSessions,
+}: {
+  defaultDate: string;
+  classAssignments: TeacherPortalPayload["classAssignments"];
+  rosterStudents: TeacherRosterStudentItem[];
+  initialSessions: TeacherAttendanceSessionSummary[];
+}) {
+  const classOptions = useMemo(
+    () => deriveClassOptions(classAssignments, rosterStudents),
+    [classAssignments, rosterStudents],
+  );
+
+  const [selectedClassKey, setSelectedClassKey] = useState<string>(classOptions[0]?.key ?? "");
+  const [attendanceDate, setAttendanceDate] = useState<string>(defaultDate);
+  const [sessions, setSessions] = useState<TeacherAttendanceSessionSummary[]>(initialSessions);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const selectedClass = classOptions.find((c) => c.key === selectedClassKey) ?? classOptions[0] ?? null;
+
+  const matchingStudents = useMemo(() => {
+    if (!selectedClass) return [];
+    return rosterStudents.filter(
+      (st) =>
+        st.className.trim().toLowerCase() === selectedClass.className.toLowerCase() &&
+        (st.sectionName || "A").trim().toLowerCase() === selectedClass.sectionName.toLowerCase(),
+    );
+  }, [rosterStudents, selectedClass]);
+
+  const savedSession = useMemo(() => {
+    if (!selectedClass) return null;
+    return (
+      sessions.find(
+        (s) =>
+          s.className.trim().toLowerCase() === selectedClass.className.toLowerCase() &&
+          s.sectionName.trim().toLowerCase() === selectedClass.sectionName.toLowerCase() &&
+          s.attendanceDate === attendanceDate,
+      ) ?? null
+    );
+  }, [sessions, selectedClass, attendanceDate]);
+
+  const [draftStatuses, setDraftStatuses] = useState<Record<string, QuickAttendanceStatus>>(() => {
+    const init: Record<string, QuickAttendanceStatus> = {};
+    for (const s of initialSessions) {
+      for (const [stuId, st] of Object.entries(s.statusByStudentId)) {
+        if (st === "PRESENT" || st === "ABSENT" || st === "LATE" || st === "LEAVE") {
+          init[stuId] = st;
+        }
+      }
+    }
+    return init;
+  });
+
+  function getStatusForStudent(studentId: string): QuickAttendanceStatus {
+    const draft = draftStatuses[studentId];
+    if (draft) return draft;
+    const saved = savedSession?.statusByStudentId[studentId];
+    if (saved === "PRESENT" || saved === "ABSENT" || saved === "LATE" || saved === "LEAVE") {
+      return saved;
+    }
+    return "PRESENT";
+  }
+
+  function markAllPresent() {
+    const next = { ...draftStatuses };
+    for (const stu of matchingStudents) {
+      next[stu.studentId] = "PRESENT";
+    }
+    setDraftStatuses(next);
+  }
+
+  async function handleSaveAttendance(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedClass || matchingStudents.length === 0) return;
+
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const entries = matchingStudents.map((stu) => ({
+        studentId: stu.studentId,
+        status: getStatusForStudent(stu.studentId),
+      }));
+
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate,
+          className: selectedClass.className,
+          sectionName: selectedClass.sectionName,
+          entries,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          ok: false,
+          text: json?.error?.message ?? "Unable to save class attendance.",
+        });
+        return;
+      }
+
+      const presentCount = entries.filter((item) => item.status === "PRESENT").length;
+      const absentCount = entries.filter((item) => item.status === "ABSENT").length;
+      const lateCount = entries.filter((item) => item.status === "LATE").length;
+      const leaveCount = entries.filter((item) => item.status === "LEAVE").length;
+      const statusByStudentId: Record<string, string> = {};
+      for (const item of entries) statusByStudentId[item.studentId] = item.status;
+
+      setSessions((prev) => {
+        const filtered = prev.filter(
+          (s) =>
+            !(
+              s.className.toLowerCase() === selectedClass.className.toLowerCase() &&
+              s.sectionName.toLowerCase() === selectedClass.sectionName.toLowerCase() &&
+              s.attendanceDate === attendanceDate
+            ),
+        );
+        return [
+          {
+            className: selectedClass.className,
+            sectionName: selectedClass.sectionName,
+            attendanceDate,
+            totalStudents: entries.length,
+            presentCount,
+            absentCount,
+            lateCount,
+            leaveCount,
+            statusByStudentId,
+          },
+          ...filtered,
+        ];
+      });
+
+      setFeedback({
+        ok: true,
+        text: `Attendance saved for ${selectedClass.className} - ${selectedClass.sectionName} (${presentCount}/${entries.length} present).`,
+      });
+    } catch {
+      setFeedback({ ok: false, text: "Network error while saving attendance." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className={CARD} aria-label="Mark Class Attendance">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <ClipboardCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <span>Class Attendance Marking</span>
+          </h2>
+          <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            Mark daily Present, Absent, Late, or Leave status for your assigned class roster.
+          </p>
+        </div>
+        {savedSession && (
+          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            Marked {savedSession.attendanceDate}: {savedSession.presentCount}/{savedSession.totalStudents} Present
+          </span>
+        )}
+      </div>
+
+      {classOptions.length === 0 ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          No assigned classes available for attendance marking yet.
+        </p>
+      ) : (
+        <form onSubmit={handleSaveAttendance} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="teacher-attendance-class"
+                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              >
+                Assigned Class &amp; Section
+              </label>
+              <select
+                id="teacher-attendance-class"
+                className={INPUT}
+                value={selectedClass?.key ?? ""}
+                onChange={(e) => setSelectedClassKey(e.target.value)}
+              >
+                {classOptions.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.className} - Section {opt.sectionName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="teacher-attendance-date"
+                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              >
+                Attendance Date
+              </label>
+              <input
+                id="teacher-attendance-date"
+                type="date"
+                className={INPUT}
+                value={attendanceDate}
+                onChange={(e) => setAttendanceDate(e.target.value)}
+              />
+            </div>
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={markAllPresent}
+                disabled={matchingStudents.length === 0}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4DAF0] bg-[#F7F8FD] px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:bg-[#EDEFFE] disabled:opacity-50 dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#E2E6FA] dark:hover:bg-[#191E42]"
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                Mark All Present ({matchingStudents.length})
+              </button>
+            </div>
+          </div>
+
+          {matchingStudents.length === 0 ? (
+            <div className={SUBTLE}>
+              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9EA4C8]">
+                No enrolled active students found in {selectedClass?.className} -{" "}
+                {selectedClass?.sectionName}.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+              {matchingStudents.map((stu) => {
+                const current = getStatusForStudent(stu.studentId);
+                return (
+                  <div
+                    key={stu.studentId}
+                    className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 py-2.5`}
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {stu.studentName}
+                      </p>
+                      <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                        Adm {stu.admissionNumber}
+                        {stu.rollNumber ? ` · Roll ${stu.rollNumber}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Status for ${stu.studentName}`}>
+                      {(["PRESENT", "ABSENT", "LATE", "LEAVE"] as const).map((statusOption) => {
+                        const active = current === statusOption;
+                        return (
+                          <button
+                            key={statusOption}
+                            type="button"
+                            onClick={() =>
+                              setDraftStatuses((prev) => ({
+                                ...prev,
+                                [stu.studentId]: statusOption,
+                              }))
+                            }
+                            className={`rounded-lg border px-2.5 py-1 text-[10px] font-extrabold transition ${
+                              active ? STATUS_BADGE[statusOption] : INACTIVE_STATUS_BTN
+                            }`}
+                          >
+                            {statusOption}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {feedback && (
+            <p
+              className={`text-xs font-semibold ${
+                feedback.ok
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {feedback.text}
+            </p>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving || matchingStudents.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" />
+              {saving ? "Saving Attendance..." : "Save Class Attendance"}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+export function TeacherExamMarksPanel({
+  assignedExamPapers,
+  existingExamMarks,
+  rosterStudents,
+}: {
+  assignedExamPapers: TeacherExamPaperOption[];
+  existingExamMarks: TeacherExamMarkItem[];
+  rosterStudents: TeacherRosterStudentItem[];
+}) {
+  const [selectedPaperId, setSelectedPaperId] = useState<string>(
+    assignedExamPapers[0]?.paperId ?? "",
+  );
+  const [marksState, setMarksState] = useState<TeacherExamMarkItem[]>(existingExamMarks);
+  const [draftMarks, setDraftMarks] = useState<Record<string, { marks: string; isAbsent: boolean }>>(
+    {},
+  );
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const selectedPaper =
+    assignedExamPapers.find((p) => p.paperId === selectedPaperId) ?? assignedExamPapers[0] ?? null;
+
+  const eligibleStudents = useMemo(() => {
+    if (!selectedPaper) return [];
+    const targetCls = selectedPaper.className.trim().toLowerCase();
+    const targetSec = selectedPaper.sectionName.trim().toLowerCase();
+    return rosterStudents.filter(
+      (st) =>
+        st.className.trim().toLowerCase() === targetCls &&
+        (targetSec === "all" || (st.sectionName || "A").trim().toLowerCase() === targetSec),
+    );
+  }, [rosterStudents, selectedPaper]);
+
+  function getStudentDraft(studentId: string): { marks: string; isAbsent: boolean } {
+    if (!selectedPaper) return { marks: "", isAbsent: false };
+    const key = `${selectedPaper.paperId}::${studentId}`;
+    if (draftMarks[key]) return draftMarks[key]!;
+    const existing = marksState.find(
+      (m) => m.paperId === selectedPaper.paperId && m.studentId === studentId,
+    );
+    if (existing) {
+      return {
+        marks: existing.marksObtained !== null ? String(existing.marksObtained) : "",
+        isAbsent: existing.isAbsent,
+      };
+    }
+    return { marks: "", isAbsent: false };
+  }
+
+  function updateStudentDraft(
+    studentId: string,
+    patch: Partial<{ marks: string; isAbsent: boolean }>,
+  ) {
+    if (!selectedPaper) return;
+    const key = `${selectedPaper.paperId}::${studentId}`;
+    const prev = getStudentDraft(studentId);
+    setDraftMarks((all) => ({
+      ...all,
+      [key]: { ...prev, ...patch },
+    }));
+  }
+
+  async function handleSaveMarks(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedPaper || eligibleStudents.length === 0) return;
+
+    const entries: Array<{
+      studentId: string;
+      marksObtained: number | null;
+      isAbsent: boolean;
+    }> = [];
+
+    for (const stu of eligibleStudents) {
+      const item = getStudentDraft(stu.studentId);
+      if (item.isAbsent) {
+        entries.push({ studentId: stu.studentId, marksObtained: null, isAbsent: true });
+        continue;
+      }
+      if (item.marks.trim() === "") continue;
+      const numeric = Number(item.marks);
+      if (!Number.isFinite(numeric) || numeric < 0 || numeric > selectedPaper.maxMarks) {
+        setFeedback({
+          ok: false,
+          text: `Invalid marks for ${stu.studentName}. Enter 0 to ${selectedPaper.maxMarks}.`,
+        });
+        return;
+      }
+      entries.push({ studentId: stu.studentId, marksObtained: numeric, isAbsent: false });
+    }
+
+    if (entries.length === 0) {
+      setFeedback({
+        ok: false,
+        text: "Enter marks or mark absent for at least one student before saving.",
+      });
+      return;
+    }
+
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_MARKS",
+          examId: selectedPaper.examId,
+          paperId: selectedPaper.paperId,
+          entries,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          ok: false,
+          text: json?.error?.message ?? "Failed to save subject marks.",
+        });
+        return;
+      }
+
+      setMarksState((prev) => {
+        const next = prev.filter(
+          (m) =>
+            !(
+              m.paperId === selectedPaper.paperId &&
+              entries.some((en) => en.studentId === m.studentId)
+            ),
+        );
+        for (const en of entries) {
+          next.push({
+            examId: selectedPaper.examId,
+            paperId: selectedPaper.paperId,
+            studentId: en.studentId,
+            marksObtained: en.marksObtained,
+            isAbsent: en.isAbsent,
+            remarks: null,
+          });
+        }
+        return next;
+      });
+
+      setFeedback({
+        ok: true,
+        text: `Saved marks for ${entries.length} student(s) in ${selectedPaper.subjectName} (${selectedPaper.examTitle}).`,
+      });
+    } catch {
+      setFeedback({ ok: false, text: "Network error while saving exam marks." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className={CARD} aria-label="Exam Marks Entry">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Award className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Marks Entry for Assigned Examinations</span>
+          </h2>
+          <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            Enter subject-wise examination marks validated against paper max &amp; passing marks.
+          </p>
+        </div>
+        {selectedPaper && (
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+              selectedPaper.examStatus === "PUBLISHED"
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                : "bg-[#EDE7FF] text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+            }`}
+          >
+            {selectedPaper.examStatus} · Max {selectedPaper.maxMarks} (Pass {selectedPaper.passingMarks})
+          </span>
+        )}
+      </div>
+
+      {assignedExamPapers.length === 0 ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          No examination subject papers are scheduled for your assigned classes/subjects yet.
+        </p>
+      ) : (
+        <form onSubmit={handleSaveMarks} className="mt-4 space-y-4">
+          <div>
+            <label
+              htmlFor="teacher-exam-paper"
+              className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+            >
+              Assigned Subject Examination Paper
+            </label>
+            <select
+              id="teacher-exam-paper"
+              className={INPUT}
+              value={selectedPaper?.paperId ?? ""}
+              onChange={(e) => {
+                setSelectedPaperId(e.target.value);
+                setFeedback(null);
+              }}
+            >
+              {assignedExamPapers.map((p) => (
+                <option key={p.paperId} value={p.paperId}>
+                  {p.examTitle} · {p.className} ({p.sectionName}) · {p.subjectName} · {p.examDate}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedPaper?.examStatus === "PUBLISHED" && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+              This examination is already published and locked. Ask a School Admin to reopen it before editing marks.
+            </p>
+          )}
+
+          {eligibleStudents.length === 0 ? (
+            <div className={SUBTLE}>
+              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                No enrolled roster students found for {selectedPaper?.className}.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+              {eligibleStudents.map((stu) => {
+                const draft = getStudentDraft(stu.studentId);
+                const locked = selectedPaper?.examStatus === "PUBLISHED";
+                return (
+                  <div
+                    key={stu.studentId}
+                    className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 py-2.5`}
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {stu.studentName}
+                      </p>
+                      <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                        {stu.className} - {stu.sectionName} · Adm {stu.admissionNumber}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4D5072] dark:text-[#C5CBEB]">
+                        <input
+                          type="checkbox"
+                          disabled={locked}
+                          checked={draft.isAbsent}
+                          onChange={(e) =>
+                            updateStudentDraft(stu.studentId, {
+                              isAbsent: e.target.checked,
+                              marks: e.target.checked ? "" : draft.marks,
+                            })
+                          }
+                          className="h-3.5 w-3.5 rounded border-[#CAD0EB] text-[#663CF6] dark:border-[#343B6B]"
+                        />
+                        Absent
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={selectedPaper?.maxMarks ?? 100}
+                        step="0.5"
+                        disabled={locked || draft.isAbsent}
+                        placeholder={`0 - ${selectedPaper?.maxMarks ?? 100}`}
+                        aria-label={`Marks for ${stu.studentName}`}
+                        value={draft.isAbsent ? "" : draft.marks}
+                        onChange={(e) =>
+                          updateStudentDraft(stu.studentId, { marks: e.target.value })
+                        }
+                        className="w-28 rounded-xl border border-[#D4DAF0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#08093B] focus:border-[#663CF6] focus:outline-none disabled:opacity-50 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {feedback && (
+            <p
+              className={`text-xs font-semibold ${
+                feedback.ok
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {feedback.text}
+            </p>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={
+                saving ||
+                eligibleStudents.length === 0 ||
+                selectedPaper?.examStatus === "PUBLISHED"
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+            >
+              <Award className="h-3.5 w-3.5" />
+              {saving ? "Saving Marks..." : "Save Subject Marks"}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+const LEAVE_BADGE: Record<TeacherLeaveRequestItem["status"], string> = {
+  PENDING: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  APPROVED: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  REJECTED: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+};
+
+export function TeacherLeaveAndNoticesPanel({
+  teacherId,
+  defaultDate,
+  initialLeaveRequests,
+  initialNotifications,
+  notices,
+}: {
+  teacherId: string;
+  defaultDate: string;
+  initialLeaveRequests: TeacherLeaveRequestItem[];
+  initialNotifications: PortalNotificationItem[];
+  notices: TeacherNoticeItem[];
+}) {
+  const [leaveRequests, setLeaveRequests] = useState<TeacherLeaveRequestItem[]>(
+    initialLeaveRequests,
+  );
+  const [notifications, setNotifications] = useState<PortalNotificationItem[]>(
+    initialNotifications,
+  );
+
+  const [leaveType, setLeaveType] = useState<TeacherLeaveType>("CASUAL");
+  const [fromDate, setFromDate] = useState<string>(defaultDate);
+  const [toDate, setToDate] = useState<string>(defaultDate);
+  const [reason, setReason] = useState<string>("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  async function handleSubmitLeave(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "SUBMIT_LEAVE_REQUEST",
+          teacherId,
+          leaveType,
+          fromDate,
+          toDate,
+          reason,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          ok: false,
+          text: json?.error?.message ?? "Unable to submit leave request.",
+        });
+        return;
+      }
+      if (json.leaveRequest) {
+        setLeaveRequests((prev) => [json.leaveRequest as TeacherLeaveRequestItem, ...prev]);
+      }
+      setReason("");
+      setFeedback({ ok: true, text: "Leave request submitted for school approval." });
+    } catch {
+      setFeedback({ ok: false, text: "Network error while submitting leave request." });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleMarkAllRead() {
+    try {
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "MARK_NOTIFICATION_READ", notificationId: "ALL" }),
+      });
+      if (res.ok) {
+        setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      }
+    } catch {
+      // ignore non-critical notification toggle failure
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section className={CARD} aria-label="Basic Leave Request Submission">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <CalendarPlus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+          <span>Leave Request Submission</span>
+        </h2>
+        <form onSubmit={handleSubmitLeave} className="mt-3 space-y-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="leave-type"
+                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              >
+                Leave Type
+              </label>
+              <select
+                id="leave-type"
+                className={INPUT}
+                value={leaveType}
+                onChange={(e) => setLeaveType(e.target.value as TeacherLeaveType)}
+              >
+                <option value="CASUAL">Casual Leave</option>
+                <option value="SICK">Sick Leave</option>
+                <option value="EARNED">Earned Leave</option>
+                <option value="DUTY">On-Duty Leave</option>
+                <option value="UNPAID">Unpaid Leave</option>
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="leave-from"
+                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              >
+                From Date
+              </label>
+              <input
+                id="leave-from"
+                type="date"
+                className={INPUT}
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="leave-to"
+                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              >
+                To Date
+              </label>
+              <input
+                id="leave-to"
+                type="date"
+                className={INPUT}
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <textarea
+            rows={2}
+            className={INPUT}
+            placeholder="Reason for leave request..."
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            required
+          />
+
+          {feedback && (
+            <p
+              className={`text-xs font-semibold ${
+                feedback.ok
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {feedback.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+          >
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            {submitting ? "Submitting..." : "Submit Leave Request"}
+          </button>
+        </form>
+
+        <div className="mt-4 space-y-2 max-h-56 overflow-y-auto pr-1">
+          {leaveRequests.length === 0 ? (
+            <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              No leave requests submitted yet.
+            </p>
+          ) : (
+            leaveRequests.map((req) => (
+              <div key={req.id} className={`${SUBTLE} text-xs`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    {req.leaveType} · {req.fromDate} to {req.toDate} ({req.daysCount}d)
+                  </p>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${LEAVE_BADGE[req.status]}`}>
+                    {req.status}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{req.reason}</p>
+                {req.reviewerNote && (
+                  <p className="mt-1 text-[11px] font-semibold text-[#5B35F5] dark:text-[#C4B5FD]">
+                    Note: {req.reviewerNote}
+                  </p>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className={CARD} aria-label="School Notices and Notifications">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>
+              School Notices &amp; Alerts ({notices.length})
+              {unreadCount > 0 ? ` · ${unreadCount} unread` : ""}
+            </span>
+          </h2>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMarkAllRead}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] transition hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF] dark:hover:bg-[#191E42]"
+            >
+              <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Mark read
+            </button>
+          )}
+        </div>
+
+        <div className="mt-4 space-y-2 max-h-80 overflow-y-auto pr-1">
+          {notices.length === 0 ? (
+            <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              No active school notices or alerts at this time.
+            </p>
+          ) : (
+            notices.map((n) => (
+              <div key={n.id} className={`${SUBTLE} text-xs`}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
+                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    {n.type}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{n.body}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

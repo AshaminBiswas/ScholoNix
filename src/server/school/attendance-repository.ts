@@ -4,6 +4,7 @@ import { randomUUID, timingSafeEqual } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
+import { studentRepository } from "@/server/school/student-repository";
 import { tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
 import {
   AuthorizationError,
@@ -189,6 +190,8 @@ class AttendanceRepository extends BaseTenantRepository {
   async getSnapshot(params: {
     schoolId: string;
     actorUserId: string;
+    actorEmail?: string | null;
+    actorPhone?: string | null;
     actorRole: string;
     selectedDate?: string;
     className?: string;
@@ -203,7 +206,12 @@ class AttendanceRepository extends BaseTenantRepository {
 
     if (process.env.NODE_ENV === "test") {
       const mem = getMemoryStore(schoolId);
-      const teacherInfo = resolveMemoryTeacherSlots(schoolId, params.actorUserId);
+      const teacherInfo = resolveMemoryTeacherSlots(
+        schoolId,
+        params.actorUserId,
+        params.actorEmail,
+        params.actorPhone,
+      );
       const assignedSlots = teacherInfo.slots;
       const isTeacherRestricted =
         params.actorRole === "TEACHER" && !mem.setting.allowTeacherAllClasses;
@@ -625,6 +633,8 @@ class AttendanceRepository extends BaseTenantRepository {
     schoolId: string;
     actorUserId: string;
     actorName: string;
+    actorEmail?: string | null;
+    actorPhone?: string | null;
     actorRole: string;
     input: SaveAttendanceSessionInput;
     asPlatformAdmin?: boolean;
@@ -647,7 +657,12 @@ class AttendanceRepository extends BaseTenantRepository {
         throw new ValidationError("School policy requires Every-Class subject attendance.");
       }
 
-      const teacherInfo = resolveMemoryTeacherSlots(schoolId, params.actorUserId);
+      const teacherInfo = resolveMemoryTeacherSlots(
+        schoolId,
+        params.actorUserId,
+        params.actorEmail,
+        params.actorPhone,
+      );
       verifyTeacherClassAttendanceScope({
         actorRole: params.actorRole,
         allowTeacherAllClasses: mem.setting.allowTeacherAllClasses,
@@ -682,6 +697,22 @@ class AttendanceRepository extends BaseTenantRepository {
       const prevMap = new Map((existing?.entries ?? []).map((e) => [e.studentId, e]));
 
       const studentMap = new Map(mem.students.map((st) => [st.id, st]));
+      const hasMissingStudent = input.entries.some((ent) => !studentMap.has(ent.studentId));
+      if (hasMissingStudent) {
+        const studentSnap = await studentRepository.getSnapshot(schoolId).catch(() => null);
+        for (const st of studentSnap?.students ?? []) {
+          if (!studentMap.has(st.id)) {
+            studentMap.set(st.id, {
+              id: st.id,
+              admissionNumber: st.admissionNumber,
+              studentName: st.studentName,
+              currentGrade: st.currentGrade,
+              currentSection: st.currentSection || "A",
+              rollNumber: st.currentRollNumber ?? null,
+            });
+          }
+        }
+      }
       const nextEntries: AttendanceEntryRecord[] = input.entries.map((ent) => {
         const st = studentMap.get(ent.studentId);
         if (!st) throw new NotFoundError(`Student ${ent.studentId} not found in school.`);
@@ -769,7 +800,15 @@ class AttendanceRepository extends BaseTenantRepository {
 
         const [teacherRow, academicClasses] = await Promise.all([
           tx.teacherProfile.findFirst({
-            where: { schoolId, userId: params.actorUserId, status: "ACTIVE" },
+            where: {
+              schoolId,
+              status: "ACTIVE",
+              OR: [
+                { userId: params.actorUserId },
+                ...(params.actorEmail ? [{ email: params.actorEmail }] : []),
+                ...(params.actorPhone ? [{ phone: params.actorPhone }] : []),
+              ],
+            },
           }),
           params.actorRole === "TEACHER"
             ? tx.academicClass.findMany({
