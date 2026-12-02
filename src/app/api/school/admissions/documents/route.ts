@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const document = await admissionsDocumentStorage.validateAndSaveDocument({
       schoolId: ctx.schoolId,
       docType,
-      fileName: typeof fileObj.name === "string" && fileObj.name ? fileObj.name : "document",
+      fileName: typeof fileObj.name === "string" ? fileObj.name : "",
       mimeType: typeof fileObj.type === "string" ? fileObj.type : "",
       buffer,
       label,

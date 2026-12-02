@@ -179,12 +179,16 @@ describe("AddTeacherWizard", () => {
     expect(screen.getByText("File exceeds 5 MB maximum size.")).toBeTruthy();
 
     // Upload valid mandatory documents
-    const validAadhaar = new File(["pdf"], "aadhaar.pdf", { type: "application/pdf" });
+    const validAadhaar = new File(["%PDF-1.4\n%Valid"], "aadhaar.pdf", { type: "application/pdf" });
     fireEvent.change(aadhaarInput, { target: { files: [validAadhaar] } });
     const qualDocInput = screen.getByLabelText(
       /Upload Highest Qualification Certificate/i,
     ) as HTMLInputElement;
-    const validQualDoc = new File(["img"], "degree.png", { type: "image/png" });
+    const validQualDoc = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00])],
+      "degree.png",
+      { type: "image/png" },
+    );
     fireEvent.change(qualDocInput, { target: { files: [validQualDoc] } });
 
     // Fill Employment, Qualification, Experience, and Bank Details

@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import {
   ArrowLeft,
   ArrowRight,
@@ -510,6 +511,15 @@ export function AddTeacherWizard({
       }
     };
     reader.readAsDataURL(file);
+    void inspectUploadFileClient(file, {
+      allowedExtensions: ["png", "jpg", "jpeg"],
+      maxBytes: MAX_PHOTO_BYTES,
+    }).then((check) => {
+      if (!check.ok) {
+        setPhotoError(check.error);
+        setForm((prev) => ({ ...prev, photoPreviewUrl: null, photoFileName: null }));
+      }
+    });
   };
 
   const removePhoto = () => {
@@ -548,6 +558,20 @@ export function AddTeacherWizard({
         [slot]: { name: file.name, size: file.size, type: file.type, file },
       },
     }));
+
+    void inspectUploadFileClient(file, {
+      allowedExtensions: ["pdf", "jpg", "jpeg", "png"],
+      maxBytes: MAX_DOC_BYTES,
+    }).then((check) => {
+      if (!check.ok) {
+        setDocErrors((prev) => ({ ...prev, [slot]: check.error }));
+        setForm((prev) => {
+          const nextDocs = { ...prev.documents };
+          delete nextDocs[slot];
+          return { ...prev, documents: nextDocs };
+        });
+      }
+    });
   };
 
   const removeDocument = (slot: TeacherDocSlotKey) => {

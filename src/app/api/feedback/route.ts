@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { sanitizedText } from "@/lib/validators/input-sanitizer";
 import { platformRepository } from "@/server/platform/platform-repository";
 
 const feedbackSchema = z.object({
@@ -14,11 +15,15 @@ const feedbackSchema = z.object({
   }),
   rating: z.number().int().min(1, "Please choose a rating").max(5, "Rating cannot exceed 5"),
   sentiment: z.enum(["love", "happy", "neutral", "unhappy"]).optional(),
-  module: z.string().trim().max(100).optional().or(z.literal("")),
-  feedback: z.string().trim().min(5, "Feedback message must be at least 5 characters").max(2500, "Feedback message is too long"),
-  role: z.string().trim().max(100).optional().or(z.literal("")),
+  module: sanitizedText(100, { min: 0 }).optional().or(z.literal("")),
+  feedback: sanitizedText(2500, {
+    min: 5,
+    message: "Feedback message must be at least 5 characters",
+    allowNewlines: true,
+  }),
+  role: sanitizedText(100, { min: 0 }).optional().or(z.literal("")),
   email: z.string().trim().email("Please provide a valid email address").optional().or(z.literal("")),
-  schoolName: z.string().trim().max(150).optional().or(z.literal("")),
+  schoolName: sanitizedText(150, { min: 0 }).optional().or(z.literal("")),
 });
 
 export async function POST(request: Request) {

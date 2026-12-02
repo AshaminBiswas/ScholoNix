@@ -34,6 +34,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import type {
   PlatformAuditLogRecord,
   PlatformEmployeeDocumentItem,
@@ -2695,12 +2696,22 @@ export function PlatformEmployee360View({
                 </label>
                 <input
                   type="file"
-                  onChange={(e) => {
+                  accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt"
+                  onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (f) {
-                      setDocFileName(f.name);
+                      const preflight = await inspectUploadFileClient(f, {
+                        allowedExtensions: ["pdf", "png", "jpg", "jpeg", "webp", "doc", "docx", "txt"],
+                        maxBytes: 5 * 1024 * 1024,
+                      });
+                      if (!preflight.ok) {
+                        onToast("error", preflight.error);
+                        e.target.value = "";
+                        return;
+                      }
+                      setDocFileName(preflight.safeFileName);
                       if (!docTitle.trim()) {
-                        setDocTitle(f.name.replace(/\.[^/.]+$/, ""));
+                        setDocTitle(preflight.safeFileName.replace(/\.[^/.]+$/, ""));
                       }
                       const kb = Math.max(1, Math.round(f.size / 1024));
                       setDocSizeLabel(kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);

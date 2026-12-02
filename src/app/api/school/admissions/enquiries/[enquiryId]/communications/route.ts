@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ValidationError, toErrorResponse } from "@/lib/errors";
+import { sanitizeContentDispositionFilename } from "@/lib/validators/input-sanitizer";
 import { createEnquiryCommunicationSchema } from "@/modules/school/admissions/schemas";
 import type { EnquiryCommunicationAttachment } from "@/modules/school/admissions/types";
 import { admissionsDocumentStorage } from "@/server/school/admissions-document-storage";
@@ -40,7 +41,8 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": obj.mimeType || "application/octet-stream",
-        "Content-Disposition": `inline; filename="${obj.fileName.replace(/"/g, "")}"`,
+        "Content-Disposition": `inline; filename="${sanitizeContentDispositionFilename(obj.fileName, "attachment")}"`,
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       },
     });

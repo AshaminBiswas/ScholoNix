@@ -13,6 +13,7 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import {
   buildResourceFolderKey,
   formatFileSizeLabel,
@@ -121,6 +122,14 @@ export function StudyResourcesWorkspace({
       } | null = null;
 
       if (selectedFile) {
+        const preflight = await inspectUploadFileClient(selectedFile, {
+          allowedExtensions: ["pdf", "png", "jpg", "jpeg", "txt", "md", "pptx", "ppt", "docx", "doc"],
+          maxBytes: 15 * 1024 * 1024,
+        });
+        if (!preflight.ok) {
+          setFeedback({ ok: false, text: preflight.error });
+          return;
+        }
         const fd = new FormData();
         fd.append("file", selectedFile);
         const upRes = await fetch("/api/school/resources/upload", {

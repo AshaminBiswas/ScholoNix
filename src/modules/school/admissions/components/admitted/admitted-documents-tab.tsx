@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import type {
   AdmissionActivityRecord,
   AdmissionApplicationRecord,
@@ -159,6 +160,15 @@ export function AdmittedDocumentsTab({
     const targetId = selectedStudentId || students[0]?.id;
     if (!targetId || !docType || !file) {
       setUploadError("Please select a student, document type, and valid PDF/JPG/PNG file.");
+      return;
+    }
+    const isPhoto = docType === "student_photo";
+    const preflight = await inspectUploadFileClient(file, {
+      allowedExtensions: isPhoto ? ["jpg", "jpeg", "png"] : ["pdf", "jpg", "jpeg", "png"],
+      maxBytes: isPhoto ? 2 * 1024 * 1024 : 5 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      setUploadError(preflight.error);
       return;
     }
     setUploading(true);

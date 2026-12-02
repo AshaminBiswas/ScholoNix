@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { sanitizedText } from "@/lib/validators/input-sanitizer";
 import { platformRepository } from "@/server/platform/platform-repository";
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
+  name: sanitizedText(100, { min: 2, message: "Name must be at least 2 characters" }),
   email: z.string().trim().email("Please enter a valid email address"),
-  phone: z.string().trim().max(30).optional().or(z.literal("")),
-  schoolName: z.string().trim().max(150).optional().or(z.literal("")),
-  role: z.string().trim().max(100).optional().or(z.literal("")),
-  subject: z.string().trim().min(2, "Subject is required").max(150, "Subject is too long"),
-  message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000, "Message is too long"),
+  phone: sanitizedText(30, { min: 0 }).optional().or(z.literal("")),
+  schoolName: sanitizedText(150, { min: 0 }).optional().or(z.literal("")),
+  role: sanitizedText(100, { min: 0 }).optional().or(z.literal("")),
+  subject: sanitizedText(150, { min: 2, message: "Subject is required" }),
+  message: sanitizedText(2000, {
+    min: 10,
+    message: "Message must be at least 10 characters",
+    allowNewlines: true,
+  }),
 });
 
 export async function POST(request: Request) {

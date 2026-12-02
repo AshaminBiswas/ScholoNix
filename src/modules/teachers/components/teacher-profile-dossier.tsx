@@ -21,6 +21,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import type {
@@ -154,6 +155,14 @@ export function TeacherProfileDossier({
   const handleUploadDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docFile || !docTitle.trim()) return;
+    const preflight = await inspectUploadFileClient(docFile, {
+      allowedExtensions: ["pdf", "png", "jpg", "jpeg", "webp", "txt"],
+      maxBytes: 2 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      setDocMessage(preflight.error);
+      return;
+    }
     setDocBusy(true);
     setDocMessage(null);
     try {

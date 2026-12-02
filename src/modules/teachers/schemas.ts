@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { sanitizedOptionalText, sanitizedText } from "@/lib/validators/input-sanitizer";
 
-const CLEAN_TEXT = (max: number) => z.string().trim().min(1).max(max);
-const OPT_TEXT = (max: number) => z.string().trim().max(max).optional().nullable();
+const CLEAN_TEXT = (max: number) => sanitizedText(max, { min: 1 });
+const OPT_TEXT = (max: number) => sanitizedOptionalText(max, { allowNewlines: true });
 
 export const teacherAllocationSchema = z.object({
   className: CLEAN_TEXT(60),

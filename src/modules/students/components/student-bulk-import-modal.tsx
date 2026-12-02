@@ -10,6 +10,10 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import {
+  detectSpoofedFileSignatureLabel,
+  validateAndSanitizeFilename,
+} from "@/lib/validators/input-sanitizer";
 
 const TEMPLATE_HEADERS = [
   "studentName",
@@ -295,12 +299,37 @@ export function StudentBulkImportModal({
     setErr(null);
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setErr("Template file must be under 2 MB.");
+    const nameCheck = validateAndSanitizeFilename(file.name, "import");
+    if (!nameCheck.ok || !["csv", "xls", "txt"].includes(nameCheck.extension)) {
+      setErr(
+        !nameCheck.ok
+          ? nameCheck.error
+          : "Only .csv, .xls (SpreadsheetML XML), or .txt files are allowed.",
+      );
       return;
     }
+    if (file.size <= 0 || file.size > 2 * 1024 * 1024) {
+      setErr("Template file must be non-empty and under 2 MB.");
+      return;
+    }
+    if (typeof file.slice === "function" && typeof file.slice(0, 4096).arrayBuffer === "function") {
+      const head = new Uint8Array(await file.slice(0, Math.min(file.size, 4096)).arrayBuffer());
+      if (head.includes(0x00)) {
+        setErr("Binary file detected. Do not rename binary files to CSV/XLS.");
+        return;
+      }
+      const spoofed = detectSpoofedFileSignatureLabel(head);
+      if (spoofed) {
+        setErr(`Security check failed: file appears to be a ${spoofed}.`);
+        return;
+      }
+    }
     const text = await file.text();
-    if (file.name.toLowerCase().endsWith(".xls") || text.includes("<Workbook")) {
+    if (/<\s*(?:!doctype|!entity|script|iframe|svg)\b/i.test(text.slice(0, 8192))) {
+      setErr("Uploaded file contains disallowed active HTML, SVG, or XML entity declarations.");
+      return;
+    }
+    if (nameCheck.extension === "xls" || text.includes("<Workbook")) {
       const converted = parseSpreadsheetMlToCsv(text);
       if (!converted.trim()) {
         setErr(

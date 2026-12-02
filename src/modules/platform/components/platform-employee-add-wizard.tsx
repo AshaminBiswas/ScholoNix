@@ -33,6 +33,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import type {
   PlatformEmployeeExperienceItem,
   PlatformEmployeeProfileData,
@@ -477,15 +478,15 @@ export function PlatformEmployeeAddWizard({
     return designation.trim();
   }, [designation, customDesignation]);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      onToast("error", "Please select a JPG or PNG photo.");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      onToast("error", "Profile photo must be 2 MB or smaller.");
+    const preflight = await inspectUploadFileClient(file, {
+      allowedExtensions: ["jpg", "jpeg", "png", "webp"],
+      maxBytes: 2 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      onToast("error", preflight.error);
       return;
     }
     const reader = new FileReader();

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ValidationError, toErrorResponse } from "@/lib/errors";
+import {
+  sanitizeContentDispositionFilename,
+  sanitizePlainText,
+} from "@/lib/validators/input-sanitizer";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
+import { validateUploadedFilePayload } from "@/server/security/file-upload-guard";
 import { teacherService } from "@/server/school/teacher-service";
 import {
-  ALLOWED_TEACHER_DOCUMENT_MIMES,
   MAX_TEACHER_DOCUMENT_BYTES,
   uploadTeacherDocumentSchema,
 } from "@/modules/teachers/document-schemas";
@@ -38,7 +42,7 @@ export async function GET(
         status: 200,
         headers: {
           "Content-Type": doc.mimeType,
-          "Content-Disposition": `attachment; filename="${doc.fileName}"`,
+          "Content-Disposition": `attachment; filename="${sanitizeContentDispositionFilename(doc.fileName, "teacher-document")}"`,
           "X-Content-Type-Options": "nosniff",
           "Cache-Control": "no-store",
         },
@@ -74,19 +78,20 @@ export async function POST(
       if (!(file instanceof File)) {
         throw new ValidationError("File field is required in multipart upload.");
       }
-      if (file.size > MAX_TEACHER_DOCUMENT_BYTES) {
-        throw new ValidationError("File size exceeds 2 MB limit.");
-      }
-      const mimeType = file.type || "application/pdf";
-      if (!ALLOWED_TEACHER_DOCUMENT_MIMES.includes(mimeType as (typeof ALLOWED_TEACHER_DOCUMENT_MIMES)[number])) {
-        throw new ValidationError("Unsupported file format. Upload PDF, PNG, JPG, WEBP, or TXT.");
-      }
       const bytes = Buffer.from(await file.arrayBuffer());
-      rawPayload = {
-        title: String(formData.get("title") || file.name),
-        category: String(formData.get("category") || "OTHER"),
+      const validated = validateUploadedFilePayload({
         fileName: file.name,
-        mimeType,
+        mimeType: file.type,
+        buffer: bytes,
+        allowedExtensions: ["pdf", "png", "jpg", "jpeg", "webp", "txt"],
+        maxBytes: MAX_TEACHER_DOCUMENT_BYTES,
+        fallbackName: "teacher-document",
+      });
+      rawPayload = {
+        title: sanitizePlainText(String(formData.get("title") || validated.safeFileName)),
+        category: String(formData.get("category") || "OTHER"),
+        fileName: validated.safeFileName,
+        mimeType: validated.canonicalMimeType,
         contentBase64: bytes.toString("base64"),
       };
     } else {

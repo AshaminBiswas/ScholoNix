@@ -15,6 +15,7 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { DOCUMENT_CATEGORIES } from "@/modules/documents/schemas";
 import type {
   CertificateType,
@@ -148,6 +149,15 @@ export function DocumentsCertificatesWorkspace({
       } | null = null;
 
       if (selectedFile) {
+        const preflight = await inspectUploadFileClient(selectedFile, {
+          allowedExtensions: ["pdf", "png", "jpg", "jpeg", "doc", "docx", "txt"],
+          maxBytes: 15 * 1024 * 1024,
+        });
+        if (!preflight.ok) {
+          setFeedback({ ok: false, text: preflight.error });
+          setBusy(false);
+          return;
+        }
         const fd = new FormData();
         fd.append("file", selectedFile);
         const upRes = await fetch("/api/school/documents/upload", {

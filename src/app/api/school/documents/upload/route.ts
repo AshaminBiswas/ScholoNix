@@ -24,10 +24,11 @@ export async function POST(req: NextRequest) {
     const arrayBuf = await fileEntry.arrayBuffer();
     const stored = await resourceStorage.uploadStudyFile({
       schoolId: resolved.ctx.schoolId,
-      fileName: fileEntry.name || "document.pdf",
-      mimeType: fileEntry.type || "application/octet-stream",
+      fileName: fileEntry.name || "",
+      mimeType: fileEntry.type || "",
       buffer: Buffer.from(arrayBuf),
       folder: "documents",
+      allowedExtensions: ["pdf", "png", "jpg", "jpeg", "doc", "docx", "txt"],
     });
 
     return NextResponse.json({ success: true, uploaded: stored }, { status: 201 });

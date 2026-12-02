@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { validateUploadedFilePayload } from "@/server/security/file-upload-guard";
 import {
   MAX_TEACHER_DOCUMENT_BYTES,
   type UploadTeacherDocumentInput,
@@ -266,24 +267,28 @@ export const teacherDirectoryStore = {
     input: UploadTeacherDocumentInput;
   }): Promise<TeacherDocumentSummary> {
     const cleanB64 = params.input.contentBase64.replace(/^data:[^;]+;base64,/, "").trim();
+    if (!cleanB64 || !/^[A-Za-z0-9+/=\s]+$/.test(cleanB64)) {
+      throw new ValidationError("Uploaded file content contains invalid base64 encoding.");
+    }
     const buf = Buffer.from(cleanB64, "base64");
-    if (buf.length === 0) {
-      throw new ValidationError("Uploaded file content is empty or invalid base64.");
-    }
-    if (buf.length > MAX_TEACHER_DOCUMENT_BYTES) {
-      throw new ValidationError("Document size exceeds 2 MB limit.");
-    }
+    const validated = validateUploadedFilePayload({
+      fileName: params.input.fileName,
+      mimeType: params.input.mimeType,
+      buffer: buf,
+      allowedExtensions: ["pdf", "png", "jpg", "jpeg", "webp", "txt"],
+      maxBytes: MAX_TEACHER_DOCUMENT_BYTES,
+      fallbackName: "teacher-document",
+    });
 
-    const sanitizedName = params.input.fileName.replace(/[^\w.\-() ]+/g, "_").slice(0, 140);
     const record: StoredTeacherDocument = {
       id: randomUUID(),
       schoolId: params.schoolId,
       teacherId: params.teacherId,
       title: params.input.title,
       category: params.input.category,
-      fileName: sanitizedName || "document.pdf",
-      mimeType: params.input.mimeType,
-      sizeBytes: buf.length,
+      fileName: validated.safeFileName,
+      mimeType: validated.canonicalMimeType,
+      sizeBytes: validated.sizeBytes,
       contentBase64: cleanB64,
       uploadedByName: params.uploadedByName,
       uploadedAt: new Date().toISOString(),

@@ -13,6 +13,7 @@ import {
   Upload,
   UserCog,
 } from "lucide-react";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { TIMETABLE_DAYS, type AcademicWeekdayKey } from "@/modules/academics/calendar-utils";
 import type { RoundingMode } from "@/modules/exams/types";
 import type { SchoolSettingsWorkspaceSnapshot } from "@/modules/settings/types";
@@ -136,6 +137,14 @@ export function SchoolSettingsWorkspace({
 
   async function handleLogoUpload(file: File | null) {
     if (!file) return;
+    const preflight = await inspectUploadFileClient(file, {
+      allowedExtensions: ["png", "jpg", "jpeg"],
+      maxBytes: 2 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      setFeedback({ ok: false, text: preflight.error });
+      return;
+    }
     setBusy(true);
     setFeedback(null);
     try {

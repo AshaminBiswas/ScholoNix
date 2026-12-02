@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  isSafeHttpOrRelativeUrl,
+  sanitizedOptionalText,
+  sanitizedText,
+} from "@/lib/validators/input-sanitizer";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -28,14 +33,9 @@ const SAFE_AVATAR_URL = z
   .string()
   .trim()
   .max(400)
-  .refine(
-    (val) =>
-      val === "" ||
-      val.startsWith("https://") ||
-      val.startsWith("http://") ||
-      val.startsWith("/"),
-    { message: "Approved avatar URL must use https://, http://, or a relative path." },
-  )
+  .refine((val) => isSafeHttpOrRelativeUrl(val), {
+    message: "Approved avatar URL must use https://, http://, or a single-slash relative path.",
+  })
   .optional()
   .nullable();
 
@@ -43,11 +43,11 @@ export const leaderboardActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("AWARD_RECOGNITION"),
     studentId: z.string().trim().min(1, "Select a student."),
-    title: z.string().trim().min(2, "Achievement title must be at least 2 characters.").max(120),
+    title: sanitizedText(120, { min: 2, message: "Achievement title must be at least 2 characters." }),
     badgeCode: z.enum(BADGE_CODES),
-    badgeTitle: z.string().trim().min(2).max(60).optional(),
+    badgeTitle: sanitizedText(60, { min: 2 }).optional(),
     points: z.number().int().min(1, "Points must be between 1 and 500.").max(500),
-    reason: z.string().trim().max(300).optional().nullable(),
+    reason: sanitizedOptionalText(300, { allowNewlines: true }),
     awardDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional(),
   }),
   z.object({
@@ -57,7 +57,7 @@ export const leaderboardActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPDATE_PUBLIC_PROFILE"),
     studentId: z.string().trim().min(1),
-    publishedDisplayName: z.string().trim().min(2).max(60).optional().nullable(),
+    publishedDisplayName: sanitizedText(60, { min: 2 }).optional().nullable(),
     displayApproved: z.boolean().default(true),
     avatarPreset: z.enum(AVATAR_PRESETS).default("STAR"),
     approvedAvatarUrl: SAFE_AVATAR_URL,
@@ -69,7 +69,7 @@ export const leaderboardActionSchema = z.discriminatedUnion("action", [
     visibilityMode: z.enum(["SCHOOL_AND_CLASS", "CLASS_ONLY", "TOP_10_ONLY", "ADMIN_ONLY"]),
     allowParentVisibility: z.boolean(),
     periodType: z.enum(["WEEKLY", "MONTHLY", "TERM", "ANNUAL"]),
-    activePeriodLabel: z.string().trim().min(2, "Period label is required.").max(80),
+    activePeriodLabel: sanitizedText(80, { min: 2, message: "Period label is required." }),
     periodStartDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
     periodEndDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional().nullable(),
     maxDisplayCount: z.number().int().min(5).max(100),

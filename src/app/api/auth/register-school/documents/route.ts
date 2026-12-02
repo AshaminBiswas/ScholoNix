@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       registrationSessionId: typeof sessionRaw === "string" ? sessionRaw : undefined,
       documentType: parsedDocType,
       documentLabel: typeof labelRaw === "string" ? labelRaw : undefined,
-      fileName: typeof fileObj.name === "string" && fileObj.name ? fileObj.name : "document.pdf",
+      fileName: typeof fileObj.name === "string" ? fileObj.name : "",
       mimeType: typeof fileObj.type === "string" ? fileObj.type : "",
       buffer,
     });

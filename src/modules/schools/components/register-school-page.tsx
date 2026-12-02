@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import {
   GraduationCap,
   CheckCircle2,
@@ -1175,19 +1176,25 @@ export function RegisterSchoolPage() {
     }
   };
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        setErrorMessage("File exceeds 2 MB limit");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        setInstitution({ ...institution, logoUrl: uploadEvent.target?.result as string });
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    const preflight = await inspectUploadFileClient(file, {
+      allowedExtensions: ["png", "jpg", "jpeg", "webp"],
+      maxBytes: 2 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      setErrorMessage(preflight.error);
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = (uploadEvent) => {
+      setInstitution((prev) => ({
+        ...prev,
+        logoUrl: (uploadEvent.target?.result as string) || "",
+      }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleRegistrationDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1199,8 +1206,12 @@ export function RegisterSchoolPage() {
       setErrorMessage("Maximum 6 supporting documents can be attached during registration.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage("Supporting document exceeds the 5 MB upload limit.");
+    const preflight = await inspectUploadFileClient(file, {
+      allowedExtensions: ["pdf", "jpg", "jpeg", "png", "webp"],
+      maxBytes: 5 * 1024 * 1024,
+    });
+    if (!preflight.ok) {
+      setErrorMessage(preflight.error);
       return;
     }
 

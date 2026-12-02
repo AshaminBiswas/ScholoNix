@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  isSafeAvatarOrLogoUrl,
+  sanitizedOptionalText,
+  sanitizedText,
+  validateAndSanitizeFilename,
+} from "@/lib/validators/input-sanitizer";
 import { updateAdmissionsSettingsSchema } from "@/modules/school/admissions/schemas";
 
 export const saasPlanTierSchema = z
@@ -461,19 +467,36 @@ export const platformEmployeeProfileDataSchema = z
       .array(
         z.object({
           id: z.string().trim().min(1).max(80),
-          title: z.string().trim().min(1).max(160),
-          category: z.string().trim().min(1).max(80),
-          fileName: z.string().trim().min(1).max(200),
-          sizeLabel: z.string().trim().max(40).optional(),
+          title: sanitizedText(160, { min: 1 }),
+          category: sanitizedText(80, { min: 1 }),
+          fileName: z
+            .string()
+            .trim()
+            .min(1)
+            .max(200)
+            .refine((val) => validateAndSanitizeFilename(val).ok, {
+              message: "Invalid or potentially unsafe employee document filename.",
+            }),
+          sizeLabel: sanitizedText(40, { min: 0 }).optional(),
           uploadedAt: z.string().trim().min(4).max(40),
           verified: z.boolean().optional(),
-          notes: z.string().trim().max(400).optional(),
+          notes: sanitizedText(400, { min: 0, allowNewlines: true }).optional(),
         }),
       )
       .max(30)
       .optional(),
   })
   .optional();
+
+const SAFE_EMPLOYEE_AVATAR = z
+  .string()
+  .max(400_000)
+  .refine((val) => isSafeAvatarOrLogoUrl(val), {
+    message: "Invalid or unsupported avatar image format (PNG, JPG, WEBP, or HTTPS URL only).",
+  })
+  .optional()
+  .nullable()
+  .or(z.literal(""));
 
 export const createPlatformEmployeeSchema = z.object({
   employeeCode: z
@@ -482,35 +505,35 @@ export const createPlatformEmployeeSchema = z.object({
     .max(30)
     .optional()
     .or(z.literal("")),
-  fullName: z.string().trim().min(2, "Full name is required").max(255),
+  fullName: sanitizedText(255, { min: 2, message: "Full name is required" }),
   email: z.string().trim().toLowerCase().email("Valid company email is required").max(255),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
-  department: z.string().trim().min(2, "Department is required").max(100),
-  designation: z.string().trim().min(2, "Designation is required").max(120),
+  department: sanitizedText(100, { min: 2, message: "Department is required" }),
+  designation: sanitizedText(120, { min: 2, message: "Designation is required" }),
   status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]).default("ACTIVE"),
-  workLocation: z.string().trim().max(120).optional().or(z.literal("")),
+  workLocation: sanitizedText(120, { min: 0 }).optional().or(z.literal("")),
   joinedAt: z.string().trim().max(32).optional().or(z.literal("")),
   reportingToId: z.string().uuid().optional().nullable().or(z.literal("")),
-  avatarUrl: z.string().max(400_000).optional().nullable().or(z.literal("")),
+  avatarUrl: SAFE_EMPLOYEE_AVATAR,
   profileData: platformEmployeeProfileDataSchema.nullable(),
-  notes: z.string().trim().max(1000).optional().or(z.literal("")),
+  notes: sanitizedText(1000, { min: 0, allowNewlines: true }).optional().or(z.literal("")),
 });
 
 export const updatePlatformEmployeeSchema = z.object({
   id: z.string().uuid(),
   employeeCode: z.string().trim().min(2).max(30).optional(),
-  fullName: z.string().trim().min(2).max(255).optional(),
+  fullName: sanitizedText(255, { min: 2 }).optional(),
   email: z.string().trim().toLowerCase().email().max(255).optional(),
   phone: z.string().trim().max(30).optional().nullable().or(z.literal("")),
-  department: z.string().trim().min(2).max(100).optional(),
-  designation: z.string().trim().min(2).max(120).optional(),
+  department: sanitizedText(100, { min: 2 }).optional(),
+  designation: sanitizedText(120, { min: 2 }).optional(),
   status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]).optional(),
-  workLocation: z.string().trim().max(120).optional().nullable().or(z.literal("")),
+  workLocation: sanitizedOptionalText(120).or(z.literal("")),
   joinedAt: z.string().trim().max(32).optional().nullable().or(z.literal("")),
   reportingToId: z.string().uuid().optional().nullable().or(z.literal("")),
-  avatarUrl: z.string().max(400_000).optional().nullable().or(z.literal("")),
+  avatarUrl: SAFE_EMPLOYEE_AVATAR,
   profileData: platformEmployeeProfileDataSchema.nullable(),
-  notes: z.string().trim().max(1000).optional().nullable().or(z.literal("")),
+  notes: sanitizedOptionalText(1000, { allowNewlines: true }).or(z.literal("")),
 });
 
 export const createPlatformPlanSchema = z.object({

@@ -1,11 +1,9 @@
 import "server-only";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import {
   AuthorizationError,
   NotFoundError,
   ServiceUnavailableError,
-  ValidationError,
 } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import type {
@@ -13,14 +11,18 @@ import type {
   AdmissionUploadedDocument,
   EnquiryCommunicationAttachment,
 } from "@/modules/school/admissions/types";
+import {
+  validateUploadedFilePayload,
+  type SupportedUploadExtension,
+} from "@/server/security/file-upload-guard";
 import { createLocalStorageAdapter } from "@/server/storage/local-adapter";
 import {
   getObjectStorageAdapter,
   type SignedUrlOptions,
 } from "@/server/storage/storage-registry";
 
-const ALLOWED_PHOTO_MIMES = new Set(["image/jpeg", "image/png"]);
-const ALLOWED_DOC_MIMES = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const PHOTO_EXTENSIONS: readonly SupportedUploadExtension[] = ["jpg", "jpeg", "png"];
+const DOC_EXTENSIONS: readonly SupportedUploadExtension[] = ["pdf", "jpg", "jpeg", "png"];
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_DOC_BYTES = 5 * 1024 * 1024;
 
@@ -40,61 +42,13 @@ const DOC_TYPE_LABELS: Record<AdmissionDocumentType, string> = {
   last_marksheet: "Last Passing Marksheet",
 };
 
-function sanitizeFileName(rawName: string): string {
-  const base = path.basename(rawName || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
-  return base.slice(0, 120) || "document";
-}
-
-function getExtensionForMime(mimeType: string): string {
-  if (mimeType === "image/jpeg") return "jpg";
-  if (mimeType === "image/png") return "png";
-  return "pdf";
-}
-
-function normalizeDeclaredMime(rawMimeType: string, fileName: string): string {
-  const normalized = rawMimeType.split(";")[0]?.trim().toLowerCase() || "";
-  if (normalized === "image/jpg" || normalized === "image/pjpeg") return "image/jpeg";
-  if (normalized === "image/x-png") return "image/png";
-  if (normalized === "application/x-pdf") return "application/pdf";
-  if (!normalized || normalized === "application/octet-stream") {
-    const ext = path.extname(fileName || "").toLowerCase();
-    if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
-    if (ext === ".png") return "image/png";
-    if (ext === ".pdf") return "application/pdf";
-  }
-  return normalized;
-}
-
-function matchesMagicBytes(buf: Buffer, mimeType: string): boolean {
-  if (buf.length < 4) return false;
-  if (mimeType === "image/jpeg") {
-    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
-  }
-  if (mimeType === "image/png") {
-    return (
-      buf.length >= 8 &&
-      buf[0] === 0x89 &&
-      buf[1] === 0x50 &&
-      buf[2] === 0x4e &&
-      buf[3] === 0x47 &&
-      buf[4] === 0x0d &&
-      buf[5] === 0x0a &&
-      buf[6] === 0x1a &&
-      buf[7] === 0x0a
-    );
-  }
-  if (mimeType === "application/pdf") {
-    return buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46; // %PDF
-  }
-  return false;
-}
-
 /** Validates that a storageKey belongs strictly to the requesting school tenant. */
 export function assertTenantDocumentStorageKey(schoolId: string, storageKey: string): void {
   const normalized = storageKey.replace(/\\/g, "/");
   if (
     !normalized ||
     normalized.includes("..") ||
+    normalized.includes("\0") ||
     !normalized.startsWith(`${schoolId}/admissions/`)
   ) {
     throw new AuthorizationError("Access denied: document belongs to another tenant or is invalid.");
@@ -121,35 +75,19 @@ export const admissionsDocumentStorage = {
     label?: string;
   }): Promise<AdmissionUploadedDocument> => {
     const { schoolId, docType, buffer } = params;
-    const mimeType = normalizeDeclaredMime(params.mimeType, params.fileName);
     const isPhoto = docType === "student_photo";
-    const allowedMimes = isPhoto ? ALLOWED_PHOTO_MIMES : ALLOWED_DOC_MIMES;
-    const maxBytes = isPhoto ? MAX_PHOTO_BYTES : MAX_DOC_BYTES;
+    const validated = validateUploadedFilePayload({
+      fileName: params.fileName,
+      mimeType: params.mimeType,
+      buffer,
+      allowedExtensions: isPhoto ? PHOTO_EXTENSIONS : DOC_EXTENSIONS,
+      maxBytes: isPhoto ? MAX_PHOTO_BYTES : MAX_DOC_BYTES,
+      fallbackName: isPhoto ? "student-photo" : "admission-document",
+    });
 
-    if (!allowedMimes.has(mimeType)) {
-      throw new ValidationError(
-        isPhoto
-          ? "Student photo must be a JPG or PNG image."
-          : "Document must be a PDF, JPG, or PNG file.",
-      );
-    }
-
-    if (buffer.length === 0 || buffer.length > maxBytes) {
-      throw new ValidationError(
-        isPhoto
-          ? "Student photo must be 2 MB or smaller."
-          : "Document size must be 5 MB or smaller.",
-      );
-    }
-
-    if (!matchesMagicBytes(buffer, mimeType)) {
-      throw new ValidationError("File contents do not match the declared file type.");
-    }
-
-    const safeFileName = sanitizeFileName(params.fileName);
-    const ext = getExtensionForMime(mimeType);
+    const storageExt = validated.extension === "jpeg" ? "jpg" : validated.extension;
     const objectId = randomUUID();
-    const storageKey = `${schoolId}/admissions/${objectId}.${ext}`;
+    const storageKey = `${schoolId}/admissions/${objectId}.${storageExt}`;
     const resolvedLabel = params.label?.trim() || DOC_TYPE_LABELS[docType];
 
     const adapter = getObjectStorageAdapter();
@@ -157,8 +95,8 @@ export const admissionsDocumentStorage = {
       await adapter.putObject({
         storageKey,
         buffer,
-        mimeType,
-        fileName: safeFileName,
+        mimeType: validated.canonicalMimeType,
+        fileName: validated.safeFileName,
         isPrivate: true,
         overwrite: false,
         tags: [`school:${schoolId}`, `doc:${docType}`],
@@ -183,9 +121,9 @@ export const admissionsDocumentStorage = {
       key: objectId,
       docType,
       label: resolvedLabel,
-      fileName: safeFileName,
-      mimeType,
-      sizeBytes: buffer.length,
+      fileName: validated.safeFileName,
+      mimeType: validated.canonicalMimeType,
+      sizeBytes: validated.sizeBytes,
       storageKey,
       uploadedAt: new Date().toISOString(),
     };
@@ -339,22 +277,18 @@ export const admissionsDocumentStorage = {
   ): Promise<EnquiryCommunicationAttachment> => {
     const cleanSchool = schoolId.replace(/[^a-zA-Z0-9_-]/g, "");
     const cleanEnquiry = enquiryId.replace(/[^a-zA-Z0-9_-]/g, "");
-    const safeName = sanitizeFileName(file.fileName);
-    const mimeType = normalizeDeclaredMime(file.mimeType, safeName);
+    const validated = validateUploadedFilePayload({
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+      buffer: file.buffer,
+      allowedExtensions: DOC_EXTENSIONS,
+      maxBytes: MAX_DOC_BYTES,
+      fallbackName: "enquiry-attachment",
+    });
 
-    if (!ALLOWED_DOC_MIMES.has(mimeType)) {
-      throw new ValidationError("Unsupported file type. Only PDF, JPG, and PNG files are allowed.");
-    }
-    if (file.buffer.length === 0 || file.buffer.length > MAX_DOC_BYTES) {
-      throw new ValidationError("Attachment size must be between 1 byte and 5 MB.");
-    }
-    if (!matchesMagicBytes(file.buffer, mimeType)) {
-      throw new ValidationError("File content does not match declared PDF/JPG/PNG format.");
-    }
-
-    const ext = getExtensionForMime(mimeType);
+    const storageExt = validated.extension === "jpeg" ? "jpg" : validated.extension;
     const uniqueKey = randomUUID();
-    const storageKey = `${cleanSchool}/admissions/enquiries/${cleanEnquiry}/${uniqueKey}.${ext}`;
+    const storageKey = `${cleanSchool}/admissions/enquiries/${cleanEnquiry}/${uniqueKey}.${storageExt}`;
     assertTenantDocumentStorageKey(schoolId, storageKey);
 
     const adapter = getObjectStorageAdapter();
@@ -362,8 +296,8 @@ export const admissionsDocumentStorage = {
       await adapter.putObject({
         storageKey,
         buffer: file.buffer,
-        mimeType,
-        fileName: safeName,
+        mimeType: validated.canonicalMimeType,
+        fileName: validated.safeFileName,
         isPrivate: true,
         overwrite: false,
         tags: [`school:${schoolId}`, "doc:enquiry_attachment"],
@@ -384,9 +318,9 @@ export const admissionsDocumentStorage = {
 
     return {
       key: uniqueKey,
-      fileName: safeName,
-      mimeType,
-      sizeBytes: file.buffer.length,
+      fileName: validated.safeFileName,
+      mimeType: validated.canonicalMimeType,
+      sizeBytes: validated.sizeBytes,
       storageKey,
       uploadedAt: new Date().toISOString(),
     };

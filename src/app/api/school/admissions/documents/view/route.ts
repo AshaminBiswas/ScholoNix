@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeContentDispositionFilename } from "@/lib/validators/input-sanitizer";
 import { authorize } from "@/server/authorization/permissions";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { admissionsDocumentStorage } from "@/server/school/admissions-document-storage";
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
     }
 
     const doc = await admissionsDocumentStorage.readDocument(ctx.schoolId, storageKey);
-    const safeName = doc.fileName.replace(/["\r\n]/g, "_");
+    const safeName = sanitizeContentDispositionFilename(doc.fileName, "document");
 
     return new NextResponse(new Uint8Array(doc.buffer), {
       status: 200,

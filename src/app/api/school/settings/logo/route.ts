@@ -5,8 +5,6 @@ import { resourceStorage } from "@/server/school/resource-storage";
 
 export const dynamic = "force-dynamic";
 
-const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg"]);
-
 export async function GET(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
@@ -61,20 +59,13 @@ export async function POST(req: NextRequest) {
     const arrayBuf = await fileEntry.arrayBuffer();
     const stored = await resourceStorage.uploadStudyFile({
       schoolId: resolved.ctx.schoolId,
-      fileName: fileEntry.name || "school-logo.png",
-      mimeType: fileEntry.type || "application/octet-stream",
+      fileName: fileEntry.name || "",
+      mimeType: fileEntry.type || "",
       buffer: Buffer.from(arrayBuf),
       folder: "branding",
+      allowedExtensions: ["png", "jpg", "jpeg"],
+      maxBytes: 2 * 1024 * 1024,
     });
-
-    if (!IMAGE_EXTENSIONS.has(stored.fileExtension.toLowerCase())) {
-      await resourceStorage.deleteStudyFile({
-        schoolId: resolved.ctx.schoolId,
-        storageKey: stored.storageKey,
-        folder: "branding",
-      });
-      throw new ValidationError("School logo must be a PNG or JPG image.");
-    }
 
     const logoUrl = `/api/school/settings/logo?key=${encodeURIComponent(stored.storageKey)}`;
     return NextResponse.json(

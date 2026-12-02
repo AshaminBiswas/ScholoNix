@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sanitizedOptionalText, sanitizedText } from "@/lib/validators/input-sanitizer";
 
 export const TRANSPORT_VEHICLE_TYPES = ["BUS", "MINI_BUS", "VAN"] as const;
 export const TRANSPORT_VEHICLE_STATUSES = ["ACTIVE", "MAINTENANCE", "INACTIVE"] as const;
@@ -10,10 +11,10 @@ const timeRegex = /^\d{2}:\d{2}$/;
 const stopInputSchema = z.object({
   id: z.string().trim().optional().nullable(),
   stopOrder: z.coerce.number().int().min(1).max(100),
-  stopName: z.string().trim().min(2, "Stop name is required.").max(120),
+  stopName: sanitizedText(120, { min: 2, message: "Stop name is required." }),
   pickupTime: z.string().trim().regex(timeRegex, "Use HH:MM (e.g. 07:35)"),
   dropTime: z.string().trim().regex(timeRegex, "Use HH:MM (e.g. 14:40)"),
-  landmark: z.string().trim().max(120).optional().nullable(),
+  landmark: sanitizedOptionalText(120),
   monthlyFeeInr: z.coerce.number().int().min(0).max(50000).optional().nullable(),
 });
 
@@ -21,33 +22,28 @@ export const transportActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPSERT_VEHICLE"),
     id: z.string().trim().optional().nullable(),
-    vehicleCode: z.string().trim().max(24).optional().nullable(),
-    registrationNumber: z
-      .string()
-      .trim()
-      .min(4, "Vehicle registration number is required.")
-      .max(24)
-      .transform((v) => v.toUpperCase()),
+    vehicleCode: sanitizedOptionalText(24),
+    registrationNumber: sanitizedText(24, {
+      min: 4,
+      message: "Vehicle registration number is required.",
+    }).transform((v) => v.toUpperCase()),
     vehicleType: z.enum(TRANSPORT_VEHICLE_TYPES),
     seatingCapacity: z.coerce.number().int().min(1).max(120),
-    driverName: z.string().trim().min(2, "Driver name is required.").max(100),
-    driverPhone: z.string().trim().min(6, "Driver phone is required.").max(24),
-    attendantName: z.string().trim().max(100).optional().nullable(),
-    attendantPhone: z.string().trim().max(24).optional().nullable(),
-    emergencyContact: z.string().trim().min(6, "Emergency contact is required.").max(24),
+    driverName: sanitizedText(100, { min: 2, message: "Driver name is required." }),
+    driverPhone: sanitizedText(24, { min: 6, message: "Driver phone is required." }),
+    attendantName: sanitizedOptionalText(100),
+    attendantPhone: sanitizedOptionalText(24),
+    emergencyContact: sanitizedText(24, { min: 6, message: "Emergency contact is required." }),
     status: z.enum(TRANSPORT_VEHICLE_STATUSES).default("ACTIVE"),
   }),
   z.object({
     action: z.literal("UPSERT_ROUTE"),
     id: z.string().trim().optional().nullable(),
-    routeCode: z
-      .string()
-      .trim()
-      .max(20)
+    routeCode: sanitizedText(20, { min: 0 })
       .transform((v) => v.toUpperCase())
       .optional()
       .nullable(),
-    routeName: z.string().trim().min(2, "Route name is required.").max(120),
+    routeName: sanitizedText(120, { min: 2, message: "Route name is required." }),
     vehicleId: z.string().trim().optional().nullable(),
     status: z.enum(TRANSPORT_ROUTE_STATUSES).default("ACTIVE"),
     stops: z
@@ -61,12 +57,12 @@ export const transportActionSchema = z.discriminatedUnion("action", [
     routeId: z.string().trim().min(1, "Select a transport route."),
     stopId: z.string().trim().min(1, "Select a stop on this route."),
     tripMode: z.enum(TRANSPORT_TRIP_MODES).default("BOTH_WAYS"),
-    remarks: z.string().trim().max(240).optional().nullable(),
+    remarks: sanitizedOptionalText(240, { allowNewlines: true }),
   }),
   z.object({
     action: z.literal("RELEASE_ALLOCATION"),
     allocationId: z.string().trim().min(1),
-    remarks: z.string().trim().max(240).optional().nullable(),
+    remarks: sanitizedOptionalText(240, { allowNewlines: true }),
   }),
 ]);
 

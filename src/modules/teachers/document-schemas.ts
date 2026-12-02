@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  sanitizedText,
+  validateAndSanitizeFilename,
+} from "@/lib/validators/input-sanitizer";
 
 export const ALLOWED_TEACHER_DOCUMENT_MIMES = [
   "application/pdf",
@@ -11,7 +15,10 @@ export const ALLOWED_TEACHER_DOCUMENT_MIMES = [
 export const MAX_TEACHER_DOCUMENT_BYTES = 2 * 1024 * 1024; // 2 MB
 
 export const uploadTeacherDocumentSchema = z.object({
-  title: z.string().trim().min(2, "Document title must be at least 2 characters.").max(120),
+  title: sanitizedText(120, {
+    min: 2,
+    message: "Document title must be at least 2 characters.",
+  }),
   category: z.enum([
     "QUALIFICATION_CERTIFICATE",
     "EXPERIENCE_LETTER",
@@ -20,7 +27,14 @@ export const uploadTeacherDocumentSchema = z.object({
     "RESUME",
     "OTHER",
   ]),
-  fileName: z.string().trim().min(1, "File name is required.").max(160),
+  fileName: z
+    .string()
+    .trim()
+    .min(1, "File name is required.")
+    .max(160)
+    .refine((val) => validateAndSanitizeFilename(val).ok, {
+      message: "Filename contains forbidden characters or blocked file extension.",
+    }),
   mimeType: z.enum(ALLOWED_TEACHER_DOCUMENT_MIMES, {
     message: "Unsupported file format. Upload PDF, PNG, JPG, WEBP, or TXT.",
   }),

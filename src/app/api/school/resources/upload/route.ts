@@ -24,8 +24,8 @@ export async function POST(req: NextRequest) {
     const arrayBuf = await fileEntry.arrayBuffer();
     const stored = await resourceStorage.uploadStudyFile({
       schoolId: resolved.ctx.schoolId,
-      fileName: fileEntry.name || "study-resource.pdf",
-      mimeType: fileEntry.type || "application/octet-stream",
+      fileName: fileEntry.name || "",
+      mimeType: fileEntry.type || "",
       buffer: Buffer.from(arrayBuf),
     });
 

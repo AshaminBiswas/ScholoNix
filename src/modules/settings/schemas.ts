@@ -1,18 +1,18 @@
 import { z } from "zod";
 import { TIMETABLE_DAYS } from "@/modules/academics/calendar-utils";
+import {
+  isSafeHttpOrRelativeUrl,
+  sanitizedOptionalText,
+  sanitizedText,
+} from "@/lib/validators/input-sanitizer";
 
 const SAFE_LOGO_OR_URL = z
   .string()
   .trim()
   .max(600)
-  .refine(
-    (val) =>
-      val === "" ||
-      val.startsWith("https://") ||
-      val.startsWith("http://") ||
-      val.startsWith("/"),
-    { message: "URL must start with https://, http://, or /." },
-  )
+  .refine((val) => isSafeHttpOrRelativeUrl(val), {
+    message: "URL must be a valid https://, http://, or single-slash relative path.",
+  })
   .optional()
   .nullable();
 
@@ -21,12 +21,12 @@ const weekdaySet = new Set<string>(TIMETABLE_DAYS);
 export const settingsActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPDATE_SCHOOL_PROFILE"),
-    name: z.string().trim().min(2, "School name is required.").max(180),
-    category: z.string().trim().min(2).max(100),
-    affiliationBoard: z.string().trim().min(2).max(100),
-    govtRegistrationNo: z.string().trim().max(80).optional().nullable(),
-    udiseCode: z.string().trim().max(20).optional().nullable(),
-    contactPhone: z.string().trim().min(6, "Valid contact phone required.").max(20),
+    name: sanitizedText(180, { min: 2, message: "School name is required." }),
+    category: sanitizedText(100, { min: 2 }),
+    affiliationBoard: sanitizedText(100, { min: 2 }),
+    govtRegistrationNo: sanitizedOptionalText(80),
+    udiseCode: sanitizedOptionalText(20),
+    contactPhone: sanitizedText(20, { min: 6, message: "Valid contact phone required." }),
     contactEmail: z
       .string()
       .trim()
@@ -35,16 +35,16 @@ export const settingsActionSchema = z.discriminatedUnion("action", [
       .optional()
       .nullable(),
     website: SAFE_LOGO_OR_URL,
-    addressLine: z.string().trim().min(3, "Address line is required.").max(255),
-    city: z.string().trim().min(2, "City is required.").max(100),
-    state: z.string().trim().min(2, "State is required.").max(100),
-    pinCode: z.string().trim().min(3, "PIN / Postal code required.").max(20),
-    country: z.string().trim().min(2).max(100).default("India"),
+    addressLine: sanitizedText(255, { min: 3, message: "Address line is required." }),
+    city: sanitizedText(100, { min: 2, message: "City is required." }),
+    state: sanitizedText(100, { min: 2, message: "State is required." }),
+    pinCode: sanitizedText(20, { min: 3, message: "PIN / Postal code required." }),
+    country: sanitizedText(100, { min: 2 }).default("India"),
     logoUrl: SAFE_LOGO_OR_URL,
   }),
   z.object({
     action: z.literal("UPDATE_ACADEMIC_DEFAULTS"),
-    currentAcademicYear: z.string().trim().min(4, "Academic year required.").max(32),
+    currentAcademicYear: sanitizedText(32, { min: 4, message: "Academic year required." }),
     attendanceGraceMinutes: z.coerce.number().int().min(0).max(60),
     minimumAttendancePct: z.coerce.number().min(35).max(100),
     workingWeekdays: z

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { toErrorResponse } from "@/lib/errors";
+import { toErrorResponse, ValidationError } from "@/lib/errors";
+import {
+  isSafeHttpOrRelativeUrl,
+  sanitizeContentDispositionFilename,
+} from "@/lib/validators/input-sanitizer";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { sessionService } from "@/server/auth/session-service";
 import { documentsService } from "@/server/school/documents-service";
@@ -31,10 +35,13 @@ export async function GET(
     );
 
     if (result.kind === "redirect") {
+      if (!isSafeHttpOrRelativeUrl(result.externalUrl)) {
+        throw new ValidationError("Blocked unsafe document redirect URL.");
+      }
       return NextResponse.redirect(new URL(result.externalUrl, req.url));
     }
 
-    const safeName = result.fileName.replace(/["\r\n]/g, "_");
+    const safeName = sanitizeContentDispositionFilename(result.fileName, "document");
     return new NextResponse(new Uint8Array(result.buffer), {
       status: 200,
       headers: {

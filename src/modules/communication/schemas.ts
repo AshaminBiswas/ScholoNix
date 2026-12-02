@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  isSafeHttpOrRelativeUrl,
+  sanitizedText,
+  validateAndSanitizeFilename,
+} from "@/lib/validators/input-sanitizer";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -6,22 +11,23 @@ const SAFE_ATTACHMENT_URL = z
   .string()
   .trim()
   .max(600)
-  .refine(
-    (val) =>
-      val === "" ||
-      val.startsWith("/") ||
-      val.startsWith("https://") ||
-      val.startsWith("http://"),
-    { message: "Attachment link must be a valid https://, http://, or workspace-relative path." },
-  )
+  .refine((val) => isSafeHttpOrRelativeUrl(val), {
+    message: "Attachment link must be a valid https://, http://, or single-slash relative path.",
+  })
   .optional()
   .nullable();
 
 export const noticeAttachmentInputSchema = z.object({
   id: z.string().trim().optional(),
-  name: z.string().trim().min(1, "Attachment name required.").max(120),
+  name: sanitizedText(120, { min: 1, message: "Attachment name required." }).refine(
+    (val) =>
+      !val.includes("..") &&
+      !/[\\/]/.test(val) &&
+      (!val.includes(".") || validateAndSanitizeFilename(val).ok),
+    { message: "Attachment name contains forbidden path characters or blocked extension." },
+  ),
   fileUrl: SAFE_ATTACHMENT_URL,
-  mimeType: z.string().trim().max(100).optional().nullable(),
+  mimeType: sanitizedText(100, { min: 0 }).optional().nullable(),
   sizeKb: z.number().int().min(1).max(51_200).optional().nullable(),
 });
 
@@ -38,15 +44,19 @@ export const NOTICE_PRIORITIES = ["NORMAL", "IMPORTANT", "URGENT"] as const;
 export const NOTICE_AUDIENCE_ROLES = ["ALL", "TEACHER", "PARENT", "STUDENT", "STAFF"] as const;
 
 const createOrUpdateFields = {
-  title: z.string().trim().min(3, "Title must be at least 3 characters.").max(180),
-  body: z.string().trim().min(5, "Notice body must be at least 5 characters.").max(6000),
+  title: sanitizedText(180, { min: 3, message: "Title must be at least 3 characters." }),
+  body: sanitizedText(6000, {
+    min: 5,
+    message: "Notice body must be at least 5 characters.",
+    allowNewlines: true,
+  }),
   category: z.enum(NOTICE_CATEGORIES).default("NOTICE"),
   priority: z.enum(NOTICE_PRIORITIES).default("NORMAL"),
   isPinned: z.boolean().default(false),
   requiresAcknowledgement: z.boolean().default(false),
   targetScope: z.enum(["WHOLE_SCHOOL", "CLASSES"]).default("WHOLE_SCHOOL"),
-  targetClasses: z.array(z.string().trim().min(1).max(60)).max(40).default([]),
-  targetSections: z.array(z.string().trim().min(1).max(20)).max(20).default([]),
+  targetClasses: z.array(sanitizedText(60, { min: 1 })).max(40).default([]),
+  targetSections: z.array(sanitizedText(20, { min: 1 })).max(20).default([]),
   audienceRoles: z.array(z.enum(NOTICE_AUDIENCE_ROLES)).min(1).default(["ALL"]),
   publishDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
   expiryDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional().nullable(),
