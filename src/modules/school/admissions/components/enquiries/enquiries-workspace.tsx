@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
+import { Download, Headphones, Plus } from "lucide-react";
 import type {
   AdmissionApplicationRecord,
   AdmissionEnquiryFollowUpRecord,
@@ -69,7 +70,7 @@ export function EnquiriesWorkspace({
   onCreateEnquiry,
   onUpdateOrConvertEnquiry,
 }: EnquiriesWorkspaceProps) {
-  const [view, setView] = useState<EnquiriesSubView>("overview");
+  const [view, setView] = useState<EnquiriesSubView>("list");
   const [editingEnquiry, setEditingEnquiry] = useState<AdmissionEnquiryRecord | null>(null);
   const [selectedDossier, setSelectedDossier] = useState<EnquiryDossierData | null>(null);
   const [loadingDossier, setLoadingDossier] = useState(false);
@@ -392,50 +393,73 @@ export function EnquiriesWorkspace({
     );
   }
 
-  const subTabs: Array<{ id: "overview" | "list" | "followups" | "sources" | "reports"; label: string }> = [
-    { id: "overview", label: "Overview" },
+  const subTabs: Array<{ id: "list" | "overview" | "followups" | "sources" | "reports"; label: string }> = [
     { id: "list", label: "Enquiry List" },
+    { id: "overview", label: "Analytics Overview" },
     { id: "followups", label: "Follow-ups" },
     { id: "sources", label: "Sources" },
     { id: "reports", label: "Reports" },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* Top Enquiries Header & Sub-Tabs Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Enquiries</h2>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
-            Manage admission enquiries, track follow-ups, and convert enquiries to applications.
-          </p>
+    <div className="space-y-3">
+      {/* Top Admission Enquiries Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+            <Headphones className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+              Admission Enquiries
+            </h1>
+            <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              Manage and track all student admission enquiries from inquiry to admission.
+            </p>
+          </div>
         </div>
-        {canWrite && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingEnquiry(null);
-              setView("create");
-            }}
-            className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
-          >
-            + New Enquiry
-          </button>
-        )}
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {canExport && (
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white/95 px-3 py-1.5 text-[11.5px] font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+              <span>Export</span>
+            </button>
+          )}
+          {canWrite && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEnquiry(null);
+                setView("create");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)] transition-all hover:brightness-105 active:scale-[0.98] motion-reduce:transition-none cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add Enquiry</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-1.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      {/* Compact Secondary Workspace Mode Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         {subTabs.map((tab) => {
           const active = view === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
+              aria-pressed={active}
               onClick={() => setView(tab.id)}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+              className={`shrink-0 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition-all active:scale-[0.98] cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F5F7FD] dark:text-[#9DA6CC] dark:hover:bg-[#1E2246]"
+                  ? "border border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+                  : "border border-[#D6DBF0] bg-white/95 text-[#4D5072] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#9DA6CC]"
               }`}
             >
               {tab.label}
@@ -443,6 +467,23 @@ export function EnquiriesWorkspace({
           );
         })}
       </div>
+
+      {view === "list" && (
+        <EnquiriesListTab
+          enquiries={enquiries}
+          sources={sources}
+          availableAcademicYears={availableAcademicYears}
+          availableGrades={availableGrades}
+          currentAcademicYear={currentAcademicYear}
+          canWrite={canWrite}
+          canExport={canExport}
+          onViewEnquiry={handleViewEnquiry}
+          onEditEnquiry={handleEditEnquiry}
+          onUpdateStatus={handleUpdateEnquiryStatus}
+          onConvertEnquiry={handleConvertEnquiry}
+          onExportCsv={handleExportCsv}
+        />
+      )}
 
       {view === "overview" && (
         <EnquiriesOverviewTab
@@ -464,22 +505,6 @@ export function EnquiriesWorkspace({
           onConvertEnquiry={handleConvertEnquiry}
           onExportCsv={handleExportCsv}
           onSwitchSubTab={(t) => setView(t)}
-        />
-      )}
-
-      {view === "list" && (
-        <EnquiriesListTab
-          enquiries={enquiries}
-          sources={sources}
-          availableAcademicYears={availableAcademicYears}
-          availableGrades={availableGrades}
-          canWrite={canWrite}
-          canExport={canExport}
-          onViewEnquiry={handleViewEnquiry}
-          onEditEnquiry={handleEditEnquiry}
-          onUpdateStatus={handleUpdateEnquiryStatus}
-          onConvertEnquiry={handleConvertEnquiry}
-          onExportCsv={handleExportCsv}
         />
       )}
 

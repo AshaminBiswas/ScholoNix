@@ -167,9 +167,12 @@ describe("EnquiriesWorkspace UI", () => {
       />,
     );
 
-    // Overview renders KPIs + recent Enquiries table
+    // Redesigned Admission Enquiries header, KPI cards, 5 status pill buttons, and table
+    expect(screen.getByRole("heading", { name: "Admission Enquiries", level: 1 })).toBeTruthy();
     expect(screen.getByText("Total Enquiries")).toBeTruthy();
     expect(screen.getByText("ENQ2026-0001")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /All Enquiries \(1\)/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /In Progress \(1\)/i })).toBeTruthy();
 
     // Portal 3-dot action menu opens on document.body & closes on Escape
     await actor.click(screen.getByRole("button", { name: "More actions for ENQ2026-0001" }));
@@ -178,7 +181,16 @@ describe("EnquiriesWorkspace UI", () => {
     await actor.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).toBeNull();
 
-    // Switch through top sub-tabs
+    // Interactive status pill filter + Reset
+    await actor.click(screen.getByRole("button", { name: /Converted \(0\)/i }));
+    expect(screen.getByText(/No enquiries match the active filters/i)).toBeTruthy();
+    await actor.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("ENQ2026-0001")).toBeTruthy();
+
+    // Switch through secondary workspace sub-tabs
+    await actor.click(screen.getByRole("button", { name: "Analytics Overview" }));
+    expect(screen.getByText(/Active cohort records/i)).toBeTruthy();
+
     await actor.click(screen.getByRole("button", { name: "Enquiry List" }));
     expect(screen.getByRole("heading", { name: "Enquiry List" })).toBeTruthy();
 
@@ -196,8 +208,8 @@ describe("EnquiriesWorkspace UI", () => {
       screen.getByRole("heading", { name: /Enquiry Reports & Conversion Funnel/i }),
     ).toBeTruthy();
 
-    // Open Create Enquiry Full Form Page
-    await actor.click(screen.getByRole("button", { name: "+ New Enquiry" }));
+    // Open Create Enquiry Full Form Page via Add Enquiry CTA
+    await actor.click(screen.getByRole("button", { name: "Add Enquiry" }));
     expect(screen.getByRole("heading", { name: "Create Enquiry" })).toBeTruthy();
     await actor.click(screen.getByRole("button", { name: /Back to Enquiry List/i }));
 

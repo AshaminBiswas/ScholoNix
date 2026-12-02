@@ -558,7 +558,7 @@ export function AdmissionsWorkspace({
       noticeCount={data.reminders.length}
       onOpenSearch={handleOpenGlobalSearch}
     >
-      {/* Unified Breadcrumb & SIS Header (shown on all SIS tabs; Settings renders its dedicated H1) */}
+      {/* Unified Breadcrumb & SIS Header (shown on all tabs except Enquiries/Settings which render dedicated headers) */}
       {activeTab !== "settings" && (
         <div className="space-y-2.5">
           {/* Compact Breadcrumb + Starter Plan Quota Chip */}
@@ -600,23 +600,25 @@ export function AdmissionsWorkspace({
             </span>
           </div>
 
-          {/* Main SIS Page Title Row */}
-          <div className="flex items-start gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-                Student Information System
-              </h1>
-              <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-                Manage students, admissions, profiles, documents, and related records in one place.
-              </p>
-            </div>
-          </div>
+          {activeTab !== "enquiries" && (
+            <>
+              {/* Main SIS Page Title Row */}
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                    Student Information System
+                  </h1>
+                  <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    Manage students, admissions, profiles, documents, and related records in one place.
+                  </p>
+                </div>
+              </div>
 
-          {/* Pill Tab Navigation Strip + Right Quick Utilities */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              {/* Pill Tab Navigation Strip + Right Quick Utilities */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div
               role="group"
               aria-label="Student information workflows"
@@ -713,6 +715,8 @@ export function AdmissionsWorkspace({
               </button>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
 
