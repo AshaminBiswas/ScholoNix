@@ -116,6 +116,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(admissionsBtn.getAttribute("aria-expanded")).toBe("false");
     expect(document.querySelector("#admissions-submenu")).toBeNull();
     expect(screen.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
 
     await userActor.click(admissionsBtn);
     expect(admissionsBtn.getAttribute("aria-expanded")).toBe("true");
@@ -129,9 +130,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(screen.getByRole("link", { name: "New Admission" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=new-admission",
     );
-    expect(screen.getByRole("link", { name: "Admission Checklist" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=applications",
-    );
+    expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
     expect(screen.getByRole("link", { name: "ID Card Generation" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=id-cards",
     );
@@ -166,9 +165,9 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    const checklistLink = screen.getByRole("link", { name: "Admission Checklist" });
-    await userActor.click(checklistLink);
-    expect(onSelectAdmissionsTab).toHaveBeenCalledWith("applications");
+    const newAdmissionLink = screen.getByRole("link", { name: "New Admission" });
+    await userActor.click(newAdmissionLink);
+    expect(onSelectAdmissionsTab).toHaveBeenCalledWith("new-admission");
 
     await userActor.click(screen.getByRole("link", { name: "Admission Settings" }));
     expect(onSelectAdmissionsTab).toHaveBeenCalledWith("settings");

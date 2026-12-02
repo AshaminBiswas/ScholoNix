@@ -521,7 +521,7 @@ async function buildLiveDashboardData(
             title: `${summary.pendingApplications} Admissions waiting review`,
             category: "Admissions",
             count: summary.pendingApplications,
-            href: `/${school.slug}/admissions?tab=applications`,
+            href: `/${school.slug}/admissions?tab=overview`,
           });
           notifications.push({
             id: "notif-admissions",
@@ -530,7 +530,7 @@ async function buildLiveDashboardData(
             timeLabel: "Active",
             severity: "warning",
             unread: true,
-            href: `/${school.slug}/admissions?tab=applications`,
+            href: `/${school.slug}/admissions?tab=overview`,
           });
         }
         if (agg.pendingLeavesCount > 0) {

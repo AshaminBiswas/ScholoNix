@@ -137,7 +137,7 @@ describe("SchoolDashboard Ctrl+K search modal filtering", () => {
     expect(modal.queryByText("Aarav Verma")).toBeNull();
     const ananyaLink = modal.getByRole("link", { name: /Ananya Nair/i });
     expect(ananyaLink.getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=applications&search=Ananya%20Nair",
+      "/synthetic-demo-academy/admissions?tab=overview&search=Ananya%20Nair",
     );
 
     await actor.click(modal.getByLabelText("Clear search"));

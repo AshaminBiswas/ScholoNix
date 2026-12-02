@@ -186,7 +186,7 @@ export const FREQUENT_SCHOOL_QUICK_LINKS: readonly DashboardQuickLinkSpec[] = [
     id: "admissions-desk",
     label: "Admissions Desk",
     description: "Review applications & enquiries",
-    subPath: "admissions?tab=applications",
+    subPath: "admissions?tab=overview",
     requiredModule: "admissions",
     allowedRoles: ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "STAFF"],
   },

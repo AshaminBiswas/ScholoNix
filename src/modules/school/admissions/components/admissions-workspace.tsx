@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
-  CheckSquare,
   ChevronRight,
   Download,
   FolderOpen,
@@ -28,17 +27,14 @@ import {
 import {
   DEFAULT_ENQUIRY_SOURCES,
   type AdmissionApplicationRecord,
-  type AdmissionApplicationStatusType,
   type AdmissionDocumentType,
   type AdmissionEnquiryRecord,
   type AdmissionsOverviewData,
   type AdmissionsOverviewFilters,
   type AdmissionsTab,
-  type DocumentVerificationStatusType,
 } from "@/modules/school/admissions/types";
 import type { StudentRecord, StudentWorkspaceSnapshot } from "@/modules/students/types";
 import { StudentIdCardsModal } from "@/modules/students/components/student-modals";
-import { ApplicationsManagementView } from "./applications-management-view";
 import { EnquiriesWorkspace } from "./enquiries/enquiries-workspace";
 import {
   AdmissionSettingsPanel,
@@ -72,7 +68,6 @@ const VALID_TABS = new Set<AdmissionsTab>([
   "overview",
   "enquiries",
   "new-admission",
-  "applications",
   "id-cards",
   "archive",
   "documents",
@@ -84,7 +79,6 @@ const TAB_BREADCRUMB_LABELS: Record<AdmissionsTab, string> = {
   overview: "Student Information",
   enquiries: "Admission Enquiries",
   "new-admission": "New Admission",
-  applications: "Admission Checklist",
   "id-cards": "ID Card Generation",
   archive: "Student Archive & History",
   admitted: "Student Archive & History",
@@ -121,8 +115,7 @@ export function AdmissionsWorkspace({
 }: AdmissionsWorkspaceProps) {
   const [data, setData] = useState<AdmissionsOverviewData>(initialData);
   const [activeTab, setActiveTab] = useState<AdmissionsTab>(initialTab);
-  const [filters, setFilters] = useState<AdmissionsOverviewFilters>(initialData.filters);
-  const [searchInput, setSearchInput] = useState(initialData.filters.search);
+  const [filters] = useState<AdmissionsOverviewFilters>(initialData.filters);
   const [feedbackBanner, setFeedbackBanner] = useState<{
     type: "success" | "error";
     text: string;
@@ -131,11 +124,8 @@ export function AdmissionsWorkspace({
   const [newEnqOpen, setNewEnqOpen] = useState(false);
   const [inspectApp, setInspectApp] = useState<AdmissionApplicationRecord | null>(null);
   const [editingApp, setEditingApp] = useState<AdmissionApplicationRecord | null>(null);
-  const [searchFocusNonce, setSearchFocusNonce] = useState(0);
   const [idCardModalStudents, setIdCardModalStudents] = useState<StudentRecord[] | null>(null);
 
-  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const filtersRef = useRef<AdmissionsOverviewFilters>(initialData.filters);
   const clientQueryCacheRef = useRef<Map<string, AdmissionsOverviewData>>(new Map());
   const activeFetchAbortRef = useRef<AbortController | null>(null);
 
@@ -229,68 +219,8 @@ export function AdmissionsWorkspace({
     [school.slug, applyOverviewSnapshot],
   );
 
-  const applyFilterUpdate = useCallback(
-    (patch: Partial<AdmissionsOverviewFilters>) => {
-      const prev = filtersRef.current;
-      const next: AdmissionsOverviewFilters = {
-        ...prev,
-        ...patch,
-        page: patch.page !== undefined ? patch.page : 1,
-      };
-      filtersRef.current = next;
-      setFilters(next);
-      if (patch.datePreset === "custom" && !next.from && !next.to) {
-        if (prev.datePreset !== "all" && prev.datePreset !== "custom") {
-          void fetchOverview({ ...next, datePreset: "all" });
-        }
-        return;
-      }
-      void fetchOverview(next);
-    },
-    [fetchOverview],
-  );
-
-  const handleSearchChange = (value: string) => {
-    setSearchInput(value);
-    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-    searchDebounceRef.current = setTimeout(() => {
-      applyFilterUpdate({ search: value, page: 1 });
-    }, 220);
-  };
-
-  const handleSearchSubmit = useCallback(
-    (value: string) => {
-      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-      setSearchInput(value);
-      applyFilterUpdate({ search: value, page: 1 });
-    },
-    [applyFilterUpdate],
-  );
-
-  const handleResetFilters = useCallback(() => {
-    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-    setSearchInput("");
-    const resetFilters: AdmissionsOverviewFilters = {
-      academicYear: data.settings.currentAcademicYear || "all",
-      grade: "all",
-      status: "all",
-      verificationStatus: "all",
-      datePreset: "all",
-      from: "",
-      to: "",
-      granularity: filtersRef.current.granularity,
-      search: "",
-      page: 1,
-      pageSize: filtersRef.current.pageSize,
-    };
-    filtersRef.current = resetFilters;
-    setFilters(resetFilters);
-    void fetchOverview(resetFilters);
-  }, [data.settings.currentAcademicYear, fetchOverview]);
-
   useEffect(() => {
     return () => {
-      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       activeFetchAbortRef.current?.abort();
     };
   }, []);
@@ -301,7 +231,7 @@ export function AdmissionsWorkspace({
 
   const handleTabSelect = useCallback((tab: AdmissionsTab) => {
     setActiveTab(tab);
-    if (tab !== "applications" && tab !== "new-admission") {
+    if (tab !== "new-admission") {
       setEditingApp(null);
     }
     if (typeof window !== "undefined") {
@@ -315,14 +245,13 @@ export function AdmissionsWorkspace({
     (app: AdmissionApplicationRecord) => {
       setInspectApp(null);
       setEditingApp(app);
-      handleTabSelect("applications");
+      handleTabSelect("new-admission");
     },
     [handleTabSelect],
   );
 
   const handleOpenGlobalSearch = useCallback(() => {
-    handleTabSelect("applications");
-    setSearchFocusNonce((n) => n + 1);
+    handleTabSelect("overview");
   }, [handleTabSelect]);
 
   useEffect(() => {
@@ -339,50 +268,6 @@ export function AdmissionsWorkspace({
   const handleDownloadReport = () => {
     const qs = buildFilterQueryString(filters, school.slug);
     window.location.assign(`/api/school/admissions/export?${qs}`);
-  };
-
-  const handleDownloadImportTemplate = () => {
-    const templateCsv = [
-      "Student Name,Grade Applied,Academic Year,Guardian Name,Guardian Phone,Guardian Email,Gender,Date of Birth,Previous School,Status",
-      `Synthetic Applicant,Class I,${data.settings.currentAcademicYear || "2026 – 2027"},Synthetic Guardian,+919000000001,guardian@example.com,Male,2019-05-12,Example Prep School,UNDER_REVIEW`,
-    ].join("\n");
-    const blob = new Blob([templateCsv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "admissions-import-template.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  const handleBulkUpdateApplications = async (
-    applicationIds: string[],
-    payload: {
-      status?: AdmissionApplicationStatusType;
-      verificationStatus?: DocumentVerificationStatusType;
-    },
-  ) => {
-    const res = await fetch(
-      `/api/school/admissions/applications/bulk?schoolSlug=${encodeURIComponent(school.slug)}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicationIds, ...payload }),
-      },
-    );
-    const json = await res.json();
-    if (!res.ok || !json.success) {
-      const msg = json?.error?.message || "Unable to bulk update applications.";
-      showToast("error", msg);
-      throw new Error(msg);
-    }
-    showToast(
-      "success",
-      `Updated ${json.updatedCount} selected application${json.updatedCount === 1 ? "" : "s"}.`,
-    );
-    await fetchOverview(filters, { bypassClientCache: true });
   };
 
   const handleCreateApplication = async (
@@ -543,7 +428,6 @@ export function AdmissionsWorkspace({
     { tab: "overview", label: "Student List", Icon: Users },
     { tab: "enquiries", label: "Admission Enquiries", Icon: Headset },
     { tab: "new-admission", label: "New Admission", Icon: UserPlus },
-    { tab: "applications", label: "Admission Checklist", Icon: CheckSquare },
   ];
 
   return (
@@ -754,6 +638,7 @@ export function AdmissionsWorkspace({
           schoolSlug={school.slug}
           admissionsData={data}
           studentSnapshot={initialStudentSnapshot}
+          initialSearch={filters.search}
           growthPct={data.kpis.totalApplications.deltaPercent}
           onInspectApplication={(app, mode = "view") => {
             if (mode === "edit") handleStartEditApplication(app);
@@ -814,39 +699,9 @@ export function AdmissionsWorkspace({
           drafts={data.applications.filter((a) => a.isDraft)}
           editingApplication={editingApp}
           canWrite={data.permissions.canWrite}
-          onViewApplications={() => handleTabSelect("applications")}
+          onViewApplications={() => handleTabSelect("overview")}
           onCreateApplication={handleCreateApplication}
           onUpdateApplication={handleQuickUpdateApplication}
-        />
-      )}
-
-      {/* TAB 4: Admission Checklist & Applications Review */}
-      {activeTab === "applications" && (
-        <ApplicationsManagementView
-          schoolName={school.name}
-          schoolSlug={school.slug}
-          schoolContactEmail={school.contactEmail}
-          schoolContactPhone={school.contactPhone}
-          data={data}
-          filters={filters}
-          searchInput={searchInput}
-          searchFocusNonce={searchFocusNonce}
-          editingApplication={editingApp}
-          onClearEditingApplication={() => setEditingApp(null)}
-          onSearchChange={handleSearchChange}
-          onSearchSubmit={handleSearchSubmit}
-          onApplyFilterUpdate={applyFilterUpdate}
-          onResetFilters={handleResetFilters}
-          onInspectApplication={(app, mode = "view") => {
-            if (mode === "edit") handleStartEditApplication(app);
-            else setInspectApp(app);
-          }}
-          onQuickUpdateApplication={handleQuickUpdateApplication}
-          onBulkUpdateApplications={handleBulkUpdateApplications}
-          onCreateApplication={handleCreateApplication}
-          onUpdateApplication={handleQuickUpdateApplication}
-          onDownloadReport={handleDownloadReport}
-          onDownloadImportTemplate={handleDownloadImportTemplate}
         />
       )}
 

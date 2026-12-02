@@ -72,9 +72,9 @@ export function SisPlanMicroStrip({
       label:
         pendingApplicantsCount > 0
           ? `Applicants (${pendingApplicantsCount})`
-          : "Admissions & Checklist",
+          : "Admissions & SIS",
       enabled: effective.modules.admissions,
-      href: buildSchoolRoute(schoolSlug, "admissions?tab=applications"),
+      href: buildSchoolRoute(schoolSlug, "admissions?tab=overview"),
       icon: ClipboardCheck,
     },
     {

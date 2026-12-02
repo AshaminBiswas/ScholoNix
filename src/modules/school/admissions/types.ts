@@ -2,7 +2,6 @@ export type AdmissionsTab =
   | "overview"
   | "enquiries"
   | "new-admission"
-  | "applications"
   | "id-cards"
   | "archive"
   | "documents"

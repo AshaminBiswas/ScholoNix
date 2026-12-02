@@ -128,7 +128,7 @@ const sampleData: SchoolDashboardData = {
       title: "6 Admissions waiting review",
       category: "Admissions",
       count: 6,
-      href: "/sc_demo1234/admissions?tab=applications",
+      href: "/sc_demo1234/admissions?tab=overview",
     },
   ],
   unreadNotifications: [
@@ -139,7 +139,7 @@ const sampleData: SchoolDashboardData = {
       timeLabel: "Active",
       severity: "warning",
       unread: true,
-      href: "/sc_demo1234/admissions?tab=applications",
+      href: "/sc_demo1234/admissions?tab=overview",
     },
   ],
 };

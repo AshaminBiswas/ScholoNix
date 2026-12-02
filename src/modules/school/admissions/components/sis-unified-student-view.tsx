@@ -116,10 +116,11 @@ interface SisUnifiedStudentViewProps {
   schoolSlug: string;
   admissionsData: AdmissionsOverviewData;
   studentSnapshot?: StudentWorkspaceSnapshot | null;
+  initialSearch?: string;
   growthPct?: number | null;
   onInspectApplication: (app: AdmissionApplicationRecord, mode?: "view" | "edit") => void;
   onSelectStudentIdCards: (students: StudentRecord[]) => void;
-  onOpenQuickTab: (tab: "enquiries" | "new-admission" | "applications" | "id-cards" | "archive" | "documents") => void;
+  onOpenQuickTab: (tab: "enquiries" | "new-admission" | "id-cards" | "archive" | "documents") => void;
   onExportCsv?: () => void;
 }
 
@@ -127,13 +128,14 @@ export function SisUnifiedStudentView({
   schoolSlug,
   admissionsData,
   studentSnapshot,
+  initialSearch = "",
   growthPct,
   onInspectApplication,
   onSelectStudentIdCards,
   onOpenQuickTab,
   onExportCsv,
 }: SisUnifiedStudentViewProps) {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const deferredSearch = useDeferredValue(searchTerm);
   const [classFilter, setClassFilter] = useState("all");
   const [sectionFilter, setSectionFilter] = useState("all");
@@ -902,18 +904,18 @@ export function SisUnifiedStudentView({
                                 <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Document Repository</span>
                               </button>
-                              {row.status === "Applicant" && (
+                              {row.rawApplication && (
                                 <button
                                   type="button"
                                   role="menuitem"
                                   onClick={() => {
                                     setOpenMenuRowId(null);
-                                    onOpenQuickTab("applications");
+                                    onInspectApplication(row.rawApplication!, "view");
                                   }}
                                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#663CF6] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1E2244]"
                                 >
                                   <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                  <span>Open Admission Checklist</span>
+                                  <span>Inspect Application</span>
                                 </button>
                               )}
                             </div>

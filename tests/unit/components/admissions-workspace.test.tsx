@@ -117,7 +117,8 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(workflowsGroup.getByRole("button", { name: "Student List" })).toBeTruthy();
     expect(workflowsGroup.getByRole("button", { name: "Admission Enquiries" })).toBeTruthy();
     expect(workflowsGroup.getByRole("button", { name: "New Admission" })).toBeTruthy();
-    expect(workflowsGroup.getByRole("button", { name: "Admission Checklist" })).toBeTruthy();
+    expect(workflowsGroup.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
     expect(screen.getByRole("button", { name: "ID Cards" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "History" })).toBeTruthy();
     expect(screen.getByText(/No matching students or applicants found/i)).toBeTruthy();
@@ -320,24 +321,16 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     fetchSpy.mockRestore();
   });
 
-  it("renders Application Management view with 5 KPI cards, horizontally scrollable workflow pills, view toggle, and analytics without Import Applications buttons", async () => {
+  it("allows inspecting and editing applications directly from Student List without Admission Checklist tab", async () => {
     const actor = userEvent.setup();
     const populatedOverview: AdmissionsOverviewData = {
       ...emptyOverview,
       kpis: {
-        totalApplications: { value: 2, previousValue: 1, deltaPercent: 100 },
-        shortlisted: { value: 1, previousValue: 0, deltaPercent: null },
+        totalApplications: { value: 1, previousValue: 0, deltaPercent: null },
+        shortlisted: { value: 0, previousValue: 0, deltaPercent: null },
         admitted: { value: 0, previousValue: 0, deltaPercent: null },
         conversionRate: { rate: 0, previousRate: 0, deltaPercentagePoints: null },
       },
-      byGrade: [{ grade: "Class I", shortLabel: "I", count: 2 }],
-      statusBreakdown: [
-        { status: "UNDER_REVIEW", label: "Under Review", count: 1, percentage: 50, color: "#8B5CF6" },
-        { status: "DOCUMENTS_PENDING", label: "Documents Pending", count: 0, percentage: 0, color: "#F59E0B" },
-        { status: "SHORTLISTED", label: "Shortlisted", count: 1, percentage: 50, color: "#38BDF8" },
-        { status: "ADMITTED", label: "Admitted", count: 0, percentage: 0, color: "#22C55E" },
-        { status: "REJECTED", label: "Rejected", count: 0, percentage: 0, color: "#F472B6" },
-      ],
       applications: [
         {
           id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -368,7 +361,6 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
           updatedAt: "2026-04-01T10:00:00.000Z",
         },
       ],
-      pagination: { total: 2, page: 1, pageSize: 10, totalPages: 1 },
     };
 
     render(
@@ -376,75 +368,20 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
         school={school}
         user={user}
         initialData={populatedOverview}
-        initialTab="applications"
+        initialTab="overview"
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Application Management", level: 1 })).toBeTruthy();
-    expect(document.querySelector("#admissions-import-applications-btn")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Import Applications" })).toBeNull();
-    expect(document.querySelector("#admissions-new-application-btn")).toBeNull();
-    expect(screen.queryByRole("button", { name: "New Application" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Document Verification" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Shortlisting" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Admission Approvals" })).toBeTruthy();
-
-    const workflowGroup = screen.getByRole("group", { name: "Application management workflows" });
-    expect(workflowGroup.className).toContain("overflow-x-auto");
-    expect(workflowGroup.className).toContain("flex-nowrap");
-    expect(workflowGroup.className).toContain("no-scrollbar");
-
-    expect(screen.getByRole("heading", { name: "Filter Applications" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Application Progress" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Grade-wise Applications" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Recently Added Applications" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeTruthy();
-
+    expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
     expect(screen.getByText("APP2026-0001")).toBeTruthy();
-    expect(screen.getByLabelText("Inspect Synthetic Aarav")).toBeTruthy();
-    expect(screen.getByLabelText("Edit Synthetic Aarav")).toBeTruthy();
 
-    // Open three-dot action menu -> must portal cleanly outside table region div
-    const tableRegion = screen.getByRole("region", { name: /All Applications/i });
-    const moreActionsBtn = screen.getByLabelText("More actions for Synthetic Aarav");
-    await actor.click(moreActionsBtn);
-    const portalMenu = screen.getByRole("menu", { name: "Actions for Synthetic Aarav" });
-    expect(portalMenu).toBeTruthy();
-    expect(tableRegion.contains(portalMenu)).toBe(false);
-    expect(portalMenu.style.position).toBe("fixed");
-    expect(screen.getByRole("menuitem", { name: /Download A4 PDF/i })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: /Shortlist Applicant/i })).toBeTruthy();
-
-    // Pressing Escape dismisses the floating menu cleanly
-    await actor.keyboard("{Escape}");
-    expect(screen.queryByRole("menu", { name: "Actions for Synthetic Aarav" })).toBeNull();
-
-    // Toggle Card grid view (also has three-dot menu) and back to Table list view
-    await actor.click(screen.getByRole("button", { name: "Card grid view" }));
-    expect(screen.getAllByText("Synthetic Aarav").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByLabelText("More actions for Synthetic Aarav")).toBeTruthy();
-    await actor.click(screen.getByRole("button", { name: "Table list view" }));
-    expect(screen.getByRole("table")).toBeTruthy();
-
-    // Switch inline workflow to 4-step Application Form wizard and back
-    const appFormButtons = screen.getAllByRole("button", { name: "Application Form" });
-    await actor.click(appFormButtons[0]!);
-    expect(screen.getByRole("heading", { name: "Application Form", level: 2 })).toBeTruthy();
-    expect(screen.getByText("25%")).toBeTruthy();
-    await actor.click(screen.getByRole("button", { name: /View Applications/i }));
-    expect(screen.getByText("Filter Applications")).toBeTruthy();
-
-    // Clicking Inspect shows all admission details & only uploaded documents (no checklist rows)
-    await actor.click(screen.getByLabelText("Inspect Synthetic Aarav"));
+    // Clicking View opens details modal cleanly
+    await actor.click(screen.getByLabelText("View Synthetic Aarav"));
     expect(screen.getByText(/1\. Student Details & Residential Address/i)).toBeTruthy();
-    expect(screen.getByText(/2\. Parent \/ Guardian Information/i)).toBeTruthy();
-    expect(screen.getByText(/3\. Academic Details/i)).toBeTruthy();
-    expect(screen.getByText(/Uploaded Documents \(0\)/i)).toBeTruthy();
-    expect(screen.queryByText("Document Checklist")).toBeNull();
     await actor.click(screen.getByLabelText("Close application details"));
 
-    // Clicking Edit opens the full 4-step admission form pre-filled with Synthetic Aarav
+    // Clicking Edit opens the 4-step New Admission form pre-filled with Synthetic Aarav
     await actor.click(screen.getByLabelText("Edit Synthetic Aarav"));
     expect(screen.getByRole("heading", { name: /Edit Application \(APP2026-0001\)/i, level: 2 })).toBeTruthy();
     expect((screen.getByLabelText(/Full Name/i) as HTMLInputElement).value).toBe("Synthetic Aarav");

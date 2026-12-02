@@ -94,9 +94,9 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
         href: buildSchoolRoute(data.school.slug, "admissions?tab=overview"),
       },
       {
-        label: "Application Management",
-        hint: "Search, verify & manage applications",
-        href: buildSchoolRoute(data.school.slug, "admissions?tab=applications"),
+        label: "Student Information",
+        hint: "Search, inspect & manage students and applications",
+        href: buildSchoolRoute(data.school.slug, "admissions?tab=overview"),
       },
       {
         label: "Admission Enquiries",
@@ -292,7 +292,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                   router.push(
                     buildSchoolRoute(
                       data.school.slug,
-                      `admissions?tab=applications&search=${encodeURIComponent(q)}`,
+                      `admissions?tab=overview&search=${encodeURIComponent(q)}`,
                     ),
                   );
                 } else if (filteredQuickPages[0]) {
@@ -349,7 +349,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                       key={adm.id}
                       href={buildSchoolRoute(
                         data.school.slug,
-                        `admissions?tab=applications&search=${encodeURIComponent(adm.name)}`,
+                        `admissions?tab=overview&search=${encodeURIComponent(adm.name)}`,
                       )}
                       onClick={() => setSearchOpen(false)}
                       className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]"
@@ -399,7 +399,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                   <Link
                     href={buildSchoolRoute(
                       data.school.slug,
-                      `admissions?tab=applications&search=${encodeURIComponent(searchQuery.trim())}`,
+                      `admissions?tab=overview&search=${encodeURIComponent(searchQuery.trim())}`,
                     )}
                     onClick={() => setSearchOpen(false)}
                     className="mt-1 flex items-center justify-between p-2 rounded-[8px] bg-[#FAF8FE] text-[#663CF6] font-bold hover:bg-[#EDE7FF]/60 dark:bg-[#1B183E] dark:text-[#C4B5FD] dark:hover:bg-[#252052]"
