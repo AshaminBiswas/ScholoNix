@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import { CALENDAR_EVENT_TYPES } from "../schemas";
+import {
+  CALENDAR_AUDIENCE_ROLES,
+  type CalendarAudienceRole,
+} from "@/modules/academics/calendar-utils";
 import type {
   AttendanceSessionRecord,
   CalendarEventType,
@@ -69,8 +73,13 @@ export function AttendanceCalendarPanel({
   const [eventType, setEventType] = useState<CalendarEventType>("HOLIDAY");
   const [startDate, setStartDate] = useState(selectedDate);
   const [endDate, setEndDate] = useState(selectedDate);
+  const [isAllDay, setIsAllDay] = useState(true);
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("11:00");
+  const [venue, setVenue] = useState("");
   const [classScope, setClassScope] = useState("");
   const [description, setDescription] = useState("");
+  const [audienceRoles, setAudienceRoles] = useState<CalendarAudienceRole[]>(["ALL"]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -131,18 +140,23 @@ export function AttendanceCalendarPanel({
           eventType,
           startDate,
           endDate,
-          isAllDay: true,
+          isAllDay,
+          startTime: isAllDay ? null : startTime,
+          endTime: isAllDay ? null : endTime,
+          venue: venue.trim() || null,
           classScope: classScope.trim() || null,
           description: description.trim() || null,
+          audienceRoles,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error || "Unable to create calendar event.");
+        setError(data?.error?.message || data?.error || "Unable to create calendar event.");
         return;
       }
       onEventCreated(data.event as SchoolCalendarEventRecord);
       setTitle("");
+      setVenue("");
       setClassScope("");
       setDescription("");
     } catch {
@@ -366,6 +380,72 @@ export function AttendanceCalendarPanel({
                     className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
                   />
                 </div>
+                <input
+                  type="text"
+                  value={venue}
+                  onChange={(e) => setVenue(e.target.value)}
+                  placeholder="Venue (e.g. School Auditorium, Room 204)"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-[#C5CCF0]">
+                    <input
+                      type="checkbox"
+                      checked={isAllDay}
+                      onChange={(e) => setIsAllDay(e.target.checked)}
+                    />
+                    <span>All Day</span>
+                  </label>
+                  {!isAllDay && (
+                    <div className="flex flex-1 gap-2">
+                      <input
+                        type="time"
+                        aria-label="Event start time"
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                      />
+                      <input
+                        type="time"
+                        aria-label="Event end time"
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {CALENDAR_AUDIENCE_ROLES.map((rKey) => {
+                    const active = audienceRoles.includes(rKey);
+                    return (
+                      <button
+                        key={rKey}
+                        type="button"
+                        onClick={() => {
+                          if (rKey === "ALL") {
+                            setAudienceRoles(["ALL"]);
+                          } else {
+                            setAudienceRoles((prev) => {
+                              const cleaned = prev.filter((x) => x !== "ALL");
+                              const next = cleaned.includes(rKey)
+                                ? cleaned.filter((x) => x !== rKey)
+                                : [...cleaned, rKey];
+                              return next.length > 0 ? next : ["ALL"];
+                            });
+                          }
+                        }}
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                          active
+                            ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
+                            : "border-slate-200 bg-white text-slate-600 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#9DA6CC]"
+                        }`}
+                      >
+                        {rKey.replace("_", " ")}
+                      </button>
+                    );
+                  })}
+                </div>
                 <textarea
                   rows={2}
                   value={description}
@@ -413,6 +493,8 @@ export function AttendanceCalendarPanel({
                         <p className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
                           {ev.startDate}
                           {ev.endDate !== ev.startDate ? ` to ${ev.endDate}` : ""}
+                          {!ev.isAllDay && ev.startTime ? ` · ${ev.startTime}${ev.endTime ? `–${ev.endTime}` : ""}` : ""}
+                          {ev.venue ? ` · ${ev.venue}` : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-1">

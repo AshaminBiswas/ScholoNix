@@ -13,6 +13,10 @@ import {
   Users,
 } from "lucide-react";
 import type { ParentPortalPayload } from "@/modules/school/portals";
+import {
+  PortalTimetableWidget,
+  PortalUpcomingEventsWidget,
+} from "./portal-events-timetable-widgets";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
@@ -109,7 +113,10 @@ export function ParentPortalView({
                 {data.attendanceSummary.attendancePct}%
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-                {data.attendanceSummary.presentDays} present · {data.attendanceSummary.absentDays} absent
+                {data.attendanceSummary.presentDays} present ·{" "}
+                {data.attendanceSummary.lateDays ?? 0} late ·{" "}
+                {data.attendanceSummary.leaveDays} leave ·{" "}
+                {data.attendanceSummary.absentDays} absent
               </p>
             </div>
 
@@ -165,9 +172,17 @@ export function ParentPortalView({
                           {new Date(r.paymentDate).toLocaleDateString("en-IN")} · {r.paymentMode}
                         </p>
                       </div>
-                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {formatInr(r.amountPaise)}
-                      </span>
+                      <div className="text-right">
+                        <span className="block font-extrabold text-emerald-600 dark:text-emerald-400">
+                          {formatInr(r.amountPaise)}
+                        </span>
+                        <a
+                          href={`/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(r.receiptNumber)}`}
+                          className="text-[10px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                        >
+                          Receipt PDF
+                        </a>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -175,10 +190,20 @@ export function ParentPortalView({
             </section>
 
             <section className={CARD}>
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                Academic Marks &amp; Grades
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  Academic Marks &amp; Grades
+                </h2>
+                {data.examResults.length > 0 && (
+                  <a
+                    href={`/api/school/exams/report-card/pdf?studentId=${encodeURIComponent(child.id)}&term=${encodeURIComponent(data.examResults[0]!.term)}`}
+                    className="text-[11px] font-extrabold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                  >
+                    Download Report Card PDF
+                  </a>
+                )}
+              </div>
               {data.examResults.length === 0 ? (
                 <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                   No exam results available yet.
@@ -230,6 +255,66 @@ export function ParentPortalView({
                       <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
                         {comm.body}
                       </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <PortalUpcomingEventsWidget
+              title="Upcoming School Events (Parent & Ward)"
+              events={data.upcomingEvents ?? []}
+            />
+
+            <PortalTimetableWidget
+              title="Ward's Published Timetable"
+              slots={data.timetableSlots ?? []}
+            />
+
+            <section className={`${CARD} lg:col-span-2`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>Published Daily Attendance Register ({child.studentName})</span>
+                </h2>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {data.attendanceSummary.attendancePct}% Overall Attendance
+                </span>
+              </div>
+              {data.attendanceSummary.recent.length === 0 ? (
+                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  No published daily attendance entries recorded yet for {child.studentName}.
+                </p>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {data.attendanceSummary.recent.map((att) => (
+                    <div
+                      key={att.id}
+                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                    >
+                      <div>
+                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {new Date(att.date).toLocaleDateString("en-IN")}
+                        </p>
+                        {att.remarks && (
+                          <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                            {att.remarks}
+                          </p>
+                        )}
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                          att.status === "PRESENT"
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                            : att.status === "ABSENT"
+                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : att.status === "LATE"
+                                ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                                : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        }`}
+                      >
+                        {att.status}
+                      </span>
                     </div>
                   ))}
                 </div>

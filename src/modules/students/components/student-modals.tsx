@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, Printer, Upload, X } from "lucide-react";
+import { Download, Loader2, Printer, X } from "lucide-react";
 import type { StudentRecord, StudentSettingRecord } from "@/modules/students/types";
+import { StudentBulkImportModal } from "@/modules/students/components/student-bulk-import-modal";
 
 export function AddEditStudentModal({
   open,
@@ -50,6 +51,21 @@ export function AddEditStudentModal({
   const [email, setEmail] = useState(initialStudent?.email || "");
   const [phone, setPhone] = useState(initialStudent?.phone || "");
   const [previousSchool, setPreviousSchool] = useState(initialStudent?.previousSchool || "");
+  const [houseName, setHouseName] = useState(initialStudent?.houseName || "");
+  const [photoKey, setPhotoKey] = useState(initialStudent?.photoKey || "");
+  const [emergencyContactName, setEmergencyContactName] = useState(
+    initialStudent?.emergencyContactName || "",
+  );
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState(
+    initialStudent?.emergencyContactPhone || "",
+  );
+  const [addressLine1, setAddressLine1] = useState(initialStudent?.address?.addressLine1 || "");
+  const [city, setCity] = useState(initialStudent?.address?.city || "");
+  const [stateName, setStateName] = useState(initialStudent?.address?.state || "");
+  const [postalCode, setPostalCode] = useState(initialStudent?.address?.postalCode || "");
+  const [status, setStatus] = useState<StudentRecord["status"]>(
+    initialStudent?.status || "ACTIVE",
+  );
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -63,6 +79,9 @@ export function AddEditStudentModal({
     setErr(null);
     setSaving(true);
     try {
+      const hasAddr = Boolean(
+        addressLine1.trim() || city.trim() || stateName.trim() || postalCode.trim(),
+      );
       await onSubmit({
         ...(mode === "edit" && initialStudent ? { studentId: initialStudent.id } : {}),
         studentName,
@@ -70,15 +89,27 @@ export function AddEditStudentModal({
         gender,
         dateOfBirth: dateOfBirth || null,
         bloodGroup: bloodGroup || null,
+        photoKey: photoKey.trim() || null,
         academicYear,
         grade,
         section,
         rollNumber: rollNumber || null,
-        ...(mode === "create" ? { admissionDate } : {}),
+        houseName: houseName.trim() || null,
+        ...(mode === "create" ? { admissionDate } : { status }),
         guardianName,
         guardianRelation,
         guardianPhone,
         guardianEmail: guardianEmail || null,
+        emergencyContactName: emergencyContactName.trim() || null,
+        emergencyContactPhone: emergencyContactPhone.trim() || null,
+        address: hasAddr
+          ? {
+              addressLine1: addressLine1.trim() || null,
+              city: city.trim() || null,
+              state: stateName.trim() || null,
+              postalCode: postalCode.trim() || null,
+            }
+          : null,
         email: email || null,
         phone: phone || null,
         previousSchool: previousSchool || null,
@@ -309,6 +340,111 @@ export function AddEditStudentModal({
                 className={inputCls}
               />
             </div>
+
+            <div>
+              <label className="block text-[11px] font-bold mb-1">House Assignment</label>
+              <input
+                type="text"
+                list="scholonix-house-options"
+                placeholder="e.g. Emerald / Sapphire"
+                value={houseName}
+                onChange={(e) => setHouseName(e.target.value)}
+                className={inputCls}
+              />
+              <datalist id="scholonix-house-options">
+                <option value="Emerald House" />
+                <option value="Sapphire House" />
+                <option value="Ruby House" />
+                <option value="Topaz House" />
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">Emergency Contact Name</label>
+              <input
+                type="text"
+                placeholder="Alternate person"
+                value={emergencyContactName}
+                onChange={(e) => setEmergencyContactName(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">Emergency Phone</label>
+              <input
+                type="tel"
+                placeholder="+91..."
+                value={emergencyContactPhone}
+                onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-bold mb-1">Address Line</label>
+              <input
+                type="text"
+                placeholder="Street, apartment, locality"
+                value={addressLine1}
+                onChange={(e) => setAddressLine1(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">City / Postal Code</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className={inputCls}
+                />
+                <input
+                  type="text"
+                  placeholder="PIN"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold mb-1">State</label>
+              <input
+                type="text"
+                placeholder="State / Province"
+                value={stateName}
+                onChange={(e) => setStateName(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">Student Photo URL / Key</label>
+              <input
+                type="text"
+                placeholder="https://... or storage key"
+                value={photoKey}
+                onChange={(e) => setPhotoKey(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            {mode === "edit" && (
+              <div>
+                <label className="block text-[11px] font-bold mb-1">Lifecycle Status</label>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as StudentRecord["status"])}
+                  className={inputCls}
+                >
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="WITHDRAWN">WITHDRAWN</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                  <option value="TRANSFERRED">TRANSFERRED</option>
+                  <option value="ALUMNI">ALUMNI</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-[#EEF1FA] dark:border-[#232746]">
@@ -334,105 +470,13 @@ export function AddEditStudentModal({
   );
 }
 
-export function ImportStudentsModal({
-  open,
-  academicYear,
-  onClose,
-  onImport,
-}: {
+export function ImportStudentsModal(props: {
   open: boolean;
   academicYear: string;
   onClose: () => void;
   onImport: (rows: Array<Record<string, unknown>>) => Promise<void>;
 }) {
-  const [csvText, setCsvText] = useState(
-    "studentName,grade,section,gender,guardianName,guardianPhone,admissionNumber\n",
-  );
-  const [importing, setImporting] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  if (!open) return null;
-
-  const parseAndImport = async () => {
-    setErr(null);
-    const lines = csvText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (lines.length < 2) {
-      setErr("Include header row plus at least one student data row.");
-      return;
-    }
-    const headers = lines[0]!.split(",").map((h) => h.trim());
-    const rows = lines.slice(1).map((line) => {
-      const vals = line.split(",").map((v) => v.trim());
-      const obj: Record<string, unknown> = { academicYear };
-      headers.forEach((h, i) => {
-        if (vals[i]) obj[h] = vals[i];
-      });
-      if (!obj.section) obj.section = "A";
-      return obj;
-    });
-
-    setImporting(true);
-    try {
-      await onImport(rows);
-      onClose();
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : "CSV import failed.");
-    } finally {
-      setImporting(false);
-    }
-  };
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Import Students CSV"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-    >
-      <div className="w-full max-w-xl rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 shadow-2xl space-y-4 dark:border-[#2E345B]">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
-            Bulk Import Students (CSV)
-          </h3>
-          <button type="button" onClick={onClose} className="p-1 cursor-pointer">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        {err && (
-          <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-            {err}
-          </div>
-        )}
-        <textarea
-          rows={7}
-          value={csvText}
-          onChange={(e) => setCsvText(e.target.value)}
-          className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] p-3 font-mono text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
-        />
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-[#D6DBF0] px-3 py-1.5 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={importing}
-            onClick={parseAndImport}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#663CF6] px-4 py-1.5 text-xs font-bold text-white cursor-pointer"
-          >
-            {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-            <span>Import Students</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return <StudentBulkImportModal {...props} />;
 }
 
 export function StudentIdCardsModal({
@@ -446,7 +490,40 @@ export function StudentIdCardsModal({
   settings: StudentSettingRecord;
   onClose: () => void;
 }) {
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
   if (!students) return null;
+
+  const handleDownloadPdf = async () => {
+    setPdfError(null);
+    setDownloadingPdf(true);
+    try {
+      const res = await fetch("/api/school/students/id-cards/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentIds: students.map((s) => s.id) }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || "Unable to generate ID card PDF.");
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download =
+        students.length === 1
+          ? `${students[0]!.admissionNumber}-id-card.pdf`
+          : "student-id-cards.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : "Failed to download PDF.");
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   return (
     <div
@@ -456,11 +533,24 @@ export function StudentIdCardsModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
       <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
-        <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746] print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF1FA] pb-3 dark:border-[#232746] print:hidden">
           <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
-            Printable Student ID Cards ({students.length})
+            Student ID Cards ({students.length})
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={downloadingPdf}
+              onClick={handleDownloadPdf}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#663CF6] bg-[#EDE7FF] px-3 py-1.5 text-xs font-bold text-[#5B35F5] hover:bg-[#DDD6FE] cursor-pointer disabled:opacity-60 dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+            >
+              {downloadingPdf ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span>Download PDF</span>
+            </button>
             <button
               type="button"
               onClick={() => window.print()}
@@ -469,11 +559,22 @@ export function StudentIdCardsModal({
               <Printer className="h-3.5 w-3.5" />
               <span>Print Cards</span>
             </button>
-            <button type="button" onClick={onClose} className="p-1.5 cursor-pointer">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close ID cards modal"
+              className="p-1.5 text-[#4D5072] hover:text-[#08093B] cursor-pointer dark:text-[#C5CCF0] dark:hover:text-white"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
+
+        {pdfError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+            {pdfError}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {students.map((s) => (
@@ -507,6 +608,11 @@ export function StudentIdCardsModal({
                 </div>
               </div>
               <div className="text-[10px] space-y-0.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                {s.houseName && (
+                  <p>
+                    <strong>House:</strong> {s.houseName}
+                  </p>
+                )}
                 {settings.idCardConfig.showBloodGroup && (
                   <p>
                     <strong>Blood Group:</strong> {s.bloodGroup || "—"}
@@ -515,6 +621,14 @@ export function StudentIdCardsModal({
                 {settings.idCardConfig.showGuardianPhone && (
                   <p>
                     <strong>Guardian:</strong> {s.guardianName} ({s.guardianPhone})
+                  </p>
+                )}
+                {settings.idCardConfig.showEmergencyContact && (
+                  <p>
+                    <strong>Emergency:</strong>{" "}
+                    {s.emergencyContactName
+                      ? `${s.emergencyContactName} (${s.emergencyContactPhone || s.guardianPhone})`
+                      : s.emergencyContactPhone || s.guardianPhone}
                   </p>
                 )}
                 {settings.idCardConfig.motto && (

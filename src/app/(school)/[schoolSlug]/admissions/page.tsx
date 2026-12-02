@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldAlert, DatabaseZap } from "lucide-react";
-import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
+import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { admissionsService } from "@/server/school/admissions-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
@@ -11,6 +11,7 @@ import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { AdmissionsWorkspace } from "@/modules/school/admissions/components/admissions-workspace";
 import type { AdmissionsOverviewData, AdmissionsTab } from "@/modules/school/admissions/types";
 
@@ -45,10 +46,19 @@ export default async function SchoolAdmissionsPage({
   const activeTab: AdmissionsTab = VALID_TABS.has(tabParam) ? tabParam : "overview";
   const initialSearch = typeof sp.search === "string" ? sp.search.trim() : "";
 
-  const access = await resolveTenantRouteAccess(
+  const requiredModule =
+    activeTab === "enquiries"
+      ? "enquiries"
+      : activeTab === "admitted"
+        ? "admittedStudents"
+        : "admissions";
+
+  const access = await resolvePortalRouteAccess({
     schoolSlug,
-    `/${schoolSlug}/admissions${activeTab !== "overview" ? `?tab=${activeTab}` : ""}`,
-  );
+    portal: "admin",
+    requiredModule,
+    callbackPath: `/${schoolSlug}/admissions${activeTab !== "overview" ? `?tab=${activeTab}` : ""}`,
+  });
 
   if (!access.authorized) {
     if (access.reason === "SERVICE_UNAVAILABLE") {
@@ -56,6 +66,18 @@ export default async function SchoolAdmissionsPage({
         <TenantServiceUnavailableView
           schoolSlug={schoolSlug}
           message={access.message}
+        />
+      );
+    }
+    if (access.reason === "FEATURE_NOT_ENTITLED") {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={access.entitlements.planName}
+          moduleLabel={access.moduleLabel}
+          moduleKey={access.moduleKey}
+          userRole={access.userRole}
         />
       );
     }
@@ -184,6 +206,7 @@ export default async function SchoolAdmissionsPage({
       user={user}
       initialData={initialData}
       initialTab={activeTab}
+      entitlements={access.entitlements}
     />
   );
 }

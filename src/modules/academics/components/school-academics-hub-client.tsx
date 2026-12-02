@@ -28,6 +28,7 @@ import type {
   ParentNavSection,
   ParentWorkspaceSnapshot,
 } from "@/modules/parents/types";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 export type AcademicsHubModule = "academics" | "teachers" | "students" | "parents";
 
@@ -88,6 +89,7 @@ function syncBrowserUrl(urlPath: string, mode: "push" | "replace" = "push"): voi
 export function SchoolAcademicsHubClient({
   school,
   user,
+  entitlements,
   initialModule,
   modulePermissions,
   initialSections,
@@ -98,6 +100,7 @@ export function SchoolAcademicsHubClient({
 }: {
   school: SchoolShellSchool;
   user: SchoolShellUser;
+  entitlements?: EffectiveTenantEntitlements;
   initialModule: AcademicsHubModule;
   modulePermissions?: AcademicsModulePermissions;
   initialSections?: {
@@ -368,7 +371,13 @@ export function SchoolAcademicsHubClient({
 
       if (area === "academics") {
         setActiveModule("academics");
-        if (sub === "classes" || sub === "sections" || sub === "years") {
+        if (
+          sub === "classes" ||
+          sub === "sections" ||
+          sub === "years" ||
+          sub === "timetable" ||
+          sub === "calendar"
+        ) {
           setAcademicSection(sub);
         } else {
           setAcademicSection("explorer");
@@ -450,6 +459,7 @@ export function SchoolAcademicsHubClient({
             initialSnapshot={academicsLoaded.snapshot}
             initialSection={academicSection}
             permissions={academicsLoaded.permissions}
+            entitlements={entitlements}
             onNavigateSection={(sec) => {
               setAcademicSection(sec);
               syncBrowserUrl(buildModuleUrl("academics", { academicSec: sec }), "replace");
@@ -476,6 +486,8 @@ export function SchoolAcademicsHubClient({
           <StudentManagementWorkspace
             mode="school"
             schoolId={school.id}
+            schoolSlug={school.slug}
+            entitlements={entitlements}
             initialSnapshot={studentsLoaded.snapshot}
             initialAnalytics={studentsLoaded.analytics}
             initialSection={studentSection}

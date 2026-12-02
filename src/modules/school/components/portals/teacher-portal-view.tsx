@@ -5,13 +5,16 @@ import Link from "next/link";
 import type { Route } from "next";
 import {
   BookOpen,
-  Calendar,
   Clock,
   GraduationCap,
   Phone,
   Users,
 } from "lucide-react";
 import type { TeacherPortalPayload } from "@/modules/school/portals";
+import {
+  PortalTimetableWidget,
+  PortalUpcomingEventsWidget,
+} from "./portal-events-timetable-widgets";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
@@ -230,31 +233,16 @@ export function TeacherPortalView({
           )}
         </section>
 
-        <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            Upcoming School Calendar
-          </h2>
-          {data.upcomingEvents.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-              No upcoming academic calendar events.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-2">
-              {data.upcomingEvents.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-                >
-                  <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ev.title}</span>
-                  <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-                    {new Date(ev.startDate).toLocaleDateString("en-IN")} · {ev.eventType}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <PortalUpcomingEventsWidget
+          title="Upcoming School Calendar"
+          events={data.upcomingEvents}
+        />
+
+        <PortalTimetableWidget
+          title="My Teaching Timetable"
+          slots={data.timetableSlots ?? []}
+          classSpanTwo
+        />
       </div>
     </div>
   );

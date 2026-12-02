@@ -41,12 +41,22 @@ export function WidgetExamsCalendarNotices({
             Exams, Calendar &amp; Notices
           </h3>
         </div>
-        <Link
-          href={buildSchoolRoute(schoolSlug, "attendance/calendar")}
-          className="text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
-        >
-          School Calendar &rarr;
-        </Link>
+        <div className="flex items-center gap-3">
+          {examsEntitled && (
+            <Link
+              href={buildSchoolRoute(schoolSlug, "exams")}
+              className="text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+            >
+              Exams Desk &rarr;
+            </Link>
+          )}
+          <Link
+            href={buildSchoolRoute(schoolSlug, "attendance/calendar")}
+            className="text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+          >
+            School Calendar &rarr;
+          </Link>
+        </div>
       </div>
 
       {/* Micro Tabs */}

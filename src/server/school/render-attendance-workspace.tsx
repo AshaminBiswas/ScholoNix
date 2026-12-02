@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
 import { attendanceService } from "@/server/school/attendance-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -10,6 +11,7 @@ import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
+import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { AttendanceManagementWorkspace } from "@/modules/attendance/components/attendance-management-workspace";
 import type { AttendanceNavSection } from "@/modules/attendance/types";
 
@@ -84,6 +86,22 @@ export async function renderSchoolAttendanceWorkspacePage({
   };
 
   try {
+    const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(
+      access.school,
+    );
+    if (!entitlements.modules.attendance) {
+      return (
+        <TenantFeatureLockedView
+          schoolName={access.school.name}
+          schoolSlug={access.school.slug}
+          planName={entitlements.planName}
+          moduleLabel="Attendance & School Calendar"
+          moduleKey="attendance"
+          userRole={access.session.user.role}
+        />
+      );
+    }
+
     const dash = await attendanceService.getWorkspace(actorCtx);
 
     return (
@@ -95,10 +113,14 @@ export async function renderSchoolAttendanceWorkspacePage({
           initialDate={initialDate}
           initialClassName={initialClassName}
           initialSectionName={initialSectionName}
+          entitlements={entitlements}
           permissions={{
             canWrite: hasPermission(permActor, "attendance:write"),
             canManageSettings: hasPermission(permActor, "attendance:settings"),
             canManageCalendar: hasPermission(permActor, "attendance:calendar:write"),
+            canExport:
+              entitlements.modules.reportsExport &&
+              hasPermission(permActor, "attendance:read"),
           }}
         />
       </SchoolWorkspaceShell>

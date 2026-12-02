@@ -172,6 +172,24 @@ function mapStudentRow(
     previousSchool: row.previousSchool ?? null,
     academicDetails:
       row.academicDetails && typeof row.academicDetails === "object" ? row.academicDetails : null,
+    houseName:
+      row.profileExtended &&
+      typeof row.profileExtended === "object" &&
+      typeof (row.profileExtended as Record<string, unknown>).houseName === "string"
+        ? ((row.profileExtended as Record<string, unknown>).houseName as string)
+        : null,
+    emergencyContactName:
+      row.guardianDetails &&
+      typeof row.guardianDetails === "object" &&
+      typeof (row.guardianDetails as Record<string, unknown>).emergencyContactName === "string"
+        ? ((row.guardianDetails as Record<string, unknown>).emergencyContactName as string)
+        : null,
+    emergencyContactPhone:
+      row.guardianDetails &&
+      typeof row.guardianDetails === "object" &&
+      typeof (row.guardianDetails as Record<string, unknown>).emergencyContactPhone === "string"
+        ? ((row.guardianDetails as Record<string, unknown>).emergencyContactPhone as string)
+        : null,
     medicalNotes: row.medicalNotes ?? null,
     admissionType: row.admissionType || "FRESH",
     admissionDate: new Date(row.admissionDate).toISOString(),
@@ -810,6 +828,17 @@ class StudentRepository extends BaseTenantRepository {
           });
           if (dup) throw new ConflictError(`Admission number "${admNo}" already exists.`);
 
+          const guardianDetailsPayload =
+            input.emergencyContactName || input.emergencyContactPhone
+              ? {
+                  emergencyContactName: input.emergencyContactName ?? null,
+                  emergencyContactPhone: input.emergencyContactPhone ?? null,
+                }
+              : undefined;
+          const profileExtendedPayload = input.houseName
+            ? { houseName: input.houseName }
+            : undefined;
+
           const row = await (tx as any).student.create({
             data: {
               schoolId,
@@ -819,6 +848,7 @@ class StudentRepository extends BaseTenantRepository {
               dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : null,
               bloodGroup: input.bloodGroup ?? null,
               nationality: input.nationality ?? "Indian",
+              photoKey: input.photoKey ?? null,
               email: input.email || null,
               phone: input.phone ?? null,
               addressJson: input.address ?? null,
@@ -826,6 +856,8 @@ class StudentRepository extends BaseTenantRepository {
               guardianRelation: input.guardianRelation || "Parent",
               guardianPhone: input.guardianPhone,
               guardianEmail: input.guardianEmail || null,
+              ...(guardianDetailsPayload ? { guardianDetails: guardianDetailsPayload } : {}),
+              ...(profileExtendedPayload ? { profileExtended: profileExtendedPayload } : {}),
               previousSchool: input.previousSchool ?? null,
               medicalNotes: input.medicalNotes ?? null,
               admissionType: input.admissionType,
@@ -944,7 +976,7 @@ class StudentRepository extends BaseTenantRepository {
       dateOfBirth: input.dateOfBirth ?? null,
       bloodGroup: input.bloodGroup ?? null,
       nationality: input.nationality ?? "Indian",
-      photoKey: null,
+      photoKey: input.photoKey ?? null,
       email: input.email || null,
       phone: input.phone ?? null,
       address: input.address
@@ -960,9 +992,18 @@ class StudentRepository extends BaseTenantRepository {
       guardianRelation: input.guardianRelation || "Parent",
       guardianPhone: input.guardianPhone,
       guardianEmail: input.guardianEmail || null,
-      guardianDetails: null,
+      guardianDetails:
+        input.emergencyContactName || input.emergencyContactPhone
+          ? {
+              emergencyContactName: input.emergencyContactName ?? null,
+              emergencyContactPhone: input.emergencyContactPhone ?? null,
+            }
+          : null,
       previousSchool: input.previousSchool ?? null,
       academicDetails: null,
+      houseName: input.houseName ?? null,
+      emergencyContactName: input.emergencyContactName ?? null,
+      emergencyContactPhone: input.emergencyContactPhone ?? null,
       medicalNotes: input.medicalNotes ?? null,
       admissionType: input.admissionType,
       admissionDate: admDate.toISOString(),
@@ -1037,14 +1078,37 @@ class StudentRepository extends BaseTenantRepository {
           }
           if (input.bloodGroup !== undefined) data.bloodGroup = input.bloodGroup;
           if (input.nationality !== undefined) data.nationality = input.nationality;
+          if (input.photoKey !== undefined) data.photoKey = input.photoKey || null;
           if (input.email !== undefined) data.email = input.email || null;
           if (input.phone !== undefined) data.phone = input.phone;
+          if (input.address !== undefined) data.addressJson = input.address ?? null;
           if (input.guardianName !== undefined) data.guardianName = input.guardianName;
           if (input.guardianRelation !== undefined) {
             data.guardianRelation = input.guardianRelation || "Parent";
           }
           if (input.guardianPhone !== undefined) data.guardianPhone = input.guardianPhone;
           if (input.guardianEmail !== undefined) data.guardianEmail = input.guardianEmail || null;
+          if (input.emergencyContactName !== undefined || input.emergencyContactPhone !== undefined) {
+            const baseGd =
+              existing.guardianDetails && typeof existing.guardianDetails === "object"
+                ? { ...(existing.guardianDetails as Record<string, unknown>) }
+                : {};
+            if (input.emergencyContactName !== undefined) {
+              baseGd.emergencyContactName = input.emergencyContactName ?? null;
+            }
+            if (input.emergencyContactPhone !== undefined) {
+              baseGd.emergencyContactPhone = input.emergencyContactPhone ?? null;
+            }
+            data.guardianDetails = baseGd;
+          }
+          if (input.houseName !== undefined) {
+            const baseExt =
+              existing.profileExtended && typeof existing.profileExtended === "object"
+                ? { ...(existing.profileExtended as Record<string, unknown>) }
+                : {};
+            baseExt.houseName = input.houseName ?? null;
+            data.profileExtended = baseExt;
+          }
           if (input.previousSchool !== undefined) data.previousSchool = input.previousSchool;
           if (input.medicalNotes !== undefined) data.medicalNotes = input.medicalNotes;
           if (input.academicYear !== undefined) data.currentAcademicYear = input.academicYear;
@@ -1117,14 +1181,35 @@ class StudentRepository extends BaseTenantRepository {
     if (input.dateOfBirth !== undefined) s.dateOfBirth = input.dateOfBirth ?? null;
     if (input.bloodGroup !== undefined) s.bloodGroup = input.bloodGroup ?? null;
     if (input.nationality !== undefined) s.nationality = input.nationality ?? null;
+    if (input.photoKey !== undefined) s.photoKey = input.photoKey || null;
     if (input.email !== undefined) s.email = input.email || null;
     if (input.phone !== undefined) s.phone = input.phone ?? null;
+    if (input.address !== undefined) {
+      s.address = input.address
+        ? {
+            addressLine1: input.address.addressLine1 ?? undefined,
+            addressLine2: input.address.addressLine2 ?? undefined,
+            city: input.address.city ?? undefined,
+            state: input.address.state ?? undefined,
+            postalCode: input.address.postalCode ?? undefined,
+          }
+        : null;
+    }
     if (input.guardianName !== undefined) s.guardianName = input.guardianName;
     if (input.guardianRelation !== undefined) {
       s.guardianRelation = input.guardianRelation || "Parent";
     }
     if (input.guardianPhone !== undefined) s.guardianPhone = input.guardianPhone;
     if (input.guardianEmail !== undefined) s.guardianEmail = input.guardianEmail || null;
+    if (input.emergencyContactName !== undefined) {
+      s.emergencyContactName = input.emergencyContactName ?? null;
+    }
+    if (input.emergencyContactPhone !== undefined) {
+      s.emergencyContactPhone = input.emergencyContactPhone ?? null;
+    }
+    if (input.houseName !== undefined) {
+      s.houseName = input.houseName ?? null;
+    }
     if (input.previousSchool !== undefined) s.previousSchool = input.previousSchool ?? null;
     if (input.medicalNotes !== undefined) s.medicalNotes = input.medicalNotes ?? null;
     if (input.academicYear !== undefined) s.currentAcademicYear = input.academicYear;

@@ -60,10 +60,32 @@ export const createCalendarEventSchema = z.object({
   isAllDay: z.boolean().default(true),
   startTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional().nullable(),
   endTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional().nullable(),
+  venue: OPT_TEXT(160),
   description: OPT_TEXT(1500),
   classScope: OPT_TEXT(120),
+  audienceRoles: z
+    .array(z.enum(["ALL", "ADMIN_STAFF", "TEACHERS", "STUDENTS", "PARENTS"]))
+    .min(1)
+    .max(5)
+    .default(["ALL"]),
+});
+
+export const createCorrectionRequestSchema = z.object({
+  sessionId: CLEAN_TEXT(80),
+  studentId: z.string().uuid(),
+  requestedStatus: z.enum(STUDENT_MARK_STATUSES),
+  reason: CLEAN_TEXT(400),
+});
+
+export const reviewCorrectionRequestSchema = z.object({
+  requestId: CLEAN_TEXT(80),
+  decision: z.enum(["APPROVED", "REJECTED"]),
+  reviewNote: OPT_TEXT(400),
 });
 
 export type SaveAttendanceSessionInput = z.infer<typeof saveAttendanceSessionSchema>;
 export type UpdateAttendanceSettingInput = z.infer<typeof updateAttendanceSettingSchema>;
 export type CreateCalendarEventInput = z.infer<typeof createCalendarEventSchema>;
+export type CreateCalendarEventPayload = z.input<typeof createCalendarEventSchema>;
+export type CreateCorrectionRequestInput = z.infer<typeof createCorrectionRequestSchema>;
+export type ReviewCorrectionRequestInput = z.infer<typeof reviewCorrectionRequestSchema>;

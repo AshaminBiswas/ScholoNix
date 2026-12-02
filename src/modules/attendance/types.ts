@@ -1,9 +1,57 @@
+import type { CalendarAudienceRole } from "@/modules/academics/calendar-utils";
+
 export type AttendanceNavSection =
   | "mark"
   | "sessions"
+  | "reports"
   | "calendar"
   | "corrections"
   | "settings";
+
+export interface AttendanceCorrectionRequestRecord {
+  id: string;
+  schoolId: string;
+  sessionId: string;
+  studentId: string;
+  studentName: string;
+  className: string;
+  sectionName: string;
+  attendanceDate: string;
+  previousStatus: StudentMarkStatus;
+  requestedStatus: StudentMarkStatus;
+  reason: string;
+  requestedById: string;
+  requestedByName: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  reviewedByName: string | null;
+  reviewNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export interface MonthlyStudentAttendanceRow {
+  studentId: string;
+  admissionNumber: string;
+  studentName: string;
+  rollNumber: string | null;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  leaveCount: number;
+  halfDayCount: number;
+  excusedCount: number;
+  totalMarkedDays: number;
+  attendancePct: number;
+}
+
+export interface MonthlyAttendanceReportData {
+  month: string;
+  className: string;
+  sectionName: string;
+  sessionsCount: number;
+  overallPresentPct: number;
+  rows: MonthlyStudentAttendanceRow[];
+}
 
 export type AttendancePolicyMode = "DAILY_START" | "EVERY_CLASS" | "BOTH";
 export type AttendanceSessionMode = "DAILY_START" | "EVERY_CLASS";
@@ -114,6 +162,8 @@ export interface SchoolCalendarEventRecord {
   endTime: string | null;
   description: string | null;
   classScope: string | null;
+  venue?: string | null;
+  audienceRoles?: CalendarAudienceRole[];
   googleEventId: string | null;
   syncStatus: string;
   googleTemplateUrl: string;

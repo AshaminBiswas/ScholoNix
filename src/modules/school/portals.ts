@@ -109,8 +109,10 @@ export interface StudentPortalPayload {
   attendanceSummary: {
     presentDays: number;
     absentDays: number;
+    lateDays?: number;
     leaveDays: number;
     attendancePct: number;
+    publishedToParents?: boolean;
     recent: Array<{ id: string; date: string; status: string; remarks: string | null }>;
   };
   subjects: Array<{
@@ -156,6 +158,20 @@ export interface StudentPortalPayload {
     body: string;
     date: string;
     type: string;
+    startTime?: string | null;
+    endTime?: string | null;
+    venue?: string | null;
+    classScope?: string | null;
+  }>;
+  timetableSlots?: Array<{
+    id: string;
+    dayOfWeek: string;
+    periodNumber: number;
+    startTime: string;
+    endTime: string;
+    subjectName: string;
+    teacherName: string | null;
+    roomNumber: string | null;
   }>;
 }
 
@@ -196,6 +212,18 @@ export interface ParentPortalPayload {
     subjectName: string | null;
     canCommunicate: boolean;
   }>;
+  upcomingEvents?: Array<{
+    id: string;
+    title: string;
+    eventType: string;
+    startDate: string;
+    startTime?: string | null;
+    endTime?: string | null;
+    venue?: string | null;
+    description?: string | null;
+    classScope?: string | null;
+  }>;
+  timetableSlots?: StudentPortalPayload["timetableSlots"];
 }
 
 export interface TeacherPortalPayload {
@@ -244,5 +272,21 @@ export interface TeacherPortalPayload {
     title: string;
     eventType: string;
     startDate: string;
+    startTime?: string | null;
+    endTime?: string | null;
+    venue?: string | null;
+    description?: string | null;
+    classScope?: string | null;
+  }>;
+  timetableSlots?: Array<{
+    id: string;
+    className: string;
+    sectionName: string;
+    dayOfWeek: string;
+    periodNumber: number;
+    startTime: string;
+    endTime: string;
+    subjectName: string;
+    roomNumber: string | null;
   }>;
 }

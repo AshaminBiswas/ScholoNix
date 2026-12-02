@@ -153,6 +153,9 @@ export interface StudentRecord {
   guardianDetails: Record<string, unknown> | null;
   previousSchool: string | null;
   academicDetails: Record<string, unknown> | null;
+  houseName?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
   medicalNotes: string | null;
   admissionType: string;
   admissionDate: string;

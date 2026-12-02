@@ -58,6 +58,8 @@ import {
   StudentTransferPanel,
 } from "@/modules/students/components/student-lifecycle-tabs";
 import { StudentPromotionSuite } from "@/modules/students/components/promotions/student-promotion-suite";
+import { SisPlanMicroStrip } from "@/modules/students/components/sis-plan-micro-strip";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 const SECTION_META: Record<
   StudentNavSection,
@@ -134,6 +136,7 @@ export function StudentManagementWorkspace({
   initialStudentId = null,
   permissions,
   schoolSlug,
+  entitlements,
   sectionHrefBuilder,
   onSelectedStudentUrlChange,
 }: {
@@ -153,6 +156,7 @@ export function StudentManagementWorkspace({
     canManageSettings: boolean;
   };
   schoolSlug?: string;
+  entitlements?: EffectiveTenantEntitlements;
   sectionHrefBuilder?: (section: StudentNavSection, studentId?: string) => string;
   onSelectedStudentUrlChange?: (section: StudentNavSection, studentId?: string | null) => void;
 }) {
@@ -507,6 +511,30 @@ export function StudentManagementWorkspace({
         </div>
       )}
 
+      {/* Plan-Aware SIS Micro-Structure Strip */}
+      {mode === "school" && !(activeSection === "profile" && selectedProfileStudent) && (
+        <SisPlanMicroStrip
+          schoolSlug={schoolSlug || snapshot.schoolSlug}
+          activeArea="students"
+          entitlements={entitlements}
+          totalStudentsCount={snapshot.students.length}
+          pendingApplicantsCount={snapshot.pendingAdmittedCount}
+          onSelectLifecycleStatus={(statusKey) => {
+            setActiveSection("list");
+            setListSubTab("list");
+            setFilters((f) => ({ ...f, status: statusKey, page: 1 }));
+          }}
+          onOpenBulkImport={permissions.canCreate ? () => setShowImportModal(true) : undefined}
+          onOpenIdCards={() =>
+            setIdCardStudents(
+              selectedRows.length > 0
+                ? snapshot.students.filter((s) => selectedRows.includes(s.id))
+                : tableResult.items,
+            )
+          }
+        />
+      )}
+
       {/* Horizontal Section Tabs replacing sidebar Student dropdown */}
       {!(activeSection === "profile" && selectedProfileStudent) && (
         <div
@@ -766,6 +794,19 @@ export function StudentManagementWorkspace({
                 >
                   Mark Inactive
                 </button>
+                <button
+                  type="button"
+                  disabled={selectedRows.length === 0}
+                  onClick={() =>
+                    handleBulkAction("SET_STATUS", {
+                      status: "WITHDRAWN",
+                      reason: "Marked withdrawn via Bulk Actions",
+                    })
+                  }
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
+                >
+                  Mark Withdrawn
+                </button>
                 {snapshot.sections.slice(0, 3).map((sec) => (
                   <button
                     key={sec}
@@ -988,6 +1029,7 @@ export function StudentManagementWorkspace({
                               </button>
                               <p className="text-[10px] text-[#76799C] truncate dark:text-[#9DA6CC]">
                                 {student.guardianName} • {student.guardianPhone}
+                                {student.houseName ? ` • ${student.houseName}` : ""}
                               </p>
                             </div>
                           </div>

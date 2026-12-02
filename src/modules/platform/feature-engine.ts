@@ -301,6 +301,7 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "teachers",
       "staff",
       "attendance",
+      "examsResults",
       "feeLedgers",
       "reportsExport",
       "portalAdmin",

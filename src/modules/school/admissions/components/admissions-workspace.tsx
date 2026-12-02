@@ -38,12 +38,15 @@ import {
   ApplicationDetailModal,
   NewEnquiryModal,
 } from "./admissions-modals";
+import { SisPlanMicroStrip } from "@/modules/students/components/sis-plan-micro-strip";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 interface AdmissionsWorkspaceProps {
   school: SchoolShellSchool;
   user: SchoolShellUser;
   initialData: AdmissionsOverviewData;
   initialTab: AdmissionsTab;
+  entitlements?: EffectiveTenantEntitlements;
 }
 
 function buildFilterQueryString(filters: AdmissionsOverviewFilters, schoolSlug: string): string {
@@ -70,6 +73,7 @@ export function AdmissionsWorkspace({
   user,
   initialData,
   initialTab,
+  entitlements,
 }: AdmissionsWorkspaceProps) {
   const [data, setData] = useState<AdmissionsOverviewData>(initialData);
   const [activeTab, setActiveTab] = useState<AdmissionsTab>(initialTab);
@@ -560,6 +564,15 @@ export function AdmissionsWorkspace({
           </button>
         </div>
       )}
+
+      {/* Plan-Aware SIS Micro-Structure Strip */}
+      <SisPlanMicroStrip
+        schoolSlug={school.slug}
+        activeArea="admissions"
+        entitlements={entitlements}
+        totalStudentsCount={data.funnel.admitted}
+        pendingApplicantsCount={data.funnel.shortlistedPipeline}
+      />
 
       {/* =====================================================================
           FILTER CONTROL BAR (Overview / Enquiries / Admitted)

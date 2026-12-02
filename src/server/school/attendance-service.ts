@@ -10,12 +10,15 @@ import type {
   AttendanceWorkspaceSnapshot,
   SchoolCalendarEventRecord,
 } from "@/modules/attendance/types";
-import type {
-  CreateCalendarEventInput,
-  SaveAttendanceSessionInput,
-  UpdateAttendanceSettingInput,
+import {
+  createCalendarEventSchema,
+  type CreateCalendarEventPayload,
+  type SaveAttendanceSessionInput,
+  type UpdateAttendanceSettingInput,
 } from "@/modules/attendance/schemas";
 import { attendanceRepository } from "./attendance-repository";
+import { academicStructureStore } from "./academic-structure-store";
+import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 
 export interface AttendanceActorContext {
   userId: string;
@@ -52,15 +55,35 @@ export const attendanceService = {
       "attendance:read",
     );
 
-    const snapshot = await attendanceRepository.getSnapshot({
-      schoolId: actor.schoolId,
-      actorUserId: actor.userId,
-      actorRole: actor.role,
-      selectedDate,
-      className: rosterScope?.className,
-      sectionName: rosterScope?.sectionName,
-      asPlatformAdmin: isPlatformRole(actor.role),
-    });
+    const [snapshot, structure] = await Promise.all([
+      attendanceRepository.getSnapshot({
+        schoolId: actor.schoolId,
+        actorUserId: actor.userId,
+        actorRole: actor.role,
+        selectedDate,
+        className: rosterScope?.className,
+        sectionName: rosterScope?.sectionName,
+        asPlatformAdmin: isPlatformRole(actor.role),
+      }),
+      academicStructureStore.getState(actor.schoolId),
+    ]);
+
+    snapshot.calendarEvents = snapshot.calendarEvents
+      .map((ev) => {
+        const meta = structure.calendarEventMeta[ev.id];
+        return {
+          ...ev,
+          venue: meta?.venue ?? ev.venue ?? null,
+          audienceRoles: meta?.audienceRoles ?? ev.audienceRoles ?? ["ALL"],
+        };
+      })
+      .filter((ev) =>
+        isCalendarEventVisibleToRole({
+          audienceRoles: ev.audienceRoles,
+          classScope: ev.classScope,
+          viewerRole: actor.role,
+        }),
+      );
 
     const analytics = computeAttendanceAnalytics(snapshot);
 
@@ -153,12 +176,14 @@ export const attendanceService = {
 
   async createCalendarEvent(
     actor: AttendanceActorContext,
-    input: CreateCalendarEventInput,
+    rawInput: CreateCalendarEventPayload,
   ): Promise<SchoolCalendarEventRecord> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "attendance:calendar:write",
     );
+
+    const input = createCalendarEventSchema.parse(rawInput);
 
     const event = await attendanceRepository.createCalendarEvent({
       schoolId: actor.schoolId,
@@ -167,6 +192,13 @@ export const attendanceService = {
       input,
       asPlatformAdmin: isPlatformRole(actor.role),
     });
+
+    await academicStructureStore.setCalendarEventMetadata(actor.schoolId, event.id, {
+      venue: input.venue ?? null,
+      audienceRoles: input.audienceRoles ?? ["ALL"],
+    });
+    event.venue = input.venue ?? null;
+    event.audienceRoles = input.audienceRoles ?? ["ALL"];
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -194,6 +226,7 @@ export const attendanceService = {
     await attendanceRepository.deleteCalendarEvent(actor.schoolId, eventId, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
+    await academicStructureStore.deleteCalendarEventMetadata(actor.schoolId, eventId);
 
     await logAuditEvent({
       schoolId: actor.schoolId,

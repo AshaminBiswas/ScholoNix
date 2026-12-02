@@ -10,7 +10,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "admissions",
+      requiredPermission: "admissions:read",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const url = new URL(req.url);

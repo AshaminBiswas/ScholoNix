@@ -10,6 +10,7 @@ import {
   CalendarRange,
   ChevronDown,
   ChevronRight,
+  Clock,
   ExternalLink,
   Folder,
   FolderOpen,
@@ -40,6 +41,14 @@ import type {
   AcademicNavSection,
   AcademicWorkspaceSnapshot,
 } from "@/modules/academics/types";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
+import { AcademicPlanMicroStrip } from "./academic-plan-micro-strip";
+import {
+  AcademicSubjectGroupsPanel,
+  AcademicTermsPanel,
+} from "./academic-terms-subject-groups";
+import { AcademicTimetablePanel } from "./academic-timetable-panel";
+import { AcademicCalendarEventsPanel } from "./academic-calendar-events-panel";
 
 const CONTROL_INPUT =
   "rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA] dark:focus:border-[#8B5CF6]";
@@ -68,6 +77,7 @@ export function AcademicsManagementWorkspace({
   initialSnapshot,
   initialSection = "explorer",
   permissions,
+  entitlements,
   onNavigateSection,
 }: {
   mode?: "school" | "platform";
@@ -78,6 +88,7 @@ export function AcademicsManagementWorkspace({
     canWrite: boolean;
     canManageSettings: boolean;
   };
+  entitlements?: EffectiveTenantEntitlements;
   onNavigateSection?: (sec: AcademicNavSection) => void;
 }) {
   const apiBase =
@@ -635,6 +646,14 @@ export function AcademicsManagementWorkspace({
         </div>
       </div>
 
+      {/* Plan-Aware Academic Structure Micro-Strip */}
+      <AcademicPlanMicroStrip
+        snapshot={snapshot}
+        activeSection={section}
+        entitlements={entitlements}
+        onSelectSection={switchSection}
+      />
+
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
         <StudentKpiCard
@@ -681,7 +700,9 @@ export function AcademicsManagementWorkspace({
             { id: "explorer", label: "Academic Explorer (Tree)", icon: FolderTree },
             { id: "classes", label: "Classes & Subjects", icon: BookOpen },
             { id: "sections", label: "Sections & Teachers", icon: Layers },
-            { id: "years", label: "Academic Years", icon: Calendar },
+            { id: "years", label: "Academic Years & Terms", icon: Calendar },
+            { id: "timetable", label: "Timetable", icon: Clock },
+            { id: "calendar", label: "Calendar & Events", icon: CalendarRange },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -1329,6 +1350,7 @@ export function AcademicsManagementWorkspace({
 
       {/* TAB 2: CLASSES & SUBJECTS MANAGEMENT (2-Panel Master-Detail) */}
       {section === "classes" && (
+        <>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Left Panel: Classes List + Add Class */}
           {renderClassesSidebar(() => setClassesSubTab("details"))}
@@ -1959,6 +1981,18 @@ export function AcademicsManagementWorkspace({
             )}
           </div>
         </div>
+        <div className="mt-5">
+          <AcademicSubjectGroupsPanel
+            academicYear={snapshot.activeAcademicYear}
+            subjects={snapshot.subjects}
+            classes={snapshot.classes}
+            subjectGroups={snapshot.subjectGroups ?? []}
+            canWrite={permissions.canWrite}
+            busy={busy}
+            onMutate={runMutation}
+          />
+        </div>
+      </>
       )}
 
       {/* TAB 3: SECTIONS & TEACHERS (2-Panel Master-Detail) */}
@@ -2571,6 +2605,7 @@ export function AcademicsManagementWorkspace({
 
       {/* TAB 4: ACADEMIC YEARS (2-Panel Master-Detail) */}
       {section === "years" && (
+        <>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Left Panel: Academic Years List */}
           <div className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}>
@@ -3194,6 +3229,38 @@ export function AcademicsManagementWorkspace({
             )}
           </div>
         </div>
+        <div className="mt-5">
+          <AcademicTermsPanel
+            academicYear={snapshot.activeAcademicYear}
+            terms={snapshot.terms ?? []}
+            canManageSettings={permissions.canManageSettings}
+            busy={busy}
+            onMutate={runMutation}
+          />
+        </div>
+        </>
+      )}
+
+      {/* TAB 5: BASIC TIMETABLE CREATION & PUBLICATION */}
+      {section === "timetable" && (
+        <AcademicTimetablePanel
+          snapshot={snapshot}
+          canWrite={permissions.canWrite}
+          canManageSettings={permissions.canManageSettings}
+          busy={busy}
+          onMutate={runMutation}
+        />
+      )}
+
+      {/* TAB 6: ACADEMIC CALENDAR, WORKING DAYS & ROLE-SCOPED EVENTS */}
+      {section === "calendar" && (
+        <AcademicCalendarEventsPanel
+          snapshot={snapshot}
+          canManageSettings={permissions.canManageSettings}
+          canWrite={permissions.canWrite}
+          busy={busy}
+          onMutateStructure={runMutation}
+        />
       )}
     </div>
   );

@@ -1,4 +1,62 @@
-export type AcademicNavSection = "explorer" | "classes" | "sections" | "years";
+import type {
+  AcademicWeekdayKey,
+  AcademicWorkingDaysConfig,
+} from "./calendar-utils";
+
+export type AcademicNavSection =
+  | "explorer"
+  | "classes"
+  | "sections"
+  | "years"
+  | "timetable"
+  | "calendar";
+
+export interface AcademicTermRecord {
+  id: string;
+  schoolId: string;
+  academicYear: string;
+  name: string;
+  code: string;
+  startDate: string;
+  endDate: string;
+  status: "UPCOMING" | "ACTIVE" | "COMPLETED";
+  isCurrent: boolean;
+}
+
+export interface AcademicSubjectGroupRecord {
+  id: string;
+  schoolId: string;
+  academicYear: string;
+  name: string;
+  code: string;
+  category: "CORE" | "ELECTIVE" | "STREAM" | "CO_SCHOLASTIC";
+  subjectIds: string[];
+  classNames: string[];
+  description: string | null;
+}
+
+export interface TimetableSlotRecord {
+  id: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  dayOfWeek: AcademicWeekdayKey;
+  periodNumber: number;
+  startTime: string;
+  endTime: string;
+  subjectName: string;
+  subjectCode: string;
+  teacherName: string | null;
+  roomNumber: string | null;
+}
+
+export interface TimetablePublicationState {
+  status: "DRAFT" | "PUBLISHED";
+  version: number;
+  publishedAt: string | null;
+  publishedByName: string | null;
+  slots: TimetableSlotRecord[];
+}
 
 export interface AcademicSessionRecord {
   id: string;
@@ -102,6 +160,10 @@ export interface AcademicWorkspaceSnapshot {
   sessions: AcademicSessionRecord[];
   subjects: AcademicSubjectRecord[];
   classes: AcademicClassNode[];
+  terms?: AcademicTermRecord[];
+  subjectGroups?: AcademicSubjectGroupRecord[];
+  workingDaysConfig?: AcademicWorkingDaysConfig;
+  timetable?: TimetablePublicationState;
   kpis: {
     totalClasses: number;
     totalSections: number;

@@ -77,6 +77,78 @@ export const removeClassSubjectSchema = z.object({
   assignmentId: z.string().uuid(),
 });
 
+export const upsertAcademicTermSchema = z.object({
+  action: z.literal("UPSERT_TERM"),
+  id: z.string().trim().max(80).optional(),
+  academicYear: CLEAN_TEXT(30),
+  name: CLEAN_TEXT(80),
+  code: CLEAN_TEXT(24),
+  startDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  endDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+  status: z.enum(["UPCOMING", "ACTIVE", "COMPLETED"]).default("UPCOMING"),
+  isCurrent: z.boolean().default(false),
+});
+
+export const deleteAcademicTermSchema = z.object({
+  action: z.literal("DELETE_TERM"),
+  termId: CLEAN_TEXT(80),
+});
+
+export const upsertSubjectGroupSchema = z.object({
+  action: z.literal("UPSERT_SUBJECT_GROUP"),
+  id: z.string().trim().max(80).optional(),
+  academicYear: CLEAN_TEXT(30),
+  name: CLEAN_TEXT(100),
+  code: CLEAN_TEXT(30),
+  category: z.enum(["CORE", "ELECTIVE", "STREAM", "CO_SCHOLASTIC"]).default("STREAM"),
+  subjectIds: z.array(z.string().trim().min(1)).max(40).default([]),
+  classNames: z.array(CLEAN_TEXT(60)).max(40).default([]),
+  description: OPT_TEXT(255),
+});
+
+export const deleteSubjectGroupSchema = z.object({
+  action: z.literal("DELETE_SUBJECT_GROUP"),
+  groupId: CLEAN_TEXT(80),
+});
+
+export const saveWorkingDaysConfigSchema = z.object({
+  action: z.literal("SAVE_WORKING_DAYS"),
+  workingWeekdays: z
+    .array(z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]))
+    .min(1)
+    .max(7),
+  alternateSaturdaysOff: z.boolean().default(false),
+  periodsPerDay: z.number().int().min(1).max(12).default(7),
+  periodDurationMinutes: z.number().int().min(20).max(120).default(45),
+  schoolStartTime: z.string().trim().regex(/^\d{2}:\d{2}$/).default("08:30"),
+});
+
+export const upsertTimetableSlotSchema = z.object({
+  action: z.literal("UPSERT_TIMETABLE_SLOT"),
+  id: z.string().trim().max(80).optional(),
+  academicYear: CLEAN_TEXT(30),
+  className: CLEAN_TEXT(60),
+  sectionName: z.string().trim().min(1).max(20).default("A"),
+  dayOfWeek: z.enum(["MON", "TUE", "WED", "THU", "FRI", "SAT"]),
+  periodNumber: z.number().int().min(1).max(12),
+  startTime: z.string().trim().regex(/^\d{2}:\d{2}$/),
+  endTime: z.string().trim().regex(/^\d{2}:\d{2}$/),
+  subjectName: CLEAN_TEXT(120),
+  subjectCode: z.string().trim().max(30).default(""),
+  teacherName: OPT_TEXT(150),
+  roomNumber: OPT_TEXT(40),
+});
+
+export const deleteTimetableSlotSchema = z.object({
+  action: z.literal("DELETE_TIMETABLE_SLOT"),
+  slotId: CLEAN_TEXT(80),
+});
+
+export const publishTimetableSchema = z.object({
+  action: z.literal("PUBLISH_TIMETABLE"),
+  status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
+});
+
 export const academicMutationSchema = z.discriminatedUnion("action", [
   createAcademicSessionSchema,
   setCurrentSessionSchema,
@@ -86,6 +158,14 @@ export const academicMutationSchema = z.discriminatedUnion("action", [
   createAcademicSubjectSchema,
   assignClassSubjectSchema,
   removeClassSubjectSchema,
+  upsertAcademicTermSchema,
+  deleteAcademicTermSchema,
+  upsertSubjectGroupSchema,
+  deleteSubjectGroupSchema,
+  saveWorkingDaysConfigSchema,
+  upsertTimetableSlotSchema,
+  deleteTimetableSlotSchema,
+  publishTimetableSchema,
 ]);
 
 export type AcademicMutationInput = z.infer<typeof academicMutationSchema>;

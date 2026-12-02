@@ -1,6 +1,8 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { logger } from "@/lib/logger";
+import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
+import { academicStructureStore } from "./academic-structure-store";
 import type {
   ParentPortalPayload,
   StudentPortalPayload,
@@ -74,10 +76,15 @@ async function loadStudentSubDetails(
     id: string;
     applicationId: string | null;
     currentGrade: string;
+    currentSection?: string;
     currentAcademicYear: string;
   },
+  viewerRole: string,
 ) {
-  const [attendanceRows, examRows, homeworkRows, commRows, calendarRows, academicClass] =
+  const now = new Date();
+  const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const [attendanceRows, examRows, homeworkRows, commRows, calendarRows, academicClass, structure] =
     await Promise.all([
       tx.studentAttendanceRecord.findMany({
         where: { schoolId, studentId: student.id },
@@ -100,14 +107,15 @@ async function loadStudentSubDetails(
         take: 10,
       }),
       tx.schoolCalendarEvent.findMany({
-        where: { schoolId },
+        where: { schoolId, endDate: { gte: todayStart } },
         orderBy: { startDate: "asc" },
-        take: 8,
+        take: 20,
       }),
       tx.academicClass.findFirst({
         where: { schoolId, name: student.currentGrade },
         select: { id: true },
       }),
+      academicStructureStore.getState(schoolId),
     ]);
 
   let subjects: StudentPortalPayload["subjects"] = [];
@@ -161,18 +169,65 @@ async function loadStudentSubDetails(
 
   const presentDays = attendanceRows.filter((r) => r.status === "PRESENT").length;
   const absentDays = attendanceRows.filter((r) => r.status === "ABSENT").length;
+  const lateDays = attendanceRows.filter((r) => r.status === "LATE").length;
   const leaveDays = attendanceRows.filter((r) => r.status === "LEAVE").length;
-  const totalMarked = presentDays + absentDays + leaveDays;
+  const halfDays = attendanceRows.filter((r) => r.status === "HALF_DAY").length;
+  const excusedDays = attendanceRows.filter((r) => r.status === "EXCUSED").length;
+  const totalMarked =
+    presentDays + absentDays + lateDays + leaveDays + halfDays + excusedDays;
+  const attendedPoints = presentDays + lateDays + excusedDays + halfDays * 0.5;
   const attendancePct =
-    totalMarked > 0 ? Math.round((presentDays / totalMarked) * 1000) / 10 : 100;
+    totalMarked > 0 ? Math.round((attendedPoints / totalMarked) * 1000) / 10 : 100;
+
+  const visibleEvents = calendarRows
+    .map((ev) => {
+      const meta = structure.calendarEventMeta[ev.id];
+      return {
+        ev,
+        venue: meta?.venue ?? null,
+        audienceRoles: meta?.audienceRoles ?? ["ALL"],
+      };
+    })
+    .filter(({ ev, audienceRoles }) =>
+      isCalendarEventVisibleToRole({
+        audienceRoles,
+        classScope: ev.classScope,
+        viewerRole,
+        viewerClassNames: [student.currentGrade],
+      }),
+    )
+    .slice(0, 8);
+
+  const publishedTimetableSlots =
+    structure.timetable.status === "PUBLISHED"
+      ? structure.timetable.slots
+          .filter(
+            (slot) =>
+              slot.className.toLowerCase() === student.currentGrade.toLowerCase() &&
+              (!student.currentSection ||
+                slot.sectionName.toLowerCase() === student.currentSection.toLowerCase()),
+          )
+          .map((slot) => ({
+            id: slot.id,
+            dayOfWeek: slot.dayOfWeek,
+            periodNumber: slot.periodNumber,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            subjectName: slot.subjectName,
+            teacherName: slot.teacherName,
+            roomNumber: slot.roomNumber,
+          }))
+      : [];
 
   return {
     attendanceSummary: {
       presentDays,
       absentDays,
+      lateDays,
       leaveDays,
       attendancePct,
-      recent: attendanceRows.slice(0, 10).map((r) => ({
+      publishedToParents: true,
+      recent: attendanceRows.slice(0, 15).map((r) => ({
         id: r.id,
         date: r.attendanceDate.toISOString(),
         status: r.status,
@@ -204,14 +259,30 @@ async function loadStudentSubDetails(
         date: c.createdAt.toISOString(),
         type: c.channel,
       })),
-      ...calendarRows.map((ev) => ({
+      ...visibleEvents.map(({ ev, venue }) => ({
         id: ev.id,
         title: ev.title,
         body: ev.description || `${ev.eventType} event`,
         date: ev.startDate.toISOString(),
         type: ev.eventType,
+        startTime: ev.startTime ?? null,
+        endTime: ev.endTime ?? null,
+        venue,
+        classScope: ev.classScope ?? null,
       })),
     ],
+    upcomingEvents: visibleEvents.map(({ ev, venue }) => ({
+      id: ev.id,
+      title: ev.title,
+      eventType: ev.eventType,
+      startDate: ev.startDate.toISOString(),
+      startTime: ev.startTime ?? null,
+      endTime: ev.endTime ?? null,
+      venue,
+      description: ev.description ?? null,
+      classScope: ev.classScope ?? null,
+    })),
+    timetableSlots: publishedTimetableSlots,
   };
 }
 
@@ -288,7 +359,12 @@ export const portalService = {
           };
         }
 
-        const subDetails = await loadStudentSubDetails(tx, actor.schoolId, student);
+        const subDetails = await loadStudentSubDetails(
+          tx,
+          actor.schoolId,
+          student,
+          isPreviewMode ? "STUDENT" : actor.role,
+        );
         return {
           linked: true,
           isPreviewMode,
@@ -305,7 +381,13 @@ export const portalService = {
             guardianName: student.guardianName,
             guardianPhone: student.guardianPhone,
           },
-          ...subDetails,
+          attendanceSummary: subDetails.attendanceSummary,
+          subjects: subDetails.subjects,
+          homework: subDetails.homework,
+          examResults: subDetails.examResults,
+          feeSummary: subDetails.feeSummary,
+          notices: subDetails.notices,
+          timetableSlots: subDetails.timetableSlots,
         };
       });
     } catch (err) {
@@ -441,7 +523,12 @@ export const portalService = {
           };
         }
 
-        const subDetails = await loadStudentSubDetails(tx, actor.schoolId, activeLink.student);
+        const subDetails = await loadStudentSubDetails(
+          tx,
+          actor.schoolId,
+          activeLink.student,
+          isPreviewMode ? "PARENT" : actor.role,
+        );
         return {
           linked: true,
           isPreviewMode,
@@ -483,6 +570,8 @@ export const portalService = {
             subjectName: tl.relationType,
             canCommunicate: tl.canCommunicate,
           })),
+          upcomingEvents: subDetails.upcomingEvents,
+          timetableSlots: subDetails.timetableSlots,
         };
       });
     } catch (err) {
@@ -556,11 +645,54 @@ export const portalService = {
           });
         }
 
-        const events = await tx.schoolCalendarEvent.findMany({
-          where: { schoolId: actor.schoolId },
-          orderBy: { startDate: "asc" },
-          take: 8,
-        });
+        const now = new Date();
+        const todayStart = new Date(
+          Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+        );
+        const [rawEvents, structure] = await Promise.all([
+          tx.schoolCalendarEvent.findMany({
+            where: { schoolId: actor.schoolId, endDate: { gte: todayStart } },
+            orderBy: { startDate: "asc" },
+            take: 20,
+          }),
+          academicStructureStore.getState(actor.schoolId),
+        ]);
+
+        const events = rawEvents
+          .map((e) => {
+            const meta = structure.calendarEventMeta[e.id];
+            return {
+              id: e.id,
+              title: e.title,
+              eventType: e.eventType,
+              startDate: e.startDate.toISOString(),
+              startTime: e.startTime ?? null,
+              endTime: e.endTime ?? null,
+              venue: meta?.venue ?? null,
+              description: e.description ?? null,
+              classScope: e.classScope ?? null,
+              audienceRoles: meta?.audienceRoles ?? ["ALL"],
+            };
+          })
+          .filter((ev) =>
+            isCalendarEventVisibleToRole({
+              audienceRoles: ev.audienceRoles,
+              classScope: ev.classScope,
+              viewerRole: isPreviewMode ? "TEACHER" : actor.role,
+            }),
+          )
+          .slice(0, 8)
+          .map((ev) => ({
+            id: ev.id,
+            title: ev.title,
+            eventType: ev.eventType,
+            startDate: ev.startDate,
+            startTime: ev.startTime,
+            endTime: ev.endTime,
+            venue: ev.venue,
+            description: ev.description,
+            classScope: ev.classScope,
+          }));
 
         if (!teacher) {
           return {
@@ -571,12 +703,8 @@ export const portalService = {
             classAssignments: [],
             linkedStudents: [],
             linkedGuardians: [],
-            upcomingEvents: events.map((e) => ({
-              id: e.id,
-              title: e.title,
-              eventType: e.eventType,
-              startDate: e.startDate.toISOString(),
-            })),
+            upcomingEvents: events,
+            timetableSlots: [],
           };
         }
 
@@ -649,12 +777,28 @@ export const portalService = {
             relationType: g.relationType,
             canCommunicate: g.canCommunicate,
           })),
-          upcomingEvents: events.map((e) => ({
-            id: e.id,
-            title: e.title,
-            eventType: e.eventType,
-            startDate: e.startDate.toISOString(),
-          })),
+          upcomingEvents: events,
+          timetableSlots:
+            structure.timetable.status === "PUBLISHED"
+              ? structure.timetable.slots
+                  .filter(
+                    (slot) =>
+                      slot.teacherName &&
+                      slot.teacherName.trim().toLowerCase() ===
+                        teacher.fullName.trim().toLowerCase(),
+                  )
+                  .map((slot) => ({
+                    id: slot.id,
+                    className: slot.className,
+                    sectionName: slot.sectionName,
+                    dayOfWeek: slot.dayOfWeek,
+                    periodNumber: slot.periodNumber,
+                    startTime: slot.startTime,
+                    endTime: slot.endTime,
+                    subjectName: slot.subjectName,
+                    roomNumber: slot.roomNumber,
+                  }))
+              : [],
         };
       });
     } catch (err) {

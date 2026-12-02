@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowUpRight,
+  BarChart3,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -33,6 +34,10 @@ import type {
   StudentMarkStatus,
 } from "../types";
 import { AttendanceCalendarPanel } from "./attendance-calendar-panel";
+import { AttendancePlanMicroStrip } from "./attendance-plan-micro-strip";
+import { AttendanceMonthlyReportPanel } from "./attendance-monthly-report-panel";
+import { AttendanceCorrectionRequestsPanel } from "./attendance-correction-requests-panel";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 interface AttendanceManagementWorkspaceProps {
   initialSnapshot: AttendanceWorkspaceSnapshot;
@@ -41,10 +46,12 @@ interface AttendanceManagementWorkspaceProps {
   initialDate?: string;
   initialClassName?: string;
   initialSectionName?: string;
+  entitlements?: EffectiveTenantEntitlements;
   permissions: {
     canWrite: boolean;
     canManageSettings: boolean;
     canManageCalendar: boolean;
+    canExport?: boolean;
   };
 }
 
@@ -99,6 +106,7 @@ export function AttendanceManagementWorkspace({
   initialDate,
   initialClassName,
   initialSectionName,
+  entitlements,
   permissions,
 }: AttendanceManagementWorkspaceProps) {
   const [snapshot, setSnapshot] = useState<AttendanceWorkspaceSnapshot>(initialSnapshot);
@@ -385,12 +393,13 @@ export function AttendanceManagementWorkspace({
   const tabs: Array<{ id: AttendanceNavSection; label: string; icon: React.ReactNode }> = [
     { id: "mark", label: "Mark Attendance", icon: <ClipboardCheck className="h-3.5 w-3.5" /> },
     { id: "sessions", label: "Session Register", icon: <BookOpen className="h-3.5 w-3.5" /> },
+    { id: "reports", label: "Monthly Report & %", icon: <BarChart3 className="h-3.5 w-3.5" /> },
     {
       id: "calendar",
       label: "Calendar & Google Sync",
       icon: <CalendarDays className="h-3.5 w-3.5" />,
     },
-    { id: "corrections", label: "Corrections Audit", icon: <History className="h-3.5 w-3.5" /> },
+    { id: "corrections", label: "Corrections & Requests", icon: <History className="h-3.5 w-3.5" /> },
     ...(permissions.canManageSettings
       ? [{ id: "settings" as const, label: "Attendance Policy", icon: <Settings className="h-3.5 w-3.5" /> }]
       : []),
@@ -443,6 +452,15 @@ export function AttendanceManagementWorkspace({
           {toast}
         </div>
       )}
+
+      {/* Plan-Aware Attendance Micro-Structure Strip */}
+      <AttendancePlanMicroStrip
+        activeSection={activeSection}
+        analytics={analytics}
+        entitlements={entitlements}
+        canManageSettings={permissions.canManageSettings}
+        onSelectSection={switchSection}
+      />
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -899,6 +917,14 @@ export function AttendanceManagementWorkspace({
         </div>
       )}
 
+      {/* TAB 2B: MONTHLY REPORT & CSV EXPORT */}
+      {activeSection === "reports" && (
+        <AttendanceMonthlyReportPanel
+          availableClasses={snapshot.availableClasses}
+          canExport={permissions.canExport ?? true}
+        />
+      )}
+
       {/* TAB 3: CALENDAR & GOOGLE SYNC */}
       {activeSection === "calendar" && (
         <AttendanceCalendarPanel
@@ -933,46 +959,15 @@ export function AttendanceManagementWorkspace({
         />
       )}
 
-      {/* TAB 4: CORRECTIONS AUDIT */}
+      {/* TAB 4: CORRECTIONS REQUEST QUEUE & AUDIT */}
       {activeSection === "corrections" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
-            Attendance Correction Audit Trail
-          </h2>
-          <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
-            Tamper-resistant log of every attendance status edit with actor, timestamp, and reason.
-          </p>
-          {snapshot.corrections.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
-              No post-submission edits recorded yet.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {snapshot.corrections.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#272B4D] dark:bg-[#0D0F24]"
-                >
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-[#F3F5FF]">
-                      {c.studentName}
-                    </span>{" "}
-                    <span className="font-mono text-[11px] text-slate-500">
-                      ({c.attendanceDate})
-                    </span>
-                    <p className="mt-0.5 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
-                      Changed <strong>{c.previousStatus}</strong> &rarr;{" "}
-                      <strong>{c.newStatus}</strong> &middot; Reason: {c.reason}
-                    </p>
-                  </div>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-[#8E96BC]">
-                    By {c.correctedByName}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <AttendanceCorrectionRequestsPanel
+          sessions={snapshot.recentSessions}
+          auditTrail={snapshot.corrections}
+          canSubmitRequest={permissions.canWrite}
+          canApproveRequests={permissions.canManageSettings}
+          onCorrectionApplied={() => void loadDateFromApi(selectedDate)}
+        />
       )}
 
       {/* TAB 5: ATTENDANCE POLICY SETTINGS */}

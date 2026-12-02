@@ -32,6 +32,7 @@ import {
   CheckCircle2,
   Loader2,
   Building2,
+  Award,
 } from "lucide-react";
 
 import type { AdmissionsTab } from "@/modules/school/admissions/types";
@@ -73,6 +74,8 @@ interface SchoolWorkspaceShellProps {
     | "students"
     | "parents"
     | "attendance"
+    | "exams"
+    | "fees"
     | "staff"
     | "profile"
     | "help";
@@ -724,6 +727,38 @@ export function SchoolWorkspaceShell({
                 />
               </Link>
 
+              <Link
+                href={buildSchoolRoute(school.slug, "exams")}
+                onMouseEnter={() => {
+                  if (activeNav !== "exams" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "exams"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "exams" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "exams"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "exams") setNavigatingNav("exams");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "exams" || navigatingNav === "exams"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                  <span>Examinations</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "exams" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
               {/* Expandable Staff Dropdown linking Staff HR & Add Teachers */}
               <div className="pt-1">
                 <div
@@ -880,9 +915,35 @@ export function SchoolWorkspaceShell({
                 })}
               </div>
 
+              <Link
+                href={buildSchoolRoute(school.slug, "fees")}
+                onMouseEnter={() => {
+                  if (activeNav !== "fees" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "fees"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "fees") setNavigatingNav("fees");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "fees" || navigatingNav === "fees"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
+                  <span>Finance &amp; Fees</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "fees" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
               {[
                 { icon: Calendar, label: "Timetable" },
-                { icon: CreditCard, label: "Finance" },
                 { icon: Megaphone, label: "Marketing", badge: "New" },
                 { icon: MessageSquare, label: "Communication" },
                 { icon: BarChart3, label: "Reports" },

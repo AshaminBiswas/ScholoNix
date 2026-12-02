@@ -1,0 +1,148 @@
+import { z } from "zod";
+
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const timeRegex = /^\d{2}:\d{2}$/;
+
+const createExamBaseSchema = z.object({
+  action: z.literal("CREATE_EXAM"),
+  title: z.string().trim().min(2, "Exam title must be at least 2 characters.").max(120),
+  academicYear: z.string().trim().min(4).max(32),
+  term: z.string().trim().min(1, "Term is required.").max(64),
+  classScope: z.string().trim().min(1).max(64).default("ALL"),
+  startDate: z.string().regex(dateRegex, "Start date must be YYYY-MM-DD."),
+  endDate: z.string().regex(dateRegex, "End date must be YYYY-MM-DD."),
+  description: z.string().trim().max(400).optional().nullable(),
+});
+
+export const createExamSchema = createExamBaseSchema.refine(
+  (val) => val.endDate >= val.startDate,
+  { message: "End date must be on or after start date.", path: ["endDate"] },
+);
+
+export const deleteExamSchema = z.object({
+  action: z.literal("DELETE_EXAM"),
+  examId: z.string().trim().min(1),
+});
+
+const upsertTimetablePaperBaseSchema = z.object({
+  action: z.literal("UPSERT_TIMETABLE_PAPER"),
+  id: z.string().trim().optional(),
+  examId: z.string().trim().min(1),
+  className: z.string().trim().min(1, "Class is required.").max(64),
+  sectionName: z.string().trim().min(1).max(32).default("ALL"),
+  subjectName: z.string().trim().min(1, "Subject is required.").max(80),
+  examDate: z.string().regex(dateRegex, "Exam date must be YYYY-MM-DD."),
+  startTime: z.string().regex(timeRegex, "Start time must be HH:mm."),
+  endTime: z.string().regex(timeRegex, "End time must be HH:mm."),
+  roomName: z.string().trim().max(64).optional().nullable(),
+  maxMarks: z.number().finite().positive("Max marks must be positive.").max(1000),
+  passingMarks: z.number().finite().min(0, "Passing marks cannot be negative."),
+});
+
+export const upsertTimetablePaperSchema = upsertTimetablePaperBaseSchema
+  .refine((val) => val.endTime > val.startTime, {
+    message: "End time must be after start time.",
+    path: ["endTime"],
+  })
+  .refine((val) => val.passingMarks <= val.maxMarks, {
+    message: "Passing marks cannot exceed max marks.",
+    path: ["passingMarks"],
+  });
+
+export const deleteTimetablePaperSchema = z.object({
+  action: z.literal("DELETE_TIMETABLE_PAPER"),
+  examId: z.string().trim().min(1),
+  paperId: z.string().trim().min(1),
+});
+
+export const markEntryItemSchema = z
+  .object({
+    studentId: z.string().trim().min(1),
+    marksObtained: z.number().finite().min(0, "Marks cannot be negative.").nullable(),
+    isAbsent: z.boolean().default(false),
+    remarks: z.string().trim().max(240).optional().nullable(),
+  })
+  .refine((item) => item.isAbsent || item.marksObtained !== null, {
+    message: "Provide marks obtained or mark the student as absent.",
+    path: ["marksObtained"],
+  });
+
+export const saveSubjectMarksSchema = z.object({
+  action: z.literal("SAVE_SUBJECT_MARKS"),
+  examId: z.string().trim().min(1),
+  paperId: z.string().trim().min(1),
+  reason: z.string().trim().max(240).optional().nullable(),
+  entries: z.array(markEntryItemSchema).min(1, "At least one student mark entry is required.").max(300),
+});
+
+export const gradingScaleBandSchema = z
+  .object({
+    id: z.string().trim().min(1),
+    grade: z.string().trim().min(1).max(8),
+    minPercentage: z.number().finite().min(0).max(100),
+    maxPercentage: z.number().finite().min(0).max(100),
+    gradePoint: z.number().finite().min(0).max(10),
+    remark: z.string().trim().min(1).max(60),
+    isPassing: z.boolean(),
+  })
+  .refine((b) => b.maxPercentage >= b.minPercentage, {
+    message: "Max percentage must be greater than or equal to min percentage.",
+    path: ["maxPercentage"],
+  });
+
+export const updateGradingScaleSchema = z.object({
+  action: z.literal("UPDATE_GRADING_SCALE"),
+  roundingMode: z.enum(["NONE", "NEAREST", "FLOOR", "CEIL"]),
+  overallPassPercentage: z.number().finite().min(1).max(100),
+  bands: z.array(gradingScaleBandSchema).min(2, "Provide at least 2 grade bands.").max(12),
+});
+
+export const publishExamSchema = z.object({
+  action: z.literal("PUBLISH_EXAM"),
+  examId: z.string().trim().min(1),
+});
+
+export const reopenExamSchema = z.object({
+  action: z.literal("REOPEN_EXAM"),
+  examId: z.string().trim().min(1),
+  reason: z.string().trim().min(3, "Reason is required to reopen published exam marks.").max(240),
+});
+
+const examActionUnion = z.discriminatedUnion("action", [
+  createExamBaseSchema,
+  deleteExamSchema,
+  upsertTimetablePaperBaseSchema,
+  deleteTimetablePaperSchema,
+  saveSubjectMarksSchema,
+  updateGradingScaleSchema,
+  publishExamSchema,
+  reopenExamSchema,
+]);
+
+export const examActionSchema = examActionUnion.superRefine((val, ctx) => {
+  if (val.action === "CREATE_EXAM" && val.endDate < val.startDate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "End date must be on or after start date.",
+      path: ["endDate"],
+    });
+  }
+  if (val.action === "UPSERT_TIMETABLE_PAPER") {
+    if (val.endTime <= val.startTime) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "End time must be after start time.",
+        path: ["endTime"],
+      });
+    }
+    if (val.passingMarks > val.maxMarks) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Passing marks cannot exceed max marks.",
+        path: ["passingMarks"],
+      });
+    }
+  }
+});
+
+export type ExamActionInput = z.infer<typeof examActionSchema>;

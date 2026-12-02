@@ -29,7 +29,7 @@ export function WidgetFeeSummary({ schoolSlug, feeCollection }: WidgetFeeSummary
             {feeCollection.collectionRate}% Collected
           </span>
           <Link
-            href={buildSchoolRoute(schoolSlug, "admissions?tab=admitted")}
+            href={buildSchoolRoute(schoolSlug, "fees")}
             className="inline-flex items-center gap-1 rounded-full border border-[#D6DBF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#4F27E8] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
           >
             <span>Open Ledgers</span>

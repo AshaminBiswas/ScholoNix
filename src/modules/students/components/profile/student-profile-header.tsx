@@ -354,16 +354,24 @@ export function StudentProfileHeader({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenIdCard}
-              className="flex flex-col items-center justify-center rounded-2xl border border-[#DDD6FE] bg-[#FAF8FE] px-3.5 py-2.5 hover:border-[#663CF6] cursor-pointer dark:border-[#342B63] dark:bg-[#10142C]"
-            >
-              <QrCode className="h-11 w-11 text-[#08093B] dark:text-[#F3F5FF]" />
-              <span className="mt-1 text-[10px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                Student ID
-              </span>
-            </button>
+            <div className="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onOpenIdCard}
+                className="flex flex-col items-center justify-center rounded-2xl border border-[#DDD6FE] bg-[#FAF8FE] px-3.5 py-2.5 hover:border-[#663CF6] cursor-pointer dark:border-[#342B63] dark:bg-[#10142C]"
+              >
+                <QrCode className="h-11 w-11 text-[#08093B] dark:text-[#F3F5FF]" />
+                <span className="mt-1 text-[10px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  Student ID
+                </span>
+              </button>
+              <a
+                href={`/api/school/students/id-cards/pdf?studentId=${encodeURIComponent(student.id)}`}
+                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+              >
+                Download ID PDF
+              </a>
+            </div>
           </div>
         </div>
       </div>

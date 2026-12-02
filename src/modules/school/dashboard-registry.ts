@@ -167,6 +167,14 @@ export const FREQUENT_SCHOOL_QUICK_LINKS: readonly DashboardQuickLinkSpec[] = [
     allowedRoles: ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "STAFF"],
   },
   {
+    id: "exams-results",
+    label: "Exams & Results",
+    description: "Exam timetable, marks & report cards",
+    subPath: "exams",
+    requiredModule: "examsResults",
+    allowedRoles: ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "TEACHER"],
+  },
+  {
     id: "add-student",
     label: "Student Directory",
     description: "Enroll, search & manage students",
@@ -202,7 +210,7 @@ export const FREQUENT_SCHOOL_QUICK_LINKS: readonly DashboardQuickLinkSpec[] = [
     id: "fee-collection",
     label: "Fee Ledgers & Dues",
     description: "Collect fees & issue receipts",
-    subPath: "admissions?tab=admitted",
+    subPath: "fees",
     requiredModule: "feeLedgers",
     allowedRoles: ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "ACCOUNTANT", "STAFF"],
   },

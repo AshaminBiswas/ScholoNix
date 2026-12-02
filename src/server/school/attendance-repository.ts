@@ -1338,6 +1338,159 @@ class AttendanceRepository extends BaseTenantRepository {
       { asPlatformAdmin: true },
     );
   }
+
+  async listSessionsWithEntriesInRange(params: {
+    schoolId: string;
+    startDateIso: string;
+    endDateIso: string;
+    className?: string;
+    sectionName?: string;
+    asPlatformAdmin?: boolean;
+  }): Promise<AttendanceSessionRecord[]> {
+    const schoolId = this.requireSchoolId(params.schoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      return Object.values(mem.sessions)
+        .filter((s) => {
+          if (s.attendanceDate < params.startDateIso || s.attendanceDate > params.endDateIso) {
+            return false;
+          }
+          if (
+            params.className &&
+            params.className !== "ALL" &&
+            s.className.toLowerCase() !== params.className.toLowerCase()
+          ) {
+            return false;
+          }
+          if (
+            params.sectionName &&
+            params.sectionName !== "ALL" &&
+            s.sectionName.toLowerCase() !== params.sectionName.toLowerCase()
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.attendanceDate.localeCompare(b.attendanceDate));
+    }
+
+    return runTenantAttTx(
+      schoolId,
+      async (tx) => {
+        const startObj = new Date(`${params.startDateIso}T00:00:00Z`);
+        const endObj = new Date(`${params.endDateIso}T23:59:59Z`);
+        const rows = await tx.attendanceSession.findMany({
+          where: {
+            schoolId,
+            attendanceDate: { gte: startObj, lte: endObj },
+            ...(params.className && params.className !== "ALL"
+              ? { className: params.className }
+              : {}),
+            ...(params.sectionName && params.sectionName !== "ALL"
+              ? { sectionName: params.sectionName }
+              : {}),
+          },
+          include: { entries: true },
+          orderBy: { attendanceDate: "asc" },
+          take: 500,
+        });
+
+        return rows.map((s) => ({
+          id: s.id,
+          schoolId: s.schoolId,
+          academicYear: s.academicYear,
+          attendanceDate: new Date(s.attendanceDate).toISOString().slice(0, 10),
+          mode: s.mode as AttendanceSessionMode,
+          className: s.className,
+          sectionName: s.sectionName,
+          subjectName: s.subjectName,
+          periodLabel: s.periodLabel,
+          teacherProfileId: s.teacherProfileId ?? null,
+          teacherName: s.teacherName ?? null,
+          markedByName: s.markedByName,
+          totalStudents: s.totalStudents,
+          presentCount: s.presentCount,
+          absentCount: s.absentCount,
+          lateCount: s.lateCount,
+          leaveCount: s.leaveCount,
+          status: (s.status as "SUBMITTED" | "LOCKED") || "SUBMITTED",
+          updatedAt: s.updatedAt.toISOString(),
+          entries: s.entries.map((e) => ({
+            id: e.id,
+            schoolId: e.schoolId,
+            sessionId: e.sessionId,
+            studentId: e.studentId,
+            studentName: e.studentName,
+            admissionNumber: e.admissionNumber,
+            rollNumber: e.rollNumber ?? null,
+            status: e.status as StudentMarkStatus,
+            remarks: e.remarks ?? null,
+            markedByName: e.markedByName,
+          })),
+        }));
+      },
+      { asPlatformAdmin: params.asPlatformAdmin },
+    );
+  }
+
+  async getSessionWithEntriesById(
+    explicitSchoolId: string,
+    sessionId: string,
+    options?: { asPlatformAdmin?: boolean },
+  ): Promise<AttendanceSessionRecord | null> {
+    const schoolId = this.requireSchoolId(explicitSchoolId);
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      return mem.sessions[sessionId] ?? null;
+    }
+
+    return runTenantAttTx(
+      schoolId,
+      async (tx) => {
+        const s = await tx.attendanceSession.findFirst({
+          where: { id: sessionId, schoolId },
+          include: { entries: true },
+        });
+        if (!s) return null;
+        return {
+          id: s.id,
+          schoolId: s.schoolId,
+          academicYear: s.academicYear,
+          attendanceDate: new Date(s.attendanceDate).toISOString().slice(0, 10),
+          mode: s.mode as AttendanceSessionMode,
+          className: s.className,
+          sectionName: s.sectionName,
+          subjectName: s.subjectName,
+          periodLabel: s.periodLabel,
+          teacherProfileId: s.teacherProfileId ?? null,
+          teacherName: s.teacherName ?? null,
+          markedByName: s.markedByName,
+          totalStudents: s.totalStudents,
+          presentCount: s.presentCount,
+          absentCount: s.absentCount,
+          lateCount: s.lateCount,
+          leaveCount: s.leaveCount,
+          status: (s.status as "SUBMITTED" | "LOCKED") || "SUBMITTED",
+          updatedAt: s.updatedAt.toISOString(),
+          entries: s.entries.map((e) => ({
+            id: e.id,
+            schoolId: e.schoolId,
+            sessionId: e.sessionId,
+            studentId: e.studentId,
+            studentName: e.studentName,
+            admissionNumber: e.admissionNumber,
+            rollNumber: e.rollNumber ?? null,
+            status: e.status as StudentMarkStatus,
+            remarks: e.remarks ?? null,
+            markedByName: e.markedByName,
+          })),
+        };
+      },
+      options,
+    );
+  }
 }
 
 export const attendanceRepository = new AttendanceRepository();

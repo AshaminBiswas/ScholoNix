@@ -1,0 +1,245 @@
+import { randomBytes } from "crypto";
+import { NextRequest } from "next/server";
+import { describe, expect, it } from "vitest";
+import { GET as academicsGet, POST as academicsPost } from "@/app/api/school/academics/route";
+import {
+  GET as calendarGet,
+  POST as calendarPost,
+} from "@/app/api/school/attendance/calendar/route";
+import { authRepository } from "@/server/auth/auth-repository";
+import { platformRepository } from "@/server/platform/platform-repository";
+import { getSessionCookieName, sessionService } from "@/server/auth/session-service";
+import { hashPassword } from "@/server/security/crypto";
+
+async function seedAcademicTenant(tag: string) {
+  const unique = `${tag}-${Date.now()}-${randomBytes(3).toString("hex")}`;
+  // gitleaks:allow — ephemeral randomized test credential, never static
+  const password = ["Sec", randomBytes(8).toString("hex"), "7!"].join("");
+  const passwordHash = await hashPassword(password);
+
+  const { school, user: admin } = await authRepository.createUserWithSchool({
+    school: {
+      name: `Acad School ${unique}`,
+      slug: `acad-school-${unique.toLowerCase()}`,
+      code: `AC-${randomBytes(2).toString("hex").toUpperCase()}`,
+      category: "Co-Educational School",
+      affiliationBoard: "CBSE",
+      city: "Pune",
+      state: "Maharashtra",
+      pinCode: "411001",
+      country: "India",
+    },
+    user: {
+      name: `Principal ${tag}`,
+      email: `acad-admin-${unique.toLowerCase()}@scholonix.example`,
+      phone: `+9195${Math.floor(10000000 + Math.random() * 89999999)}`,
+      passwordHash,
+      role: "SCHOOL_ADMIN",
+      phoneVerified: true,
+      emailVerified: true,
+    },
+  });
+
+  const teacherUser = await platformRepository.createSchoolUser(school.id, {
+    name: `Teacher ${tag}`,
+    email: `acad-teacher-${unique.toLowerCase()}@scholonix.example`,
+    phone: `+9196${Math.floor(10000000 + Math.random() * 89999999)}`,
+    password,
+    role: "TEACHER",
+    status: "ACTIVE",
+    emailVerified: true,
+    phoneVerified: true,
+  });
+
+  const cookieName = getSessionCookieName();
+  const adminSess = await sessionService.createSession(admin);
+  const fullTeacher = await authRepository.findUserById(teacherUser.id);
+  const teacherSess = await sessionService.createSession({ ...fullTeacher!, school });
+
+  return {
+    school,
+    adminCookie: `${cookieName}=${adminSess.token}`,
+    teacherCookie: `${cookieName}=${teacherSess.token}`,
+  };
+}
+
+describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Calendar API", () => {
+  it("creates terms, subject groups, working days, prevents timetable teacher conflicts, and publishes", async () => {
+    const { adminCookie, teacherCookie } = await seedAcademicTenant("Structure");
+
+    // 1. Create Term
+    const termRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TERM",
+          academicYear: "2026 – 2027",
+          name: "Term 1",
+          code: "T1",
+          startDate: "2026-04-01",
+          endDate: "2026-09-30",
+          status: "ACTIVE",
+          isCurrent: true,
+        }),
+      }),
+    );
+    expect(termRes.status).toBe(200);
+    const termJson = await termRes.json();
+    expect(termJson.snapshot.terms).toHaveLength(1);
+    expect(termJson.snapshot.terms[0].name).toBe("Term 1");
+
+    // 2. Create Subject Group
+    const subjectId = termJson.snapshot.subjects[0]?.id || "sub-1";
+    const groupRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_SUBJECT_GROUP",
+          academicYear: "2026 – 2027",
+          name: "Foundation Core",
+          code: "CORE-FND",
+          category: "CORE",
+          subjectIds: [subjectId],
+          classNames: ["Class I"],
+        }),
+      }),
+    );
+    expect(groupRes.status).toBe(200);
+    const groupJson = await groupRes.json();
+    expect(groupJson.snapshot.subjectGroups).toHaveLength(1);
+
+    // 3. Assign Timetable Slot 1
+    const slot1Res = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class I",
+          sectionName: "A",
+          dayOfWeek: "MON",
+          periodNumber: 1,
+          startTime: "08:30",
+          endTime: "09:15",
+          subjectName: "Mathematics",
+          subjectCode: "MATH",
+          teacherName: "Faculty Alpha",
+          roomNumber: "101",
+        }),
+      }),
+    );
+    expect(slot1Res.status).toBe(200);
+
+    // 4. Reject Teacher Double-Booking on MON Period 1 across Class II -> 409 Conflict
+    const conflictRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class II",
+          sectionName: "A",
+          dayOfWeek: "MON",
+          periodNumber: 1,
+          startTime: "08:30",
+          endTime: "09:15",
+          subjectName: "Science",
+          subjectCode: "SCI",
+          teacherName: "Faculty Alpha",
+          roomNumber: "102",
+        }),
+      }),
+    );
+    expect(conflictRes.status).toBe(409);
+
+    // 5. Publish Timetable -> Teacher GET sees published timetable
+    const pubRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({ action: "PUBLISH_TIMETABLE", status: "PUBLISHED" }),
+      }),
+    );
+    expect(pubRes.status).toBe(200);
+
+    const teacherGet = await academicsGet(
+      new NextRequest("http://localhost/api/school/academics", {
+        headers: { cookie: teacherCookie },
+      }),
+    );
+    expect(teacherGet.status).toBe(200);
+    const teacherJson = await teacherGet.json();
+    expect(teacherJson.snapshot.timetable.status).toBe("PUBLISHED");
+    expect(teacherJson.snapshot.timetable.slots).toHaveLength(1);
+
+    // Teacher cannot mutate academics structure -> 403
+    const teacherMutate = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: teacherCookie },
+        body: JSON.stringify({ action: "PUBLISH_TIMETABLE", status: "DRAFT" }),
+      }),
+    );
+    expect(teacherMutate.status).toBe(403);
+  });
+
+  it("persists event venue/time/audience and filters GET calendar by viewer role", async () => {
+    const { adminCookie, teacherCookie } = await seedAcademicTenant("CalVis");
+
+    const evTeacherRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Faculty Curriculum Workshop",
+          eventType: "ACADEMIC",
+          startDate: "2026-12-20",
+          endDate: "2026-12-20",
+          isAllDay: false,
+          startTime: "14:00",
+          endTime: "16:00",
+          venue: "Conference Room B",
+          audienceRoles: ["TEACHERS"],
+        }),
+      }),
+    );
+    expect(evTeacherRes.status).toBe(201);
+    const evTeacherJson = await evTeacherRes.json();
+    expect(evTeacherJson.event.venue).toBe("Conference Room B");
+
+    const evParentOnlyRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Parent Orientation Session",
+          eventType: "PTM",
+          startDate: "2026-12-22",
+          endDate: "2026-12-22",
+          isAllDay: false,
+          startTime: "10:00",
+          endTime: "11:30",
+          venue: "Main Auditorium",
+          audienceRoles: ["PARENTS", "STUDENTS"],
+        }),
+      }),
+    );
+    expect(evParentOnlyRes.status).toBe(201);
+
+    // Teacher GET calendar receives only the Teacher-targeted event, NOT the Parent/Student-only event
+    const teacherCalRes = await calendarGet(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        headers: { cookie: teacherCookie },
+      }),
+    );
+    expect(teacherCalRes.status).toBe(200);
+    const teacherCalJson = await teacherCalRes.json();
+    const titles = (teacherCalJson.events as Array<{ title: string }>).map((e) => e.title);
+    expect(titles).toContain("Faculty Curriculum Workshop");
+    expect(titles).not.toContain("Parent Orientation Session");
+  });
+});

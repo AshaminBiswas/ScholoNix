@@ -197,6 +197,7 @@ export async function renderSchoolAcademicsHubPage({
       <SchoolAcademicsHubClient
         school={school}
         user={user}
+        entitlements={access.entitlements}
         initialModule={initialModule}
         modulePermissions={{
           academics: academicsPermissions,

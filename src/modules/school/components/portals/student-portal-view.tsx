@@ -15,6 +15,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { StudentPortalPayload } from "@/modules/school/portals";
+import { PortalTimetableWidget } from "./portal-events-timetable-widgets";
 
 const CARD =
   "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
@@ -97,7 +98,10 @@ export function StudentPortalView({
             {data.attendanceSummary.attendancePct}%
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-            {data.attendanceSummary.presentDays} present · {data.attendanceSummary.absentDays} absent
+            {data.attendanceSummary.presentDays} present ·{" "}
+            {data.attendanceSummary.lateDays ?? 0} late ·{" "}
+            {data.attendanceSummary.leaveDays} leave ·{" "}
+            {data.attendanceSummary.absentDays} absent
           </p>
         </div>
 
@@ -169,10 +173,20 @@ export function StudentPortalView({
 
         {/* Exam Results & Homework */}
         <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            Recent Exam Results
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              Recent Exam Results
+            </h2>
+            {data.examResults.length > 0 && (
+              <a
+                href={`/api/school/exams/report-card/pdf?studentId=${encodeURIComponent(st.id)}&term=${encodeURIComponent(data.examResults[0]!.term)}`}
+                className="text-[11px] font-extrabold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+              >
+                Download Report Card PDF
+              </a>
+            )}
+          </div>
           {data.examResults.length === 0 ? (
             <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
               No published exam marks recorded yet.
@@ -267,12 +281,20 @@ export function StudentPortalView({
                   </div>
                   <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8] line-clamp-2">
                     {n.body}
+                    {n.venue ? ` · Venue: ${n.venue}` : ""}
+                    {n.startTime ? ` (${n.startTime}${n.endTime ? `–${n.endTime}` : ""})` : ""}
                   </p>
                 </div>
               ))}
             </div>
           )}
         </section>
+
+        <PortalTimetableWidget
+          title="My Published Timetable"
+          slots={data.timetableSlots ?? []}
+          classSpanTwo
+        />
       </div>
     </div>
   );
