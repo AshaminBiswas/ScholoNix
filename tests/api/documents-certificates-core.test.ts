@@ -505,5 +505,49 @@ describe("Starter Plan 13: Documents & Certificates Core API, Upload Security, T
       { params: Promise.resolve({ certificateId: bonCert.id }) },
     );
     expect(revokedPdfBlocked.status).toBe(403);
+
+    // 11. Relative externalUrl download redirect & DELETE_DOCUMENT removes access (404)
+    const extDocRes = await docsPost(
+      new NextRequest("http://localhost:3000/api/school/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "CREATE_DOCUMENT",
+          ownerType: "STUDENT",
+          ownerId: tenant.aaravId,
+          documentTitle: "External Health Form",
+          category: "MEDICAL_RECORD",
+          externalUrl: "/vault/health-form.pdf",
+        }),
+      }),
+    );
+    expect(extDocRes.status).toBe(201);
+    const extDocId = (await extDocRes.json()).document.id as string;
+
+    const redirectDl = await docDownloadGet(
+      new NextRequest(`http://localhost:3000/api/school/documents/${extDocId}/download`, {
+        headers: { cookie: tenant.aaravCookie },
+      }),
+      { params: Promise.resolve({ docId: extDocId }) },
+    );
+    expect(redirectDl.status).toBe(307);
+    expect(redirectDl.headers.get("location")).toBe("http://localhost:3000/vault/health-form.pdf");
+
+    const delRes = await docsPost(
+      new NextRequest("http://localhost:3000/api/school/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({ action: "DELETE_DOCUMENT", documentId: extDocId }),
+      }),
+    );
+    expect(delRes.status).toBe(200);
+
+    const deletedDl = await docDownloadGet(
+      new NextRequest(`http://localhost:3000/api/school/documents/${extDocId}/download`, {
+        headers: { cookie: tenant.adminCookie },
+      }),
+      { params: Promise.resolve({ docId: extDocId }) },
+    );
+    expect(deletedDl.status).toBe(404);
   });
 });

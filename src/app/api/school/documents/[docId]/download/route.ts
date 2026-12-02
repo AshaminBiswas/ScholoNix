@@ -31,7 +31,7 @@ export async function GET(
     );
 
     if (result.kind === "redirect") {
-      return NextResponse.redirect(result.externalUrl);
+      return NextResponse.redirect(new URL(result.externalUrl, req.url));
     }
 
     const safeName = result.fileName.replace(/["\r\n]/g, "_");
