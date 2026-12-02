@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { SchoolDashboard } from "@/modules/school/components/school-dashboard";
 import { resolveEffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import type { SchoolDashboardData } from "@/modules/school/types";
@@ -171,18 +171,28 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     );
 
     expect(screen.getByText("Principal Overview")).toBeTruthy();
-    expect(screen.getAllByText("Parents & Guardians").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Linked family accounts")).toBeTruthy();
+    expect(screen.getByLabelText(/Parents: 380 \(Linked family accounts\)/i)).toBeTruthy();
     expect(screen.getByText("380")).toBeTruthy();
     expect(screen.getByText("30")).toBeTruthy();
-    expect(screen.getByText("Today's Attendance & Class Strength")).toBeTruthy();
-    expect(screen.getByText("Fee Collection & Pending Dues")).toBeTruthy();
+    expect(screen.getByText("Today's Attendance")).toBeTruthy();
+    expect(screen.getByText("94.5%")).toBeTruthy();
+    expect(screen.getByText(/Class Strength/i)).toBeTruthy();
+    expect(screen.getByText("Fee Collection")).toBeTruthy();
+    expect(screen.getByText("Upcoming Examinations")).toBeTruthy();
     expect(screen.getByText("Mid-Term Mathematics Exam")).toBeTruthy();
-    expect(screen.getByText("6 Admissions waiting review")).toBeTruthy();
-
-    // Switch micro-tabs inside Exams/Calendar/Notices
-    fireEvent.click(screen.getByRole("button", { name: /Events \(1\)/i }));
+    expect(screen.getByText("Calendar & Events")).toBeTruthy();
     expect(screen.getByText("Annual Sports Meet")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Notices & Circulars" })).toBeTruthy();
+    expect(screen.getByText("Recent School Activities")).toBeTruthy();
+    expect(screen.getByText("Pending Approvals")).toBeTruthy();
+    expect(screen.getByText("6 Admissions waiting review")).toBeTruthy();
+    expect(screen.getByText("Unread Notifications")).toBeTruthy();
+    expect(screen.getByText("Quick Links")).toBeTruthy();
+
+    // Verify compact grid & responsive KPI layout and dark-mode semantic tokens exist
+    const kpiRegion = screen.getByLabelText("Campus strength summaries");
+    expect(kpiRegion.className).toContain("grid-cols-2");
+    expect(kpiRegion.className).toContain("lg:grid-cols-4");
   });
 
   it("renders strictly role-scoped widgets for TEACHER and hides admin-only Fee Summary", () => {
@@ -207,9 +217,11 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     );
 
     expect(screen.getByText("Faculty Overview")).toBeTruthy();
-    expect(screen.getByText("Today's Attendance & Class Strength")).toBeTruthy();
-    expect(screen.getByText("Exams, Calendar & Notices")).toBeTruthy();
-    expect(screen.queryByText("Fee Collection & Pending Dues")).toBeNull();
+    expect(screen.getByText("Today's Attendance")).toBeTruthy();
+    expect(screen.getByText("Upcoming Examinations")).toBeTruthy();
+    expect(screen.getByText("Calendar & Events")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Notices & Circulars" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Fee Collection" })).toBeNull();
   });
 
   it("respects Feature Engine overrides by hiding disabled feeLedgers widget", () => {
@@ -235,6 +247,6 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     );
 
     expect(screen.getByText("School Admin Overview")).toBeTruthy();
-    expect(screen.queryByText("Fee Collection & Pending Dues")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Fee Collection" })).toBeNull();
   });
 });

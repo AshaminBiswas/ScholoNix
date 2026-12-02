@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Award,
   Building2,
@@ -36,6 +36,16 @@ export function SchoolSettingsWorkspace({
 }) {
   const [snapshot, setSnapshot] = useState<SchoolSettingsWorkspaceSnapshot>(initialSnapshot);
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("tab");
+    if (raw === "profile" || raw === "academic" || raw === "grading" || raw === "security") {
+      setActiveTab(raw);
+    } else if (raw === "roles" && snapshot.canManageUsersAndRbac) {
+      setActiveTab("roles");
+    }
+  }, [snapshot.canManageUsersAndRbac]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 

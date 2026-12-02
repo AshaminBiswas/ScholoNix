@@ -5,12 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
-  Clock,
   Search,
   ArrowRight,
-  FileText,
-  GraduationCap,
-  Sparkles,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -20,14 +16,16 @@ import {
   getRoleDashboardProfile,
   resolveVisibleDashboardWidgets,
 } from "@/modules/school/dashboard-registry";
-import { SchoolCampusIllustration } from "./school-campus-illustration";
 import { SchoolWorkspaceShell, buildSchoolRoute } from "./school-workspace-shell";
 import { buildSchoolShellProps } from "@/modules/school/utils/shell-props";
 import { WidgetStrengthSummaries } from "./dashboard/widget-strength-summaries";
 import { WidgetAttendanceClassStrength } from "./dashboard/widget-attendance-class-strength";
 import { WidgetFeeSummary } from "./dashboard/widget-fee-summary";
 import { WidgetExamsCalendarNotices } from "./dashboard/widget-exams-calendar-notices";
-import { WidgetActivityApprovalsInbox } from "./dashboard/widget-activity-approvals-inbox";
+import {
+  WidgetActivityApprovalsInbox,
+  WidgetUnreadNotifications,
+} from "./dashboard/widget-activity-approvals-inbox";
 import { WidgetQuickLinks } from "./dashboard/widget-quick-links";
 
 interface SchoolOption {
@@ -159,62 +157,40 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       user={shellProps.user}
       activeNav="dashboard"
       entitlements={entitlements}
+      academicSessionLabel={data.academicSession.year}
       noticeCount={noticeUnreadCount}
       onOpenSearch={() => setSearchOpen(true)}
     >
-      {/* Top Hero Section: Role-Specific Greeting & Campus Architecture Banner */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F2FF] px-3 py-1 text-[11px] font-bold text-[#5B21B6] dark:border-[#403275] dark:bg-[#231A4A] dark:text-[#C4B5FD]">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>{roleProfile.badgeLabel}</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08093B] tracking-tight dark:text-[#F3F5FF]">
-            Good Morning, {data.currentUser.name}
+      {/* Compact Header Bar: Greeting + Role & Session Pills */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-0.5">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+            Good Morning, {data.currentUser.name} <span aria-hidden="true">&#128075;</span>
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-            {roleProfile.subtitle}{" "}
+          <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            Here&apos;s what&apos;s happening at{" "}
             <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
               {data.school.name}
-            </span>
+            </span>{" "}
+            today. · {roleProfile.subtitle}
           </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold text-[#4D5072] dark:text-[#C5CCF0]">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
-              <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span>{data.academicSession.currentDate}</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
-              <GraduationCap className="h-3.5 w-3.5 text-[#0284C7] dark:text-sky-400" />
-              <span>Academic Year: {data.academicSession.year}</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
-              <FileText className="h-3.5 w-3.5 text-[#D97706] dark:text-amber-400" />
-              <span>Term: {data.academicSession.term}</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1 shadow-[0_4px_12px_rgba(24,18,77,0.05)] dark:border-[#2E345B] dark:bg-[#141731]/85">
-              <Clock className="h-3.5 w-3.5 text-[#15803D] dark:text-emerald-400" />
-              <span>{data.academicSession.workingDaysLeft} Working Days Left</span>
-            </div>
-            {entitlements && (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F2FF] px-3 py-1 text-[#5B21B6] shadow-[0_4px_12px_rgba(102,60,246,0.08)] dark:border-[#403275] dark:bg-[#231A4A] dark:text-[#C4B5FD]">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>
-                  {entitlements.planName} Plan · Max{" "}
-                  {entitlements.limits.maxStudents.toLocaleString("en-IN")} Students
-                </span>
-              </div>
-            )}
-          </div>
         </div>
 
-        <div className="w-full xl:w-[460px]">
-          <SchoolCampusIllustration schoolName={data.school.name} />
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 text-[11px]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 font-semibold text-[#4D5072] shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]/90 dark:text-[#C5CCF0]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Role:</span>
+            <strong className="text-[#08093B] dark:text-[#F3F5FF]">{roleProfile.badgeLabel}</strong>
+          </div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 font-semibold text-[#4D5072] shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]/90 dark:text-[#C5CCF0]">
+            <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <span>Session:</span>
+            <strong className="text-[#08093B] dark:text-[#F3F5FF]">{data.academicSession.year}</strong>
+          </div>
         </div>
       </div>
 
-      {/* Micro-Widget 1: Student, Parent, Teacher & Staff Strength Summaries */}
+      {/* Row 1: 4 Compact KPI Summary Cards (Students, Parents, Teachers, Staff) */}
       {visibleWidgets.has("strength-summaries") && (
         <WidgetStrengthSummaries
           schoolSlug={data.school.slug}
@@ -224,57 +200,73 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           staffCount={data.kpis.totalStaff.value}
           strengthSummaries={data.strengthSummaries}
           entitlements={entitlements}
+          studentsChangePct={data.kpis.totalStudents.change}
         />
       )}
 
-      {/* Micro-Widget 2: Quick Links to Frequently Used School Operations */}
-      {visibleWidgets.has("quick-links") && (
-        <WidgetQuickLinks
+      {/* Row 2: Today's Attendance Donut + Class Strength Table */}
+      {visibleWidgets.has("attendance-class-strength") && (
+        <WidgetAttendanceClassStrength
           schoolSlug={data.school.slug}
-          userRole={user.role}
-          entitlements={entitlements}
+          attendanceToday={data.attendanceToday}
+          classStrength={data.classStrength}
         />
       )}
 
-      {/* Micro-Widgets Row: Attendance & Class Strength + Fee Collection & Pending Dues */}
-      {(visibleWidgets.has("attendance-class-strength") ||
-        visibleWidgets.has("fee-summary")) && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visibleWidgets.has("attendance-class-strength") && (
-            <WidgetAttendanceClassStrength
-              schoolSlug={data.school.slug}
-              attendanceToday={data.attendanceToday}
-              classStrength={data.classStrength}
-            />
-          )}
-          {visibleWidgets.has("fee-summary") && (
-            <WidgetFeeSummary
-              schoolSlug={data.school.slug}
-              feeCollection={data.feeCollection}
-            />
-          )}
-        </div>
+      {/* Row 3: Full-Width Fee Collection Card */}
+      {visibleWidgets.has("fee-summary") && (
+        <WidgetFeeSummary
+          schoolSlug={data.school.slug}
+          feeCollection={data.feeCollection}
+        />
       )}
 
-      {/* Micro-Widgets Row: Upcoming Exams/Calendar/Notices + Activity/Approvals/Notifications */}
-      {(visibleWidgets.has("exams-calendar-notices") ||
-        visibleWidgets.has("activity-approvals-inbox")) && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visibleWidgets.has("exams-calendar-notices") && (
-            <WidgetExamsCalendarNotices
-              schoolSlug={data.school.slug}
-              upcomingExaminations={data.upcomingExaminations ?? []}
-              upcomingEvents={data.upcomingEvents}
-              notices={data.notices}
-              entitlements={entitlements}
-            />
-          )}
+      {/* Row 4 & 5: Upcoming Exams + Calendar & Events + Notices & Circulars */}
+      {visibleWidgets.has("exams-calendar-notices") && (
+        <WidgetExamsCalendarNotices
+          schoolSlug={data.school.slug}
+          upcomingExaminations={data.upcomingExaminations ?? []}
+          upcomingEvents={data.upcomingEvents}
+          notices={data.notices}
+          entitlements={entitlements}
+          currentDateLabel={data.academicSession.currentDate}
+        />
+      )}
+
+      {/* Row 6: Recent School Activities + Pending Approvals */}
+      {visibleWidgets.has("activity-approvals-inbox") && (
+        <WidgetActivityApprovalsInbox
+          schoolSlug={data.school.slug}
+          recentActivities={data.recentActivities}
+          pendingApprovals={data.pendingApprovals ?? []}
+          unreadNotifications={data.unreadNotifications ?? []}
+          includeNotifications={false}
+        />
+      )}
+
+      {/* Row 7: Unread Notifications (Left 5 cols) + Quick Links (Right 7 cols) */}
+      {(visibleWidgets.has("activity-approvals-inbox") || visibleWidgets.has("quick-links")) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3">
           {visibleWidgets.has("activity-approvals-inbox") && (
-            <WidgetActivityApprovalsInbox
-              recentActivities={data.recentActivities}
-              pendingApprovals={data.pendingApprovals ?? []}
-              unreadNotifications={data.unreadNotifications ?? []}
-            />
+            <div className={visibleWidgets.has("quick-links") ? "lg:col-span-5" : "lg:col-span-12"}>
+              <WidgetUnreadNotifications
+                schoolSlug={data.school.slug}
+                unreadNotifications={data.unreadNotifications ?? []}
+              />
+            </div>
+          )}
+          {visibleWidgets.has("quick-links") && (
+            <div
+              className={
+                visibleWidgets.has("activity-approvals-inbox") ? "lg:col-span-7" : "lg:col-span-12"
+              }
+            >
+              <WidgetQuickLinks
+                schoolSlug={data.school.slug}
+                userRole={user.role}
+                entitlements={entitlements}
+              />
+            </div>
           )}
         </div>
       )}

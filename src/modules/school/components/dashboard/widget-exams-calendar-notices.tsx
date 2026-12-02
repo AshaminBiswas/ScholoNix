@@ -1,15 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { Award, Bell, Calendar, Lock } from "lucide-react";
+import { Calendar, CalendarDays, FileText, Megaphone, ArrowRight } from "lucide-react";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
-import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
-import type {
-  NoticeItem,
-  SchoolEvent,
-  UpcomingExamWidgetItem,
-} from "@/modules/school/types";
+import type { NoticeItem, SchoolEvent, UpcomingExamWidgetItem } from "@/modules/school/types";
+import { buildSchoolRoute } from "../school-workspace-shell";
 
 interface WidgetExamsCalendarNoticesProps {
   schoolSlug: string;
@@ -17,7 +13,14 @@ interface WidgetExamsCalendarNoticesProps {
   upcomingEvents: SchoolEvent[];
   notices: NoticeItem[];
   entitlements?: EffectiveTenantEntitlements;
+  currentDateLabel?: string;
 }
+
+const EVENT_DOT_COLORS = [
+  "bg-[#22C55E]",
+  "bg-[#7C3AED]",
+  "bg-[#F59E0B]",
+];
 
 export function WidgetExamsCalendarNotices({
   schoolSlug,
@@ -25,151 +28,222 @@ export function WidgetExamsCalendarNotices({
   upcomingEvents,
   notices,
   entitlements,
+  currentDateLabel,
 }: WidgetExamsCalendarNoticesProps) {
-  const [activeTab, setActiveTab] = useState<"exams" | "calendar" | "notices">("exams");
-  const examsEntitled = entitlements ? Boolean(entitlements.modules.examsResults) : true;
+  const examsEnabled = entitlements ? Boolean(entitlements.modules.examsResults) : true;
+  const featuredEvent = upcomingEvents[0];
+
+  // Extract fallback calendar day/month from currentDateLabel when no event is scheduled
+  const parsedDateParts = currentDateLabel?.replace(/,/g, "").trim().split(/\s+/) ?? [];
+  const fallbackWeekday = parsedDateParts[0] || "";
+  const fallbackMonth = featuredEvent?.month || parsedDateParts[1] || "Today";
+  const fallbackDay = featuredEvent?.day || parsedDateParts[2] || "—";
 
   return (
-    <section
-      aria-label="Upcoming examinations, calendar dates, notices and events"
-      className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-2">
-          <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            Exams, Calendar &amp; Notices
-          </h3>
-        </div>
-        <div className="flex items-center gap-3">
-          {examsEntitled && (
-            <Link
-              href={buildSchoolRoute(schoolSlug, "exams")}
-              className="text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
-            >
-              Exams Desk &rarr;
-            </Link>
-          )}
-          <Link
-            href={buildSchoolRoute(schoolSlug, "attendance/calendar")}
-            className="text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
-          >
-            School Calendar &rarr;
-          </Link>
-        </div>
-      </div>
-
-      {/* Micro Tabs */}
-      <div className="flex items-center gap-1 rounded-xl border border-[#DCE0F4] bg-[#F5F7FD] p-1 dark:border-[#272B4D] dark:bg-[#10132C]">
-        {[
-          { id: "exams" as const, label: `Exams (${upcomingExaminations.length})`, icon: Award },
-          { id: "calendar" as const, label: `Events (${upcomingEvents.length})`, icon: Calendar },
-          { id: "notices" as const, label: `Notices (${notices.length})`, icon: Bell },
-        ].map((t) => {
-          const Icon = t.icon;
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
-                active
-                  ? "bg-white text-[#4F27E8] shadow-xs dark:bg-[#221D4A] dark:text-[#E2D9FF]"
-                  : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9EA4C8] dark:hover:text-[#F3F5FF]"
-              }`}
-            >
-              <Icon className="h-3 w-3" />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-4 space-y-2.5 max-h-56 overflow-y-auto pr-1">
-        {activeTab === "exams" && (
-          <>
-            {!examsEntitled && (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300">
-                <Lock className="h-3.5 w-3.5 shrink-0" />
-                <span>Calendar exam dates visible · Full Gradebook unlocks on Professional+</span>
-              </div>
+    <div className="space-y-2.5 sm:space-y-3">
+      {/* Row 4: Upcoming Examinations (Left) + Calendar & Events (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
+        {/* Card: Upcoming Examinations */}
+        <section
+          aria-label="Upcoming examinations"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                Upcoming Examinations
+              </h2>
+            </div>
+            {examsEnabled && (
+              <Link
+                href={buildSchoolRoute(schoolSlug, "exams")}
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+              >
+                <span>View All</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
             )}
-            {upcomingExaminations.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]">
-                No upcoming examination dates scheduled on the school calendar.
+          </div>
+
+          {!examsEnabled ? (
+            <p className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+              Examinations module is not active for this school.
+            </p>
+          ) : upcomingExaminations.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center dark:border-[#2C3159]">
+              <p className="text-[11.5px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                No upcoming examination schedules created yet.
               </p>
-            ) : (
-              upcomingExaminations.map((ex) => (
-                <div
+              <Link
+                href={buildSchoolRoute(schoolSlug, "exams")}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#663CF6] dark:text-[#A78BFA]"
+              >
+                <span>Schedule Examination</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {upcomingExaminations.slice(0, 3).map((ex) => (
+                <Link
                   key={ex.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-white/85 px-3 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                  href={buildSchoolRoute(schoolSlug, "exams")}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFFB] bg-[#FAF9FE] px-2.5 py-2 transition hover:border-[#C4B5FD] dark:border-[#252A4D] dark:bg-[#181B38]/80 dark:hover:border-[#6D55CE]"
                 >
-                  <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ex.title}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{ex.classScope}</p>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[11.5px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {ex.title}
+                      </p>
+                      {ex.classScope && (
+                        <p className="truncate text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                          {ex.classScope}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <span className="shrink-0 text-[10.5px] font-semibold text-[#4D5072] tabular-nums dark:text-[#B4BDD9]">
                     {ex.date}
                   </span>
-                </div>
-              ))
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Card: Calendar & Events */}
+        <section
+          aria-label="Calendar and events"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                Calendar &amp; Events
+              </h2>
+            </div>
+            <Link
+              href={buildSchoolRoute(schoolSlug, "academics/calendar")}
+              className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+            >
+              <span>View Calendar</span>
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3.5">
+            {/* Highlighted Date Card (matches lavender block in reference) */}
+            <div className="flex sm:flex-col items-center justify-center gap-2 sm:gap-0.5 rounded-xl border border-[#DDD6FE] bg-[#EFEAFF] px-3.5 py-2 sm:min-w-[74px] text-center dark:border-[#3B2E73] dark:bg-[#221A46]">
+              <span className="text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                {fallbackMonth}
+              </span>
+              <span className="text-xl sm:text-2xl font-extrabold leading-tight text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                {fallbackDay}
+              </span>
+              <span className="text-[10.5px] font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                {featuredEvent ? featuredEvent.category : fallbackWeekday || "Campus"}
+              </span>
+            </div>
+
+            {/* Event Timeline List */}
+            {upcomingEvents.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+                No campus events or holidays scheduled yet.
+              </div>
+            ) : (
+              <div className="relative flex-1 space-y-2 pl-4 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-[#E3E6F4] dark:before:bg-[#2C3159]">
+                {upcomingEvents.slice(0, 3).map((ev, index) => (
+                  <div key={ev.id} className="relative flex items-start gap-2">
+                    <span
+                      className={`absolute -left-4 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-[#141731] ${
+                        EVENT_DOT_COLORS[index % EVENT_DOT_COLORS.length]
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11.5px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        {ev.title}
+                      </p>
+                      <p className="truncate text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                        {ev.date} · {ev.time}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
-          </>
-        )}
-
-        {activeTab === "calendar" &&
-          (upcomingEvents.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]">
-              No upcoming events or calendar holidays scheduled.
-            </p>
-          ) : (
-            upcomingEvents.map((ev) => (
-              <div
-                key={ev.id}
-                className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-white/85 px-3 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-[#EDE7FF] text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
-                    <span className="text-xs font-black leading-none">{ev.day}</span>
-                    <span className="text-[9px] font-bold uppercase">{ev.month}</span>
-                  </div>
-                  <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ev.title}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{ev.time}</p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[#F1F3FC] px-2 py-0.5 text-[10px] font-bold text-[#4D5072] dark:bg-[#1C2144] dark:text-[#A3ABD2]">
-                  {ev.category}
-                </span>
-              </div>
-            ))
-          ))}
-
-        {activeTab === "notices" &&
-          (notices.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]">
-              No school notices published yet.
-            </p>
-          ) : (
-            notices.map((n) => (
-              <div
-                key={n.id}
-                className="rounded-xl border border-[#E5E8F5] bg-white/85 px-3 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
-                  <span className="text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
-                    {n.date}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8] line-clamp-2">
-                  {n.summary}
-                </p>
-              </div>
-            ))
-          ))}
+          </div>
+        </section>
       </div>
-    </section>
+
+      {/* Row 5: Full-width Notices & Circulars Card */}
+      <section
+        aria-label="Notices and circulars"
+        className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)]"
+      >
+        <div className="flex items-center justify-between gap-2 pb-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+              <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              Notices &amp; Circulars
+            </h2>
+          </div>
+          <Link
+            href={buildSchoolRoute(schoolSlug, "communications")}
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+          >
+            <span>View All</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {notices.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+            No active notices or circulars published yet.
+          </p>
+        ) : (
+          <div className="divide-y divide-[#F1F3FC] dark:divide-[#202446]">
+            {notices.slice(0, 4).map((notice, index) => (
+              <Link
+                key={notice.id}
+                href={buildSchoolRoute(schoolSlug, "communications")}
+                className="flex items-center justify-between gap-2.5 py-2 first:pt-1 last:pb-0.5 hover:bg-[#FAF8FE]/70 rounded-lg px-1.5 -mx-1.5 transition dark:hover:bg-[#191D3D]/60"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[11.5px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      {notice.title}
+                    </p>
+                    <p className="truncate text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                      {notice.date}
+                      {notice.summary ? ` · ${notice.summary}` : ""}
+                    </p>
+                  </div>
+                </div>
+                {index === 0 && (
+                  <span className="shrink-0 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                    New
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

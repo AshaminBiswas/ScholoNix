@@ -1,0 +1,162 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Award,
+  BarChart3,
+  BookMarked,
+  BookOpen,
+  Building2,
+  Clock,
+  CreditCard,
+  FileCheck2,
+  GraduationCap,
+  HelpCircle,
+  LayoutDashboard,
+  Megaphone,
+  Settings,
+  Sparkles,
+  UserPlus,
+  Users,
+  Bus,
+} from "lucide-react";
+import type { AdmissionsTab } from "@/modules/school/admissions/types";
+
+export type SchoolShellNavKey =
+  | "dashboard"
+  | "admissions"
+  | "academics"
+  | "teachers"
+  | "students"
+  | "parents"
+  | "attendance"
+  | "exams"
+  | "fees"
+  | "communications"
+  | "resources"
+  | "leaderboard"
+  | "documents"
+  | "library"
+  | "transport"
+  | "reports"
+  | "settings"
+  | "staff"
+  | "profile"
+  | "help";
+
+export type SchoolShellSubNavKey =
+  | "staff-directory"
+  | "add-teacher"
+  | "teachers"
+  | "staff-attendance"
+  | "staff-leaves"
+  | "staff-payroll"
+  | "staff-departments"
+  | "staff-organization"
+  | "staff-growth"
+  | "staff-profile";
+
+export type AccordionGroupId = "admissions" | "academics" | "attendance" | "staff" | "settings";
+
+export interface AdmissionsSubItemConfig {
+  label: string;
+  tab: AdmissionsTab;
+}
+
+export const ADMISSIONS_SUB_ITEMS: readonly AdmissionsSubItemConfig[] = [
+  { label: "Overview", tab: "overview" },
+  { label: "Applications", tab: "applications" },
+  { label: "Enquiries", tab: "enquiries" },
+  { label: "Admitted Students", tab: "admitted" },
+  { label: "Admission Settings", tab: "settings" },
+];
+
+export interface AcademicsSubItemConfig {
+  label: string;
+  navKey: "academics" | "teachers" | "students" | "parents" | "timetable" | "calendar";
+  subPath: string;
+  hubNavKey?: "academics" | "teachers" | "students" | "parents";
+}
+
+export const ACADEMICS_SUB_ITEMS: readonly AcademicsSubItemConfig[] = [
+  { label: "Classes & Subjects", navKey: "academics", subPath: "academics", hubNavKey: "academics" },
+  { label: "Teachers", navKey: "teachers", subPath: "teachers", hubNavKey: "teachers" },
+  { label: "Students", navKey: "students", subPath: "students", hubNavKey: "students" },
+  { label: "Parents & Guardians", navKey: "parents", subPath: "parents", hubNavKey: "parents" },
+  { label: "Timetable", navKey: "timetable", subPath: "academics/timetable" },
+  { label: "School Calendar", navKey: "calendar", subPath: "academics/calendar" },
+];
+
+export const ATTENDANCE_SUB_ITEMS = [
+  { label: "Daily Attendance", subPath: "attendance" },
+  { label: "Correction Requests", subPath: "attendance/corrections" },
+  { label: "Monthly Reports", subPath: "attendance/reports" },
+  { label: "Attendance Calendar", subPath: "attendance/calendar" },
+  { label: "Attendance Settings", subPath: "attendance/settings" },
+] as const;
+
+export const STAFF_SUB_ITEMS: ReadonlyArray<{
+  label: string;
+  key: SchoolShellSubNavKey;
+  subPath: string;
+  badge?: string;
+}> = [
+  { label: "Staff Directory", key: "staff-directory", subPath: "staff" },
+  { label: "Add Teachers", key: "add-teacher", subPath: "teachers/new", badge: "Wizard" },
+  { label: "Teachers Directory", key: "teachers", subPath: "teachers" },
+  { label: "Staff Attendance", key: "staff-attendance", subPath: "staff/attendance" },
+  { label: "Leave Requests", key: "staff-leaves", subPath: "staff/leaves" },
+  { label: "Payroll & Payslips", key: "staff-payroll", subPath: "staff/payroll" },
+  { label: "Departments & Shifts", key: "staff-departments", subPath: "staff/departments" },
+];
+
+export const SETTINGS_SUB_ITEMS = [
+  { label: "School Profile & Logo", subPath: "settings?tab=profile" },
+  { label: "Academic Defaults", subPath: "settings?tab=academic" },
+  { label: "Grading Scale", subPath: "settings?tab=grading" },
+  { label: "Roles & Users (RBAC)", subPath: "settings?tab=roles" },
+  { label: "Security & Audit Log", subPath: "settings?tab=security" },
+] as const;
+
+export interface DirectNavItemConfig {
+  navKey: SchoolShellNavKey;
+  label: string;
+  subPath: string;
+  icon: LucideIcon;
+  tone?: "violet" | "sky" | "emerald" | "amber";
+}
+
+export const SHELL_DIRECT_GROUPS = {
+  academicsExtras: [
+    { navKey: "exams", label: "Examinations", subPath: "exams", icon: Award, tone: "violet" },
+    { navKey: "resources", label: "Study Resources", subPath: "resources", icon: BookOpen, tone: "sky" },
+    { navKey: "leaderboard", label: "Leaderboard", subPath: "leaderboard", icon: Sparkles, tone: "amber" },
+  ] satisfies readonly DirectNavItemConfig[],
+  operations: [
+    { navKey: "fees", label: "Finance & Fees", subPath: "fees", icon: CreditCard, tone: "emerald" },
+    { navKey: "communications", label: "Notices & Circulars", subPath: "communications", icon: Megaphone, tone: "violet" },
+    { navKey: "documents", label: "Documents & Certs", subPath: "documents", icon: FileCheck2, tone: "sky" },
+    { navKey: "library", label: "Library", subPath: "library", icon: BookMarked, tone: "amber" },
+    { navKey: "transport", label: "Transport", subPath: "transport", icon: Bus, tone: "emerald" },
+  ] satisfies readonly DirectNavItemConfig[],
+  governance: [
+    { navKey: "reports", label: "Reports", subPath: "reports", icon: BarChart3, tone: "sky" },
+  ] satisfies readonly DirectNavItemConfig[],
+  institutional: [
+    { navKey: "profile", label: "School Profile", subPath: "profile", icon: Building2, tone: "violet" },
+    { navKey: "help", label: "Help Center", subPath: "help", icon: HelpCircle, tone: "sky" },
+  ] satisfies readonly DirectNavItemConfig[],
+};
+
+export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon> = {
+  dashboard: LayoutDashboard,
+  admissions: UserPlus,
+  academics: GraduationCap,
+  attendance: Clock,
+  staff: Users,
+  settings: Settings,
+};
+
+export const PORTAL_LINKS = [
+  { label: "Teacher Portal", subPath: "teacher", key: "portalTeacher" as const },
+  { label: "Parent Portal", subPath: "parent", key: "portalParent" as const },
+  { label: "Student Portal", subPath: "student", key: "portalStudent" as const },
+] as const;

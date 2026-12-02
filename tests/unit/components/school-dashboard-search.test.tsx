@@ -125,7 +125,7 @@ describe("SchoolDashboard Ctrl+K search modal filtering", () => {
     const actor = userEvent.setup();
     render(<SchoolDashboard initialData={dashboardData} user={user} />);
 
-    await actor.click(screen.getByRole("button", { name: /Search students, staff, classes, fees/i }));
+    await actor.click(screen.getByRole("button", { name: /Search students, staff, fees, notices/i }));
 
     const dialog = screen.getByRole("dialog", { name: "Search school workspace" });
     const modal = within(dialog);

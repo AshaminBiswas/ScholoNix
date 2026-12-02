@@ -92,14 +92,15 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     const desktopToggle = document.querySelector("#desktop-sidebar-toggle-btn") as HTMLButtonElement;
     expect(desktopToggle).not.toBeNull();
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("true");
+    expect(sidebar?.className).toContain("lg:w-[224px]");
 
     await userActor.click(desktopToggle);
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("false");
-    expect(sidebar?.className).toContain("lg:-translate-x-full");
+    expect(sidebar?.className).toContain("lg:w-[68px]");
 
     await userActor.click(desktopToggle);
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("true");
-    expect(sidebar?.className).toContain("lg:translate-x-0");
+    expect(sidebar?.className).toContain("lg:w-[224px]");
   });
 
   it("renders Admissions as a dropdown closed by default that toggles open on click", async () => {
@@ -330,5 +331,89 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(kpiCard.className).toContain("backdrop-blur-md");
     expect(kpiCard.className).toContain("bg-gradient-to-br");
     expect(screen.getByTestId("kpi-icon").parentElement?.className).toContain("ring-1");
+  });
+
+  it("supports sectioned menu groups, Attendance & Settings accordions, Mini Icon Rail flyouts, Notifications popover & Profile dropdown", async () => {
+    const userActor = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: true,
+          workspace: {
+            notices: [
+              {
+                id: "n-1",
+                title: "Annual Sports Meet Schedule",
+                category: "NOTICE",
+                priority: "IMPORTANT",
+                publishDate: "2026-12-02",
+              },
+            ],
+            summary: { unreadNotifications: 1 },
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    render(
+      <SchoolWorkspaceShell school={school} user={user} activeNav="dashboard" noticeCount={1}>
+        <div>Redesigned Body</div>
+      </SchoolWorkspaceShell>,
+    );
+
+    // 1. Section headers rendered cleanly
+    expect(screen.getByText("Admissions & Growth")).toBeInTheDocument();
+    expect(screen.getByText("Academics & Recognition")).toBeInTheDocument();
+    expect(screen.getByText("Campus Operations")).toBeInTheDocument();
+    expect(screen.getByText("Governance & Settings")).toBeInTheDocument();
+
+    // 2. Attendance & Settings expandable accordions
+    const attToggle = document.querySelector("#attendance-dropdown-btn") as HTMLButtonElement;
+    await userActor.click(attToggle);
+    expect(attToggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "Correction Requests" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/attendance/corrections",
+    );
+
+    const settingsToggle = document.querySelector("#settings-dropdown-btn") as HTMLButtonElement;
+    await userActor.click(settingsToggle);
+    expect(settingsToggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "Security & Audit Log" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/settings?tab=security",
+    );
+
+    // 3. Interactive Notification Bell popover fetches announcements & closes on Escape
+    const notifBtn = document.querySelector("#notifications-dropdown-btn") as HTMLButtonElement;
+    await userActor.click(notifBtn);
+    expect(document.querySelector("#notifications-popover")).not.toBeNull();
+    expect(await screen.findByText("Annual Sports Meet Schedule")).toBeInTheDocument();
+    await userActor.keyboard("{Escape}");
+    expect(document.querySelector("#notifications-popover")).toBeNull();
+
+    // 4. Upgraded User Profile menu shows Security & RBAC shortcuts
+    const profileBtn = document.querySelector("#user-menu-dropdown-btn") as HTMLButtonElement;
+    await userActor.click(profileBtn);
+    expect(document.querySelector("#user-menu-popover")).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: /Security & Password/i }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/settings?tab=security",
+    );
+    expect(screen.getByRole("menuitem", { name: /Roles & Access Control/i }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/settings?tab=roles",
+    );
+    await userActor.keyboard("{Escape}");
+    expect(document.querySelector("#user-menu-popover")).toBeNull();
+
+    // 5. Collapse to 76px Mini Icon Rail and open floating flyout submenu
+    const collapseBtn = document.querySelector("#desktop-sidebar-toggle-btn") as HTMLButtonElement;
+    await userActor.click(collapseBtn);
+    const admissionsRailBtn = document.querySelector("#admissions-dropdown-btn") as HTMLButtonElement;
+    await userActor.click(admissionsRailBtn);
+    expect(document.querySelector("#rail-flyout-admissions")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Admission Settings" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/admissions?tab=settings",
+    );
+
+    fetchSpy.mockRestore();
   });
 });

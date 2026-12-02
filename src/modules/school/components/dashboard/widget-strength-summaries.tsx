@@ -2,10 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { BookOpen, Briefcase, GraduationCap, Users } from "lucide-react";
+import { Users, UserCheck, GraduationCap, Briefcase } from "lucide-react";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
-import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import type { StrengthSummariesData } from "@/modules/school/types";
+import { buildSchoolRoute } from "../school-workspace-shell";
 
 interface WidgetStrengthSummariesProps {
   schoolSlug: string;
@@ -15,6 +15,7 @@ interface WidgetStrengthSummariesProps {
   staffCount: number;
   strengthSummaries?: StrengthSummariesData;
   entitlements?: EffectiveTenantEntitlements;
+  studentsChangePct?: number;
 }
 
 export function WidgetStrengthSummaries({
@@ -25,101 +26,113 @@ export function WidgetStrengthSummaries({
   staffCount,
   strengthSummaries,
   entitlements,
+  studentsChangePct,
 }: WidgetStrengthSummariesProps) {
-  const sCount = strengthSummaries?.students ?? studentsCount;
-  const pCount = strengthSummaries?.parents ?? parentsCount;
-  const tCount = strengthSummaries?.teachers ?? teachersCount;
-  const stCount = strengthSummaries?.staff ?? staffCount;
+  const students = strengthSummaries?.students ?? studentsCount;
+  const parents = strengthSummaries?.parents ?? parentsCount;
+  const teachers = strengthSummaries?.teachers ?? teachersCount;
+  const staff = strengthSummaries?.staff ?? staffCount;
 
   const cards = [
     {
-      id: "students",
-      label: "Total Students",
-      value: sCount,
-      sub: entitlements
-        ? `Quota: ${entitlements.limits.maxStudents.toLocaleString("en-IN")}`
-        : "Active enrolled",
+      key: "students",
+      label: "Students",
+      srSubtitle: "Enrolled students",
+      count: students,
       href: buildSchoolRoute(schoolSlug, "students"),
-      icon: GraduationCap,
-      boxCls:
-        "border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDE7FF]/75 dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80",
-      iconWrapCls:
-        "bg-[#EDE7FF] text-[#663CF6] ring-[#DDD6FE] dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]",
-    },
-    {
-      id: "parents",
-      label: "Parents & Guardians",
-      value: pCount,
-      sub: "Linked family accounts",
-      href: buildSchoolRoute(schoolSlug, "parents"),
       icon: Users,
-      boxCls:
-        "border-emerald-200/90 bg-gradient-to-br from-white/95 via-emerald-50/70 to-teal-50/60 dark:border-emerald-900/60 dark:from-[#141A2E]/95 dark:via-[#112426]/90 dark:to-[#11292A]/80",
-      iconWrapCls:
-        "bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/70",
+      cardCls:
+        "border-[#E4DDFF] bg-[#F5F2FF] hover:border-[#C4B5FD] dark:border-[#342B6E] dark:bg-[#1B173D]/95 dark:hover:border-[#6D55CE]",
+      iconBoxCls:
+        "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#2A205C] dark:text-[#C4B5FD]",
+      pillText:
+        typeof studentsChangePct === "number" && studentsChangePct !== 0
+          ? `${studentsChangePct > 0 ? "↑ +" : "↓ "}${studentsChangePct}%`
+          : entitlements
+            ? `${entitlements.limits.maxStudents.toLocaleString("en-IN")} cap`
+            : null,
+      pillCls: "text-[#16A34A] dark:text-emerald-400",
     },
     {
-      id: "teachers",
-      label: "Active Teachers",
-      value: tCount,
-      sub: entitlements
-        ? `Quota: ${entitlements.limits.maxTeachers.toLocaleString("en-IN")}`
-        : "Teaching faculty",
+      key: "parents",
+      label: "Parents",
+      srSubtitle: "Linked family accounts",
+      count: parents,
+      href: buildSchoolRoute(schoolSlug, "parents"),
+      icon: UserCheck,
+      cardCls:
+        "border-[#D8E8FF] bg-[#EEF6FF] hover:border-[#93C5FD] dark:border-[#1E3B6E] dark:bg-[#10203A]/95 dark:hover:border-[#3B82F6]",
+      iconBoxCls:
+        "bg-[#E0EEFF] text-[#2563EB] dark:bg-[#17305C] dark:text-[#60A5FA]",
+      pillText: "Linked",
+      pillCls: "text-[#2563EB] dark:text-sky-400",
+    },
+    {
+      key: "teachers",
+      label: "Teachers",
+      srSubtitle: "Faculty members",
+      count: teachers,
       href: buildSchoolRoute(schoolSlug, "teachers"),
-      icon: BookOpen,
-      boxCls:
-        "border-[#BAE6FD]/90 bg-gradient-to-br from-white/95 via-[#F0F8FF]/90 to-[#E0F2FE]/70 dark:border-[#1E476E] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80",
-      iconWrapCls:
-        "bg-[#E0F2FE] text-[#0284C7] ring-[#BAE6FD] dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]",
+      icon: GraduationCap,
+      cardCls:
+        "border-[#FFE5C8] bg-[#FFF6EC] hover:border-[#FDBA74] dark:border-[#5C3A1E] dark:bg-[#2B1D12]/95 dark:hover:border-[#D97706]",
+      iconBoxCls:
+        "bg-[#FFEDD5] text-[#D97706] dark:bg-[#472C16] dark:text-[#FBBF24]",
+      pillText: "Faculty",
+      pillCls: "text-[#D97706] dark:text-amber-400",
     },
     {
-      id: "staff",
-      label: "Total Staff",
-      value: stCount,
-      sub: entitlements
-        ? `Quota: ${entitlements.limits.maxStaff.toLocaleString("en-IN")}`
-        : "Teaching & non-teaching",
+      key: "staff",
+      label: "Staff",
+      srSubtitle: "Total campus personnel",
+      count: staff,
       href: buildSchoolRoute(schoolSlug, "staff"),
       icon: Briefcase,
-      boxCls:
-        "border-[#FDE68A]/90 bg-gradient-to-br from-white/95 via-[#FFFBEB]/90 to-[#FEF3C7]/70 dark:border-amber-900/60 dark:from-[#16172E]/95 dark:via-[#241E14]/90 dark:to-[#2B2316]/80",
-      iconWrapCls:
-        "bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/70",
+      cardCls:
+        "border-[#D1F5DF] bg-[#EFFCF5] hover:border-[#86EFAC] dark:border-[#1E543A] dark:bg-[#10291D]/95 dark:hover:border-[#16A34A]",
+      iconBoxCls:
+        "bg-[#DCFCE7] text-[#16A34A] dark:bg-[#183E2B] dark:text-[#4ADE80]",
+      pillText: "Campus",
+      pillCls: "text-[#16A34A] dark:text-emerald-400",
     },
   ];
 
   return (
     <section
-      aria-label="Student, parent, teacher and staff strength summaries"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      aria-label="Campus strength summaries"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5"
     >
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Link
-            key={card.id}
+            key={card.key}
             href={card.href}
-            className={`group relative overflow-hidden rounded-[20px] border p-5 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(102,60,246,0.12)] ${card.boxCls}`}
+            aria-label={`${card.label}: ${card.count.toLocaleString("en-IN")} (${card.srSubtitle})`}
+            className={`group flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(24,18,77,0.06)] dark:hover:shadow-[0_8px_22px_rgba(3,5,18,0.45)] ${card.cardCls}`}
           >
-            <div className="flex items-center justify-between">
-              <div
-                className={`flex h-11 w-11 items-center justify-center rounded-[12px] ring-1 ${card.iconWrapCls}`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
-              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-bold text-[#4D5072] dark:bg-[#10142C]/80 dark:text-[#A8B0D9]">
-                Live
-              </span>
+            <div
+              className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${card.iconBoxCls}`}
+            >
+              <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-xs font-bold uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
-              {card.label}
-            </p>
-            <h3 className="mt-1 text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
-              {card.value.toLocaleString("en-IN")}
-            </h3>
-            <p className="mt-1 text-[11px] font-medium text-[#5E638B] dark:text-[#9DA6CC]">
-              {card.sub}
-            </p>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[11px] font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                {card.label}
+              </p>
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <p className="text-base sm:text-lg font-extrabold leading-none tracking-tight text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                  {card.count.toLocaleString("en-IN")}
+                </p>
+                {card.pillText && (
+                  <span className={`text-[10px] font-bold leading-none ${card.pillCls}`}>
+                    {card.pillText}
+                  </span>
+                )}
+              </div>
+              <span className="sr-only">{card.srSubtitle}</span>
+            </div>
           </Link>
         );
       })}
