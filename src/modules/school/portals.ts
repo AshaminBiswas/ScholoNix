@@ -233,6 +233,47 @@ export interface StudentPortalPayload {
     roomNumber: string | null;
   }>;
   publishedExamSchedules?: PortalExamScheduleItem[];
+  leaderboardSummary?: {
+    enabled: boolean;
+    periodLabel: string;
+    schoolRank: number | null;
+    classRank: number | null;
+    totalPoints: number;
+    displayName: string;
+    badges: Array<{ code: string; title: string; awardDate: string }>;
+  } | null;
+  issuedCertificates?: Array<{
+    id: string;
+    certificateNumber: string;
+    certificateType: string;
+    title: string;
+    issueDate: string;
+    status: string;
+    pdfUrl: string;
+  }>;
+  studentDocuments?: Array<{
+    id: string;
+    documentTitle: string;
+    category: string;
+    fileName: string | null;
+    verificationStatus: string;
+    uploadedAt: string;
+    downloadUrl: string;
+  }>;
+  studyResources?: Array<{
+    id: string;
+    title: string;
+    resourceType: string;
+    subjectName: string;
+    className: string;
+    sectionName: string;
+    fileName: string | null;
+    fileExtension: string | null;
+    fileSizeBytes: number | null;
+    uploadedByName: string;
+    uploadedAt: string;
+    downloadUrl: string;
+  }>;
   notifications?: PortalNotificationItem[];
   helpdeskRequests?: PortalHelpdeskRequestItem[];
 }
@@ -288,6 +329,47 @@ export interface ParentPortalPayload {
   }>;
   timetableSlots?: StudentPortalPayload["timetableSlots"];
   publishedExamSchedules?: PortalExamScheduleItem[];
+  leaderboardSummary?: {
+    enabled: boolean;
+    periodLabel: string;
+    schoolRank: number | null;
+    classRank: number | null;
+    totalPoints: number;
+    displayName: string;
+    badges: Array<{ code: string; title: string; awardDate: string }>;
+  } | null;
+  issuedCertificates?: Array<{
+    id: string;
+    certificateNumber: string;
+    certificateType: string;
+    title: string;
+    issueDate: string;
+    status: string;
+    pdfUrl: string;
+  }>;
+  studentDocuments?: Array<{
+    id: string;
+    documentTitle: string;
+    category: string;
+    fileName: string | null;
+    verificationStatus: string;
+    uploadedAt: string;
+    downloadUrl: string;
+  }>;
+  studyResources?: Array<{
+    id: string;
+    title: string;
+    resourceType: string;
+    subjectName: string;
+    className: string;
+    sectionName: string;
+    fileName: string | null;
+    fileExtension: string | null;
+    fileSizeBytes: number | null;
+    uploadedByName: string;
+    uploadedAt: string;
+    downloadUrl: string;
+  }>;
   notifications?: PortalNotificationItem[];
   helpdeskRequests?: PortalHelpdeskRequestItem[];
 }

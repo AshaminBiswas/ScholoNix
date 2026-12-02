@@ -61,6 +61,17 @@ export type Permission =
   | "fees:write"
   | "exams:read"
   | "exams:write"
+  | "notices:read"
+  | "notices:write"
+  | "resources:read"
+  | "resources:write"
+  | "leaderboard:read"
+  | "leaderboard:write"
+  | "leaderboard:settings"
+  | "documents:read"
+  | "documents:write"
+  | "certificates:read"
+  | "certificates:write"
   | "reports:view"
   | "audit:view";
 
@@ -112,6 +123,17 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "fees:write",
   "exams:read",
   "exams:write",
+  "notices:read",
+  "notices:write",
+  "resources:read",
+  "resources:write",
+  "leaderboard:read",
+  "leaderboard:write",
+  "leaderboard:settings",
+  "documents:read",
+  "documents:write",
+  "certificates:read",
+  "certificates:write",
   "reports:view",
   "audit:view",
 ];
@@ -131,6 +153,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "attendance:write",
     "exams:read",
     "exams:write",
+    "notices:read",
+    "resources:read",
+    "resources:write",
+    "leaderboard:read",
+    "leaderboard:write",
+    "documents:read",
+    "certificates:read",
     "reports:view",
   ],
   ACCOUNTANT: [
@@ -145,6 +174,11 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "staff:export",
     "fees:read",
     "fees:write",
+    "notices:read",
+    "resources:read",
+    "leaderboard:read",
+    "documents:read",
+    "certificates:read",
     "reports:view",
   ],
   STAFF: [
@@ -169,11 +203,20 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "attendance:read",
     "fees:read",
     "fees:write",
+    "notices:read",
+    "notices:write",
+    "resources:read",
+    "resources:write",
+    "leaderboard:read",
+    "documents:read",
+    "documents:write",
+    "certificates:read",
+    "certificates:write",
     "reports:view",
   ],
-  STUDENT: ["attendance:read", "exams:read", "fees:read"],
-  GUARDIAN: ["parents:read", "attendance:read", "exams:read", "fees:read"],
-  PARENT: ["parents:read", "attendance:read", "exams:read", "fees:read"],
+  STUDENT: ["attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read"],
+  GUARDIAN: ["parents:read", "attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read"],
+  PARENT: ["parents:read", "attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read"],
 };
 
 export interface AuthUser {

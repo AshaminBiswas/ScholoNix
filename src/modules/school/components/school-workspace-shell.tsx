@@ -33,6 +33,8 @@ import {
   Loader2,
   Building2,
   Award,
+  BookOpen,
+  FileCheck2,
 } from "lucide-react";
 
 import type { AdmissionsTab } from "@/modules/school/admissions/types";
@@ -76,6 +78,10 @@ interface SchoolWorkspaceShellProps {
     | "attendance"
     | "exams"
     | "fees"
+    | "communications"
+    | "resources"
+    | "leaderboard"
+    | "documents"
     | "staff"
     | "profile"
     | "help";
@@ -163,6 +169,10 @@ export function SchoolWorkspaceShell({
       buildSchoolRoute(school.slug, "staff"),
       buildSchoolRoute(school.slug, "teachers/new"),
       buildSchoolRoute(school.slug, "teachers"),
+      buildSchoolRoute(school.slug, "communications"),
+      buildSchoolRoute(school.slug, "resources"),
+      buildSchoolRoute(school.slug, "leaderboard"),
+      buildSchoolRoute(school.slug, "documents"),
     ];
     for (const target of routesToWarm) {
       router.prefetch(target);
@@ -942,9 +952,136 @@ export function SchoolWorkspaceShell({
                 />
               </Link>
 
+              <Link
+                href={buildSchoolRoute(school.slug, "communications")}
+                onMouseEnter={() => {
+                  if (activeNav !== "communications" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "communications"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "communications" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "communications"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "communications") setNavigatingNav("communications");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "communications" || navigatingNav === "communications"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Megaphone className="h-4 w-4" aria-hidden="true" />
+                  <span>Notices &amp; Circulars</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "communications" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <Link
+                href={buildSchoolRoute(school.slug, "resources")}
+                onMouseEnter={() => {
+                  if (activeNav !== "resources" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "resources"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "resources" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "resources"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "resources") setNavigatingNav("resources");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "resources" || navigatingNav === "resources"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  <span>Study Resources</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "resources" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <Link
+                href={buildSchoolRoute(school.slug, "leaderboard")}
+                onMouseEnter={() => {
+                  if (activeNav !== "leaderboard" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "leaderboard"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "leaderboard" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "leaderboard"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "leaderboard") setNavigatingNav("leaderboard");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "leaderboard" || navigatingNav === "leaderboard"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>Leaderboard</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "leaderboard" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <Link
+                href={buildSchoolRoute(school.slug, "documents")}
+                onMouseEnter={() => {
+                  if (activeNav !== "documents" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "documents"));
+                  }
+                }}
+                onFocus={() => {
+                  if (activeNav !== "documents" && typeof router.prefetch === "function") {
+                    router.prefetch(buildSchoolRoute(school.slug, "documents"));
+                  }
+                }}
+                onClick={() => {
+                  setMobileSidebarOpen(false);
+                  if (activeNav !== "documents") setNavigatingNav("documents");
+                }}
+                className={`flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-xs font-bold transition ${
+                  activeNav === "documents" || navigatingNav === "documents"
+                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
+                    : "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Documents &amp; Certs</span>
+                </div>
+                <ChevronRight
+                  className={`h-3 w-3 ${activeNav === "documents" ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"}`}
+                  aria-hidden="true"
+                />
+              </Link>
+
               {[
                 { icon: Calendar, label: "Timetable" },
-                { icon: Megaphone, label: "Marketing", badge: "New" },
                 { icon: MessageSquare, label: "Communication" },
                 { icon: BarChart3, label: "Reports" },
                 { icon: Settings, label: "Settings" },
@@ -961,14 +1098,7 @@ export function SchoolWorkspaceShell({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{item.label}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      {item.badge && (
-                        <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[9px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
-                          {item.badge}
-                        </span>
-                      )}
-                      <ChevronRight className="h-3 w-3 text-[#CAD0EB] dark:text-[#4C5582]" aria-hidden="true" />
-                    </div>
+                    <ChevronRight className="h-3 w-3 text-[#CAD0EB] dark:text-[#4C5582]" aria-hidden="true" />
                   </button>
                 );
               })}

@@ -9,6 +9,7 @@ import { ADMISSION_STATUS_META } from "@/modules/school/admissions/types";
 import type { SchoolDashboardData } from "@/modules/school/types";
 import { admissionsRepository } from "./admissions-repository";
 import { roundToOneDecimal } from "./admissions-analytics";
+import { communicationStore } from "./communication-store";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 
 function getCurrentAcademicSession(): SchoolDashboardData["academicSession"] {
@@ -486,13 +487,29 @@ async function buildLiveDashboardData(
             badgeText: "text-[#5B21B6] dark:text-[#C4B5FD]",
           };
         });
-        base.notices = agg.calendarEvents.slice(0, 4).map((e) => ({
+        const commsState = await communicationStore.getState(school.id).catch(() => null);
+        const publishedCirculars = (commsState?.notices ?? []).filter(
+          (n) => n.status === "PUBLISHED",
+        );
+        const eventNotices = agg.calendarEvents.slice(0, 4).map((e) => ({
           id: e.id,
           title: e.title,
           summary: e.description || `${e.eventType} scheduled`,
           date: formatSafeIstDate(e.startDate.toISOString(), false),
-          iconType: e.eventType === "EXAM" ? "calendar" : "bell",
+          iconType: (e.eventType === "EXAM" ? "calendar" : "bell") as "calendar" | "bell",
         }));
+        const circularNotices = publishedCirculars.slice(0, 4).map((c) => ({
+          id: c.id,
+          title: `${c.isPinned ? "[Pinned] " : ""}${c.title}`,
+          summary: c.body.slice(0, 120),
+          date: c.publishDate,
+          iconType: "bell" as const,
+        }));
+        base.notices = [...circularNotices, ...eventNotices].slice(0, 6);
+        base.communicationSummary = {
+          ...base.communicationSummary,
+          noticesSent: publishedCirculars.length,
+        };
 
         // Pending approvals & unread notifications
         const approvals: NonNullable<SchoolDashboardData["pendingApprovals"]> = [];

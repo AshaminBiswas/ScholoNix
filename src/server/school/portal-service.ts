@@ -10,6 +10,10 @@ import { attendanceService } from "@/server/school/attendance-service";
 import { examsService } from "@/server/school/exams-service";
 import { feesService } from "@/server/school/fees-service";
 import { portalCoreStore } from "@/server/school/portal-core-store";
+import { communicationService } from "@/server/school/communication-service";
+import { resourceService } from "@/server/school/resource-service";
+import { leaderboardService } from "@/server/school/leaderboard-service";
+import { documentsService } from "@/server/school/documents-service";
 import { teacherRepository } from "@/server/school/teacher-repository";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
@@ -357,6 +361,7 @@ async function buildPortalEnrichment(params: {
   actor: PortalActorContext;
   studentId: string | null;
   className: string | null;
+  sectionName?: string | null;
   baseExamResults: StudentPortalPayload["examResults"];
   baseFeeSummary: StudentPortalPayload["feeSummary"];
 }): Promise<{
@@ -364,10 +369,23 @@ async function buildPortalEnrichment(params: {
   publishedExamSchedules: PortalExamScheduleItem[];
   examResults: StudentPortalPayload["examResults"];
   feeSummary: StudentPortalPayload["feeSummary"];
+  studyResources: NonNullable<StudentPortalPayload["studyResources"]>;
+  leaderboardSummary: StudentPortalPayload["leaderboardSummary"];
+  issuedCertificates: NonNullable<StudentPortalPayload["issuedCertificates"]>;
+  studentDocuments: NonNullable<StudentPortalPayload["studentDocuments"]>;
   notifications: NonNullable<StudentPortalPayload["notifications"]>;
   helpdeskRequests: NonNullable<StudentPortalPayload["helpdeskRequests"]>;
 }> {
-  const [schoolInfo, examsWs, feesWs, coreFeed] = await Promise.all([
+  const [
+    schoolInfo,
+    examsWs,
+    feesWs,
+    coreFeed,
+    noticeFeed,
+    rawStudyResources,
+    leaderboardSummary,
+    docsBundle,
+  ] = await Promise.all([
     resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
     examsService
       .getWorkspace(
@@ -399,6 +417,39 @@ async function buildPortalEnrichment(params: {
       userId: params.actor.userId,
       isLeadership: isSchoolLeadership(params.actor.role),
     }),
+    communicationService
+      .getPublishedNoticesForPortalViewer({
+        schoolId: params.actor.schoolId,
+        userId: params.actor.userId,
+        viewerRole: isSchoolLeadership(params.actor.role) ? "STUDENT" : params.actor.role,
+        viewerClasses: params.className
+          ? [{ className: params.className, sectionName: params.sectionName ?? "A" }]
+          : [],
+      })
+      .catch(() => ({ notices: [], inAppNotifications: [] })),
+    params.className
+      ? resourceService
+          .getResourcesForPortalViewer({
+            schoolId: params.actor.schoolId,
+            assignedClasses: [
+              { className: params.className, sectionName: params.sectionName ?? "A" },
+            ],
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    leaderboardService
+      .getStudentPortalSummary({
+        schoolId: params.actor.schoolId,
+        studentId: params.studentId,
+        viewerRole: isSchoolLeadership(params.actor.role) ? "STUDENT" : params.actor.role,
+      })
+      .catch(() => null),
+    documentsService
+      .getStudentPortalBundle({
+        schoolId: params.actor.schoolId,
+        studentId: params.studentId,
+      })
+      .catch(() => ({ issuedCertificates: [], studentDocuments: [] })),
   ]);
 
   // Published Exam Schedules matching student's class (or ALL)
@@ -480,7 +531,34 @@ async function buildPortalEnrichment(params: {
     publishedExamSchedules,
     examResults,
     feeSummary,
-    notifications: coreFeed.notifications,
+    leaderboardSummary,
+    issuedCertificates: docsBundle.issuedCertificates,
+    studentDocuments: docsBundle.studentDocuments,
+    studyResources: rawStudyResources.map((r) => ({
+      id: r.id,
+      title: r.title,
+      resourceType: r.resourceType,
+      subjectName: r.subjectName,
+      className: r.className,
+      sectionName: r.sectionName,
+      fileName: r.fileName,
+      fileExtension: r.fileExtension,
+      fileSizeBytes: r.fileSizeBytes,
+      uploadedByName: r.uploadedByName,
+      uploadedAt: r.uploadedAt,
+      downloadUrl: `/api/school/resources/${encodeURIComponent(r.id)}/download`,
+    })),
+    notifications: [
+      ...noticeFeed.inAppNotifications.map((n) => ({
+        id: n.id,
+        title: n.title,
+        message: n.message,
+        category: n.category,
+        createdAt: n.createdAt,
+        isRead: n.isRead,
+      })),
+      ...coreFeed.notifications,
+    ].slice(0, 20),
     helpdeskRequests: coreFeed.helpdeskRequests,
   };
 }
@@ -690,46 +768,58 @@ async function buildTeacherOperationalEnrichment(params: {
     params.subjects,
   );
 
-  const [schoolInfo, studentSnap, attWs, examsWs, coreFeed, leaveRequests] = await Promise.all([
-    resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
-    studentRepository.getSnapshot(params.actor.schoolId).catch(() => null),
-    attendanceService
-      .getWorkspace(
-        {
+  const [schoolInfo, studentSnap, attWs, examsWs, coreFeed, leaveRequests, commsNotices] =
+    await Promise.all([
+      resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
+      studentRepository.getSnapshot(params.actor.schoolId).catch(() => null),
+      attendanceService
+        .getWorkspace(
+          {
+            userId: params.actor.userId,
+            userName: params.actor.userName,
+            userEmail: params.actor.email,
+            userPhone: params.actor.phone,
+            role: params.actor.role,
+            schoolId: params.actor.schoolId,
+            schoolSlug: params.actor.schoolSlug,
+            schoolName: params.actor.schoolName,
+          },
+          attendanceDate,
+        )
+        .catch(() => null),
+      examsService
+        .getWorkspace({
           userId: params.actor.userId,
           userName: params.actor.userName,
           userEmail: params.actor.email,
-          userPhone: params.actor.phone,
           role: params.actor.role,
           schoolId: params.actor.schoolId,
           schoolSlug: params.actor.schoolSlug,
           schoolName: params.actor.schoolName,
-        },
-        attendanceDate,
-      )
-      .catch(() => null),
-    examsService
-      .getWorkspace({
-        userId: params.actor.userId,
-        userName: params.actor.userName,
-        userEmail: params.actor.email,
-        role: params.actor.role,
+        })
+        .catch(() => null),
+      portalCoreStore.getFeedForUser({
         schoolId: params.actor.schoolId,
-        schoolSlug: params.actor.schoolSlug,
-        schoolName: params.actor.schoolName,
-      })
-      .catch(() => null),
-    portalCoreStore.getFeedForUser({
-      schoolId: params.actor.schoolId,
-      userId: params.actor.userId,
-      isLeadership: params.isPreviewMode,
-    }),
-    portalCoreStore.listTeacherLeaveRequests({
-      schoolId: params.actor.schoolId,
-      teacherId: params.teacherId,
-      isLeadership: params.isPreviewMode,
-    }),
-  ]);
+        userId: params.actor.userId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listTeacherLeaveRequests({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      communicationService
+        .getPublishedNoticesForPortalViewer({
+          schoolId: params.actor.schoolId,
+          userId: params.actor.userId,
+          viewerRole: params.isPreviewMode ? "TEACHER" : params.actor.role,
+          viewerClasses: params.classAssignments.map((a) => ({
+            className: a.className,
+            sectionName: a.sectionName ?? null,
+          })),
+        })
+        .catch(() => ({ notices: [], inAppNotifications: [] })),
+    ]);
 
   const rosterByStudentId = new Map<string, TeacherRosterStudentItem>();
   for (const linked of params.linkedStudents) {
@@ -853,6 +943,13 @@ async function buildTeacherOperationalEnrichment(params: {
     }));
 
   const notices: TeacherNoticeItem[] = [
+    ...commsNotices.notices.slice(0, 8).map((n) => ({
+      id: n.id,
+      title: `${n.isPinned ? "[Pinned] " : ""}${n.title} (${n.circularNumber})`,
+      body: n.body,
+      date: n.publishDate,
+      type: n.category,
+    })),
     ...coreFeed.notifications.slice(0, 6).map((n) => ({
       id: n.id,
       title: n.title,
@@ -869,6 +966,18 @@ async function buildTeacherOperationalEnrichment(params: {
     })),
   ];
 
+  const notifications = [
+    ...commsNotices.inAppNotifications.map((n) => ({
+      id: n.id,
+      title: n.title,
+      message: n.message,
+      category: n.category,
+      createdAt: n.createdAt,
+      isRead: n.isRead,
+    })),
+    ...coreFeed.notifications,
+  ].slice(0, 20);
+
   return {
     schoolInfo,
     rosterStudents,
@@ -877,7 +986,7 @@ async function buildTeacherOperationalEnrichment(params: {
     assignedExamPapers,
     existingExamMarks,
     notices,
-    notifications: coreFeed.notifications,
+    notifications,
     leaveRequests,
   };
 }
@@ -1013,6 +1122,7 @@ export const portalService = {
         actor,
         studentId: student.id,
         className: student.currentGrade,
+        sectionName: student.currentSection || "A",
         baseExamResults,
         baseFeeSummary: emptyFeeSummary(),
       });
@@ -1047,6 +1157,10 @@ export const portalService = {
         })),
         examResults: enrichment.examResults,
         publishedExamSchedules: enrichment.publishedExamSchedules,
+        leaderboardSummary: enrichment.leaderboardSummary,
+        issuedCertificates: enrichment.issuedCertificates,
+        studentDocuments: enrichment.studentDocuments,
+        studyResources: enrichment.studyResources,
         feeSummary: enrichment.feeSummary,
         notices: visibleEvents.map((ev) => ({
           id: ev.id,
@@ -1127,6 +1241,7 @@ export const portalService = {
           actor,
           studentId: student.id,
           className: student.currentGrade,
+          sectionName: student.currentSection || "A",
           baseExamResults: subDetails.examResults,
           baseFeeSummary: subDetails.feeSummary,
         });
@@ -1152,6 +1267,10 @@ export const portalService = {
           homework: subDetails.homework,
           examResults: enrichment.examResults,
           publishedExamSchedules: enrichment.publishedExamSchedules,
+          leaderboardSummary: enrichment.leaderboardSummary,
+          issuedCertificates: enrichment.issuedCertificates,
+          studentDocuments: enrichment.studentDocuments,
+          studyResources: enrichment.studyResources,
           feeSummary: enrichment.feeSummary,
           notices: subDetails.notices,
           timetableSlots: subDetails.timetableSlots,
@@ -1280,6 +1399,7 @@ export const portalService = {
         actor,
         studentId: selectedStudentRecord?.id ?? null,
         className: selectedStudentRecord?.currentGrade ?? null,
+        sectionName: selectedStudentRecord?.currentSection ?? "A",
         baseExamResults: (dossier?.examResults ?? []).map((e) => ({
           id: e.id,
           term: e.term,
@@ -1358,6 +1478,10 @@ export const portalService = {
           : emptyAttendanceSummary(),
         examResults: enrichment.examResults,
         publishedExamSchedules: enrichment.publishedExamSchedules,
+        leaderboardSummary: enrichment.leaderboardSummary,
+        issuedCertificates: enrichment.issuedCertificates,
+        studentDocuments: enrichment.studentDocuments,
+        studyResources: enrichment.studyResources,
         homework: (dossier?.homeworkItems ?? []).map((h) => ({
           id: h.id,
           subject: h.subject,
@@ -1490,6 +1614,7 @@ export const portalService = {
           actor,
           studentId: activeLink.student.id,
           className: activeLink.student.currentGrade,
+          sectionName: activeLink.student.currentSection || "A",
           baseExamResults: subDetails.examResults,
           baseFeeSummary: subDetails.feeSummary,
         });
@@ -1519,6 +1644,10 @@ export const portalService = {
           attendanceSummary: subDetails.attendanceSummary,
           examResults: enrichment.examResults,
           publishedExamSchedules: enrichment.publishedExamSchedules,
+          leaderboardSummary: enrichment.leaderboardSummary,
+          issuedCertificates: enrichment.issuedCertificates,
+          studentDocuments: enrichment.studentDocuments,
+          studyResources: enrichment.studyResources,
           homework: subDetails.homework,
           feeSummary: enrichment.feeSummary,
           communications: commRows.map((c) => ({

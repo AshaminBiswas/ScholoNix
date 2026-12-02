@@ -17,10 +17,13 @@ import {
 import type { StudentPortalPayload } from "@/modules/school/portals";
 import { PortalTimetableWidget } from "./portal-events-timetable-widgets";
 import {
+  PortalDocumentsAndCertificatesCard,
   PortalExamScheduleCard,
   PortalFeeReceiptsCard,
+  PortalLeaderboardSummaryCard,
   PortalNotificationsAndHelpdeskPanel,
   PortalSchoolInfoBanner,
+  PortalStudyResourcesCard,
 } from "./portal-core-widgets";
 
 const CARD =
@@ -306,6 +309,15 @@ export function StudentPortalView({
         <PortalExamScheduleCard schedules={data.publishedExamSchedules ?? []} />
 
         <PortalFeeReceiptsCard feeSummary={data.feeSummary} />
+
+        <PortalStudyResourcesCard resources={data.studyResources ?? []} />
+
+        <PortalLeaderboardSummaryCard summary={data.leaderboardSummary} />
+
+        <PortalDocumentsAndCertificatesCard
+          certificates={data.issuedCertificates ?? []}
+          documents={data.studentDocuments ?? []}
+        />
       </div>
 
       <PortalNotificationsAndHelpdeskPanel

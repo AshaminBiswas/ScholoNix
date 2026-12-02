@@ -184,6 +184,181 @@ export function PortalFeeReceiptsCard({
   );
 }
 
+export function PortalLeaderboardSummaryCard({
+  summary,
+}: {
+  summary?: StudentPortalPayload["leaderboardSummary"];
+}) {
+  if (!summary || !summary.enabled) return null;
+  return (
+    <section className={CARD}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <CalendarClock className="h-4 w-4 text-amber-500 dark:text-amber-400" aria-hidden="true" />
+          <span>Recognition &amp; Leaderboard · {summary.periodLabel}</span>
+        </h2>
+        <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          {summary.totalPoints} pts
+        </span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+        <div className={SUBTLE}>
+          <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+            School Rank
+          </span>
+          <p className="mt-1 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            {summary.schoolRank ? `#${summary.schoolRank}` : "Class Only"}
+          </p>
+        </div>
+        <div className={SUBTLE}>
+          <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+            Class Rank
+          </span>
+          <p className="mt-1 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            {summary.classRank ? `#${summary.classRank}` : "—"}
+          </p>
+        </div>
+      </div>
+      {summary.badges.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {summary.badges.map((b, idx) => (
+            <span
+              key={`${b.code}-${idx}`}
+              className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+            >
+              {b.title}
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function PortalDocumentsAndCertificatesCard({
+  certificates = [],
+  documents = [],
+}: {
+  certificates?: NonNullable<StudentPortalPayload["issuedCertificates"]>;
+  documents?: NonNullable<StudentPortalPayload["studentDocuments"]>;
+}) {
+  return (
+    <section className={CARD}>
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <FileDown className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <span>
+          Documents &amp; Certificates ({certificates.length + documents.length})
+        </span>
+      </h2>
+      {certificates.length === 0 && documents.length === 0 ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          Issued Bonafide/Character/Transfer certificates and verified student documents appear here.
+        </p>
+      ) : (
+        <div className="mt-4 space-y-2">
+          {certificates.map((cert) => (
+            <div
+              key={cert.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+            >
+              <div>
+                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  {cert.title}{" "}
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    {cert.certificateNumber}
+                  </span>
+                </p>
+                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  Issued {cert.issueDate} · {cert.certificateType}
+                </p>
+              </div>
+              <a
+                href={cert.pdfUrl}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
+              >
+                <FileDown className="h-3 w-3" aria-hidden="true" />
+                PDF
+              </a>
+            </div>
+          ))}
+          {documents.map((doc) => (
+            <div
+              key={doc.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+            >
+              <div>
+                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  {doc.documentTitle}
+                </p>
+                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  {doc.category} · {doc.verificationStatus}
+                </p>
+              </div>
+              <a
+                href={doc.downloadUrl}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+              >
+                <FileDown className="h-3 w-3" aria-hidden="true" />
+                Download
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function PortalStudyResourcesCard({
+  resources = [],
+}: {
+  resources?: NonNullable<StudentPortalPayload["studyResources"]>;
+}) {
+  return (
+    <section className={CARD}>
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <FileDown className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+        <span>Study Materials &amp; Resources ({resources.length})</span>
+      </h2>
+      {resources.length === 0 ? (
+        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          No study materials assigned to your class yet.
+        </p>
+      ) : (
+        <div className="mt-4 space-y-2">
+          {resources.slice(0, 6).map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+            >
+              <div>
+                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  {item.title}{" "}
+                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    {item.resourceType}
+                  </span>
+                </p>
+                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  {item.subjectName} · {item.className}
+                  {item.fileExtension ? ` · .${item.fileExtension}` : ""} ·{" "}
+                  {new Date(item.uploadedAt).toLocaleDateString("en-IN")}
+                </p>
+              </div>
+              <a
+                href={item.downloadUrl}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
+              >
+                <FileDown className="h-3 w-3" aria-hidden="true" />
+                Download
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function PortalNotificationsAndHelpdeskPanel({
   portalType,
   studentId,

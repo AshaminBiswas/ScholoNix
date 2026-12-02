@@ -18,9 +18,11 @@ import {
   PortalUpcomingEventsWidget,
 } from "./portal-events-timetable-widgets";
 import {
+  PortalDocumentsAndCertificatesCard,
   PortalExamScheduleCard,
   PortalNotificationsAndHelpdeskPanel,
   PortalSchoolInfoBanner,
+  PortalStudyResourcesCard,
 } from "./portal-core-widgets";
 
 const CARD =
@@ -278,6 +280,13 @@ export function ParentPortalView({
             />
 
             <PortalExamScheduleCard schedules={data.publishedExamSchedules ?? []} />
+
+            <PortalStudyResourcesCard resources={data.studyResources ?? []} />
+
+            <PortalDocumentsAndCertificatesCard
+              certificates={data.issuedCertificates ?? []}
+              documents={data.studentDocuments ?? []}
+            />
 
             <section className={`${CARD} lg:col-span-2`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
