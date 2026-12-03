@@ -141,6 +141,13 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
 
     await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
+    expect(screen.queryByText(/Admitted Cohort & Fees/i)).toBeNull();
+    expect(screen.queryByText(/Archive & Audit History/i)).toBeNull();
+    expect(screen.queryByText(/Open Transfer Certificates/i)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Admitted Students" })).toBeNull();
+    expect(
+      screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
+    ).toBeNull();
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
@@ -213,6 +220,13 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
 
     await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
     expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
+    expect(screen.queryByText(/Admitted Cohort & Fees/i)).toBeNull();
+    expect(screen.queryByText(/Archive & Audit History/i)).toBeNull();
+    expect(screen.queryByText(/Open Transfer Certificates/i)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Admitted Students" })).toBeNull();
+    expect(
+      screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
+    ).toBeNull();
     expect(
       primaryNav.getByRole("link", { name: "Student Archive & History" }).getAttribute("aria-current"),
     ).toBe("page");

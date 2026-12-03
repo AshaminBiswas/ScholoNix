@@ -272,17 +272,9 @@ export function AdmittedWorkspace({
 
   return (
     <div className="space-y-4">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            Admitted Students
-          </h2>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
-            View and manage all confirmed admissions for the selected academic year.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Action Bar */}
+      {(canWrite || canExport) && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {canWrite && (
             <>
               <button
@@ -311,7 +303,7 @@ export function AdmittedWorkspace({
             </button>
           )}
         </div>
-      </div>
+      )}
 
       {/* 5 Sub-tabs Bar */}
       <div className="flex flex-wrap gap-2 rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-1.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">

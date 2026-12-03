@@ -58,13 +58,6 @@ export function AdmittedReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#6366F1] p-5 text-white shadow-sm">
-        <h3 className="text-base font-extrabold">Admitted Students Reports &amp; Exports</h3>
-        <p className="text-xs text-violet-100 mt-0.5">
-          Audit seat utilization, document verification readiness, and fee collection across all grades.
-        </p>
-      </div>
-
       {canExport && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[

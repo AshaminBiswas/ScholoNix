@@ -1,26 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  Archive,
-  Clock,
-  GraduationCap,
-  IdCard,
-  Printer,
-  Search,
-  UserCheck,
-  UserMinus,
-} from "lucide-react";
+import { IdCard, Printer, Search } from "lucide-react";
 import type {
-  AdmissionActivityRecord,
   AdmissionApplicationRecord,
   AdmissionsOverviewData,
 } from "@/modules/school/admissions/types";
 import type { StudentRecord, StudentWorkspaceSnapshot } from "@/modules/students/types";
 import { StudentIdCardsModal } from "@/modules/students/components/student-modals";
 import { AdmittedWorkspace } from "./admitted/admitted-workspace";
-import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import {
   buildFallbackStudentSettings,
   mapApplicationToIdCardStudent,
@@ -202,8 +190,6 @@ export function SisArchiveAndHistoryTab({
   schoolName,
   schoolSlug,
   admissionsData,
-  studentSnapshot,
-  activities,
   onRefreshOverview,
   onViewStudent,
   onEditStudent,
@@ -212,153 +198,30 @@ export function SisArchiveAndHistoryTab({
   schoolName: string;
   schoolSlug: string;
   admissionsData: AdmissionsOverviewData;
-  studentSnapshot?: StudentWorkspaceSnapshot | null;
-  activities: AdmissionActivityRecord[];
   onRefreshOverview: () => Promise<void>;
   onViewStudent: (stu: AdmissionApplicationRecord) => void;
   onEditStudent: (stu: AdmissionApplicationRecord) => void;
   onShowToast: (type: "success" | "error", text: string) => void;
 }) {
-  const [subMode, setSubMode] = useState<"lifecycle" | "admitted">("admitted");
-
-  const lifecycleRecords = useMemo(() => {
-    const enrolled = studentSnapshot?.students ?? [];
-    const inactive = enrolled.filter(
-      (s) => s.status === "WITHDRAWN" || s.status === "INACTIVE" || s.status === "TRANSFERRED",
-    );
-    const alumni = enrolled.filter((s) => s.status === "ALUMNI");
-    return { inactive, alumni };
-  }, [studentSnapshot?.students]);
-
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E3E6F4] bg-white/95 p-2.5 dark:border-[#272B4D] dark:bg-[#141731]/95">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSubMode("admitted")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
-              subMode === "admitted"
-                ? "bg-[#663CF6] text-white shadow-2xs"
-                : "border border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#9DA6CC]"
-            }`}
-          >
-            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Admitted Cohort &amp; Fees ({admissionsData.admittedStudents.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSubMode("lifecycle")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
-              subMode === "lifecycle"
-                ? "bg-[#663CF6] text-white shadow-2xs"
-                : "border border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#9DA6CC]"
-            }`}
-          >
-            <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
-              Archive &amp; Audit History (
-              {lifecycleRecords.inactive.length + lifecycleRecords.alumni.length})
-            </span>
-          </button>
-        </div>
-
-        <Link
-          href={buildSchoolRoute(schoolSlug, "students/transfer")}
-          className="text-[11px] font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
-        >
-          Open Transfer Certificates &rarr;
-        </Link>
-      </div>
-
-      {subMode === "admitted" ? (
-        <AdmittedWorkspace
-          schoolName={schoolName}
-          schoolSlug={schoolSlug}
-          students={admissionsData.admittedStudents}
-          allSubmittedApplicationsCount={admissionsData.kpis.totalApplications.value}
-          ledgers={admissionsData.admittedFeeLedgers ?? []}
-          payments={admissionsData.admittedFeePayments ?? []}
-          settings={admissionsData.settings}
-          activities={admissionsData.activities}
-          availableAcademicYears={admissionsData.availableAcademicYears}
-          availableGrades={admissionsData.availableGrades}
-          canWrite={admissionsData.permissions.canWrite}
-          canVerify={admissionsData.permissions.canVerify}
-          canExport={admissionsData.permissions.canExport}
-          onRefreshOverview={onRefreshOverview}
-          onViewStudent={onViewStudent}
-          onEditStudent={onEditStudent}
-          onShowToast={onShowToast}
-        />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3.5 dark:border-[#272B4D] dark:bg-[#141731]/95 space-y-2.5">
-            <h3 className="flex items-center gap-2 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <UserMinus className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <span>Withdrawn, Transferred &amp; Alumni Archive</span>
-            </h3>
-            {lifecycleRecords.inactive.length + lifecycleRecords.alumni.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D6DBF0] p-4 text-center text-xs text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
-                No archived, withdrawn, or graduated alumni student records yet.
-              </p>
-            ) : (
-              <div className="space-y-1.5">
-                {[...lifecycleRecords.inactive, ...lifecycleRecords.alumni].map((stu) => (
-                  <Link
-                    key={stu.id}
-                    href={buildSchoolRoute(
-                      schoolSlug,
-                      `students/profile/${encodeURIComponent(stu.id)}`,
-                    )}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#ECEFFB] bg-[#FAF9FE] px-3 py-2 hover:border-[#9B76FF] dark:border-[#252A4D] dark:bg-[#181B38]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                        {stu.studentName}
-                      </p>
-                      <p className="text-[10.5px] text-[#76799C] dark:text-[#9DA6CC]">
-                        {stu.admissionNumber} · {stu.currentGrade} ({stu.currentAcademicYear})
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
-                      <GraduationCap className="h-3 w-3" aria-hidden="true" />
-                      <span>{stu.status}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3.5 dark:border-[#272B4D] dark:bg-[#141731]/95 space-y-2.5">
-            <h3 className="flex items-center gap-2 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <Clock className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-              <span>Admissions &amp; Student Activity Timeline</span>
-            </h3>
-            {activities.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D6DBF0] p-4 text-center text-xs text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
-                No admission activity yet. Actions on enquiries and applications will appear here.
-              </p>
-            ) : (
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                {activities.slice(0, 15).map((act) => (
-                  <div
-                    key={act.id}
-                    className="rounded-xl border border-[#ECEFFB] bg-[#FAF9FE] px-3 py-2 text-[11px] dark:border-[#252A4D] dark:bg-[#181B38]"
-                  >
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{act.summary}</p>
-                    <p className="mt-0.5 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
-                      {act.actorName} · {new Date(act.createdAt).toLocaleDateString("en-IN")}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+    <AdmittedWorkspace
+      schoolName={schoolName}
+      schoolSlug={schoolSlug}
+      students={admissionsData.admittedStudents}
+      allSubmittedApplicationsCount={admissionsData.kpis.totalApplications.value}
+      ledgers={admissionsData.admittedFeeLedgers ?? []}
+      payments={admissionsData.admittedFeePayments ?? []}
+      settings={admissionsData.settings}
+      activities={admissionsData.activities}
+      availableAcademicYears={admissionsData.availableAcademicYears}
+      availableGrades={admissionsData.availableGrades}
+      canWrite={admissionsData.permissions.canWrite}
+      canVerify={admissionsData.permissions.canVerify}
+      canExport={admissionsData.permissions.canExport}
+      onRefreshOverview={onRefreshOverview}
+      onViewStudent={onViewStudent}
+      onEditStudent={onEditStudent}
+      onShowToast={onShowToast}
+    />
   );
 }

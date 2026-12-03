@@ -131,6 +131,10 @@ describe("AdmittedWorkspace UI", () => {
     );
 
     // Overview Tab
+    expect(screen.queryByRole("heading", { name: "Admitted Students" })).toBeNull();
+    expect(
+      screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
+    ).toBeNull();
     expect(screen.getByText("Seat Utilization")).toBeTruthy();
     expect(screen.getByText("ADM2026-0001")).toBeTruthy();
 
@@ -160,8 +164,13 @@ describe("AdmittedWorkspace UI", () => {
     // Reports Tab
     await actor.click(screen.getByRole("button", { name: "Reports" }));
     expect(
-      screen.getByRole("heading", { name: /Admitted Students Reports & Exports/i }),
-    ).toBeTruthy();
+      screen.queryByRole("heading", { name: /Admitted Students Reports & Exports/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByText(
+        /Audit seat utilization, document verification readiness, and fee collection across all grades\./i,
+      ),
+    ).toBeNull();
     expect(
       screen.getByText("Grade-wise Seat, Document & Fee Readiness Matrix"),
     ).toBeTruthy();

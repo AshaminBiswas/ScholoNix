@@ -580,8 +580,6 @@ export function AdmissionsWorkspace({
           schoolName={school.name}
           schoolSlug={school.slug}
           admissionsData={data}
-          studentSnapshot={initialStudentSnapshot}
-          activities={data.activities}
           onRefreshOverview={() => fetchOverview(filters, { bypassClientCache: true })}
           onViewStudent={(stu) => setInspectApp(stu)}
           onEditStudent={handleStartEditApplication}
