@@ -165,18 +165,30 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.queryByRole("heading", { name: "Student Information System", level: 1 })).toBeNull();
     expect(document.querySelector("#admissions-download-report-btn")).toBeNull();
     expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
-    // Preserved core controls alongside new customizable sections
+    // Preserved core controls alongside streamlined admission sections
     expect(screen.getByLabelText(/Current Academic Year/i)).toBeTruthy();
     expect(screen.getByLabelText(/Application ID Prefix/i)).toBeTruthy();
     expect(screen.getByText(/Grades Open for Admission/i)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Seat & Quota Settings" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Document Requirements" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Admission Approval Workflow" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Additional Settings" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Admission Notifications" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Classwise Fee Structure" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Classwise Subject Structure" })).toBeTruthy();
 
-    // Custom class creation + customizable classwise fees & subjects
+    // Non-admission clutter removed cleanly
+    expect(screen.queryByRole("heading", { name: "Additional Settings" })).toBeNull();
+    expect(screen.queryByText("CRM Integration")).toBeNull();
+    expect(screen.queryByText("Referral Code")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Classwise Subject Structure" })).toBeNull();
+
+    // Quick section filter tabs work without losing settings
+    await actor.click(screen.getByRole("tab", { name: "Fees & Alerts" }));
+    expect(screen.getByRole("heading", { name: "Classwise Fee Structure" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Document Requirements" })).toBeNull();
+    await actor.click(screen.getByRole("tab", { name: "All Settings" }));
+    expect(screen.getByRole("heading", { name: "Document Requirements" })).toBeTruthy();
+
+    // Custom class creation + customizable classwise fees
     await actor.type(screen.getByLabelText("Custom class name"), "Playgroup");
     await actor.click(screen.getByRole("button", { name: "Add Class" }));
     expect(screen.getAllByText("Playgroup").length).toBeGreaterThanOrEqual(1);
@@ -186,10 +198,6 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.getByDisplayValue("Tuition Fee")).toBeTruthy();
     await actor.click(screen.getByRole("button", { name: /Add Fee Head/i }));
     expect(screen.getByDisplayValue("Custom Fee Head")).toBeTruthy();
-
-    await actor.click(screen.getByRole("button", { name: /Load Starter Subjects/i }));
-    await actor.click(screen.getByRole("button", { name: /Add Subject/i }));
-    expect(screen.getByDisplayValue("New Subject")).toBeTruthy();
   });
 
   it("does not render New Application button on Student Information System overview", () => {
