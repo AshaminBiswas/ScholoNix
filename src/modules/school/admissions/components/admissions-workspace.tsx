@@ -18,7 +18,6 @@ import {
 import {
   DEFAULT_ENQUIRY_SOURCES,
   type AdmissionApplicationRecord,
-  type AdmissionDocumentType,
   type AdmissionEnquiryRecord,
   type AdmissionsOverviewData,
   type AdmissionsOverviewFilters,
@@ -32,15 +31,10 @@ import {
   type AdmissionSettingsSavePayload,
 } from "./admission-settings-panel";
 import { ApplicationFormWizard } from "./application-form/application-form-wizard";
-import { AdmittedDocumentsTab } from "./admitted/admitted-documents-tab";
 import { ApplicationDetailModal, NewEnquiryModal } from "./admissions-modals";
 import { SisUnifiedStudentView } from "./sis-unified-student-view";
 import { SisArchiveAndHistoryTab, SisIdCardGenerationTab } from "./sis-sub-views";
-import {
-  buildFallbackStudentSettings,
-  uploadAdmittedStudentDocument,
-  verifyAllStudentChecklistDocs,
-} from "../utils/admitted-api";
+import { buildFallbackStudentSettings } from "../utils/admitted-api";
 import {
   resolveEffectiveTenantEntitlements,
   type EffectiveTenantEntitlements,
@@ -61,7 +55,6 @@ const VALID_TABS = new Set<AdmissionsTab>([
   "new-admission",
   "id-cards",
   "archive",
-  "documents",
   "admitted",
   "settings",
 ]);
@@ -73,7 +66,6 @@ const TAB_BREADCRUMB_LABELS: Record<AdmissionsTab, string> = {
   "id-cards": "ID Card Generation",
   archive: "Student Archive & History",
   admitted: "Student Archive & History",
-  documents: "Document Repository",
   settings: "Admission Settings",
 };
 
@@ -384,33 +376,6 @@ export function AdmissionsWorkspace({
     await fetchOverview(filters, { bypassClientCache: true });
   };
 
-  const handleUploadRepoDoc = async (
-    applicationId: string,
-    docType: AdmissionDocumentType,
-    file: File,
-  ) => {
-    const pool = [...data.admittedStudents, ...data.applications];
-    await uploadAdmittedStudentDocument({
-      schoolSlug: school.slug,
-      applicationId,
-      docType,
-      file,
-      existingRecord: pool.find((s) => s.id === applicationId),
-    });
-    showToast("success", "Document uploaded and attached to student record.");
-    await fetchOverview(filters, { bypassClientCache: true });
-  };
-
-  const handleVerifyRepoDocs = async (stu: AdmissionApplicationRecord) => {
-    try {
-      await verifyAllStudentChecklistDocs({ schoolSlug: school.slug, student: stu });
-      showToast("success", `Verified documents for ${stu.studentName}.`);
-      await fetchOverview(filters, { bypassClientCache: true });
-    } catch {
-      showToast("error", "Unable to verify documents.");
-    }
-  };
-
   return (
     <SchoolWorkspaceShell
       school={school}
@@ -640,24 +605,7 @@ export function AdmissionsWorkspace({
         />
       )}
 
-      {/* TAB 7: Document Repository */}
-      {activeTab === "documents" && (
-        <AdmittedDocumentsTab
-          schoolSlug={school.slug}
-          students={[...data.admittedStudents, ...data.applications]}
-          settings={data.settings}
-          activities={data.activities}
-          canWrite={data.permissions.canWrite}
-          canVerify={data.permissions.canVerify}
-          canExport={data.permissions.canExport}
-          onViewStudent={(stu) => setInspectApp(stu)}
-          onUploadDocument={handleUploadRepoDoc}
-          onMarkStudentDocsVerified={handleVerifyRepoDocs}
-          onExportDocumentsCsv={handleDownloadReport}
-        />
-      )}
-
-      {/* TAB 8: Admission Settings */}
+      {/* TAB 7: Admission Settings */}
       {activeTab === "settings" && (
         <AdmissionSettingsPanel
           schoolName={school.name}

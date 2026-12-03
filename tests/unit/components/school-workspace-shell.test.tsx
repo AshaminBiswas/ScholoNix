@@ -137,9 +137,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(screen.getByRole("link", { name: "Student Archive & History" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=archive",
     );
-    expect(screen.getByRole("link", { name: "Document Repository" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=documents",
-    );
+    expect(screen.queryByRole("link", { name: "Document Repository" })).toBeNull();
     expect(screen.getByRole("link", { name: "Admission Settings" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=settings",
     );

@@ -124,6 +124,7 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.queryByRole("button", { name: "ID Cards" })).toBeNull();
     expect(screen.queryByRole("button", { name: "History" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Document Repository" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Document Repository" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
     expect(screen.getByText(/No matching students or applicants found/i)).toBeTruthy();
     expect(document.querySelector("#school-portal-help-btn")).toBeNull();

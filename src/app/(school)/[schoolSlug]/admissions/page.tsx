@@ -30,7 +30,6 @@ const VALID_TABS = new Set<AdmissionsTab>([
   "new-admission",
   "id-cards",
   "archive",
-  "documents",
   "admitted",
   "settings",
 ]);

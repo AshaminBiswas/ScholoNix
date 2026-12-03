@@ -67,7 +67,6 @@ export const ADMISSIONS_SUB_ITEMS: readonly AdmissionsSubItemConfig[] = [
   { label: "New Admission", tab: "new-admission" },
   { label: "ID Card Generation", tab: "id-cards" },
   { label: "Student Archive & History", tab: "archive" },
-  { label: "Document Repository", tab: "documents" },
   { label: "Admission Settings", tab: "settings" },
 ];
 

@@ -4,7 +4,6 @@ export type AdmissionsTab =
   | "new-admission"
   | "id-cards"
   | "archive"
-  | "documents"
   | "admitted"
   | "settings";
 

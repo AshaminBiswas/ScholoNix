@@ -120,7 +120,7 @@ interface SisUnifiedStudentViewProps {
   growthPct?: number | null;
   onInspectApplication: (app: AdmissionApplicationRecord, mode?: "view" | "edit") => void;
   onSelectStudentIdCards: (students: StudentRecord[]) => void;
-  onOpenQuickTab: (tab: "enquiries" | "new-admission" | "id-cards" | "archive" | "documents") => void;
+  onOpenQuickTab: (tab: "enquiries" | "new-admission" | "id-cards" | "archive") => void;
   onExportCsv?: () => void;
 }
 
@@ -891,18 +891,6 @@ export function SisUnifiedStudentView({
                               >
                                 <IdCard className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Print / View ID Card</span>
-                              </button>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuRowId(null);
-                                  onOpenQuickTab("documents");
-                                }}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#08093B] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:bg-[#1E2244]"
-                              >
-                                <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Document Repository</span>
                               </button>
                               {row.rawApplication && (
                                 <button
