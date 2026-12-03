@@ -24,7 +24,7 @@ export type EditablePromotionRule = Omit<StudentPromotionRuleRecord, "id" | "sch
 };
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 export function RuleEditorModal({
   open,
@@ -56,20 +56,20 @@ export function RuleEditorModal({
       aria-modal="true"
       aria-label={mode === "create" ? "Add Promotion Rule" : "Edit Promotion Rule"}
     >
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
-        <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
-            <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {mode === "create" ? "Add Promotion Rule" : "Edit Promotion Rule"}
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Academic Year {academicYear} • Configure class progression, thresholds & conditions.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1F244A]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1F244A]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -77,7 +77,7 @@ export function RuleEditorModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Rule Name</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Rule Name</span>
             <input
               type="text"
               value={draft.ruleName}
@@ -88,7 +88,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">From Class</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">From Class</span>
             <input
               type="text"
               list="promo-grades-datalist"
@@ -99,7 +99,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">To Class</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">To Class</span>
             <input
               type="text"
               list="promo-grades-datalist"
@@ -117,7 +117,7 @@ export function RuleEditorModal({
           </datalist>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Section Scope</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Section Scope</span>
             <select
               value={draft.defaultSectionMode}
               onChange={(e) =>
@@ -135,7 +135,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Target Section</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Target Section</span>
             <input
               type="text"
               disabled={draft.defaultSectionMode !== "TARGET_SECTION"}
@@ -147,7 +147,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Minimum Result %</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Minimum Result %</span>
             <input
               type="number"
               min={0}
@@ -166,7 +166,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Minimum Attendance %</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Minimum Attendance %</span>
             <input
               type="number"
               min={0}
@@ -178,7 +178,7 @@ export function RuleEditorModal({
           </label>
 
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Criteria Summary</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Criteria Summary</span>
             <input
               type="text"
               value={draft.criteriaSummary}
@@ -199,24 +199,24 @@ export function RuleEditorModal({
           ].map((chk) => (
             <label
               key={chk.key}
-              className="flex items-center gap-2 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+              className="flex items-center gap-2 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <input
                 type="checkbox"
                 checked={Boolean(draft[chk.key])}
                 onChange={(e) => setDraft((d) => ({ ...d, [chk.key]: e.target.checked }))}
-                className="h-4 w-4 accent-[#663CF6]"
+                className="h-4 w-4 accent-[#7A38E5]"
               />
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{chk.label}</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{chk.label}</span>
             </label>
           ))}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EAEEFA] dark:border-[#272B4D]">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl border border-[#D9DEF2] px-4 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9] dark:hover:bg-[#1F244A]"
+            className="h-9 rounded-xl border border-[#E2E8F0] px-4 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8] dark:hover:bg-[#1F244A]"
           >
             Cancel
           </button>
@@ -224,7 +224,7 @@ export function RuleEditorModal({
             type="button"
             disabled={saving || !draft.fromGrade.trim() || !draft.toGrade.trim()}
             onClick={() => void onSave(draft)}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : mode === "create" ? "Create Rule" : "Save Rule"}</span>
@@ -265,20 +265,20 @@ export function GradeCriteriaEditorModal({
       aria-modal="true"
       aria-label="Edit Grade Criteria"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
-        <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
-            <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Set Grade Criteria — {ruleName}
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Configure marks bands, result descriptions, and whether each band qualifies for promotion.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1F244A]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1F244A]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -287,7 +287,7 @@ export function GradeCriteriaEditorModal({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2 px-3">Grade</th>
                 <th className="py-2 px-2">Min %</th>
                 <th className="py-2 px-2">Max %</th>
@@ -296,7 +296,7 @@ export function GradeCriteriaEditorModal({
                 <th className="py-2 px-2 text-right">Remove</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {bands.map((b, idx) => (
                 <tr key={idx}>
                   <td className="py-2 px-3">
@@ -369,7 +369,7 @@ export function GradeCriteriaEditorModal({
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAEEFA] dark:border-[#272B4D]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -379,7 +379,7 @@ export function GradeCriteriaEditorModal({
                   { grade: "New", minPct: 0, maxPct: 39, resultLabel: "Review", promote: false },
                 ])
               }
-              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:text-[#EEF0FF]"
+              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:text-[#F7F9FC]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Band</span>
@@ -387,7 +387,7 @@ export function GradeCriteriaEditorModal({
             <button
               type="button"
               onClick={() => setBands(DEFAULT_PROMOTION_GRADE_BANDS.map((b) => ({ ...b })))}
-              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset Defaults</span>
@@ -398,7 +398,7 @@ export function GradeCriteriaEditorModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 rounded-xl border border-[#D9DEF2] px-4 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+              className="h-9 rounded-xl border border-[#E2E8F0] px-4 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
             >
               Cancel
             </button>
@@ -406,7 +406,7 @@ export function GradeCriteriaEditorModal({
               type="button"
               disabled={saving}
               onClick={() => void onSave(bands)}
-              className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+              className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />
               <span>{saving ? "Saving..." : "Save Grade Criteria"}</span>
@@ -450,16 +450,16 @@ export function BulkUpdateRulesModal({
       aria-modal="true"
       aria-label="Bulk Update Promotion Rules"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
+      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-[#663CF6]" />
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-[#7A38E5]" />
             <span>Bulk Update ({targetCount} rules)</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -467,7 +467,7 @@ export function BulkUpdateRulesModal({
 
         <div className="space-y-3 text-xs">
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Status Action</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Status Action</span>
             <select
               value={statusAction}
               onChange={(e) =>
@@ -482,7 +482,7 @@ export function BulkUpdateRulesModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Override Minimum Result % (Optional)
             </span>
             <input
@@ -497,7 +497,7 @@ export function BulkUpdateRulesModal({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Override Minimum Attendance % (Optional)
             </span>
             <input
@@ -516,7 +516,7 @@ export function BulkUpdateRulesModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl border border-[#D9DEF2] px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+            className="h-9 rounded-xl border border-[#E2E8F0] px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
           >
             Cancel
           </button>
@@ -530,7 +530,7 @@ export function BulkUpdateRulesModal({
                 minAttendancePct: minAttendancePct.trim() ? Number(minAttendancePct) : undefined,
               })
             }
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Updating..." : "Apply to Rules"}</span>
@@ -572,32 +572,32 @@ export function PreviewRuleLogicModal({
       aria-modal="true"
       aria-label="Preview Rule Logic"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
-        <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#663CF6]" />
+      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#7A38E5]" />
             <span>Rule Logic Simulation — {rule.ruleName}</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="rounded-xl bg-[#F5F2FF] px-3.5 py-2.5 text-xs font-bold text-[#4F27E8] dark:bg-[#221A44] dark:text-[#DDD6FE]">
+        <div className="rounded-xl bg-[#F5F2FF] px-3.5 py-2.5 text-xs font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#E4D8FD]">
           {rule.fromGrade} → {rule.toGrade} • Cutoff: Marks ≥ {rule.minResultPct}% & Attendance ≥{" "}
           {rule.minAttendancePct}%
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl border border-[#EAEEFA] p-3 dark:border-[#272B4D]">
-            <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-xl border border-[#F7F9FC] p-3 dark:border-[#1E293B]">
+            <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
               Evaluated
             </p>
-            <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{sample.length}</p>
+            <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{sample.length}</p>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
             <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -616,14 +616,14 @@ export function PreviewRuleLogicModal({
         </div>
 
         {held.length > 0 && (
-          <div className="max-h-40 overflow-y-auto rounded-xl border border-[#EAEEFA] p-3 space-y-1.5 text-xs dark:border-[#272B4D]">
-            <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="max-h-40 overflow-y-auto rounded-xl border border-[#F7F9FC] p-3 space-y-1.5 text-xs dark:border-[#1E293B]">
+            <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               Students Below Threshold ({held.length}):
             </p>
             {held.slice(0, 8).map((stu) => (
               <div
                 key={stu.studentId}
-                className="flex items-center justify-between text-[11px] text-[#4D5072] dark:text-[#B4BDD9]"
+                className="flex items-center justify-between text-[11px] text-[#475569] dark:text-[#94A3B8]"
               >
                 <span>
                   {stu.studentName} ({stu.admissionNumber})
@@ -640,7 +640,7 @@ export function PreviewRuleLogicModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white cursor-pointer"
+            className="h-9 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white cursor-pointer"
           >
             Close Preview
           </button>

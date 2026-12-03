@@ -23,7 +23,7 @@ export const ENQUIRY_STATUS_UI_META: Record<
     label: "Contacted",
     badgeClass:
       "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60",
-    dotColor: "#6366F1",
+    dotColor: "#4666E5",
   },
   FOLLOW_UP: {
     label: "Follow-up Due",
@@ -53,7 +53,7 @@ export const FOLLOW_UP_STATUS_META: Record<
     label: "Upcoming",
     badgeClass:
       "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60",
-    color: "#7C3AED",
+    color: "#7A38E5",
   },
   DUE_TODAY: {
     label: "Due Today",
@@ -83,7 +83,7 @@ export const FOLLOW_UP_STATUS_META: Record<
 
 export const SOURCE_COLOR_HEX: Record<string, { hex: string; pillClass: string }> = {
   violet: {
-    hex: "#7C3AED",
+    hex: "#7A38E5",
     pillClass:
       "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60",
   },
@@ -108,7 +108,7 @@ export const SOURCE_COLOR_HEX: Record<string, { hex: string; pillClass: string }
       "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60",
   },
   indigo: {
-    hex: "#6366F1",
+    hex: "#4666E5",
     pillClass:
       "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60",
   },
@@ -299,7 +299,7 @@ export function EnquiriesDonutChart({
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center py-8 text-xs font-medium text-[#76799C] dark:text-[#8A94B8]">
+      <div className="flex items-center justify-center py-8 text-xs font-medium text-[#64748B] dark:text-[#8A94B8]">
         {emptyLabel}
       </div>
     );
@@ -316,7 +316,7 @@ export function EnquiriesDonutChart({
             r={r}
             fill="none"
             strokeWidth="16"
-            className="stroke-[#EEF1FA] dark:stroke-[#232746]"
+            className="stroke-[#F7F9FC] dark:stroke-[#1E293B]"
           />
           {slices.map((slice) => {
             if (slice.count <= 0) return null;
@@ -341,10 +341,10 @@ export function EnquiriesDonutChart({
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] leading-tight">
+          <span className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
             {centerValue}
           </span>
-          <span className="text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
             {centerLabel}
           </span>
         </div>
@@ -358,13 +358,13 @@ export function EnquiriesDonutChart({
                 className="h-2.5 w-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: slice.color }}
               />
-              <span className="truncate font-medium text-[#1B1D45] dark:text-[#DCE1F9]">
+              <span className="truncate font-medium text-[#1E293B] dark:text-[#E2E8F0]">
                 {slice.label}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0 tabular-nums">
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{slice.count}</span>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{slice.count}</span>
+              <span className="text-[#64748B] dark:text-[#94A3B8]">
                 ({slice.percentage.toFixed(1)}%)
               </span>
             </div>
@@ -382,7 +382,7 @@ export function EnquiryTrendChart({
 }) {
   if (points.length === 0) {
     return (
-      <div className="flex h-44 items-center justify-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+      <div className="flex h-44 items-center justify-center text-xs text-[#64748B] dark:text-[#94A3B8]">
         No enquiry activity in this range yet
       </div>
     );
@@ -415,8 +415,8 @@ export function EnquiryTrendChart({
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
       <defs>
         <linearGradient id="enquiryTrendGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.02" />
+          <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
         </linearGradient>
       </defs>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => {
@@ -429,14 +429,14 @@ export function EnquiryTrendChart({
               y1={y}
               x2={width - padR}
               y2={y}
-              className="stroke-[#E6EAF8] dark:stroke-[#232746]"
+              className="stroke-[#E6EAF8] dark:stroke-[#1E293B]"
               strokeDasharray="3 3"
             />
             <text
               x={padL - 6}
               y={y + 3}
               textAnchor="end"
-              className="fill-[#76799C] dark:fill-[#8A94B8] text-[9px]"
+              className="fill-[#64748B] dark:fill-[#8A94B8] text-[9px]"
             >
               {tick}
             </text>
@@ -448,7 +448,7 @@ export function EnquiryTrendChart({
         <path
           d={linePath}
           fill="none"
-          stroke="#7C3AED"
+          stroke="#7A38E5"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -460,14 +460,14 @@ export function EnquiryTrendChart({
             cx={c.x}
             cy={c.y}
             r="4"
-            className="fill-[#6D28D9] stroke-white dark:stroke-[#141731]"
+            className="fill-[#6528C8] stroke-white dark:stroke-[#0F172A]"
             strokeWidth="2"
           />
           <text
             x={c.x}
             y={c.y - 8}
             textAnchor="middle"
-            className="fill-[#08093B] dark:fill-[#F3F5FF] text-[10px] font-bold"
+            className="fill-[#0F172A] dark:fill-[#F8FAFC] text-[10px] font-bold"
           >
             {c.count}
           </text>
@@ -475,7 +475,7 @@ export function EnquiryTrendChart({
             x={c.x}
             y={height - 6}
             textAnchor="middle"
-            className="fill-[#4D5072] dark:fill-[#9DA6CC] text-[10px]"
+            className="fill-[#475569] dark:fill-[#94A3B8] text-[10px]"
           >
             {c.label}
           </text>
@@ -557,7 +557,7 @@ export function PortalActionMenu({
         aria-label={ariaLabel}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#F0EBFE] hover:text-[#6D28D9] dark:text-[#9DA6CC] dark:hover:bg-[#252A4E] dark:hover:text-violet-300 transition-colors"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F6F2FF] hover:text-[#6528C8] dark:text-[#94A3B8] dark:hover:bg-[#252A4E] dark:hover:text-violet-300 transition-colors"
       >
         <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
           <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
@@ -570,7 +570,7 @@ export function PortalActionMenu({
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: coords.top, left: coords.left, zIndex: 9999 }}
-            className="w-[188px] rounded-[12px] border border-[#D6DBF0] bg-white p-1.5 shadow-xl dark:border-[#313761] dark:bg-[#171B36]"
+            className="w-[188px] rounded-[12px] border border-[#E2E8F0] bg-white p-1.5 shadow-xl dark:border-[#334155] dark:bg-[#171B36]"
           >
             {items.map((item) => (
               <button
@@ -585,7 +585,7 @@ export function PortalActionMenu({
                 className={`flex w-full items-center rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-colors disabled:opacity-40 ${
                   item.danger
                     ? "text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                    : "text-[#1B1D45] hover:bg-[#F5F7FD] dark:text-[#E2E6FA] dark:hover:bg-[#23284D]"
+                    : "text-[#1E293B] hover:bg-[#F7F9FC] dark:text-[#E2E6FA] dark:hover:bg-[#23284D]"
                 }`}
               >
                 {item.label}

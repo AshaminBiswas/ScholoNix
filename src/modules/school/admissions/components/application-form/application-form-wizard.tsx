@@ -429,15 +429,15 @@ export function ApplicationFormWizard({
   return (
     <div className="space-y-5">
       {/* Header Row */}
-      <div className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 sm:p-6 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 sm:p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               {editingApplication && !editingApplication.isDraft
                 ? `Edit Application (${editingApplication.applicationCode})`
                 : "Application Form"}
             </h2>
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
               {editingApplication && !editingApplication.isDraft
                 ? `Updating submitted admission record for ${editingApplication.studentName}${editingApplication.studentIdNumber ? ` (${editingApplication.studentIdNumber})` : ""} at ${schoolName}.`
                 : `Complete the application form to apply for admission at ${schoolName}.`}
@@ -450,7 +450,7 @@ export function ApplicationFormWizard({
                 aria-label="Resume saved draft"
                 value={state.draftId || ""}
                 onChange={(e) => handleLoadDraft(e.target.value)}
-                className="rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <option value="">New Blank Application ({drafts.length} draft{drafts.length === 1 ? "" : "s"})</option>
                 {drafts.map((d) => (
@@ -464,7 +464,7 @@ export function ApplicationFormWizard({
             <button
               type="button"
               onClick={onViewApplications}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <span>{editingApplication ? "Back to Applications" : "View Applications"}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -492,12 +492,12 @@ export function ApplicationFormWizard({
                     }}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-extrabold transition ${
                       isCompleted
-                        ? "bg-[#663CF6] text-white shadow-sm cursor-pointer"
+                        ? "bg-[#7A38E5] text-white shadow-sm cursor-pointer"
                         : isCurrent
-                          ? "bg-gradient-to-br from-[#663CF6] to-[#4F27E8] text-white ring-4 ring-[#EDE7FF] dark:ring-[#251D4A]"
+                          ? "bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#1D1538]"
                           : canJump
-                            ? "border border-[#663CF6]/40 bg-[#FAF8FE] text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#5D45B3] dark:bg-[#1A1636] dark:text-[#C4B5FD]"
-                            : "border border-[#CAD0EB] bg-white text-[#76799C] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                            ? "border border-[#7A38E5]/40 bg-[#F6F2FF] text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#5D45B3] dark:bg-[#1D1538] dark:text-[#C4B5FD]"
+                            : "border border-[#CBD5E1] bg-white text-[#64748B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                     }`}
                   >
                     {isCompleted ? <Check className="h-4 w-4" /> : step}
@@ -505,10 +505,10 @@ export function ApplicationFormWizard({
                   <span
                     className={`text-xs font-bold ${
                       isCurrent
-                        ? "text-[#08093B] dark:text-[#F3F5FF]"
+                        ? "text-[#0F172A] dark:text-[#F8FAFC]"
                         : isCompleted
-                          ? "text-[#663CF6] dark:text-[#A78BFA]"
-                          : "text-[#76799C] dark:text-[#9DA6CC]"
+                          ? "text-[#7A38E5] dark:text-[#29D8F5]"
+                          : "text-[#64748B] dark:text-[#94A3B8]"
                     }`}
                   >
                     {label}
@@ -587,7 +587,7 @@ export function ApplicationFormWizard({
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{backButtonLabel}</span>
@@ -599,7 +599,7 @@ export function ApplicationFormWizard({
                   type="button"
                   disabled={savingDraft || submitting}
                   onClick={handleSaveDraft}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-4 py-2.5 text-xs font-bold text-[#4F27E8] shadow-2xs transition hover:border-[#663CF6] disabled:opacity-60 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#4666E5] shadow-2xs transition hover:border-[#7A38E5] disabled:opacity-60 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
                 >
                   {savingDraft ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -615,7 +615,7 @@ export function ApplicationFormWizard({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 cursor-pointer"
               >
                 <span>{nextButtonLabel}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -624,7 +624,7 @@ export function ApplicationFormWizard({
               <button
                 type="submit"
                 disabled={submitting || savingDraft}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -645,35 +645,35 @@ export function ApplicationFormWizard({
           </div>
 
           {/* Security Assurance Bar */}
-          <div className="flex items-center justify-center gap-2 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] px-4 py-2.5 text-xs text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#C5CCF0]">
+          <div className="flex items-center justify-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] px-4 py-2.5 text-xs text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#E2E8F0]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>Your information is secure with us. We follow strict data protection policies.</span>
           </div>
 
           {/* Application Progress Card */}
-          <div className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+          <div className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <BarChart3 className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Application Progress
                   </h4>
-                  <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                     Complete {currentStep} of 4 steps
                   </p>
                 </div>
               </div>
-              <span className="text-sm font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="text-sm font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {progressPct}%
               </span>
             </div>
 
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EDE7FF] dark:bg-[#232746]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F6F2FF] dark:bg-[#1E293B]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -686,16 +686,16 @@ export function ApplicationFormWizard({
         ref={previewDialogRef}
         onClose={() => setPreviewDoc(null)}
         aria-labelledby="doc-preview-title"
-        className="m-auto w-[min(95vw,680px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,680px)] rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
       >
         {previewDoc && (
           <div>
-            <div className="flex items-center justify-between border-b border-[#DFE3F5] px-5 py-3.5 dark:border-[#232746]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5 dark:border-[#1E293B]">
               <div>
-                <h3 id="doc-preview-title" className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 id="doc-preview-title" className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {previewDoc.label}
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   {previewDoc.fileName}
                 </p>
               </div>
@@ -703,12 +703,12 @@ export function ApplicationFormWizard({
                 type="button"
                 onClick={closePreview}
                 aria-label="Close document preview"
-                className="rounded-full p-1.5 text-[#76799C] hover:bg-[#FAF8FE] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2245]"
+                className="rounded-full p-1.5 text-[#64748B] hover:bg-[#F6F2FF] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="p-4 bg-[#FAF8FE] dark:bg-[#10142C]">
+            <div className="p-4 bg-[#F6F2FF] dark:bg-[#0B1222]">
               {previewDoc.mimeType.startsWith("image/") ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -720,7 +720,7 @@ export function ApplicationFormWizard({
                 <iframe
                   title={previewDoc.label}
                   src={buildDocumentViewUrl(schoolSlug, previewDoc.storageKey)}
-                  className="h-[65vh] w-full rounded-[12px] border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]"
+                  className="h-[65vh] w-full rounded-[12px] border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]"
                 />
               )}
             </div>

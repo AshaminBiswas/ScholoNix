@@ -31,7 +31,7 @@ test.describe("Frequently Asked Questions (FAQs) Page", () => {
     // Verify Resources dropdown in header is highlighted as active purple pill
     const resourcesDropdownTrigger = page.locator("button:has-text('Resources')");
     await expect(resourcesDropdownTrigger).toBeVisible();
-    await expect(resourcesDropdownTrigger).toHaveClass(/bg-\[#8B5CF6\]/);
+    await expect(resourcesDropdownTrigger).toHaveClass(/bg-\[#7A38E5\]/);
 
     // Verify badge (?) FAQs in hero section
     await expect(page.locator("section").first().locator("div.inline-flex:has-text('FAQs')")).toBeVisible();

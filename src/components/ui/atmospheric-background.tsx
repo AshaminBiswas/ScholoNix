@@ -6,34 +6,34 @@ export function AtmosphericBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       aria-hidden="true"
     >
-      {/* 1. Base Gradient Canvas (adapts between Royal Violet/Ice Blue Light and Cosmic Midnight Dark) */}
+      {/* 1. Base Gradient Canvas (adapts between Pure White/Subtle Surface/Cyan Light and Deep Navy Slate Dark) */}
       <div
         className="absolute inset-0 opacity-100 dark:opacity-0 transition-opacity duration-300"
         style={{
-          background: "linear-gradient(120deg, #F3E8FE 0%, #E8F1FE 55%, #DDF5FE 100%)",
+          background: "linear-gradient(125deg, #FFFFFF 0%, #F7F9FC 42%, #F6F2FF 74%, #EFFAFF 100%)",
         }}
       />
       <div
         className="absolute inset-0 opacity-0 dark:opacity-100 transition-opacity duration-300"
         style={{
-          background: "linear-gradient(125deg, #070917 0%, #0D1027 52%, #0B192E 100%)",
+          background: "linear-gradient(125deg, #070C18 0%, #0B1222 48%, #0F172A 100%)",
         }}
       />
 
-      {/* 2. Top-Left Soft Lavender & Royal Violet Ambient Aurora Glow */}
-      <div className="absolute -top-36 -left-36 h-[680px] w-[680px] rounded-full bg-gradient-to-br from-[#E2D4FF]/80 via-[#EDE7FF]/60 to-transparent blur-[120px] dark:from-[#5B35E5]/25 dark:via-[#4C1D95]/15 dark:to-transparent" />
+      {/* 2. Top-Left Soft Tinted Purple (#7A38E5 / #F6F2FF) Ambient Aurora Glow */}
+      <div className="absolute -top-36 -left-36 h-[680px] w-[680px] rounded-full bg-gradient-to-br from-[#E4D8FD]/75 via-[#F6F2FF]/65 to-transparent blur-[120px] dark:from-[#7A38E5]/25 dark:via-[#4666E5]/15 dark:to-transparent" />
 
-      {/* 3. Top-Right Soft Ice-Blue Ambient Aurora Glow */}
-      <div className="absolute -top-36 right-[-10%] h-[740px] w-[740px] rounded-full bg-gradient-to-bl from-[#D5F2FE]/85 via-[#E6F3FE]/65 to-[#EDE7FF]/40 blur-[130px] dark:from-[#0EA5E9]/20 dark:via-[#1E295E]/25 dark:to-[#3B1F7A]/15" />
+      {/* 3. Top-Right Soft Accent Cyan (#29D8F5 / #EFFAFF) Ambient Aurora Glow */}
+      <div className="absolute -top-36 right-[-10%] h-[740px] w-[740px] rounded-full bg-gradient-to-bl from-[#CBEBFA]/85 via-[#EFFAFF]/70 to-[#F6F2FF]/35 blur-[130px] dark:from-[#1FA2FF]/22 dark:via-[#29D8F5]/14 dark:to-[#4666E5]/12" />
 
-      {/* 4. Mid-Left Subtle Lavender Ambient Light */}
-      <div className="absolute top-[35%] -left-36 h-[580px] w-[580px] rounded-full bg-gradient-to-r from-[#EDE4FE]/70 to-transparent blur-[120px] dark:from-[#6D28D9]/18 dark:to-transparent" />
+      {/* 4. Mid-Left Subtle Purple Ambient Light */}
+      <div className="absolute top-[35%] -left-36 h-[580px] w-[580px] rounded-full bg-gradient-to-r from-[#F6F2FF]/75 to-transparent blur-[120px] dark:from-[#7A38E5]/18 dark:to-transparent" />
 
-      {/* 5. Mid-Right Subtle Ice-Blue Ambient Light */}
-      <div className="absolute top-[48%] -right-24 h-[620px] w-[620px] rounded-full bg-gradient-to-l from-[#D8F3FE]/75 to-transparent blur-[130px] dark:from-[#0284C7]/16 dark:to-transparent" />
+      {/* 5. Mid-Right Subtle Cyan-Blue Ambient Light */}
+      <div className="absolute top-[48%] -right-24 h-[620px] w-[620px] rounded-full bg-gradient-to-l from-[#EFFAFF]/80 to-transparent blur-[130px] dark:from-[#29D8F5]/14 dark:to-transparent" />
 
-      {/* 6. Lower Center Purple Ambient Radial Light */}
-      <div className="absolute bottom-[-10%] left-[20%] h-[580px] w-[780px] rounded-full bg-gradient-to-t from-[#E6DAFE]/60 via-[#F3EDFE]/40 to-transparent blur-[120px] dark:from-[#4F27E8]/18 dark:via-[#1E1B4B]/20 dark:to-transparent" />
+      {/* 6. Lower Center Indigo-Purple Ambient Radial Light */}
+      <div className="absolute bottom-[-10%] left-[20%] h-[580px] w-[780px] rounded-full bg-gradient-to-t from-[#E4D8FD]/55 via-[#F7F9FC]/45 to-transparent blur-[120px] dark:from-[#4666E5]/18 dark:via-[#0F172A]/25 dark:to-transparent" />
 
       {/* 7. Layered Landscape Rolling Wave Ribbons */}
       <svg
@@ -45,32 +45,32 @@ export function AtmosphericBackground() {
       >
         <defs>
           <linearGradient id="waveCyanDesign" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#C9EFFF" stopOpacity="0.9" />
-            <stop offset="50%" stopColor="#DCF5FE" stopOpacity="0.75" />
-            <stop offset="100%" stopColor="#EAF6FE" stopOpacity="0.4" />
+            <stop offset="0%" stopColor="#CBEBFA" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#EFFAFF" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
           </linearGradient>
           <linearGradient id="wavePurpleDesign" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#E5DBFE" stopOpacity="0.85" />
-            <stop offset="60%" stopColor="#EEE5FE" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#F9F7FE" stopOpacity="0.3" />
+            <stop offset="0%" stopColor="#E4D8FD" stopOpacity="0.88" />
+            <stop offset="60%" stopColor="#F6F2FF" stopOpacity="0.68" />
+            <stop offset="100%" stopColor="#F7F9FC" stopOpacity="0.35" />
           </linearGradient>
           <linearGradient id="waveWhiteDesign" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#F5F7FD" stopOpacity="0.75" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#F7F9FC" stopOpacity="0.8" />
           </linearGradient>
           <linearGradient id="waveCyanDark" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0C3559" stopOpacity="0.55" />
-            <stop offset="50%" stopColor="#12274B" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#0D152E" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#0D3B5E" stopOpacity="0.55" />
+            <stop offset="50%" stopColor="#0F2A4A" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#0B162C" stopOpacity="0.22" />
           </linearGradient>
           <linearGradient id="wavePurpleDark" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2A1B5E" stopOpacity="0.55" />
-            <stop offset="60%" stopColor="#1B1842" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#0F122B" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#2E1B63" stopOpacity="0.55" />
+            <stop offset="60%" stopColor="#1B1945" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#0F172A" stopOpacity="0.22" />
           </linearGradient>
           <linearGradient id="waveSurfaceDark" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#111530" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#090B1A" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="#0F172A" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#070C18" stopOpacity="0.96" />
           </linearGradient>
         </defs>
 

@@ -406,10 +406,10 @@ export function EnquiriesWorkspace({
       {/* Top Admission Enquiries Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
             <Headphones className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
           </span>
-          <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Admission Enquiries
           </h1>
         </div>
@@ -419,9 +419,9 @@ export function EnquiriesWorkspace({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white/95 px-3 py-1.5 text-[11.5px] font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 py-1.5 text-[11.5px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
-              <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
               <span>Export</span>
             </button>
           )}
@@ -432,7 +432,7 @@ export function EnquiriesWorkspace({
                 setEditingEnquiry(null);
                 setView("create");
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)] transition-all hover:brightness-105 active:scale-[0.98] motion-reduce:transition-none cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.28)] transition-all hover:brightness-105 active:scale-[0.98] motion-reduce:transition-none cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Enquiry</span>
@@ -453,8 +453,8 @@ export function EnquiriesWorkspace({
               onClick={() => setView(tab.id)}
               className={`shrink-0 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition-all active:scale-[0.98] cursor-pointer ${
                 active
-                  ? "border border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                  : "border border-[#D6DBF0] bg-white/95 text-[#4D5072] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                  ? "border border-[#7A38E5] bg-[#F6F2FF] text-[#5B21B6] dark:border-[#1FA2FF] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                  : "border border-[#E2E8F0] bg-white/95 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               }`}
             >
               {tab.label}

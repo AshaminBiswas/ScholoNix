@@ -311,7 +311,7 @@ export function StudentPromotionSuite({
       {/* 6 Horizontal Sub-Tabs */}
       <nav
         aria-label="Student promotion sections"
-        className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/85 bg-white/75 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/85 bg-white/75 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {SUITE_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -322,8 +322,8 @@ export function StudentPromotionSuite({
               onClick={() => setActiveTab(tab.id)}
               className={`h-9 inline-flex items-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_14px_rgba(79,39,232,0.25)]"
-                  : "text-[#4D5072] hover:bg-[#F1EFFD] hover:text-[#4F27E8] dark:text-[#B4BDD9] dark:hover:bg-[#1F244A] dark:hover:text-[#EEF0FF]"
+                  ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_14px_rgba(79,39,232,0.25)]"
+                  : "text-[#475569] hover:bg-[#F1EFFD] hover:text-[#4666E5] dark:text-[#94A3B8] dark:hover:bg-[#1F244A] dark:hover:text-[#F7F9FC]"
               }`}
             >
               {tab.icon}
@@ -360,14 +360,14 @@ export function StudentPromotionSuite({
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-[18px] bg-white/70 dark:bg-[#141731]/70"
+                className="h-24 animate-pulse rounded-[18px] bg-white/70 dark:bg-[#0F172A]/70"
               />
             ))}
           </div>
-          <div className="h-64 animate-pulse rounded-[18px] bg-white/70 dark:bg-[#141731]/70" />
+          <div className="h-64 animate-pulse rounded-[18px] bg-white/70 dark:bg-[#0F172A]/70" />
         </div>
       ) : !data ? (
-        <div className={`${STUDENT_CARD_SURFACE} p-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]`}>
           Unable to load promotion data right now.
         </div>
       ) : (
@@ -497,33 +497,33 @@ export function StudentPromotionSuite({
           aria-modal="true"
           aria-label="Execute student promotion batch"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-white/80 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
+          <div className="w-full max-w-lg rounded-2xl border border-white/80 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Execute Promotion Batch
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1F244A]"
+                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1F244A]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl bg-[#F5F2FF] px-3.5 py-2.5 text-xs font-bold text-[#4F27E8] dark:bg-[#221A44] dark:text-[#DDD6FE]">
+            <div className="rounded-xl bg-[#F5F2FF] px-3.5 py-2.5 text-xs font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#E4D8FD]">
               Target Batch Cohort: {modalStudentIds.length} students (From: {modalFromGrade})
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Decision</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Decision</span>
                 <select
                   value={modalDecision}
                   onChange={(e) =>
                     setModalDecision(e.target.value as "PROMOTE" | "RETAIN" | "ALUMNI")
                   }
-                  className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 font-semibold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 >
                   <option value="PROMOTE">Promote to Next Class</option>
                   <option value="RETAIN">Retain (Not Promoted)</option>
@@ -532,40 +532,40 @@ export function StudentPromotionSuite({
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                   To Academic Year
                 </span>
                 <input
                   type="text"
                   value={modalToAcademicYear}
                   onChange={(e) => setModalToAcademicYear(e.target.value)}
-                  className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 font-semibold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Target Class</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Target Class</span>
                 <input
                   type="text"
                   value={modalToGrade}
                   onChange={(e) => setModalToGrade(e.target.value)}
-                  className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 font-semibold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Target Section</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Target Section</span>
                 <input
                   type="text"
                   value={modalToSection}
                   onChange={(e) => setModalToSection(e.target.value)}
-                  className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 font-semibold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 />
               </label>
             </div>
 
             <label className="flex flex-col gap-1 text-xs">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Audit Remarks (Optional)
               </span>
               <input
@@ -573,7 +573,7 @@ export function StudentPromotionSuite({
                 value={modalRemarks}
                 onChange={(e) => setModalRemarks(e.target.value)}
                 placeholder="e.g., Annual academic progression approved by Principal"
-                className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </label>
 
@@ -601,7 +601,7 @@ export function StudentPromotionSuite({
                     dryRun: true,
                   })
                 }
-                className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3.5 text-xs font-bold text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#10132A] dark:text-[#DDD6FE]"
+                className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3.5 text-xs font-bold text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#0B1222] dark:text-[#E4D8FD]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Dry-Run Preview</span>
@@ -617,7 +617,7 @@ export function StudentPromotionSuite({
                     dryRun: false,
                   })
                 }
-                className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>{saving ? "Processing..." : "Confirm & Execute Batch"}</span>

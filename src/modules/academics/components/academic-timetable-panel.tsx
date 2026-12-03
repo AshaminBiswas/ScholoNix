@@ -15,7 +15,7 @@ import type {
 } from "@/modules/academics/types";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 export function AcademicTimetablePanel({
   snapshot,
@@ -111,8 +111,8 @@ export function AcademicTimetablePanel({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Clock className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
-              <h2 className="text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <Clock className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
+              <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Class &amp; Section Timetable Builder
               </h2>
               <span
@@ -128,7 +128,7 @@ export function AcademicTimetablePanel({
                   : "Draft (Not yet in Portals)"}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
               Schedule periods with automatic teacher &amp; class conflict detection, then publish to Student, Parent &amp; Teacher portals.
             </p>
           </div>
@@ -144,7 +144,7 @@ export function AcademicTimetablePanel({
                   setSelectedSectionName(nextCls.sections[0].name);
                 }
               }}
-              className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.name}>
@@ -156,7 +156,7 @@ export function AcademicTimetablePanel({
               aria-label="Timetable section"
               value={selectedSectionName}
               onChange={(e) => setSelectedSectionName(e.target.value)}
-              className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               {sectionOptions.map((sec) => (
                 <option key={sec} value={sec}>
@@ -180,7 +180,7 @@ export function AcademicTimetablePanel({
                       : "Timetable published to Student, Parent & Teacher portals.",
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>
@@ -194,7 +194,7 @@ export function AcademicTimetablePanel({
         {canWrite && (
           <form
             onSubmit={handleAddSlot}
-            className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-8 gap-2 rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE]/80 p-3 dark:border-[#272B4D] dark:bg-[#10142C]"
+            className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-8 gap-2 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/80 p-3 dark:border-[#1E293B] dark:bg-[#0B1222]"
           >
             <select
               aria-label="Day of week"
@@ -263,7 +263,7 @@ export function AcademicTimetablePanel({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Assign Slot</span>
@@ -275,7 +275,7 @@ export function AcademicTimetablePanel({
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#E5E9F8] bg-[#FAF8FE] text-[10px] font-extrabold uppercase text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="p-2.5">Period</th>
                 {activeDays.map((day) => (
                   <th key={day} className="p-2.5">
@@ -284,10 +284,10 @@ export function AcademicTimetablePanel({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {periods.map((p) => (
                 <tr key={p}>
-                  <td className="p-2.5 font-extrabold text-[#663CF6] dark:text-[#C4B5FD] whitespace-nowrap">
+                  <td className="p-2.5 font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] whitespace-nowrap">
                     P{p}
                   </td>
                   {activeDays.map((day) => {
@@ -297,9 +297,9 @@ export function AcademicTimetablePanel({
                     return (
                       <td key={day} className="p-2 align-top min-w-[130px]">
                         {slot ? (
-                          <div className="rounded-xl border border-[#DDD6FE] bg-[#F7F4FF] p-2 space-y-1 dark:border-[#3B2E73] dark:bg-[#1D183D]">
+                          <div className="rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] p-2 space-y-1 dark:border-[#4C2C96] dark:bg-[#1D183D]">
                             <div className="flex items-start justify-between gap-1">
-                              <span className="font-bold text-[#08093B] text-[11px] dark:text-[#F3F5FF]">
+                              <span className="font-bold text-[#0F172A] text-[11px] dark:text-[#F8FAFC]">
                                 {slot.subjectName}
                               </span>
                               {canWrite && (
@@ -319,12 +319,12 @@ export function AcademicTimetablePanel({
                                 </button>
                               )}
                             </div>
-                            <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                            <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                               {slot.startTime}–{slot.endTime}
                               {slot.roomNumber ? ` · ${slot.roomNumber}` : ""}
                             </p>
                             {slot.teacherName && (
-                              <p className="text-[10px] font-semibold text-[#5B35F5] dark:text-[#CBB8FF]">
+                              <p className="text-[10px] font-semibold text-[#4666E5] dark:text-[#D8C8FE]">
                                 {slot.teacherName}
                               </p>
                             )}

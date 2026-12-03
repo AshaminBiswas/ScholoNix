@@ -166,8 +166,8 @@ describe("Library Basic Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Library – Basic")).toBeTruthy();
-    expect(container.querySelector(".dark\\:bg-\\[\\#141731\\]\\/95")).toBeTruthy();
-    expect(container.querySelector(".dark\\:text-\\[\\#F3F5FF\\]")).toBeTruthy();
+    expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
+    expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
 
     expect(screen.getByText("Concepts of Physics")).toBeTruthy();
     expect(screen.getByText("Malgudi Days")).toBeTruthy();

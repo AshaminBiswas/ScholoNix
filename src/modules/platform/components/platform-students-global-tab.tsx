@@ -102,16 +102,16 @@ export function PlatformStudentsGlobalTab({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
             Clients &gt;{" "}
-            <span className="text-[#663CF6] dark:text-[#C4B5FD]">
+            <span className="text-[#7A38E5] dark:text-[#C4B5FD]">
               Global Students Analytics
             </span>
           </p>
-          <h2 className="mt-0.5 text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="mt-0.5 text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Platform Students &amp; Enrolment Intelligence
           </h2>
-          <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             Cross-school student analytics cached via Upstash Redis across{" "}
             {data?.totalSchoolsWithStudents ?? 0} client school(s).
           </p>
@@ -122,7 +122,7 @@ export function PlatformStudentsGlobalTab({
             aria-label="Filter global students by school"
             value={schoolFilter}
             onChange={(e) => setSchoolFilter(e.target.value)}
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
           >
             <option value="ALL">All Client Schools</option>
             {(data?.schoolSummaries || []).map((s) => (
@@ -134,7 +134,7 @@ export function PlatformStudentsGlobalTab({
           <button
             type="button"
             onClick={() => loadGlobal()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C4B5FD]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -153,8 +153,8 @@ export function PlatformStudentsGlobalTab({
       )}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center py-16 text-xs font-bold text-[#76799C] dark:text-[#9DA6CC]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#663CF6]" />
+        <div className="flex items-center justify-center py-16 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7A38E5]" />
           <span>Loading platform-wide student analytics...</span>
         </div>
       ) : error && !data ? (
@@ -231,18 +231,18 @@ export function PlatformStudentsGlobalTab({
             {/* Per-School Student Rollup */}
             <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-                  <Building2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+                <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+                  <Building2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   <span>School-by-School Student Summary</span>
                 </h3>
-                <span className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                   Click any school to open its Student Suite
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                    <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">School</th>
                       <th className="py-2 pr-3 text-right">Total</th>
                       <th className="py-2 pr-3 text-right">Active</th>
@@ -252,39 +252,39 @@ export function PlatformStudentsGlobalTab({
                       <th className="py-2 text-right">Workspace</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
                     {data.schoolSummaries.map((row) => (
-                      <tr key={row.schoolId} className="hover:bg-[#FAF8FE] dark:hover:bg-[#191E3D]">
+                      <tr key={row.schoolId} className="hover:bg-[#F6F2FF] dark:hover:bg-[#191E3D]">
                         <td className="py-2.5 pr-3">
-                          <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             {row.schoolName}
                           </p>
                           {row.schoolUniqueId && (
-                            <p className="font-mono text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                            <p className="font-mono text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               {row.schoolUniqueId}
                             </p>
                           )}
                         </td>
-                        <td className="py-2.5 pr-3 text-right font-black text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 text-right font-black text-[#0F172A] dark:text-[#F8FAFC]">
                           {row.totalStudents}
                         </td>
                         <td className="py-2.5 pr-3 text-right font-bold text-emerald-600 dark:text-emerald-300">
                           {row.activeStudents}
                         </td>
-                        <td className="py-2.5 pr-3 text-right font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                        <td className="py-2.5 pr-3 text-right font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                           {row.newEnrolments}
                         </td>
-                        <td className="py-2.5 pr-3 text-right text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-right text-[#475569] dark:text-[#94A3B8]">
                           {row.inactiveStudents}
                         </td>
-                        <td className="py-2.5 pr-3 text-right text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-right text-[#475569] dark:text-[#94A3B8]">
                           {row.transferredCount}
                         </td>
                         <td className="py-2.5 text-right">
                           <button
                             type="button"
                             onClick={() => onSelectSchoolStudent(row.schoolId, null)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-bold text-[#5B35F5] hover:bg-[#DFD4FF] cursor-pointer dark:bg-[#251D4A] dark:text-[#D5C4FF]"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#DFD4FF] cursor-pointer dark:bg-[#1D1538] dark:text-[#D5C4FF]"
                           >
                             <span>Open Students</span>
                             <ArrowRight className="h-3 w-3" />
@@ -299,14 +299,14 @@ export function PlatformStudentsGlobalTab({
 
             {/* Cross-School Matching Students Directory */}
             <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-              <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-                <UserMinus className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+              <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+                <UserMinus className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Matching Student Directory ({data.students.length})</span>
               </h3>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                    <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">Admission No.</th>
                       <th className="py-2 pr-3">Student</th>
                       <th className="py-2 pr-3">School</th>
@@ -315,29 +315,29 @@ export function PlatformStudentsGlobalTab({
                       <th className="py-2 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
                     {data.students.slice(0, 40).map((stu) => (
-                      <tr key={stu.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#191E3D]">
-                        <td className="py-2 pr-3 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                      <tr key={stu.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#191E3D]">
+                        <td className="py-2 pr-3 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                           {stu.admissionNumber}
                         </td>
-                        <td className="py-2 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {stu.studentName}
                         </td>
-                        <td className="py-2 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {stu.schoolName}
                         </td>
-                        <td className="py-2 pr-3 text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2 pr-3 text-[#0F172A] dark:text-[#F8FAFC]">
                           {stu.currentGrade} - {stu.currentSection}
                         </td>
-                        <td className="py-2 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {stu.guardianName} ({stu.guardianPhone})
                         </td>
                         <td className="py-2 text-right">
                           <button
                             type="button"
                             onClick={() => onSelectSchoolStudent(stu.schoolId, stu.id)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[10px] font-extrabold text-white cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[10px] font-extrabold text-white cursor-pointer"
                           >
                             <span>Inspect</span>
                             <ArrowRight className="h-3 w-3" />

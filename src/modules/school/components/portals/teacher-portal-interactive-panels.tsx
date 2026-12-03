@@ -23,11 +23,11 @@ import type {
 } from "@/modules/school/portals";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type QuickAttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "LEAVE";
 
@@ -43,7 +43,7 @@ const STATUS_BADGE: Record<QuickAttendanceStatus, string> = {
 };
 
 const INACTIVE_STATUS_BTN =
-  "border-[#D4DAF0] bg-white text-[#3F446E] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#B9C1E8] dark:hover:bg-[#191E42]";
+  "border-[#E2E8F0] bg-white text-[#3F446E] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#B9C1E8] dark:hover:bg-[#191E42]";
 
 function deriveClassOptions(
   classAssignments: TeacherPortalPayload["classAssignments"],
@@ -222,11 +222,11 @@ export function TeacherAttendanceMarkingPanel({
     <section className={CARD} aria-label="Mark Class Attendance">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <ClipboardCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <span>Class Attendance Marking</span>
           </h2>
-          <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
             Mark daily Present, Absent, Late, or Leave status for your assigned class roster.
           </p>
         </div>
@@ -238,7 +238,7 @@ export function TeacherAttendanceMarkingPanel({
       </div>
 
       {classOptions.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No assigned classes available for attendance marking yet.
         </p>
       ) : (
@@ -247,7 +247,7 @@ export function TeacherAttendanceMarkingPanel({
             <div>
               <label
                 htmlFor="teacher-attendance-class"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Assigned Class &amp; Section
               </label>
@@ -267,7 +267,7 @@ export function TeacherAttendanceMarkingPanel({
             <div>
               <label
                 htmlFor="teacher-attendance-date"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Attendance Date
               </label>
@@ -284,7 +284,7 @@ export function TeacherAttendanceMarkingPanel({
                 type="button"
                 onClick={markAllPresent}
                 disabled={matchingStudents.length === 0}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4DAF0] bg-[#F7F8FD] px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:bg-[#EDEFFE] disabled:opacity-50 dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#E2E6FA] dark:hover:bg-[#191E42]"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-2 text-xs font-bold text-[#1E293B] transition hover:bg-[#EDEFFE] disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E6FA] dark:hover:bg-[#191E42]"
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 Mark All Present ({matchingStudents.length})
@@ -294,7 +294,7 @@ export function TeacherAttendanceMarkingPanel({
 
           {matchingStudents.length === 0 ? (
             <div className={SUBTLE}>
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 No enrolled active students found in {selectedClass?.className} -{" "}
                 {selectedClass?.sectionName}.
               </p>
@@ -309,10 +309,10 @@ export function TeacherAttendanceMarkingPanel({
                     className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 py-2.5`}
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </p>
-                      <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         Adm {stu.admissionNumber}
                         {stu.rollNumber ? ` · Roll ${stu.rollNumber}` : ""}
                       </p>
@@ -361,7 +361,7 @@ export function TeacherAttendanceMarkingPanel({
             <button
               type="submit"
               disabled={saving || matchingStudents.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               {saving ? "Saving Attendance..." : "Save Class Attendance"}
@@ -529,11 +529,11 @@ export function TeacherExamMarksPanel({
     <section className={CARD} aria-label="Exam Marks Entry">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Award className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <span>Marks Entry for Assigned Examinations</span>
           </h2>
-          <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
             Enter subject-wise examination marks validated against paper max &amp; passing marks.
           </p>
         </div>
@@ -542,7 +542,7 @@ export function TeacherExamMarksPanel({
             className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
               selectedPaper.examStatus === "PUBLISHED"
                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "bg-[#EDE7FF] text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                : "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
             }`}
           >
             {selectedPaper.examStatus} · Max {selectedPaper.maxMarks} (Pass {selectedPaper.passingMarks})
@@ -551,7 +551,7 @@ export function TeacherExamMarksPanel({
       </div>
 
       {assignedExamPapers.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No examination subject papers are scheduled for your assigned classes/subjects yet.
         </p>
       ) : (
@@ -559,7 +559,7 @@ export function TeacherExamMarksPanel({
           <div>
             <label
               htmlFor="teacher-exam-paper"
-              className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+              className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
             >
               Assigned Subject Examination Paper
             </label>
@@ -588,7 +588,7 @@ export function TeacherExamMarksPanel({
 
           {eligibleStudents.length === 0 ? (
             <div className={SUBTLE}>
-              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 No enrolled roster students found for {selectedPaper?.className}.
               </p>
             </div>
@@ -603,15 +603,15 @@ export function TeacherExamMarksPanel({
                     className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 py-2.5`}
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </p>
-                      <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {stu.className} - {stu.sectionName} · Adm {stu.admissionNumber}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4D5072] dark:text-[#C5CBEB]">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#475569] dark:text-[#C5CBEB]">
                         <input
                           type="checkbox"
                           disabled={locked}
@@ -622,7 +622,7 @@ export function TeacherExamMarksPanel({
                               marks: e.target.checked ? "" : draft.marks,
                             })
                           }
-                          className="h-3.5 w-3.5 rounded border-[#CAD0EB] text-[#663CF6] dark:border-[#343B6B]"
+                          className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#7A38E5] dark:border-[#334155]"
                         />
                         Absent
                       </label>
@@ -638,7 +638,7 @@ export function TeacherExamMarksPanel({
                         onChange={(e) =>
                           updateStudentDraft(stu.studentId, { marks: e.target.value })
                         }
-                        className="w-28 rounded-xl border border-[#D4DAF0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#08093B] focus:border-[#663CF6] focus:outline-none disabled:opacity-50 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                        className="w-28 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none disabled:opacity-50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -667,7 +667,7 @@ export function TeacherExamMarksPanel({
                 eligibleStudents.length === 0 ||
                 selectedPaper?.examStatus === "PUBLISHED"
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
             >
               <Award className="h-3.5 w-3.5" />
               {saving ? "Saving Marks..." : "Save Subject Marks"}
@@ -769,8 +769,8 @@ export function TeacherLeaveAndNoticesPanel({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section className={CARD} aria-label="Basic Leave Request Submission">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-          <CalendarPlus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+          <CalendarPlus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
           <span>Leave Request Submission</span>
         </h2>
         <form onSubmit={handleSubmitLeave} className="mt-3 space-y-2.5">
@@ -778,7 +778,7 @@ export function TeacherLeaveAndNoticesPanel({
             <div>
               <label
                 htmlFor="leave-type"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Leave Type
               </label>
@@ -798,7 +798,7 @@ export function TeacherLeaveAndNoticesPanel({
             <div>
               <label
                 htmlFor="leave-from"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 From Date
               </label>
@@ -814,7 +814,7 @@ export function TeacherLeaveAndNoticesPanel({
             <div>
               <label
                 htmlFor="leave-to"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 To Date
               </label>
@@ -853,7 +853,7 @@ export function TeacherLeaveAndNoticesPanel({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             {submitting ? "Submitting..." : "Submit Leave Request"}
@@ -862,23 +862,23 @@ export function TeacherLeaveAndNoticesPanel({
 
         <div className="mt-4 space-y-2 max-h-56 overflow-y-auto pr-1">
           {leaveRequests.length === 0 ? (
-            <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               No leave requests submitted yet.
             </p>
           ) : (
             leaveRequests.map((req) => (
               <div key={req.id} className={`${SUBTLE} text-xs`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {req.leaveType} · {req.fromDate} to {req.toDate} ({req.daysCount}d)
                   </p>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${LEAVE_BADGE[req.status]}`}>
                     {req.status}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{req.reason}</p>
+                <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">{req.reason}</p>
                 {req.reviewerNote && (
-                  <p className="mt-1 text-[11px] font-semibold text-[#5B35F5] dark:text-[#C4B5FD]">
+                  <p className="mt-1 text-[11px] font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                     Note: {req.reviewerNote}
                   </p>
                 )}
@@ -890,8 +890,8 @@ export function TeacherLeaveAndNoticesPanel({
 
       <section className={CARD} aria-label="School Notices and Notifications">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <span>
               School Notices &amp; Alerts ({notices.length})
               {unreadCount > 0 ? ` · ${unreadCount} unread` : ""}
@@ -901,7 +901,7 @@ export function TeacherLeaveAndNoticesPanel({
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] transition hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF] dark:hover:bg-[#191E42]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] transition hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:bg-[#191E42]"
             >
               <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Mark read
@@ -911,19 +911,19 @@ export function TeacherLeaveAndNoticesPanel({
 
         <div className="mt-4 space-y-2 max-h-80 overflow-y-auto pr-1">
           {notices.length === 0 ? (
-            <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               No active school notices or alerts at this time.
             </p>
           ) : (
             notices.map((n) => (
               <div key={n.id} className={`${SUBTLE} text-xs`}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
-                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{n.title}</p>
+                  <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {n.type}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{n.body}</p>
+                <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">{n.body}</p>
               </div>
             ))
           )}

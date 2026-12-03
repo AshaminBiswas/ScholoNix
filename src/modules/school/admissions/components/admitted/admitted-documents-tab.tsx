@@ -101,7 +101,7 @@ export function AdmittedDocumentsTab({
         label: "Verification Pending",
         count: stats.verificationPending,
         percentage: (stats.verificationPending / stats.total) * 100,
-        color: "#7C3AED",
+        color: "#7A38E5",
       },
     ];
   }, [stats]);
@@ -188,14 +188,14 @@ export function AdmittedDocumentsTab({
     <div className="space-y-4">
       {/* 5 Document KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.total}
           </p>
-          <p className="text-[11px] font-semibold text-[#76799C]">Total Students</p>
+          <p className="text-[11px] font-semibold text-[#64748B]">Total Students</p>
         </div>
         <div className="rounded-[16px] border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-[#0E2920]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.complete}
           </p>
           <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -203,7 +203,7 @@ export function AdmittedDocumentsTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-amber-200/80 bg-amber-50/50 p-3.5 dark:border-amber-900/50 dark:bg-[#2B210E]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.pending}
           </p>
           <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
@@ -211,7 +211,7 @@ export function AdmittedDocumentsTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-violet-200/80 bg-violet-50/50 p-3.5 dark:border-violet-900/50 dark:bg-[#1B173D]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.verificationPending}
           </p>
           <p className="text-[11px] font-semibold text-[#5B4B9A] dark:text-violet-300">
@@ -219,7 +219,7 @@ export function AdmittedDocumentsTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-sky-200/80 bg-sky-50/50 p-3.5 dark:border-sky-900/50 dark:bg-[#112238]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.rate.toFixed(1)}%
           </p>
           <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
@@ -230,8 +230,8 @@ export function AdmittedDocumentsTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Document Submission Status
           </h3>
           <EnquiriesDonutChart
@@ -241,21 +241,21 @@ export function AdmittedDocumentsTab({
           />
         </section>
 
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Documents by Type (Submission Rate)
           </h3>
           {docTypeSubmissionRates.map((item) => (
             <div key={item.label} className="space-y-1 text-xs">
               <div className="flex justify-between font-semibold">
                 <span>{item.label}</span>
-                <span className="tabular-nums text-[#4D5072] dark:text-[#9DA6CC]">
+                <span className="tabular-nums text-[#475569] dark:text-[#94A3B8]">
                   {item.count} / {item.total} ({item.pct.toFixed(1)}%)
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-[#F0EBFE] dark:bg-[#1E2246] overflow-hidden">
+              <div className="h-2 rounded-full bg-[#F6F2FF] dark:bg-[#162036] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#A78BFA]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#7A38E5] to-[#29D8F5]"
                   style={{ width: `${Math.min(100, item.pct)}%` }}
                 />
               </div>
@@ -265,9 +265,9 @@ export function AdmittedDocumentsTab({
       </div>
 
       {/* Student Documents Table */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Student Documents ({filtered.length})
           </h3>
           <input
@@ -278,14 +278,14 @@ export function AdmittedDocumentsTab({
               setPage(1);
             }}
             placeholder="Search by admission no., student name, etc."
-            className="w-64 rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+            className="w-64 rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#162036]"
           />
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-3">#</th>
                 <th className="py-2.5 px-3">Admission No.</th>
                 <th className="py-2.5 px-3">Student Name</th>
@@ -296,10 +296,10 @@ export function AdmittedDocumentsTab({
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#76799C]">
+                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
                     No admitted student document records yet.
                   </td>
                 </tr>
@@ -323,10 +323,10 @@ export function AdmittedDocumentsTab({
                       <td className="py-3 pr-3 font-bold">
                         {(safePage - 1) * pageSize + idx + 1}
                       </td>
-                      <td className="py-3 px-3 font-extrabold text-[#6D28D9] dark:text-violet-300">
+                      <td className="py-3 px-3 font-extrabold text-[#6528C8] dark:text-violet-300">
                         {stu.admissionNumber || stu.applicationCode}
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-3 px-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </td>
                       <td className="py-3 px-3">{stu.gradeApplied}</td>
@@ -349,7 +349,7 @@ export function AdmittedDocumentsTab({
                             type="button"
                             aria-label={`View documents for ${stu.studentName}`}
                             onClick={() => onViewStudent(stu)}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6D28D9] hover:bg-[#F0EBFE] dark:text-violet-300"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6528C8] hover:bg-[#F6F2FF] dark:text-violet-300"
                           >
                             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                               <path d="M10 4.5c-4.17 0-7.63 2.57-9 5.5 1.37 2.93 4.83 5.5 9 5.5s7.63-2.57 9-5.5c-1.37-2.93-4.83-5.5-9-5.5zm0 8.83A3.33 3.33 0 1110 6.67a3.33 3.33 0 010 6.66z" />
@@ -400,7 +400,7 @@ export function AdmittedDocumentsTab({
         </div>
 
         {filtered.length > pageSize && (
-          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#232746] text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#1E293B] text-xs">
             <span>
               Page {safePage} of {totalPages}
             </span>
@@ -439,16 +439,16 @@ export function AdmittedDocumentsTab({
 
       {/* 3-Column Bottom Action Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Document Checklist
           </h3>
           {checklistConfig.map((req) => (
             <div
               key={req.id}
-              className="flex items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/60 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/60 px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#162036]"
             >
-              <span className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{req.label}</span>
+              <span className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{req.label}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   req.mandatory
@@ -462,8 +462,8 @@ export function AdmittedDocumentsTab({
           ))}
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Upload / Update Document
           </h3>
           <form onSubmit={handleUploadSubmit} className="space-y-3">
@@ -472,7 +472,7 @@ export function AdmittedDocumentsTab({
               <select
                 value={selectedStudentId || students[0]?.id || ""}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {students.length === 0 && <option value="">No admitted students</option>}
                 {students.map((s) => (
@@ -487,7 +487,7 @@ export function AdmittedDocumentsTab({
               <select
                 value={docType}
                 onChange={(e) => setDocType(e.target.value as AdmissionDocumentType | "")}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 <option value="">Select Document Type</option>
                 {UPLOADABLE_DOC_OPTIONS.map((opt) => (
@@ -502,9 +502,9 @@ export function AdmittedDocumentsTab({
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full rounded-xl border border-dashed border-[#CAD0EB] bg-[#FAF8FE] px-3 py-3 text-xs dark:border-[#313761] dark:bg-[#191D3D]"
+                className="w-full rounded-xl border border-dashed border-[#CBD5E1] bg-[#F6F2FF] px-3 py-3 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
-              <p className="mt-1 text-[10px] text-[#76799C]">
+              <p className="mt-1 text-[10px] text-[#64748B]">
                 Supported formats: PDF, JPG, PNG | Max size: 5 MB
               </p>
             </div>
@@ -515,15 +515,15 @@ export function AdmittedDocumentsTab({
             <button
               type="submit"
               disabled={!canWrite || uploading || students.length === 0}
-              className="w-full rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               {uploading ? "Uploading..." : "Upload Document"}
             </button>
           </form>
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Quick Actions &amp; Recent Activity
           </h3>
           {canVerify && students[0] && (
@@ -535,20 +535,20 @@ export function AdmittedDocumentsTab({
                   students[0];
                 if (target) void onMarkStudentDocsVerified(target);
               }}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
             >
               <span>Verify Selected Student Documents</span>
-              <span className="text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
             </button>
           )}
           {canExport && (
             <button
               type="button"
               onClick={onExportDocumentsCsv}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
             >
               <span>Download Document List CSV</span>
-              <span className="text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
             </button>
           )}
           <div className="pt-2 space-y-1.5">
@@ -562,9 +562,9 @@ export function AdmittedDocumentsTab({
               .map((act) => (
                 <div
                   key={act.id}
-                  className="rounded-lg bg-[#F5F7FD] px-3 py-2 text-[11px] text-[#4D5072] dark:bg-[#191D3D] dark:text-[#9DA6CC]"
+                  className="rounded-lg bg-[#F7F9FC] px-3 py-2 text-[11px] text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]"
                 >
-                  <p className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{act.summary}</p>
+                  <p className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{act.summary}</p>
                   <p>{formatShortDate(act.createdAt)}</p>
                 </div>
               ))}

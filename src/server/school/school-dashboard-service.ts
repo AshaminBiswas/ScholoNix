@@ -301,7 +301,7 @@ async function buildLiveDashboardData(
         statusBg: `${meta.bgClass} ${meta.borderClass}`,
         appliedOn: formatSafeIstDate(app.appliedAt, false),
         initials: formatAvatarInitials(app.studentName),
-        avatarBg: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
+        avatarBg: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
       };
     });
     base.recentActivities = summary.recentActivities.map((act) => ({
@@ -483,7 +483,7 @@ async function buildLiveDashboardData(
                 : e.eventType === "ACTIVITY"
                   ? "Sports"
                   : "Academic",
-            badgeBg: "bg-[#EDE7FF] dark:bg-[#251D4A]",
+            badgeBg: "bg-[#F6F2FF] dark:bg-[#1D1538]",
             badgeText: "text-[#5B21B6] dark:text-[#C4B5FD]",
           };
         });

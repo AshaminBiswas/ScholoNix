@@ -70,12 +70,12 @@ function SettingsToggle({
       <div className="min-w-0">
         <label
           htmlFor={id}
-          className="block text-xs font-bold text-[#08093B] cursor-pointer dark:text-[#F3F5FF]"
+          className="block text-xs font-bold text-[#0F172A] cursor-pointer dark:text-[#F8FAFC]"
         >
           {label}
         </label>
         {description && (
-          <p className="text-[11px] leading-snug text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-[11px] leading-snug text-[#475569] dark:text-[#94A3B8]">
             {description}
           </p>
         )}
@@ -87,10 +87,10 @@ function SettingsToggle({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] disabled:opacity-50 cursor-pointer ${
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] disabled:opacity-50 cursor-pointer ${
           checked
-            ? "border-[#663CF6] bg-[#663CF6] dark:border-[#8B5CF6] dark:bg-[#7C3AED]"
-            : "border-[#CAD0EB] bg-[#E2E8F0] dark:border-[#343B6B] dark:bg-[#232746]"
+            ? "border-[#7A38E5] bg-[#7A38E5] dark:border-[#1FA2FF] dark:bg-[#7A38E5]"
+            : "border-[#CBD5E1] bg-[#E2E8F0] dark:border-[#334155] dark:bg-[#1E293B]"
         }`}
       >
         <span
@@ -115,14 +115,14 @@ function CardHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+    <div className="flex items-start justify-between gap-3 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
       <div className="flex items-start gap-2.5 min-w-0">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
           {icon}
         </span>
         <div className="min-w-0">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{title}</h3>
-          <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">{subtitle}</p>
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
+          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">{subtitle}</p>
         </div>
       </div>
       {action}
@@ -420,12 +420,12 @@ export function AdmissionSettingsPanel({
       {/* Compact Header & Primary Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#08093B] tracking-tight dark:text-[#F3F5FF]">
+          <h1 className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight dark:text-[#F8FAFC]">
             Admission Settings
           </h1>
-          <p className="mt-0.5 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
             Configure admission dates, open classes, required documents, seats, and fees for{" "}
-            <strong className="text-[#08093B] dark:text-[#F3F5FF]">{schoolName}</strong>.
+            <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{schoolName}</strong>.
           </p>
         </div>
 
@@ -435,7 +435,7 @@ export function AdmissionSettingsPanel({
               type="button"
               onClick={handleResetToDefault}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] disabled:opacity-50 transition cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
+              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] disabled:opacity-50 transition cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset to Default</span>
@@ -443,7 +443,7 @@ export function AdmissionSettingsPanel({
             <button
               type="submit"
               disabled={saving || enabledGrades.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.99] disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-[0.99] disabled:opacity-60 transition cursor-pointer"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -460,7 +460,7 @@ export function AdmissionSettingsPanel({
       <div
         role="tablist"
         aria-label="Filter admission settings sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#D6DBF0]/90 bg-white/95 p-1.5 shadow-2xs dark:border-[#2C3159] dark:bg-[#141731]/95"
+        className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#E2E8F0]/90 bg-white/95 p-1.5 shadow-2xs dark:border-[#334155] dark:bg-[#0F172A]/95"
       >
         {SECTION_FILTERS.map((tab) => {
           const active = sectionFilter === tab.id;
@@ -473,8 +473,8 @@ export function AdmissionSettingsPanel({
               onClick={() => setSectionFilter(tab.id)}
               className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F5F7FD] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1B2042] dark:hover:text-[#F3F5FF]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
               }`}
             >
               {tab.label}
@@ -496,7 +496,7 @@ export function AdmissionSettingsPanel({
       {showCycle && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Admission Cycle & Schedule */}
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-4 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-4 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
               title="Admission Cycle & Schedule"
@@ -516,7 +516,7 @@ export function AdmissionSettingsPanel({
               <div>
                 <label
                   htmlFor="settings-ay"
-                  className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                  className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                 >
                   Current Academic Year <span className="text-rose-500">*</span>
                 </label>
@@ -528,14 +528,14 @@ export function AdmissionSettingsPanel({
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
                   placeholder="2026 – 2027"
-                  className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="settings-prefix"
-                  className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                  className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                 >
                   Application ID Prefix <span className="text-rose-500">*</span>
                 </label>
@@ -548,9 +548,9 @@ export function AdmissionSettingsPanel({
                   onChange={(e) => setPrefix(e.target.value.toUpperCase())}
                   maxLength={8}
                   placeholder="APP"
-                  className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
-                <p className="mt-1 text-[10.5px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="mt-1 text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">
                   Example ID: <strong>{cleanPrefixPreview}-2026-0001</strong>
                 </p>
               </div>
@@ -558,7 +558,7 @@ export function AdmissionSettingsPanel({
               <div>
                 <label
                   htmlFor="settings-admission-mode"
-                  className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                  className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                 >
                   Intake Mode
                 </label>
@@ -569,7 +569,7 @@ export function AdmissionSettingsPanel({
                   onChange={(e) =>
                     patchExt({ admissionMode: e.target.value as AdmissionModeValue })
                   }
-                  className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <option value="ONLINE_OFFLINE">Online &amp; Walk-in</option>
                   <option value="ONLINE_ONLY">Online Only</option>
@@ -581,7 +581,7 @@ export function AdmissionSettingsPanel({
                 <div>
                   <label
                     htmlFor="settings-start-date"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Start Date
                   </label>
@@ -591,13 +591,13 @@ export function AdmissionSettingsPanel({
                     disabled={!canManageSettings}
                     value={ext.startDate || ""}
                     onChange={(e) => patchExt({ startDate: e.target.value || null })}
-                    className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                    className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="settings-deadline"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Last Date
                   </label>
@@ -607,13 +607,13 @@ export function AdmissionSettingsPanel({
                     disabled={!canManageSettings}
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
-                    className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                    className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-[#EEF1FA] pt-2.5 space-y-2.5 dark:border-[#232746]">
+            <div className="border-t border-[#F7F9FC] pt-2.5 space-y-2.5 dark:border-[#1E293B]">
               <SettingsToggle
                 id="settings-late-admission"
                 label="Allow Late Admission"
@@ -627,12 +627,12 @@ export function AdmissionSettingsPanel({
                 <div className="max-w-xs">
                   <label
                     htmlFor="settings-late-fee"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Late Fee Amount
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                       ₹
                     </span>
                     <input
@@ -645,7 +645,7 @@ export function AdmissionSettingsPanel({
                       onChange={(e) =>
                         patchExt({ lateFeeAmount: Math.max(0, Number(e.target.value) || 0) })
                       }
-                      className="w-full rounded-[10px] border border-[#CAD0EB] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -654,7 +654,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Open Classes */}
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3.5 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Sliders className="h-4 w-4" aria-hidden="true" />}
               title="Grades Open for Admission"
@@ -665,15 +665,15 @@ export function AdmissionSettingsPanel({
                     <button
                       type="button"
                       onClick={() => setEnabledGrades([...gradeOptions])}
-                      className="text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Select All
                     </button>
-                    <span className="text-[#CBD5E1] dark:text-[#343B6B]">|</span>
+                    <span className="text-[#CBD5E1] dark:text-[#334155]">|</span>
                     <button
                       type="button"
                       onClick={() => setEnabledGrades([])}
-                      className="text-[#76799C] hover:underline cursor-pointer dark:text-[#9DA6CC]"
+                      className="text-[#64748B] hover:underline cursor-pointer dark:text-[#94A3B8]"
                     >
                       Clear
                     </button>
@@ -683,7 +683,7 @@ export function AdmissionSettingsPanel({
             />
 
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {enabledGrades.length} of {gradeOptions.length} classes open
               </span>
             </div>
@@ -699,8 +699,8 @@ export function AdmissionSettingsPanel({
                     key={grade}
                     className={`flex items-center justify-between gap-1 rounded-[10px] border px-2.5 py-2 text-xs font-semibold transition ${
                       checked
-                        ? "border-[#663CF6] bg-[#FAF8FE] text-[#663CF6] dark:border-[#8B5CF6] dark:bg-[#231D4B] dark:text-[#D9CEFF]"
-                        : "border-[#DFE3F5] bg-white text-[#4D5072] dark:border-[#2A2F58] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                        ? "border-[#7A38E5] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#1FA2FF] dark:bg-[#231D4B] dark:text-[#D9CEFF]"
+                        : "border-[#E2E8F0] bg-white text-[#475569] dark:border-[#2A2F58] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                     }`}
                   >
                     <label className="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer">
@@ -709,7 +709,7 @@ export function AdmissionSettingsPanel({
                         disabled={!canManageSettings}
                         checked={checked}
                         onChange={() => toggleGrade(grade)}
-                        className="h-3.5 w-3.5 shrink-0 accent-[#663CF6]"
+                        className="h-3.5 w-3.5 shrink-0 accent-[#7A38E5]"
                       />
                       <span className="truncate">{grade}</span>
                     </label>
@@ -718,7 +718,7 @@ export function AdmissionSettingsPanel({
                         type="button"
                         onClick={() => handleRemoveCustomGrade(grade)}
                         aria-label={`Remove custom class ${grade}`}
-                        className="text-xs font-bold text-[#76799C] hover:text-rose-600 cursor-pointer shrink-0"
+                        className="text-xs font-bold text-[#64748B] hover:text-rose-600 cursor-pointer shrink-0"
                       >
                         ×
                       </button>
@@ -742,12 +742,12 @@ export function AdmissionSettingsPanel({
                   }}
                   placeholder="Add custom class (e.g., Playgroup, Pre-Nursery)"
                   aria-label="Custom class name"
-                  className="flex-1 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="flex-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomGrade}
-                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Class</span>
@@ -762,14 +762,14 @@ export function AdmissionSettingsPanel({
       {showForms && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Application Form Settings */}
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<FileText className="h-4 w-4" aria-hidden="true" />}
               title="Application Form Settings"
               subtitle="Control online form behavior, form fees, and extra questions."
             />
 
-            <div className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <div className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               <SettingsToggle
                 id="settings-online-form"
                 label="Enable Online Application Form"
@@ -807,12 +807,12 @@ export function AdmissionSettingsPanel({
                   <div className="max-w-xs pb-1">
                     <label
                       htmlFor="settings-app-fee-amount"
-                      className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                      className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                     >
                       Application Fee Amount
                     </label>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                         ₹
                       </span>
                       <input
@@ -827,7 +827,7 @@ export function AdmissionSettingsPanel({
                             applicationFeeAmount: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -835,12 +835,12 @@ export function AdmissionSettingsPanel({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 px-3.5 py-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 px-3.5 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   Custom Form Fields ({ext.customFields.length})
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Add extra school-specific questions to the admission form.
                 </p>
               </div>
@@ -848,7 +848,7 @@ export function AdmissionSettingsPanel({
                 type="button"
                 onClick={() => setCustomFieldsOpen(true)}
                 disabled={!canManageSettings}
-                className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] disabled:opacity-50 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] disabled:opacity-50 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
               >
                 <span>Manage Fields</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -857,7 +857,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Document Requirements */}
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3.5 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
               title="Document Requirements"
@@ -867,7 +867,7 @@ export function AdmissionSettingsPanel({
                   <button
                     type="button"
                     onClick={() => setManageDocsOpen(true)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                   >
                     <span>Manage Documents</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -876,9 +876,9 @@ export function AdmissionSettingsPanel({
               }
             />
 
-            <div className="overflow-hidden rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+            <div className="overflow-hidden rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <tr>
                     <th scope="col" className="w-10 px-3 py-2 text-center">
                       #
@@ -891,13 +891,13 @@ export function AdmissionSettingsPanel({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {ext.documentRequirements.map((doc, idx) => (
-                    <tr key={doc.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]">
-                      <td className="px-3 py-2 text-center font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                    <tr key={doc.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                      <td className="px-3 py-2 text-center font-semibold text-[#64748B] dark:text-[#94A3B8]">
                         {idx + 1}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="px-3 py-2 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {doc.label}
                       </td>
                       <td className="px-3 py-2 text-center">
@@ -907,7 +907,7 @@ export function AdmissionSettingsPanel({
                           disabled={!canManageSettings}
                           checked={doc.mandatory}
                           onChange={() => handleToggleDocumentMandatory(doc.id)}
-                          className="h-4 w-4 rounded accent-[#663CF6] cursor-pointer"
+                          className="h-4 w-4 rounded accent-[#7A38E5] cursor-pointer"
                         />
                       </td>
                     </tr>
@@ -924,7 +924,7 @@ export function AdmissionSettingsPanel({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Workflow & Eligibility */}
           <div className="space-y-4">
-            <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3.5 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<GitBranch className="h-4 w-4" aria-hidden="true" />}
                 title="Admission Approval Workflow"
@@ -934,7 +934,7 @@ export function AdmissionSettingsPanel({
               <div>
                 <label
                   htmlFor="settings-approval-process"
-                  className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                  className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                 >
                   Approval Process
                 </label>
@@ -945,7 +945,7 @@ export function AdmissionSettingsPanel({
                   onChange={(e) =>
                     patchExt({ approvalProcess: e.target.value as AdmissionApprovalProcessValue })
                   }
-                  className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <option value="MULTI_LEVEL">Multi-Level Approval (Team + Principal)</option>
                   <option value="SINGLE_LEVEL">Single-Level Approval (Admission Lead)</option>
@@ -953,20 +953,20 @@ export function AdmissionSettingsPanel({
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 {workflowSteps.map((step, idx) => (
                   <React.Fragment key={step.num}>
-                    <div className="flex-1 min-w-[92px] rounded-[10px] border border-[#D6DBF0] bg-white px-2.5 py-2 text-center shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]">
-                      <p className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <div className="flex-1 min-w-[92px] rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 py-2 text-center shadow-2xs dark:border-[#334155] dark:bg-[#0F172A]">
+                      <p className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {step.num}. {step.title}
                       </p>
-                      <p className="text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                         {step.actor}
                       </p>
                     </div>
                     {idx < workflowSteps.length - 1 && (
                       <ArrowRight
-                        className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]"
                         aria-hidden="true"
                       />
                     )}
@@ -976,7 +976,7 @@ export function AdmissionSettingsPanel({
             </section>
 
             {/* Admission Eligibility Criteria */}
-            <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<Target className="h-4 w-4" aria-hidden="true" />}
                 title="Eligibility Criteria"
@@ -993,11 +993,11 @@ export function AdmissionSettingsPanel({
               />
 
               {ext.criteriaEnabled && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#EEF1FA] dark:border-[#232746]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#F7F9FC] dark:border-[#1E293B]">
                   <div>
                     <label
                       htmlFor="settings-criteria-type"
-                      className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                      className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                     >
                       Rule Type
                     </label>
@@ -1008,7 +1008,7 @@ export function AdmissionSettingsPanel({
                       onChange={(e) =>
                         patchExt({ criteriaType: e.target.value as AdmissionCriteriaTypeValue })
                       }
-                      className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value="AGE_BASED">Age Based</option>
                       <option value="MERIT_BASED">Marks / Merit Based</option>
@@ -1019,7 +1019,7 @@ export function AdmissionSettingsPanel({
                   <div>
                     <label
                       htmlFor="settings-age-cutoff"
-                      className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                      className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                     >
                       Age Cutoff Date
                     </label>
@@ -1029,7 +1029,7 @@ export function AdmissionSettingsPanel({
                       disabled={!canManageSettings}
                       value={ext.ageAsOfDate}
                       onChange={(e) => patchExt({ ageAsOfDate: e.target.value })}
-                      className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
 
@@ -1038,7 +1038,7 @@ export function AdmissionSettingsPanel({
                       <div>
                         <label
                           htmlFor="settings-min-age"
-                          className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                          className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                         >
                           Minimum Age (Years)
                         </label>
@@ -1052,13 +1052,13 @@ export function AdmissionSettingsPanel({
                           onChange={(e) =>
                             patchExt({ minAgeYears: Math.max(0, Number(e.target.value) || 0) })
                           }
-                          className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="settings-max-age"
-                          className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                          className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                         >
                           Maximum Age (Years)
                         </label>
@@ -1072,7 +1072,7 @@ export function AdmissionSettingsPanel({
                           onChange={(e) =>
                             patchExt({ maxAgeYears: Math.max(1, Number(e.target.value) || 1) })
                           }
-                          className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </div>
                     </>
@@ -1082,7 +1082,7 @@ export function AdmissionSettingsPanel({
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="settings-min-pct"
-                        className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                        className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                       >
                         Minimum Qualifying Marks (%)
                       </label>
@@ -1098,7 +1098,7 @@ export function AdmissionSettingsPanel({
                             minPercentage: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                           })
                         }
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       />
                     </div>
                   )}
@@ -1108,7 +1108,7 @@ export function AdmissionSettingsPanel({
           </div>
 
           {/* Seat & Quota Settings */}
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3.5 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Users className="h-4 w-4" aria-hidden="true" />}
               title="Seat & Quota Settings"
@@ -1131,7 +1131,7 @@ export function AdmissionSettingsPanel({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label
                 htmlFor="settings-total-seats"
-                className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
               >
                 Total Seats (Per Class)
               </label>
@@ -1145,17 +1145,17 @@ export function AdmissionSettingsPanel({
                 onChange={(e) =>
                   patchExt({ totalSeatsPerClass: Math.max(1, Number(e.target.value) || 1) })
                 }
-                className="w-full sm:w-40 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] tabular-nums dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full sm:w-40 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] tabular-nums dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Quota Distribution
               </p>
-              <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+              <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                  <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                     <tr>
                       <th scope="col" className="px-3 py-2">
                         Category
@@ -1171,7 +1171,7 @@ export function AdmissionSettingsPanel({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {ext.quotas.map((quota) => {
                       const seatCount = Math.round(
                         (ext.totalSeatsPerClass * quota.percentage) / 100,
@@ -1187,7 +1187,7 @@ export function AdmissionSettingsPanel({
                               onChange={(e) =>
                                 handleUpdateQuota(quota.id, { name: e.target.value })
                               }
-                              className="w-full rounded-[8px] border border-[#DFE3F5] bg-white px-2 py-1 text-xs font-semibold text-[#08093B] dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                              className="w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                             />
                           </td>
                           <td className="px-2.5 py-2">
@@ -1204,12 +1204,12 @@ export function AdmissionSettingsPanel({
                                     percentage: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                                   })
                                 }
-                                className="w-16 rounded-[8px] border border-[#DFE3F5] bg-white px-2 py-1 text-xs font-bold text-[#08093B] tabular-nums dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                                className="w-16 rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] tabular-nums dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                               />
-                              <span className="text-[#76799C] dark:text-[#9DA6CC]">%</span>
+                              <span className="text-[#64748B] dark:text-[#94A3B8]">%</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                          <td className="px-3 py-2 text-right font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                             {seatCount}
                           </td>
                           <td className="px-2 py-2 text-center">
@@ -1218,7 +1218,7 @@ export function AdmissionSettingsPanel({
                               disabled={!canManageSettings || ext.quotas.length <= 1}
                               onClick={() => handleRemoveQuota(quota.id)}
                               aria-label={`Remove ${quota.name} quota`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#76799C] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#64748B] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#94A3B8] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -1234,7 +1234,7 @@ export function AdmissionSettingsPanel({
                 <button
                   type="button"
                   onClick={handleAddQuota}
-                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Quota</span>
@@ -1256,14 +1256,14 @@ export function AdmissionSettingsPanel({
             onPatchExt={patchExt}
           />
 
-          <section className="rounded-[18px] border border-[#D6DBF0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,18,77,0.05)] space-y-3 dark:border-[#2C3159]/90 dark:bg-[#141731]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Bell className="h-4 w-4" aria-hidden="true" />}
               title="Admission Notifications"
               subtitle="Choose which automated updates parents receive during admission."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[#EEF1FA] dark:divide-[#232746]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[#F7F9FC] dark:divide-[#1E293B]">
               <SettingsToggle
                 id="settings-notify-confirm"
                 label="Application Received Confirmation"
@@ -1306,14 +1306,14 @@ export function AdmissionSettingsPanel({
         ref={manageDocsDialogRef}
         onClose={() => setManageDocsOpen(false)}
         aria-labelledby="manage-docs-modal-title"
-        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
       >
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] px-5 py-4 dark:border-[#232746]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <ClipboardCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <h3
               id="manage-docs-modal-title"
-              className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
+              className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
             >
               Manage Document Requirements
             </h3>
@@ -1322,7 +1322,7 @@ export function AdmissionSettingsPanel({
             type="button"
             onClick={() => setManageDocsOpen(false)}
             aria-label="Close document manager"
-            className="rounded-full p-1 text-[#76799C] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1B2042]"
+            className="rounded-full p-1 text-[#64748B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -1333,18 +1333,18 @@ export function AdmissionSettingsPanel({
             {ext.documentRequirements.map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F6F2FF] px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
-                <span className="font-semibold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <span className="font-semibold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   {doc.label}
                 </span>
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4D5072] cursor-pointer dark:text-[#9DA6CC]">
+                  <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
                     <input
                       type="checkbox"
                       checked={doc.mandatory}
                       onChange={() => handleToggleDocumentMandatory(doc.id)}
-                      className="h-3.5 w-3.5 accent-[#663CF6]"
+                      className="h-3.5 w-3.5 accent-[#7A38E5]"
                     />
                     <span>Mandatory</span>
                   </label>
@@ -1352,7 +1352,7 @@ export function AdmissionSettingsPanel({
                     type="button"
                     onClick={() => handleRemoveDocumentRow(doc.id)}
                     aria-label={`Remove ${doc.label}`}
-                    className="rounded p-1 text-[#76799C] hover:text-rose-600 cursor-pointer dark:text-[#9DA6CC]"
+                    className="rounded p-1 text-[#64748B] hover:text-rose-600 cursor-pointer dark:text-[#94A3B8]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -1361,28 +1361,28 @@ export function AdmissionSettingsPanel({
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#EEF1FA] dark:border-[#232746]">
+          <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
             <input
               type="text"
               value={newDocLabel}
               onChange={(e) => setNewDocLabel(e.target.value)}
               placeholder="e.g., Medical Fitness Certificate"
               aria-label="New required document name"
-              className="flex-1 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="flex-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] cursor-pointer dark:text-[#9DA6CC]">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
               <input
                 type="checkbox"
                 checked={newDocMandatory}
                 onChange={(e) => setNewDocMandatory(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#663CF6]"
+                className="h-3.5 w-3.5 accent-[#7A38E5]"
               />
               <span>Mandatory</span>
             </label>
             <button
               type="button"
               onClick={handleAddDocumentRow}
-              className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add</span>
@@ -1396,14 +1396,14 @@ export function AdmissionSettingsPanel({
         ref={customFieldsDialogRef}
         onClose={() => setCustomFieldsOpen(false)}
         aria-labelledby="custom-fields-modal-title"
-        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+        className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
       >
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] px-5 py-4 dark:border-[#232746]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <h3
               id="custom-fields-modal-title"
-              className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
+              className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
             >
               Custom Admission Form Fields
             </h3>
@@ -1412,7 +1412,7 @@ export function AdmissionSettingsPanel({
             type="button"
             onClick={() => setCustomFieldsOpen(false)}
             aria-label="Close custom fields manager"
-            className="rounded-full p-1 text-[#76799C] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1B2042]"
+            className="rounded-full p-1 text-[#64748B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -1420,7 +1420,7 @@ export function AdmissionSettingsPanel({
 
         <div className="p-5 space-y-4">
           {ext.customFields.length === 0 ? (
-            <p className="rounded-[10px] border border-dashed border-[#DFE3F5] py-5 text-center text-xs text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+            <p className="rounded-[10px] border border-dashed border-[#E2E8F0] py-5 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
               No custom fields configured for {schoolName} yet.
             </p>
           ) : (
@@ -1428,13 +1428,13 @@ export function AdmissionSettingsPanel({
               {ext.customFields.map((field) => (
                 <div
                   key={field.id}
-                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E2E8F0] bg-[#F6F2FF] px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {field.label}
                     </span>{" "}
-                    <span className="text-[10px] uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="text-[10px] uppercase text-[#64748B] dark:text-[#94A3B8]">
                       ({field.type}
                       {field.required ? " · Required" : ""})
                     </span>
@@ -1443,7 +1443,7 @@ export function AdmissionSettingsPanel({
                     type="button"
                     onClick={() => handleRemoveCustomField(field.id)}
                     aria-label={`Remove custom field ${field.label}`}
-                    className="rounded p-1 text-[#76799C] hover:text-rose-600 cursor-pointer dark:text-[#9DA6CC]"
+                    className="rounded p-1 text-[#64748B] hover:text-rose-600 cursor-pointer dark:text-[#94A3B8]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -1452,14 +1452,14 @@ export function AdmissionSettingsPanel({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#EEF1FA] dark:border-[#232746]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
             <input
               type="text"
               value={newFieldLabel}
               onChange={(e) => setNewFieldLabel(e.target.value)}
               placeholder="Field label (e.g., Bus Stop)"
               aria-label="New custom field label"
-              className="sm:col-span-2 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="sm:col-span-2 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
             <select
               aria-label="Custom field type"
@@ -1467,26 +1467,26 @@ export function AdmissionSettingsPanel({
               onChange={(e) =>
                 setNewFieldType(e.target.value as AdmissionCustomFieldItem["type"])
               }
-              className="rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="text">Text</option>
               <option value="number">Number</option>
               <option value="date">Date</option>
               <option value="select">Select</option>
             </select>
-            <label className="sm:col-span-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] cursor-pointer dark:text-[#9DA6CC]">
+            <label className="sm:col-span-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
               <input
                 type="checkbox"
                 checked={newFieldRequired}
                 onChange={(e) => setNewFieldRequired(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#663CF6]"
+                className="h-3.5 w-3.5 accent-[#7A38E5]"
               />
               <span>Required on admission form</span>
             </label>
             <button
               type="button"
               onClick={handleAddCustomField}
-              className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Field</span>

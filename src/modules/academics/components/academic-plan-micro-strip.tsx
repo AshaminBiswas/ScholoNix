@@ -65,15 +65,15 @@ export function AcademicPlanMicroStrip({
   return (
     <section
       aria-label="Starter Plan Academic Structure and Calendar"
-      className="rounded-2xl border border-[#D6DBF0]/90 bg-white/90 p-3.5 shadow-xs backdrop-blur-md dark:border-[#272B4D] dark:bg-[#141731]/90"
+      className="rounded-2xl border border-[#E2E8F0]/90 bg-white/90 p-3.5 shadow-xs backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/90"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{effective.planName} Plan · Academic Structure</span>
           </span>
-          <span className="rounded-full border border-[#E5E9F8] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+          <span className="rounded-full border border-[#F7F9FC] bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
             AY: {snapshot.activeAcademicYear}
             {activeTerm ? ` · ${activeTerm.name}` : ""}
           </span>
@@ -86,7 +86,7 @@ export function AcademicPlanMicroStrip({
           >
             Timetable: {timetableState === "PUBLISHED" ? `Published v${snapshot.timetable?.version ?? 1}` : "Draft"} ({timetableCount} slots)
           </span>
-          <span className="rounded-full border border-[#E5E9F8] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-semibold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+          <span className="rounded-full border border-[#F7F9FC] bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-semibold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
             {workingDaysCount}-Day Week
           </span>
         </div>
@@ -102,8 +102,8 @@ export function AcademicPlanMicroStrip({
                 onClick={() => onSelectSection(tab.key)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                   active
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                    ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 }`}
               >
                 <Icon className="h-3 w-3" />

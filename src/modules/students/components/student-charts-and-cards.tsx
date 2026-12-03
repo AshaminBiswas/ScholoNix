@@ -16,7 +16,7 @@ import type {
 } from "@/modules/students/types";
 
 export const STUDENT_CARD_SURFACE =
-  "rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:bg-gradient-to-br dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#E2E8F0] bg-gradient-to-br from-white via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-[#1E293B] dark:bg-gradient-to-br dark:from-[#0F172A]/95 dark:via-[#111C33]/90 dark:to-[#0A2236]/85 dark:shadow-[0_10px_28px_rgba(2,6,23,0.5)]";
 
 export function StudentKpiCard({
   label,
@@ -35,7 +35,7 @@ export function StudentKpiCard({
 }) {
   const iconToneMap: Record<string, string> = {
     violet:
-      "bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#D4C5FA] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#43347A]",
+      "bg-[#F6F2FF] text-[#7A38E5] ring-1 ring-[#D4C5FA] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#43347A]",
     emerald:
       "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800/70",
     sky: "bg-sky-50 text-sky-600 ring-1 ring-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:ring-sky-800/70",
@@ -45,18 +45,18 @@ export function StudentKpiCard({
   };
   const cardToneMap: Record<string, string> = {
     violet:
-      "border-[#DDD6FE]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDE7FF]/75 shadow-[0_8px_24px_rgba(102,60,246,0.08)] hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1B183E]/90 dark:to-[#221A4A]/80",
+      "border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#F6F2FF]/75 shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1D1538]/90 dark:to-[#221A4A]/80",
     emerald:
       "border-emerald-200/90 bg-gradient-to-br from-white/95 via-emerald-50/80 to-teal-50/65 shadow-[0_8px_24px_rgba(5,150,105,0.08)] hover:border-emerald-400 hover:shadow-[0_14px_32px_rgba(5,150,105,0.14)] dark:border-emerald-900/70 dark:from-[#121B2E]/95 dark:via-[#0F262B]/90 dark:to-[#102E30]/80",
-    sky: "border-[#BAE6FD]/90 bg-gradient-to-br from-white/95 via-[#F0F8FF]/90 to-[#E0F2FE]/70 shadow-[0_8px_24px_rgba(2,132,199,0.08)] hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#1E476E] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80",
+    sky: "border-[#CBEBFA]/90 bg-gradient-to-br from-white/95 via-[#EFFAFF]/90 to-[#EFFAFF]/70 shadow-[0_8px_24px_rgba(2,132,199,0.08)] hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#164E63] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80",
     amber:
       "border-[#FDE68A]/90 bg-gradient-to-br from-white/95 via-[#FFFBEB]/90 to-[#FEF3C7]/70 shadow-[0_8px_24px_rgba(217,119,6,0.08)] hover:border-amber-400 hover:shadow-[0_14px_32px_rgba(217,119,6,0.14)] dark:border-amber-900/70 dark:from-[#16172E]/95 dark:via-[#241E14]/90 dark:to-[#2B2316]/80",
     pink: "border-pink-200/90 bg-gradient-to-br from-white/95 via-pink-50/80 to-rose-50/65 shadow-[0_8px_24px_rgba(219,39,119,0.08)] hover:border-pink-400 hover:shadow-[0_14px_32px_rgba(219,39,119,0.14)] dark:border-pink-900/70 dark:from-[#17162E]/95 dark:via-[#2A152E]/90 dark:to-[#321734]/80",
   };
   const stripeToneMap: Record<string, string> = {
-    violet: "from-[#7C3AED] to-[#4F27E8]",
+    violet: "from-[#7A38E5] to-[#4666E5]",
     emerald: "from-emerald-500 to-teal-500",
-    sky: "from-[#0284C7] to-[#38BDF8]",
+    sky: "from-[#1FA2FF] to-[#29D8F5]",
     amber: "from-amber-500 to-orange-500",
     pink: "from-pink-500 to-rose-500",
   };
@@ -75,11 +75,11 @@ export function StudentKpiCard({
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold text-[#4D5072] truncate dark:text-[#9DA6CC]">
+        <p className="text-[11px] font-bold text-[#475569] truncate dark:text-[#94A3B8]">
           {label}
         </p>
         <div className="mt-1 flex flex-wrap items-baseline gap-2">
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <span className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             {typeof value === "number" ? value.toLocaleString("en-IN") : value}
           </span>
           {deltaPct !== undefined && (
@@ -99,7 +99,7 @@ export function StudentKpiCard({
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+        <p className="mt-0.5 text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
           {subtitle}
         </p>
       </div>
@@ -145,10 +145,10 @@ export function StudentEnrolmentTrendChart({
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Student Enrolment Trend
         </h3>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
           <span>{granularityLabel}</span>
           <ChevronDown className="h-3 w-3" />
         </span>
@@ -163,8 +163,8 @@ export function StudentEnrolmentTrendChart({
         >
           <defs>
             <linearGradient id="snxStuTrendGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -179,7 +179,7 @@ export function StudentEnrolmentTrendChart({
                 y2={y}
                 stroke="currentColor"
                 strokeDasharray="3 4"
-                className="text-[#E3E7F7] dark:text-[#232746]"
+                className="text-[#E3E7F7] dark:text-[#1E293B]"
               />
             );
           })}
@@ -189,7 +189,7 @@ export function StudentEnrolmentTrendChart({
             <path
               d={linePath}
               fill="none"
-              stroke="#663CF6"
+              stroke="#7A38E5"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -202,14 +202,14 @@ export function StudentEnrolmentTrendChart({
                 cx={c.x}
                 cy={c.y}
                 r="3.5"
-                className="fill-[#663CF6] stroke-white dark:stroke-[#141731]"
+                className="fill-[#7A38E5] stroke-white dark:stroke-[#0F172A]"
                 strokeWidth="1.5"
               />
               <text
                 x={c.x}
                 y={Math.max(12, c.y - 8)}
                 textAnchor="middle"
-                className="fill-[#08093B] text-[9px] font-bold dark:fill-[#DCE1F9]"
+                className="fill-[#0F172A] text-[9px] font-bold dark:fill-[#E2E8F0]"
               >
                 {c.count.toLocaleString("en-IN")}
               </text>
@@ -217,7 +217,7 @@ export function StudentEnrolmentTrendChart({
                 x={c.x}
                 y={h - 6}
                 textAnchor="middle"
-                className="fill-[#76799C] text-[9px] font-semibold dark:fill-[#9DA6CC]"
+                className="fill-[#64748B] text-[9px] font-semibold dark:fill-[#94A3B8]"
               >
                 {c.label}
               </text>
@@ -260,7 +260,7 @@ export function StudentDonutChart({
 
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
-      <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">{title}</h3>
+      <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
       <div className="flex flex-col sm:flex-row items-center gap-5">
         <div className="relative h-32 w-32 shrink-0">
           <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={title}>
@@ -270,7 +270,7 @@ export function StudentDonutChart({
               r={r}
               fill="none"
               strokeWidth="16"
-              className="stroke-[#ECEFFA] dark:stroke-[#232746]"
+              className="stroke-[#ECEFFA] dark:stroke-[#1E293B]"
             />
             {total > 0 &&
               segments.map((seg) =>
@@ -291,10 +291,10 @@ export function StudentDonutChart({
               )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {centerTotal.toLocaleString("en-IN")}
             </span>
-            <span className="text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+            <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
               {centerLabel}
             </span>
           </div>
@@ -308,13 +308,13 @@ export function StudentDonutChart({
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: s.color }}
                 />
-                <span className="font-semibold text-[#4D5072] truncate dark:text-[#B4BDD9]">
+                <span className="font-semibold text-[#475569] truncate dark:text-[#94A3B8]">
                   {s.label}
                 </span>
               </span>
-              <span className="flex items-center gap-2.5 shrink-0 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="flex items-center gap-2.5 shrink-0 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <span>{s.count.toLocaleString("en-IN")}</span>
-                <span className="w-11 text-right text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="w-11 text-right text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {s.percentage}%
                 </span>
               </span>
@@ -341,12 +341,12 @@ export function StudentGradeBarChart({
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">{title}</h3>
+        <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
         {onViewDetails && (
           <button
             type="button"
             onClick={onViewDetails}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
           >
             <span>View Details</span>
             <ArrowRight className="h-3 w-3" />
@@ -355,11 +355,11 @@ export function StudentGradeBarChart({
       </div>
 
       {displayBars.length === 0 ? (
-        <div className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+        <div className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
           No grade distribution recorded yet.
         </div>
       ) : (
-        <div className="h-44 flex items-end justify-between gap-2 sm:gap-3 pt-5 border-b border-[#DFE3F5] pb-2 dark:border-[#272B4D]">
+        <div className="h-44 flex items-end justify-between gap-2 sm:gap-3 pt-5 border-b border-[#E2E8F0] pb-2 dark:border-[#1E293B]">
           {displayBars.map((bar) => {
             const pct = Math.max(10, Math.round((bar.count / max) * 100));
             return (
@@ -367,17 +367,17 @@ export function StudentGradeBarChart({
                 key={bar.grade}
                 className="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1.5"
               >
-                <span className="text-[10px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[10px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {bar.count}
                 </span>
                 <div className="w-full max-w-[44px] flex-1 flex items-end">
                   <div
-                    className="w-full rounded-t-lg bg-gradient-to-t from-[#5B35F5] via-[#7C5CFC] to-[#A78BFA] shadow-2xs transition-all"
+                    className="w-full rounded-t-lg bg-gradient-to-t from-[#4666E5] via-[#7A38E5] to-[#29D8F5] shadow-2xs transition-all"
                     style={{ height: `${pct}%` }}
                     title={`${bar.grade}: ${bar.count} (${bar.percentage}%)`}
                   />
                 </div>
-                <span className="text-[10px] font-semibold text-[#4D5072] truncate max-w-full dark:text-[#9DA6CC]">
+                <span className="text-[10px] font-semibold text-[#475569] truncate max-w-full dark:text-[#94A3B8]">
                   {bar.grade.replace(/^Class\s+/i, "")}
                 </span>
               </div>
@@ -403,11 +403,11 @@ export function StudentFilterStrip({
   sections: string[];
 }) {
   const selectCls =
-    "rounded-[11px] border border-[#CAD0EB] bg-white/95 px-3 py-1.5 text-xs font-bold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+    "rounded-[11px] border border-[#CBD5E1] bg-white/95 px-3 py-1.5 text-xs font-bold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
   return (
     <div className={`${STUDENT_CARD_SURFACE} px-3.5 py-2.5 flex flex-wrap items-center gap-2`}>
-      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
         <Filter className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Filters:</span>
       </span>
@@ -490,26 +490,26 @@ export function StudentFilterStrip({
         <option value="Other">Other</option>
       </select>
 
-      <label className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#9DA6CC]">
-        <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+      <label className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
+        <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
         <input
           type="date"
           aria-label="Admission date from"
           value={filters.fromDate || ""}
           onChange={(e) => onChange({ fromDate: e.target.value || undefined, page: 1 })}
-          className="bg-transparent text-xs text-[#08093B] focus:outline-none dark:text-[#F3F5FF]"
+          className="bg-transparent text-xs text-[#0F172A] focus:outline-none dark:text-[#F8FAFC]"
         />
       </label>
 
       <div className="relative flex-1 min-w-[190px]">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C] dark:text-[#9DA6CC]" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
         <input
           type="search"
           aria-label="Search student name, admission number, guardian, or phone"
           value={filters.search || ""}
           onChange={(e) => onChange({ search: e.target.value || undefined, page: 1 })}
           placeholder="Search student name, admission no., parent..."
-          className="w-full rounded-[11px] border border-[#CAD0EB] bg-white/95 pl-8 pr-3 py-1.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+          className="w-full rounded-[11px] border border-[#CBD5E1] bg-white/95 pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
         />
       </div>
     </div>

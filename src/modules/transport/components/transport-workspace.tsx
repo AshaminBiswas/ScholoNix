@@ -24,11 +24,11 @@ import type {
 } from "@/modules/transport/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type TransportTab = "routes" | "vehicles" | "allocations";
 
@@ -130,15 +130,15 @@ export function TransportWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <Bus className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Bus className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Transport – Basic Records
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             School vehicles &amp; crew, pickup/drop route stops, student transport allocations, and portal visibility.
           </p>
         </div>
@@ -147,51 +147,51 @@ export function TransportWorkspace({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Routes &amp; Stops
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.summary.totalRoutes}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.totalStops} scheduled stops
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Fleet Vehicles
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-2xl font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.summary.activeVehicles}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.totalVehicles} total · {workspace.summary.totalSeatCapacity} seats
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Allocated Students
           </span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {workspace.summary.activeAllocatedStudents}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Active route commuters
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Seat Utilization
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#0284C7] dark:text-[#56C2FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#1FA2FF] dark:text-[#29D8F5]">
             {workspace.summary.totalSeatCapacity > 0
               ? `${Math.round((workspace.summary.activeAllocatedStudents / workspace.summary.totalSeatCapacity) * 100)}%`
               : "0%"}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Fleet capacity occupancy
           </p>
         </div>
@@ -201,7 +201,7 @@ export function TransportWorkspace({
       <nav
         aria-label="Transport Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           {
@@ -236,8 +236,8 @@ export function TransportWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,8 +264,8 @@ export function TransportWorkspace({
         <div className="space-y-6">
           {workspace.canManageTransport && (
             <section className={CARD} aria-label="Create Transport Route">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <Plus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <Plus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                 <span>Create Route &amp; Scheduled Stops</span>
               </h2>
               <form
@@ -302,7 +302,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="route-code"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Route Code
                     </label>
@@ -317,7 +317,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="route-name"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Route Name
                     </label>
@@ -333,7 +333,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="route-vehicle"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Assigned Vehicle
                     </label>
@@ -355,7 +355,7 @@ export function TransportWorkspace({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                    <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                       Route Stops
                     </span>
                     <button
@@ -366,7 +366,7 @@ export function TransportWorkspace({
                           { stopName: "", pickupTime: "07:45", dropTime: "15:00", landmark: "" },
                         ])
                       }
-                      className="text-xs font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                      className="text-xs font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                     >
                       + Add Stop
                     </button>
@@ -448,7 +448,7 @@ export function TransportWorkspace({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                    className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                   >
                     Save Route
                   </button>
@@ -459,7 +459,7 @@ export function TransportWorkspace({
 
           <div className="space-y-3">
             {workspace.routes.length === 0 ? (
-              <div className={`${CARD} py-10 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+              <div className={`${CARD} py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No transport routes configured yet.
               </div>
             ) : (
@@ -468,20 +468,20 @@ export function TransportWorkspace({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                           {route.routeCode}
                         </span>
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                           {route.status}
                         </span>
                         {route.vehicleCode && (
-                          <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             {route.vehicleCode} ({route.registrationNumber}) · Driver:{" "}
                             {route.driverName}
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <h3 className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {route.routeName}
                       </h3>
                     </div>
@@ -493,13 +493,13 @@ export function TransportWorkspace({
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {route.stops.map((st) => (
                       <div key={st.id} className={`${SUBTLE} text-xs`}>
-                        <p className="flex items-center gap-1.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                          <MapPin className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                        <p className="flex items-center gap-1.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                          <MapPin className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                           <span>
                             #{st.stopOrder} {st.stopName}
                           </span>
                         </p>
-                        <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Pickup {st.pickupTime} · Drop {st.dropTime}
                           {st.landmark ? ` · ${st.landmark}` : ""}
                         </p>
@@ -517,8 +517,8 @@ export function TransportWorkspace({
       {activeTab === "vehicles" && workspace.canManageTransport && (
         <div className="space-y-6">
           <section className={CARD} aria-label="Register Vehicle and Driver">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <ShieldCheck className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <ShieldCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>Add School Bus / Van &amp; Driver</span>
             </h2>
             <form
@@ -552,7 +552,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-reg"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Registration Number
                   </label>
@@ -568,7 +568,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-type"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Vehicle Type
                   </label>
@@ -588,7 +588,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-capacity"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Seating Capacity
                   </label>
@@ -606,7 +606,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-status"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Status
                   </label>
@@ -629,7 +629,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-driver-name"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Driver Name
                   </label>
@@ -644,7 +644,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-driver-phone"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Driver Phone
                   </label>
@@ -659,7 +659,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-attendant"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Attendant Name
                   </label>
@@ -673,7 +673,7 @@ export function TransportWorkspace({
                 <div>
                   <label
                     htmlFor="veh-emergency"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Emergency Helpline
                   </label>
@@ -691,7 +691,7 @@ export function TransportWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                  className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                 >
                   Save Vehicle
                 </button>
@@ -707,20 +707,20 @@ export function TransportWorkspace({
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       {v.vehicleCode}
                     </span>
                     <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                       {v.status}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       {v.vehicleType} · {v.seatingCapacity} Seats
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {v.registrationNumber}
                   </p>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Driver: {v.driverName} ({v.driverPhone})
                     {v.attendantName ? ` · Attendant: ${v.attendantName}` : ""} · Emergency:{" "}
                     {v.emergencyContact}
@@ -737,7 +737,7 @@ export function TransportWorkspace({
         <div className="space-y-6">
           {workspace.canManageTransport && (
             <section className={CARD} aria-label="Allocate Student Transport">
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Allocate Student to Route &amp; Stop
               </h2>
               <form
@@ -760,7 +760,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="alloc-student"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Select Student
                     </label>
@@ -781,7 +781,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="alloc-route"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Transport Route
                     </label>
@@ -807,7 +807,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="alloc-stop"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Boarding / Drop Stop
                     </label>
@@ -828,7 +828,7 @@ export function TransportWorkspace({
                   <div>
                     <label
                       htmlFor="alloc-trip-mode"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Trip Mode
                     </label>
@@ -851,7 +851,7 @@ export function TransportWorkspace({
                   <button
                     type="submit"
                     disabled={busy || !allocStudentId || !allocRouteId}
-                    className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                    className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                   >
                     Allocate Student
                   </button>
@@ -862,7 +862,7 @@ export function TransportWorkspace({
 
           <div className="space-y-3">
             {workspace.allocations.length === 0 ? (
-              <div className={`${CARD} py-8 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+              <div className={`${CARD} py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No student transport allocations recorded yet.
               </div>
             ) : (
@@ -873,7 +873,7 @@ export function TransportWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {alloc.allocationRef}
                       </span>
                       <span
@@ -885,15 +885,15 @@ export function TransportWorkspace({
                       >
                         {alloc.status}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {alloc.tripMode.replace("_", " ")}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {alloc.studentName} ({alloc.admissionNumber}) · {alloc.className} -{" "}
                       {alloc.sectionName}
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       Route {alloc.routeCode}: {alloc.routeName} · Stop: {alloc.stopName} (Pickup{" "}
                       {alloc.pickupTime} / Drop {alloc.dropTime}) · Vehicle:{" "}
                       {alloc.registrationNumber ?? "TBA"}

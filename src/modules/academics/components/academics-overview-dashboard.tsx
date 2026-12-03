@@ -47,7 +47,7 @@ interface AcademicsOverviewDashboardProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#DFE3F5]/95 bg-white/95 shadow-[0_6px_22px_rgba(24,18,77,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.4)]";
+  "rounded-[18px] border border-[#E2E8F0]/95 bg-white/95 shadow-[0_6px_22px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.4)]";
 
 const WEEKDAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
@@ -85,7 +85,7 @@ function getEventBadgeStyle(type: CalendarEventType): {
     case "EXAM":
       return {
         bg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300",
-        dot: "bg-[#663CF6] text-white",
+        dot: "bg-[#7A38E5] text-white",
         Icon: CalendarCheck,
       };
     case "HOLIDAY":
@@ -108,8 +108,8 @@ function getEventBadgeStyle(type: CalendarEventType): {
       };
     default:
       return {
-        bg: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
-        dot: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#2E225D] dark:text-[#CBB8FF]",
+        bg: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
+        dot: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#2E225D] dark:text-[#D8C8FE]",
         Icon: Flag,
       };
   }
@@ -243,28 +243,28 @@ export function AcademicsOverviewDashboard({
       title: "Classes & Sections",
       desc: "Set up classes, sections and class structure.",
       icon: Layers,
-      tone: "bg-[#F3EEFF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
+      tone: "bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
     },
     {
       section: "subjects",
       title: "Subjects & Groups",
       desc: "Create subjects and organize subject groups.",
       icon: BookOpen,
-      tone: "bg-[#E6F4FE] text-[#0284C7] dark:bg-[#10263F] dark:text-[#7DD3FC]",
+      tone: "bg-[#EFFAFF] text-[#1FA2FF] dark:bg-[#10263F] dark:text-[#7DD3FC]",
     },
     {
       section: "assignments",
       title: "Teacher Assignments",
       desc: "Assign teachers to classes and subjects.",
       icon: Users,
-      tone: "bg-[#F3EEFF] text-[#7C3AED] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
+      tone: "bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
     },
     {
       section: "timetable",
       title: "Timetable",
       desc: "Create, manage and publish class timetables.",
       icon: Clock,
-      tone: "bg-[#EDE7FF] text-[#5B21B6] dark:bg-[#231B4A] dark:text-[#DDD6FE]",
+      tone: "bg-[#F6F2FF] text-[#5B21B6] dark:bg-[#231B4A] dark:text-[#E4D8FD]",
     },
     {
       section: "calendar",
@@ -344,7 +344,7 @@ export function AcademicsOverviewDashboard({
       status: timetableStatus === "PUBLISHED" ? "Published" : "Draft",
       statusTone:
         timetableStatus === "PUBLISHED"
-          ? "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]"
+          ? "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]"
           : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
     },
   ];
@@ -371,17 +371,17 @@ export function AcademicsOverviewDashboard({
         <button
           type="button"
           onClick={() => onNavigateSection("years")}
-          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Calendar className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Academic Year
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF] truncate">
+              <span className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC] truncate">
                 {snapshot.activeAcademicYear}
               </span>
               <span className="rounded-full bg-[#EAFBF0] px-2 py-0.5 text-[10px] font-bold text-[#15803D] dark:bg-[#0F291B] dark:text-[#4ADE80]">
@@ -394,16 +394,16 @@ export function AcademicsOverviewDashboard({
         <button
           type="button"
           onClick={() => onNavigateSection("classes")}
-          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5] dark:bg-[#1E2252] dark:text-[#A5B4FC]">
             <Layers className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Classes
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {snapshot.kpis.totalClasses}
             </p>
           </div>
@@ -412,16 +412,16 @@ export function AcademicsOverviewDashboard({
         <button
           type="button"
           onClick={() => onNavigateSection("subjects")}
-          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAFBF0] text-[#16A34A] dark:bg-[#0F291B] dark:text-[#4ADE80]">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Subjects
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {snapshot.kpis.totalSubjects}
             </p>
           </div>
@@ -430,16 +430,16 @@ export function AcademicsOverviewDashboard({
         <button
           type="button"
           onClick={() => onNavigateSection("assignments")}
-          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#D97706] dark:bg-[#3B2608] dark:text-[#FCD34D]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Teacher Assignments
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {teacherAssignmentsCount}
             </p>
           </div>
@@ -448,16 +448,16 @@ export function AcademicsOverviewDashboard({
         <button
           type="button"
           onClick={() => onNavigateSection("events")}
-          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5F2FF] text-[#7C3AED] dark:bg-[#251D4A] dark:text-[#DDD6FE]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E4D8FD]">
             <CalendarPlus className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Events
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {events.length}
             </p>
           </div>
@@ -469,8 +469,8 @@ export function AcademicsOverviewDashboard({
         {/* Academic Management */}
         <section className={`${CARD_SURFACE} lg:col-span-5 p-4 space-y-3`}>
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Academic Management
             </h2>
           </div>
@@ -483,7 +483,7 @@ export function AcademicsOverviewDashboard({
                   key={card.section}
                   type="button"
                   onClick={() => onNavigateSection(card.section)}
-                  className="group flex items-center justify-between gap-2.5 rounded-[14px] border border-[#E5E9F8] bg-[#FAF9FF]/90 p-3 text-left transition hover:-translate-y-0.5 hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C]/90 dark:hover:border-[#8B5CF6] dark:hover:bg-[#181D3D]"
+                  className="group flex items-center justify-between gap-2.5 rounded-[14px] border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3 text-left transition hover:-translate-y-0.5 hover:border-[#7A38E5] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]/90 dark:hover:border-[#1FA2FF] dark:hover:bg-[#181D3D]"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <span
@@ -492,16 +492,16 @@ export function AcademicsOverviewDashboard({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {card.title}
                       </p>
-                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#4D5072] dark:text-[#9DA6CC] line-clamp-2">
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#475569] dark:text-[#94A3B8] line-clamp-2">
                         {card.desc}
                       </p>
                     </div>
                   </div>
                   <ChevronRight
-                    className="h-3.5 w-3.5 shrink-0 text-[#76799C] transition-transform group-hover:translate-x-0.5 group-hover:text-[#663CF6] dark:text-[#9DA6CC] dark:group-hover:text-[#C4B5FD]"
+                    className="h-3.5 w-3.5 shrink-0 text-[#64748B] transition-transform group-hover:translate-x-0.5 group-hover:text-[#7A38E5] dark:text-[#94A3B8] dark:group-hover:text-[#C4B5FD]"
                     aria-hidden="true"
                   />
                 </button>
@@ -514,8 +514,8 @@ export function AcademicsOverviewDashboard({
         <section className={`${CARD_SURFACE} lg:col-span-3 p-4 flex flex-col justify-between space-y-2.5`}>
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Calendar className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 School Calendar
               </h2>
             </div>
@@ -525,24 +525,24 @@ export function AcademicsOverviewDashboard({
                 type="button"
                 aria-label="Previous calendar month"
                 onClick={() => shiftMonth(-1)}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2244]"
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E2244]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <span className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {monthLabel}
               </span>
               <button
                 type="button"
                 aria-label="Next calendar month"
                 onClick={() => shiftMonth(1)}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2244]"
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E2244]"
               >
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
               {WEEKDAY_HEADERS.map((wd) => (
                 <span key={wd} className="py-1">
                   {wd}
@@ -572,12 +572,12 @@ export function AcademicsOverviewDashboard({
                     }
                     className={`mx-auto flex h-7 w-7 items-center justify-center rounded-lg transition cursor-pointer ${
                       isSelected
-                        ? "bg-[#663CF6] text-white ring-2 ring-[#C4B5FD]"
+                        ? "bg-[#7A38E5] text-white ring-2 ring-[#C4B5FD]"
                         : evStyle
                           ? evStyle.dot
                           : isToday
-                            ? "border border-[#663CF6] bg-[#FAF8FE] text-[#663CF6] dark:bg-[#221A46] dark:text-[#C4B5FD]"
-                            : "text-[#08093B] hover:bg-[#FAF8FE] dark:text-[#DCE1F9] dark:hover:bg-[#1D2244]"
+                            ? "border border-[#7A38E5] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#221A46] dark:text-[#C4B5FD]"
+                            : "text-[#0F172A] hover:bg-[#F6F2FF] dark:text-[#E2E8F0] dark:hover:bg-[#1D2244]"
                     }`}
                   >
                     {cell.dayNum}
@@ -588,9 +588,9 @@ export function AcademicsOverviewDashboard({
           </div>
 
           {selectedDayIso && (
-            <div className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] px-2.5 py-2 text-[11px] dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-2.5 py-2 text-[11px] dark:border-[#1E293B] dark:bg-[#0B1222]">
               {selectedDayEvents.length === 0 ? (
-                <p className="text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[#475569] dark:text-[#94A3B8]">
                   No scheduled events on <strong>{selectedDayIso}</strong>.
                 </p>
               ) : (
@@ -598,7 +598,7 @@ export function AcademicsOverviewDashboard({
                   {selectedDayEvents.slice(0, 2).map((ev) => (
                     <p
                       key={ev.id}
-                      className="truncate font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                      className="truncate font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                     >
                       · {ev.title}
                     </p>
@@ -613,33 +613,33 @@ export function AcademicsOverviewDashboard({
         <section className={`${CARD_SURFACE} lg:col-span-4 p-4 flex flex-col justify-between space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Calendar className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Upcoming Events
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigateSection("events")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View All &rarr;
             </button>
           </div>
 
           {loadingEvents ? (
-            <div className="flex-1 flex items-center justify-center py-8 text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <div className="flex-1 flex items-center justify-center py-8 text-xs text-[#64748B] dark:text-[#94A3B8]">
               Loading upcoming events...
             </div>
           ) : upcomingEvents.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed border-[#D6DBF0] p-5 text-center dark:border-[#2C3159]">
-              <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed border-[#E2E8F0] p-5 text-center dark:border-[#334155]">
+              <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 No upcoming school events scheduled yet.
               </p>
               <button
                 type="button"
                 onClick={() => onQuickAction("create-event")}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4666E5] cursor-pointer"
               >
                 <Plus className="h-3 w-3" aria-hidden="true" />
                 <span>Create Event</span>
@@ -655,7 +655,7 @@ export function AcademicsOverviewDashboard({
                     key={ev.id}
                     type="button"
                     onClick={() => onNavigateSection("events")}
-                    className="flex w-full items-center gap-2.5 rounded-[12px] border border-[#E5E9F8] bg-[#FAF9FF]/80 p-2.5 text-left transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C]/90 dark:hover:border-[#8B5CF6]"
+                    className="flex w-full items-center gap-2.5 rounded-[12px] border border-[#F7F9FC] bg-[#F6F2FF]/80 p-2.5 text-left transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]/90 dark:hover:border-[#1FA2FF]"
                   >
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${badge.bg}`}
@@ -663,10 +663,10 @@ export function AcademicsOverviewDashboard({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="truncate text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {ev.title}
                       </p>
-                      <p className="text-[10.5px] font-medium text-[#4D5072] dark:text-[#9DA6CC] truncate">
+                      <p className="text-[10.5px] font-medium text-[#475569] dark:text-[#94A3B8] truncate">
                         {formatEventDateLabel(ev)}
                       </p>
                     </div>
@@ -683,8 +683,8 @@ export function AcademicsOverviewDashboard({
         {/* Recent Academic Setup */}
         <section className={`${CARD_SURFACE} lg:col-span-7 p-4 space-y-3`}>
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Recent Academic Setup
             </h2>
           </div>
@@ -692,7 +692,7 @@ export function AcademicsOverviewDashboard({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#DFE3F5] text-[11px] font-bold text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#E2E8F0] text-[11px] font-bold text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th scope="col" className="w-8 py-2 pr-2">
                     #
                   </th>
@@ -710,21 +710,21 @@ export function AcademicsOverviewDashboard({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {setupRows.map((row) => (
                   <tr
                     key={row.index}
                     onClick={() => onNavigateSection(row.section)}
-                    className="hover:bg-[#FAF8FE] transition cursor-pointer dark:hover:bg-[#1A1F3D]"
+                    className="hover:bg-[#F6F2FF] transition cursor-pointer dark:hover:bg-[#162036]"
                   >
-                    <td className="py-2.5 pr-2 font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="py-2.5 pr-2 font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       {row.index}
                     </td>
-                    <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.item}
                     </td>
-                    <td className="py-2.5 px-2 text-[#4D5072] dark:text-[#C5CCF0]">{row.details}</td>
-                    <td className="py-2.5 px-2 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="py-2.5 px-2 text-[#475569] dark:text-[#E2E8F0]">{row.details}</td>
+                    <td className="py-2.5 px-2 text-[#475569] dark:text-[#94A3B8]">
                       {row.lastUpdated}
                     </td>
                     <td className="py-2.5 pl-2 text-right">
@@ -745,8 +745,8 @@ export function AcademicsOverviewDashboard({
         {/* Quick Actions */}
         <section className={`${CARD_SURFACE} lg:col-span-5 p-4 space-y-3`}>
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Quick Actions
             </h2>
           </div>
@@ -759,12 +759,12 @@ export function AcademicsOverviewDashboard({
                   key={act.key}
                   type="button"
                   onClick={() => onQuickAction(act.key)}
-                  className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[#E5E9F8] bg-[#FAF9FF]/90 p-3 text-center transition hover:-translate-y-0.5 hover:border-[#663CF6] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C]/90 dark:hover:border-[#8B5CF6] dark:hover:bg-[#181D3D]"
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3 text-center transition hover:-translate-y-0.5 hover:border-[#7A38E5] hover:bg-white hover:shadow-xs cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]/90 dark:hover:border-[#1FA2FF] dark:hover:bg-[#181D3D]"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                  <span className="text-[11px] font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                     {act.label}
                   </span>
                 </button>

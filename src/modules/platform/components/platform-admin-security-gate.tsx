@@ -413,21 +413,21 @@ export function PlatformAdminSecurityGate({
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-rose-600 shadow-xs hover:bg-rose-50 cursor-pointer dark:border-[#272B4D] dark:bg-[#141731] dark:text-rose-400"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-rose-600 shadow-xs hover:bg-rose-50 cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-rose-400"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span>Sign Out</span>
         </button>
       </div>
 
-      <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 space-y-5">
+      <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 space-y-5">
         <div className="flex flex-col items-center text-center">
           <BrandLogo className="h-9" asLink={false} />
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Company Admin Security Gate</span>
           </span>
-          <h1 className="mt-3 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="mt-3 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {phase === "password"
               ? "Change Initial Password"
               : phase === "contacts"
@@ -438,8 +438,8 @@ export function PlatformAdminSecurityGate({
                     ? "Verify Your Identity"
                     : "Security Setup Complete"}
           </h1>
-          <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
-            Signed in as <strong className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{stateAdmin.name}</strong> ({stateAdmin.email})
+          <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+            Signed in as <strong className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{stateAdmin.name}</strong> ({stateAdmin.email})
           </p>
         </div>
 
@@ -449,7 +449,7 @@ export function PlatformAdminSecurityGate({
             className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 ${
               !stateAdmin.mustChangePassword
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                : "border-[#663CF6] bg-[#EDE7FF]/60 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                : "border-[#7A38E5] bg-[#F6F2FF]/60 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
             }`}
           >
             {!stateAdmin.mustChangePassword ? (
@@ -464,8 +464,8 @@ export function PlatformAdminSecurityGate({
               contactsVerified
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                 : !stateAdmin.mustChangePassword
-                  ? "border-[#663CF6] bg-[#EDE7FF]/60 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                  : "border-[#DFE3F5] bg-[#FAF8FE] text-[#76799C] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                  ? "border-[#7A38E5] bg-[#F6F2FF]/60 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                  : "border-[#E2E8F0] bg-[#F6F2FF] text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]"
             }`}
           >
             {contactsVerified ? (
@@ -480,8 +480,8 @@ export function PlatformAdminSecurityGate({
               mfaVerified && hasAnyMfa
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                 : !stateAdmin.mustChangePassword && contactsVerified
-                  ? "border-[#663CF6] bg-[#EDE7FF]/60 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                  : "border-[#DFE3F5] bg-[#FAF8FE] text-[#76799C] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                  ? "border-[#7A38E5] bg-[#F6F2FF]/60 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                  : "border-[#E2E8F0] bg-[#F6F2FF] text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]"
             }`}
           >
             {mfaVerified && hasAnyMfa ? (
@@ -516,7 +516,7 @@ export function PlatformAdminSecurityGate({
             <div>
               <label
                 htmlFor="chpwd-current"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Current / Temporary Password
               </label>
@@ -527,14 +527,14 @@ export function PlatformAdminSecurityGate({
                 autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="chpwd-new"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 New Strong Password
               </label>
@@ -545,14 +545,14 @@ export function PlatformAdminSecurityGate({
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="chpwd-confirm"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Confirm New Password
               </label>
@@ -563,11 +563,11 @@ export function PlatformAdminSecurityGate({
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 text-[11px] dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="grid grid-cols-2 gap-1.5 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 text-[11px] dark:border-[#1E293B] dark:bg-[#0B1222]">
               {[
                 ["12+ characters", pwdChecks.length],
                 ["Uppercase letter", pwdChecks.upper],
@@ -581,7 +581,7 @@ export function PlatformAdminSecurityGate({
                   className={`flex items-center gap-1.5 font-semibold ${
                     ok
                       ? "text-emerald-700 dark:text-emerald-300"
-                      : "text-[#76799C] dark:text-[#9DA6CC]"
+                      : "text-[#64748B] dark:text-[#94A3B8]"
                   }`}
                 >
                   <Check className="h-3.5 w-3.5 shrink-0" />
@@ -593,7 +593,7 @@ export function PlatformAdminSecurityGate({
             <button
               type="submit"
               disabled={changingPwd}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               {changingPwd && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{changingPwd ? "Updating Password..." : "Update Password & Continue"}</span>
@@ -605,15 +605,15 @@ export function PlatformAdminSecurityGate({
         {phase === "contacts" && (
           <div className="space-y-4">
             {/* Email Card */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Mail className="h-4 w-4 shrink-0 text-[#663CF6]" />
+                  <Mail className="h-4 w-4 shrink-0 text-[#7A38E5]" />
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Company Email Address
                     </p>
-                    <p className="text-[11px] text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#475569] truncate dark:text-[#94A3B8]">
                       {stateAdmin.email}
                     </p>
                   </div>
@@ -628,7 +628,7 @@ export function PlatformAdminSecurityGate({
                     type="button"
                     disabled={emailSending || emailCooldown > 0}
                     onClick={() => void handleSendContactOtp("EMAIL")}
-                    className="shrink-0 rounded-lg bg-[#663CF6] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+                    className="shrink-0 rounded-lg bg-[#7A38E5] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
                   >
                     {emailSending
                       ? "Sending..."
@@ -656,12 +656,12 @@ export function PlatformAdminSecurityGate({
                     onChange={(e) => setEmailOtpCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="6-digit Email OTP"
                     aria-label="Email verification OTP"
-                    className="flex-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 font-mono text-xs font-bold tracking-widest text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                    className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-xs font-bold tracking-widest text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                   />
                   <button
                     type="submit"
                     disabled={emailVerifying || emailOtpCode.length !== 6}
-                    className="rounded-xl border border-[#663CF6] px-3.5 py-2 text-xs font-bold text-[#663CF6] hover:bg-[#EDE7FF]/60 disabled:opacity-50 cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                    className="rounded-xl border border-[#7A38E5] px-3.5 py-2 text-xs font-bold text-[#7A38E5] hover:bg-[#F6F2FF]/60 disabled:opacity-50 cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                   >
                     {emailVerifying ? "Verifying..." : "Verify Email"}
                   </button>
@@ -670,15 +670,15 @@ export function PlatformAdminSecurityGate({
             </div>
 
             {/* Phone Card */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Phone className="h-4 w-4 shrink-0 text-[#663CF6]" />
+                  <Phone className="h-4 w-4 shrink-0 text-[#7A38E5]" />
                   <div>
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Mobile Phone Number
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {stateAdmin.phoneVerifiedAt
                         ? stateAdmin.phone
                         : "Enter mobile number with country code to receive SMS OTP"}
@@ -703,13 +703,13 @@ export function PlatformAdminSecurityGate({
                       onChange={(e) => setPhoneInput(e.target.value)}
                       placeholder="+91 9876543210"
                       aria-label="Company admin mobile phone number"
-                      className="flex-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                      className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                     />
                     <button
                       type="button"
                       disabled={phoneSending || phoneCooldown > 0 || !phoneInput.trim()}
                       onClick={() => void handleSendContactOtp("SMS")}
-                      className="shrink-0 rounded-xl bg-[#663CF6] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+                      className="shrink-0 rounded-xl bg-[#7A38E5] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
                     >
                       {phoneSending
                         ? "Sending..."
@@ -735,12 +735,12 @@ export function PlatformAdminSecurityGate({
                       onChange={(e) => setPhoneOtpCode(e.target.value.replace(/\D/g, ""))}
                       placeholder="6-digit SMS OTP"
                       aria-label="SMS verification OTP"
-                      className="flex-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 font-mono text-xs font-bold tracking-widest text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                      className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-xs font-bold tracking-widest text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                     />
                     <button
                       type="submit"
                       disabled={phoneVerifying || phoneOtpCode.length !== 6}
-                      className="rounded-xl border border-[#663CF6] px-3.5 py-2 text-xs font-bold text-[#663CF6] hover:bg-[#EDE7FF]/60 disabled:opacity-50 cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                      className="rounded-xl border border-[#7A38E5] px-3.5 py-2 text-xs font-bold text-[#7A38E5] hover:bg-[#F6F2FF]/60 disabled:opacity-50 cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                     >
                       {phoneVerifying ? "Verifying..." : "Verify Phone"}
                     </button>
@@ -760,7 +760,7 @@ export function PlatformAdminSecurityGate({
                 If you lose your authenticator app, these codes are the only offline way back in.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 font-mono text-xs font-bold text-[#08093B] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#F3F5FF]">
+            <div className="grid grid-cols-2 gap-2 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 font-mono text-xs font-bold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]">
               {recoveryCodes.map((code) => (
                 <div key={code} className="rounded-lg bg-white px-2.5 py-1.5 text-center dark:bg-[#181C3B]">
                   {code}
@@ -771,7 +771,7 @@ export function PlatformAdminSecurityGate({
               <button
                 type="button"
                 onClick={() => void copyText(recoveryCodes.join("\n"), "codes")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CAD0EB] px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:text-[#F3F5FF] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:text-[#F8FAFC] cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>{copiedCodes ? "Copied!" : "Copy All"}</span>
@@ -779,7 +779,7 @@ export function PlatformAdminSecurityGate({
               <button
                 type="button"
                 onClick={downloadRecoveryCodes}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CAD0EB] px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:text-[#F3F5FF] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:text-[#F8FAFC] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download .txt</span>
@@ -791,7 +791,7 @@ export function PlatformAdminSecurityGate({
                 router.replace(targetPath as never);
                 router.refresh();
               }}
-              className="w-full rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer"
+              className="w-full rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer"
             >
               I&apos;ve Saved My Codes — Enter Company Panel
             </button>
@@ -801,14 +801,14 @@ export function PlatformAdminSecurityGate({
         {/* PHASE 2: ENROLL TOTP OR PASSKEY */}
         {phase === "enroll" && !recoveryCodes && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#FAF8FE] p-1 border border-[#DFE3F5] dark:bg-[#10142C] dark:border-[#272B4D]">
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F6F2FF] p-1 border border-[#E2E8F0] dark:bg-[#0B1222] dark:border-[#1E293B]">
               <button
                 type="button"
                 onClick={() => setEnrollTab("totp")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "totp"
-                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
-                    : "text-[#4D5072] dark:text-[#B4BDD9]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)]"
+                    : "text-[#475569] dark:text-[#94A3B8]"
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -819,8 +819,8 @@ export function PlatformAdminSecurityGate({
                 onClick={() => setEnrollTab("passkey")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "passkey"
-                    ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)]"
-                    : "text-[#4D5072] dark:text-[#B4BDD9]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)]"
+                    : "text-[#475569] dark:text-[#94A3B8]"
                 }`}
               >
                 <Fingerprint className="h-3.5 w-3.5" />
@@ -830,22 +830,22 @@ export function PlatformAdminSecurityGate({
 
             {enrollTab === "totp" ? (
               <form onSubmit={handleConfirmTotp} className="space-y-3.5">
-                <div className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-                  <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     Add to Google Authenticator, Microsoft Authenticator, or 1Password:
                   </p>
                   {loadingTotp ? (
-                    <p className="text-xs text-[#76799C]">Generating encrypted setup key...</p>
+                    <p className="text-xs text-[#64748B]">Generating encrypted setup key...</p>
                   ) : (
                     <>
-                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 dark:border-[#343B6B] dark:bg-[#141731]">
-                        <code className="font-mono text-xs font-bold tracking-wider text-[#663CF6] dark:text-[#C4B5FD] break-all">
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 dark:border-[#334155] dark:bg-[#0F172A]">
+                        <code className="font-mono text-xs font-bold tracking-wider text-[#7A38E5] dark:text-[#C4B5FD] break-all">
                           {totpSecret}
                         </code>
                         <button
                           type="button"
                           onClick={() => void copyText(totpSecret, "secret")}
-                          className="shrink-0 rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF] cursor-pointer"
+                          className="shrink-0 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE] cursor-pointer"
                         >
                           {copiedSecret ? "Copied" : "Copy Key"}
                         </button>
@@ -853,7 +853,7 @@ export function PlatformAdminSecurityGate({
                       {otpauthUri && (
                         <a
                           href={otpauthUri}
-                          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#663CF6] underline dark:text-[#A78BFA]"
+                          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7A38E5] underline dark:text-[#29D8F5]"
                         >
                           <Smartphone className="h-3.5 w-3.5" />
                           <span>Open directly in Authenticator App</span>
@@ -866,7 +866,7 @@ export function PlatformAdminSecurityGate({
                 <div>
                   <label
                     htmlFor="totp-confirm-code"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Enter 6-Digit Verification Code
                   </label>
@@ -880,14 +880,14 @@ export function PlatformAdminSecurityGate({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="123456"
-                    className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-center font-mono text-base font-extrabold tracking-[0.35em] text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-base font-extrabold tracking-[0.35em] text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={confirmingTotp || !totpSecret}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {confirmingTotp && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Activate 2FA &amp; Generate Recovery Codes</span>
@@ -895,13 +895,13 @@ export function PlatformAdminSecurityGate({
               </form>
             ) : (
               <form onSubmit={handleRegisterPasskey} className="space-y-3.5">
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Register Windows Hello, Touch ID, Face ID, or a hardware YubiKey so you can sign in and unlock the admin panel with biometrics.
                 </p>
                 <div>
                   <label
                     htmlFor="passkey-device-name"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Device / Key Label
                   </label>
@@ -912,7 +912,7 @@ export function PlatformAdminSecurityGate({
                     value={deviceName}
                     onChange={(e) => setDeviceName(e.target.value)}
                     placeholder="e.g. Founder MacBook Touch ID"
-                    className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
                 {!webAuthnReady && (
@@ -923,7 +923,7 @@ export function PlatformAdminSecurityGate({
                 <button
                   type="submit"
                   disabled={passkeyBusy || !webAuthnReady}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {passkeyBusy ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -945,7 +945,7 @@ export function PlatformAdminSecurityGate({
                 type="button"
                 disabled={passkeyBusy || !webAuthnReady}
                 onClick={() => void handleVerifyPasskeyChallenge()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#663CF6] bg-[#EDE7FF]/70 px-4 py-3 text-xs font-extrabold text-[#4F27E8] hover:bg-[#EDE7FF] disabled:opacity-60 cursor-pointer dark:border-[#7C3AED] dark:bg-[#251D4A] dark:text-[#E2D6FF]"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#7A38E5] bg-[#F6F2FF]/70 px-4 py-3 text-xs font-extrabold text-[#4666E5] hover:bg-[#F6F2FF] disabled:opacity-60 cursor-pointer dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E2D6FF]"
               >
                 {passkeyBusy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -961,7 +961,7 @@ export function PlatformAdminSecurityGate({
                 <div>
                   <label
                     htmlFor="mfa-challenge-code"
-                    className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                    className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                   >
                     Authenticator 6-Digit Code or Recovery Code
                   </label>
@@ -972,13 +972,13 @@ export function PlatformAdminSecurityGate({
                     value={challengeCode}
                     onChange={(e) => setChallengeCode(e.target.value)}
                     placeholder="123456 or ABCD-EF12"
-                    className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2.5 text-center font-mono text-sm font-extrabold tracking-widest text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-sm font-extrabold tracking-widest text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={verifyingChallenge}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {verifyingChallenge && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Verify &amp; Unlock Company Panel</span>

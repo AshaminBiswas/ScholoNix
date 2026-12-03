@@ -44,7 +44,7 @@ export function WidgetStrengthSummaries({
       cardCls:
         "border-[#E4DDFF] bg-[#F5F2FF] hover:border-[#C4B5FD] dark:border-[#342B6E] dark:bg-[#1B173D]/95 dark:hover:border-[#6D55CE]",
       iconBoxCls:
-        "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#2A205C] dark:text-[#C4B5FD]",
+        "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#2A205C] dark:text-[#C4B5FD]",
       pillText:
         typeof studentsChangePct === "number" && studentsChangePct !== 0
           ? `${studentsChangePct > 0 ? "↑ +" : "↓ "}${studentsChangePct}%`
@@ -109,7 +109,7 @@ export function WidgetStrengthSummaries({
             key={card.key}
             href={card.href}
             aria-label={`${card.label}: ${card.count.toLocaleString("en-IN")} (${card.srSubtitle})`}
-            className={`group flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(24,18,77,0.06)] dark:hover:shadow-[0_8px_22px_rgba(3,5,18,0.45)] ${card.cardCls}`}
+            className={`group flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(15, 23, 42,0.06)] dark:hover:shadow-[0_8px_22px_rgba(2, 6, 23,0.45)] ${card.cardCls}`}
           >
             <div
               className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${card.iconBoxCls}`}
@@ -118,11 +118,11 @@ export function WidgetStrengthSummaries({
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+              <p className="truncate text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 {card.label}
               </p>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                <p className="text-base sm:text-lg font-extrabold leading-none tracking-tight text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                <p className="text-base sm:text-lg font-extrabold leading-none tracking-tight text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                   {card.count.toLocaleString("en-IN")}
                 </p>
                 {card.pillText && (

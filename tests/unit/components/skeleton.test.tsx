@@ -11,7 +11,7 @@ describe("Skeleton component", () => {
 
     expect(element).toBeInTheDocument();
     expect(element).toHaveClass("animate-pulse");
-    expect(element).toHaveClass("bg-[#E9EBF8]/75");
+    expect(element).toHaveClass("bg-[#E2E8F0]/75");
     expect(element).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -19,7 +19,7 @@ describe("Skeleton component", () => {
     const { getByTestId } = render(
       <Skeleton
         data-testid="custom-skeleton"
-        className="h-12 w-48 rounded-full bg-[#EDE7FF]"
+        className="h-12 w-48 rounded-full bg-[#F6F2FF]"
       />,
     );
     const element = getByTestId("custom-skeleton");
@@ -27,7 +27,7 @@ describe("Skeleton component", () => {
     expect(element).toHaveClass("h-12");
     expect(element).toHaveClass("w-48");
     expect(element).toHaveClass("rounded-full");
-    expect(element).toHaveClass("bg-[#EDE7FF]");
+    expect(element).toHaveClass("bg-[#F6F2FF]");
   });
 
   it("forwards extra HTML attributes correctly", () => {

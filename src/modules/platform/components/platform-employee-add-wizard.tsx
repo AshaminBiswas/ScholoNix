@@ -44,16 +44,16 @@ import type {
 } from "@/modules/platform/types";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const LABEL_CLS =
-  "mb-1.5 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]";
+  "mb-1.5 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SELECT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 const WIZARD_STEPS = [
   { id: 1, title: "Basic Details" },
@@ -893,12 +893,12 @@ export function PlatformEmployeeAddWizard({
       <div>
         <nav
           aria-label="Breadcrumb"
-          className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]"
+          className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
         >
           <button
             type="button"
             onClick={() => onNavigateTab("overview")}
-            className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+            className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#D8C8FE] cursor-pointer"
           >
             <Home className="h-3.5 w-3.5" />
             <span>Home</span>
@@ -907,23 +907,23 @@ export function PlatformEmployeeAddWizard({
           <button
             type="button"
             onClick={onCancel}
-            className="hover:text-[#663CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+            className="hover:text-[#7A38E5] dark:hover:text-[#D8C8FE] cursor-pointer"
           >
             Employees
           </button>
           <span aria-hidden="true">&gt;</span>
-          <span className="font-bold text-[#663CF6] dark:text-[#CBB8FF]">Add Employee</span>
+          <span className="font-bold text-[#7A38E5] dark:text-[#D8C8FE]">Add Employee</span>
         </nav>
-        <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+        <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
           Add New Employee
         </h2>
-        <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+        <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
           Create a new employee profile and set their details.
         </p>
       </div>
 
       {/* 5-Step Progress Stepper */}
-      <div className="rounded-[18px] border border-[#E5E8F5] bg-white/85 px-4 py-4 dark:border-[#272B4D] dark:bg-[#141731]/95">
+      <div className="rounded-[18px] border border-[#F7F9FC] bg-white/85 px-4 py-4 dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <ol className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {WIZARD_STEPS.map((item, idx) => {
             const isCompleted = Boolean(createdEmployee) || step > item.id;
@@ -936,8 +936,8 @@ export function PlatformEmployeeAddWizard({
                     aria-hidden="true"
                     className={`hidden sm:block absolute left-1/2 top-4 h-0.5 w-full ${
                       Boolean(createdEmployee) || step > item.id
-                        ? "bg-[#663CF6]"
-                        : "bg-[#DFE3F5] dark:bg-[#272B4D]"
+                        ? "bg-[#7A38E5]"
+                        : "bg-[#E2E8F0] dark:bg-[#1E293B]"
                     }`}
                   />
                 )}
@@ -947,10 +947,10 @@ export function PlatformEmployeeAddWizard({
                   onClick={() => clickable && setStep(item.id)}
                   className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold transition ${
                     isActive
-                      ? "bg-[#663CF6] text-white shadow-[0_4px_14px_rgba(102,60,246,0.35)]"
+                      ? "bg-[#7A38E5] text-white shadow-[0_4px_14px_rgba(122, 56, 229,0.35)]"
                       : isCompleted
-                        ? `bg-[#663CF6] text-white shadow-[0_4px_12px_rgba(102,60,246,0.25)] ${clickable ? "cursor-pointer" : ""}`
-                        : "border border-[#CAD0EB] bg-white text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                        ? `bg-[#7A38E5] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)] ${clickable ? "cursor-pointer" : ""}`
+                        : "border border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                   }`}
                 >
                   {isCompleted ? <Check className="h-4 w-4" /> : item.id}
@@ -958,8 +958,8 @@ export function PlatformEmployeeAddWizard({
                 <span
                   className={`mt-1.5 text-[11px] font-bold ${
                     isActive || Boolean(createdEmployee)
-                      ? "text-[#08093B] dark:text-[#F3F5FF]"
-                      : "text-[#4D5072] dark:text-[#9DA6CC]"
+                      ? "text-[#0F172A] dark:text-[#F8FAFC]"
+                      : "text-[#475569] dark:text-[#94A3B8]"
                   }`}
                 >
                   {item.title}
@@ -973,7 +973,7 @@ export function PlatformEmployeeAddWizard({
       {createdEmployee ? (
         <section
           aria-live="polite"
-          className="rounded-[22px] border border-[#E5E8F5] bg-white px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_34px_rgba(17,22,74,0.06)] dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-[0_18px_42px_rgba(5,6,20,0.45)]"
+          className="rounded-[22px] border border-[#F7F9FC] bg-white px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_34px_rgba(17,22,74,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_18px_42px_rgba(5,6,20,0.45)]"
         >
           {/* Celebratory Illustration */}
           <div className="relative mx-auto flex h-28 w-56 items-center justify-center">
@@ -990,9 +990,9 @@ export function PlatformEmployeeAddWizard({
               <rect x="44" y="18" width="11" height="4" rx="2" transform="rotate(-35 44 18)" className="fill-emerald-500/80 dark:fill-emerald-400/80" />
               <rect x="34" y="34" width="10" height="4" rx="2" transform="rotate(24 34 34)" className="fill-amber-400/90 dark:fill-amber-300/85" />
               <rect x="46" y="72" width="11" height="3.5" rx="1.75" transform="rotate(-18 46 72)" className="fill-blue-500/80 dark:fill-blue-400/80" />
-              <circle cx="62" cy="18" r="2.6" className="fill-[#663CF6]/70 dark:fill-[#A78BFA]/80" />
+              <circle cx="62" cy="18" r="2.6" className="fill-[#7A38E5]/70 dark:fill-[#29D8F5]/80" />
               <circle cx="158" cy="20" r="2.6" className="fill-amber-400/90 dark:fill-amber-300/85" />
-              <rect x="166" y="30" width="11" height="4" rx="2" transform="rotate(-24 166 30)" className="fill-[#7C3AED]/80 dark:fill-[#C4B5FD]/80" />
+              <rect x="166" y="30" width="11" height="4" rx="2" transform="rotate(-24 166 30)" className="fill-[#7A38E5]/80 dark:fill-[#C4B5FD]/80" />
               <rect x="171" y="64" width="10" height="4" rx="2" transform="rotate(20 171 64)" className="fill-rose-500/80 dark:fill-rose-400/80" />
               <circle cx="154" cy="76" r="2.4" className="fill-emerald-500/75 dark:fill-emerald-400/80" />
             </svg>
@@ -1003,30 +1003,30 @@ export function PlatformEmployeeAddWizard({
             </div>
           </div>
 
-          <h3 className="mt-2 text-2xl sm:text-[28px] font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="mt-2 text-2xl sm:text-[28px] font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Employee Created Successfully!
           </h3>
-          <p className="mt-2 text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-2 text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
             The employee profile has been created and is now active in the system.
           </p>
 
           {/* Employee Summary Pill */}
-          <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-[#E4E7F6] bg-[#F7F6FE] px-5 py-3 text-xs shadow-xs dark:border-[#2D325D] dark:bg-[#191D3D]">
-            <span className="inline-flex items-center gap-2 text-[#4D5072] dark:text-[#9DA6CC]">
-              <User className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+          <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-[#E4E7F6] bg-[#F7F6FE] px-5 py-3 text-xs shadow-xs dark:border-[#2D325D] dark:bg-[#162036]">
+            <span className="inline-flex items-center gap-2 text-[#475569] dark:text-[#94A3B8]">
+              <User className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
               <span>Employee ID:</span>
-              <strong className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <strong className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {createdEmployee.employeeCode}
               </strong>
             </span>
             <span
               aria-hidden="true"
-              className="hidden sm:inline-block h-4 w-px bg-[#D7DCF2] dark:bg-[#343B6B]"
+              className="hidden sm:inline-block h-4 w-px bg-[#D7DCF2] dark:bg-[#334155]"
             />
-            <span className="inline-flex items-center gap-2 text-[#4D5072] dark:text-[#9DA6CC]">
-              <Mail className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+            <span className="inline-flex items-center gap-2 text-[#475569] dark:text-[#94A3B8]">
+              <Mail className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
               <span>Login Email:</span>
-              <strong className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <strong className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {createdEmployee.profileData?.access?.loginEmail || createdEmployee.email}
               </strong>
             </span>
@@ -1034,29 +1034,29 @@ export function PlatformEmployeeAddWizard({
 
           {/* 4 Summary Tiles */}
           <div className="mt-8 mx-auto grid max-w-4xl grid-cols-1 gap-3.5 text-left sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-center gap-3 rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF]/90 p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#663CF6] dark:bg-[#2A2258] dark:text-[#CBB8FF]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#7A38E5] dark:bg-[#2A2258] dark:text-[#D8C8FE]">
                 <User className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Profile Created
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   Employee details saved
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF]/90 p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#663CF6] dark:bg-[#2A2258] dark:text-[#CBB8FF]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#7A38E5] dark:bg-[#2A2258] dark:text-[#D8C8FE]">
                 <KeyRound className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Access Configured
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   {createdEmployee.profileData?.access?.grantSystemAccess !== false
                     ? "Role and permissions assigned"
                     : "Directory profile configured"}
@@ -1064,15 +1064,15 @@ export function PlatformEmployeeAddWizard({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF]/90 p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#663CF6] dark:bg-[#2A2258] dark:text-[#CBB8FF]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#7A38E5] dark:bg-[#2A2258] dark:text-[#D8C8FE]">
                 <Mail className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Notifications Enabled
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   {createdEmployee.profileData?.access?.sendCredentialsEmail
                     ? "Login details sent to employee"
                     : "Notification preferences saved"}
@@ -1080,15 +1080,15 @@ export function PlatformEmployeeAddWizard({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF]/90 p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#663CF6] dark:bg-[#2A2258] dark:text-[#CBB8FF]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#7A38E5] dark:bg-[#2A2258] dark:text-[#D8C8FE]">
                 <CalendarClock className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Work Schedule Set
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   Working hours and shift configured
                 </p>
               </div>
@@ -1100,7 +1100,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={resetWizard}
-              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CAD0EB] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1B1D45] shadow-xs hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
             >
               <Plus className="h-4 w-4" />
               <span>Add Another Employee</span>
@@ -1111,7 +1111,7 @@ export function PlatformEmployeeAddWizard({
               onClick={() =>
                 onViewEmployee ? onViewEmployee(createdEmployee) : onCancel()
               }
-              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CAD0EB] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1B1D45] shadow-xs hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
             >
               <Eye className="h-4 w-4" />
               <span>View Employee Details</span>
@@ -1120,7 +1120,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(102,60,246,0.34)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(122, 56, 229,0.34)] hover:opacity-95 cursor-pointer"
             >
               <span>Go to Employees</span>
               <ArrowRight className="h-4 w-4" />
@@ -1138,14 +1138,14 @@ export function PlatformEmployeeAddWizard({
             {/* Card 1: Personal Information */}
             <section className={CARD_SURFACE}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <User className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Personal Information
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add the employee&apos;s personal and identification details.
                   </p>
                 </div>
@@ -1154,7 +1154,7 @@ export function PlatformEmployeeAddWizard({
               <div className="space-y-3.5">
                 {/* Profile Photo Row */}
                 <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#CAD0EB] bg-[#F6F5FD] text-[#76799C] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F6F2FF] text-[#64748B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -1178,11 +1178,11 @@ export function PlatformEmployeeAddWizard({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-[10px] border border-[#DDD6FE] bg-[#F0EBFE] px-3.5 py-1.5 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E4DBFE] cursor-pointer dark:border-[#4D3B94] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                      className="rounded-[10px] border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-1.5 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E4DBFE] cursor-pointer dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                     >
                       Upload Photo
                     </button>
-                    <p className="mt-1 text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="mt-1 text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                       JPG, PNG (Max 2 MB)
                     </p>
                   </div>
@@ -1274,14 +1274,14 @@ export function PlatformEmployeeAddWizard({
             {/* Card 2: Basic Employment Details */}
             <section className={CARD_SURFACE}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Briefcase className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Basic Employment Details
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add initial employment and joining details.
                   </p>
                 </div>
@@ -1413,14 +1413,14 @@ export function PlatformEmployeeAddWizard({
             {/* Card 3: Contact Information */}
             <section className={CARD_SURFACE}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <PhoneCall className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Contact Information
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add the employee&apos;s contact details.
                   </p>
                 </div>
@@ -1432,7 +1432,7 @@ export function PlatformEmployeeAddWizard({
                     Email Address <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       id="emp-email"
                       type="email"
@@ -1453,7 +1453,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Phone country code"
                       value={phoneCountryCode}
                       onChange={(e) => setPhoneCountryCode(e.target.value)}
-                      className="w-20 shrink-0 rounded-[10px] border border-[#CAD0EB] bg-white px-2 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="w-20 shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-2 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {["+91", "+1", "+44", "+65", "+971"].map((cc) => (
                         <option key={cc} value={cc}>
@@ -1477,14 +1477,14 @@ export function PlatformEmployeeAddWizard({
             {/* Card 4: Address Details */}
             <section className={CARD_SURFACE}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <MapPin className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Address Details
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Provide the employee&apos;s current address.
                   </p>
                 </div>
@@ -1557,14 +1557,14 @@ export function PlatformEmployeeAddWizard({
             {/* Card 5: Emergency Contact */}
             <section className={CARD_SURFACE}>
               <div className="flex items-center gap-3 mb-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Users className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Emergency Contact
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add an emergency contact person&apos;s details.
                   </p>
                 </div>
@@ -1611,7 +1611,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Emergency phone country code"
                       value={emergencyCountryCode}
                       onChange={(e) => setEmergencyCountryCode(e.target.value)}
-                      className="w-16 shrink-0 rounded-[10px] border border-[#CAD0EB] bg-white px-1.5 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="w-16 shrink-0 rounded-[10px] border border-[#CBD5E1] bg-white px-1.5 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {["+91", "+1", "+44", "+65", "+971"].map((cc) => (
                         <option key={cc} value={cc}>
@@ -1641,22 +1641,22 @@ export function PlatformEmployeeAddWizard({
           {/* Card 1: Academic Qualifications Table */}
           <section className={CARD_SURFACE}>
             <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <GraduationCap className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Academic Qualifications
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Add the employee&apos;s educational background, starting from highest qualification.
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-[14px] border border-[#E5E8F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-[14px] border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="w-full min-w-[820px] text-left text-xs">
-                <thead className="border-b border-[#DFE3F5] bg-[#F6F5FD] text-[11px] font-extrabold text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#DCE1F9]">
+                <thead className="border-b border-[#E2E8F0] bg-[#F6F2FF] text-[11px] font-extrabold text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]">
                   <tr>
                     <th className="w-10 px-3 py-2.5">#</th>
                     <th className="px-2.5 py-2.5">
@@ -1675,10 +1675,10 @@ export function PlatformEmployeeAddWizard({
                     <th className="w-20 px-3 py-2.5 text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {qualifications.map((row, idx) => (
                     <tr key={row.rowKey}>
-                      <td className="px-3 py-2.5 font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="px-3 py-2.5 font-bold text-[#475569] dark:text-[#94A3B8]">
                         {idx + 1}
                       </td>
                       <td className="px-2.5 py-2.5 min-w-[230px]">
@@ -1746,7 +1746,7 @@ export function PlatformEmployeeAddWizard({
                       </td>
                       <td className="px-2.5 py-2.5 min-w-[135px]">
                         <div className="relative">
-                          <Calendar className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                          <Calendar className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                           <select
                             aria-label={`Year of Passing row ${idx + 1}`}
                             value={row.passingYear}
@@ -1793,7 +1793,7 @@ export function PlatformEmployeeAddWizard({
                             title={`Edit qualification #${idx + 1}`}
                             aria-label={`Edit qualification #${idx + 1}`}
                             onClick={() => qualInputRefs.current[row.rowKey]?.focus()}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#CBB8FF] dark:hover:bg-[#251D4A]"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#D8C8FE] dark:hover:bg-[#1D1538]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1825,7 +1825,7 @@ export function PlatformEmployeeAddWizard({
                 onClick={() =>
                   setQualifications((prev) => [...prev, makeQualificationRow(prev.length + 1)])
                 }
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DDD6FE] bg-[#EDE7FF] px-3.5 py-2 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E1D7FE] cursor-pointer dark:border-[#4D3B94] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-2 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E1D7FE] cursor-pointer dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Qualification</span>
@@ -1837,20 +1837,20 @@ export function PlatformEmployeeAddWizard({
           <section className={CARD_SURFACE}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Briefcase className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Work Experience
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add the employee&apos;s previous work experience details (optional).
                   </p>
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+              <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                 <button
                   type="button"
                   role="switch"
@@ -1859,8 +1859,8 @@ export function PlatformEmployeeAddWizard({
                   onClick={() => setNoWorkExperience((v) => !v)}
                   className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                     noWorkExperience
-                      ? "bg-[#663CF6]"
-                      : "bg-[#CBD5E1] dark:bg-[#343B6B]"
+                      ? "bg-[#7A38E5]"
+                      : "bg-[#CBD5E1] dark:bg-[#334155]"
                   }`}
                 >
                   <span
@@ -1874,14 +1874,14 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {noWorkExperience ? (
-              <div className="rounded-[12px] border border-dashed border-[#CAD0EB] bg-[#FAF8FE] px-4 py-6 text-center text-xs font-semibold text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F6F2FF] px-4 py-6 text-center text-xs font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 Marked as Fresher / No prior work experience. Toggle off above to add previous employers.
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-[14px] border border-[#E5E8F5] dark:border-[#272B4D]">
+                <div className="overflow-x-auto rounded-[14px] border border-[#F7F9FC] dark:border-[#1E293B]">
                   <table className="w-full min-w-[900px] text-left text-xs">
-                    <thead className="border-b border-[#DFE3F5] bg-[#F6F5FD] text-[11px] font-extrabold text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#DCE1F9]">
+                    <thead className="border-b border-[#E2E8F0] bg-[#F6F2FF] text-[11px] font-extrabold text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]">
                       <tr>
                         <th className="w-10 px-3 py-2.5">#</th>
                         <th className="px-2.5 py-2.5">
@@ -1901,13 +1901,13 @@ export function PlatformEmployeeAddWizard({
                         <th className="w-20 px-3 py-2.5 text-center">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                    <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                       {experiences.map((row, idx) => {
                         const duration = computeExperienceDurationLabel(row.fromDate, row.toDate);
                         const isInvalidRange = duration === "Invalid range";
                         return (
                           <tr key={row.rowKey}>
-                            <td className="px-3 py-2.5 font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                            <td className="px-3 py-2.5 font-bold text-[#475569] dark:text-[#94A3B8]">
                               {idx + 1}
                             </td>
                             <td className="px-2.5 py-2.5 min-w-[190px]">
@@ -2004,7 +2004,7 @@ export function PlatformEmployeeAddWizard({
                                 className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
                                   isInvalidRange
                                     ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                    : "bg-[#EDE7FF] text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                                    : "bg-[#F6F2FF] text-[#5B21B6] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                                 }`}
                               >
                                 {duration}
@@ -2017,7 +2017,7 @@ export function PlatformEmployeeAddWizard({
                                   title={`Edit experience #${idx + 1}`}
                                   aria-label={`Edit experience #${idx + 1}`}
                                   onClick={() => expInputRefs.current[row.rowKey]?.focus()}
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#CBB8FF] dark:hover:bg-[#251D4A]"
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#D8C8FE] dark:hover:bg-[#1D1538]"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -2050,7 +2050,7 @@ export function PlatformEmployeeAddWizard({
                     onClick={() =>
                       setExperiences((prev) => [...prev, makeExperienceRow(prev.length + 1)])
                     }
-                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DDD6FE] bg-[#EDE7FF] px-3.5 py-2 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E1D7FE] cursor-pointer dark:border-[#4D3B94] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-2 text-xs font-extrabold text-[#5B21B6] hover:bg-[#E1D7FE] cursor-pointer dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Experience</span>
@@ -2068,14 +2068,14 @@ export function PlatformEmployeeAddWizard({
           {/* Top-Left Card: Employment Information */}
           <section className={`${CARD_SURFACE} xl:col-span-6`}>
             <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <ClipboardList className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Employment Information
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Add the employee&apos;s job and employment details.
                 </p>
               </div>
@@ -2195,14 +2195,14 @@ export function PlatformEmployeeAddWizard({
           {/* Top-Right Card: Bank Account Details */}
           <section className={`${CARD_SURFACE} xl:col-span-6`}>
             <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Landmark className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Bank Account Details
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Add the employee&apos;s bank account details for salary and reimbursements.
                 </p>
               </div>
@@ -2295,14 +2295,14 @@ export function PlatformEmployeeAddWizard({
           {/* Bottom-Left Card: Job & Compensation */}
           <section className={`${CARD_SURFACE} xl:col-span-6`}>
             <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Briefcase className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Job &amp; Compensation
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Add the employee&apos;s role, job grade and compensation details.
                 </p>
               </div>
@@ -2370,7 +2370,7 @@ export function PlatformEmployeeAddWizard({
                   Salary / CTC (₹)
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                     ₹
                   </span>
                   <input
@@ -2426,20 +2426,20 @@ export function PlatformEmployeeAddWizard({
           <section className={`${CARD_SURFACE} xl:col-span-6 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Calendar className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Probation &amp; Contract
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Add probation and contract information (if applicable).
                   </p>
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                 <button
                   type="button"
                   role="switch"
@@ -2447,7 +2447,7 @@ export function PlatformEmployeeAddWizard({
                   aria-label="Is Probation Applicable?"
                   onClick={() => setProbationApplicable((v) => !v)}
                   className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    probationApplicable ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#343B6B]"
+                    probationApplicable ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
                   }`}
                 >
                   <span
@@ -2496,8 +2496,8 @@ export function PlatformEmployeeAddWizard({
               </div>
             </div>
 
-            <div className="pt-1 border-t border-[#EEF1FA] dark:border-[#232746] space-y-3">
-              <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+            <div className="pt-1 border-t border-[#F7F9FC] dark:border-[#1E293B] space-y-3">
+              <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                 <button
                   type="button"
                   role="switch"
@@ -2505,7 +2505,7 @@ export function PlatformEmployeeAddWizard({
                   aria-label="Is this a Contract Employee?"
                   onClick={() => setIsContractEmployee((v) => !v)}
                   className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    isContractEmployee ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#343B6B]"
+                    isContractEmployee ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
                   }`}
                 >
                   <span
@@ -2557,20 +2557,20 @@ export function PlatformEmployeeAddWizard({
           <section className={`${CARD_SURFACE} xl:col-span-5 space-y-3.5`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <UserCog className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     System Access
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Configure the employee&apos;s platform access.
                   </p>
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                 <button
                   type="button"
                   role="switch"
@@ -2578,7 +2578,7 @@ export function PlatformEmployeeAddWizard({
                   aria-label="Grant System Access"
                   onClick={() => setGrantSystemAccess((v) => !v)}
                   className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    grantSystemAccess ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#343B6B]"
+                    grantSystemAccess ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
                   }`}
                 >
                   <span
@@ -2618,7 +2618,7 @@ export function PlatformEmployeeAddWizard({
                     Login Email {grantSystemAccess && <span className="text-rose-500">*</span>}
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       id="emp-s4-login-email"
                       type="email"
@@ -2633,10 +2633,10 @@ export function PlatformEmployeeAddWizard({
 
                 <div>
                   <label htmlFor="emp-s4-username" className={LABEL_CLS}>
-                    Login Username <span className="font-normal text-[#76799C]">(Optional)</span>
+                    Login Username <span className="font-normal text-[#64748B]">(Optional)</span>
                   </label>
                   <div className="relative">
-                    <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       id="emp-s4-username"
                       type="text"
@@ -2656,7 +2656,7 @@ export function PlatformEmployeeAddWizard({
                     Temporary Password {grantSystemAccess && <span className="text-rose-500">*</span>}
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       id="emp-s4-temp-pass"
                       type="text"
@@ -2672,20 +2672,20 @@ export function PlatformEmployeeAddWizard({
                       title="Generate secure temporary password"
                       aria-label="Generate secure temporary password"
                       onClick={() => setTemporaryPassword(generateTemporaryPassword())}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[#663CF6] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#CBB8FF] dark:hover:bg-[#251D4A]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#D8C8FE] dark:hover:bg-[#1D1538]"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <label className="sm:col-span-5 flex items-center gap-2 pb-2 text-[11px] font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+                <label className="sm:col-span-5 flex items-center gap-2 pb-2 text-[11px] font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                   <input
                     type="checkbox"
                     disabled={!grantSystemAccess}
                     checked={sendCredentialsEmail}
                     onChange={(e) => setSendCredentialsEmail(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6] shrink-0"
+                    className="h-4 w-4 accent-[#7A38E5] shrink-0"
                   />
                   <span>Send login credentials to email</span>
                 </label>
@@ -2696,21 +2696,21 @@ export function PlatformEmployeeAddWizard({
           {/* Top-Right Card: Role & Permissions */}
           <section className={`${CARD_SURFACE} xl:col-span-7 space-y-3.5`}>
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Layers className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Role &amp; Permissions
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Assign access rights and module permissions.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-[#1B1D45] mr-1 dark:text-[#DCE1F9]">
+              <span className="text-[11px] font-bold text-[#1E293B] mr-1 dark:text-[#E2E8F0]">
                 Role Presets
               </span>
               {ROLE_PRESET_OPTIONS.map((preset) => {
@@ -2722,8 +2722,8 @@ export function PlatformEmployeeAddWizard({
                     onClick={() => applyRolePreset(preset)}
                     className={`rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                       active
-                        ? "bg-gradient-to-r from-[#8B5CF6] to-[#4F27E8] text-white shadow-xs"
-                        : "border border-[#DFE3F5] bg-[#F6F5FD] text-[#1B1D45] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                        ? "bg-gradient-to-r from-[#1FA2FF] to-[#4666E5] text-white shadow-xs"
+                        : "border border-[#E2E8F0] bg-[#F6F2FF] text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                     }`}
                   >
                     {preset}
@@ -2734,15 +2734,15 @@ export function PlatformEmployeeAddWizard({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <p className="text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Module Permissions
                 </p>
-                <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4D5072] cursor-pointer dark:text-[#9DA6CC]">
+                <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
                   <input
                     type="checkbox"
                     checked={permissions.length === PERMISSION_MODULES.length}
                     onChange={toggleAllPermissions}
-                    className="h-3.5 w-3.5 accent-[#663CF6]"
+                    className="h-3.5 w-3.5 accent-[#7A38E5]"
                   />
                   <span>Select All</span>
                 </label>
@@ -2756,15 +2756,15 @@ export function PlatformEmployeeAddWizard({
                       key={mod.id}
                       className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
                         checked
-                          ? "border-[#C4B5FD] bg-[#F0EBFE] text-[#08093B] dark:border-[#5B3CC4] dark:bg-[#251D4A] dark:text-[#F3F5FF]"
-                          : "border-[#DFE3F5] bg-white text-[#4D5072] hover:border-[#C4B5FD] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                          ? "border-[#C4B5FD] bg-[#F6F2FF] text-[#0F172A] dark:border-[#5B3CC4] dark:bg-[#1D1538] dark:text-[#F8FAFC]"
+                          : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#C4B5FD] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => togglePermission(mod.id)}
-                        className="h-3.5 w-3.5 accent-[#663CF6] shrink-0"
+                        className="h-3.5 w-3.5 accent-[#7A38E5] shrink-0"
                       />
                       <span className="truncate">{mod.label}</span>
                     </label>
@@ -2777,14 +2777,14 @@ export function PlatformEmployeeAddWizard({
           {/* Bottom-Left Card: Notifications & Preferences */}
           <section className={`${CARD_SURFACE} xl:col-span-5 space-y-3`}>
             <div className="flex items-center gap-3 mb-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Bell className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Notifications &amp; Preferences
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Set notification and system preferences for the employee.
                 </p>
               </div>
@@ -2817,7 +2817,7 @@ export function PlatformEmployeeAddWizard({
             ).map((pref) => (
               <div
                 key={pref.id}
-                className="flex items-center gap-3 rounded-xl border border-[#EEF1FA] bg-[#FAF8FE] px-3 py-2.5 dark:border-[#232746] dark:bg-[#10142C]"
+                className="flex items-center gap-3 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <button
                   type="button"
@@ -2826,7 +2826,7 @@ export function PlatformEmployeeAddWizard({
                   aria-label={pref.label}
                   onClick={pref.toggle}
                   className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    pref.checked ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#343B6B]"
+                    pref.checked ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
                   }`}
                 >
                   <span
@@ -2836,10 +2836,10 @@ export function PlatformEmployeeAddWizard({
                   />
                 </button>
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {pref.label}
                   </p>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">{pref.desc}</p>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">{pref.desc}</p>
                 </div>
               </div>
             ))}
@@ -2848,14 +2848,14 @@ export function PlatformEmployeeAddWizard({
           {/* Bottom-Right Card: Work Schedule */}
           <section className={`${CARD_SURFACE} xl:col-span-7 space-y-3.5`}>
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <CalendarClock className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Work Schedule
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Assign work schedule and time settings.
                 </p>
               </div>
@@ -2883,7 +2883,7 @@ export function PlatformEmployeeAddWizard({
 
               <div>
                 <label htmlFor="emp-s4-shift" className={LABEL_CLS}>
-                  Work Shift <span className="font-normal text-[#76799C]">(Optional)</span>
+                  Work Shift <span className="font-normal text-[#64748B]">(Optional)</span>
                 </label>
                 <select
                   id="emp-s4-shift"
@@ -2925,7 +2925,7 @@ export function PlatformEmployeeAddWizard({
                 <span className={LABEL_CLS}>Working Hours (Per Day)</span>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       type="time"
                       aria-label="Working hours start"
@@ -2934,9 +2934,9 @@ export function PlatformEmployeeAddWizard({
                       className={`${INPUT_CLS} pl-8`}
                     />
                   </div>
-                  <span className="text-xs font-bold text-[#4D5072] dark:text-[#9DA6CC]">to</span>
+                  <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">to</span>
                   <div className="relative flex-1">
-                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Clock className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <input
                       type="time"
                       aria-label="Working hours end"
@@ -2974,14 +2974,14 @@ export function PlatformEmployeeAddWizard({
       {step === 5 && (
         <section className={CARD_SURFACE}>
           <div className="flex items-center gap-3 mb-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <FileText className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Review Employee Details
               </h3>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Please review all the information below before creating the employee profile.
               </p>
             </div>
@@ -2989,20 +2989,20 @@ export function PlatformEmployeeAddWizard({
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Card 1: Basic Details */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <User className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Basic Details
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3010,7 +3010,7 @@ export function PlatformEmployeeAddWizard({
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DFE3F5] bg-gradient-to-br from-[#8B5CF6] to-[#4F27E8] text-lg font-black text-white dark:border-[#343B6B]">
+                <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-lg font-black text-white dark:border-[#334155]">
                   {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -3024,24 +3024,24 @@ export function PlatformEmployeeAddWizard({
                 </div>
 
                 <dl className="grid grid-cols-[105px_1fr] gap-x-3 gap-y-1.5 text-xs flex-1">
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Full Name</dt>
-                  <dd className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{fullName}</dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Date of Birth</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Full Name</dt>
+                  <dd className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{fullName}</dd>
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Date of Birth</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {formatShortReviewDate(dateOfBirth)}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Gender</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{gender}</dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Marital Status</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Gender</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{gender}</dd>
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Marital Status</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {maritalStatus || "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Blood Group</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Blood Group</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {bloodGroup || "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Address</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Address</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {[addressLine, city, stateName].filter(Boolean).join(", ")}
                     {pinCode ? ` - ${pinCode}` : ""}
                   </dd>
@@ -3050,20 +3050,20 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {/* Card 2: Academic & Experience */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <GraduationCap className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Academic &amp; Experience
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3072,21 +3072,21 @@ export function PlatformEmployeeAddWizard({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <p className="mb-1.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="mb-1.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Academic Qualifications
                   </p>
                   {filledQualifications.length === 0 ? (
-                    <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       No qualifications added.
                     </p>
                   ) : (
                     <ul className="space-y-2">
                       {filledQualifications.map((q, idx) => (
                         <li key={idx} className="leading-snug">
-                          <p className="font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          <p className="font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                             • {q.qualification}
                           </p>
-                          <p className="pl-2.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                          <p className="pl-2.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {q.institution} · {q.passingYear} · CGPA/Score: {q.percentageOrCgpa}
                           </p>
                         </li>
@@ -3096,25 +3096,25 @@ export function PlatformEmployeeAddWizard({
                 </div>
 
                 <div>
-                  <p className="mb-1.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="mb-1.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Work Experience
                   </p>
                   {noWorkExperience ? (
-                    <p className="text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       Fresher / No prior work experience.
                     </p>
                   ) : filledExperiences.length === 0 ? (
-                    <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       No work experience added.
                     </p>
                   ) : (
                     <ul className="space-y-2">
                       {filledExperiences.map((exp, idx) => (
                         <li key={idx} className="leading-snug">
-                          <p className="font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          <p className="font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                             • {exp.company}
                           </p>
-                          <p className="pl-2.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                          <p className="pl-2.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {exp.jobTitle} · {exp.fromDate} → {exp.toDate} ({exp.durationLabel})
                           </p>
                         </li>
@@ -3126,20 +3126,20 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {/* Card 3: Employment Details */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Briefcase className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Employment Details
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3148,57 +3148,57 @@ export function PlatformEmployeeAddWizard({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <dl className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1.5">
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Department</dt>
-                  <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">{department}</dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Designation</dt>
-                  <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Department</dt>
+                  <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{department}</dd>
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Designation</dt>
+                  <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     {resolvedDesignation}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Employment Type</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Employment Type</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {employmentType}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Work Location</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Work Location</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {workLocation || "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Reporting Manager</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Reporting Manager</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {reportingToId
                       ? existingEmployees.find((e) => e.id === reportingToId)?.fullName || "Assigned"
                       : "Top-level"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Date of Joining</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Date of Joining</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {formatShortReviewDate(joinedAt)}
                   </dd>
                 </dl>
 
-                <dl className="grid grid-cols-[115px_1fr] gap-x-2 gap-y-1.5 sm:border-l sm:border-[#DFE3F5] sm:pl-4 dark:sm:border-[#272B4D]">
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Job Grade</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dl className="grid grid-cols-[115px_1fr] gap-x-2 gap-y-1.5 sm:border-l sm:border-[#E2E8F0] sm:pl-4 dark:sm:border-[#1E293B]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Job Grade</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {jobGrade || "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Payroll Group</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Payroll Group</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {payrollGroup || "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Salary / CTC</dt>
-                  <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Salary / CTC</dt>
+                  <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     {salaryAmount
                       ? `${currency.split(" ")[0]} ${salaryAmount}${salaryType ? ` (${salaryType})` : ""}`
                       : "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Pay Frequency</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Pay Frequency</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {payFrequency}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Probation Period</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Probation Period</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {probationApplicable ? probationMonths || "Applicable" : "None"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Contract Employee</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Contract Employee</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {isContractEmployee ? "Yes" : "No"}
                   </dd>
                 </dl>
@@ -3206,20 +3206,20 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {/* Card 4: Bank Account Details */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Landmark className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Bank Account Details
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3227,40 +3227,40 @@ export function PlatformEmployeeAddWizard({
               </div>
 
               <dl className="grid grid-cols-[135px_1fr] gap-x-3 gap-y-1.5 text-xs">
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Account Holder Name</dt>
-                <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Account Holder Name</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   {accountHolderName}
                 </dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Bank Name</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{bankName}</dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Account Number</dt>
-                <dd className="font-mono font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Bank Name</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{bankName}</dd>
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Account Number</dt>
+                <dd className="font-mono font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   ••••{accountNumber.slice(-4)}
                 </dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">IFSC Code</dt>
-                <dd className="font-mono font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">IFSC Code</dt>
+                <dd className="font-mono font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   {ifscCode}
                 </dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Account Type</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{accountType}</dd>
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Account Type</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{accountType}</dd>
               </dl>
             </div>
 
             {/* Card 5: Access & Permissions */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <ShieldCheck className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Access &amp; Permissions
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(4)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3269,19 +3269,19 @@ export function PlatformEmployeeAddWizard({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <dl className="grid grid-cols-[100px_1fr] gap-x-2 gap-y-1.5">
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">User Role</dt>
-                  <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">User Role</dt>
+                  <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     {grantSystemAccess ? portalRole || "Custom" : "Directory Only"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Login Email</dt>
-                  <dd className="font-semibold text-[#1B1D45] break-all dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Login Email</dt>
+                  <dd className="font-semibold text-[#1E293B] break-all dark:text-[#E2E8F0]">
                     {grantSystemAccess ? loginEmail || email : "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Login Username</dt>
-                  <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Login Username</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                     {grantSystemAccess ? loginUsername || "—" : "—"}
                   </dd>
-                  <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">System Access</dt>
+                  <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">System Access</dt>
                   <dd>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
@@ -3295,20 +3295,20 @@ export function PlatformEmployeeAddWizard({
                   </dd>
                 </dl>
 
-                <div className="space-y-2 sm:border-l sm:border-[#DFE3F5] sm:pl-4 dark:sm:border-[#272B4D]">
+                <div className="space-y-2 sm:border-l sm:border-[#E2E8F0] sm:pl-4 dark:sm:border-[#1E293B]">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Role Preset</span>
-                    <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Role Preset</span>
+                    <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {rolePreset}
                     </span>
                   </div>
                   <div>
-                    <p className="mb-1 font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mb-1 font-bold text-[#475569] dark:text-[#94A3B8]">
                       Module Access
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {permissions.length === 0 ? (
-                        <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">None</span>
+                        <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">None</span>
                       ) : (
                         permissions.map((permId) => {
                           const label =
@@ -3316,7 +3316,7 @@ export function PlatformEmployeeAddWizard({
                           return (
                             <span
                               key={permId}
-                              className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                              className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                             >
                               {label}
                             </span>
@@ -3326,10 +3326,10 @@ export function PlatformEmployeeAddWizard({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                       Notifications
                     </span>
-                    <span className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <span className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {[
                         emailNotifications ? "Email" : null,
                         inAppNotifications ? "In-App" : null,
@@ -3344,20 +3344,20 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {/* Card 6: Work Schedule */}
-            <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <CalendarClock className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Work Schedule
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setStep(4)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>Edit</span>
@@ -3365,20 +3365,20 @@ export function PlatformEmployeeAddWizard({
               </div>
 
               <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-1.5 text-xs">
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Work Schedule</dt>
-                <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">{workSchedule}</dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Work Shift</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Work Schedule</dt>
+                <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{workSchedule}</dd>
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Work Shift</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   {workShift || "Standard Shift"}
                 </dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Working Hours</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Working Hours</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   {formatWorkingHoursLabel(workingHoursStart, workingHoursEnd)}
                 </dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Weekly Off</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{weeklyOff}</dd>
-                <dt className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Time Zone</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{timeZone}</dd>
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Weekly Off</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{weeklyOff}</dd>
+                <dt className="font-bold text-[#475569] dark:text-[#94A3B8]">Time Zone</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{timeZone}</dd>
               </dl>
             </div>
           </div>
@@ -3389,12 +3389,12 @@ export function PlatformEmployeeAddWizard({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div>
           {step === 5 ? (
-            <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+            <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
               <input
                 type="checkbox"
                 checked={confirmed}
                 onChange={(e) => setConfirmed(e.target.checked)}
-                className="h-4 w-4 accent-[#663CF6]"
+                className="h-4 w-4 accent-[#7A38E5]"
               />
               <span>
                 I confirm that the above information is correct and I want to create this employee profile.
@@ -3405,7 +3405,7 @@ export function PlatformEmployeeAddWizard({
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
-                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Previous: {WIZARD_STEPS[step - 2]!.title}</span>
@@ -3419,7 +3419,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={() => setStep(4)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Previous: Access &amp; Permissions</span>
@@ -3428,7 +3428,7 @@ export function PlatformEmployeeAddWizard({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-[11px] border border-[#CAD0EB] bg-white px-5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             Cancel
           </button>
@@ -3437,7 +3437,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <span>Next: {WIZARD_STEPS[step]!.title}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -3447,7 +3447,7 @@ export function PlatformEmployeeAddWizard({
               type="button"
               disabled={submitting || !confirmed}
               onClick={() => void handleCreateEmployee()}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

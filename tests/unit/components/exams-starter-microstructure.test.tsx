@@ -204,7 +204,7 @@ describe("Starter Plan 5: Examinations & Results Micro-Structure UI & Calculator
     );
 
     expect(screen.getByText(/Starter Plan Module/i)).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:from-[#141731]");
+    expect(container.innerHTML).toContain("dark:from-[#0F172A]");
     fireEvent.click(screen.getByRole("button", { name: /Report Card PDF/i }));
     expect(onSelectTab).toHaveBeenCalledWith("report-cards");
   });

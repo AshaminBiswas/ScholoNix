@@ -102,10 +102,10 @@ export function GuardianProfileDossier({
     guardian.portalStatus === "ACTIVE"
       ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60"
       : guardian.portalStatus === "INVITED"
-        ? "bg-violet-50 text-[#663CF6] border-violet-200 dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:border-[#3D2E78]"
+        ? "bg-violet-50 text-[#7A38E5] border-violet-200 dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:border-[#3D2E78]"
         : guardian.portalStatus === "SUSPENDED"
           ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60"
-          : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-[#1B1F3F] dark:text-[#9DA6CC] dark:border-[#2E345B]";
+          : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#334155]";
 
   return (
     <div className="space-y-4">
@@ -116,17 +116,17 @@ export function GuardianProfileDossier({
             <button
               type="button"
               onClick={onBack}
-              className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+              className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
               aria-label="Back to guardian directory"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C5CFC] to-[#5B35F5] text-lg font-black text-white shadow-md">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-lg font-black text-white shadow-md">
               {initials || "PG"}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h1 className="text-lg sm:text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {guardian.fullName}
                 </h1>
                 <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${portalBadgeClass}`}>
@@ -142,20 +142,20 @@ export function GuardianProfileDossier({
                   {guardian.status}
                 </span>
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
                 <span className="inline-flex items-center gap-1 font-semibold">
-                  <Phone className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                  <Phone className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                   {guardian.phone}
                 </span>
                 {guardian.email && (
                   <span className="inline-flex items-center gap-1">
-                    <Mail className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Mail className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     {guardian.email}
                   </span>
                 )}
                 {guardian.occupation && (
                   <span className="inline-flex items-center gap-1">
-                    <Briefcase className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Briefcase className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     {guardian.occupation}
                   </span>
                 )}
@@ -168,7 +168,7 @@ export function GuardianProfileDossier({
               <button
                 type="button"
                 onClick={() => setCommOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#E2E8FF]"
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8FF]"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 <span>Send Message</span>
@@ -181,7 +181,7 @@ export function GuardianProfileDossier({
                   setEditingWard(null);
                   setLinkOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#663CF6] hover:bg-[#FAF8FE] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Link Ward</span>
@@ -191,7 +191,7 @@ export function GuardianProfileDossier({
               <button
                 type="button"
                 onClick={() => setEditOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] cursor-pointer"
               >
                 <Edit3 className="h-3.5 w-3.5" />
                 <span>Edit Profile</span>
@@ -201,7 +201,7 @@ export function GuardianProfileDossier({
         </div>
 
         {/* Sub-tab bar */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#DFE3F5] pt-4 dark:border-[#232746]">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
           {(
             [
               { id: "wards", label: `Linked Wards (${activeWards.length})`, icon: Users },
@@ -219,8 +219,8 @@ export function GuardianProfileDossier({
                 onClick={() => setSubTab(t.id)}
                 className={`inline-flex items-center gap-2 rounded-[12px] px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-[#663CF6] text-white shadow-sm"
-                    : "border border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                    ? "bg-[#7A38E5] text-white shadow-sm"
+                    : "border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -235,18 +235,18 @@ export function GuardianProfileDossier({
       {subTab === "wards" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Linked Students / Siblings ({activeWards.length})
             </h2>
             {activeWards.length >= 2 && (
-              <span className="rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 Multi-Child Household
               </span>
             )}
           </div>
 
           {activeWards.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CAD0EB] p-8 text-center text-xs text-[#76799C] dark:border-[#313761] dark:text-[#9DA6CC]">
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               No active student wards linked to this guardian yet.
             </div>
           ) : (
@@ -254,25 +254,25 @@ export function GuardianProfileDossier({
               {activeWards.map((ward) => (
                 <div
                   key={ward.linkId}
-                  className="rounded-2xl border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/${encodeURIComponent(schoolSlug)}/students/profile/${encodeURIComponent(ward.studentId)}`}
-                          className="inline-flex items-center gap-1 text-sm font-black text-[#08093B] hover:text-[#663CF6] dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 text-sm font-black text-[#0F172A] hover:text-[#7A38E5] dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                         >
                           <span>{ward.studentName}</span>
                           <ExternalLink className="h-3 w-3" />
                         </Link>
                         {ward.isPrimary && (
-                          <span className="rounded-full bg-[#663CF6] px-2 py-0.5 text-[10px] font-bold text-white">
+                          <span className="rounded-full bg-[#7A38E5] px-2 py-0.5 text-[10px] font-bold text-white">
                             Primary
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 font-mono text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                      <p className="mt-0.5 font-mono text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                         {ward.admissionNumber} · {ward.currentGrade} - {ward.currentSection} ({ward.relation})
                       </p>
                     </div>
@@ -285,7 +285,7 @@ export function GuardianProfileDossier({
                               setEditingWard(ward);
                               setLinkOpen(true);
                             }}
-                            className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:text-[#663CF6] dark:border-[#313761] dark:bg-[#141731] dark:text-[#B4BDD9]"
+                            className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                             title="Edit relationship permissions"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
@@ -293,7 +293,7 @@ export function GuardianProfileDossier({
                           <button
                             type="button"
                             onClick={() => onUnlinkWard(guardian.id, ward.studentId)}
-                            className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-rose-600 hover:bg-rose-50 dark:border-[#313761] dark:bg-[#141731] dark:text-rose-400"
+                            className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-rose-600 hover:bg-rose-50 dark:border-[#334155] dark:bg-[#0F172A] dark:text-rose-400"
                             title="Unlink ward"
                           >
                             <Unlink className="h-3.5 w-3.5" />
@@ -313,7 +313,7 @@ export function GuardianProfileDossier({
                         className={`rounded-full px-2.5 py-0.5 ${
                           ward.canPickup
                             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            : "bg-slate-100 text-slate-600 dark:bg-[#1B1F3F] dark:text-[#9DA6CC]"
+                            : "bg-slate-100 text-slate-600 dark:bg-[#162036] dark:text-[#94A3B8]"
                         }`}
                       >
                         {ward.canPickup ? "Pickup Authorized" : "No Pickup"}
@@ -346,42 +346,42 @@ export function GuardianProfileDossier({
       {subTab === "contact" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Identity & Occupation
             </h2>
             <dl className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Primary Phone</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{guardian.phone}</dd>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Primary Phone</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{guardian.phone}</dd>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Alternate Phone</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Alternate Phone</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {guardian.alternatePhone || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Email</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Email</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {guardian.email || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Preferred Language</dt>
-                <dd className="inline-flex items-center gap-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                  <Languages className="h-3.5 w-3.5 text-[#663CF6]" />
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Preferred Language</dt>
+                <dd className="inline-flex items-center gap-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <Languages className="h-3.5 w-3.5 text-[#7A38E5]" />
                   {guardian.preferredLanguage}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Occupation / Employer</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Occupation / Employer</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {[guardian.occupation, guardian.employer].filter(Boolean).join(" · ") || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Education</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Education</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {guardian.education || "—"}
                 </dd>
               </div>
@@ -389,13 +389,13 @@ export function GuardianProfileDossier({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Address & KYC Verification
             </h2>
             <dl className="space-y-2.5 text-xs">
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Residential Address</dt>
-                <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Residential Address</dt>
+                <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   {[
                     guardian.address?.addressLine1,
                     guardian.address?.city,
@@ -408,21 +408,21 @@ export function GuardianProfileDossier({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <dt className="text-[#76799C] dark:text-[#9DA6CC]">ID Proof</dt>
-                  <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <dt className="text-[#64748B] dark:text-[#94A3B8]">ID Proof</dt>
+                  <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {guardian.idProofType || "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#76799C] dark:text-[#9DA6CC]">Masked Reference</dt>
-                  <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <dt className="text-[#64748B] dark:text-[#94A3B8]">Masked Reference</dt>
+                  <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {guardian.idProofMasked || "—"}
                   </dd>
                 </div>
               </div>
               <div>
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">Internal Notes</dt>
-                <dd className="text-[#4D5072] dark:text-[#B4BDD9]">{guardian.notes || "—"}</dd>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Internal Notes</dt>
+                <dd className="text-[#475569] dark:text-[#94A3B8]">{guardian.notes || "—"}</dd>
               </div>
             </dl>
           </div>
@@ -431,12 +431,12 @@ export function GuardianProfileDossier({
 
       {subTab === "portal" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-5`}>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFE3F5] bg-[#FAF8FE] p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div>
-              <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Parent Portal Account Status: {guardian.portalStatus.replace("_", " ")}
               </p>
-              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                 {guardian.userId
                   ? `Linked User ID: ${guardian.userId}`
                   : "No portal account provisioned yet."}
@@ -447,7 +447,7 @@ export function GuardianProfileDossier({
                 <button
                   type="button"
                   onClick={() => onPortalAction(guardian.id, "INVITE")}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:bg-[#FAF8FE] cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
                 >
                   <UserCheck className="h-3.5 w-3.5" />
                   <span>Send Portal Invite</span>
@@ -474,7 +474,7 @@ export function GuardianProfileDossier({
           </div>
 
           <div>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] mb-3">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] mb-3">
               Communication & Consent Preferences
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -492,21 +492,21 @@ export function GuardianProfileDossier({
                     }
                     className={`rounded-xl border p-3 text-left transition cursor-pointer ${
                       enabled
-                        ? "border-[#663CF6]/40 bg-[#FAF8FE] dark:border-[#8B5CF6]/50 dark:bg-[#1C1A3D]"
-                        : "border-[#DFE3F5] bg-white opacity-80 dark:border-[#272B4D] dark:bg-[#10142C]"
+                        ? "border-[#7A38E5]/40 bg-[#F6F2FF] dark:border-[#1FA2FF]/50 dark:bg-[#1C1A3D]"
+                        : "border-[#E2E8F0] bg-white opacity-80 dark:border-[#1E293B] dark:bg-[#0B1222]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {item.label}
                       </span>
                       <CheckCircle2
                         className={`h-4 w-4 ${
-                          enabled ? "text-[#663CF6] dark:text-[#C4B5FD]" : "text-slate-300 dark:text-slate-600"
+                          enabled ? "text-[#7A38E5] dark:text-[#C4B5FD]" : "text-slate-300 dark:text-slate-600"
                         }`}
                       />
                     </div>
-                    <p className="mt-1 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{item.desc}</p>
+                    <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#94A3B8]">{item.desc}</p>
                   </button>
                 );
               })}
@@ -518,14 +518,14 @@ export function GuardianProfileDossier({
       {subTab === "communications" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Guardian Communication Log
             </h2>
             {permissions.canCommunicate && (
               <button
                 type="button"
                 onClick={() => setCommOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 <span>New Message</span>
@@ -533,7 +533,7 @@ export function GuardianProfileDossier({
             )}
           </div>
           {communications.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No messages logged for this guardian yet.
             </p>
           ) : (
@@ -541,18 +541,18 @@ export function GuardianProfileDossier({
               {communications.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE]/60 p-3 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF]/60 p-3 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       [{c.channel}] {c.subject || "School Communication"}
                     </span>
-                    <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                       {new Date(c.createdAt).toLocaleString()} · {c.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#4D5072] dark:text-[#B4BDD9]">{c.body}</p>
-                  <p className="mt-1 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="mt-1 text-[#475569] dark:text-[#94A3B8]">{c.body}</p>
+                  <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                     Sent by {c.senderName}
                   </p>
                 </div>

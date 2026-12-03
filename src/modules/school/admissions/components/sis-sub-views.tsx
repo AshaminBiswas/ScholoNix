@@ -60,17 +60,17 @@ export function SisIdCardGenerationTab({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-4 shadow-2xs dark:border-[#272B4D] dark:bg-[#141731]/95 space-y-3">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-4 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]/95 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <IdCard className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 ID Card Generation Studio
               </h2>
-              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                 Select students or generate printable A4/PDF batch ID cards under your Starter Plan.
               </p>
             </div>
@@ -80,7 +80,7 @@ export function SisIdCardGenerationTab({
             type="button"
             disabled={selectedBatch.length === 0}
             onClick={() => setPreviewStudents(selectedBatch)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#663CF6] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95 disabled:opacity-45 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95 disabled:opacity-45 cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -94,7 +94,7 @@ export function SisIdCardGenerationTab({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
               aria-hidden="true"
             />
             <input
@@ -103,7 +103,7 @@ export function SisIdCardGenerationTab({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter students for ID cards..."
               aria-label="Filter students for ID cards"
-              className="w-full rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] pl-8 pr-3 py-1.5 text-[11.5px] font-medium text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-8 pr-3 py-1.5 text-[11.5px] font-medium text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
 
@@ -111,7 +111,7 @@ export function SisIdCardGenerationTab({
             aria-label="Filter ID cards by class"
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
-            className="rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] font-bold text-[#08093B] focus:outline-none cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             <option value="all">All Classes</option>
             {admissionsData.availableGrades.map((g) => (
@@ -123,7 +123,7 @@ export function SisIdCardGenerationTab({
         </div>
 
         {filteredPool.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#D6DBF0] p-6 text-center text-xs text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+          <p className="rounded-xl border border-dashed border-[#E2E8F0] p-6 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
             No admitted or active students available for ID card generation yet.
           </p>
         ) : (
@@ -142,19 +142,19 @@ export function SisIdCardGenerationTab({
                   }
                   className={`rounded-xl border p-2.5 transition cursor-pointer ${
                     checked
-                      ? "border-[#663CF6] bg-[#F5F2FF] ring-1 ring-[#663CF6] dark:border-[#8B5CF6] dark:bg-[#221A46]"
+                      ? "border-[#7A38E5] bg-[#F5F2FF] ring-1 ring-[#7A38E5] dark:border-[#1FA2FF] dark:bg-[#221A46]"
                       : "border-[#ECEFFB] bg-[#FAF9FE] hover:border-[#C4B5FD] dark:border-[#252A4D] dark:bg-[#181B38]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="truncate text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </p>
-                      <p className="text-[10.5px] font-mono text-[#663CF6] dark:text-[#C4B5FD]">
+                      <p className="text-[10.5px] font-mono text-[#7A38E5] dark:text-[#C4B5FD]">
                         {stu.admissionNumber}
                       </p>
-                      <p className="mt-1 text-[10.5px] text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="mt-1 text-[10.5px] text-[#475569] dark:text-[#94A3B8]">
                         {stu.currentGrade} ({stu.currentSection}) · {stu.guardianName}
                       </p>
                     </div>
@@ -164,7 +164,7 @@ export function SisIdCardGenerationTab({
                         e.stopPropagation();
                         setPreviewStudents([stu]);
                       }}
-                      className="shrink-0 rounded-lg border border-[#D6DBF0] bg-white px-2 py-1 text-[10px] font-bold text-[#663CF6] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                      className="shrink-0 rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-[10px] font-bold text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
                     >
                       Print
                     </button>

@@ -137,7 +137,7 @@ export function renderOtpEmailHtml(options: RenderOtpEmailOptions): string {
         color: #4b5563 !important;
       }
       .badge-time {
-        background-color: #ddd6fe !important;
+        background-color: #E4D8FD !important;
         color: #5b21b6 !important;
       }
       .footer-border {
@@ -262,7 +262,7 @@ export function renderOtpEmailHtml(options: RenderOtpEmailOptions): string {
                       <tr>
                         <td align="center" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: #374151;">
                           <span style="vertical-align: middle;">This verification code expires in </span>
-                          <span class="badge-time" style="display: inline-block; vertical-align: middle; background-color: #ddd6fe; color: #5b21b6; padding: 1px 8px; border-radius: 8px; font-weight: 700; font-size: 11px; margin-left: 2px;">
+                          <span class="badge-time" style="display: inline-block; vertical-align: middle; background-color: #E4D8FD; color: #5b21b6; padding: 1px 8px; border-radius: 8px; font-weight: 700; font-size: 11px; margin-left: 2px;">
                             ${expiresInMinutes} minutes.
                           </span>
                         </td>

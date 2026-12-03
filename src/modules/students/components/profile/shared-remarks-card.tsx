@@ -53,15 +53,15 @@ export function SharedProfileRemarksCard({
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-          <MessageSquarePlus className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+          <MessageSquarePlus className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>{title}</span>
         </h3>
         {canEdit && (
           <button
             type="button"
             onClick={() => setAdding((v) => !v)}
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
           >
             {adding ? "Cancel" : "+ Add Remark"}
           </button>
@@ -75,12 +75,12 @@ export function SharedProfileRemarksCard({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Write a remark or observation..."
             required
-            className="flex-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>Save</span>
@@ -89,7 +89,7 @@ export function SharedProfileRemarksCard({
       )}
 
       {scoped.length === 0 ? (
-        <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
           No remarks recorded in this section yet.
         </p>
       ) : (
@@ -104,12 +104,12 @@ export function SharedProfileRemarksCard({
                   <input
                     value={editBody}
                     onChange={(e) => setEditBody(e.target.value)}
-                    className="flex-1 rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+                    className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
                   />
                   <button
                     type="button"
                     onClick={() => handleSaveEdit(item.id)}
-                    className="rounded-lg bg-[#663CF6] px-3 py-1 font-bold text-white cursor-pointer"
+                    className="rounded-lg bg-[#7A38E5] px-3 py-1 font-bold text-white cursor-pointer"
                   >
                     Save
                   </button>
@@ -117,9 +117,9 @@ export function SharedProfileRemarksCard({
               ) : (
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">{item.body}</p>
-                    <p className="mt-1 text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
-                      by <strong className="text-[#663CF6] dark:text-[#C4B5FD]">{item.authorName}</strong> •{" "}
+                    <p className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{item.body}</p>
+                    <p className="mt-1 text-[10px] text-[#475569] dark:text-[#94A3B8]">
+                      by <strong className="text-[#7A38E5] dark:text-[#C4B5FD]">{item.authorName}</strong> •{" "}
                       {new Date(item.createdAt).toLocaleString("en-IN")}
                     </p>
                   </div>
@@ -132,7 +132,7 @@ export function SharedProfileRemarksCard({
                           setEditingId(item.id);
                           setEditBody(item.body);
                         }}
-                        className="rounded p-1 text-[#4D5072] hover:bg-white cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1B1F3F]"
+                        className="rounded p-1 text-[#475569] hover:bg-white cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -140,7 +140,7 @@ export function SharedProfileRemarksCard({
                         type="button"
                         aria-label="Delete remark"
                         onClick={() => onMutate({ action: "DELETE_REMARK", remarkId: item.id })}
-                        className="rounded p-1 text-rose-600 hover:bg-white cursor-pointer dark:text-rose-400 dark:hover:bg-[#1B1F3F]"
+                        className="rounded p-1 text-rose-600 hover:bg-white cursor-pointer dark:text-rose-400 dark:hover:bg-[#162036]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

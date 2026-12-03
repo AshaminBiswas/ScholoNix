@@ -79,18 +79,18 @@ export function AdmittedReportsTab({
           ].map((card) => (
             <div
               key={card.dataset}
-              className="rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] flex flex-col justify-between gap-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
+              className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] flex flex-col justify-between gap-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
             >
               <div>
-                <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {card.title}
                 </h4>
-                <p className="mt-1 text-xs text-[#76799C] dark:text-[#9DA6CC]">{card.desc}</p>
+                <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">{card.desc}</p>
               </div>
               <button
                 type="button"
                 onClick={() => onExportCsv(card.dataset)}
-                className="rounded-xl bg-[#F0EBFE] px-4 py-2 text-xs font-bold text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition-colors dark:bg-violet-950/60 dark:text-violet-300"
+                className="rounded-xl bg-[#F6F2FF] px-4 py-2 text-xs font-bold text-[#6528C8] hover:bg-[#6528C8] hover:text-white transition-colors dark:bg-violet-950/60 dark:text-violet-300"
               >
                 Download CSV
               </button>
@@ -99,14 +99,14 @@ export function AdmittedReportsTab({
         </div>
       )}
 
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-        <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Grade-wise Seat, Document &amp; Fee Readiness Matrix
         </h4>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-3">Grade</th>
                 <th className="py-2.5 px-3 text-right">Admitted / Capacity</th>
                 <th className="py-2.5 px-3 text-right">Seat Utilization</th>
@@ -115,10 +115,10 @@ export function AdmittedReportsTab({
                 <th className="py-2.5 pl-3 text-right">Collection Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {gradeReadiness.map((row) => (
                 <tr key={row.grade}>
-                  <td className="py-3 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="py-3 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {row.grade}
                   </td>
                   <td className="py-3 px-3 text-right tabular-nums">
@@ -133,7 +133,7 @@ export function AdmittedReportsTab({
                   <td className="py-3 px-3 text-right font-bold tabular-nums">
                     {formatInrFromPaise(row.collectedPaise)}
                   </td>
-                  <td className="py-3 pl-3 text-right font-semibold text-[#6D28D9] dark:text-violet-300 tabular-nums">
+                  <td className="py-3 pl-3 text-right font-semibold text-[#6528C8] dark:text-violet-300 tabular-nums">
                     {row.feePct.toFixed(1)}%
                   </td>
                 </tr>

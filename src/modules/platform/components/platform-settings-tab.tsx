@@ -127,26 +127,26 @@ export function PlatformSettingsTab({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Company Portal &amp; Account Settings
             </h2>
-            <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               Manage your Company Admin credentials, biometrics/passkeys, 2FA verification, and SaaS tier reference defaults.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Role: {adminUser.platformRole || "SUPER_ADMIN"}</span>
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC] flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5 text-[#663CF6]" />
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-[#7A38E5]" />
               <span>Email Verification</span>
             </p>
             <p className="mt-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
@@ -154,21 +154,21 @@ export function PlatformSettingsTab({
               <span>Verified ({adminUser.email || "Active"})</span>
             </p>
           </div>
-          <div className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC] flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5 text-[#663CF6]" />
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1.5">
+              <Phone className="h-3.5 w-3.5 text-[#7A38E5]" />
               <span>MFA Policy</span>
             </p>
-            <p className="mt-1 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-1 text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               {adminUser.twoFactorEnabled ? "TOTP 2FA Active" : "Passkey / MFA Verified"}
             </p>
           </div>
-          <div className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC] flex items-center gap-1.5">
-              <Server className="h-3.5 w-3.5 text-[#663CF6]" />
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1.5">
+              <Server className="h-3.5 w-3.5 text-[#7A38E5]" />
               <span>Environment</span>
             </p>
-            <p className="mt-1 text-xs font-extrabold text-[#08093B] uppercase dark:text-[#F3F5FF]">
+            <p className="mt-1 text-xs font-extrabold text-[#0F172A] uppercase dark:text-[#F8FAFC]">
               {overview.health.environment} ·{" "}
               {overview.health.databaseConnected ? "PostgreSQL Connected" : "In-Memory Fallback"}
             </p>
@@ -178,9 +178,9 @@ export function PlatformSettingsTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Password Rotation */}
-        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-1.5 dark:text-[#F3F5FF]">
-            <Lock className="h-4 w-4 text-[#663CF6]" />
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-1.5 dark:text-[#F8FAFC]">
+            <Lock className="h-4 w-4 text-[#7A38E5]" />
             <span>Rotate Admin Password</span>
           </h3>
           <form onSubmit={handlePasswordRotate} className="space-y-3">
@@ -191,7 +191,7 @@ export function PlatformSettingsTab({
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Current Password"
               aria-label="Current password"
-              className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
             <input
               type="password"
@@ -201,7 +201,7 @@ export function PlatformSettingsTab({
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New Strong Password (12+ chars, Aa1!)"
               aria-label="New strong password"
-              className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
             <input
               type="password"
@@ -210,12 +210,12 @@ export function PlatformSettingsTab({
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm New Password"
               aria-label="Confirm new password"
-              className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
             <button
               type="submit"
               disabled={savingPwd}
-              className="rounded-xl bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               {savingPwd ? "Updating..." : "Update Password"}
             </button>
@@ -223,16 +223,16 @@ export function PlatformSettingsTab({
         </section>
 
         {/* Passkey Devices */}
-        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-1.5 dark:text-[#F3F5FF]">
-              <Fingerprint className="h-4 w-4 text-[#663CF6]" />
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-1.5 dark:text-[#F8FAFC]">
+              <Fingerprint className="h-4 w-4 text-[#7A38E5]" />
               <span>Registered Passkeys ({passkeys.length})</span>
             </h3>
             <button
               type="button"
               onClick={() => onNavigateTab("admins")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               Manage Team →
             </button>
@@ -246,12 +246,12 @@ export function PlatformSettingsTab({
                 value={deviceName}
                 onChange={(e) => setDeviceName(e.target.value)}
                 aria-label="New passkey device label"
-                className="flex-1 rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
               <button
                 type="submit"
                 disabled={addingPasskey}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 <span>{addingPasskey ? "Adding..." : "Enroll Passkey"}</span>
@@ -260,7 +260,7 @@ export function PlatformSettingsTab({
           )}
 
           {passkeys.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#DFE3F5] p-4 text-center text-xs text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+            <p className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
               No hardware or biometric passkeys enrolled yet.
             </p>
           ) : (
@@ -268,11 +268,11 @@ export function PlatformSettingsTab({
               {passkeys.map((pk) => (
                 <div
                   key={pk.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{pk.deviceName}</p>
-                    <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{pk.deviceName}</p>
+                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                       Last used: {formatDateTime(pk.lastUsedAt)}
                     </p>
                   </div>
@@ -280,7 +280,7 @@ export function PlatformSettingsTab({
                     type="button"
                     onClick={() => void handleDeletePasskey(pk)}
                     aria-label={`Delete passkey ${pk.deviceName}`}
-                    className="rounded p-1 text-[#76799C] hover:text-rose-600 cursor-pointer"
+                    className="rounded p-1 text-[#64748B] hover:text-rose-600 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -292,20 +292,20 @@ export function PlatformSettingsTab({
       </div>
 
       {/* SaaS Plan Tier Catalog Matrix */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               SaaS Plan Catalog &amp; Quota Defaults
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Used automatically when provisioning new tenants and computing platform MRR.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigateTab("billing")}
-            className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+            className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
           >
             Open Billing →
           </button>
@@ -317,24 +317,24 @@ export function PlatformSettingsTab({
             return (
               <div
                 key={key}
-                className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 dark:border-[#272B4D] dark:bg-[#10142C]"
+                className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
-                <p className="text-xs font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+                <p className="text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {cat.name}
                 </p>
-                <p className="mt-1 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-1 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {key === "CUSTOM" ? (
                     "Custom Quote"
                   ) : (
                     <>
                       {formatInrFromPaise(cat.monthlyPaise)}
-                      <span className="text-xs font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                         /mo
                       </span>
                     </>
                   )}
                 </p>
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Yearly: {formatInrFromPaise(cat.yearlyMonthlyEquivalentPaise)}/mo · Up to{" "}
                   {cat.defaultMaxStudents.toLocaleString("en-IN")} students &amp;{" "}
                   {cat.defaultMaxStaff.toLocaleString("en-IN")} staff

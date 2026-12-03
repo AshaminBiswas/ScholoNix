@@ -36,10 +36,10 @@ interface PlatformFeatureEngineSectionProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 const CATEGORY_ORDER: FeatureModuleCategory[] = [
   "PORTALS",
@@ -239,60 +239,60 @@ export function PlatformFeatureEngineSection({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={`${CARD_SURFACE} p-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
               Plan Tiers
             </span>
-            <Crown className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <Crown className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {orderedPlans.length}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Essential, Professional, Enterprise, Custom
           </p>
         </div>
 
         <div className={`${CARD_SURFACE} p-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
               Feature Modules
             </span>
-            <Layers className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+            <Layers className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {FEATURE_MODULE_DEFINITIONS.length}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Centralized Entitlement Catalog
           </p>
         </div>
 
         <div className={`${CARD_SURFACE} p-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
               Tenant Portals
             </span>
             <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             4 Portals
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Student, Parent, Teacher & Admin
           </p>
         </div>
 
         <div className={`${CARD_SURFACE} p-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
               Security Enforcement
             </span>
             <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             3-Layer
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Tenant + Entitlement + RBAC
           </p>
         </div>
@@ -300,13 +300,13 @@ export function PlatformFeatureEngineSection({
 
       {/* Plan Entitlements & Limits Editor */}
       <div className={`${CARD_SURFACE} p-5`}>
-        <div className="flex flex-col gap-3 border-b border-[#E5E8F5] pb-4 dark:border-[#272B4D] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B] sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <Sliders className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Sliders className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               Plan Engine · Modules, Entitlements & Quotas
             </h3>
-            <p className="mt-0.5 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
               Configure which modules, tenant portals, and hard limits apply to each plan tier.
             </p>
           </div>
@@ -318,8 +318,8 @@ export function PlatformFeatureEngineSection({
                 onClick={() => setSelectedPlanId(plan.id)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   activePlan?.id === plan.id
-                    ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                    : "border border-[#CAD0EB] bg-white text-[#1B1D45] hover:bg-[#F5F7FD] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9] dark:hover:bg-[#191E3D]"
+                    ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                    : "border border-[#CBD5E1] bg-white text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:bg-[#191E3D]"
                 }`}
               >
                 {plan.name}
@@ -333,7 +333,7 @@ export function PlatformFeatureEngineSection({
             {/* Limits Grid */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Students
                 </label>
                 <input
@@ -347,7 +347,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Staff
                 </label>
                 <input
@@ -361,7 +361,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Teachers
                 </label>
                 <input
@@ -375,7 +375,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Branches
                 </label>
                 <input
@@ -389,7 +389,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Storage Quota (MB)
                 </label>
                 <input
@@ -411,9 +411,9 @@ export function PlatformFeatureEngineSection({
                 return (
                   <div
                     key={category}
-                    className="rounded-2xl border border-[#E5E8F5] bg-[#F9FAFE] p-4 dark:border-[#272B4D] dark:bg-[#10132C]"
+                    className="rounded-2xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
-                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#4D5072] dark:text-[#A8B0D9]">
+                    <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#475569] dark:text-[#A8B0D9]">
                       {CATEGORY_LABELS[category]}
                     </h4>
                     <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
@@ -428,26 +428,26 @@ export function PlatformFeatureEngineSection({
                             onClick={() => handleTogglePlanModule(mod.key)}
                             className={`flex items-start justify-between gap-2.5 rounded-xl border p-3 text-left transition ${
                               enabled
-                                ? "border-[#C4B5FD] bg-white dark:border-[#4F3B96] dark:bg-[#191D3D]"
+                                ? "border-[#C4B5FD] bg-white dark:border-[#4F3B96] dark:bg-[#162036]"
                                 : "border-[#E2E6F4] bg-white/60 opacity-75 dark:border-[#252A4A] dark:bg-[#131731]/60"
                             }`}
                           >
                             <div>
-                              <div className="flex items-center gap-1.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 <span>{mod.name}</span>
                                 {lockedAdmin && (
-                                  <Lock className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" />
+                                  <Lock className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" />
                                 )}
                               </div>
-                              <p className="mt-0.5 text-[11px] leading-snug text-[#4D5072] dark:text-[#9EA4C8]">
+                              <p className="mt-0.5 text-[11px] leading-snug text-[#475569] dark:text-[#94A3B8]">
                                 {mod.description}
                               </p>
                             </div>
                             <span
                               className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                                 enabled
-                                  ? "bg-[#663CF6] text-white"
-                                  : "border border-[#CAD0EB] bg-transparent text-transparent dark:border-[#3A4175]"
+                                  ? "bg-[#7A38E5] text-white"
+                                  : "border border-[#CBD5E1] bg-transparent text-transparent dark:border-[#3A4175]"
                               }`}
                             >
                               <Check className="h-3.5 w-3.5" />
@@ -466,7 +466,7 @@ export function PlatformFeatureEngineSection({
                 type="button"
                 disabled={savingPlan}
                 onClick={handleSavePlanEntitlements}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
               >
                 <Save className="h-3.5 w-3.5" />
                 {savingPlan ? "Saving Entitlements..." : `Save ${activePlan.name} Entitlements`}
@@ -478,13 +478,13 @@ export function PlatformFeatureEngineSection({
 
       {/* Per-School Tenant Custom Entitlement Override */}
       <div className={`${CARD_SURFACE} p-5`}>
-        <div className="flex flex-col gap-3 border-b border-[#E5E8F5] pb-4 dark:border-[#272B4D] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B] sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <Building2 className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+            <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Building2 className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
               Per-Tenant Custom Entitlements & Limits
             </h3>
-            <p className="mt-0.5 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
               Assign Custom contracts or override specific modules & quotas for any School Tenant.
             </p>
           </div>
@@ -513,7 +513,7 @@ export function PlatformFeatureEngineSection({
           <div className="mt-5 space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Assigned Tier
                 </label>
                 <select
@@ -540,7 +540,7 @@ export function PlatformFeatureEngineSection({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Students
                 </label>
                 <input
@@ -557,7 +557,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Staff
                 </label>
                 <input
@@ -574,7 +574,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Teachers
                 </label>
                 <input
@@ -591,7 +591,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Max Branches
                 </label>
                 <input
@@ -608,7 +608,7 @@ export function PlatformFeatureEngineSection({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Storage (MB)
                 </label>
                 <input
@@ -640,8 +640,8 @@ export function PlatformFeatureEngineSection({
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition ${
                       enabled
-                        ? "border-[#663CF6]/50 bg-[#F2ECFF] text-[#4F27E8] dark:border-[#5D43C7] dark:bg-[#241C4E] dark:text-[#C4B5FD]"
-                        : "border-[#D6DBF0] bg-white text-[#5F6488] dark:border-[#2C325B] dark:bg-[#10142C] dark:text-[#8E95BD]"
+                        ? "border-[#7A38E5]/50 bg-[#F2ECFF] text-[#4666E5] dark:border-[#5D43C7] dark:bg-[#241C4E] dark:text-[#C4B5FD]"
+                        : "border-[#E2E8F0] bg-white text-[#5F6488] dark:border-[#2C325B] dark:bg-[#0B1222] dark:text-[#8E95BD]"
                     }`}
                   >
                     <Sparkles className="h-3 w-3" />
@@ -663,7 +663,7 @@ export function PlatformFeatureEngineSection({
                 type="button"
                 disabled={savingSchool}
                 onClick={handleSaveSchoolOverrides}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1FA2FF] to-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
               >
                 <Save className="h-3.5 w-3.5" />
                 {savingSchool ? "Applying Overrides..." : "Apply Tenant Entitlements"}
@@ -671,7 +671,7 @@ export function PlatformFeatureEngineSection({
             </div>
           </div>
         ) : (
-          <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
             Provision or register a school tenant to configure per-school overrides.
           </p>
         )}

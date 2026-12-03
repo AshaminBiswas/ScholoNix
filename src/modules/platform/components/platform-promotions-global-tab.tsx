@@ -70,11 +70,11 @@ export function PlatformPromotionsGlobalTab({
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-[18px] bg-white/75 dark:bg-[#141731]/75"
+              className="h-24 animate-pulse rounded-[18px] bg-white/75 dark:bg-[#0F172A]/75"
             />
           ))}
         </div>
-        <div className="h-72 animate-pulse rounded-[18px] bg-white/75 dark:bg-[#141731]/75" />
+        <div className="h-72 animate-pulse rounded-[18px] bg-white/75 dark:bg-[#0F172A]/75" />
       </div>
     );
   }
@@ -88,7 +88,7 @@ export function PlatformPromotionsGlobalTab({
         <button
           type="button"
           onClick={() => void loadGlobal()}
-          className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white cursor-pointer"
+          className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Retry</span>
@@ -102,10 +102,10 @@ export function PlatformPromotionsGlobalTab({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Global Student Promotions Console
           </h2>
-          <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Cross-tenant promotion readiness, completion velocity, and Redis-cached school drill-down management.
           </p>
         </div>
@@ -113,9 +113,9 @@ export function PlatformPromotionsGlobalTab({
         <button
           type="button"
           onClick={() => void loadGlobal()}
-          className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white/95 px-3.5 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#EEF0FF]"
+          className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white/95 px-3.5 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F7F9FC]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD] ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD] ${loading ? "animate-spin" : ""}`} />
           <span>Refresh Metrics</span>
         </button>
       </div>
@@ -200,13 +200,13 @@ export function PlatformPromotionsGlobalTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <Award className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Recent Multi-Tenant Promotion Batches</span>
           </h3>
 
           {data.recentBatches.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No global promotion batches recorded yet. Select any school below to manage or execute promotion batches.
             </p>
           ) : (
@@ -214,14 +214,14 @@ export function PlatformPromotionsGlobalTab({
               {data.recentBatches.slice(0, 5).map((batch) => (
                 <div
                   key={batch.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAEEFA] bg-white/80 px-3.5 py-2.5 dark:border-[#272B4D] dark:bg-[#10132A]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-white/80 px-3.5 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                    <p className="text-xs font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                       {batch.schoolName} — {batch.fromGrade || "All Classes"} →{" "}
                       {batch.toGrade || "Next"}
                     </p>
-                    <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       AY {batch.academicYear} → {batch.toAcademicYear} • Triggered by{" "}
                       {batch.triggeredByName}
                     </p>
@@ -234,7 +234,7 @@ export function PlatformPromotionsGlobalTab({
                     <button
                       type="button"
                       onClick={() => onOpenSchoolPromotions(batch.schoolId)}
-                      className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Inspect
                     </button>
@@ -248,18 +248,18 @@ export function PlatformPromotionsGlobalTab({
 
       {/* School-by-School Promotion Readiness & Management Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 dark:border-[#272B4D]">
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             School Promotion Readiness & Progress
           </h3>
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#76799C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search school or ID..."
-              className="h-8 w-64 rounded-xl border border-[#D9DEF2] bg-white/95 pl-8 pr-3 text-xs text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             />
           </div>
         </div>
@@ -267,7 +267,7 @@ export function PlatformPromotionsGlobalTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 px-4">School</th>
                 <th className="py-2.5 px-3 text-right">Students</th>
                 <th className="py-2.5 px-3 text-right">Promoted</th>
@@ -278,12 +278,12 @@ export function PlatformPromotionsGlobalTab({
                 <th className="py-2.5 px-4 text-right">Manage</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {filteredSchools.length === 0 ? (
                 <tr>
                   <td
                     colSpan={8}
-                    className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No schools match the search query.
                   </td>
@@ -292,19 +292,19 @@ export function PlatformPromotionsGlobalTab({
                 filteredSchools.map((s) => (
                   <tr
                     key={s.schoolId}
-                    className="hover:bg-[#F6F5FF]/70 transition-colors dark:hover:bg-[#1B1F3F]/60"
+                    className="hover:bg-[#F6F5FF]/70 transition-colors dark:hover:bg-[#162036]/60"
                   >
                     <td className="py-2.5 px-4">
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {s.schoolName}
                       </p>
                       {s.schoolUniqueId && (
-                        <p className="text-[10px] font-mono text-[#76799C] dark:text-[#9DA6CC]">
+                        <p className="text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8]">
                           {s.schoolUniqueId}
                         </p>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                       {s.totalStudents.toLocaleString("en-IN")}
                     </td>
                     <td className="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-300">
@@ -316,7 +316,7 @@ export function PlatformPromotionsGlobalTab({
                     <td className="py-2.5 px-3 text-right font-semibold text-rose-700 dark:text-rose-300">
                       {s.notPromotedCount.toLocaleString("en-IN")}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-black text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <td className="py-2.5 px-3 text-right font-black text-[#4666E5] dark:text-[#C4B5FD]">
                       {s.promotionRatePct.toFixed(1)}%
                     </td>
                     <td className="py-2.5 px-3">
@@ -334,7 +334,7 @@ export function PlatformPromotionsGlobalTab({
                       <button
                         type="button"
                         onClick={() => onOpenSchoolPromotions(s.schoolId)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#EDE7FF] px-3 py-1.5 text-[11px] font-bold text-[#4F27E8] hover:bg-[#DDD6FE] cursor-pointer dark:bg-[#251D4A] dark:text-[#DDD6FE] dark:hover:bg-[#322763]"
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#F6F2FF] px-3 py-1.5 text-[11px] font-bold text-[#4666E5] hover:bg-[#E4D8FD] cursor-pointer dark:bg-[#1D1538] dark:text-[#E4D8FD] dark:hover:bg-[#322763]"
                       >
                         <span>Manage Promotions</span>
                         <ArrowRight className="h-3 w-3" />

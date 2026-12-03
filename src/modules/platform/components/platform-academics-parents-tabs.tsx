@@ -97,7 +97,7 @@ export function PlatformAcademicsGlobalTab({
 
   if (loading && !data) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#663CF6] dark:text-[#C4B5FD]`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
         <Loader2 className="h-4 w-4 animate-spin" />
         <span>Loading cross-school Academics &amp; Curriculum Tree...</span>
       </div>
@@ -108,20 +108,20 @@ export function PlatformAcademicsGlobalTab({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#C4B5FD]">
             Clients &gt; Academics &amp; Tree Overview
           </p>
-          <h2 className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Global Academics, Classes &amp; Subjects
           </h2>
-          <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             Drill down into any tenant school&apos;s Classes &amp; Subjects &rarr; Sections &rarr; Students &rarr; Parents hierarchy.
           </p>
         </div>
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#B4BDD9]"
+          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh</span>
@@ -169,12 +169,12 @@ export function PlatformAcademicsGlobalTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Tenant School Academic Structures
             </h3>
-            <div className="overflow-x-auto rounded-2xl border border-[#DFE3F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <tr>
                     <th className="px-3 py-2.5">School</th>
                     <th className="px-3 py-2.5">Active Session</th>
@@ -186,13 +186,13 @@ export function PlatformAcademicsGlobalTab({
                     <th className="px-3 py-2.5 text-right">Explorer</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {data.schoolSummaries.map((row) => (
-                    <tr key={row.schoolId} className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#191D3D]/60">
-                      <td className="px-3 py-2.5 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <tr key={row.schoolId} className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#162036]/60">
+                      <td className="px-3 py-2.5 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         {row.schoolName}
                         {row.schoolUniqueId && (
-                          <p className="font-mono text-[10px] font-normal text-[#76799C] dark:text-[#9DA6CC]">
+                          <p className="font-mono text-[10px] font-normal text-[#64748B] dark:text-[#94A3B8]">
                             {row.schoolUniqueId}
                           </p>
                         )}
@@ -207,7 +207,7 @@ export function PlatformAcademicsGlobalTab({
                         <button
                           type="button"
                           onClick={() => onOpenSchoolAcademics(row.schoolId)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#5B35F5] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                         >
                           <FolderTree className="h-3 w-3" />
                           <span>Open Academic Tree</span>
@@ -259,7 +259,7 @@ export function PlatformParentsGlobalTab({
 
   if (loading && !data) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#663CF6] dark:text-[#C4B5FD]`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
         <Loader2 className="h-4 w-4 animate-spin" />
         <span>Loading cross-school Parents &amp; Guardians analytics...</span>
       </div>
@@ -270,20 +270,20 @@ export function PlatformParentsGlobalTab({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#C4B5FD]">
             Clients &gt; Parents &amp; Guardians
           </p>
-          <h2 className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Global Parents, Households &amp; Portal Activation
           </h2>
-          <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             Monitor guardian coverage, multi-child sibling households, custody alerts, and Parent Portal onboarding across schools.
           </p>
         </div>
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#B4BDD9]"
+          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh</span>
@@ -324,12 +324,12 @@ export function PlatformParentsGlobalTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Parents &amp; Guardians by School
             </h3>
-            <div className="overflow-x-auto rounded-2xl border border-[#DFE3F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <tr>
                     <th className="px-3 py-2.5">School</th>
                     <th className="px-3 py-2.5">Guardians</th>
@@ -340,10 +340,10 @@ export function PlatformParentsGlobalTab({
                     <th className="px-3 py-2.5 text-right">Manage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {data.schoolSummaries.map((row) => (
-                    <tr key={row.schoolId} className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#191D3D]/60">
-                      <td className="px-3 py-2.5 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <tr key={row.schoolId} className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#162036]/60">
+                      <td className="px-3 py-2.5 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         {row.schoolName}
                       </td>
                       <td className="px-3 py-2.5 font-bold">{row.totalGuardians}</td>
@@ -357,7 +357,7 @@ export function PlatformParentsGlobalTab({
                         <button
                           type="button"
                           onClick={() => onOpenSchoolParents(row.schoolId)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#5B35F5] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                         >
                           <Users className="h-3 w-3" />
                           <span>Open Parents Workspace</span>

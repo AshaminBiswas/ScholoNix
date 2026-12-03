@@ -161,12 +161,12 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       {/* Compact Header Bar: Greeting + Session Pill */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-0.5">
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Good Morning, {data.currentUser.name} <span aria-hidden="true">&#128075;</span>
           </h1>
-          <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Here&apos;s what&apos;s happening at{" "}
-            <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+            <span className="font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
               {data.school.name}
             </span>{" "}
             today.
@@ -174,10 +174,10 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 text-[11px]">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 font-semibold text-[#4D5072] shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]/90 dark:text-[#C5CCF0]">
-            <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/90 px-2.5 py-1 font-semibold text-[#475569] shadow-2xs dark:border-[#334155] dark:bg-[#0F172A]/90 dark:text-[#E2E8F0]">
+            <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <span>Session:</span>
-            <strong className="text-[#08093B] dark:text-[#F3F5FF]">{data.academicSession.year}</strong>
+            <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{data.academicSession.year}</strong>
           </div>
         </div>
       </div>
@@ -274,7 +274,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           }}
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-xs p-4 pt-20 dark:bg-black/65"
         >
-          <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(24,18,77,0.22)] border border-[#D6DBF0]/95 dark:border-[#2E345B] dark:shadow-[0_24px_64px_rgba(3,5,18,0.65)]">
+          <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] border border-[#E2E8F0]/95 dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -291,9 +291,9 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                   router.push(filteredQuickPages[0].href);
                 }
               }}
-              className="flex items-center gap-2 border-b border-[#DFE3F5] pb-3 dark:border-[#232746]"
+              className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]"
             >
-              <Search className="h-4 w-4 text-[#76799C] dark:text-[#9DA6CC] shrink-0" />
+              <Search className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
               <input
                 type="text"
                 autoFocus
@@ -301,14 +301,14 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                 aria-label="Search Student ID, name, classes, admissions, or pages"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-xs sm:text-sm text-[#08093B] placeholder:text-[#76799C] focus:outline-none dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+                className="w-full bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
-                  className="rounded p-1 text-[#76799C] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                  className="rounded p-1 text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -317,20 +317,20 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                 type="button"
                 aria-label="Close search"
                 onClick={() => setSearchOpen(false)}
-                className="rounded p-1 text-[#76799C] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                className="rounded p-1 text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
               >
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#D6DBF0] dark:border-[#343B6B]">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#E2E8F0] dark:border-[#334155]">
                   ESC
                 </span>
               </button>
             </form>
             <div className="mt-3 space-y-3 max-h-72 overflow-y-auto text-xs">
               <div>
-                <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Recent Admissions ({filteredAdmissions.length})
                 </p>
                 {filteredAdmissions.length === 0 ? (
-                  <p className="px-2 py-2 text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="px-2 py-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
                     {normalizedSearch
                       ? `No recent admissions matched "${searchQuery.trim()}". Press Enter to search all applications.`
                       : "No admission records found yet."}
@@ -344,10 +344,10 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                         `admissions?tab=overview&search=${encodeURIComponent(adm.name)}`,
                       )}
                       onClick={() => setSearchOpen(false)}
-                      className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]"
+                      className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
                     >
-                      <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{adm.name}</span>
-                      <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{adm.name}</span>
+                      <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {adm.classApplied} · {adm.status}
                       </span>
                     </Link>
@@ -357,23 +357,23 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
 
               {filteredNotices.length > 0 && (
                 <div>
-                  <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                     Notices
                   </p>
                   {filteredNotices.map((n) => (
                     <div
                       key={n.id}
-                      className="p-2 rounded-[8px] bg-[#FAF8FE]/70 dark:bg-[#10142C]"
+                      className="p-2 rounded-[8px] bg-[#F6F2FF]/70 dark:bg-[#0B1222]"
                     >
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
-                      <p className="text-[11px] text-[#76799C] truncate dark:text-[#9DA6CC]">{n.summary}</p>
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{n.title}</p>
+                      <p className="text-[11px] text-[#64748B] truncate dark:text-[#94A3B8]">{n.summary}</p>
                     </div>
                   ))}
                 </div>
               )}
 
               <div>
-                <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Workspace Navigation
                 </p>
                 {filteredQuickPages.map((page) => (
@@ -381,10 +381,10 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                     key={page.label}
                     href={page.href}
                     onClick={() => setSearchOpen(false)}
-                    className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]"
+                    className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
                   >
-                    <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{page.label}</span>
-                    <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">{page.hint}</span>
+                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{page.label}</span>
+                    <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{page.hint}</span>
                   </Link>
                 ))}
                 {normalizedSearch && (
@@ -394,7 +394,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                       `admissions?tab=overview&search=${encodeURIComponent(searchQuery.trim())}`,
                     )}
                     onClick={() => setSearchOpen(false)}
-                    className="mt-1 flex items-center justify-between p-2 rounded-[8px] bg-[#FAF8FE] text-[#663CF6] font-bold hover:bg-[#EDE7FF]/60 dark:bg-[#1B183E] dark:text-[#C4B5FD] dark:hover:bg-[#252052]"
+                    className="mt-1 flex items-center justify-between p-2 rounded-[8px] bg-[#F6F2FF] text-[#7A38E5] font-bold hover:bg-[#F6F2FF]/60 dark:bg-[#1D1538] dark:text-[#C4B5FD] dark:hover:bg-[#252052]"
                   >
                     <span>Search &ldquo;{searchQuery.trim()}&rdquo; in All Applications</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

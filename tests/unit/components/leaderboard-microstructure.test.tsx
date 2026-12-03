@@ -118,8 +118,8 @@ describe("Starter Plan 12: Leaderboard & Student Recognition Micro-Structure & L
     expect(screen.getByText("STEM Innovator")).toBeTruthy();
 
     const html = container.innerHTML;
-    expect(html).toContain("dark:bg-[#141731]/95");
-    expect(html).toContain("dark:text-[#F3F5FF]");
+    expect(html).toContain("dark:bg-[#0F172A]/95");
+    expect(html).toContain("dark:text-[#F8FAFC]");
   });
 
   it("supports awarding recognition, moderating display/avatar profiles, and updating visibility settings", async () => {

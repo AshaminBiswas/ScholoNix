@@ -11,11 +11,11 @@ export default function AdmissionsLoading() {
     >
       <AtmosphericBackground />
       <span className="sr-only">Loading admissions workspace...</span>
-      <header className="sticky top-0 z-40 h-12 border-b border-[#E3E6F4]/90 surface-glass-chrome px-3 sm:px-4 flex items-center dark:border-[#272B4D]">
+      <header className="sticky top-0 z-40 h-12 border-b border-[#E3E6F4]/90 surface-glass-chrome px-3 sm:px-4 flex items-center dark:border-[#1E293B]">
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-7 w-7 rounded-lg" />
-            <Skeleton className="h-6 w-36 rounded-lg bg-[#EDE7FF] dark:bg-[#251D4A]" />
+            <Skeleton className="h-6 w-36 rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538]" />
           </div>
           <Skeleton className="h-7 w-72 hidden md:block rounded-full" />
           <div className="flex items-center gap-2">
@@ -26,9 +26,9 @@ export default function AdmissionsLoading() {
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden lg:block w-[224px] border-r border-[#E3E6F4]/90 surface-glass-chrome p-2.5 space-y-2 dark:border-[#272B4D]">
+        <aside className="hidden lg:block w-[224px] border-r border-[#E3E6F4]/90 surface-glass-chrome p-2.5 space-y-2 dark:border-[#1E293B]">
           <Skeleton className="h-12 w-full rounded-[10px]" />
-          <Skeleton className="h-8 w-full rounded-[10px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
+          <Skeleton className="h-8 w-full rounded-[10px] bg-[#F6F2FF] dark:bg-[#1D1538]" />
           {[1, 2, 3, 4, 5, 6, 7].map((i) => (
             <Skeleton key={i} className="h-7 w-full rounded-[8px]" />
           ))}
@@ -40,7 +40,7 @@ export default function AdmissionsLoading() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Skeleton className="h-9 w-64" />
               <div className="flex gap-1.5">
-                <Skeleton className="h-8 w-24 rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A]" />
+                <Skeleton className="h-8 w-24 rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538]" />
                 <Skeleton className="h-8 w-28 rounded-xl" />
               </div>
             </div>

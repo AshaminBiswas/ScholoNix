@@ -212,7 +212,7 @@ describe("StudentManagementWorkspace UI & Dark Mode parity", () => {
     expect(screen.getByText(/Gender Distribution/i)).toBeTruthy();
     expect(screen.getByRole("heading", { name: /Key Insights/i })).toBeTruthy();
     expect(screen.getByRole("heading", { name: /Important Actions/i })).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:bg-[#141731]");
+    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
 
     // Switch to Student List via Students by Grade -> View Details
     fireEvent.click(screen.getByRole("button", { name: /View Details/i }));
@@ -308,7 +308,7 @@ describe("StudentManagementWorkspace UI & Dark Mode parity", () => {
       "LEAVE",
       "HOLIDAY",
     ]);
-    expect(container.innerHTML).toContain("dark:bg-[#10142C]");
+    expect(container.innerHTML).toContain("dark:bg-[#0B1222]");
     document.documentElement.classList.remove("dark");
   });
 });

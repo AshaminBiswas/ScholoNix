@@ -272,7 +272,7 @@ describe("StudentPromotionSuite & PlatformPromotionsGlobalTab UI", () => {
       expect(screen.getByText(/Promotion Readiness/i)).toBeTruthy();
     });
 
-    expect(container.innerHTML).toContain("dark:bg-[#141731]");
+    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
     expect(screen.queryByRole("heading", { name: /^Student Promotion$/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Download Report$/i })).toBeNull();
     expect(screen.getByText(/Promotion Trend/i)).toBeTruthy();

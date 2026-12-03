@@ -28,7 +28,7 @@ import {
 } from "./portal-core-widgets";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 function formatInr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
@@ -44,11 +44,11 @@ export function ParentPortalView({
   if (!data.linked || !data.guardian) {
     return (
       <div className={`${CARD} text-center py-12`}>
-        <Users className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
-        <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <Users className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
+        <h2 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           No Parent / Guardian Profile Linked Yet
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#475569] dark:text-[#94A3B8]">
           {data.isPreviewMode
             ? "Add an active guardian with a linked student in Parents & Guardians to preview the Parent Portal."
             : "Your account does not have an active guardian-student link yet. Please contact your school office."}
@@ -65,10 +65,10 @@ export function ParentPortalView({
       {/* Linked Children Switcher */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3.5`}>
         <div>
-          <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
             Guardian: {data.guardian.fullName}
           </p>
-          <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
             {data.children.length} linked student{data.children.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -83,8 +83,8 @@ export function ParentPortalView({
                   href={`/${schoolSlug}/parent?studentId=${encodeURIComponent(ch.studentId)}` as Route}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     active
-                      ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
-                      : "border border-[#CAD0EB] bg-white text-[#1B1D45] hover:bg-[#F5F7FD] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                      ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                      : "border border-[#CBD5E1] bg-white text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                   }`}
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
@@ -103,26 +103,26 @@ export function ParentPortalView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className={CARD}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Selected Ward</span>
-                <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Selected Ward</span>
+                <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               </div>
-              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {child.studentName}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 {child.currentGrade} - {child.currentSection} · {child.admissionNumber}
               </p>
             </div>
 
             <div className={CARD}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Ward Attendance</span>
+                <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Ward Attendance</span>
                 <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {data.attendanceSummary.attendancePct}%
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 {data.attendanceSummary.presentDays} present ·{" "}
                 {data.attendanceSummary.lateDays ?? 0} late ·{" "}
                 {data.attendanceSummary.leaveDays} leave ·{" "}
@@ -132,26 +132,26 @@ export function ParentPortalView({
 
             <div className={CARD}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Outstanding Fees</span>
+                <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Outstanding Fees</span>
                 <CreditCard className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               </div>
-              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInr(data.feeSummary.outstandingPaise)}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 Total Paid: {formatInr(data.feeSummary.paidPaise)}
               </p>
             </div>
 
             <div className={CARD}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Assigned Teachers</span>
-                <Users className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+                <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Assigned Teachers</span>
+                <Users className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
               </div>
-              <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {data.teachers.length} Faculty
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 Direct guardian communication channel
               </p>
             </div>
@@ -159,12 +159,12 @@ export function ParentPortalView({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section className={CARD}>
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <Receipt className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <Receipt className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                 Fee Receipts &amp; Payments
               </h2>
               {data.feeSummary.recentReceipts.length === 0 ? (
-                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                   No fee receipts recorded for {child.studentName}.
                 </p>
               ) : (
@@ -172,13 +172,13 @@ export function ParentPortalView({
                   {data.feeSummary.recentReceipts.map((r) => (
                     <div
                       key={r.id}
-                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                      className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                     >
                       <div>
-                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {r.receiptNumber} · {r.feeHead}
                         </p>
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           {new Date(r.paymentDate).toLocaleDateString("en-IN")} · {r.paymentMode}
                         </p>
                       </div>
@@ -188,7 +188,7 @@ export function ParentPortalView({
                         </span>
                         <a
                           href={`/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(r.receiptNumber)}`}
-                          className="text-[10px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                          className="text-[10px] font-bold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
                         >
                           Receipt PDF
                         </a>
@@ -201,21 +201,21 @@ export function ParentPortalView({
 
             <section className={CARD}>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   Academic Marks &amp; Grades
                 </h2>
                 {data.examResults.length > 0 && (
                   <a
                     href={`/api/school/exams/report-card/pdf?studentId=${encodeURIComponent(child.id)}&term=${encodeURIComponent(data.examResults[0]!.term)}`}
-                    className="text-[11px] font-extrabold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                    className="text-[11px] font-extrabold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
                   >
                     Download Report Card PDF
                   </a>
                 )}
               </div>
               {data.examResults.length === 0 ? (
-                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                   No exam results available yet.
                 </p>
               ) : (
@@ -223,13 +223,13 @@ export function ParentPortalView({
                   {data.examResults.slice(0, 6).map((res) => (
                     <div
                       key={res.id}
-                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                      className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                     >
                       <div>
-                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{res.subject}</p>
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{res.term}</p>
+                        <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{res.subject}</p>
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">{res.term}</p>
                       </div>
-                      <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {res.marksObtained}/{res.maxMarks} ({res.grade})
                       </span>
                     </div>
@@ -239,12 +239,12 @@ export function ParentPortalView({
             </section>
 
             <section className={`${CARD} lg:col-span-2`}>
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <MessageSquare className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <MessageSquare className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
                 School &amp; Teacher Communications
               </h2>
               {data.communications.length === 0 ? (
-                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                   No guardian communications sent yet.
                 </p>
               ) : (
@@ -252,17 +252,17 @@ export function ParentPortalView({
                   {data.communications.slice(0, 6).map((comm) => (
                     <div
                       key={comm.id}
-                      className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                      className="rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {comm.subject || "School Update"}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                        <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                           {new Date(comm.createdAt).toLocaleDateString("en-IN")}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                      <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {comm.body}
                       </p>
                     </div>
@@ -296,7 +296,7 @@ export function ParentPortalView({
 
             <section className={`${CARD} lg:col-span-2`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Published Daily Attendance Register ({child.studentName})</span>
                 </h2>
@@ -305,7 +305,7 @@ export function ParentPortalView({
                 </span>
               </div>
               {data.attendanceSummary.recent.length === 0 ? (
-                <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                   No published daily attendance entries recorded yet for {child.studentName}.
                 </p>
               ) : (
@@ -313,14 +313,14 @@ export function ParentPortalView({
                   {data.attendanceSummary.recent.map((att) => (
                     <div
                       key={att.id}
-                      className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                      className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                     >
                       <div>
-                        <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {new Date(att.date).toLocaleDateString("en-IN")}
                         </p>
                         {att.remarks && (
-                          <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {att.remarks}
                           </p>
                         )}
@@ -353,7 +353,7 @@ export function ParentPortalView({
           />
         </>
       ) : (
-        <div className={`${CARD} text-center py-8 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+        <div className={`${CARD} text-center py-8 text-xs text-[#475569] dark:text-[#94A3B8]`}>
           No student record is currently linked to this guardian account.
         </div>
       )}

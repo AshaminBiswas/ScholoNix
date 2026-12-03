@@ -136,11 +136,11 @@ export function QrAttendanceTerminalCard({
         <div>
           <div className="flex items-center gap-2">
             <QrCode className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Dynamic Rotating QR Attendance Terminal
             </h3>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
             HMAC-signed expiring QR sessions with nonce + idempotency key anti-spoofing.
           </p>
         </div>
@@ -152,7 +152,7 @@ export function QrAttendanceTerminalCard({
                 aria-label="QR terminal branch"
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 <option value="">All Campuses</option>
                 {branches.map((b) => (
@@ -182,9 +182,9 @@ export function QrAttendanceTerminalCard({
       )}
 
       {activeSession && (
-        <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4 md:grid-cols-12 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+        <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4 md:grid-cols-12 dark:border-[#1E293B] dark:bg-[#070C18]">
           <div className="flex items-center gap-4 md:col-span-5">
-            <div className="grid grid-cols-9 gap-0.5 rounded-xl border border-slate-200 bg-white p-2 dark:border-[#272B4D]">
+            <div className="grid grid-cols-9 gap-0.5 rounded-xl border border-slate-200 bg-white p-2 dark:border-[#1E293B]">
               {qrCells.map((on, idx) => (
                 <span
                   key={idx}
@@ -195,10 +195,10 @@ export function QrAttendanceTerminalCard({
               ))}
             </div>
             <div className="text-xs">
-              <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+              <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Active Token ({activeSession.branchName || "All Branches"})
               </p>
-              <p className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-[#8E96BC]">
+              <p className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-[#64748B]">
                 Nonce: {activeSession.nonce}
               </p>
               <p className="mt-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">
@@ -212,7 +212,7 @@ export function QrAttendanceTerminalCard({
               aria-label="Staff member for QR scan"
               value={scanStaffId}
               onChange={(e) => setScanStaffId(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -224,7 +224,7 @@ export function QrAttendanceTerminalCard({
               aria-label="QR event type"
               value={scanType}
               onChange={(e) => setScanType(e.target.value as "CHECK_IN" | "CHECK_OUT")}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               <option value="CHECK_IN">Check In</option>
               <option value="CHECK_OUT">Check Out</option>
@@ -246,7 +246,7 @@ export function QrAttendanceTerminalCard({
           {scanEvents.slice(0, 6).map((ev) => (
             <span
               key={ev.id}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
             >
               <strong>{ev.staffName}</strong> &middot; {ev.eventType}
             </span>
@@ -353,10 +353,10 @@ export function OrganizationBranchesPanel({
       <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Staff Department &amp; Designation Records
             </h2>
-            <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
               Maintain canonical departments, designation titles, and department heads across teaching and support staff.
             </p>
           </div>
@@ -368,7 +368,7 @@ export function OrganizationBranchesPanel({
         {canWrite && (
           <form
             onSubmit={handleSaveDepartment}
-            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#1E293B] dark:bg-[#070C18]"
           >
             <input
               type="text"
@@ -376,7 +376,7 @@ export function OrganizationBranchesPanel({
               value={deptName}
               onChange={(e) => setDeptName(e.target.value)}
               placeholder="Department name (e.g. Science)"
-              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             />
             <input
               type="text"
@@ -384,14 +384,14 @@ export function OrganizationBranchesPanel({
               value={designationsText}
               onChange={(e) => setDesignationsText(e.target.value)}
               placeholder="Designations (comma separated: HOD, PGT, Lab Asst)"
-              className="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="sm:col-span-5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             />
             <input
               type="text"
               value={hodName}
               onChange={(e) => setHodName(e.target.value)}
               placeholder="Dept Head (Optional)"
-              className="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="sm:col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             />
             <button
               type="submit"
@@ -407,10 +407,10 @@ export function OrganizationBranchesPanel({
           {departmentCatalog.map((dept) => (
             <div
               key={dept.id}
-              className="rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                   {dept.departmentName}
                 </p>
                 {dept.headOfDepartment && (
@@ -423,7 +423,7 @@ export function OrganizationBranchesPanel({
                 {dept.designations.map((des) => (
                   <span
                     key={des}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#D5DBFA]"
+                    className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBEBFA]"
                   >
                     {des}
                   </span>
@@ -436,28 +436,28 @@ export function OrganizationBranchesPanel({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
-          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Department Headcount Matrix
           </h2>
-          <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
             Cross-functional staffing breakdown across academic, operational, and support departments.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                   <th className="py-2 pr-4">Department</th>
                   <th className="py-2 pr-4">Active / Total</th>
                   <th className="py-2">Categories</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                 {departmentBreakdown.map((d) => (
                   <tr key={d.department}>
-                    <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                    <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                       {d.department}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-slate-700 dark:text-[#D5DBFA]">
+                    <td className="py-3 pr-4 font-mono text-slate-700 dark:text-[#CBEBFA]">
                       {d.activeStaff} / {d.totalStaff}
                     </td>
                     <td className="py-3">
@@ -465,7 +465,7 @@ export function OrganizationBranchesPanel({
                         {d.categories.map((cat) => (
                           <span
                             key={cat}
-                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#070C18] dark:text-[#CBEBFA]"
                           >
                             {cat}
                           </span>
@@ -482,8 +482,8 @@ export function OrganizationBranchesPanel({
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-5`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">Work Shifts</h2>
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">Work Shifts</h2>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 Shift schedules and grace windows.
               </p>
             </div>
@@ -502,10 +502,10 @@ export function OrganizationBranchesPanel({
             {shifts.map((sh) => (
               <div
                 key={sh.id}
-                className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">{sh.name}</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">{sh.name}</p>
                   {sh.isDefault && (
                     <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                       Default
@@ -526,11 +526,11 @@ export function OrganizationBranchesPanel({
       <div className={`${STUDENT_CARD_SURFACE} p-5`}>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               <GitBranch className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               School Branches &amp; Campuses
             </h2>
-            <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
               Organize 20,000+ staff cleanly across campuses, branches, and QR attendance zones.
             </p>
           </div>
@@ -540,15 +540,15 @@ export function OrganizationBranchesPanel({
           {branches.map((b) => (
             <div
               key={b.id}
-              className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+              className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-[#F3F5FF]">{b.name}</span>
+                <span className="font-bold text-slate-900 dark:text-[#F8FAFC]">{b.name}</span>
                 <span className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
                   {b.code}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E96BC]">
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#64748B]">
                 {b.city || "Campus"} {b.isMain ? "· Main Campus" : ""}
               </p>
             </div>
@@ -563,7 +563,7 @@ export function OrganizationBranchesPanel({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Branch Name (e.g. North Wing)"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <input
               type="text"
@@ -571,14 +571,14 @@ export function OrganizationBranchesPanel({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Code (e.g. NORTH)"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <input
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="City / Zone"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <button
               type="submit"
@@ -602,21 +602,21 @@ export function LeaveLedgerPanel({
 }) {
   return (
     <div className={`${STUDENT_CARD_SURFACE} mt-5 p-5`}>
-      <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+      <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
         Immutable Leave Balance Ledger
       </h3>
-      <p className="mb-3 text-xs text-slate-500 dark:text-[#9CA5C7]">
+      <p className="mb-3 text-xs text-slate-500 dark:text-[#94A3B8]">
         Audit trail of every accrual and approved leave deduction (CL, CCL, SL, EL, LWP).
       </p>
       {transactions.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+        <p className="text-xs text-slate-500 dark:text-[#64748B]">
           Leave ledger transactions will appear once leave requests are approved.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+              <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 <th className="py-2 pr-4">Staff Member</th>
                 <th className="py-2 pr-4">Type</th>
                 <th className="py-2 pr-4">Event</th>
@@ -624,10 +624,10 @@ export function LeaveLedgerPanel({
                 <th className="py-2 text-right">Balance After</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+            <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
               {transactions.map((tx) => (
                 <tr key={tx.id}>
-                  <td className="py-2 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                  <td className="py-2 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                     {tx.staffName}
                   </td>
                   <td className="py-2 pr-4 font-mono">{tx.leaveTypeCode}</td>
@@ -763,11 +763,11 @@ export function GrowthAndFdpPanel({
       {/* Tasks & Responsibilities */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-6`}>
-          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             <ClipboardList className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Tasks &amp; Institutional Duties
           </h2>
-          <p className="mb-3 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mb-3 text-xs text-slate-500 dark:text-[#94A3B8]">
             Assign administrative duties, exam supervision, and track completion.
           </p>
 
@@ -776,7 +776,7 @@ export function GrowthAndFdpPanel({
               <select
                 value={taskStaffId}
                 onChange={(e) => setTaskStaffId(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 {staff.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -790,12 +790,12 @@ export function GrowthAndFdpPanel({
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder="Task title..."
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
               <select
                 value={taskPriority}
                 onChange={(e) => setTaskPriority(e.target.value as StaffTaskPriority)}
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -813,16 +813,16 @@ export function GrowthAndFdpPanel({
 
           <div className="space-y-2">
             {tasks.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">No tasks assigned yet.</p>
+              <p className="text-xs text-slate-500 dark:text-[#64748B]">No tasks assigned yet.</p>
             ) : (
               tasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
                 >
                   <div>
-                    <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">{t.title}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                    <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">{t.title}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#64748B]">
                       {t.staffName} &middot; {t.priority}
                     </p>
                   </div>
@@ -846,11 +846,11 @@ export function GrowthAndFdpPanel({
 
         {/* Performance Appraisals */}
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-6`}>
-          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             <Star className="h-4 w-4 text-amber-500" />
             Performance Appraisals &amp; KPIs
           </h2>
-          <p className="mb-3 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mb-3 text-xs text-slate-500 dark:text-[#94A3B8]">
             Periodic staff evaluations, goals, and review history.
           </p>
 
@@ -859,7 +859,7 @@ export function GrowthAndFdpPanel({
               <select
                 value={revStaffId}
                 onChange={(e) => setRevStaffId(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-4 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-4 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 {staff.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -873,12 +873,12 @@ export function GrowthAndFdpPanel({
                 value={revPeriod}
                 onChange={(e) => setRevPeriod(e.target.value)}
                 placeholder="Period (e.g. 2026-H2)"
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
               <select
                 value={revRating}
                 onChange={(e) => setRevRating(Number(e.target.value))}
-                className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-2 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-2 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 {[5, 4, 3, 2, 1].map((r) => (
                   <option key={r} value={r}>
@@ -897,22 +897,22 @@ export function GrowthAndFdpPanel({
                 value={revFeedback}
                 onChange={(e) => setRevFeedback(e.target.value)}
                 placeholder="Appraisal feedback notes..."
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-12 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-12 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
             </form>
           )}
 
           <div className="space-y-2">
             {reviews.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">No appraisals logged yet.</p>
+              <p className="text-xs text-slate-500 dark:text-[#64748B]">No appraisals logged yet.</p>
             ) : (
               reviews.map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                    <span className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                       {r.staffName} &middot; {r.reviewPeriod}
                     </span>
                     <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
@@ -933,11 +933,11 @@ export function GrowthAndFdpPanel({
 
       {/* FDP, Workshops, Certifications & Publications */}
       <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-        <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
           <BookOpenCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           Training, FDP, Workshops &amp; Research Publications
         </h2>
-        <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+        <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
           Track Faculty Development Programs (FDP), workshops, certifications, and published papers.
         </p>
 
@@ -946,7 +946,7 @@ export function GrowthAndFdpPanel({
             <select
               value={trStaffId}
               onChange={(e) => setTrStaffId(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             >
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -957,7 +957,7 @@ export function GrowthAndFdpPanel({
             <select
               value={trType}
               onChange={(e) => setTrType(e.target.value as TrainingRecordType)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-2 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-2 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             >
               <option value="FDP">FDP</option>
               <option value="WORKSHOP">WORKSHOP</option>
@@ -970,7 +970,7 @@ export function GrowthAndFdpPanel({
               value={trTitle}
               onChange={(e) => setTrTitle(e.target.value)}
               placeholder="Program / Paper Title"
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-3 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <input
               type="text"
@@ -978,14 +978,14 @@ export function GrowthAndFdpPanel({
               value={trOrganizer}
               onChange={(e) => setTrOrganizer(e.target.value)}
               placeholder="Organizer / Journal"
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-2 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:col-span-2 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <input
               type="number"
               min={0}
               value={trHours}
               onChange={(e) => setTrHours(Number(e.target.value))}
-              className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-1 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-1 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
             <button
               type="submit"
@@ -997,7 +997,7 @@ export function GrowthAndFdpPanel({
         )}
 
         {trainingRecords.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+          <p className="text-xs text-slate-500 dark:text-[#64748B]">
             No FDP, workshop, or publication records logged yet.
           </p>
         ) : (
@@ -1005,13 +1005,13 @@ export function GrowthAndFdpPanel({
             {trainingRecords.map((tr) => (
               <div
                 key={tr.id}
-                className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
               >
                 <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                   <Award className="h-3 w-3" />
                   {tr.recordType}
                 </span>
-                <p className="mt-1.5 font-bold text-slate-900 dark:text-[#F3F5FF]">{tr.title}</p>
+                <p className="mt-1.5 font-bold text-slate-900 dark:text-[#F8FAFC]">{tr.title}</p>
                 <p className="mt-0.5 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
                   {tr.staffName} &middot; {tr.organizer} ({tr.hoursOrCount} hrs)
                 </p>
@@ -1074,9 +1074,9 @@ export function StaffExitModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272B4D]">
-          <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
+          <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
             Separation &amp; Archival Exit
           </h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-500">
@@ -1090,7 +1090,7 @@ export function StaffExitModal({
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Exit Type
               </label>
               <select
@@ -1100,7 +1100,7 @@ export function StaffExitModal({
                     e.target.value as "RESIGNED" | "TERMINATED" | "RETIRED" | "ARCHIVED",
                   )
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               >
                 <option value="RESIGNED">Resigned</option>
                 <option value="RETIRED">Retired</option>
@@ -1109,19 +1109,19 @@ export function StaffExitModal({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Last Working Day
               </label>
               <input
                 type="date"
                 value={exitDate}
                 onChange={(e) => setExitDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
               Exit Reason / Remarks *
             </label>
             <textarea
@@ -1129,10 +1129,10 @@ export function StaffExitModal({
               required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-[#D5DBFA]">
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-[#CBEBFA]">
             <input
               type="checkbox"
               checked={clearanceDone}
@@ -1144,7 +1144,7 @@ export function StaffExitModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#272B4D]"
+              className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#1E293B]"
             >
               Cancel
             </button>

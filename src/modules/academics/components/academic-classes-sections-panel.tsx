@@ -42,14 +42,14 @@ interface AcademicClassesSectionsPanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#DFE3F5]/95 bg-white/95 shadow-[0_6px_22px_rgba(24,18,77,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.4)]";
+  "rounded-[18px] border border-[#E2E8F0]/95 bg-white/95 shadow-[0_6px_22px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.4)]";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SECTION_BADGE_TONES = [
-  "bg-[#EDE7FF] text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
-  "bg-[#E0F2FE] text-[#0369A1] dark:bg-[#102A43] dark:text-[#7DD3FC]",
+  "bg-[#F6F2FF] text-[#5B21B6] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
+  "bg-[#EFFAFF] text-[#0369A1] dark:bg-[#102A43] dark:text-[#7DD3FC]",
   "bg-[#FEF3C7] text-[#B45309] dark:bg-[#3B2608] dark:text-[#FCD34D]",
   "bg-[#DCFCE7] text-[#15803D] dark:bg-[#103221] dark:text-[#86EFAC]",
   "bg-[#FFE4E6] text-[#BE123C] dark:bg-[#3B1220] dark:text-[#FDA4AF]",
@@ -465,16 +465,16 @@ export function AcademicClassesSectionsPanel({
         <button
           type="button"
           onClick={() => setViewMode("classes")}
-          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] transition-transform group-hover:scale-105 dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] transition-transform group-hover:scale-105 dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Layers className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Total Classes
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {snapshot.classes.length}
             </p>
           </div>
@@ -483,16 +483,16 @@ export function AcademicClassesSectionsPanel({
         <button
           type="button"
           onClick={() => setViewMode("sections")}
-          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4FE] text-[#0284C7] transition-transform group-hover:scale-105 dark:bg-[#10263F] dark:text-[#7DD3FC]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFFAFF] text-[#1FA2FF] transition-transform group-hover:scale-105 dark:bg-[#10263F] dark:text-[#7DD3FC]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Total Sections
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {totalSectionsCount}
             </p>
           </div>
@@ -501,16 +501,16 @@ export function AcademicClassesSectionsPanel({
         <button
           type="button"
           onClick={() => setViewMode("matrix")}
-          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAFBF0] text-[#16A34A] transition-transform group-hover:scale-105 dark:bg-[#0F291B] dark:text-[#4ADE80]">
             <LayoutGrid className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Avg. Sections / Class
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {avgSections}
             </p>
           </div>
@@ -519,16 +519,16 @@ export function AcademicClassesSectionsPanel({
         <button
           type="button"
           onClick={() => onNavigateSection("assignments")}
-          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#D97706] transition-transform group-hover:scale-105 dark:bg-[#3B2608] dark:text-[#FCD34D]">
             <UserCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Assigned Teachers
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {assignedTeachersCount}
             </p>
           </div>
@@ -537,16 +537,16 @@ export function AcademicClassesSectionsPanel({
         <button
           type="button"
           onClick={() => onNavigateSection("explorer")}
-          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer`}
+          className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] transition-transform group-hover:scale-105 dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] transition-transform group-hover:scale-105 dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <GraduationCap className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] truncate">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] truncate">
               Total Students
             </p>
-            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-lg sm:text-xl font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {snapshot.kpis.totalStudents.toLocaleString("en-IN")}
             </p>
           </div>
@@ -558,7 +558,7 @@ export function AcademicClassesSectionsPanel({
         <div
           role="tablist"
           aria-label="Classes and sections views"
-          className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[#D6DBF0]/90 bg-white/95 p-1 shadow-2xs dark:border-[#272B4D] dark:bg-[#141731]/95"
+          className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[#E2E8F0]/90 bg-white/95 p-1 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]/95"
         >
           {(
             [
@@ -581,8 +581,8 @@ export function AcademicClassesSectionsPanel({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F5F7FD] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1E2246] dark:hover:text-[#F3F5FF]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -593,7 +593,7 @@ export function AcademicClassesSectionsPanel({
           <button
             type="button"
             onClick={() => onNavigateSection("explorer")}
-            className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold text-[#4D5072] hover:bg-[#F5F7FD] hover:text-[#663CF6] transition cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2246] dark:hover:text-[#C4B5FD]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] transition cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#C4B5FD]"
           >
             <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Academic Structure Tree</span>
@@ -605,7 +605,7 @@ export function AcademicClassesSectionsPanel({
             <button
               type="button"
               onClick={() => setImportModalOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9] dark:hover:border-[#8B5CF6]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Import</span>
@@ -614,7 +614,7 @@ export function AcademicClassesSectionsPanel({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9] dark:hover:border-[#8B5CF6]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export</span>
@@ -623,7 +623,7 @@ export function AcademicClassesSectionsPanel({
             <button
               type="button"
               onClick={() => setAddClassOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Class</span>
@@ -636,12 +636,12 @@ export function AcademicClassesSectionsPanel({
       {addClassOpen && canWrite && (
         <form
           onSubmit={handleCreateClass}
-          className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-[16px] border border-[#D8C8FF] bg-[#F7F4FF]/95 p-4 shadow-xs dark:border-[#4B3F8F] dark:bg-[#1B183E]/95"
+          className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF]/95 p-4 shadow-xs dark:border-[#4C2C96] dark:bg-[#1D1538]/95"
         >
           <div className="sm:col-span-4">
             <label
               htmlFor="classes-new-name"
-              className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Class Name *
             </label>
@@ -658,7 +658,7 @@ export function AcademicClassesSectionsPanel({
           <div className="sm:col-span-3">
             <label
               htmlFor="classes-new-dept"
-              className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Department
             </label>
@@ -674,7 +674,7 @@ export function AcademicClassesSectionsPanel({
           <div className="sm:col-span-3">
             <label
               htmlFor="classes-new-sections"
-              className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Initial Sections (comma separated)
             </label>
@@ -691,7 +691,7 @@ export function AcademicClassesSectionsPanel({
             <button
               type="submit"
               disabled={busy || !newClassName.trim()}
-              className="flex-1 rounded-[10px] bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+              className="flex-1 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
             >
               Create
             </button>
@@ -699,7 +699,7 @@ export function AcademicClassesSectionsPanel({
               type="button"
               aria-label="Cancel add class"
               onClick={() => setAddClassOpen(false)}
-              className="rounded-[10px] border border-[#CAD0EB] bg-white p-2 text-[#4D5072] hover:text-rose-600 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-white p-2 text-[#475569] hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -714,14 +714,14 @@ export function AcademicClassesSectionsPanel({
           className={`${CARD_SURFACE} p-4 space-y-2.5`}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Quick Import Classes &amp; Sections (CSV rows: Class Name, Department, Sections A;B;C)
             </p>
             <button
               type="button"
               onClick={() => setImportModalOpen(false)}
               aria-label="Close import drawer"
-              className="rounded-lg p-1 text-[#76799C] hover:text-rose-600 cursor-pointer"
+              className="rounded-lg p-1 text-[#64748B] hover:text-rose-600 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -740,14 +740,14 @@ export function AcademicClassesSectionsPanel({
             <button
               type="button"
               onClick={() => setImportModalOpen(false)}
-              className="rounded-xl border border-[#CAD0EB] px-3 py-1.5 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#9DA6CC]"
+              className="rounded-xl border border-[#CBD5E1] px-3 py-1.5 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-[#663CF6] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-[#7A38E5] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
             >
               Import Classes
             </button>
@@ -761,14 +761,14 @@ export function AcademicClassesSectionsPanel({
           {/* Left Panel: Classes List */}
           <div className={`${CARD_SURFACE} xl:col-span-4 p-4 space-y-3`}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Classes ({snapshot.classes.length})
               </h2>
             </div>
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -782,7 +782,7 @@ export function AcademicClassesSectionsPanel({
             </div>
 
             {filteredClasses.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#D6DBF0] py-8 px-4 text-center text-xs text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] py-8 px-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 No classes found matching your filter.
               </div>
             ) : (
@@ -803,8 +803,8 @@ export function AcademicClassesSectionsPanel({
                       }}
                       className={`group flex w-full items-center justify-between gap-2 rounded-[12px] px-3 py-2.5 text-left transition duration-150 cursor-pointer ${
                         selected
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
-                          : "border border-transparent hover:border-[#DFE3F5] hover:bg-[#FAF8FE] dark:hover:border-[#2A2F58] dark:hover:bg-[#1A1F3D]"
+                          ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)]"
+                          : "border border-transparent hover:border-[#E2E8F0] hover:bg-[#F6F2FF] dark:hover:border-[#2A2F58] dark:hover:bg-[#162036]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -812,14 +812,14 @@ export function AcademicClassesSectionsPanel({
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                             selected
                               ? "bg-white/20 text-white"
-                              : "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]"
+                              : "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]"
                           }`}
                         >
                           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
                         <span
                           className={`text-xs font-extrabold truncate ${
-                            selected ? "text-white" : "text-[#08093B] dark:text-[#F3F5FF]"
+                            selected ? "text-white" : "text-[#0F172A] dark:text-[#F8FAFC]"
                           }`}
                         >
                           {cls.name}
@@ -829,14 +829,14 @@ export function AcademicClassesSectionsPanel({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span
                           className={`text-[11px] font-semibold tabular-nums ${
-                            selected ? "text-white/90" : "text-[#4D5072] dark:text-[#9DA6CC]"
+                            selected ? "text-white/90" : "text-[#475569] dark:text-[#94A3B8]"
                           }`}
                         >
                           {cls.sections.length} Sections · {cls.studentCount} Students
                         </span>
                         <ChevronRight
                           className={`h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 ${
-                            selected ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"
+                            selected ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"
                           }`}
                           aria-hidden="true"
                         />
@@ -851,11 +851,11 @@ export function AcademicClassesSectionsPanel({
           {/* Right Panel: Selected Class Header + Sections Table */}
           <div className={`${CARD_SURFACE} xl:col-span-8 p-4 sm:p-5 space-y-4`}>
             {!activeClass ? (
-              <div className="rounded-xl border border-dashed border-[#D6DBF0] p-10 text-center space-y-2 dark:border-[#2C3159]">
-                <p className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] p-10 text-center space-y-2 dark:border-[#334155]">
+                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   No classes configured yet
                 </p>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Click <strong>+ Add Class</strong> above to create your first class and sections for{" "}
                   {snapshot.activeAcademicYear}.
                 </p>
@@ -863,26 +863,26 @@ export function AcademicClassesSectionsPanel({
             ) : (
               <>
                 {/* Class Header Card */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF1FA] pb-3.5 dark:border-[#232746]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F7F9FC] pb-3.5 dark:border-[#1E293B]">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                       <Layers className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {activeClass.name}
                       </h2>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                         <span className="inline-flex items-center gap-1">
-                          <Users className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                          <Users className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                           <span>{activeClass.sections.length} Sections</span>
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <GraduationCap className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                          <GraduationCap className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                           <span>{activeClass.studentCount} Students</span>
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <UserCheck className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                          <UserCheck className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                           <span>{activeClassTeachersCount} Class Teachers</span>
                         </span>
                       </div>
@@ -894,7 +894,7 @@ export function AcademicClassesSectionsPanel({
                       <button
                         type="button"
                         onClick={() => setEditClassModalOpen((prev) => !prev)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Edit Class</span>
@@ -902,7 +902,7 @@ export function AcademicClassesSectionsPanel({
                       <button
                         type="button"
                         onClick={() => setAddSectionOpen((prev) => !prev)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Add Section</span>
@@ -915,12 +915,12 @@ export function AcademicClassesSectionsPanel({
                 {editClassModalOpen && canWrite && (
                   <form
                     onSubmit={handleAddBulkSectionsToClass}
-                    className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#2C3159] dark:bg-[#10142C]"
+                    className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#334155] dark:bg-[#0B1222]"
                   >
                     <div className="flex-1 min-w-[200px]">
                       <label
                         htmlFor="edit-class-bulk-sections"
-                        className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                        className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
                       >
                         {activeClass.name} · Department: {activeClass.department} — Batch Add Missing Sections
                       </label>
@@ -936,14 +936,14 @@ export function AcademicClassesSectionsPanel({
                     <button
                       type="submit"
                       disabled={busy}
-                      className="rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                      className="rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                     >
                       Apply Sections
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditClassModalOpen(false)}
-                      className="rounded-xl border border-[#CAD0EB] px-3 py-2 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#9DA6CC]"
+                      className="rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                     >
                       Close
                     </button>
@@ -954,7 +954,7 @@ export function AcademicClassesSectionsPanel({
                 {addSectionOpen && canWrite && (
                   <form
                     onSubmit={handleCreateSection}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-2xl border border-[#D8C8FF] bg-[#F7F4FF]/95 p-3.5 dark:border-[#4B3F8F] dark:bg-[#1B183E]/95"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-2xl border border-[#E4D8FD] bg-[#F6F2FF]/95 p-3.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/95"
                   >
                     <div className="sm:col-span-2">
                       <input
@@ -1002,7 +1002,7 @@ export function AcademicClassesSectionsPanel({
                       <button
                         type="submit"
                         disabled={busy || !newSectionName.trim()}
-                        className="flex-1 rounded-[10px] bg-[#663CF6] px-2.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                        className="flex-1 rounded-[10px] bg-[#7A38E5] px-2.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
                       >
                         Save
                       </button>
@@ -1010,7 +1010,7 @@ export function AcademicClassesSectionsPanel({
                         type="button"
                         aria-label="Close add section"
                         onClick={() => setAddSectionOpen(false)}
-                        className="rounded-[10px] border border-[#CAD0EB] bg-white px-2 text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                        className="rounded-[10px] border border-[#CBD5E1] bg-white px-2 text-[#475569] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1021,11 +1021,11 @@ export function AcademicClassesSectionsPanel({
                 {/* Sections Toolbar Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Sections of {activeClass.name} ({filteredSections.length})
                     </h3>
                     {selectedRowIds.length > 0 && canWrite && (
-                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#F5F2FF] px-2.5 py-1 text-[11px] font-bold text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4D8FD] bg-[#F5F2FF] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
                         <span>{selectedRowIds.length} selected</span>
                         <button
                           type="button"
@@ -1055,7 +1055,7 @@ export function AcademicClassesSectionsPanel({
 
                   <div className="relative w-full sm:w-56">
                     <Search
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
                       aria-hidden="true"
                     />
                     <input
@@ -1073,9 +1073,9 @@ export function AcademicClassesSectionsPanel({
                 </div>
 
                 {/* Sections Data Table */}
-                <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                    <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                       <tr>
                         <th scope="col" className="w-9 px-3 py-2.5">
                           <input
@@ -1083,7 +1083,7 @@ export function AcademicClassesSectionsPanel({
                             aria-label="Select all visible sections"
                             checked={allVisibleChecked}
                             onChange={() => handleSelectAllVisible(visibleRowIds)}
-                            className="h-3.5 w-3.5 accent-[#663CF6] cursor-pointer"
+                            className="h-3.5 w-3.5 accent-[#7A38E5] cursor-pointer"
                           />
                         </th>
                         <th scope="col" className="w-8 py-2.5 pr-2">
@@ -1112,12 +1112,12 @@ export function AcademicClassesSectionsPanel({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                    <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                       {pagedClassSections.length === 0 ? (
                         <tr>
                           <td
                             colSpan={9}
-                            className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                            className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                           >
                             {activeClass.sections.length === 0
                               ? `No sections added to ${activeClass.name} yet. Click + Add Section above.`
@@ -1138,7 +1138,7 @@ export function AcademicClassesSectionsPanel({
                               className={`transition-colors ${
                                 checked
                                   ? "bg-[#FAF6FF] dark:bg-[#1E1A42]"
-                                  : "hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]"
+                                  : "hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
                               }`}
                             >
                               <td className="px-3 py-2.5">
@@ -1147,10 +1147,10 @@ export function AcademicClassesSectionsPanel({
                                   aria-label={`Select Section ${sec.name}`}
                                   checked={checked}
                                   onChange={() => handleToggleRow(sec.id)}
-                                  className="h-3.5 w-3.5 accent-[#663CF6] cursor-pointer"
+                                  className="h-3.5 w-3.5 accent-[#7A38E5] cursor-pointer"
                                 />
                               </td>
-                              <td className="py-2.5 pr-2 font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                              <td className="py-2.5 pr-2 font-semibold text-[#64748B] dark:text-[#94A3B8]">
                                 {rowNum}
                               </td>
                               <td className="px-2.5 py-2.5">
@@ -1178,7 +1178,7 @@ export function AcademicClassesSectionsPanel({
                                         onClick={() =>
                                           void handleSaveQuickTeacher(sec.id, sec.name)
                                         }
-                                        className="rounded-lg bg-[#663CF6] px-2 py-1 text-[11px] font-bold text-white cursor-pointer"
+                                        className="rounded-lg bg-[#7A38E5] px-2 py-1 text-[11px] font-bold text-white cursor-pointer"
                                       >
                                         <Check className="h-3 w-3" aria-hidden="true" />
                                       </button>
@@ -1186,10 +1186,10 @@ export function AcademicClassesSectionsPanel({
                                   </div>
                                 ) : sec.classTeacherName ? (
                                   <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#663CF6] to-[#8B5CF6] text-[9.5px] font-extrabold text-white">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#1FA2FF] text-[9.5px] font-extrabold text-white">
                                       {getInitials(sec.classTeacherName)}
                                     </span>
-                                    <span className="font-bold text-[#08093B] dark:text-[#F3F5FF] whitespace-nowrap">
+                                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
                                       {sec.classTeacherName}
                                     </span>
                                   </div>
@@ -1199,13 +1199,13 @@ export function AcademicClassesSectionsPanel({
                                   </span>
                                 )}
                               </td>
-                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#08093B] dark:text-[#F3F5FF]">
+                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                                 <span className="inline-flex items-center gap-1">
-                                  <Users className="h-3.5 w-3.5 text-[#76799C]" aria-hidden="true" />
+                                  <Users className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                                   <span>{sec.students.length}</span>
                                 </span>
                               </td>
-                              <td className="px-2.5 py-2.5 font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                              <td className="px-2.5 py-2.5 font-semibold text-[#475569] dark:text-[#94A3B8]">
                                 {isEditing ? (
                                   <input
                                     type="text"
@@ -1216,12 +1216,12 @@ export function AcademicClassesSectionsPanel({
                                   />
                                 ) : (
                                   <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                    <Building2 className="h-3.5 w-3.5 text-[#76799C]" aria-hidden="true" />
+                                    <Building2 className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
                                     <span>{sec.roomNumber || "TBD"}</span>
                                   </span>
                                 )}
                               </td>
-                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#08093B] dark:text-[#F3F5FF]">
+                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                                 {isEditing ? (
                                   <input
                                     type="number"
@@ -1259,14 +1259,14 @@ export function AcademicClassesSectionsPanel({
                                       onClick={() =>
                                         void handleSaveSectionUpdate(sec.id, sec.name)
                                       }
-                                      className="rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                                      className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
                                     >
                                       Save
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setEditingSectionId(null)}
-                                      className="rounded-lg border border-[#CAD0EB] px-2 py-1 text-[11px] font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#9DA6CC]"
+                                      className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                                     >
                                       Cancel
                                     </button>
@@ -1285,7 +1285,7 @@ export function AcademicClassesSectionsPanel({
                                             setEditRoom(sec.roomNumber || "");
                                             setEditCapacity(sec.capacity);
                                           }}
-                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
+                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
                                         >
                                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                                         </button>
@@ -1299,7 +1299,7 @@ export function AcademicClassesSectionsPanel({
                                             setEditingSectionId(null);
                                             setEditTeacher(sec.classTeacherName || "");
                                           }}
-                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
+                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
                                         >
                                           <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                                         </button>
@@ -1313,14 +1313,14 @@ export function AcademicClassesSectionsPanel({
                                           prev === sec.id ? null : sec.id,
                                         )
                                       }
-                                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                                     >
                                       <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                                     </button>
                                     {openMenuSectionId === sec.id && (
                                       <div
                                         role="menu"
-                                        className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#D6DBF0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-lg dark:border-[#2E345B] dark:bg-[#141731]"
+                                        className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-lg dark:border-[#334155] dark:bg-[#0F172A]"
                                       >
                                         <button
                                           type="button"
@@ -1329,7 +1329,7 @@ export function AcademicClassesSectionsPanel({
                                             setOpenMenuSectionId(null);
                                             onNavigateSection("explorer");
                                           }}
-                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#08093B] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:bg-[#1E2244]"
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#1E2244]"
                                         >
                                           <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
                                           <span>View Students in Tree</span>
@@ -1339,7 +1339,7 @@ export function AcademicClassesSectionsPanel({
                                             type="button"
                                             role="menuitem"
                                             onClick={() => void handleToggleSectionStatus(sec)}
-                                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#08093B] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:bg-[#1E2244]"
+                                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#1E2244]"
                                           >
                                             <span>
                                               {sec.status === "ACTIVE"
@@ -1362,7 +1362,7 @@ export function AcademicClassesSectionsPanel({
                 </div>
 
                 {/* Pagination Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
                   <span>
                     Showing{" "}
                     <strong>
@@ -1383,7 +1383,7 @@ export function AcademicClassesSectionsPanel({
                         setPageSize(Number(e.target.value));
                         setPage(1);
                       }}
-                      className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value={10}>10</option>
                       <option value={25}>25</option>
@@ -1396,7 +1396,7 @@ export function AcademicClassesSectionsPanel({
                         disabled={safePage <= 1}
                         onClick={() => setPage(1)}
                         aria-label="First page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] disabled:opacity-40 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C]"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1405,11 +1405,11 @@ export function AcademicClassesSectionsPanel({
                         disabled={safePage <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         aria-label="Previous page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] disabled:opacity-40 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C]"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
-                      <span className="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-[#663CF6] px-2 text-xs font-extrabold text-white">
+                      <span className="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-[#7A38E5] px-2 text-xs font-extrabold text-white">
                         {safePage}
                       </span>
                       <button
@@ -1417,7 +1417,7 @@ export function AcademicClassesSectionsPanel({
                         disabled={safePage >= totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                         aria-label="Next page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] disabled:opacity-40 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C]"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1426,7 +1426,7 @@ export function AcademicClassesSectionsPanel({
                         disabled={safePage >= totalPages}
                         onClick={() => setPage(totalPages)}
                         aria-label="Last page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#4D5072] disabled:opacity-40 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C]"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1443,12 +1443,12 @@ export function AcademicClassesSectionsPanel({
       {viewMode === "sections" && (
         <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3.5`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <h2 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               All Sections Directory ({allFlattenedSections.length})
             </h2>
             <div className="relative w-full sm:w-64">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -1464,9 +1464,9 @@ export function AcademicClassesSectionsPanel({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th scope="col" className="px-3.5 py-2.5">
                     Class
@@ -1488,12 +1488,12 @@ export function AcademicClassesSectionsPanel({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {pagedGlobalSections.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No sections match your filter.
                     </td>
@@ -1505,30 +1505,30 @@ export function AcademicClassesSectionsPanel({
                       Math.round((sec.students.length / Math.max(1, sec.capacity)) * 100),
                     );
                     return (
-                      <tr key={sec.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]">
-                        <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <tr key={sec.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                        <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {classNode.name}
                         </td>
                         <td className="px-3.5 py-2.5">
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EDE7FF] text-xs font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F6F2FF] text-xs font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                             {sec.name}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3.5 py-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                           {sec.classTeacherName || "Unassigned"}
                         </td>
-                        <td className="px-3.5 py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
                           {sec.roomNumber || "TBD"}
                         </td>
                         <td className="px-3.5 py-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#E5E9F8] dark:bg-[#232746]">
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#F7F9FC] dark:bg-[#1E293B]">
                               <div
-                                className="h-full rounded-full bg-[#663CF6]"
+                                className="h-full rounded-full bg-[#7A38E5]"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
-                            <span className="font-bold tabular-nums text-[#08093B] dark:text-[#F3F5FF]">
+                            <span className="font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                               {sec.students.length}/{sec.capacity}
                             </span>
                           </div>
@@ -1540,7 +1540,7 @@ export function AcademicClassesSectionsPanel({
                               setSelectedClassId(classNode.id);
                               setViewMode("classes");
                             }}
-                            className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                           >
                             Manage
                           </button>
@@ -1560,18 +1560,18 @@ export function AcademicClassesSectionsPanel({
         <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3.5`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Class–Section Capacity &amp; Teacher Matrix
               </h2>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Click any cell to open and edit that class&apos;s section roster, room, and teacher.
               </p>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th scope="col" className="px-3.5 py-2.5">
                     Class
@@ -1586,19 +1586,19 @@ export function AcademicClassesSectionsPanel({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {snapshot.classes.map((cls) => {
                   const secMap = new Map(cls.sections.map((s) => [s.name, s]));
                   return (
-                    <tr key={cls.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]">
-                      <td className="px-3.5 py-2.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <tr key={cls.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                      <td className="px-3.5 py-2.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {cls.name}
                       </td>
                       {matrixSectionNames.map((secName) => {
                         const sec = secMap.get(secName);
                         if (!sec) {
                           return (
-                            <td key={secName} className="px-3 py-2.5 text-center text-[#76799C]">
+                            <td key={secName} className="px-3 py-2.5 text-center text-[#64748B]">
                               —
                             </td>
                           );
@@ -1611,19 +1611,19 @@ export function AcademicClassesSectionsPanel({
                                 setSelectedClassId(cls.id);
                                 setViewMode("classes");
                               }}
-                              className="inline-flex flex-col items-center rounded-xl border border-[#DFE3F5] bg-[#FAF9FF] px-2.5 py-1.5 text-[10.5px] transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+                              className="inline-flex flex-col items-center rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-2.5 py-1.5 text-[10.5px] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
                             >
-                              <span className="font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                                 {sec.students.length}/{sec.capacity}
                               </span>
-                              <span className="text-[9.5px] text-[#4D5072] dark:text-[#9DA6CC] truncate max-w-[90px]">
+                              <span className="text-[9.5px] text-[#475569] dark:text-[#94A3B8] truncate max-w-[90px]">
                                 {sec.roomNumber || "No Room"}
                               </span>
                             </button>
                           </td>
                         );
                       })}
-                      <td className="px-3.5 py-2.5 text-right font-extrabold text-[#663CF6] tabular-nums dark:text-[#C4B5FD]">
+                      <td className="px-3.5 py-2.5 text-right font-extrabold text-[#7A38E5] tabular-nums dark:text-[#C4B5FD]">
                         {cls.studentCount}
                       </td>
                     </tr>

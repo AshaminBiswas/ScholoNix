@@ -146,7 +146,7 @@ export function PromotionListTab({
   }, [filtered, selectedIds, data.grades]);
 
   const selectCls =
-    "h-9 rounded-xl border border-[#D9DEF2] bg-white/95 px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+    "h-9 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
   const renderRowAction = (row: StudentPromotionDecisionRow) => (
     <div className="flex items-center justify-end gap-1">
@@ -157,7 +157,7 @@ export function PromotionListTab({
           onOpenStudentProfile(row.studentId);
         }}
         title="Open Student Profile"
-        className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+        className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
       >
         <Eye className="h-3.5 w-3.5" />
       </button>
@@ -203,7 +203,7 @@ export function PromotionListTab({
       {/* Filters matching Screenshot 1 */}
       <div className={`${STUDENT_CARD_SURFACE} p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3`}>
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             Academic Year
           </span>
           <select
@@ -223,7 +223,7 @@ export function PromotionListTab({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             From Class
           </span>
           <select
@@ -244,7 +244,7 @@ export function PromotionListTab({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             To Class
           </span>
           <select
@@ -266,7 +266,7 @@ export function PromotionListTab({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             Section
           </span>
           <select
@@ -287,7 +287,7 @@ export function PromotionListTab({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             Status
           </span>
           <select
@@ -349,7 +349,7 @@ export function PromotionListTab({
       {/* Bulk Action Strip when rows selected */}
       {canPromote && selectedIds.length > 0 && (
         <div className="rounded-2xl border border-[#C4B5FD] bg-[#F5F2FF] px-4 py-3 flex flex-wrap items-center justify-between gap-3 dark:border-[#4C3D99] dark:bg-[#1B1738]">
-          <span className="text-xs font-extrabold text-[#4F27E8] dark:text-[#DDD6FE]">
+          <span className="text-xs font-extrabold text-[#4666E5] dark:text-[#E4D8FD]">
             {selectedIds.length} student{selectedIds.length === 1 ? "" : "s"} selected
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -363,7 +363,7 @@ export function PromotionListTab({
                   dryRun: true,
                 })
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3 text-xs font-bold text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#10132A] dark:text-[#DDD6FE]"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3 text-xs font-bold text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#0B1222] dark:text-[#E4D8FD]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Dry-Run Preview</span>
@@ -377,7 +377,7 @@ export function PromotionListTab({
                   defaultToGrade: defaultTargetGrade,
                 })
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-3.5 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Promote Selected</span>
@@ -391,7 +391,7 @@ export function PromotionListTab({
                   defaultToGrade: fromGrade !== "ALL" ? fromGrade : defaultTargetGrade,
                 })
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 text-xs font-bold text-rose-700 hover:bg-rose-50 cursor-pointer dark:border-rose-900 dark:bg-[#10132A] dark:text-rose-300"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 text-xs font-bold text-rose-700 hover:bg-rose-50 cursor-pointer dark:border-rose-900 dark:bg-[#0B1222] dark:text-rose-300"
             >
               Mark Not Promoted
             </button>
@@ -404,14 +404,14 @@ export function PromotionListTab({
                   defaultToGrade: "Alumni",
                 })
               }
-              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 text-xs font-bold text-indigo-700 hover:bg-indigo-50 cursor-pointer dark:border-indigo-900 dark:bg-[#10132A] dark:text-indigo-300"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 text-xs font-bold text-indigo-700 hover:bg-indigo-50 cursor-pointer dark:border-indigo-900 dark:bg-[#0B1222] dark:text-indigo-300"
             >
               Graduate Alumni
             </button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="h-8 px-2.5 text-xs font-semibold text-[#76799C] hover:underline cursor-pointer dark:text-[#9DA6CC]"
+              className="h-8 px-2.5 text-xs font-semibold text-[#64748B] hover:underline cursor-pointer dark:text-[#94A3B8]"
             >
               Clear
             </button>
@@ -421,16 +421,16 @@ export function PromotionListTab({
 
       {/* Student-level Promotion Table matching Screenshot 1 */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 dark:border-[#272B4D]">
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Promotion List — {fromGrade === "ALL" ? "All Classes" : fromGrade}{" "}
               {toGrade !== "ALL" ? `→ ${toGrade}` : ""}
             </h3>
           </div>
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#76799C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={searchQuery}
@@ -439,7 +439,7 @@ export function PromotionListTab({
                 onFilterChange({ search: e.target.value });
               }}
               placeholder="Search by student name, admission no..."
-              className="h-8 w-64 rounded-xl border border-[#D9DEF2] bg-white/95 pl-8 pr-3 text-xs text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             />
           </div>
         </div>
@@ -447,14 +447,14 @@ export function PromotionListTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 pl-4 pr-2 w-8">
                   <input
                     type="checkbox"
                     checked={allPageSelected}
                     onChange={toggleAllOnPage}
                     aria-label="Select all students on page"
-                    className="h-3.5 w-3.5 rounded border-[#C5CCF0] accent-[#663CF6]"
+                    className="h-3.5 w-3.5 rounded border-[#E2E8F0] accent-[#7A38E5]"
                   />
                 </th>
                 <th className="py-2.5 px-2">#</th>
@@ -469,12 +469,12 @@ export function PromotionListTab({
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {pagedRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={11}
-                    className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No student promotion records match the selected filters.
                   </td>
@@ -484,7 +484,7 @@ export function PromotionListTab({
                   <tr
                     key={row.studentId}
                     onClick={() => onOpenStudentProfile(row.studentId)}
-                    className="hover:bg-[#F6F5FF]/70 transition-colors cursor-pointer dark:hover:bg-[#1B1F3F]/60"
+                    className="hover:bg-[#F6F5FF]/70 transition-colors cursor-pointer dark:hover:bg-[#162036]/60"
                   >
                     <td
                       className="py-2.5 pl-4 pr-2"
@@ -495,44 +495,44 @@ export function PromotionListTab({
                         checked={selectedIds.includes(row.studentId)}
                         onChange={() => toggleOne(row.studentId)}
                         aria-label={`Select ${row.studentName}`}
-                        className="h-3.5 w-3.5 rounded border-[#C5CCF0] accent-[#663CF6]"
+                        className="h-3.5 w-3.5 rounded border-[#E2E8F0] accent-[#7A38E5]"
                       />
                     </td>
-                    <td className="py-2.5 px-2 text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="py-2.5 px-2 text-[#64748B] dark:text-[#94A3B8]">
                       {(safePage - 1) * pageSize + idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <td className="py-2.5 px-3 font-mono font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                       {row.admissionNumber}
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
-                        <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#663CF6] to-[#4F27E8] text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                        <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white text-[10px] font-black flex items-center justify-center shrink-0">
                           {row.studentName
                             .split(" ")
                             .slice(0, 2)
                             .map((s) => s[0])
                             .join("")}
                         </span>
-                        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {row.studentName}
                         </span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                       {row.currentGrade}
                     </td>
-                    <td className="py-2.5 px-2 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-2 text-[#475569] dark:text-[#94A3B8]">
                       {row.currentSection}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-[#08093B] dark:text-[#EEF0FF]">
+                    <td className="py-2.5 px-3 font-semibold text-[#0F172A] dark:text-[#F7F9FC]">
                       {row.nextGrade}
                     </td>
                     <td className="py-2.5 px-3 text-center">
-                      <span className="inline-flex min-w-[28px] justify-center rounded-md bg-[#EDE7FF] px-1.5 py-0.5 text-[10px] font-black text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#DDD6FE]">
+                      <span className="inline-flex min-w-[28px] justify-center rounded-md bg-[#F6F2FF] px-1.5 py-0.5 text-[10px] font-black text-[#4666E5] dark:bg-[#1D1538] dark:text-[#E4D8FD]">
                         {row.resultGrade}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                       {row.promotionPct.toFixed(1)}%
                     </td>
                     <td className="py-2.5 px-3">
@@ -551,7 +551,7 @@ export function PromotionListTab({
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-4 py-3 border-t border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
           <span>
             Showing {filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
             {Math.min(safePage * pageSize, filtered.length)} of {filtered.length} students
@@ -565,7 +565,7 @@ export function PromotionListTab({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="h-7 rounded-lg border border-[#D9DEF2] bg-white px-2 text-[11px] font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-7 rounded-lg border border-[#E2E8F0] bg-white px-2 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               >
                 <option value={20}>20</option>
                 <option value={50}>50</option>
@@ -577,18 +577,18 @@ export function PromotionListTab({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+                className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="px-2 font-bold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="px-2 font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+                className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>

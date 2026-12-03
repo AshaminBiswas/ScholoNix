@@ -344,20 +344,20 @@ const STEPS: Array<{ id: WizardStep; title: string; subtitle: string }> = [
 const FIELD_LABEL =
   "block text-xs font-semibold text-[#1E2248] dark:text-[#E2E6FA] mb-1.5";
 const FIELD_INPUT =
-  "w-full rounded-xl border border-[#DCE1F2] bg-white px-3.5 py-2.5 text-sm text-[#08093B] placeholder:text-[#8E93B4] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2B3058] dark:bg-[#0D0F24] dark:text-[#F3F5FF] dark:placeholder:text-[#7078A2] dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/25";
+  "w-full rounded-xl border border-[#DCE1F2] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#8E93B4] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:placeholder:text-[#7078A2] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/25";
 const FIELD_INPUT_ERR =
   "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-500/70";
 const SECTION_CARD =
-  "rounded-[22px] border border-[#E2E6F5] bg-white p-5 sm:p-7 shadow-[0_10px_30px_rgba(24,18,77,0.05)] dark:border-[#272B4D] dark:bg-[#141731] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
+  "rounded-[22px] border border-[#E2E6F5] bg-white p-5 sm:p-7 shadow-[0_10px_30px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2.5 mb-4">
       <span
-        className="h-4 w-1 rounded-full bg-[#663CF6] dark:bg-[#8B5CF6]"
+        className="h-4 w-1 rounded-full bg-[#7A38E5] dark:bg-[#1FA2FF]"
         aria-hidden="true"
       />
-      <h2 className="text-sm font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+      <h2 className="text-sm font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
         {children}
       </h2>
     </div>
@@ -1117,32 +1117,32 @@ export function AddTeacherWizard({
     return (
       <div className="space-y-6">
         {/* Header Banner */}
-        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
           <div className="relative z-10 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <nav
                 aria-label="Breadcrumb"
-                className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5E6288] dark:text-[#9DA6CC]"
+                className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5E6288] dark:text-[#94A3B8]"
               >
                 <Link
                   href={buildSchoolRoute(schoolSlug, "academics")}
-                  className="transition hover:text-[#08093B] dark:hover:text-[#F3F5FF]"
+                  className="transition hover:text-[#0F172A] dark:hover:text-[#F8FAFC]"
                 >
                   Academics
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <Link
                   href={buildSchoolRoute(schoolSlug, "teachers")}
-                  className="font-bold text-[#663CF6] transition hover:underline dark:text-[#C4B5FD]"
+                  className="font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
                 >
                   Teachers
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   Add New Teacher
                 </span>
               </nav>
-              <h1 className="mt-1.5 text-2xl sm:text-[28px] font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+              <h1 className="mt-1.5 text-2xl sm:text-[28px] font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 Teacher Created Successfully
               </h1>
             </div>
@@ -1153,12 +1153,12 @@ export function AddTeacherWizard({
               fill="none"
               aria-hidden="true"
             >
-              <rect x="20" y="55" width="70" height="16" rx="5" fill="#EDE7FF" stroke="#A78BFA" strokeOpacity="0.35" />
-              <rect x="26" y="42" width="66" height="15" rx="5" fill="#FFFFFF" stroke="#A78BFA" strokeOpacity="0.4" />
-              <path d="M40 24V34C40 38.4 49 42 60 42C71 42 80 38.4 80 34V24H40Z" fill="#7C5CFC" fillOpacity="0.4" />
-              <path d="M60 8L102 22L60 36L18 22L60 8Z" fill="#8B5CF6" fillOpacity="0.55" stroke="#663CF6" strokeOpacity="0.35" />
-              <path d="M90 26V40" stroke="#7C3AED" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="90" cy="42" r="3" fill="#7C3AED" fillOpacity="0.6" />
+              <rect x="20" y="55" width="70" height="16" rx="5" fill="#F6F2FF" stroke="#29D8F5" strokeOpacity="0.35" />
+              <rect x="26" y="42" width="66" height="15" rx="5" fill="#FFFFFF" stroke="#29D8F5" strokeOpacity="0.4" />
+              <path d="M40 24V34C40 38.4 49 42 60 42C71 42 80 38.4 80 34V24H40Z" fill="#7A38E5" fillOpacity="0.4" />
+              <path d="M60 8L102 22L60 36L18 22L60 8Z" fill="#1FA2FF" fillOpacity="0.55" stroke="#7A38E5" strokeOpacity="0.35" />
+              <path d="M90 26V40" stroke="#7A38E5" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="90" cy="42" r="3" fill="#7A38E5" fillOpacity="0.6" />
             </svg>
           </div>
         </div>
@@ -1166,7 +1166,7 @@ export function AddTeacherWizard({
         {/* Centered Success Celebration & Summary Card */}
         <div
           role="status"
-          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#FAF9FF] to-[#F3F0FF]/80 px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_40px_rgba(24,18,77,0.06)] dark:border-[#272B4D] dark:from-[#141731] dark:via-[#12152E] dark:to-[#18163A]"
+          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_40px_rgba(15, 23, 42,0.06)] dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#12152E] dark:to-[#18163A]"
         >
           {/* Confetti Checkmark Badge */}
           <div className="relative mx-auto mb-5 flex h-24 w-36 items-center justify-center">
@@ -1176,9 +1176,9 @@ export function AddTeacherWizard({
               fill="none"
               aria-hidden="true"
             >
-              <path d="M28 34C32 28 40 27 45 31" stroke="#7C3AED" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M28 34C32 28 40 27 45 31" stroke="#7A38E5" strokeWidth="3.5" strokeLinecap="round" />
               <path d="M122 25C128 28 130 35 127 41" stroke="#F59E0B" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M122 68C128 63 136 62 142 65" stroke="#663CF6" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M122 68C128 63 136 62 142 65" stroke="#7A38E5" strokeWidth="3.5" strokeLinecap="round" />
               <circle cx="34" cy="60" r="3" fill="#EC4899" />
               <circle cx="48" cy="18" r="2.5" fill="#F59E0B" />
               <circle cx="114" cy="16" r="2.5" fill="#EF4444" />
@@ -1189,11 +1189,11 @@ export function AddTeacherWizard({
             </div>
           </div>
 
-          <h2 className="text-2xl sm:text-[30px] font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-2xl sm:text-[30px] font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Teacher Created Successfully!
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-            The teacher <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">&ldquo;{createdTeacher.fullName}&rdquo;</span>{" "}
+          <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
+            The teacher <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">&ldquo;{createdTeacher.fullName}&rdquo;</span>{" "}
             has been added to your school{" "}
             {form.createSystemAccount
               ? "and the system account has been created."
@@ -1201,8 +1201,8 @@ export function AddTeacherWizard({
           </p>
 
           {/* Teacher Summary Card */}
-          <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-5 sm:p-6 text-left shadow-[0_10px_28px_rgba(24,18,77,0.06)] dark:border-[#2B3058] dark:bg-[#141731]">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAEDF8] pb-4 dark:border-[#272B4D]">
+          <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-5 sm:p-6 text-left shadow-[0_10px_28px_rgba(15, 23, 42,0.06)] dark:border-[#2B3058] dark:bg-[#0F172A]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAEDF8] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3.5">
                 {form.photoPreviewUrl ? (
                   <Image
@@ -1211,23 +1211,23 @@ export function AddTeacherWizard({
                     width={48}
                     height={48}
                     unoptimized
-                    className="h-12 w-12 rounded-full border border-[#D5C7FE] object-cover dark:border-[#5D45B8]"
+                    className="h-12 w-12 rounded-full border border-[#E4D8FD] object-cover dark:border-[#5D45B8]"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EEE8FF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EEE8FF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                     <User className="h-6 w-6" aria-hidden="true" />
                   </div>
                 )}
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {createdTeacher.fullName}
                     </p>
-                    <span className="rounded-full bg-[#F3EEFF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                    <span className="rounded-full bg-[#F3EEFF] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                       {createdTeacher.employeeCode}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                     {createdTeacher.designation} &middot; {createdTeacher.department}
                   </p>
                 </div>
@@ -1243,56 +1243,56 @@ export function AddTeacherWizard({
 
             <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                   <FileText className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#94A3B8]">
                     Assigned Classes
                   </p>
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {summaryClasses.join(", ") || "None"}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#94A3B8]">
                     Sections
                   </p>
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {summarySections.join(", ") || "None"}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#94A3B8]">
                     Subjects
                   </p>
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {summarySubjects.join(", ") || "None"}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-semibold text-[#5E6288] dark:text-[#94A3B8]">
                     Workload
                   </p>
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {createdTeacher.weeklyLoadPeriods} Periods / Week
                   </p>
                 </div>
@@ -1305,7 +1305,7 @@ export function AddTeacherWizard({
             <button
               type="button"
               onClick={handleResetWizard}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7C5CFC] dark:to-[#8B5CF6]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Another Teacher
@@ -1313,26 +1313,26 @@ export function AddTeacherWizard({
 
             <Link
               href={buildSchoolRoute(schoolSlug, `teachers/${createdTeacher.id}`)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:bg-[#1B1F3F]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
             >
-              <User className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#9DA6CC]" aria-hidden="true" />
+              <User className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#94A3B8]" aria-hidden="true" />
               View Teacher Profile
             </Link>
 
             <Link
               href={buildSchoolRoute(schoolSlug, "teachers/assignments")}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:bg-[#1B1F3F]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
             >
-              <Calendar className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#9DA6CC]" aria-hidden="true" />
+              <Calendar className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#94A3B8]" aria-hidden="true" />
               Assign Timetable
             </Link>
 
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#08093B] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:bg-[#1B1F3F]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
             >
-              <Printer className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#9DA6CC]" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5 text-[#5E6288] dark:text-[#94A3B8]" aria-hidden="true" />
               Print Summary
             </button>
           </div>
@@ -1341,14 +1341,14 @@ export function AddTeacherWizard({
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
             <Link
               href={buildSchoolRoute(schoolSlug, "teachers")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#663CF6] transition hover:underline dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to Teachers List
             </Link>
             <Link
               href={buildSchoolRoute(schoolSlug, "staff")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4D5072] transition hover:text-[#663CF6] hover:underline dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] transition hover:text-[#7A38E5] hover:underline dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
             >
               View in Staff Directory &rarr;
             </Link>
@@ -1361,42 +1361,42 @@ export function AddTeacherWizard({
   return (
     <div className="space-y-5">
       {/* Header Hero Banner matching ScholoNix Academics / Teachers shell */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
         <div
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#C7B8FF]/30 blur-3xl dark:bg-[#663CF6]/20"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#C7B8FF]/30 blur-3xl dark:bg-[#7A38E5]/20"
           aria-hidden="true"
         />
         <div className="relative z-10 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5E6288] dark:text-[#9DA6CC]"
+              className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5E6288] dark:text-[#94A3B8]"
             >
               <Link
                 href={buildSchoolRoute(schoolSlug, "academics")}
-                className="transition hover:text-[#08093B] dark:hover:text-[#F3F5FF]"
+                className="transition hover:text-[#0F172A] dark:hover:text-[#F8FAFC]"
               >
                 Academics
               </Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <Link
                 href={buildSchoolRoute(schoolSlug, "teachers")}
-                className="font-bold text-[#663CF6] transition hover:underline dark:text-[#C4B5FD]"
+                className="font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
               >
                 Teachers
               </Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add New Teacher
               </span>
             </nav>
 
-            <h1 className="mt-1.5 text-2xl sm:text-[28px] font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+            <h1 className="mt-1.5 text-2xl sm:text-[28px] font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               Add New Teacher
             </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="mt-1 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
               Create a new teacher profile and assign academic details, subjects, and classes for{" "}
-              <span className="font-semibold text-[#08093B] dark:text-[#E2E6FA]">{schoolName}</span>.
+              <span className="font-semibold text-[#0F172A] dark:text-[#E2E6FA]">{schoolName}</span>.
             </p>
           </div>
 
@@ -1409,32 +1409,32 @@ export function AddTeacherWizard({
           >
             <defs>
               <linearGradient id="tchCapGrad" x1="18" y1="8" x2="104" y2="48" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#663CF6" stopOpacity="0.38" />
+                <stop offset="0%" stopColor="#1FA2FF" stopOpacity="0.72" />
+                <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.38" />
               </linearGradient>
               <linearGradient id="tchBookTop" x1="20" y1="42" x2="96" y2="62" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-                <stop offset="100%" stopColor="#DDD6FE" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#E4D8FD" stopOpacity="0.88" />
               </linearGradient>
               <linearGradient id="tchBookBot" x1="16" y1="56" x2="94" y2="78" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#EDE7FF" stopOpacity="0.96" />
+                <stop offset="0%" stopColor="#F6F2FF" stopOpacity="0.96" />
                 <stop offset="100%" stopColor="#C4B5FD" stopOpacity="0.72" />
               </linearGradient>
             </defs>
-            <rect x="20" y="55" width="70" height="16" rx="5" fill="url(#tchBookBot)" stroke="#A78BFA" strokeOpacity="0.35" />
-            <line x1="28" y1="63" x2="78" y2="63" stroke="#7C3AED" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
-            <rect x="26" y="42" width="66" height="15" rx="5" fill="url(#tchBookTop)" stroke="#A78BFA" strokeOpacity="0.4" />
-            <line x1="34" y1="49" x2="80" y2="49" stroke="#7C3AED" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
-            <path d="M40 24V34C40 38.4 49 42 60 42C71 42 80 38.4 80 34V24H40Z" fill="#7C5CFC" fillOpacity="0.4" />
-            <path d="M60 8L102 22L60 36L18 22L60 8Z" fill="url(#tchCapGrad)" stroke="#663CF6" strokeOpacity="0.35" />
-            <path d="M90 26V40" stroke="#7C3AED" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="90" cy="42" r="3" fill="#7C3AED" fillOpacity="0.6" />
+            <rect x="20" y="55" width="70" height="16" rx="5" fill="url(#tchBookBot)" stroke="#29D8F5" strokeOpacity="0.35" />
+            <line x1="28" y1="63" x2="78" y2="63" stroke="#7A38E5" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
+            <rect x="26" y="42" width="66" height="15" rx="5" fill="url(#tchBookTop)" stroke="#29D8F5" strokeOpacity="0.4" />
+            <line x1="34" y1="49" x2="80" y2="49" stroke="#7A38E5" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
+            <path d="M40 24V34C40 38.4 49 42 60 42C71 42 80 38.4 80 34V24H40Z" fill="#7A38E5" fillOpacity="0.4" />
+            <path d="M60 8L102 22L60 36L18 22L60 8Z" fill="url(#tchCapGrad)" stroke="#7A38E5" strokeOpacity="0.35" />
+            <path d="M90 26V40" stroke="#7A38E5" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="90" cy="42" r="3" fill="#7A38E5" fillOpacity="0.6" />
           </svg>
         </div>
       </div>
 
       {/* 4-Step Progress Stepper */}
-      <nav aria-label="Teacher creation steps" className="rounded-2xl border border-[#E2E6F5] bg-white/95 p-2.5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+      <nav aria-label="Teacher creation steps" className="rounded-2xl border border-[#E2E6F5] bg-white/95 p-2.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {STEPS.map((item) => {
             const isActive = step === item.id;
@@ -1448,19 +1448,19 @@ export function AddTeacherWizard({
                   aria-current={isActive ? "step" : undefined}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer ${
                     isActive
-                      ? "border-[#D5C7FE] bg-[#F4EEFF] shadow-[0_2px_10px_rgba(102,60,246,0.08)] dark:border-[#5D45B8] dark:bg-[#221B4B]"
+                      ? "border-[#E4D8FD] bg-[#F6F2FF] shadow-[0_2px_10px_rgba(122, 56, 229,0.08)] dark:border-[#5D45B8] dark:bg-[#1D1538]"
                       : isCompleted
                         ? "border-emerald-200/80 bg-emerald-50/50 hover:bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/15"
-                        : "border-transparent bg-transparent hover:border-[#E2E6F5] hover:bg-[#FAF9FE] dark:hover:border-[#272B4D] dark:hover:bg-[#1B1F3F]"
+                        : "border-transparent bg-transparent hover:border-[#E2E6F5] hover:bg-[#FAF9FE] dark:hover:border-[#1E293B] dark:hover:bg-[#162036]"
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition ${
                       isActive
-                        ? "bg-[#663CF6] text-white shadow-xs dark:bg-[#7C5CFC]"
+                        ? "bg-[#7A38E5] text-white shadow-xs dark:bg-[#7A38E5]"
                         : isCompleted
                           ? "bg-emerald-600 text-white dark:bg-emerald-500"
-                          : "border border-[#D5DAE9] bg-[#F6F7FC] text-[#5E6288] dark:border-[#343A65] dark:bg-[#0D0F24] dark:text-[#9DA6CC]"
+                          : "border border-[#D5DAE9] bg-[#F6F7FC] text-[#5E6288] dark:border-[#343A65] dark:bg-[#070C18] dark:text-[#94A3B8]"
                     }`}
                   >
                     {isCompleted ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : item.id}
@@ -1469,15 +1469,15 @@ export function AddTeacherWizard({
                     <span
                       className={`block truncate text-xs font-extrabold ${
                         isActive
-                          ? "text-[#663CF6] dark:text-[#C4B5FD]"
+                          ? "text-[#7A38E5] dark:text-[#C4B5FD]"
                           : isCompleted
                             ? "text-emerald-800 dark:text-emerald-300"
-                            : "text-[#08093B] dark:text-[#E2E6FA]"
+                            : "text-[#0F172A] dark:text-[#E2E6FA]"
                       }`}
                     >
                       {item.title}
                     </span>
-                    <span className="block truncate text-[11px] font-medium text-[#6B7094] dark:text-[#8E96BC]">
+                    <span className="block truncate text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
                       {item.subtitle}
                     </span>
                   </span>
@@ -1503,15 +1503,15 @@ export function AddTeacherWizard({
         {/* STEP 1: BASIC INFORMATION */}
         {step === 1 && (
           <div className="space-y-7">
-            <div className="flex items-start gap-3.5 border-b border-[#EAEDF8] pb-5 dark:border-[#272B4D]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <div className="flex items-start gap-3.5 border-b border-[#EAEDF8] pb-5 dark:border-[#1E293B]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 <User className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-lg font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-lg font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Basic Information
                 </h2>
-                <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                   Enter the teacher&apos;s personal and contact details.
                 </p>
               </div>
@@ -1648,7 +1648,7 @@ export function AddTeacherWizard({
                     e.preventDefault();
                     handlePhotoFile(e.dataTransfer.files?.[0]);
                   }}
-                  className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6DCF0] bg-[#FAF9FE] p-6 text-center transition hover:border-[#663CF6]/60 dark:border-[#2F3562] dark:bg-[#0D0F24] dark:hover:border-[#8B5CF6]/70"
+                  className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6DCF0] bg-[#FAF9FE] p-6 text-center transition hover:border-[#7A38E5]/60 dark:border-[#2F3562] dark:bg-[#070C18] dark:hover:border-[#1FA2FF]/70"
                 >
                   <input
                     ref={fileInputRef}
@@ -1668,16 +1668,16 @@ export function AddTeacherWizard({
                         width={96}
                         height={96}
                         unoptimized
-                        className="h-24 w-24 rounded-2xl border border-[#D5C7FE] object-cover shadow-sm dark:border-[#5D45B8]"
+                        className="h-24 w-24 rounded-2xl border border-[#E4D8FD] object-cover shadow-sm dark:border-[#5D45B8]"
                       />
-                      <p className="max-w-[200px] truncate text-xs font-semibold text-[#08093B] dark:text-[#E2E6FA]">
+                      <p className="max-w-[200px] truncate text-xs font-semibold text-[#0F172A] dark:text-[#E2E6FA]">
                         {form.photoFileName}
                       </p>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-lg border border-[#D5C7FE] bg-white px-3 py-1.5 text-xs font-bold text-[#663CF6] transition hover:bg-[#F4EEFF] dark:border-[#4B3B99] dark:bg-[#181C3A] dark:text-[#C4B5FD]"
+                          className="rounded-lg border border-[#E4D8FD] bg-white px-3 py-1.5 text-xs font-bold text-[#7A38E5] transition hover:bg-[#F6F2FF] dark:border-[#4B3B99] dark:bg-[#181C3A] dark:text-[#C4B5FD]"
                         >
                           Change
                         </button>
@@ -1692,19 +1692,19 @@ export function AddTeacherWizard({
                     </div>
                   ) : (
                     <>
-                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEE8FF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEE8FF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                         <Camera className="h-6 w-6" aria-hidden="true" />
                       </div>
-                      <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Upload Photo
                       </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[#6B7094] dark:text-[#8E96BC]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
                         PNG, JPG up to 2 MB
                       </p>
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="mt-4 rounded-xl border border-[#C7B8FF] bg-white px-4 py-2 text-xs font-bold text-[#663CF6] shadow-xs transition hover:bg-[#F5F2FF] dark:border-[#5D45B8] dark:bg-[#181C3A] dark:text-[#C4B5FD] dark:hover:bg-[#231D4E]"
+                        className="mt-4 rounded-xl border border-[#C7B8FF] bg-white px-4 py-2 text-xs font-bold text-[#7A38E5] shadow-xs transition hover:bg-[#F5F2FF] dark:border-[#5D45B8] dark:bg-[#181C3A] dark:text-[#C4B5FD] dark:hover:bg-[#231D4E]"
                       >
                         Choose File
                       </button>
@@ -1720,7 +1720,7 @@ export function AddTeacherWizard({
             </div>
 
             {/* Contact Information */}
-            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
               <SectionHeading>Contact Information</SectionHeading>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
@@ -1794,7 +1794,7 @@ export function AddTeacherWizard({
             </div>
 
             {/* Address */}
-            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
               <SectionHeading>Address</SectionHeading>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1923,15 +1923,15 @@ export function AddTeacherWizard({
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
             {/* Left 8 Columns: Academic Details, Experience, Bank Account, Remarks */}
             <div className="xl:col-span-8 space-y-6">
-              <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F7F4FF] p-4 dark:border-[#392F72] dark:bg-[#1E1943]">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#663CF6] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
+              <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-base font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                  <h2 className="text-base font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                     Academic Details
                   </h2>
-                  <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                     Enter the teacher&apos;s employment, qualification, bank and document information.
                   </p>
                 </div>
@@ -2077,7 +2077,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Highest Qualification Details */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                 <SectionHeading>Highest Qualification Details</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -2201,7 +2201,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Experience Details */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                 <SectionHeading>Experience Details</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
@@ -2263,14 +2263,14 @@ export function AddTeacherWizard({
               {/* Bank Account Details */}
               <div className="rounded-2xl border border-[#EAE4FF] bg-[#FBF9FF] p-4 sm:p-5 space-y-4 dark:border-[#342B68] dark:bg-[#171538]">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#663CF6] dark:bg-[#29205A] dark:text-[#C4B5FD]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#29205A] dark:text-[#C4B5FD]">
                     <Landmark className="h-4.5 w-4.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Bank Account Details
                     </h3>
-                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                       Enter the teacher&apos;s bank account details for salary and other payments.
                     </p>
                   </div>
@@ -2401,7 +2401,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Additional Information */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                 <SectionHeading>Additional Information</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                   <div className="sm:col-span-3">
@@ -2421,7 +2421,7 @@ export function AddTeacherWizard({
                     />
                     <div className="mt-1 flex items-center justify-between">
                       <div>{renderError("notes")}</div>
-                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#8E96BC]">
+                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
                         {form.notes.length} / 500
                       </span>
                     </div>
@@ -2452,16 +2452,16 @@ export function AddTeacherWizard({
 
             {/* Right 4 Columns: Documents Upload & Guidelines */}
             <aside className="xl:col-span-4 space-y-4">
-              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-4 dark:border-[#2B3058] dark:bg-[#0D0F24]">
+              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-4 dark:border-[#2B3058] dark:bg-[#070C18]">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <FileText className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Documents Upload
                     </h3>
-                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                       Upload and verify the required documents.
                     </p>
                   </div>
@@ -2474,12 +2474,12 @@ export function AddTeacherWizard({
                     return (
                       <div
                         key={slot.key}
-                        className={`rounded-xl border bg-white p-3.5 transition dark:bg-[#141731] ${
+                        className={`rounded-xl border bg-white p-3.5 transition dark:bg-[#0F172A] ${
                           errMsg
                             ? "border-rose-400 dark:border-rose-500/70"
                             : uploaded
                               ? "border-emerald-300 dark:border-emerald-500/40"
-                              : "border-[#E2E6F5] dark:border-[#272B4D]"
+                              : "border-[#E2E6F5] dark:border-[#1E293B]"
                         }`}
                       >
                         <input
@@ -2502,7 +2502,7 @@ export function AddTeacherWizard({
                               className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                                 uploaded
                                   ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
-                                  : "bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]"
+                                  : "bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]"
                               }`}
                             >
                               {uploaded ? (
@@ -2512,11 +2512,11 @@ export function AddTeacherWizard({
                               )}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                              <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                                 {slot.title}
                                 {slot.required && <span className="ml-0.5 text-rose-500">*</span>}
                               </p>
-                              <p className="text-[11px] font-medium text-[#6B7094] dark:text-[#8E96BC]">
+                              <p className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
                                 {slot.subtitle}
                               </p>
                               <p className="text-[11px] font-medium text-[#8E93B4] dark:text-[#7881AA]">
@@ -2540,7 +2540,7 @@ export function AddTeacherWizard({
                               <button
                                 type="button"
                                 onClick={() => docInputRefs.current[slot.key]?.click()}
-                                className="inline-flex flex-col items-center justify-center rounded-xl border border-[#C7B8FF] bg-[#FAF9FE] px-3 py-1.5 text-[11px] font-bold text-[#663CF6] transition hover:bg-[#F3EEFF] dark:border-[#5D45B8] dark:bg-[#1C1842] dark:text-[#C4B5FD] dark:hover:bg-[#282159]"
+                                className="inline-flex flex-col items-center justify-center rounded-xl border border-[#C7B8FF] bg-[#FAF9FE] px-3 py-1.5 text-[11px] font-bold text-[#7A38E5] transition hover:bg-[#F3EEFF] dark:border-[#5D45B8] dark:bg-[#1C1842] dark:text-[#C4B5FD] dark:hover:bg-[#282159]"
                               >
                                 <Upload className="mb-0.5 h-3.5 w-3.5" aria-hidden="true" />
                                 Upload
@@ -2590,15 +2590,15 @@ export function AddTeacherWizard({
         {step === 3 && (
           <div className="space-y-6">
             {/* Step 3 Full-Width Lavender Banner Header */}
-            <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F7F4FF] p-4 dark:border-[#392F72] dark:bg-[#1E1943]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#663CF6] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
+            <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                 <GraduationCap className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-base font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-base font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Assignment
                 </h2>
-                <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                   Assign classes, sections, subjects and academic role for the teacher.
                 </p>
               </div>
@@ -2669,9 +2669,9 @@ export function AddTeacherWizard({
                               })(),
                             }))
                           }
-                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#663CF6]/30 ${
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/30 ${
                             form.isClassTeacher
-                              ? "bg-[#663CF6] dark:bg-[#7C5CFC]"
+                              ? "bg-[#7A38E5] dark:bg-[#7A38E5]"
                               : "bg-[#CBD2EB] dark:bg-[#2F3562]"
                           }`}
                         >
@@ -2719,7 +2719,7 @@ export function AddTeacherWizard({
                         Assign Classes <span className="text-rose-500">*</span>
                       </label>
                       <div
-                        className={`rounded-xl border bg-white p-2 dark:bg-[#0D0F24] ${
+                        className={`rounded-xl border bg-white p-2 dark:bg-[#070C18] ${
                           errors.assignedClasses
                             ? "border-rose-400 dark:border-rose-500/70"
                             : "border-[#DCE1F2] dark:border-[#2B3058]"
@@ -2733,14 +2733,14 @@ export function AddTeacherWizard({
                           {form.assignedClasses.map((cls) => (
                             <span
                               key={cls}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#D5C7FE]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#E4D8FD]"
                             >
                               {cls}
                               <button
                                 type="button"
                                 onClick={() => toggleArrayChip("assignedClasses", cls)}
                                 aria-label={`Remove class ${cls}`}
-                                className="rounded hover:bg-[#DDD6FE] p-0.5 dark:hover:bg-[#3B307D]"
+                                className="rounded hover:bg-[#E4D8FD] p-0.5 dark:hover:bg-[#3B307D]"
                               >
                                 <X className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -2753,7 +2753,7 @@ export function AddTeacherWizard({
                               if (e.target.value) addArrayChip("assignedClasses", e.target.value);
                             }}
                             aria-label="Assign Classes"
-                            className="min-w-[120px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#08093B] focus:outline-none dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="min-w-[120px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#0F172A] focus:outline-none dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           >
                             <option value="">
                               {form.assignedClasses.length === 0 ? "Select classes..." : "+ Add class"}
@@ -2777,7 +2777,7 @@ export function AddTeacherWizard({
                         Assign Sections <span className="text-rose-500">*</span>
                       </label>
                       <div
-                        className={`rounded-xl border bg-white p-2 dark:bg-[#0D0F24] ${
+                        className={`rounded-xl border bg-white p-2 dark:bg-[#070C18] ${
                           errors.assignedSections
                             ? "border-rose-400 dark:border-rose-500/70"
                             : "border-[#DCE1F2] dark:border-[#2B3058]"
@@ -2791,14 +2791,14 @@ export function AddTeacherWizard({
                           {form.assignedSections.map((sec) => (
                             <span
                               key={sec}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#D5C7FE]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#E4D8FD]"
                             >
                               {sec}
                               <button
                                 type="button"
                                 onClick={() => toggleArrayChip("assignedSections", sec)}
                                 aria-label={`Remove section ${sec}`}
-                                className="rounded hover:bg-[#DDD6FE] p-0.5 dark:hover:bg-[#3B307D]"
+                                className="rounded hover:bg-[#E4D8FD] p-0.5 dark:hover:bg-[#3B307D]"
                               >
                                 <X className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -2811,7 +2811,7 @@ export function AddTeacherWizard({
                               if (e.target.value) addArrayChip("assignedSections", e.target.value);
                             }}
                             aria-label="Assign Sections"
-                            className="min-w-[110px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#08093B] focus:outline-none dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="min-w-[110px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#0F172A] focus:outline-none dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           >
                             <option value="">
                               {form.assignedSections.length === 0 ? "Select sections..." : "+ Add section"}
@@ -2835,7 +2835,7 @@ export function AddTeacherWizard({
                         Assign Subjects <span className="text-rose-500">*</span>
                       </label>
                       <div
-                        className={`rounded-xl border bg-white p-2 dark:bg-[#0D0F24] ${
+                        className={`rounded-xl border bg-white p-2 dark:bg-[#070C18] ${
                           errors.subjects
                             ? "border-rose-400 dark:border-rose-500/70"
                             : "border-[#DCE1F2] dark:border-[#2B3058]"
@@ -2849,14 +2849,14 @@ export function AddTeacherWizard({
                           {form.subjects.map((subj) => (
                             <span
                               key={subj}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#D5C7FE]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-xs font-bold text-[#4E2BC9] dark:bg-[#2A225C] dark:text-[#E4D8FD]"
                             >
                               {subj}
                               <button
                                 type="button"
                                 onClick={() => toggleArrayChip("subjects", subj)}
                                 aria-label={`Remove subject ${subj}`}
-                                className="rounded hover:bg-[#DDD6FE] p-0.5 dark:hover:bg-[#3B307D]"
+                                className="rounded hover:bg-[#E4D8FD] p-0.5 dark:hover:bg-[#3B307D]"
                               >
                                 <X className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -2869,7 +2869,7 @@ export function AddTeacherWizard({
                               if (e.target.value) addArrayChip("subjects", e.target.value);
                             }}
                             aria-label="Assign Subjects"
-                            className="min-w-[140px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#08093B] focus:outline-none dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="min-w-[140px] flex-1 bg-transparent py-1 px-1.5 text-xs font-medium text-[#0F172A] focus:outline-none dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           >
                             <option value="">
                               {form.subjects.length === 0 ? "Select subjects..." : "+ Add subject"}
@@ -2905,7 +2905,7 @@ export function AddTeacherWizard({
                         <button
                           type="button"
                           onClick={handleAddCustomSubject}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#C7B8FF] bg-[#F5F2FF] px-3 py-1.5 text-xs font-bold text-[#663CF6] transition hover:bg-[#EAE3FF] dark:border-[#4B3B99] dark:bg-[#231C4A] dark:text-[#C4B5FD] dark:hover:bg-[#2E255D]"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#C7B8FF] bg-[#F5F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] transition hover:bg-[#EAE3FF] dark:border-[#4B3B99] dark:bg-[#231C4A] dark:text-[#C4B5FD] dark:hover:bg-[#2E255D]"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           Add
@@ -2916,7 +2916,7 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Additional Assignment */}
-                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                   <SectionHeading>Additional Assignment</SectionHeading>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -2974,7 +2974,7 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Teaching Workload */}
-                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                   <SectionHeading>Teaching Workload</SectionHeading>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -3044,7 +3044,7 @@ export function AddTeacherWizard({
                       className={FIELD_INPUT}
                     />
                     <div className="mt-1 flex justify-end">
-                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#8E96BC]">
+                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
                         {form.assignmentRemarks.length} / 500
                       </span>
                     </div>
@@ -3054,75 +3054,75 @@ export function AddTeacherWizard({
 
               {/* Right 4 Columns: Assignment Summary & Guidelines */}
               <aside className="xl:col-span-4 space-y-4">
-                <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#0D0F24]">
+                <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                   <div className="flex items-center gap-2.5">
-                    <BarChart3 className="h-4.5 w-4.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <BarChart3 className="h-4.5 w-4.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Assignment Summary
                     </h3>
                   </div>
 
                   <dl className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
-                        <User className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
+                        <User className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                         Teacher Role
                       </dt>
-                      <dd className="text-right text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="text-right text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {form.teacherRole}
                       </dd>
                     </div>
 
-                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
-                        <BookOpen className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
+                        <BookOpen className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                         Classes
                       </dt>
-                      <dd className="text-right text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="text-right text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {form.assignedClasses.length > 0
                           ? form.assignedClasses.join(", ")
                           : "None selected"}
                       </dd>
                     </div>
 
-                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
-                        <Users className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
+                        <Users className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                         Sections
                       </dt>
-                      <dd className="text-right text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="text-right text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {form.assignedSections.length > 0
                           ? form.assignedSections.join(", ")
                           : "None selected"}
                       </dd>
                     </div>
 
-                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
-                        <Layers className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
+                        <Layers className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                         Subjects
                       </dt>
-                      <dd className="text-right text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="text-right text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {form.subjects.length > 0 ? form.subjects.join(", ") : "None selected"}
                       </dd>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
-                        <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E9F6] bg-white px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
+                        <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                         Workload
                       </dt>
-                      <dd className="text-right text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="text-right text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {form.weeklyLoadPeriods || 24} Periods / Week
                       </dd>
                     </div>
 
                     {form.isClassTeacher && form.homeroomClassSection && (
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D5C7FE] bg-[#F4EEFF] px-3 py-2 dark:border-[#5D45B8] dark:bg-[#221B4B]">
-                        <dt className="text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3 py-2 dark:border-[#5D45B8] dark:bg-[#1D1538]">
+                        <dt className="text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                           Class Teacher
                         </dt>
-                        <dd className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <dd className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {form.homeroomClassSection.replace("::", " - ")}
                         </dd>
                       </div>
@@ -3131,16 +3131,16 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Guidelines */}
-                <div className="rounded-2xl border border-[#D8DDF4] bg-[#FAF9FE] p-4 sm:p-5 space-y-2.5 dark:border-[#2B3058] dark:bg-[#0D0F24]">
+                <div className="rounded-2xl border border-[#D8DDF4] bg-[#FAF9FE] p-4 sm:p-5 space-y-2.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EDE7FF] text-[#663CF6] dark:bg-[#2A225C] dark:text-[#C4B5FD]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                       <Info className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
-                    <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Guidelines
                     </h4>
                   </div>
-                  <ul className="space-y-1.5 pl-1 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <ul className="space-y-1.5 pl-1 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     <li>&bull; Assign at least one class, section and subject.</li>
                     <li>&bull; You can assign multiple classes, sections and subjects.</li>
                     <li>
@@ -3160,15 +3160,15 @@ export function AddTeacherWizard({
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
             {/* Left 7 Columns: Access & System Setup */}
             <div className="xl:col-span-7 space-y-6">
-              <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F7F4FF] p-4 dark:border-[#392F72] dark:bg-[#1E1943]">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#663CF6] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
+              <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-base font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                  <h2 className="text-base font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                     Access &amp; System Setup
                   </h2>
-                  <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                     Create system access, assign roles and permissions, and review all details.
                   </p>
                 </div>
@@ -3177,7 +3177,7 @@ export function AddTeacherWizard({
               {/* System Access */}
               <div>
                 <SectionHeading>System Access</SectionHeading>
-                <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#EAE4FF] bg-[#FAF9FE] p-3.5 dark:border-[#2B3058] dark:bg-[#0D0F24]">
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#EAE4FF] bg-[#FAF9FE] p-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
@@ -3188,9 +3188,9 @@ export function AddTeacherWizard({
                       onClick={() =>
                         updateField("createSystemAccount", !form.createSystemAccount)
                       }
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#663CF6]/30 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/30 disabled:cursor-not-allowed disabled:opacity-50 ${
                         form.createSystemAccount
-                          ? "bg-[#663CF6] dark:bg-[#7C5CFC]"
+                          ? "bg-[#7A38E5] dark:bg-[#7A38E5]"
                           : "bg-[#CBD2EB] dark:bg-[#2F3562]"
                       }`}
                     >
@@ -3201,10 +3201,10 @@ export function AddTeacherWizard({
                       />
                     </button>
                     <div>
-                      <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Create System Account
                       </p>
-                      <p className="text-[11px] font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] font-medium text-[#5E6288] dark:text-[#94A3B8]">
                         {canPortal
                           ? "Provide login access to this teacher."
                           : "Portal provisioning requires teachers:portal permission."}
@@ -3288,7 +3288,7 @@ export function AddTeacherWizard({
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label={showPassword ? "Hide password" : "Show password"}
-                            className="absolute right-3 top-2.5 rounded p-0.5 text-[#7C82A6] hover:text-[#08093B] dark:text-[#7881AA] dark:hover:text-[#F3F5FF]"
+                            className="absolute right-3 top-2.5 rounded p-0.5 text-[#7C82A6] hover:text-[#0F172A] dark:text-[#7881AA] dark:hover:text-[#F8FAFC]"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -3330,7 +3330,7 @@ export function AddTeacherWizard({
                             aria-label={
                               showConfirmPassword ? "Hide confirm password" : "Show confirm password"
                             }
-                            className="absolute right-3 top-2.5 rounded p-0.5 text-[#7C82A6] hover:text-[#08093B] dark:text-[#7881AA] dark:hover:text-[#F3F5FF]"
+                            className="absolute right-3 top-2.5 rounded p-0.5 text-[#7C82A6] hover:text-[#0F172A] dark:text-[#7881AA] dark:hover:text-[#F8FAFC]"
                           >
                             {showConfirmPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -3343,8 +3343,8 @@ export function AddTeacherWizard({
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[#DFD8FE] bg-[#F7F4FF] px-3.5 py-2.5 text-xs font-medium text-[#4D5072] dark:border-[#392F72] dark:bg-[#1A163A] dark:text-[#B4BCE0]">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <div className="flex items-start gap-2.5 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-2.5 text-xs font-medium text-[#475569] dark:border-[#4C2C96] dark:bg-[#1A163A] dark:text-[#B4BCE0]">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                       <span>
                         Password must be at least 8 characters with a combination of letters, numbers and a special character.
                       </span>
@@ -3354,7 +3354,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Role & Permissions */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                 <SectionHeading>Role &amp; Permissions</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -3418,7 +3418,7 @@ export function AddTeacherWizard({
                   <p className={FIELD_LABEL}>
                     Permissions <span className="text-rose-500">*</span>
                   </p>
-                  <p className="mb-2.5 text-[11px] font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                  <p className="mb-2.5 text-[11px] font-medium text-[#5E6288] dark:text-[#94A3B8]">
                     Select the modules the teacher can access. You can modify this later from Access &amp; Permissions.
                   </p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
@@ -3429,15 +3429,15 @@ export function AddTeacherWizard({
                           key={mod}
                           className={`flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
                             checked
-                              ? "border-[#C7B8FF] bg-[#F4EEFF] text-[#35208A] dark:border-[#5D45B8] dark:bg-[#231C4A] dark:text-[#E2D9FF]"
-                              : "border-[#DCE1F2] bg-[#FAF9FE] text-[#4D5072] hover:border-[#C7B8FF] dark:border-[#2B3058] dark:bg-[#0D0F24] dark:text-[#9DA6CC]"
+                              ? "border-[#C7B8FF] bg-[#F6F2FF] text-[#35208A] dark:border-[#5D45B8] dark:bg-[#231C4A] dark:text-[#E2D9FF]"
+                              : "border-[#DCE1F2] bg-[#FAF9FE] text-[#475569] hover:border-[#C7B8FF] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#94A3B8]"
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => togglePermissionModule(mod)}
-                            className="h-3.5 w-3.5 rounded border-[#CBD2EB] text-[#663CF6] focus:ring-[#663CF6]"
+                            className="h-3.5 w-3.5 rounded border-[#CBD2EB] text-[#7A38E5] focus:ring-[#7A38E5]"
                           />
                           <span className="truncate">{mod}</span>
                         </label>
@@ -3449,7 +3449,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Account Status */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#272B4D]">
+              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
                 <SectionHeading>Account Status</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -3511,16 +3511,16 @@ export function AddTeacherWizard({
 
             {/* Right 5 Columns: Review Details + Confirmation */}
             <aside className="xl:col-span-5 space-y-4">
-              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#0D0F24]">
+              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Review Details
                     </h3>
-                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                    <p className="text-xs font-medium text-[#5E6288] dark:text-[#94A3B8]">
                       Verify all the information before creating the teacher account.
                     </p>
                   </div>
@@ -3537,7 +3537,7 @@ export function AddTeacherWizard({
                       stepTarget: 1 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <div className="space-y-1 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           <p>Mobile: {form.phone} &middot; Email: {form.email}</p>
                           <p className="flex items-center gap-1">
                             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -3556,7 +3556,7 @@ export function AddTeacherWizard({
                       stepTarget: 2 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Dept: {form.department} &middot; Location: {form.workLocation} &middot; Joined:{" "}
                           {form.joiningDate || "—"}
                         </p>
@@ -3570,7 +3570,7 @@ export function AddTeacherWizard({
                       stepTarget: 2 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Score / CGPA: {form.percentageOrCgpa || "N/A"} &middot; Weekly Load:{" "}
                           {form.weeklyLoadPeriods} periods
                         </p>
@@ -3584,7 +3584,7 @@ export function AddTeacherWizard({
                       stepTarget: 2 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Previous Org: {form.previousOrganization || "None specified"}
                         </p>
                       ),
@@ -3597,7 +3597,7 @@ export function AddTeacherWizard({
                       stepTarget: 2 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Holder: {form.bankAccountHolder || form.fullName} &middot; Type: {form.accountType}
                         </p>
                       ),
@@ -3610,7 +3610,7 @@ export function AddTeacherWizard({
                       stepTarget: 3 as WizardStep,
                       actionLabel: "Edit",
                       details: (
-                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           Role: {form.teacherRole}
                           {form.isClassTeacher && form.homeroomClassSection
                             ? ` · Class Teacher (${form.homeroomClassSection.replace("::", " - ")})`
@@ -3626,7 +3626,7 @@ export function AddTeacherWizard({
                       stepTarget: 2 as WizardStep,
                       actionLabel: "View",
                       details: (
-                        <ul className="space-y-0.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                        <ul className="space-y-0.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           {Object.entries(form.documents).map(([slotKey, doc]) =>
                             doc ? (
                               <li key={slotKey}>
@@ -3642,18 +3642,18 @@ export function AddTeacherWizard({
                     return (
                       <div
                         key={item.key}
-                        className="rounded-xl border border-[#E2E6F5] bg-white p-3 dark:border-[#272B4D] dark:bg-[#141731]"
+                        className="rounded-xl border border-[#E2E6F5] bg-white p-3 dark:border-[#1E293B] dark:bg-[#0F172A]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5 min-w-0">
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#663CF6] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#231C4A] dark:text-[#C4B5FD]">
                               {item.icon}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                              <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                                 {item.title}
                               </p>
-                              <p className="truncate text-[11px] font-medium text-[#5E6288] dark:text-[#9DA6CC]">
+                              <p className="truncate text-[11px] font-medium text-[#5E6288] dark:text-[#94A3B8]">
                                 {item.subtitle}
                               </p>
                             </div>
@@ -3663,7 +3663,7 @@ export function AddTeacherWizard({
                             <button
                               type="button"
                               onClick={() => handleJumpStep(item.stepTarget)}
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#663CF6] transition hover:bg-[#F3EEFF] dark:text-[#C4B5FD] dark:hover:bg-[#231C4A]"
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#7A38E5] transition hover:bg-[#F3EEFF] dark:text-[#C4B5FD] dark:hover:bg-[#231C4A]"
                             >
                               {item.actionLabel === "Edit" ? (
                                 <Edit3 className="h-3 w-3" aria-hidden="true" />
@@ -3677,7 +3677,7 @@ export function AddTeacherWizard({
                               onClick={() => toggleReviewSection(item.key)}
                               aria-label={`Toggle ${item.title} details`}
                               aria-expanded={isExpanded}
-                              className="rounded-lg p-1 text-[#6B7094] hover:bg-[#F3EEFF] dark:text-[#9DA6CC] dark:hover:bg-[#231C4A]"
+                              className="rounded-lg p-1 text-[#6B7094] hover:bg-[#F3EEFF] dark:text-[#94A3B8] dark:hover:bg-[#231C4A]"
                             >
                               <ChevronDown
                                 className={`h-3.5 w-3.5 transition-transform ${
@@ -3690,7 +3690,7 @@ export function AddTeacherWizard({
                         </div>
 
                         {isExpanded && (
-                          <div className="mt-2.5 border-t border-[#EAEDF8] pt-2 dark:border-[#272B4D]">
+                          <div className="mt-2.5 border-t border-[#EAEDF8] pt-2 dark:border-[#1E293B]">
                             {item.details}
                           </div>
                         )}
@@ -3734,13 +3734,13 @@ export function AddTeacherWizard({
         )}
 
         {/* Footer Action Bar */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAEDF8] pt-5 dark:border-[#272B4D]">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAEDF8] pt-5 dark:border-[#1E293B]">
           <div>
             {step > 1 && (
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#35395E] transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#0D0F24] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#35395E] transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Previous
@@ -3751,7 +3751,7 @@ export function AddTeacherWizard({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={buildSchoolRoute(schoolSlug, "teachers")}
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCE1F2] bg-white px-5 py-2.5 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#0D0F24] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCE1F2] bg-white px-5 py-2.5 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
             >
               Cancel
             </Link>
@@ -3759,7 +3759,7 @@ export function AddTeacherWizard({
             {step < 4 ? (
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7C5CFC] dark:to-[#8B5CF6]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 Save &amp; Continue
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3768,7 +3768,7 @@ export function AddTeacherWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7C5CFC] dark:to-[#8B5CF6]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 {submitting ? (
                   <>

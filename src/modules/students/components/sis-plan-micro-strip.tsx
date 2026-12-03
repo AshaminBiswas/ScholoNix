@@ -96,17 +96,17 @@ export function SisPlanMicroStrip({
   return (
     <section
       aria-label="Starter Plan SIS Micro-Structure"
-      className="rounded-2xl border border-[#D6DBF0]/90 bg-white/90 p-3.5 shadow-xs backdrop-blur-md dark:border-[#272B4D] dark:bg-[#141731]/90"
+      className="rounded-2xl border border-[#E2E8F0]/90 bg-white/90 p-3.5 shadow-xs backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/90"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>{effective.planName} Plan · Admissions & SIS</span>
           </span>
 
           {typeof totalStudentsCount === "number" && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E9F8] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#F7F9FC] bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
               <span>
                 Seats: {usedSeats.toLocaleString("en-IN")} / {maxSeats.toLocaleString("en-IN")} (
                 {quotaPct}%)
@@ -123,7 +123,7 @@ export function SisPlanMicroStrip({
                 <span
                   key={node.key}
                   title="Locked on current plan"
-                  className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#D6DBF0] px-2.5 py-1 text-[11px] font-semibold text-[#9499BA] dark:border-[#2E345B] dark:text-[#687099]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#E2E8F0] px-2.5 py-1 text-[11px] font-semibold text-[#9499BA] dark:border-[#334155] dark:text-[#687099]"
                 >
                   <Icon className="h-3 w-3" />
                   <span>{node.label}</span>
@@ -140,8 +140,8 @@ export function SisPlanMicroStrip({
                 href={node.href}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition ${
                   isHighlighted
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6]"
+                    ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
                 }`}
               >
                 <Icon className="h-3 w-3" />
@@ -157,7 +157,7 @@ export function SisPlanMicroStrip({
                   key={statusKey}
                   type="button"
                   onClick={() => onSelectLifecycleStatus(statusKey)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FAF8FE] px-2.5 py-1 text-[11px] font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   <span>{statusKey}</span>
@@ -170,9 +170,9 @@ export function SisPlanMicroStrip({
             <button
               type="button"
               onClick={onOpenBulkImport}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#D6DBF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
-              <FileSpreadsheet className="h-3 w-3 text-[#663CF6] dark:text-[#C4B5FD]" />
+              <FileSpreadsheet className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>CSV/Excel Import</span>
             </button>
           )}
@@ -181,9 +181,9 @@ export function SisPlanMicroStrip({
             <button
               type="button"
               onClick={onOpenIdCards}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#D6DBF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
-              <IdCard className="h-3 w-3 text-[#663CF6] dark:text-[#C4B5FD]" />
+              <IdCard className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>ID Cards PDF</span>
             </button>
           )}

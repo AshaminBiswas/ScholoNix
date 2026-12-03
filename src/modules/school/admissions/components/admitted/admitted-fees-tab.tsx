@@ -213,14 +213,14 @@ export function AdmittedFeesTab({
     <div className="space-y-4">
       {/* 5 Financial KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {summary.totalStudents}
           </p>
-          <p className="text-[11px] font-semibold text-[#76799C]">Total Students</p>
+          <p className="text-[11px] font-semibold text-[#64748B]">Total Students</p>
         </div>
         <div className="rounded-[16px] border border-sky-200/80 bg-sky-50/50 p-3.5 dark:border-sky-900/50 dark:bg-[#112238]">
-          <p className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {formatInrFromPaise(summary.totalFeePaise)}
           </p>
           <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
@@ -228,7 +228,7 @@ export function AdmittedFeesTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-[#0E2920]">
-          <p className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {formatInrFromPaise(summary.totalCollectedPaise)}
           </p>
           <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -236,7 +236,7 @@ export function AdmittedFeesTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-amber-200/80 bg-amber-50/50 p-3.5 dark:border-amber-900/50 dark:bg-[#2B210E]">
-          <p className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {formatInrFromPaise(summary.totalOutstandingPaise)}
           </p>
           <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
@@ -244,7 +244,7 @@ export function AdmittedFeesTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-[#DFD8FA] bg-[#F7F3FF] p-3.5 dark:border-[#2F295C] dark:bg-[#1B173D]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {summary.collectionRate.toFixed(1)}%
           </p>
           <p className="text-[11px] font-semibold text-[#5B4B9A] dark:text-violet-300">
@@ -255,15 +255,15 @@ export function AdmittedFeesTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Fee Collection Trend (&#8377;)
             </h3>
             <select
               value={trendMode}
               onChange={(e) => setTrendMode(e.target.value as "month" | "week")}
-              className="rounded-lg border border-[#CAD0EB] bg-[#F5F7FD] px-2.5 py-1 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="rounded-lg border border-[#CBD5E1] bg-[#F7F9FC] px-2.5 py-1 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="month">By Month</option>
               <option value="week">Last 6 Periods</option>
@@ -272,8 +272,8 @@ export function AdmittedFeesTab({
           <EnquiryTrendChart points={feeTrendPoints} />
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Fee Status by Student
           </h3>
           <EnquiriesDonutChart
@@ -285,9 +285,9 @@ export function AdmittedFeesTab({
       </div>
 
       {/* Student Fee Status Table */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Student Fee Status ({filtered.length})
           </h3>
           <input
@@ -298,14 +298,14 @@ export function AdmittedFeesTab({
               setPage(1);
             }}
             placeholder="Search by admission no., student name, etc."
-            className="w-64 rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+            className="w-64 rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#162036]"
           />
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-3">#</th>
                 <th className="py-2.5 px-3">Admission No.</th>
                 <th className="py-2.5 px-3">Student Name</th>
@@ -318,10 +318,10 @@ export function AdmittedFeesTab({
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-xs text-[#76799C]">
+                  <td colSpan={10} className="py-8 text-center text-xs text-[#64748B]">
                     No student fee records yet.
                   </td>
                 </tr>
@@ -340,10 +340,10 @@ export function AdmittedFeesTab({
                       <td className="py-3 pr-3 font-bold">
                         {(safePage - 1) * pageSize + idx + 1}
                       </td>
-                      <td className="py-3 px-3 font-extrabold text-[#6D28D9] dark:text-violet-300">
+                      <td className="py-3 px-3 font-extrabold text-[#6528C8] dark:text-violet-300">
                         {stu.admissionNumber || stu.applicationCode}
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-3 px-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </td>
                       <td className="py-3 px-3">{stu.gradeApplied}</td>
@@ -363,7 +363,7 @@ export function AdmittedFeesTab({
                           {feeMeta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {ledger?.lastPaymentDate ? formatShortDate(ledger.lastPaymentDate) : "-"}
                       </td>
                       <td className="py-3 pl-3 text-right">
@@ -406,7 +406,7 @@ export function AdmittedFeesTab({
         </div>
 
         {filtered.length > pageSize && (
-          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#232746] text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#1E293B] text-xs">
             <span>
               Page {safePage} of {totalPages}
             </span>
@@ -445,8 +445,8 @@ export function AdmittedFeesTab({
 
       {/* 3-Column Fee Collection Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Fee Collection Summary
           </h3>
           {[
@@ -457,18 +457,18 @@ export function AdmittedFeesTab({
           ].map((r) => (
             <div
               key={r.label}
-              className="flex items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#162036]"
             >
-              <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">{r.label}</span>
-              <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+              <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">{r.label}</span>
+              <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
                 {r.val}
               </span>
             </div>
           ))}
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Record Fee Payment
           </h3>
           <form onSubmit={handlePaymentSubmit} className="space-y-2.5">
@@ -477,7 +477,7 @@ export function AdmittedFeesTab({
               <select
                 value={targetAppId || students[0]?.id || ""}
                 onChange={(e) => setTargetAppId(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {students.length === 0 && <option value="">No admitted students</option>}
                 {students.map((s) => (
@@ -493,7 +493,7 @@ export function AdmittedFeesTab({
                 <select
                   value={feeHead}
                   onChange={(e) => setFeeHead(e.target.value as AdmittedFeeHeadValue)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 >
                   {FEE_HEAD_OPTIONS.map((h) => (
                     <option key={h} value={h}>
@@ -511,7 +511,7 @@ export function AdmittedFeesTab({
                   value={amountRupees}
                   onChange={(e) => setAmountRupees(e.target.value)}
                   placeholder="Enter amount"
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 />
               </div>
             </div>
@@ -522,7 +522,7 @@ export function AdmittedFeesTab({
                   type="date"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 />
               </div>
               <div>
@@ -530,7 +530,7 @@ export function AdmittedFeesTab({
                 <select
                   value={paymentMode}
                   onChange={(e) => setPaymentMode(e.target.value as AdmittedPaymentModeValue)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 >
                   {PAYMENT_MODE_OPTIONS.map((m) => (
                     <option key={m} value={m}>
@@ -549,7 +549,7 @@ export function AdmittedFeesTab({
                 value={referenceNo}
                 onChange={(e) => setReferenceNo(e.target.value)}
                 placeholder="Enter reference no. (optional)"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             {formError && <p className="text-xs font-semibold text-rose-600">{formError}</p>}
@@ -559,15 +559,15 @@ export function AdmittedFeesTab({
             <button
               type="submit"
               disabled={!canWrite || submitting || students.length === 0}
-              className="w-full rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               {submitting ? "Posting..." : "Record Payment"}
             </button>
           </form>
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Quick Actions
           </h3>
           {canWrite && (
@@ -575,10 +575,10 @@ export function AdmittedFeesTab({
               type="button"
               disabled={students.length === 0}
               onClick={() => onOpenSetLedgerModal(students[0] ?? null)}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#9B76FF] disabled:opacity-40 dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] disabled:opacity-40 dark:border-[#1E293B] dark:bg-[#162036]"
             >
               <span>Set Fee / Apply Concession</span>
-              <span className="text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
             </button>
           )}
           <button
@@ -590,19 +590,19 @@ export function AdmittedFeesTab({
                 students[0];
               if (firstPending) onSendReminder(firstPending);
             }}
-            className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#9B76FF] disabled:opacity-40 dark:border-[#272B4D] dark:bg-[#191D3D]"
+            className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] disabled:opacity-40 dark:border-[#1E293B] dark:bg-[#162036]"
           >
             <span>Send Fee Reminder</span>
-            <span className="text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+            <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
           </button>
           {canExport && (
             <button
               type="button"
               onClick={onExportFeesCsv}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
             >
               <span>Download Fee Report CSV</span>
-              <span className="text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
             </button>
           )}
         </section>
@@ -610,17 +610,17 @@ export function AdmittedFeesTab({
 
       {/* Bottom 2-Col Row: Recent Fee Transactions + Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Recent Fee Transactions
           </h3>
           {payments.length === 0 ? (
-            <p className="text-xs text-[#76799C]">No fee payments recorded yet.</p>
+            <p className="text-xs text-[#64748B]">No fee payments recorded yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#DFE3F5] text-[11px] uppercase text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th className="py-2">Receipt</th>
                     <th className="py-2 px-3">Student Name</th>
                     <th className="py-2 px-3 text-right">Amount</th>
@@ -628,10 +628,10 @@ export function AdmittedFeesTab({
                     <th className="py-2 text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                   {payments.slice(0, 6).map((p) => (
                     <tr key={p.id}>
-                      <td className="py-2 font-bold text-[#6D28D9] dark:text-violet-300">
+                      <td className="py-2 font-bold text-[#6528C8] dark:text-violet-300">
                         <button
                           type="button"
                           onClick={() => onOpenReceiptModal(p)}
@@ -645,7 +645,7 @@ export function AdmittedFeesTab({
                         {formatInrFromPaise(p.amountPaise)}
                       </td>
                       <td className="py-2 px-3">{p.paymentMode}</td>
-                      <td className="py-2 text-right text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="py-2 text-right text-[#475569] dark:text-[#94A3B8]">
                         {formatShortDate(p.paymentDate)}
                       </td>
                     </tr>
@@ -656,8 +656,8 @@ export function AdmittedFeesTab({
           )}
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-1">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-1">
             Fee Insights
           </h3>
           {[
@@ -672,7 +672,7 @@ export function AdmittedFeesTab({
           ].map((insight) => (
             <div
               key={insight}
-              className="rounded-xl border border-[#E5E9F8] bg-[#F5F7FD] px-3.5 py-2 text-xs font-medium text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#DCE1F9]"
+              className="rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3.5 py-2 text-xs font-medium text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]"
             >
               {insight}
             </div>

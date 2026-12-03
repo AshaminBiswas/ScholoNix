@@ -16,10 +16,10 @@ export default function LoginLoading() {
       <AtmosphericBackground />
       <span className="sr-only">Loading sign in page...</span>
 
-      <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 backdrop-blur-md p-8 shadow-[0_20px_48px_rgba(102,60,246,0.12)] space-y-6 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-black/50">
+      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-8 shadow-[0_20px_48px_rgba(122, 56, 229,0.12)] space-y-6 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-black/50">
         {/* Header Icon & Title */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <Skeleton className="h-12 w-12 rounded-[14px] bg-[#EDE7FF] dark:bg-[#251D4A]" />
+          <Skeleton className="h-12 w-12 rounded-[14px] bg-[#F6F2FF] dark:bg-[#1D1538]" />
           <Skeleton className="mt-2 h-7 w-56" />
           <Skeleton className="h-3.5 w-72 max-w-full" />
         </div>
@@ -40,11 +40,11 @@ export default function LoginLoading() {
           </div>
 
           {/* Button */}
-          <Skeleton className="h-11 w-full rounded-[12px] bg-[#EDE7FF] dark:bg-[#251D4A] mt-2" />
+          <Skeleton className="h-11 w-full rounded-[12px] bg-[#F6F2FF] dark:bg-[#1D1538] mt-2" />
         </div>
 
         {/* Footer */}
-        <div className="pt-2 text-center border-t border-[#DFE3F5] dark:border-[#232746]">
+        <div className="pt-2 text-center border-t border-[#E2E8F0] dark:border-[#1E293B]">
           <Skeleton className="mx-auto h-3.5 w-60" />
         </div>
       </div>

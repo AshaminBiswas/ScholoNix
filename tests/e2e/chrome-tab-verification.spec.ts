@@ -149,7 +149,7 @@ test.describe("Chrome Tab Favicon Verification", () => {
             }
             .preview-canvas {
               height: 120px;
-              background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
+              background: linear-gradient(135deg, #F8FAFC 0%, #EFFAFF 100%);
               display: flex;
               align-items: center;
               justify-content: center;
@@ -169,7 +169,7 @@ test.describe("Chrome Tab Favicon Verification", () => {
             .card-title {
               font-size: 13px;
               font-weight: 700;
-              color: #08093B;
+              color: #0F172A;
             }
             .card-subtitle {
               font-size: 11px;

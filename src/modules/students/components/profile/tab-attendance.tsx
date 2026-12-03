@@ -49,7 +49,7 @@ const STATUS_BADGE_CLASS: Record<UnifiedAttendanceStatus, string> = {
   LEAVE:
     "bg-violet-100 text-violet-800 border border-violet-200/80 dark:bg-violet-950/70 dark:text-violet-300 dark:border-violet-800/60",
   HOLIDAY:
-    "bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-[#1E2346] dark:text-[#C8CFF2] dark:border-[#343B6B]",
+    "bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-[#1E2346] dark:text-[#C8CFF2] dark:border-[#334155]",
 };
 
 const CALENDAR_DAY_CLASS: Record<UnifiedAttendanceStatus, string> = {
@@ -209,15 +209,15 @@ export function TabAttendance({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <CalendarCheck className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <CalendarCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Attendance Overview</span>
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               {classRegisterHref && (
                 <Link
                   href={classRegisterHref}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:text-[#C4B5FD]"
                 >
                   <span>Open Class Register</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function TabAttendance({
                     setFormError(null);
                     setMarking((v) => !v);
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Mark Attendance</span>
@@ -241,14 +241,14 @@ export function TabAttendance({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D8DEFA]/80 bg-[#FAF8FE]/90 px-3 py-2 text-xs dark:border-[#2C3159] dark:bg-[#10142C]/90">
-            <div className="flex items-center gap-2 text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D8DEFA]/80 bg-[#F6F2FF]/90 px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]/90">
+            <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F8FAFC]">
               <UserCheck
-                className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#C4B5FD]"
+                className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]"
                 aria-hidden="true"
               />
               <span>
-                <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   Class Teacher:{" "}
                 </span>
                 <strong className="font-black">
@@ -256,7 +256,7 @@ export function TabAttendance({
                 </strong>
               </span>
             </div>
-            <span className="rounded-lg bg-[#EDE7FF] px-2 py-0.5 text-[11px] font-bold text-[#5B35F5] dark:bg-[#221A44] dark:text-[#CBB8FF]">
+            <span className="rounded-lg bg-[#F6F2FF] px-2 py-0.5 text-[11px] font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]">
               {s.currentGrade} • Section {s.currentSection}
             </span>
           </div>
@@ -266,12 +266,12 @@ export function TabAttendance({
               id="student-att-mark-form"
               aria-labelledby="student-att-form-title"
               onSubmit={handleMarkSubmit}
-              className="space-y-3 rounded-2xl border border-[#D6DBF0] bg-[#FAF8FE] p-3.5 dark:border-[#2C3159] dark:bg-[#10142C]"
+              className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#334155] dark:bg-[#0B1222]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h4
                   id="student-att-form-title"
-                  className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]"
+                  className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   {isEditingExistingDay
                     ? "Update Marked Attendance (Synced to Class Register)"
@@ -283,7 +283,7 @@ export function TabAttendance({
                     setMarking(false);
                     setFormError(null);
                   }}
-                  className="text-[11px] font-bold text-[#76799C] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                  className="text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                 >
                   Cancel
                 </button>
@@ -293,7 +293,7 @@ export function TabAttendance({
                 <div className="space-y-1">
                   <label
                     htmlFor="student-att-date"
-                    className="block text-[11px] font-bold text-[#4D5072] dark:text-[#C8CFF2]"
+                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
                   >
                     Date <span aria-hidden="true">*</span>
                   </label>
@@ -307,14 +307,14 @@ export function TabAttendance({
                       setFormError(null);
                     }}
                     required
-                    className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs text-[#08093B] focus-visible:outline-2 focus-visible:outline-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label
                     htmlFor="student-att-status"
-                    className="block text-[11px] font-bold text-[#4D5072] dark:text-[#C8CFF2]"
+                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
                   >
                     Status <span aria-hidden="true">*</span>
                   </label>
@@ -326,7 +326,7 @@ export function TabAttendance({
                       setAttStatus(e.target.value as UnifiedAttendanceStatus);
                       setFormError(null);
                     }}
-                    className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs text-[#08093B] focus-visible:outline-2 focus-visible:outline-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -339,7 +339,7 @@ export function TabAttendance({
                 <div className="space-y-1">
                   <label
                     htmlFor="student-att-remarks"
-                    className="block text-[11px] font-bold text-[#4D5072] dark:text-[#C8CFF2]"
+                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
                   >
                     Remarks
                   </label>
@@ -350,7 +350,7 @@ export function TabAttendance({
                     value={attRemarks}
                     onChange={(e) => setAttRemarks(e.target.value)}
                     placeholder="Optional note..."
-                    className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs text-[#08093B] placeholder:text-[#76799C] focus-visible:outline-2 focus-visible:outline-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:placeholder:text-[#9DA6CC]"
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
                   />
                 </div>
               </div>
@@ -359,7 +359,7 @@ export function TabAttendance({
                 <div className="space-y-1">
                   <label
                     htmlFor="student-att-correction-reason"
-                    className="block text-[11px] font-bold text-[#4D5072] dark:text-[#C8CFF2]"
+                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
                   >
                     Correction Reason
                   </label>
@@ -375,11 +375,11 @@ export function TabAttendance({
                     aria-invalid={reasonError ? "true" : undefined}
                     aria-describedby="student-att-correction-hint"
                     placeholder="Reason for updating existing attendance status..."
-                    className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs text-[#08093B] placeholder:text-[#76799C] focus-visible:outline-2 focus-visible:outline-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:placeholder:text-[#9DA6CC]"
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
                   />
                   <p
                     id="student-att-correction-hint"
-                    className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]"
+                    className="text-[10px] text-[#64748B] dark:text-[#94A3B8]"
                   >
                     Logged in the school audit trail when revising an already-recorded day.
                   </p>
@@ -401,7 +401,7 @@ export function TabAttendance({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  className="rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Saving..." : isEditingExistingDay ? "Update Attendance" : "Save"}
                 </button>
@@ -419,7 +419,7 @@ export function TabAttendance({
               [
                 "Present",
                 String(present),
-                "bg-[#EDE7FF] text-[#5B35F5] dark:bg-[#221A44] dark:text-[#CBB8FF]",
+                "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]",
               ],
               [
                 "Absent",
@@ -473,7 +473,7 @@ export function TabAttendance({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Attendance Calendar
             </h3>
             <div className="flex items-center gap-1.5 text-xs font-bold">
@@ -481,18 +481,18 @@ export function TabAttendance({
                 type="button"
                 aria-label="Previous month"
                 onClick={() => shiftMonth(-1)}
-                className="rounded border border-[#CAD0EB] p-1 text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:text-[#F3F5FF]"
+                className="rounded border border-[#CBD5E1] p-1 text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <span className="min-w-20 text-center text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="min-w-20 text-center text-[#0F172A] dark:text-[#F8FAFC]">
                 {monthCursor}
               </span>
               <button
                 type="button"
                 aria-label="Next month"
                 onClick={() => shiftMonth(1)}
-                className="rounded border border-[#CAD0EB] p-1 text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:text-[#F3F5FF]"
+                className="rounded border border-[#CBD5E1] p-1 text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
               >
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -501,7 +501,7 @@ export function TabAttendance({
 
           <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-              <div key={d} className="font-bold text-[#76799C] dark:text-[#9DA6CC] py-1">
+              <div key={d} className="font-bold text-[#64748B] dark:text-[#94A3B8] py-1">
                 {d}
               </div>
             ))}
@@ -514,7 +514,7 @@ export function TabAttendance({
               const st = statusByDate.get(iso);
               const badgeCls = st
                 ? CALENDAR_DAY_CLASS[st]
-                : "bg-[#FAF8FE] text-[#08093B] dark:bg-[#10142C] dark:text-[#DCE1F9]";
+                : "bg-[#F6F2FF] text-[#0F172A] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
               return (
                 <div
                   key={iso}
@@ -559,7 +559,7 @@ export function TabAttendance({
               percentage: donutTotal
                 ? Math.round(((leave + excused) / donutTotal) * 100)
                 : 0,
-              color: "#8B5CF6",
+              color: "#1FA2FF",
             },
           ]}
         />
@@ -570,7 +570,7 @@ export function TabAttendance({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3
             id="student-att-details-heading"
-            className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]"
+            className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]"
           >
             Attendance Details
           </h3>
@@ -585,7 +585,7 @@ export function TabAttendance({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by date or status..."
-              className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs text-[#08093B] placeholder:text-[#76799C] focus-visible:outline-2 focus-visible:outline-[#663CF6] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#9DA6CC]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
             />
           </div>
         </div>
@@ -597,8 +597,8 @@ export function TabAttendance({
           className="overflow-x-auto max-h-96 rounded-xl"
         >
           <table className="min-w-full border-separate border-spacing-0 text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#141731]/95">
-              <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th scope="col" className="py-2 pr-3">Date</th>
                 <th scope="col" className="py-2 pr-3">Status</th>
                 <th scope="col" className="py-2 pr-3">Source</th>
@@ -607,12 +607,12 @@ export function TabAttendance({
                 {canMark && <th scope="col" className="py-2 text-right">Action</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
               {filteredLogs.length === 0 ? (
                 <tr>
                   <td
                     colSpan={canMark ? 6 : 5}
-                    className="py-6 text-center text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No attendance logs recorded yet.
                   </td>
@@ -622,7 +622,7 @@ export function TabAttendance({
                   <tr key={r.id}>
                     <th
                       scope="row"
-                      className="py-2 pr-3 font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                      className="py-2 pr-3 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                     >
                       {r.attendanceDate}
                     </th>
@@ -633,17 +633,17 @@ export function TabAttendance({
                         {formatStatusLabel(r.status)}
                       </span>
                     </td>
-                    <td className="py-2 pr-3 text-[#4D5072] dark:text-[#C8CFF2]">
+                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
                       {r.sourceMode === "EVERY_CLASS"
                         ? "Period Session"
                         : r.sessionId || r.sourceMode === "DAILY_START"
                           ? "Class Register"
                           : "Student Profile"}
                     </td>
-                    <td className="py-2 pr-3 text-[#08093B] dark:text-[#DCE1F9]">
+                    <td className="py-2 pr-3 text-[#0F172A] dark:text-[#E2E8F0]">
                       {r.remarks || "—"}
                     </td>
-                    <td className="py-2 pr-3 text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="py-2 pr-3 text-[#64748B] dark:text-[#94A3B8]">
                       {r.markedByName}
                     </td>
                     {canMark && (
@@ -654,7 +654,7 @@ export function TabAttendance({
                             handleOpenEditDate(r.attendanceDate, r.status, r.remarks)
                           }
                           aria-label={`Edit attendance for ${r.attendanceDate}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2 py-1 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:text-[#C4B5FD]"
                         >
                           <Edit3 className="h-3 w-3" aria-hidden="true" />
                           <span>Edit</span>
@@ -674,12 +674,12 @@ export function TabAttendance({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3
             id="student-period-att-heading"
-            className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]"
+            className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]"
           >
-            <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
             <span>Class &amp; Period Attendance Sessions</span>
           </h3>
-          <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#5B35F5] dark:bg-[#221A44] dark:text-[#CBB8FF]">
+          <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]">
             {sessionEntries.length} session{sessionEntries.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -691,8 +691,8 @@ export function TabAttendance({
           className="overflow-x-auto max-h-80 rounded-xl"
         >
           <table className="min-w-full border-separate border-spacing-0 text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#141731]/95">
-              <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th scope="col" className="py-2 pr-3">Date</th>
                 <th scope="col" className="py-2 pr-3">Mode</th>
                 <th scope="col" className="py-2 pr-3">Period / Subject</th>
@@ -701,12 +701,12 @@ export function TabAttendance({
                 <th scope="col" className="py-2">Remarks</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
               {sessionEntries.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-6 text-center text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No class-register or period sessions synced yet. Attendance marked in Class Attendance or Student Profile links here automatically.
                   </td>
@@ -716,19 +716,19 @@ export function TabAttendance({
                   <tr key={entry.id}>
                     <th
                       scope="row"
-                      className="py-2 pr-3 font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                      className="py-2 pr-3 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                     >
                       {entry.attendanceDate}
                     </th>
-                    <td className="py-2 pr-3 text-[#4D5072] dark:text-[#C8CFF2]">
+                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
                       {entry.mode === "EVERY_CLASS" ? "Every Class" : "Daily"}
                     </td>
-                    <td className="py-2 pr-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {entry.periodLabel
                         ? `${entry.periodLabel}${entry.subjectName ? ` • ${entry.subjectName}` : ""}`
                         : entry.subjectName || "Homeroom"}
                     </td>
-                    <td className="py-2 pr-3 text-[#4D5072] dark:text-[#C8CFF2]">
+                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
                       {entry.className} - {entry.sectionName}
                       {entry.teacherName || entry.markedByName
                         ? ` (${entry.teacherName || entry.markedByName})`
@@ -741,7 +741,7 @@ export function TabAttendance({
                         {formatStatusLabel(entry.status)}
                       </span>
                     </td>
-                    <td className="py-2 text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">
                       {entry.remarks || "—"}
                     </td>
                   </tr>

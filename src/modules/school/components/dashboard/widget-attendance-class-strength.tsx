@@ -35,19 +35,19 @@ export function WidgetAttendanceClassStrength({
       className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3"
     >
       {/* Left Card: Today's Attendance with SVG Donut Ring */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Today&apos;s Attendance
             </h2>
           </div>
           <Link
             href={buildSchoolRoute(schoolSlug, "attendance")}
-            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
           >
             <span>View Details</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -65,9 +65,9 @@ export function WidgetAttendanceClassStrength({
             >
               <defs>
                 <linearGradient id="attendanceRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7C3AED" />
-                  <stop offset="55%" stopColor="#663CF6" />
-                  <stop offset="100%" stopColor="#8B5CF6" />
+                  <stop offset="0%" stopColor="#7A38E5" />
+                  <stop offset="55%" stopColor="#7A38E5" />
+                  <stop offset="100%" stopColor="#1FA2FF" />
                 </linearGradient>
               </defs>
               <circle
@@ -76,7 +76,7 @@ export function WidgetAttendanceClassStrength({
                 r={radius}
                 fill="none"
                 strokeWidth="10"
-                className="stroke-[#EBE8F9] dark:stroke-[#232746]"
+                className="stroke-[#EBE8F9] dark:stroke-[#1E293B]"
               />
               <circle
                 cx="50"
@@ -92,10 +92,10 @@ export function WidgetAttendanceClassStrength({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[17px] font-extrabold leading-none text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="text-[17px] font-extrabold leading-none text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {rate.toFixed(1)}%
               </span>
-              <span className="mt-0.5 text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="mt-0.5 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 Present
               </span>
             </div>
@@ -104,41 +104,41 @@ export function WidgetAttendanceClassStrength({
           {/* Breakdown Legend */}
           <div className="w-full flex-1 space-y-1.5 text-[11.5px]">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <span className="flex items-center gap-2 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
                 <span>Present</span>
               </span>
-              <span className="font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {attendanceToday.present.toLocaleString("en-IN")}
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <span className="flex items-center gap-2 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <span className="h-2 w-2 rounded-full bg-[#EF4444]" aria-hidden="true" />
                 <span>Absent</span>
               </span>
-              <span className="font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {attendanceToday.absent.toLocaleString("en-IN")}
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <span className="flex items-center gap-2 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <span className="h-2 w-2 rounded-full bg-[#F59E0B]" aria-hidden="true" />
                 <span>Unmarked</span>
               </span>
-              <span className="font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {attendanceToday.notMarked.toLocaleString("en-IN")}
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-[#ECEFFB] pt-1.5 dark:border-[#232746]">
-              <span className="flex items-center gap-2 font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+            <div className="flex items-center justify-between gap-2 border-t border-[#ECEFFB] pt-1.5 dark:border-[#1E293B]">
+              <span className="flex items-center gap-2 font-semibold text-[#475569] dark:text-[#94A3B8]">
                 <span className="h-2 w-2 rounded-full bg-[#94A3B8]" aria-hidden="true" />
                 <span>Total Students</span>
               </span>
-              <span className="font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                 {totalTracked.toLocaleString("en-IN")}
               </span>
             </div>
@@ -147,22 +147,22 @@ export function WidgetAttendanceClassStrength({
       </div>
 
       {/* Right Card: Class Strength (Top Classes) */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Class Strength{" "}
-              <span className="font-semibold text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="font-semibold text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                 (Top Classes)
               </span>
             </h2>
           </div>
           <Link
             href={buildSchoolRoute(schoolSlug, "academics")}
-            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
           >
             <span>View All Classes</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -170,14 +170,14 @@ export function WidgetAttendanceClassStrength({
         </div>
 
         {topClasses.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#D6DBF0] p-4 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+          <p className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center text-[11.5px] text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
             No active class cohorts mapped yet.
           </p>
         ) : (
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#ECEFFB] text-[10.5px] font-bold text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#ECEFFB] text-[10.5px] font-bold text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-1 pr-2 font-bold">Class</th>
                   <th className="py-1 px-2 text-right font-bold">Strength</th>
                   <th className="py-1 pl-2 font-bold">Capacity Share</th>
@@ -191,11 +191,11 @@ export function WidgetAttendanceClassStrength({
                       ? ((item.count / totalClassCount) * 100).toFixed(1)
                       : "0.0";
                   return (
-                    <tr key={item.range} className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#191D3D]/60">
-                      <td className="py-1.5 pr-2 font-bold text-[#08093B] whitespace-nowrap dark:text-[#F3F5FF]">
+                    <tr key={item.range} className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#162036]/60">
+                      <td className="py-1.5 pr-2 font-bold text-[#0F172A] whitespace-nowrap dark:text-[#F8FAFC]">
                         {item.range}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-bold text-[#1B1D45] tabular-nums dark:text-[#DCE1F9]">
+                      <td className="py-1.5 px-2 text-right font-bold text-[#1E293B] tabular-nums dark:text-[#E2E8F0]">
                         {item.count.toLocaleString("en-IN")}
                       </td>
                       <td className="py-1.5 pl-2">

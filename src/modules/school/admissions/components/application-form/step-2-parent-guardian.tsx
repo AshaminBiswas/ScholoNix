@@ -12,7 +12,7 @@ interface Step2ParentGuardianProps {
 
 export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProps) {
   const inputClass =
-    "w-full rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#EDE7FF] disabled:opacity-60 dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD] dark:focus:border-[#8B5CF6]";
+    "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] disabled:opacity-60 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
 
   const handleToggleSameAddress = (checked: boolean) => {
     if (checked) {
@@ -30,8 +30,8 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
   };
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-      <div className="bg-gradient-to-r from-[#663CF6] via-[#7C5CFF] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4F27E8] dark:via-[#663CF6] dark:to-[#3B82F6]">
+    <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
             <Users className="h-4 w-4" aria-hidden="true" />
@@ -47,21 +47,21 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
 
       <div className="p-5 space-y-4">
         {/* Primary Parent / Guardian */}
-        <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-3.5 dark:border-[#272B4D] dark:bg-[#10142C]/60">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
           <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <User className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Primary Parent/Guardian (Father / Guardian 1)
             </h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="wiz-g1-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   id="wiz-g1-name"
                   type="text"
@@ -75,7 +75,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g1-rel" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-rel" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Relationship <span className="text-rose-500">*</span>
               </label>
               <select
@@ -91,11 +91,11 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g1-occ" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-occ" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Occupation
               </label>
               <div className="relative">
-                <Briefcase className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+                <Briefcase className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   id="wiz-g1-occ"
                   type="text"
@@ -108,11 +108,11 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g1-income" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-income" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Annual Income
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#76799C]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
                   ₹
                 </span>
                 <input
@@ -127,11 +127,11 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g1-email" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-email" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Email Address <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   id="wiz-g1-email"
                   type="email"
@@ -145,11 +145,11 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g1-phone" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g1-phone" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Phone Number <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+                <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   id="wiz-g1-phone"
                   type="tel"
@@ -165,17 +165,17 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
         </div>
 
         {/* Secondary Parent / Guardian */}
-        <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-3.5 dark:border-[#272B4D] dark:bg-[#10142C]/60">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Secondary Parent/Guardian (Mother / Guardian 2)
             </h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="wiz-g2-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Full Name
               </label>
               <input
@@ -189,7 +189,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g2-rel" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-rel" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Relationship
               </label>
               <select
@@ -205,7 +205,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g2-occ" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-occ" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Occupation
               </label>
               <input
@@ -219,11 +219,11 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g2-income" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-income" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Annual Income
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#76799C]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
                   ₹
                 </span>
                 <input
@@ -238,7 +238,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g2-email" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-email" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Email Address
               </label>
               <input
@@ -252,7 +252,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-g2-phone" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g2-phone" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Phone Number
               </label>
               <input
@@ -268,24 +268,24 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
         </div>
 
         {/* Guardian Address */}
-        <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-3.5 dark:border-[#272B4D] dark:bg-[#10142C]/60">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-              <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <MapPin className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+              <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Guardian Address{" "}
-                <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="font-medium text-[#64748B] dark:text-[#94A3B8]">
                   (if different from student address)
                 </span>
               </h4>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#4D5072] cursor-pointer dark:text-[#C5CCF0]">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#475569] cursor-pointer dark:text-[#E2E8F0]">
               <input
                 type="checkbox"
                 checked={state.sameAsStudentAddress}
                 onChange={(e) => handleToggleSameAddress(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#663CF6]"
+                className="h-3.5 w-3.5 accent-[#7A38E5]"
               />
               <span>Same as student address</span>
             </label>
@@ -293,7 +293,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="wiz-g-addr1" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g-addr1" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Address Line 1
               </label>
               <input
@@ -307,7 +307,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
               />
             </div>
             <div>
-              <label htmlFor="wiz-g-addr2" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g-addr2" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Address Line 2
               </label>
               <input
@@ -324,7 +324,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label htmlFor="wiz-g-city" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g-city" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 City
               </label>
               <input
@@ -338,7 +338,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
               />
             </div>
             <div>
-              <label htmlFor="wiz-g-state" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g-state" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 State
               </label>
               <select
@@ -357,7 +357,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
               </select>
             </div>
             <div>
-              <label htmlFor="wiz-g-postal" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-g-postal" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Postal Code
               </label>
               <input
@@ -374,17 +374,17 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
         </div>
 
         {/* Additional Information */}
-        <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-3.5 dark:border-[#272B4D] dark:bg-[#10142C]/60">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Additional Information
             </h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="wiz-emergency-phone" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-emergency-phone" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Emergency Contact Number <span className="text-rose-500">*</span>
               </label>
               <input
@@ -399,7 +399,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
             </div>
 
             <div>
-              <label htmlFor="wiz-comm-mode" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label htmlFor="wiz-comm-mode" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Preferred Communication Mode <span className="text-rose-500">*</span>
               </label>
               <select

@@ -38,10 +38,10 @@ const CONTENT_WIDTH = A4_WIDTH - MARGIN_X * 2;
 const TOP_START_Y = A4_HEIGHT - 36;
 const BOTTOM_SAFE_Y = 56;
 
-const BRAND_PRIMARY = rgb(0.31, 0.15, 0.91); // #4F27E8
+const BRAND_PRIMARY = rgb(0.31, 0.15, 0.91); // #4666E5
 const BRAND_SOFT = rgb(0.95, 0.94, 1.0); // #F2EFFD
-const BRAND_BORDER = rgb(0.84, 0.86, 0.94); // #D6DBF0
-const INK_DARK = rgb(0.03, 0.04, 0.23); // #08093B
+const BRAND_BORDER = rgb(0.84, 0.86, 0.94); // #E2E8F0
+const INK_DARK = rgb(0.03, 0.04, 0.23); // #0F172A
 const INK_MUTED = rgb(0.32, 0.34, 0.48); // #52577A
 const INK_LIGHT = rgb(0.48, 0.5, 0.62);
 const SURFACE_ALT = rgb(0.98, 0.975, 1.0);

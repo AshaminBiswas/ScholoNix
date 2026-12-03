@@ -21,10 +21,10 @@ import type {
 } from "../types";
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]";
-const LABEL_CLASS = "mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]";
+const LABEL_CLASS = "mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]";
 const MODAL_SHELL_CLASS =
-  "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]";
+  "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]";
 
 export function AddEditStaffModal({
   open,
@@ -199,15 +199,15 @@ export function AddEditStaffModal({
       aria-labelledby="staff-modal-title"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-2xl`}>
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#272B4D]">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
           <div>
             <h2
               id="staff-modal-title"
-              className="text-lg font-bold text-slate-900 dark:text-[#F3F5FF]"
+              className="text-lg font-bold text-slate-900 dark:text-[#F8FAFC]"
             >
               {isEdit ? "Edit Staff Member" : "Add Staff Member"}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
               Onboard teaching, admin, finance, transport, library, or support personnel.
             </p>
           </div>
@@ -215,7 +215,7 @@ export function AddEditStaffModal({
             type="button"
             onClick={onClose}
             aria-label="Close staff modal"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F]"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -250,7 +250,7 @@ export function AddEditStaffModal({
                 value={employeeCode}
                 onChange={(e) => setEmployeeCode(e.target.value)}
                 placeholder="STF-2026-001"
-                className={`${INPUT_CLASS} disabled:bg-slate-100 dark:disabled:bg-[#1B1F3F]`}
+                className={`${INPUT_CLASS} disabled:bg-slate-100 dark:disabled:bg-[#162036]`}
               />
             </div>
 
@@ -507,11 +507,11 @@ export function AddEditStaffModal({
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#D5DBFA]"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#CBEBFA]"
             >
               Cancel
             </button>
@@ -603,15 +603,15 @@ export function BulkImportStaffModal({
       aria-labelledby="bulk-import-title"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-xl`}>
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#272B4D]">
-          <h2 id="bulk-import-title" className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
+          <h2 id="bulk-import-title" className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
             Bulk Import Staff (CSV)
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close bulk import modal"
-            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1B1F3F]"
+            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -624,7 +624,7 @@ export function BulkImportStaffModal({
         )}
 
         <form onSubmit={handleImport} className="space-y-3">
-          <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+          <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
             Columns: <code>Full Name,Phone,Category,Department,Designation,Email</code>
           </p>
           <textarea
@@ -637,7 +637,7 @@ export function BulkImportStaffModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-[#272B4D] dark:text-[#D5DBFA]"
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-[#1E293B] dark:text-[#CBEBFA]"
             >
               Cancel
             </button>
@@ -705,8 +705,8 @@ export function ShiftManagerModal({
       aria-modal="true"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-md`}>
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272B4D]">
-          <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">Create Shift</h2>
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
+          <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">Create Shift</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-500">
             <X className="h-4 w-4" />
           </button>
@@ -755,7 +755,7 @@ export function ShiftManagerModal({
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-[#D5DBFA]">
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-[#CBEBFA]">
             <input
               type="checkbox"
               checked={isDefault}
@@ -764,7 +764,7 @@ export function ShiftManagerModal({
             Set as default school shift
           </label>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#272B4D]">
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#1E293B]">
               Cancel
             </button>
             <button type="submit" disabled={submitting} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white">
@@ -840,8 +840,8 @@ export function LeaveRequestModal({
       aria-modal="true"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-lg`}>
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272B4D]">
-          <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">Apply Staff Leave</h2>
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
+          <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">Apply Staff Leave</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-500">
             <X className="h-4 w-4" />
           </button>
@@ -903,7 +903,7 @@ export function LeaveRequestModal({
             <textarea rows={2} required value={reason} onChange={(e) => setReason(e.target.value)} className={INPUT_CLASS} />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#272B4D]">
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#1E293B]">
               Cancel
             </button>
             <button type="submit" disabled={submitting} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white">
@@ -1000,12 +1000,12 @@ export function SalaryStructureModal({
       aria-modal="true"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-md`}>
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272B4D]">
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
               Monthly Salary Structure
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">{staff.fullName}</p>
+            <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">{staff.fullName}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-500">
             <X className="h-4 w-4" />
@@ -1039,7 +1039,7 @@ export function SalaryStructureModal({
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#272B4D]">
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#1E293B]">
               Cancel
             </button>
             <button type="submit" disabled={submitting} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white">
@@ -1103,8 +1103,8 @@ export function CreatePayrollRunModal({
       aria-modal="true"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-md`}>
-        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272B4D]">
-          <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
+          <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
             Generate Monthly Payroll Run
           </h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-500">
@@ -1132,7 +1132,7 @@ export function CreatePayrollRunModal({
             <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={INPUT_CLASS} />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#272B4D]">
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-[#1E293B]">
               Cancel
             </button>
             <button type="submit" disabled={submitting} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white">
@@ -1166,12 +1166,12 @@ export function PayslipPreviewModal({
       aria-modal="true"
     >
       <div className={`${MODAL_SHELL_CLASS} max-w-lg`}>
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#272B4D]">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               {schoolName}
             </p>
-            <h2 className="text-base font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
               Salary Payslip &middot; {periodLabel}
             </h2>
           </div>
@@ -1179,7 +1179,7 @@ export function PayslipPreviewModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:text-[#D5DBFA]"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:text-[#CBEBFA]"
             >
               <Printer className="h-3.5 w-3.5" />
               Print
@@ -1190,22 +1190,22 @@ export function PayslipPreviewModal({
           </div>
         </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]">
+        <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#1E293B] dark:bg-[#070C18]">
           <div>
-            <span className="text-slate-500 dark:text-[#8E96BC]">Employee: </span>
-            <strong className="text-slate-900 dark:text-[#F3F5FF]">{payslip.staffName}</strong>
+            <span className="text-slate-500 dark:text-[#64748B]">Employee: </span>
+            <strong className="text-slate-900 dark:text-[#F8FAFC]">{payslip.staffName}</strong>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#8E96BC]">Code: </span>
-            <strong className="font-mono text-slate-900 dark:text-[#F3F5FF]">{payslip.employeeCode}</strong>
+            <span className="text-slate-500 dark:text-[#64748B]">Code: </span>
+            <strong className="font-mono text-slate-900 dark:text-[#F8FAFC]">{payslip.employeeCode}</strong>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#8E96BC]">Department: </span>
-            <span className="text-slate-700 dark:text-[#D5DBFA]">{payslip.department}</span>
+            <span className="text-slate-500 dark:text-[#64748B]">Department: </span>
+            <span className="text-slate-700 dark:text-[#CBEBFA]">{payslip.department}</span>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#8E96BC]">Payable / LOP Days: </span>
-            <span className="font-mono text-slate-700 dark:text-[#D5DBFA]">
+            <span className="text-slate-500 dark:text-[#64748B]">Payable / LOP Days: </span>
+            <span className="font-mono text-slate-700 dark:text-[#CBEBFA]">
               {payslip.presentHalfDays / 2}d / {payslip.lopHalfDays / 2}d
             </span>
           </div>
@@ -1214,23 +1214,23 @@ export function PayslipPreviewModal({
         <div className="space-y-2 text-xs">
           <div className="flex justify-between">
             <span className="text-slate-600 dark:text-[#B4BCE0]">Basic Pay</span>
-            <span className="font-mono font-semibold text-slate-900 dark:text-[#F3F5FF]">
+            <span className="font-mono font-semibold text-slate-900 dark:text-[#F8FAFC]">
               {formatPaiseToInr(bd?.basicPaise ?? payslip.grossPaise)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-600 dark:text-[#B4BCE0]">HRA</span>
-            <span className="font-mono font-semibold text-slate-900 dark:text-[#F3F5FF]">
+            <span className="font-mono font-semibold text-slate-900 dark:text-[#F8FAFC]">
               {formatPaiseToInr(bd?.hraPaise ?? 0)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-600 dark:text-[#B4BCE0]">Allowances</span>
-            <span className="font-mono font-semibold text-slate-900 dark:text-[#F3F5FF]">
+            <span className="font-mono font-semibold text-slate-900 dark:text-[#F8FAFC]">
               {formatPaiseToInr(bd?.allowancesPaise ?? 0)}
             </span>
           </div>
-          <div className="flex justify-between border-t border-slate-100 pt-2 text-rose-600 dark:border-[#272B4D] dark:text-rose-400">
+          <div className="flex justify-between border-t border-slate-100 pt-2 text-rose-600 dark:border-[#1E293B] dark:text-rose-400">
             <span>Fixed + LOP Deductions</span>
             <span className="font-mono font-semibold">-{formatPaiseToInr(payslip.deductionPaise)}</span>
           </div>

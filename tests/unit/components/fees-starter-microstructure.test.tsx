@@ -233,7 +233,7 @@ describe("Starter Plan 6: Fee Management Micro-Structure UI & Integer Ledger Cal
     );
 
     expect(screen.getByText(/Starter Plan Module/i)).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:from-[#141731]");
+    expect(container.innerHTML).toContain("dark:from-[#0F172A]");
     fireEvent.click(screen.getByRole("button", { name: /Ledgers & Receipts/i }));
     expect(onSelectTab).toHaveBeenCalledWith("ledgers");
   });

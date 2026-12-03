@@ -127,7 +127,7 @@ describe("Starter Plan 8: Parent & Student Portals Micro-Structure & Dark Mode U
       <StudentPortalView schoolSlug="sunrise-public" data={payload} />,
     );
 
-    expect(container.innerHTML).toContain("dark:bg-[#141731]");
+    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
     expect(screen.getByText(/Sunrise Public School · CBSE/i)).toBeTruthy();
     expect(screen.getByText("Published Exam Schedule (1)")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Download Report Card PDF/i })).toBeTruthy();

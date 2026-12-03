@@ -12,7 +12,7 @@ import type {
 } from "@/modules/attendance/types";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 export function AttendanceCorrectionRequestsPanel({
   sessions,
@@ -123,10 +123,10 @@ export function AttendanceCorrectionRequestsPanel({
       {canSubmitRequest && (
         <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-3`}>
           <div>
-            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Request Attendance Correction
             </h2>
-            <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               Submit a formal status correction request for Principal / Admin approval with audit reason.
             </p>
           </div>
@@ -137,7 +137,7 @@ export function AttendanceCorrectionRequestsPanel({
           )}
 
           {sessions.length === 0 ? (
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
               Mark an attendance session first before requesting corrections.
             </p>
           ) : (
@@ -198,7 +198,7 @@ export function AttendanceCorrectionRequestsPanel({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -215,15 +215,15 @@ export function AttendanceCorrectionRequestsPanel({
 
       {/* Pending & Resolved Correction Requests */}
       <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-3`}>
-        <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Correction Approval Queue ({requests.length})
         </h2>
         {loading ? (
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Loading correction requests...
           </p>
         ) : requests.length === 0 ? (
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             No attendance correction requests submitted yet.
           </p>
         ) : (
@@ -231,14 +231,14 @@ export function AttendanceCorrectionRequestsPanel({
             {requests.map((req) => (
               <div
                 key={req.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/80 p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {req.studentName}
                     </span>
-                    <span className="font-mono text-[11px] text-[#663CF6] dark:text-[#C4B5FD]">
+                    <span className="font-mono text-[11px] text-[#7A38E5] dark:text-[#C4B5FD]">
                       {req.className}-{req.sectionName} · {req.attendanceDate}
                     </span>
                     <span
@@ -253,7 +253,7 @@ export function AttendanceCorrectionRequestsPanel({
                       {req.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     {req.previousStatus} &rarr; <strong>{req.requestedStatus}</strong> · Reason:{" "}
                     {req.reason} (Requested by {req.requestedByName})
                   </p>
@@ -289,14 +289,14 @@ export function AttendanceCorrectionRequestsPanel({
 
       {/* Immutable Audit Trail */}
       <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-        <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+        <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
           Attendance Correction Audit Trail
         </h2>
-        <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+        <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
           Tamper-resistant log of every attendance status edit with actor, timestamp, and reason.
         </p>
         {auditTrail.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+          <p className="text-xs text-slate-500 dark:text-[#64748B]">
             No post-submission edits recorded yet.
           </p>
         ) : (
@@ -304,10 +304,10 @@ export function AttendanceCorrectionRequestsPanel({
             {auditTrail.map((c) => (
               <div
                 key={c.id}
-                className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:bg-[#070C18]"
               >
                 <div>
-                  <span className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                  <span className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                     {c.studentName}
                   </span>{" "}
                   <span className="font-mono text-[11px] text-slate-500">
@@ -318,7 +318,7 @@ export function AttendanceCorrectionRequestsPanel({
                     <strong>{c.newStatus}</strong> &middot; Reason: {c.reason}
                   </p>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#8E96BC]">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#64748B]">
                   By {c.correctedByName}
                 </span>
               </div>

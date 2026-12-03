@@ -12,12 +12,12 @@ import type {
 } from "./types";
 
 const CATEGORY_COLORS: Record<StaffCategory, string> = {
-  TEACHING: "#663CF6",
+  TEACHING: "#7A38E5",
   ADMIN: "#0EA5E9",
   FINANCE: "#10B981",
   OPERATIONS: "#F59E0B",
   TRANSPORT: "#EC4899",
-  LIBRARY: "#8B5CF6",
+  LIBRARY: "#1FA2FF",
   LAB: "#14B8A6",
   MEDICAL: "#EF4444",
   SUPPORT: "#64748B",

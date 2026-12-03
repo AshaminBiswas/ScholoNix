@@ -94,10 +94,10 @@ export function DocumentUploadBox({
                   {compactTitle}
                 </p>
               )}
-              <p className="truncate font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="truncate font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {value.fileName}
               </p>
-              <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                 {formatFileSize(value.sizeBytes)}
               </p>
             </div>
@@ -109,7 +109,7 @@ export function DocumentUploadBox({
                 type="button"
                 onClick={() => onPreview(value)}
                 aria-label={`Preview ${label}`}
-                className="rounded-[8px] border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#C5CCF0]"
+                className="rounded-[8px] border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
               >
                 <Eye className="h-3.5 w-3.5" />
               </button>
@@ -119,7 +119,7 @@ export function DocumentUploadBox({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Preview ${label}`}
-                className="rounded-[8px] border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#C5CCF0]"
+                className="rounded-[8px] border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
               >
                 <Eye className="h-3.5 w-3.5" />
               </a>
@@ -128,7 +128,7 @@ export function DocumentUploadBox({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="rounded-[8px] border border-[#D6DBF0] bg-white px-2 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#A78BFA]"
+              className="rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#29D8F5]"
             >
               Replace
             </button>
@@ -137,7 +137,7 @@ export function DocumentUploadBox({
                 type="button"
                 onClick={onRemoved}
                 aria-label={`Remove ${label}`}
-                className="rounded-[8px] border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-rose-800/70 dark:bg-[#141731] dark:text-rose-400"
+                className="rounded-[8px] border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-rose-800/70 dark:bg-[#0F172A] dark:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -149,14 +149,14 @@ export function DocumentUploadBox({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex w-full flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-[#BFC7EC] bg-[#FAF8FE] px-4 py-3 text-center transition hover:border-[#663CF6] hover:bg-[#F3EEFF]/60 disabled:opacity-60 cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+          className="flex w-full flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-[#BFC7EC] bg-[#F6F2FF] px-4 py-3 text-center transition hover:border-[#7A38E5] hover:bg-[#F3EEFF]/60 disabled:opacity-60 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
         >
           {compactTitle && (
-            <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               {compactTitle}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
             {uploading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (
@@ -164,7 +164,7 @@ export function DocumentUploadBox({
             )}
             <span>{uploading ? "Uploading..." : "Upload File"}</span>
           </span>
-          <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{hint}</span>
+          <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{hint}</span>
         </button>
       )}
 

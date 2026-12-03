@@ -76,7 +76,7 @@ import { AcademicsManagementWorkspace } from "@/modules/academics/components/aca
 import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-white/80 bg-white/85 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.06)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-white/80 bg-white/85 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const MODULE_FLAG_LABELS: Array<{ key: keyof PlatformModuleFlags; label: string; desc: string }> = [
   { key: "admissions", label: "Admissions Management", desc: "Core 4-step application & review pipeline" },
@@ -793,10 +793,10 @@ export function PlatformSchoolsTab({
           <section className={`${CARD_SURFACE} p-5 space-y-4`}>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-lg sm:text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   All Schools List &amp; Client Directory
                 </h2>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Click any school below to inspect complete profile details, subscription &amp; invoices, all user accounts, students &amp; parent records, fee ledgers, and audit trail.
                 </p>
               </div>
@@ -804,7 +804,7 @@ export function PlatformSchoolsTab({
                 <button
                   type="button"
                   onClick={handleExportSchoolsCsv}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export CSV</span>
@@ -812,7 +812,7 @@ export function PlatformSchoolsTab({
                 <button
                   type="button"
                   onClick={() => setProvisionOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Provision New School</span>
@@ -822,14 +822,14 @@ export function PlatformSchoolsTab({
 
             <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               <div className="relative md:col-span-6">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#76799C] dark:text-[#9DA6CC]" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   aria-label="Search schools by Unique ID, name, city, or email"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search Unique ID (SNX-...), name, code, city, email..."
-                  className="w-full rounded-[12px] border border-[#CAD0EB] bg-[#FAF8FE] pl-10 pr-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
               <select
@@ -839,7 +839,7 @@ export function PlatformSchoolsTab({
                   setStatusFilter(e.target.value);
                   void onRefreshSchools({ q: query, status: e.target.value, plan: planFilter });
                 }}
-                className="md:col-span-2 rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="md:col-span-2 rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ACTIVE">Active</option>
@@ -854,7 +854,7 @@ export function PlatformSchoolsTab({
                   setPlanFilter(e.target.value);
                   void onRefreshSchools({ q: query, status: statusFilter, plan: e.target.value });
                 }}
-                className="md:col-span-2 rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="md:col-span-2 rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <option value="ALL">All Plans</option>
                 <option value="ESSENTIAL">Essential</option>
@@ -865,7 +865,7 @@ export function PlatformSchoolsTab({
               <button
                 type="submit"
                 disabled={searching}
-                className="md:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer disabled:opacity-60"
+                className="md:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer disabled:opacity-60"
               >
                 {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
                 <span>Search ({schools.length})</span>
@@ -876,10 +876,10 @@ export function PlatformSchoolsTab({
           {/* FULL-WIDTH ALL SCHOOLS LIST */}
           {schools.length === 0 ? (
             <div className={`${CARD_SURFACE} p-10 text-center`}>
-              <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 No matching schools found
               </p>
-              <p className="mt-1 text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Adjust your search filters or provision a new school above.
               </p>
             </div>
@@ -887,7 +887,7 @@ export function PlatformSchoolsTab({
             <section className={`${CARD_SURFACE} overflow-hidden`}>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase tracking-wider text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                  <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase tracking-wider text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                     <tr>
                       <th className="px-4 py-3">School &amp; Unique ID</th>
                       <th className="px-4 py-3">Status &amp; Onboarding</th>
@@ -897,14 +897,14 @@ export function PlatformSchoolsTab({
                       <th className="px-4 py-3 text-right">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {schools.map((entry) => {
                       const studentsUsed = entry.counts.studentCount ?? entry.counts.admitted;
                       return (
                         <tr
                           key={entry.school.id}
                           onMouseEnter={() => prefetchSchoolInspect(entry.school.id)}
-                          className="hover:bg-[#FAF8FE] transition dark:hover:bg-[#1B1F3F]/60"
+                          className="hover:bg-[#F6F2FF] transition dark:hover:bg-[#162036]/60"
                         >
                           <td className="px-4 py-3.5">
                             <button
@@ -912,21 +912,21 @@ export function PlatformSchoolsTab({
                               onClick={() => onSelectSchoolId(entry.school.id)}
                               className="text-left group cursor-pointer"
                             >
-                              <p className="text-sm font-extrabold text-[#08093B] group-hover:text-[#663CF6] transition dark:text-[#F3F5FF] dark:group-hover:text-[#C4B5FD]">
+                              <p className="text-sm font-extrabold text-[#0F172A] group-hover:text-[#7A38E5] transition dark:text-[#F8FAFC] dark:group-hover:text-[#C4B5FD]">
                                 {entry.school.name}
                               </p>
                               <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]">
-                                <span className="font-mono font-bold text-[#663CF6] dark:text-[#A78BFA]">
+                                <span className="font-mono font-bold text-[#7A38E5] dark:text-[#29D8F5]">
                                   {entry.school.uniqueId || entry.school.slug}
                                 </span>
                                 {(entry.school.city || entry.school.state) && (
-                                  <span className="text-[#76799C] dark:text-[#9DA6CC]">
+                                  <span className="text-[#64748B] dark:text-[#94A3B8]">
                                     · {[entry.school.city, entry.school.state].filter(Boolean).join(", ")}
                                   </span>
                                 )}
                               </div>
                               {(entry.school.contactEmail || entry.school.contactPhone) && (
-                                <p className="mt-0.5 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                <p className="mt-0.5 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                   {[entry.school.contactEmail, entry.school.contactPhone].filter(Boolean).join(" · ")}
                                 </p>
                               )}
@@ -934,7 +934,7 @@ export function PlatformSchoolsTab({
                           </td>
                           <td className="px-4 py-3.5">
                             <SchoolStatusBadge status={entry.school.status} />
-                            <p className="mt-1 text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                            <p className="mt-1 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                               {entry.school.onboardingDone
                                 ? "Onboarding Complete"
                                 : `Onboarding Step ${entry.school.onboardingStep}`}
@@ -944,21 +944,21 @@ export function PlatformSchoolsTab({
                             <div className="flex flex-wrap items-center gap-1.5">
                               <PlanBadge plan={entry.school.plan} />
                             </div>
-                            <p className="mt-1 text-[10px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                            <p className="mt-1 text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                               {entry.school.subscriptionStatus} · {entry.school.billingCycle}
                             </p>
                           </td>
                           <td className="px-4 py-3.5">
-                            <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               {entry.counts.users} users · {studentsUsed} /{" "}
                               {entry.school.maxStudentsLimit.toLocaleString("en-IN")} students
                             </p>
-                            <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               {entry.counts.applications} apps · {entry.counts.enquiries} enquiries
                             </p>
                           </td>
                           <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                            <p className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                            <p className="font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                               {formatInrFromPaise(entry.counts.feeCollectedPaise)}
                             </p>
                             <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -969,7 +969,7 @@ export function PlatformSchoolsTab({
                             <button
                               type="button"
                               onClick={() => onSelectSchoolId(entry.school.id)}
-                              className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-2xs hover:opacity-95 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-2xs hover:opacity-95 cursor-pointer"
                             >
                               <span>View All Details</span>
                               <ArrowRight className="h-3.5 w-3.5" />
@@ -993,20 +993,20 @@ export function PlatformSchoolsTab({
               <button
                 type="button"
                 onClick={() => onSelectSchoolId(null)}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-extrabold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-extrabold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to All Schools</span>
               </button>
-              <span className="text-xs font-semibold text-[#76799C] truncate dark:text-[#9DA6CC]">
+              <span className="text-xs font-semibold text-[#64748B] truncate dark:text-[#94A3B8]">
                 Clients / Schools /{" "}
-                <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                   {selectedEntry.school.name}
                 </strong>
                 {subTab === "students" && activeStudentId && (
                   <>
                     {" / Students / "}
-                    <strong className="text-[#663CF6] dark:text-[#C4B5FD]">
+                    <strong className="text-[#7A38E5] dark:text-[#C4B5FD]">
                       {selectedStudentRecord?.studentName || activeStudentId}
                     </strong>
                   </>
@@ -1018,7 +1018,7 @@ export function PlatformSchoolsTab({
               <button
                 type="button"
                 onClick={handleExportSchoolJson}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
               >
                 <FileJson className="h-3.5 w-3.5" />
                 <span>Download Complete School Data (JSON)</span>
@@ -1028,22 +1028,22 @@ export function PlatformSchoolsTab({
 
           <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-5`}>
             {/* School Identity Hero Banner */}
-            <div className="rounded-[18px] border border-[#DDD6FE] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#141731] dark:to-[#112038]">
+            <div className="rounded-[18px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#4F27E8] text-white shadow-xs">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-white shadow-xs">
                       <Building2 className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg sm:text-xl font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                        <h3 className="text-lg sm:text-xl font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                           {selectedEntry.school.name}
                         </h3>
                         <SchoolStatusBadge status={selectedEntry.school.status} />
                         <PlanBadge plan={selectedEntry.school.plan} />
                       </div>
-                      <p className="text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {selectedEntry.school.category || "School"} ·{" "}
                         {selectedEntry.school.affiliationBoard || "Board Unspecified"} · Onboarded{" "}
                         {formatDateShort(selectedEntry.school.createdAt)} · Slug: /
@@ -1053,7 +1053,7 @@ export function PlatformSchoolsTab({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#EDE7FF] px-2.5 py-1 font-mono font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#F6F2FF] px-2.5 py-1 font-mono font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <KeyRound className="h-3 w-3" />
                       <span>{selectedEntry.school.uniqueId || "N/A"}</span>
                     </span>
@@ -1063,7 +1063,7 @@ export function PlatformSchoolsTab({
                         onClick={() =>
                           handleCopy(selectedEntry.school.id, selectedEntry.school.uniqueId!)
                         }
-                        className="inline-flex items-center gap-1 rounded-[8px] border border-[#D6DBF0] bg-white px-2 py-1 font-bold text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                        className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 font-bold text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                       >
                         {copiedId === selectedEntry.school.id ? (
                           <Check className="h-3 w-3 text-emerald-600" />
@@ -1073,8 +1073,8 @@ export function PlatformSchoolsTab({
                         <span>{copiedId === selectedEntry.school.id ? "Copied" : "Copy ID"}</span>
                       </button>
                     )}
-                    <span className="inline-flex items-center gap-1 text-[#4D5072] dark:text-[#9DA6CC]">
-                      <MapPin className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <span className="inline-flex items-center gap-1 text-[#475569] dark:text-[#94A3B8]">
+                      <MapPin className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" />
                       <span>
                         {[
                           selectedEntry.school.addressLine,
@@ -1087,14 +1087,14 @@ export function PlatformSchoolsTab({
                       </span>
                     </span>
                     {selectedEntry.school.contactPhone && (
-                      <span className="inline-flex items-center gap-1 text-[#4D5072] dark:text-[#9DA6CC]">
-                        <Phone className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" />
+                      <span className="inline-flex items-center gap-1 text-[#475569] dark:text-[#94A3B8]">
+                        <Phone className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" />
                         <span>{selectedEntry.school.contactPhone}</span>
                       </span>
                     )}
                     {selectedEntry.school.contactEmail && (
-                      <span className="inline-flex items-center gap-1 text-[#4D5072] dark:text-[#9DA6CC]">
-                        <Mail className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" />
+                      <span className="inline-flex items-center gap-1 text-[#475569] dark:text-[#94A3B8]">
+                        <Mail className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" />
                         <span>{selectedEntry.school.contactEmail}</span>
                       </span>
                     )}
@@ -1104,7 +1104,7 @@ export function PlatformSchoolsTab({
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     href={`/${selectedEntry.school.slug}` as Route}
-                    className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95"
+                    className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95"
                   >
                     <span>Open School Portal</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -1115,74 +1115,74 @@ export function PlatformSchoolsTab({
 
             {/* 6-Card School KPI & Subscription Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Total Users
                 </p>
-                <p className="mt-0.5 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-0.5 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {schoolUsers.length || selectedEntry.counts.users}
                 </p>
-                <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                   {staffUsedCount} staff / {selectedEntry.school.maxStaffLimit} cap
                 </p>
               </div>
 
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Students
                 </p>
-                <p className="mt-0.5 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-0.5 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {studentUsedCount}
                 </p>
-                <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                   of {selectedEntry.school.maxStudentsLimit.toLocaleString("en-IN")} seats
                 </p>
               </div>
 
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Applications
                 </p>
-                <p className="mt-0.5 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-0.5 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {selectedEntry.counts.applications}
                 </p>
-                <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                   {selectedEntry.counts.enquiries} enquiries
                 </p>
               </div>
 
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Student Fees
                 </p>
-                <p className="mt-0.5 text-lg font-black text-[#663CF6] dark:text-[#C4B5FD]">
+                <p className="mt-0.5 text-lg font-black text-[#7A38E5] dark:text-[#C4B5FD]">
                   {formatInrFromPaise(selectedEntry.counts.feeCollectedPaise)}
                 </p>
-                <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                   {selectedEntry.counts.admitted} admitted
                 </p>
               </div>
 
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Subscription
                 </p>
-                <p className="mt-0.5 text-sm font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="mt-0.5 text-sm font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   {selectedPlanCatalog?.name}
                 </p>
-                <p className="text-[10px] font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                <p className="text-[10px] font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                   {selectedEntry.school.subscriptionStatus} · {selectedEntry.school.billingCycle}
                 </p>
               </div>
 
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   SaaS Billed
                 </p>
                 <p className="mt-0.5 text-lg font-black text-emerald-600 dark:text-emerald-400">
                   {formatInrFromPaise(selectedEntry.counts.saasBilledPaise)}
                 </p>
-                <p className="text-[10px] text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                <p className="text-[10px] text-[#475569] truncate dark:text-[#94A3B8]">
                   {selectedEntry.school.trialEndsAt
                     ? `Trial: ${formatDateShort(selectedEntry.school.trialEndsAt)}`
                     : "Active term"}
@@ -1203,7 +1203,7 @@ export function PlatformSchoolsTab({
             )}
 
             {/* Sub-tabs */}
-            <div className="flex flex-wrap gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-1 dark:border-[#272B4D] dark:bg-[#10142C]">
+            <div className="flex flex-wrap gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-1 dark:border-[#1E293B] dark:bg-[#0B1222]">
               {(
                 [
                   { id: "all", label: "All Details", icon: Layers },
@@ -1228,8 +1228,8 @@ export function PlatformSchoolsTab({
                     onClick={() => setSubTab(t.id)}
                     className={`inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       active
-                        ? "bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] text-white shadow-2xs"
-                        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                        ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-2xs"
+                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1243,50 +1243,50 @@ export function PlatformSchoolsTab({
             {subTab === "all" && (
               <div className="space-y-6">
                 {/* 1. Complete School Profile & Configuration */}
-                <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-black text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-                      <Building2 className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+                      <Building2 className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                       <span>Complete School Profile &amp; Contact Information</span>
                     </h4>
                     <button
                       type="button"
                       onClick={() => setSubTab("profile")}
-                      className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Edit Profile &amp; Lifecycle →
                     </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">School Code / Slug</p>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">School Code / Slug</p>
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedEntry.school.code || "—"} · /{selectedEntry.school.slug}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Website</p>
-                      <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Website</p>
+                      <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {selectedEntry.school.website || "Not specified"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Onboarding Stage</p>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Onboarding Stage</p>
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedEntry.school.onboardingDone
                           ? "Completed"
                           : `Step ${selectedEntry.school.onboardingStep}`}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Country</p>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Country</p>
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedEntry.school.country || "IN"}
                       </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Full Address</p>
-                      <p className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Full Address</p>
+                      <p className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {[
                           selectedEntry.school.addressLine,
                           selectedEntry.school.city,
@@ -1298,8 +1298,8 @@ export function PlatformSchoolsTab({
                       </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Internal Company Notes / Suspension</p>
-                      <p className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Internal Company Notes / Suspension</p>
+                      <p className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedEntry.school.suspendedReason
                           ? `Suspended: ${selectedEntry.school.suspendedReason}`
                           : selectedEntry.school.internalNotes || "None"}
@@ -1309,10 +1309,10 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 2. Complete Subscription, Modules & SaaS Invoices */}
-                <div className="rounded-[16px] border border-[#DDD6FE] bg-[#FAF8FE] p-4 sm:p-5 space-y-4 dark:border-[#322960] dark:bg-[#10142C]">
+                <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF] p-4 sm:p-5 space-y-4 dark:border-[#322960] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-black text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-                      <CreditCard className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+                      <CreditCard className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                       <span>
                         Active Subscription: {selectedPlanCatalog?.name} ({selectedEntry.school.billingCycle})
                       </span>
@@ -1320,37 +1320,37 @@ export function PlatformSchoolsTab({
                     <button
                       type="button"
                       onClick={() => setSubTab("plan")}
-                      className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Manage Plan &amp; Modules →
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-3 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Pricing &amp; Status</p>
-                      <p className="mt-1 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Pricing &amp; Status</p>
+                      <p className="mt-1 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedEntry.school.billingCycle === "YEARLY"
                           ? `${formatInrFromPaise(selectedPlanCatalog?.yearlyTotalPaise ?? 0)} / yr`
                           : `${formatInrFromPaise(selectedPlanCatalog?.monthlyPaise ?? 0)} / mo`}
                       </p>
-                      <p className="text-[10px] text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                         Status: {selectedEntry.school.subscriptionStatus}
                         {selectedEntry.school.trialEndsAt
                           ? ` · Trial Ends ${formatDateShort(selectedEntry.school.trialEndsAt)}`
                           : ""}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
                       <div className="flex justify-between text-[11px] font-bold">
                         <span>Student Seat Utilization</span>
                         <span>
                           {studentUsedCount} / {selectedEntry.school.maxStudentsLimit}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#EDE7FF] overflow-hidden dark:bg-[#251D4A]">
+                      <div className="h-2 rounded-full bg-[#F6F2FF] overflow-hidden dark:bg-[#1D1538]">
                         <div
-                          className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#663CF6]"
+                          className="h-full bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5]"
                           style={{
                             width: `${Math.min(
                               100,
@@ -1363,14 +1363,14 @@ export function PlatformSchoolsTab({
                         />
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
                       <div className="flex justify-between text-[11px] font-bold">
                         <span>Staff Seat Utilization</span>
                         <span>
                           {staffUsedCount} / {selectedEntry.school.maxStaffLimit}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#E6F4FE] overflow-hidden dark:bg-[#10243D]">
+                      <div className="h-2 rounded-full bg-[#EFFAFF] overflow-hidden dark:bg-[#0A2236]">
                         <div
                           className="h-full bg-[#0EA5E9]"
                           style={{
@@ -1406,12 +1406,12 @@ export function PlatformSchoolsTab({
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       SaaS Subscription Invoices ({schoolData?.saasInvoices?.length ?? 0})
                     </p>
-                    <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]">
+                    <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                        <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                           <tr>
                             <th className="px-3 py-2">Invoice #</th>
                             <th className="px-3 py-2">Plan &amp; Cycle</th>
@@ -1420,17 +1420,17 @@ export function PlatformSchoolsTab({
                             <th className="px-3 py-2">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                        <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                           {!schoolData?.saasInvoices || schoolData.saasInvoices.length === 0 ? (
                             <tr>
-                              <td colSpan={5} className="px-4 py-4 text-center text-[#76799C] dark:text-[#9DA6CC]">
+                              <td colSpan={5} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                                 No SaaS subscription invoices issued yet.
                               </td>
                             </tr>
                           ) : (
                             schoolData.saasInvoices.map((inv) => (
                               <tr key={inv.id}>
-                                <td className="px-3 py-2 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                                <td className="px-3 py-2 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                   {inv.invoiceNumber}
                                 </td>
                                 <td className="px-3 py-2">{SAAS_PLAN_CATALOG[inv.plan]?.name} · {inv.billingCycle}</td>
@@ -1449,41 +1449,41 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 3. All Users & Accounts Summary */}
-                <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-black text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-                      <Users className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+                      <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                       <span>All School Users ({schoolUsers.length})</span>
                     </h4>
                     <button
                       type="button"
                       onClick={() => setSubTab("users")}
-                      className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Manage / Create Users →
                     </button>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Admins / Principals</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.admins}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Admins / Principals</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.admins}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Teachers / Staff</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.staff}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Teachers / Staff</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.staff}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Parents</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.parents}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Parents</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.parents}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-white p-2.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Student Logins</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.students}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Student Logins</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.students}</p>
                     </div>
                   </div>
-                  <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]">
+                  <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
                     <table className="w-full text-left text-xs border-collapse">
-                      <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                      <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                         <tr>
                           <th className="px-3 py-2">User</th>
                           <th className="px-3 py-2">Email &amp; Phone</th>
@@ -1493,24 +1493,24 @@ export function PlatformSchoolsTab({
                           <th className="px-3 py-2 text-center">Sessions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                      <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                         {loadingUsers && schoolUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#76799C]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
                               Loading users...
                             </td>
                           </tr>
                         ) : schoolUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#76799C]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
                               No users registered for this school yet.
                             </td>
                           </tr>
                         ) : (
                           schoolUsers.map((u) => (
                             <tr key={u.id}>
-                              <td className="px-3 py-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">{u.name}</td>
-                              <td className="px-3 py-2 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                              <td className="px-3 py-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{u.name}</td>
+                              <td className="px-3 py-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                 {u.email || "—"} · {u.phone || "—"}
                               </td>
                               <td className="px-3 py-2 font-bold">{u.role}</td>
@@ -1529,23 +1529,23 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 4. Students & Parents Complete Directory */}
-                <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-black text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-                      <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+                      <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                       <span>Students &amp; Parents Directory ({schoolData?.applications.length ?? 0})</span>
                     </h4>
                     <button
                       type="button"
                       onClick={() => setSubTab("students")}
-                      className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       Filter &amp; Export Students →
                     </button>
                   </div>
-                  <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]">
+                  <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
                     <table className="w-full text-left text-xs border-collapse">
-                      <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                      <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                         <tr>
                           <th className="px-3 py-2">Student Details</th>
                           <th className="px-3 py-2">Class &amp; Session</th>
@@ -1555,16 +1555,16 @@ export function PlatformSchoolsTab({
                           <th className="px-3 py-2 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                      <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                         {loadingData ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-5 text-center text-[#76799C]">
+                            <td colSpan={6} className="px-4 py-5 text-center text-[#64748B]">
                               Loading student &amp; parent records...
                             </td>
                           </tr>
                         ) : !schoolData?.applications || schoolData.applications.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-5 text-center text-[#76799C]">
+                            <td colSpan={6} className="px-4 py-5 text-center text-[#64748B]">
                               No student or guardian records recorded for this school yet.
                             </td>
                           </tr>
@@ -1572,41 +1572,41 @@ export function PlatformSchoolsTab({
                           schoolData.applications.map((a) => {
                             const ledger = ledgerByApplicationId.get(a.id);
                             return (
-                              <tr key={a.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B1F3F]/50">
+                              <tr key={a.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/50">
                                 <td className="px-3 py-2.5">
                                   <button
                                     type="button"
                                     onClick={() => setActiveStudentId(a.id)}
-                                    className="text-left font-extrabold text-[#08093B] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                                    className="text-left font-extrabold text-[#0F172A] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                                   >
                                     {a.studentName}
                                   </button>
-                                  <p className="font-mono text-[10px] text-[#663CF6] dark:text-[#C4B5FD]">
+                                  <p className="font-mono text-[10px] text-[#7A38E5] dark:text-[#C4B5FD]">
                                     {a.admissionNumber || a.applicationCode}
                                   </p>
                                   {(a.gender || a.dateOfBirth || a.bloodGroup) && (
-                                    <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                       {[a.gender, a.dateOfBirth, a.bloodGroup].filter(Boolean).join(" · ")}
                                     </p>
                                   )}
                                 </td>
                                 <td className="px-3 py-2.5">
                                   <p className="font-bold">{a.gradeApplied}</p>
-                                  <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">AY {a.academicYear}</p>
+                                  <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">AY {a.academicYear}</p>
                                 </td>
                                 <td className="px-3 py-2.5">
-                                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                  <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                     {a.guardianName}{" "}
-                                    <span className="font-normal text-[#76799C] dark:text-[#9DA6CC]">
+                                    <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">
                                       ({a.guardianRelation || "Parent"})
                                     </span>
                                   </p>
-                                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                     {a.guardianPhone}
                                     {a.guardianEmail ? ` · ${a.guardianEmail}` : ""}
                                   </p>
                                   {(a.fatherName || a.motherName) && (
-                                    <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                       {a.fatherName ? `F: ${a.fatherName}` : ""}
                                       {a.fatherName && a.motherName ? " · " : ""}
                                       {a.motherName ? `M: ${a.motherName}` : ""}
@@ -1614,8 +1614,8 @@ export function PlatformSchoolsTab({
                                   )}
                                 </td>
                                 <td className="px-3 py-2.5">
-                                  <span className="font-bold text-[#663CF6] dark:text-[#CBB8FF]">{a.status}</span>
-                                  <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{a.enrollmentStatus}</p>
+                                  <span className="font-bold text-[#7A38E5] dark:text-[#D8C8FE]">{a.status}</span>
+                                  <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{a.enrollmentStatus}</p>
                                 </td>
                                 <td className="px-3 py-2.5 text-right whitespace-nowrap">
                                   {ledger ? (
@@ -1628,14 +1628,14 @@ export function PlatformSchoolsTab({
                                       </p>
                                     </div>
                                   ) : (
-                                    <span className="text-[10px] text-[#76799C]">No ledger</span>
+                                    <span className="text-[10px] text-[#64748B]">No ledger</span>
                                   )}
                                 </td>
                                 <td className="px-3 py-2.5 text-right whitespace-nowrap">
                                   <button
                                     type="button"
                                     onClick={() => setActiveStudentId(a.id)}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#D6DBF0] bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                                   >
                                     <span>View Student</span>
                                     <ArrowRight className="h-3 w-3" />
@@ -1652,20 +1652,20 @@ export function PlatformSchoolsTab({
 
                 {/* 5. Enquiries, Fee Receipts, Support & Audit Summary */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+                  <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         Admissions Enquiries ({schoolData?.enquiries.length ?? 0}) &amp; Fee Receipts ({schoolData?.feePayments.length ?? 0})
                       </h4>
                       <button
                         type="button"
                         onClick={() => setSubTab("fees")}
-                        className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                        className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                       >
                         Open Fee Ledgers →
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       AY: {String(schoolData?.settings?.currentAcademicYear || "—")} · Prefix:{" "}
                       {String(schoolData?.settings?.applicationPrefix || "APP")} · Ledgers:{" "}
                       {schoolData?.feeLedgers.length ?? 0}
@@ -1675,10 +1675,10 @@ export function PlatformSchoolsTab({
                         {schoolData.feePayments.slice(0, 5).map((p) => (
                           <div
                             key={p.id}
-                            className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-3 py-1.5 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                           >
                             <span>
-                              <strong className="font-mono text-[#663CF6] dark:text-[#C4B5FD]">{p.receiptNumber}</strong>{" "}
+                              <strong className="font-mono text-[#7A38E5] dark:text-[#C4B5FD]">{p.receiptNumber}</strong>{" "}
                               · {p.studentName} ({p.feeHead})
                             </span>
                             <span className="font-bold text-emerald-600 dark:text-emerald-300">
@@ -1688,27 +1688,27 @@ export function PlatformSchoolsTab({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         No student fee payment receipts recorded yet.
                       </p>
                     )}
                   </div>
 
-                  <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+                  <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         Audit Trail ({schoolAuditLogs.length}) &amp; Support Tickets ({schoolData?.supportTickets?.length ?? 0})
                       </h4>
                       <button
                         type="button"
                         onClick={() => setSubTab("audit")}
-                        className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                        className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                       >
                         Open Audit &amp; Support →
                       </button>
                     </div>
                     {schoolAuditLogs.length === 0 && (!schoolData?.supportTickets || schoolData.supportTickets.length === 0) ? (
-                      <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         No audit logs or support tickets recorded for this school yet.
                       </p>
                     ) : (
@@ -1716,10 +1716,10 @@ export function PlatformSchoolsTab({
                         {schoolAuditLogs.slice(0, 4).map((log) => (
                           <div
                             key={log.id}
-                            className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-3 py-1.5 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                           >
-                            <span className="font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">{log.action}</span>
-                            <span className="text-[#76799C] dark:text-[#9DA6CC]">
+                            <span className="font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">{log.action}</span>
+                            <span className="text-[#64748B] dark:text-[#94A3B8]">
                               {log.actorName || "System"} · {formatDateShort(log.createdAt)}
                             </span>
                           </div>
@@ -1727,7 +1727,7 @@ export function PlatformSchoolsTab({
                         {(schoolData?.supportTickets ?? []).slice(0, 3).map((t) => (
                           <div
                             key={t.id}
-                            className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-3 py-1.5 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                           >
                             <span>
                               <strong className="font-mono">{t.referenceCode}</strong> · {t.subject}
@@ -1752,7 +1752,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1761,7 +1761,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editCode}
                         onChange={(e) => setEditCode(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1770,7 +1770,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editBoard}
                         onChange={(e) => setEditBoard(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1779,7 +1779,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editCategory}
                         onChange={(e) => setEditCategory(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1788,7 +1788,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editPhone}
                         onChange={(e) => setEditPhone(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1797,7 +1797,7 @@ export function PlatformSchoolsTab({
                         type="email"
                         value={editEmail}
                         onChange={(e) => setEditEmail(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1807,7 +1807,7 @@ export function PlatformSchoolsTab({
                         value={editWebsite}
                         onChange={(e) => setEditWebsite(e.target.value)}
                         placeholder="https://school.edu.in"
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -1816,7 +1816,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editAddressLine}
                         onChange={(e) => setEditAddressLine(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1825,7 +1825,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editCity}
                         onChange={(e) => setEditCity(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1834,7 +1834,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editState}
                         onChange={(e) => setEditState(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1843,7 +1843,7 @@ export function PlatformSchoolsTab({
                         type="text"
                         value={editPinCode}
                         onChange={(e) => setEditPinCode(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -1852,7 +1852,7 @@ export function PlatformSchoolsTab({
                         type="date"
                         value={editTrialEnds}
                         onChange={(e) => setEditTrialEnds(e.target.value)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -1862,7 +1862,7 @@ export function PlatformSchoolsTab({
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
                         placeholder="Account manager notes, onboarding status, custom SLA..."
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                   </div>
@@ -1891,7 +1891,7 @@ export function PlatformSchoolsTab({
                           "School profile updated.",
                         )
                       }
-                      className="rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                      className="rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
                     >
                       Save School Profile
                     </button>
@@ -1945,7 +1945,7 @@ export function PlatformSchoolsTab({
                         value={suspendReasonInput}
                         onChange={(e) => setSuspendReasonInput(e.target.value)}
                         placeholder="Reason for suspension (e.g., overdue invoice / policy review)"
-                        className="flex-1 rounded-[10px] border border-rose-200 bg-white px-3 py-1.5 text-xs dark:border-rose-800 dark:bg-[#10142C]"
+                        className="flex-1 rounded-[10px] border border-rose-200 bg-white px-3 py-1.5 text-xs dark:border-rose-800 dark:bg-[#0B1222]"
                       />
                       <button
                         type="button"
@@ -1970,7 +1970,7 @@ export function PlatformSchoolsTab({
                         value={deleteConfirmSlug}
                         onChange={(e) => setDeleteConfirmSlug(e.target.value)}
                         placeholder={`Type "${selectedEntry.school.slug}" to permanently delete`}
-                        className="flex-1 rounded-[10px] border border-rose-200 bg-white px-3 py-1.5 text-xs font-mono dark:border-rose-800 dark:bg-[#10142C]"
+                        className="flex-1 rounded-[10px] border border-rose-200 bg-white px-3 py-1.5 text-xs font-mono dark:border-rose-800 dark:bg-[#0B1222]"
                       />
                       <button
                         type="button"
@@ -1990,17 +1990,17 @@ export function PlatformSchoolsTab({
               {subTab === "plan" && (
                 <div className="space-y-5">
                   {/* Current Subscription & Seat Utilization Card */}
-                  <div className="rounded-[16px] border border-[#DDD6FE] bg-[#FAF8FE] p-4 space-y-4 dark:border-[#322960] dark:bg-[#10142C]">
+                  <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF] p-4 space-y-4 dark:border-[#322960] dark:bg-[#0B1222]">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                           <CreditCard className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                             Active Subscription: {selectedPlanCatalog?.name} ({selectedEntry.school.billingCycle})
                           </p>
-                          <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             Rate:{" "}
                             {selectedEntry.school.billingCycle === "YEARLY"
                               ? `${formatInrFromPaise(selectedPlanCatalog?.yearlyTotalPaise ?? 0)} / yr`
@@ -2019,16 +2019,16 @@ export function PlatformSchoolsTab({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="rounded-xl border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
+                      <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
                         <div className="flex justify-between text-[11px] font-bold">
                           <span>Student Seat Utilization</span>
                           <span>
                             {studentUsedCount} / {selectedEntry.school.maxStudentsLimit}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#EDE7FF] overflow-hidden dark:bg-[#251D4A]">
+                        <div className="h-2 rounded-full bg-[#F6F2FF] overflow-hidden dark:bg-[#1D1538]">
                           <div
-                            className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#663CF6]"
+                            className="h-full bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5]"
                             style={{
                               width: `${Math.min(
                                 100,
@@ -2042,14 +2042,14 @@ export function PlatformSchoolsTab({
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
+                      <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
                         <div className="flex justify-between text-[11px] font-bold">
                           <span>Staff Seat Utilization</span>
                           <span>
                             {staffUsedCount} / {selectedEntry.school.maxStaffLimit}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#E6F4FE] overflow-hidden dark:bg-[#10243D]">
+                        <div className="h-2 rounded-full bg-[#EFFAFF] overflow-hidden dark:bg-[#0A2236]">
                           <div
                             className="h-full bg-[#0EA5E9]"
                             style={{
@@ -2079,7 +2079,7 @@ export function PlatformSchoolsTab({
                           setMaxStudentsVal(SAAS_PLAN_CATALOG[nextPlan].defaultMaxStudents);
                           setMaxStaffVal(SAAS_PLAN_CATALOG[nextPlan].defaultMaxStaff);
                         }}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <option value="ESSENTIAL">Essential (₹1,999/mo)</option>
                         <option value="PROFESSIONAL">Professional (₹3,999/mo)</option>
@@ -2092,7 +2092,7 @@ export function PlatformSchoolsTab({
                       <select
                         value={billingCycleVal}
                         onChange={(e) => setBillingCycleVal(e.target.value as SaaSBillingCycleValue)}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <option value="MONTHLY">Monthly</option>
                         <option value="YEARLY">Yearly</option>
@@ -2105,7 +2105,7 @@ export function PlatformSchoolsTab({
                         onChange={(e) =>
                           setSubStatusVal(e.target.value as SaaSSubscriptionStatusValue)
                         }
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       >
                         <option value="TRIALING">Trialing</option>
                         <option value="ACTIVE">Active</option>
@@ -2120,7 +2120,7 @@ export function PlatformSchoolsTab({
                         min={10}
                         value={maxStudentsVal}
                         onChange={(e) => setMaxStudentsVal(Math.max(10, Number(e.target.value) || 500))}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                     <div>
@@ -2130,13 +2130,13 @@ export function PlatformSchoolsTab({
                         min={1}
                         value={maxStaffVal}
                         onChange={(e) => setMaxStaffVal(Math.max(1, Number(e.target.value) || 50))}
-                        className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-xs font-extrabold text-[#08093B] mb-2 dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] mb-2 dark:text-[#F8FAFC]">
                       Per-School Feature Modules
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2147,15 +2147,15 @@ export function PlatformSchoolsTab({
                             key={item.key}
                             className={`flex items-start justify-between gap-2 rounded-[12px] border p-3 cursor-pointer ${
                               enabled
-                                ? "border-[#663CF6] bg-[#FAF8FE] dark:border-[#8B5CF6] dark:bg-[#1D1940]"
-                                : "border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#10142C]"
+                                ? "border-[#7A38E5] bg-[#F6F2FF] dark:border-[#1FA2FF] dark:bg-[#1D1538]"
+                                : "border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0B1222]"
                             }`}
                           >
                             <div>
-                              <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 {item.label}
                               </p>
-                              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                 {item.desc}
                               </p>
                             </div>
@@ -2165,7 +2165,7 @@ export function PlatformSchoolsTab({
                               onChange={(e) =>
                                 setModulesVal((prev) => ({ ...prev, [item.key]: e.target.checked }))
                               }
-                              className="mt-0.5 h-4 w-4 accent-[#663CF6]"
+                              className="mt-0.5 h-4 w-4 accent-[#7A38E5]"
                             />
                           </label>
                         );
@@ -2189,19 +2189,19 @@ export function PlatformSchoolsTab({
                         `Updated SaaS plan & modules for ${selectedEntry.school.name}.`,
                       )
                     }
-                    className="rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                    className="rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                   >
                     Save Plan, Quotas &amp; Feature Flags
                   </button>
 
                   {/* School SaaS Subscription Invoices History */}
-                  <div className="space-y-2.5 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <div className="space-y-2.5 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       SaaS Subscription Invoices ({schoolData?.saasInvoices?.length ?? 0})
                     </p>
-                    <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                    <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                        <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                           <tr>
                             <th className="px-3 py-2">Invoice #</th>
                             <th className="px-3 py-2">Plan &amp; Cycle</th>
@@ -2211,17 +2211,17 @@ export function PlatformSchoolsTab({
                             <th className="px-3 py-2">Payment</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                        <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                           {!schoolData?.saasInvoices || schoolData.saasInvoices.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="px-4 py-5 text-center text-[#76799C] dark:text-[#9DA6CC]">
+                              <td colSpan={6} className="px-4 py-5 text-center text-[#64748B] dark:text-[#94A3B8]">
                                 No SaaS subscription invoices issued for this school yet.
                               </td>
                             </tr>
                           ) : (
                             schoolData.saasInvoices.map((inv) => (
                               <tr key={inv.id}>
-                                <td className="px-3 py-2 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                                <td className="px-3 py-2 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                   {inv.invoiceNumber}
                                 </td>
                                 <td className="px-3 py-2">
@@ -2234,7 +2234,7 @@ export function PlatformSchoolsTab({
                                   {formatInrFromPaise(inv.amountPaise)}
                                 </td>
                                 <td className="px-3 py-2 font-bold">{inv.status}</td>
-                                <td className="px-3 py-2 text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                                <td className="px-3 py-2 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                   {inv.paymentMode || "—"} {inv.paidAt ? `(${formatDateShort(inv.paidAt)})` : ""}
                                 </td>
                               </tr>
@@ -2252,31 +2252,31 @@ export function PlatformSchoolsTab({
                 <div className="space-y-4">
                   {/* Role Summary Chips */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Admins / Principals</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.admins}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Admins / Principals</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.admins}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Teachers / Staff</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.staff}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Teachers / Staff</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.staff}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Parents</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.parents}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Parents</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.parents}</p>
                     </div>
-                    <div className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-                      <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Student Logins</p>
-                      <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">{userBreakdown.students}</p>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                      <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Student Logins</p>
+                      <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">{userBreakdown.students}</p>
                     </div>
                   </div>
 
                   {/* Add User Form */}
                   <form
                     onSubmit={handleCreateSchoolUser}
-                    className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 space-y-2.5 dark:border-[#272B4D] dark:bg-[#10142C]"
+                    className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 space-y-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
-                    <p className="text-xs font-extrabold text-[#08093B] flex items-center gap-1.5 dark:text-[#F3F5FF]">
-                      <UserPlus className="h-3.5 w-3.5 text-[#663CF6]" />
+                    <p className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5 dark:text-[#F8FAFC]">
+                      <UserPlus className="h-3.5 w-3.5 text-[#7A38E5]" />
                       <span>Add User Account to {selectedEntry.school.name}</span>
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -2286,14 +2286,14 @@ export function PlatformSchoolsTab({
                         value={newUserName}
                         onChange={(e) => setNewUserName(e.target.value)}
                         placeholder="Full Name *"
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                       />
                       <input
                         type="email"
                         value={newUserEmail}
                         onChange={(e) => setNewUserEmail(e.target.value)}
                         placeholder="Email"
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                       />
                       <input
                         type="tel"
@@ -2301,7 +2301,7 @@ export function PlatformSchoolsTab({
                         value={newUserPhone}
                         onChange={(e) => setNewUserPhone(e.target.value)}
                         placeholder="Phone *"
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                       />
                       <input
                         type="password"
@@ -2310,13 +2310,13 @@ export function PlatformSchoolsTab({
                         value={newUserPassword}
                         onChange={(e) => setNewUserPassword(e.target.value)}
                         placeholder="Password (8+ chars)"
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                       />
                       <div className="flex gap-1.5">
                         <select
                           value={newUserRole}
                           onChange={(e) => setNewUserRole(e.target.value)}
-                          className="flex-1 rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#141731]"
+                          className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#0F172A]"
                         >
                           <option value="PRINCIPAL">Principal</option>
                           <option value="SCHOOL_ADMIN">Admin</option>
@@ -2329,7 +2329,7 @@ export function PlatformSchoolsTab({
                         <button
                           type="submit"
                           disabled={creatingUser}
-                          className="rounded-lg bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                          className="rounded-lg bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                         >
                           Add
                         </button>
@@ -2355,8 +2355,8 @@ export function PlatformSchoolsTab({
                           onClick={() => setUserRoleFilter(rf.id)}
                           className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold cursor-pointer ${
                             userRoleFilter === rf.id
-                              ? "bg-[#663CF6] text-white"
-                              : "border border-[#D6DBF0] bg-white text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                              ? "bg-[#7A38E5] text-white"
+                              : "border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                           }`}
                         >
                           {rf.label}
@@ -2370,7 +2370,7 @@ export function PlatformSchoolsTab({
                         value={userSearch}
                         onChange={(e) => setUserSearch(e.target.value)}
                         placeholder="Filter users..."
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                       <button
                         type="button"
@@ -2390,7 +2390,7 @@ export function PlatformSchoolsTab({
                             ]),
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2.5 py-1 text-[11px] font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#C4B5FD]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
                       >
                         <Download className="h-3 w-3" />
                         <span>Export</span>
@@ -2399,11 +2399,11 @@ export function PlatformSchoolsTab({
                   </div>
 
                   {loadingUsers ? (
-                    <div className="py-6 text-center text-xs text-[#76799C]">Loading users...</div>
+                    <div className="py-6 text-center text-xs text-[#64748B]">Loading users...</div>
                   ) : (
-                    <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                    <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                        <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                           <tr>
                             <th className="px-3 py-2">User &amp; Contact</th>
                             <th className="px-3 py-2">Verification</th>
@@ -2414,12 +2414,12 @@ export function PlatformSchoolsTab({
                             <th className="px-3 py-2 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                        <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                           {filteredUsers.map((u) => (
                             <tr key={u.id}>
                               <td className="px-3 py-2">
-                                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{u.name}</p>
-                                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{u.name}</p>
+                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                   {u.email || "—"} · {u.phone || "—"}
                                 </p>
                               </td>
@@ -2446,7 +2446,7 @@ export function PlatformSchoolsTab({
                                       `Updated ${u.name} role to ${e.target.value}.`,
                                     )
                                   }
-                                  className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                                  className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                                 >
                                   {[
                                     "SCHOOL_ADMIN",
@@ -2474,7 +2474,7 @@ export function PlatformSchoolsTab({
                                       `Updated ${u.name} status to ${e.target.value}.`,
                                     )
                                   }
-                                  className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                                  className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                                 >
                                   <option value="ACTIVE">ACTIVE</option>
                                   <option value="SUSPENDED">SUSPENDED</option>
@@ -2485,7 +2485,7 @@ export function PlatformSchoolsTab({
                               <td className="px-3 py-2 text-center font-bold">
                                 {u.activeSessionCount ?? 0}
                               </td>
-                              <td className="px-3 py-2 whitespace-nowrap text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                              <td className="px-3 py-2 whitespace-nowrap text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                 {formatDateShort(u.createdAt)}
                               </td>
                               <td className="px-3 py-2 text-right space-x-1.5 whitespace-nowrap">
@@ -2513,7 +2513,7 @@ export function PlatformSchoolsTab({
                                       `Revoked all active sessions for ${u.name}.`,
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 rounded border border-[#CAD0EB] px-2 py-1 text-[10px] font-bold text-[#4D5072] hover:border-rose-400 hover:text-rose-600 cursor-pointer dark:border-[#343B6B] dark:text-[#C5CCF0]"
+                                  className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] px-2 py-1 text-[10px] font-bold text-[#475569] hover:border-rose-400 hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0]"
                                 >
                                   <Lock className="h-3 w-3" />
                                   <span>Revoke</span>
@@ -2538,7 +2538,7 @@ export function PlatformSchoolsTab({
                     if (studentSuiteData && matchedSuiteStu) {
                       return (
                         <div className="space-y-4">
-                          <div className="rounded-[18px] border border-[#DDD6FE] bg-[#FAF8FE]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#10142C]/80">
+                          <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                             <StudentManagementWorkspace
                               mode="platform"
                               schoolId={selectedEntry.school.id}
@@ -2572,7 +2572,7 @@ export function PlatformSchoolsTab({
                       <button
                         type="button"
                         onClick={() => setActiveStudentId(null)}
-                        className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-extrabold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                        className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-extrabold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         <span>Back to Students List</span>
@@ -2603,7 +2603,7 @@ export function PlatformSchoolsTab({
                             link.remove();
                             URL.revokeObjectURL(url);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                         >
                           <FileJson className="h-3.5 w-3.5" />
                           <span>Download Student Dossier (JSON)</span>
@@ -2612,15 +2612,15 @@ export function PlatformSchoolsTab({
                     </div>
 
                     {loadingData && !selectedStudentRecord ? (
-                      <div className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                      <div className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         Loading complete student &amp; parent profile...
                       </div>
                     ) : !selectedStudentRecord ? (
-                      <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-8 text-center space-y-2 dark:border-[#272B4D] dark:bg-[#10142C]">
-                        <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-8 text-center space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                        <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Student record not found
                         </p>
-                        <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                           No admission or student profile matched &ldquo;{activeStudentId}&rdquo; in {selectedEntry.school.name}.
                         </p>
                       </div>
@@ -2640,25 +2640,25 @@ export function PlatformSchoolsTab({
                         return (
                           <div className="space-y-4">
                             {/* Student Identity Hero */}
-                            <div className="rounded-[16px] border border-[#DDD6FE] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#141731] dark:to-[#112038]">
+                            <div className="rounded-[16px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 <div className="space-y-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#4F27E8] text-white">
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-white">
                                       <GraduationCap className="h-4 w-4" />
                                     </span>
-                                    <h4 className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                                    <h4 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                       {st.studentName}
                                     </h4>
-                                    <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                                    <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                                       {st.status}
                                     </span>
-                                    <span className="rounded-full border border-[#D6DBF0] bg-white px-2.5 py-0.5 text-[10px] font-bold dark:border-[#343B6B] dark:bg-[#10142C]">
+                                    <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10px] font-bold dark:border-[#334155] dark:bg-[#0B1222]">
                                       {st.enrollmentStatus}
                                     </span>
                                   </div>
-                                  <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
-                                    <span className="font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                                  <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                                    <span className="font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                       {st.admissionNumber || st.applicationCode}
                                     </span>
                                     {st.admissionNumber ? ` · App ${st.applicationCode}` : ""}
@@ -2681,7 +2681,7 @@ export function PlatformSchoolsTab({
                                         `Updated ${st.studentName} status to ${e.target.value}.`,
                                       )
                                     }
-                                    className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                                    className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                                   >
                                     <option value="UNDER_REVIEW">UNDER_REVIEW</option>
                                     <option value="DOCUMENTS_PENDING">DOCUMENTS_PENDING</option>
@@ -2695,37 +2695,37 @@ export function PlatformSchoolsTab({
 
                             {/* Personal & Contact + Guardian/Parent Details */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Student Personal &amp; Contact Details
                                 </h5>
                                 <div className="grid grid-cols-2 gap-2.5">
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Gender</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Gender</p>
                                     <p className="font-bold">{st.gender || "—"}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Date of Birth</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Date of Birth</p>
                                     <p className="font-bold">{st.dateOfBirth || "—"}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Blood Group</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Blood Group</p>
                                     <p className="font-bold">{st.bloodGroup || "—"}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Nationality</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Nationality</p>
                                     <p className="font-bold">{st.nationality || "—"}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Student Email</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Student Email</p>
                                     <p className="font-semibold break-all">{String(sd.email || "—")}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Student Phone</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Student Phone</p>
                                     <p className="font-semibold">{String(sd.phone || "—")}</p>
                                   </div>
                                   <div className="col-span-2">
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Residential Address</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Residential Address</p>
                                     <p className="font-semibold">
                                       {[
                                         sAddr.addressLine1,
@@ -2739,11 +2739,11 @@ export function PlatformSchoolsTab({
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Applied On</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Applied On</p>
                                     <p className="font-semibold">{formatDateShort(st.appliedAt)}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Admitted / Verified</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Admitted / Verified</p>
                                     <p className="font-semibold">
                                       {st.admittedAt ? formatDateShort(st.admittedAt) : st.verificationStatus}
                                     </p>
@@ -2751,25 +2751,25 @@ export function PlatformSchoolsTab({
                                 </div>
                               </div>
 
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Parent, Guardian &amp; Emergency Details
                                 </h5>
                                 <div className="grid grid-cols-2 gap-2.5">
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Primary Guardian</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Primary Guardian</p>
                                     <p className="font-bold">
                                       {String(gPrimary.fullName || st.guardianName)} (
                                       {String(gPrimary.relationship || st.guardianRelation || "Parent")})
                                     </p>
-                                    <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                       {String(gPrimary.phone || st.guardianPhone)}
                                       {gPrimary.email || st.guardianEmail
                                         ? ` · ${String(gPrimary.email || st.guardianEmail)}`
                                         : ""}
                                     </p>
                                     {Boolean(gPrimary.occupation || gPrimary.annualIncome) && (
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                         {[gPrimary.occupation, gPrimary.annualIncome]
                                           .filter(Boolean)
                                           .map(String)
@@ -2778,13 +2778,13 @@ export function PlatformSchoolsTab({
                                     )}
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Secondary Guardian</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Secondary Guardian</p>
                                     {Boolean(gSecondary.fullName) ? (
                                       <>
                                         <p className="font-bold">
                                           {String(gSecondary.fullName)} ({String(gSecondary.relationship || "Guardian")})
                                         </p>
-                                        <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                           {[gSecondary.phone, gSecondary.email]
                                             .filter(Boolean)
                                             .map(String)
@@ -2802,17 +2802,17 @@ export function PlatformSchoolsTab({
                                     )}
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Emergency Contact</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Emergency Contact</p>
                                     <p className="font-bold">
                                       {String(gd.emergencyContactNumber || st.guardianPhone || "—")}
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Preferred Contact Mode</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Preferred Contact Mode</p>
                                     <p className="font-bold">{String(gd.preferredCommunicationMode || "Phone")}</p>
                                   </div>
                                   <div className="col-span-2">
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Guardian Address</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Guardian Address</p>
                                     <p className="font-semibold">
                                       {gd.sameAsStudentAddress
                                         ? "Same as student residential address"
@@ -2833,28 +2833,28 @@ export function PlatformSchoolsTab({
 
                             {/* Academic History + Fee Ledger & Receipts */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Previous School &amp; Academic History
                                 </h5>
                                 <div className="grid grid-cols-2 gap-2.5">
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Previous School</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Previous School</p>
                                     <p className="font-bold">{String(ad.previousSchoolName || st.previousSchool || "—")}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Board / Curriculum</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Board / Curriculum</p>
                                     <p className="font-bold">{String(ad.boardCurriculum || "—")}</p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Last Standard Studied</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Last Standard Studied</p>
                                     <p className="font-bold">
                                       {String(ad.lastStandardStudied || "—")}
                                       {Boolean(ad.yearOfCompletion) ? ` (${String(ad.yearOfCompletion)})` : ""}
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Marks / Percentage</p>
+                                    <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Marks / Percentage</p>
                                     <p className="font-bold">
                                       {ad.percentage !== undefined && ad.percentage !== null
                                         ? `${String(ad.percentage)}%`
@@ -2865,9 +2865,9 @@ export function PlatformSchoolsTab({
                                   </div>
                                 </div>
                                 {prevRows.length > 0 && (
-                                  <div className="overflow-x-auto rounded-lg border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]">
+                                  <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
                                     <table className="w-full text-left text-[11px]">
-                                      <thead className="bg-[#F6F5FD] text-[10px] uppercase dark:bg-[#1B1F3F]">
+                                      <thead className="bg-[#F6F2FF] text-[10px] uppercase dark:bg-[#162036]">
                                         <tr>
                                           <th className="px-2.5 py-1.5">Year</th>
                                           <th className="px-2.5 py-1.5">Class</th>
@@ -2875,7 +2875,7 @@ export function PlatformSchoolsTab({
                                           <th className="px-2.5 py-1.5 text-right">%</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                                      <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                                         {prevRows.map((pr, idx) => (
                                           <tr key={String(pr.id || idx)}>
                                             <td className="px-2.5 py-1.5">{String(pr.academicYear || "—")}</td>
@@ -2892,35 +2892,35 @@ export function PlatformSchoolsTab({
                                 )}
                               </div>
 
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Student Fee Ledger &amp; Payment Receipts
                                 </h5>
                                 {selectedStudentLedger ? (
                                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div className="rounded-lg border border-[#DFE3F5] bg-white p-2 dark:border-[#272B4D] dark:bg-[#141731]">
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">Total Fee</p>
+                                    <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Total Fee</p>
                                       <p className="font-black">{formatInrFromPaise(selectedStudentLedger.totalFeePaise)}</p>
                                     </div>
-                                    <div className="rounded-lg border border-[#DFE3F5] bg-white p-2 dark:border-[#272B4D] dark:bg-[#141731]">
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">Concession</p>
+                                    <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Concession</p>
                                       <p className="font-black">{formatInrFromPaise(selectedStudentLedger.concessionPaise)}</p>
                                     </div>
-                                    <div className="rounded-lg border border-[#DFE3F5] bg-white p-2 dark:border-[#272B4D] dark:bg-[#141731]">
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">Paid</p>
+                                    <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Paid</p>
                                       <p className="font-black text-emerald-600 dark:text-emerald-300">
                                         {formatInrFromPaise(selectedStudentLedger.paidPaise)}
                                       </p>
                                     </div>
-                                    <div className="rounded-lg border border-[#DFE3F5] bg-white p-2 dark:border-[#272B4D] dark:bg-[#141731]">
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">Outstanding</p>
+                                    <div className="rounded-lg border border-[#E2E8F0] bg-white p-2 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Outstanding</p>
                                       <p className="font-black text-amber-600 dark:text-amber-300">
                                         {formatInrFromPaise(selectedStudentLedger.outstandingPaise)}
                                       </p>
                                     </div>
                                   </div>
                                 ) : (
-                                  <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                     No fee ledger created for this student yet.
                                   </p>
                                 )}
@@ -2930,10 +2930,10 @@ export function PlatformSchoolsTab({
                                     {selectedStudentReceipts.map((p) => (
                                       <div
                                         key={p.id}
-                                        className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-3 py-1.5 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                                        className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                                       >
                                         <span>
-                                          <strong className="font-mono text-[#663CF6] dark:text-[#C4B5FD]">
+                                          <strong className="font-mono text-[#7A38E5] dark:text-[#C4B5FD]">
                                             {p.receiptNumber}
                                           </strong>{" "}
                                           · {p.feeHead} ({p.paymentMode}) · {formatDateShort(p.paymentDate)}
@@ -2950,18 +2950,18 @@ export function PlatformSchoolsTab({
 
                             {/* Documents & Linked Portal Accounts */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Documents Verification ({st.verificationStatus})
                                 </h5>
                                 {st.verificationNotes && (
-                                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                     Notes: {st.verificationNotes}
                                   </p>
                                 )}
                                 <div className="flex flex-wrap gap-1.5">
                                   {(st.documentsChecklist ?? []).length === 0 ? (
-                                    <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                                    <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                       No document checklist items recorded.
                                     </span>
                                   ) : (
@@ -2973,7 +2973,7 @@ export function PlatformSchoolsTab({
                                             ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
                                             : doc.submitted
                                               ? "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300"
-                                              : "border-[#DFE3F5] bg-white text-[#76799C] dark:border-[#272B4D] dark:bg-[#141731]"
+                                              : "border-[#E2E8F0] bg-white text-[#64748B] dark:border-[#1E293B] dark:bg-[#0F172A]"
                                         }`}
                                       >
                                         {doc.label}: {doc.verified ? "Verified" : doc.submitted ? "Submitted" : "Pending"}
@@ -2986,12 +2986,12 @@ export function PlatformSchoolsTab({
                                     {(st.uploadedDocuments ?? []).map((uDoc) => (
                                       <div
                                         key={uDoc.key}
-                                        className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-2.5 py-1 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                                        className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                                       >
                                         <span className="font-semibold truncate">
                                           {uDoc.label} · {uDoc.fileName}
                                         </span>
-                                        <span className="text-[10px] text-[#76799C]">
+                                        <span className="text-[10px] text-[#64748B]">
                                           {Math.round((uDoc.sizeBytes || 0) / 1024)} KB
                                         </span>
                                       </div>
@@ -3000,12 +3000,12 @@ export function PlatformSchoolsTab({
                                 )}
                               </div>
 
-                              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-2 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
-                                <h5 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+                                <h5 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC]">
                                   Linked Portal Accounts ({selectedStudentPortalUsers.length})
                                 </h5>
                                 {selectedStudentPortalUsers.length === 0 ? (
-                                  <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                     No portal login account matched this student/guardian email or phone yet.
                                   </p>
                                 ) : (
@@ -3013,13 +3013,13 @@ export function PlatformSchoolsTab({
                                     {selectedStudentPortalUsers.map((pu) => (
                                       <div
                                         key={pu.id}
-                                        className="flex items-center justify-between rounded-lg border border-[#DFE3F5] bg-white px-3 py-1.5 text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                                        className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                                       >
                                         <div>
-                                          <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                          <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                             {pu.name} ({pu.role})
                                           </p>
-                                          <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                          <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                             {pu.email || "—"} · {pu.phone || "—"}
                                           </p>
                                         </div>
@@ -3042,7 +3042,7 @@ export function PlatformSchoolsTab({
                 ) : (
                   <div className="space-y-6">
                     {studentSuiteData && (
-                      <div className="rounded-[18px] border border-[#DDD6FE] bg-[#FAF8FE]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#10142C]/80">
+                      <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                         <StudentManagementWorkspace
                           mode="platform"
                           schoolId={selectedEntry.school.id}
@@ -3082,8 +3082,8 @@ export function PlatformSchoolsTab({
                             onClick={() => setStudentFilter(sf.id)}
                             className={`rounded-full px-3 py-1 text-[11px] font-extrabold cursor-pointer ${
                               studentFilter === sf.id
-                                ? "bg-[#663CF6] text-white"
-                                : "border border-[#D6DBF0] bg-white text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                                ? "bg-[#7A38E5] text-white"
+                                : "border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                             }`}
                           >
                             {sf.label}
@@ -3097,7 +3097,7 @@ export function PlatformSchoolsTab({
                           value={studentSearch}
                           onChange={(e) => setStudentSearch(e.target.value)}
                           placeholder="Search student, parent, phone, class..."
-                          className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+                          className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
                         />
                         <button
                           type="button"
@@ -3145,7 +3145,7 @@ export function PlatformSchoolsTab({
                               }),
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2.5 py-1.5 text-[11px] font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>Export CSV</span>
@@ -3154,17 +3154,17 @@ export function PlatformSchoolsTab({
                     </div>
 
                     {loadingData ? (
-                      <div className="py-6 text-center text-xs text-[#76799C]">
+                      <div className="py-6 text-center text-xs text-[#64748B]">
                         Loading student &amp; parent records...
                       </div>
                     ) : filteredStudentsAndParents.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No student or guardian records found for this filter.
                       </p>
                     ) : (
-                      <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                      <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                          <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                             <tr>
                               <th className="px-3 py-2.5">Student Details</th>
                               <th className="px-3 py-2.5">Class &amp; Session</th>
@@ -3174,47 +3174,47 @@ export function PlatformSchoolsTab({
                               <th className="px-3 py-2.5 text-right">Details</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                          <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {filteredStudentsAndParents.map((a) => {
                               const ledger = ledgerByApplicationId.get(a.id);
                               return (
-                                <tr key={a.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B1F3F]/50">
+                                <tr key={a.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/50">
                                   <td className="px-3 py-2.5">
                                     <button
                                       type="button"
                                       onClick={() => setActiveStudentId(a.id)}
-                                      className="text-left font-extrabold text-[#08093B] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                                      className="text-left font-extrabold text-[#0F172A] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                                     >
                                       {a.studentName}
                                     </button>
-                                    <p className="font-mono text-[10px] text-[#663CF6] dark:text-[#C4B5FD]">
+                                    <p className="font-mono text-[10px] text-[#7A38E5] dark:text-[#C4B5FD]">
                                       {a.admissionNumber || a.applicationCode}
                                     </p>
                                     {(a.gender || a.dateOfBirth || a.bloodGroup) && (
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                         {[a.gender, a.dateOfBirth, a.bloodGroup].filter(Boolean).join(" · ")}
                                       </p>
                                     )}
                                   </td>
                                   <td className="px-3 py-2.5">
                                     <p className="font-bold">{a.gradeApplied}</p>
-                                    <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                       AY {a.academicYear}
                                     </p>
                                   </td>
                                   <td className="px-3 py-2.5">
-                                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                       {a.guardianName}{" "}
-                                      <span className="font-normal text-[#76799C] dark:text-[#9DA6CC]">
+                                      <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">
                                         ({a.guardianRelation || "Parent"})
                                       </span>
                                     </p>
-                                    <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                       {a.guardianPhone}
                                       {a.guardianEmail ? ` · ${a.guardianEmail}` : ""}
                                     </p>
                                     {(a.fatherName || a.motherName) && (
-                                      <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                         {a.fatherName ? `F: ${a.fatherName}` : ""}
                                         {a.fatherName && a.motherName ? " · " : ""}
                                         {a.motherName ? `M: ${a.motherName}` : ""}
@@ -3222,11 +3222,11 @@ export function PlatformSchoolsTab({
                                     )}
                                   </td>
                                   <td className="px-3 py-2.5">
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                                       <CheckCircle2 className="h-3 w-3" />
                                       <span>{a.status}</span>
                                     </span>
-                                    <p className="mt-0.5 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                    <p className="mt-0.5 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                       {a.enrollmentStatus}
                                     </p>
                                   </td>
@@ -3241,7 +3241,7 @@ export function PlatformSchoolsTab({
                                         </p>
                                       </div>
                                     ) : (
-                                      <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                                      <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                         No ledger
                                       </span>
                                     )}
@@ -3250,7 +3250,7 @@ export function PlatformSchoolsTab({
                                     <button
                                       type="button"
                                       onClick={() => setActiveStudentId(a.id)}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-[#4F27E8] cursor-pointer"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-[#4666E5] cursor-pointer"
                                     >
                                       <span>View Details</span>
                                       <ArrowRight className="h-3 w-3" />
@@ -3270,7 +3270,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4A: ACADEMICS TREE EXPLORER */}
               {subTab === "academics" && (
-                <div className="rounded-[18px] border border-[#DDD6FE] bg-[#FAF8FE]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#10142C]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   {academicsSuiteData ? (
                     <AcademicsManagementWorkspace
                       mode="platform"
@@ -3280,7 +3280,7 @@ export function PlatformSchoolsTab({
                       permissions={{ canWrite: true, canManageSettings: true }}
                     />
                   ) : (
-                    <div className="py-6 text-center text-xs text-[#76799C]">
+                    <div className="py-6 text-center text-xs text-[#64748B]">
                       Loading school Academics &amp; Curriculum Tree...
                     </div>
                   )}
@@ -3289,7 +3289,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4C: PARENTS & GUARDIANS */}
               {subTab === "parents" && (
-                <div className="rounded-[18px] border border-[#DDD6FE] bg-[#FAF8FE]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#10142C]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   {parentSuiteData ? (
                     <ParentsManagementWorkspace
                       mode="platform"
@@ -3307,7 +3307,7 @@ export function PlatformSchoolsTab({
                       }}
                     />
                   ) : (
-                    <div className="py-6 text-center text-xs text-[#76799C]">
+                    <div className="py-6 text-center text-xs text-[#64748B]">
                       Loading school Parents &amp; Guardians workspace...
                     </div>
                   )}
@@ -3316,7 +3316,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4B: TENANT PROMOTION SUITE */}
               {subTab === "promotions" && (
-                <div className="rounded-[18px] border border-[#DDD6FE] bg-[#FAF8FE]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#10142C]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   <StudentPromotionSuite
                     mode="platform"
                     schoolId={selectedEntry.school.id}
@@ -3337,17 +3337,17 @@ export function PlatformSchoolsTab({
               {subTab === "admissions" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-6 text-center text-xs text-[#76799C]">
+                    <div className="py-6 text-center text-xs text-[#64748B]">
                       Inspecting tenant admissions &amp; configuration...
                     </div>
                   ) : (
                     <>
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
                         <div>
-                          <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                             Admission Settings Snapshot
                           </p>
-                          <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                             AY: {String(schoolData.settings?.currentAcademicYear || "—")} · Prefix:{" "}
                             {String(schoolData.settings?.applicationPrefix || "APP")} · Grades:{" "}
                             {Array.isArray(schoolData.settings?.enabledGrades)
@@ -3373,16 +3373,16 @@ export function PlatformSchoolsTab({
                               ]),
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] bg-white px-3 py-1.5 text-[11px] font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>Export Applications ({schoolData.applications.length})</span>
                         </button>
                       </div>
 
-                      <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                      <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                          <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                             <tr>
                               <th className="px-3 py-2">Code</th>
                               <th className="px-3 py-2">Student</th>
@@ -3391,20 +3391,20 @@ export function PlatformSchoolsTab({
                               <th className="px-3 py-2">Status Override</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                          <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.applications.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-[#76799C]">
+                                <td colSpan={5} className="px-4 py-6 text-center text-[#64748B]">
                                   No admission applications recorded for this school yet.
                                 </td>
                               </tr>
                             ) : (
                               schoolData.applications.map((a) => (
                                 <tr key={a.id}>
-                                  <td className="px-3 py-2 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                                  <td className="px-3 py-2 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                     {a.applicationCode}
                                   </td>
-                                  <td className="px-3 py-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                  <td className="px-3 py-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                     {a.studentName}
                                   </td>
                                   <td className="px-3 py-2">{a.gradeApplied}</td>
@@ -3425,7 +3425,7 @@ export function PlatformSchoolsTab({
                                           `Updated ${a.studentName} application to ${e.target.value}.`,
                                         )
                                       }
-                                      className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                                      className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                                     >
                                       <option value="UNDER_REVIEW">UNDER_REVIEW</option>
                                       <option value="DOCUMENTS_PENDING">DOCUMENTS_PENDING</option>
@@ -3442,12 +3442,12 @@ export function PlatformSchoolsTab({
                       </div>
 
                       <div>
-                        <p className="text-xs font-extrabold text-[#08093B] mb-2 dark:text-[#F3F5FF]">
+                        <p className="text-xs font-extrabold text-[#0F172A] mb-2 dark:text-[#F8FAFC]">
                           School Enquiries ({schoolData.enquiries.length})
                         </p>
-                        <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                        <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                           <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                            <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                               <tr>
                                 <th className="px-3 py-2">Code</th>
                                 <th className="px-3 py-2">Student</th>
@@ -3455,10 +3455,10 @@ export function PlatformSchoolsTab({
                                 <th className="px-3 py-2">Status</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                               {schoolData.enquiries.length === 0 ? (
                                 <tr>
-                                  <td colSpan={4} className="px-4 py-5 text-center text-[#76799C]">
+                                  <td colSpan={4} className="px-4 py-5 text-center text-[#64748B]">
                                     No enquiries recorded yet.
                                   </td>
                                 </tr>
@@ -3482,7 +3482,7 @@ export function PlatformSchoolsTab({
                                             `Updated enquiry ${enq.enquiryCode} status.`,
                                           )
                                         }
-                                        className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+                                        className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                                       >
                                         <option value="NEW">NEW</option>
                                         <option value="CONTACTED">CONTACTED</option>
@@ -3507,13 +3507,13 @@ export function PlatformSchoolsTab({
               {subTab === "fees" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-6 text-center text-xs text-[#76799C]">
+                    <div className="py-6 text-center text-xs text-[#64748B]">
                       Loading school fee ledgers &amp; payment receipts...
                     </div>
                   ) : (
                     <>
                       <div className="flex justify-between items-center">
-                        <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Student Fee Ledgers ({schoolData.feeLedgers.length}) &amp; Receipts ({schoolData.feePayments.length})
                         </p>
                         <button
@@ -3532,16 +3532,16 @@ export function PlatformSchoolsTab({
                               ]),
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-3 py-1.5 text-[11px] font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>Export Receipts CSV</span>
                         </button>
                       </div>
 
-                      <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                      <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                          <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                             <tr>
                               <th className="px-3 py-2">Student</th>
                               <th className="px-3 py-2">Academic Year</th>
@@ -3551,10 +3551,10 @@ export function PlatformSchoolsTab({
                               <th className="px-3 py-2 text-right">Outstanding</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                          <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.feeLedgers.length === 0 ? (
                               <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-[#76799C]">
+                                <td colSpan={6} className="px-4 py-6 text-center text-[#64748B]">
                                   No student fee ledgers recorded for this school yet.
                                 </td>
                               </tr>
@@ -3586,20 +3586,20 @@ export function PlatformSchoolsTab({
               {subTab === "audit" && (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <p className="text-xs font-extrabold text-[#08093B] flex items-center gap-1.5 dark:text-[#F3F5FF]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#663CF6]" />
+                    <p className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5 dark:text-[#F8FAFC]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
                       <span>Audit Trail</span>
                     </p>
                     {loadingAudit ? (
-                      <div className="py-6 text-center text-xs text-[#76799C]">Loading audit trail...</div>
+                      <div className="py-6 text-center text-xs text-[#64748B]">Loading audit trail...</div>
                     ) : schoolAuditLogs.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-[#76799C]">
+                      <p className="py-4 text-center text-xs text-[#64748B]">
                         No audit trail events logged for this school yet.
                       </p>
                     ) : (
-                      <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+                      <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                          <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                             <tr>
                               <th className="px-3 py-2">When</th>
                               <th className="px-3 py-2">Action</th>
@@ -3607,11 +3607,11 @@ export function PlatformSchoolsTab({
                               <th className="px-3 py-2">Entity</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                          <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolAuditLogs.map((log) => (
                               <tr key={log.id}>
                                 <td className="px-3 py-2 whitespace-nowrap">{formatDateTime(log.createdAt)}</td>
-                                <td className="px-3 py-2 font-mono text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                                <td className="px-3 py-2 font-mono text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                   {log.action}
                                 </td>
                                 <td className="px-3 py-2">{log.actorName || log.actorId || "System"}</td>
@@ -3627,12 +3627,12 @@ export function PlatformSchoolsTab({
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-extrabold text-[#08093B] flex items-center gap-1.5 dark:text-[#F3F5FF]">
-                      <Headphones className="h-3.5 w-3.5 text-[#663CF6]" />
+                    <p className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5 dark:text-[#F8FAFC]">
+                      <Headphones className="h-3.5 w-3.5 text-[#7A38E5]" />
                       <span>School Support Tickets ({schoolData?.supportTickets?.length ?? 0})</span>
                     </p>
                     {!schoolData?.supportTickets || schoolData.supportTickets.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No support tickets opened by this school.
                       </p>
                     ) : (
@@ -3640,17 +3640,17 @@ export function PlatformSchoolsTab({
                         {schoolData.supportTickets.map((t) => (
                           <div
                             key={t.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                           >
                             <div>
-                              <p className="font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                              <p className="font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                 {t.referenceCode} · {t.subject}
                               </p>
-                              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                                 {t.senderName} ({t.priority}) · {formatDateShort(t.createdAt)}
                               </p>
                             </div>
-                            <span className="rounded-full border border-[#D6DBF0] bg-white px-2.5 py-0.5 text-[10px] font-bold dark:border-[#343B6B] dark:bg-[#141731]">
+                            <span className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10px] font-bold dark:border-[#334155] dark:bg-[#0F172A]">
                               {t.status}
                             </span>
                           </div>

@@ -31,7 +31,7 @@ import {
 } from "@/modules/students/components/student-charts-and-cards";
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 const MATRIX_CAPS = ["view", "create", "edit", "delete", "approve", "export"] as const;
 
@@ -142,33 +142,33 @@ export function SettingsAccessPermissionsTab({
       {/* Role Management + Role Details */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Role Management</h4>
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Role Management</h4>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2 pr-2">#</th>
                 <th className="py-2 px-2">Role Name</th>
                 <th className="py-2 px-2">Access Level</th>
                 <th className="py-2 pl-2 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {accessControl.roles.map((r, idx) => (
                 <tr
                   key={r.id}
                   onClick={() => setSelectedRoleId(r.id)}
                   className={`cursor-pointer ${
                     r.id === activeRole?.id
-                      ? "bg-[#EDE7FF]/55 dark:bg-[#221A44]/70"
-                      : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#1B1F3F]/60"
+                      ? "bg-[#F6F2FF]/55 dark:bg-[#221A44]/70"
+                      : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#162036]/60"
                   }`}
                 >
-                  <td className="py-2 pr-2 text-[#76799C]">{idx + 1}</td>
-                  <td className="py-2 px-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="py-2 pr-2 text-[#64748B]">{idx + 1}</td>
+                  <td className="py-2 px-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {r.name}
                   </td>
                   <td className="py-2 px-2">
-                    <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#DDD6FE]">
+                    <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#E4D8FD]">
                       {r.accessLevel}
                     </span>
                   </td>
@@ -213,7 +213,7 @@ export function SettingsAccessPermissionsTab({
                   setSelectedRoleId(id);
                   setNewRoleName("");
                 }}
-                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Role</span>
@@ -224,11 +224,11 @@ export function SettingsAccessPermissionsTab({
 
         {activeRole && (
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3 text-xs`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
               Role Details
             </h4>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Role Name</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Role Name</span>
               <input
                 type="text"
                 disabled={!canManageSettings}
@@ -238,7 +238,7 @@ export function SettingsAccessPermissionsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Access Level</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Access Level</span>
               <select
                 disabled={!canManageSettings}
                 value={activeRole.accessLevel}
@@ -256,13 +256,13 @@ export function SettingsAccessPermissionsTab({
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Description</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Description</span>
               <textarea
                 rows={2}
                 disabled={!canManageSettings}
                 value={activeRole.description}
                 onChange={(e) => updateActiveRole({ description: e.target.value })}
-                className="w-full rounded-xl border border-[#D9DEF2] bg-white p-2.5 text-xs text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </label>
           </div>
@@ -272,14 +272,14 @@ export function SettingsAccessPermissionsTab({
       {/* 7x6 Permission Matrix */}
       {activeRole && (
         <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-          <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-2 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-2 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Permission Matrix — {activeRole.name}
             </h4>
             <button
               type="button"
               onClick={exportPermissionCsv}
-              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export Matrix CSV</span>
@@ -288,7 +288,7 @@ export function SettingsAccessPermissionsTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                   <th className="py-2.5 px-4">Module / Permission</th>
                   {MATRIX_CAPS.map((cap) => (
                     <th key={cap} className="py-2.5 px-3 text-center capitalize">
@@ -297,10 +297,10 @@ export function SettingsAccessPermissionsTab({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {Object.entries(activeRole.matrix).map(([modName, row]) => (
                   <tr key={modName}>
-                    <td className="py-2.5 px-4 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 px-4 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {modName}
                     </td>
                     {MATRIX_CAPS.map((cap) => (
@@ -311,7 +311,7 @@ export function SettingsAccessPermissionsTab({
                           checked={Boolean(row[cap])}
                           onChange={() => toggleMatrixCell(modName, cap)}
                           aria-label={`${modName} ${cap}`}
-                          className="h-4 w-4 accent-[#663CF6]"
+                          className="h-4 w-4 accent-[#7A38E5]"
                         />
                       </td>
                     ))}
@@ -326,7 +326,7 @@ export function SettingsAccessPermissionsTab({
       {/* Module Quick Controls + Assigned Users + Access Policy */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Access Policy
           </h4>
           {(
@@ -340,9 +340,9 @@ export function SettingsAccessPermissionsTab({
           ).map((pol) => (
             <label
               key={pol.key}
-              className="flex items-center justify-between py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#232746]"
+              className="flex items-center justify-between py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#1E293B]"
             >
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{pol.label}</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{pol.label}</span>
               <input
                 type="checkbox"
                 disabled={!canManageSettings}
@@ -352,38 +352,38 @@ export function SettingsAccessPermissionsTab({
                     policies: { ...accessControl.policies, [pol.key]: e.target.checked },
                   })
                 }
-                className="h-4 w-4 accent-[#663CF6]"
+                className="h-4 w-4 accent-[#7A38E5]"
               />
             </label>
           ))}
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Assigned Users ({activeRole?.name})
           </h4>
           {roleUsers.length === 0 ? (
-            <p className="py-4 text-center text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
               No explicit staff class bindings yet. Assign staff below.
             </p>
           ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-2">Staff Name</th>
                   <th className="py-2 px-2">Role</th>
                   <th className="py-2 px-2">Assigned Classes</th>
                   <th className="py-2 pl-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {roleUsers.map((u) => (
                   <tr key={`${u.userId}-${u.roleName}`}>
-                    <td className="py-2 pr-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2 pr-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {u.userName}
                     </td>
                     <td className="py-2 px-2">{u.roleName}</td>
-                    <td className="py-2 px-2 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2 px-2 text-[#475569] dark:text-[#94A3B8]">
                       {u.assignedClasses}
                     </td>
                     <td className="py-2 pl-2 text-right">
@@ -402,7 +402,7 @@ export function SettingsAccessPermissionsTab({
               <select
                 value={assignUserId}
                 onChange={(e) => setAssignUserId(e.target.value)}
-                className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-2.5 text-xs font-semibold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               >
                 {data.schoolStaff.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -437,7 +437,7 @@ export function SettingsAccessPermissionsTab({
                     ],
                   });
                 }}
-                className="h-9 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+                className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
               >
                 + Assign User
               </button>
@@ -451,7 +451,7 @@ export function SettingsAccessPermissionsTab({
           <button
             type="button"
             onClick={onReset}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#C5CCF0]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -460,7 +460,7 @@ export function SettingsAccessPermissionsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Access Settings"}</span>
@@ -579,7 +579,7 @@ export function SettingsAuditLogsTab({
       <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-wrap items-end justify-between gap-3`}>
         <div className="flex flex-wrap items-end gap-3 flex-1">
           <label className="flex flex-col gap-1 min-w-[160px]">
-            <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+            <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Module
             </span>
             <select
@@ -598,7 +598,7 @@ export function SettingsAuditLogsTab({
             </select>
           </label>
           <label className="flex flex-col gap-1 min-w-[140px]">
-            <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+            <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Status
             </span>
             <select
@@ -624,14 +624,14 @@ export function SettingsAuditLogsTab({
               setStatusFilter("ALL");
               setPage(1);
             }}
-            className="h-9 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+            className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
           >
             Clear Filters
           </button>
           <button
             type="button"
             onClick={() => void fetchLogs()}
-            className="h-9 inline-flex items-center gap-1 rounded-xl bg-[#EDE7FF] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:bg-[#251D4A] dark:text-[#DDD6FE]"
+            className="h-9 inline-flex items-center gap-1 rounded-xl bg-[#F6F2FF] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:bg-[#1D1538] dark:text-[#E4D8FD]"
           >
             <Filter className="h-3.5 w-3.5" />
             <span>Apply Filter</span>
@@ -639,7 +639,7 @@ export function SettingsAuditLogsTab({
           <button
             type="button"
             onClick={exportLogsCsv}
-            className="h-9 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-3.5 text-xs font-bold text-white cursor-pointer"
+            className="h-9 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 text-xs font-bold text-white cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download Audit Report</span>
@@ -649,8 +649,8 @@ export function SettingsAuditLogsTab({
 
       {/* Audit Log Records Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 border-b border-[#EAEEFA] flex items-center justify-between dark:border-[#272B4D]">
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <div className="p-4 border-b border-[#F7F9FC] flex items-center justify-between dark:border-[#1E293B]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Audit Log Records
           </h4>
           <select
@@ -659,7 +659,7 @@ export function SettingsAuditLogsTab({
               setPageSize(Number(e.target.value));
               setPage(1);
             }}
-            className="h-7 rounded-lg border border-[#D9DEF2] bg-white px-2 text-xs font-bold dark:border-[#2E345E] dark:bg-[#10132A]"
+            className="h-7 rounded-lg border border-[#E2E8F0] bg-white px-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value={10}>10 rows</option>
             <option value={25}>25 rows</option>
@@ -670,7 +670,7 @@ export function SettingsAuditLogsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 px-3">#</th>
                 <th className="py-2.5 px-3">Date &amp; Time</th>
                 <th className="py-2.5 px-3">User</th>
@@ -681,16 +681,16 @@ export function SettingsAuditLogsTab({
                 <th className="py-2.5 px-3 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#76799C]">
+                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
                     Loading audit logs...
                   </td>
                 </tr>
               ) : (logsData?.logs ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#76799C]">
+                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
                     No promotion audit logs recorded matching these filters yet.
                   </td>
                 </tr>
@@ -701,24 +701,24 @@ export function SettingsAuditLogsTab({
                     onClick={() => setSelectedLog(row)}
                     className={`cursor-pointer transition-colors ${
                       selectedLog?.id === row.id
-                        ? "bg-[#EDE7FF]/55 dark:bg-[#221A44]/70"
-                        : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#1B1F3F]/60"
+                        ? "bg-[#F6F2FF]/55 dark:bg-[#221A44]/70"
+                        : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#162036]/60"
                     }`}
                   >
-                    <td className="py-2.5 px-3 text-[#76799C]">{(page - 1) * pageSize + idx + 1}</td>
-                    <td className="py-2.5 px-3 whitespace-nowrap text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 text-[#64748B]">{(page - 1) * pageSize + idx + 1}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-[#475569] dark:text-[#94A3B8]">
                       {new Date(row.createdAt).toLocaleString("en-IN")}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 px-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.actorName}
                     </td>
                     <td className="py-2.5 px-3">{row.module}</td>
                     <td className="py-2.5 px-3">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#DDD6FE]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#E4D8FD]">
                         {row.action}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 max-w-xs truncate text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 max-w-xs truncate text-[#475569] dark:text-[#94A3B8]">
                       {row.description}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-[11px]">{row.ipAddress}</td>
@@ -734,25 +734,25 @@ export function SettingsAuditLogsTab({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#EAEEFA] flex items-center justify-between text-[11px] text-[#76799C] dark:border-[#272B4D]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex items-center justify-between text-[11px] text-[#64748B] dark:border-[#1E293B]">
           <span>Total {logsData?.totalLogs ?? 0} log entries</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            <span className="px-2 font-bold text-[#08093B] dark:text-[#EEF0FF]">
+            <span className="px-2 font-bold text-[#0F172A] dark:text-[#F7F9FC]">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -763,30 +763,30 @@ export function SettingsAuditLogsTab({
       {/* Bottom 3-Column Bento: Log Details | Activity Summary | Top 5 Users */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Log Details
           </h4>
           {selectedLog ? (
             <div className="space-y-1.5">
-              <p><span className="text-[#76799C]">Log ID:</span> <span className="font-mono font-bold">{selectedLog.id}</span></p>
-              <p><span className="text-[#76799C]">User:</span> <span className="font-bold">{selectedLog.actorName}</span></p>
-              <p><span className="text-[#76799C]">Module:</span> <span className="font-bold">{selectedLog.module}</span></p>
-              <p><span className="text-[#76799C]">IP Address:</span> <span className="font-mono">{selectedLog.ipAddress}</span></p>
-              <div className="rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] p-2.5 text-[11px] text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#B4BDD9]">
+              <p><span className="text-[#64748B]">Log ID:</span> <span className="font-mono font-bold">{selectedLog.id}</span></p>
+              <p><span className="text-[#64748B]">User:</span> <span className="font-bold">{selectedLog.actorName}</span></p>
+              <p><span className="text-[#64748B]">Module:</span> <span className="font-bold">{selectedLog.module}</span></p>
+              <p><span className="text-[#64748B]">IP Address:</span> <span className="font-mono">{selectedLog.ipAddress}</span></p>
+              <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-2.5 text-[11px] text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 {selectedLog.description}
               </div>
             </div>
           ) : (
-            <p className="text-[#76799C] py-4">Select any log row above to inspect details.</p>
+            <p className="text-[#64748B] py-4">Select any log row above to inspect details.</p>
           )}
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Activity Summary
           </h4>
           {(logsData?.moduleSummary ?? []).length === 0 ? (
-            <p className="text-[#76799C] py-4">No activity metrics yet.</p>
+            <p className="text-[#64748B] py-4">No activity metrics yet.</p>
           ) : (
             logsData!.moduleSummary.map((m) => (
               <div key={m.module} className="space-y-1">
@@ -794,9 +794,9 @@ export function SettingsAuditLogsTab({
                   <span>{m.module}</span>
                   <span>{m.count}</span>
                 </div>
-                <div className="h-2 rounded-full bg-[#EDE7FF] overflow-hidden dark:bg-[#232746]">
+                <div className="h-2 rounded-full bg-[#F6F2FF] overflow-hidden dark:bg-[#1E293B]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#663CF6] to-[#4F27E8]"
+                    className="h-full rounded-full bg-gradient-to-r from-[#7A38E5] to-[#4666E5]"
                     style={{ width: `${Math.round((m.count / maxModCount) * 100)}%` }}
                   />
                 </div>
@@ -806,19 +806,19 @@ export function SettingsAuditLogsTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             User Activity (Top 5)
           </h4>
           {(logsData?.topUsers ?? []).length === 0 ? (
-            <p className="text-[#76799C] py-4">No user activity yet.</p>
+            <p className="text-[#64748B] py-4">No user activity yet.</p>
           ) : (
             logsData!.topUsers.map((u) => (
               <div
                 key={u.userName}
-                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#232746]"
+                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#1E293B]"
               >
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{u.userName}</span>
-                <span className="font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{u.userName}</span>
+                <span className="font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                   {u.count} actions
                 </span>
               </div>

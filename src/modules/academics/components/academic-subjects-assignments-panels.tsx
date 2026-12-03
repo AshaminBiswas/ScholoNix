@@ -15,10 +15,10 @@ import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 import { AcademicSubjectGroupsPanel } from "./academic-terms-subject-groups";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#DFE3F5]/95 bg-white/95 shadow-[0_6px_22px_rgba(24,18,77,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-[18px] border border-[#E2E8F0]/95 bg-white/95 shadow-[0_6px_22px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 export function AcademicSubjectsGroupsHub({
   snapshot,
@@ -90,14 +90,14 @@ export function AcademicSubjectsGroupsHub({
       <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Subjects Catalog ({snapshot.subjects.length})
               </h2>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Manage core, elective, lab, and co-scholastic subjects for {snapshot.activeAcademicYear}.
               </p>
             </div>
@@ -107,7 +107,7 @@ export function AcademicSubjectsGroupsHub({
             <button
               type="button"
               onClick={() => setAddOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#663CF6] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-105 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-105 cursor-pointer"
             >
               {addOpen ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
               <span>{addOpen ? "Close Form" : "Add Subject"}</span>
@@ -118,7 +118,7 @@ export function AcademicSubjectsGroupsHub({
         {addOpen && canWrite && (
           <form
             onSubmit={handleCreateSubject}
-            className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#D8C8FF] bg-[#F7F4FF]/90 p-3.5 dark:border-[#4B3F8F] dark:bg-[#1B183E]/90"
+            className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#E4D8FD] bg-[#F6F2FF]/90 p-3.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/90"
           >
             <input
               type="text"
@@ -168,7 +168,7 @@ export function AcademicSubjectsGroupsHub({
               <button
                 type="submit"
                 disabled={busy || !code.trim() || !name.trim()}
-                className="shrink-0 rounded-[10px] bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                className="shrink-0 rounded-[10px] bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
               >
                 Save
               </button>
@@ -179,7 +179,7 @@ export function AcademicSubjectsGroupsHub({
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
               aria-hidden="true"
             />
             <input
@@ -208,9 +208,9 @@ export function AcademicSubjectsGroupsHub({
           </select>
         </div>
 
-        <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th scope="col" className="px-3.5 py-2.5">
                   Code
@@ -229,29 +229,29 @@ export function AcademicSubjectsGroupsHub({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {filteredSubjects.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No subjects found matching your filter.
                   </td>
                 </tr>
               ) : (
                 filteredSubjects.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]">
-                    <td className="px-3.5 py-2.5 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                  <tr key={sub.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                    <td className="px-3.5 py-2.5 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {sub.code}
                     </td>
-                    <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {sub.name}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
                       {sub.category.replace("_", " ")}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center font-bold tabular-nums text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 text-center font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                       {mappedCounts.get(sub.id) ?? 0}
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
@@ -388,14 +388,14 @@ export function AcademicTeacherAssignmentsPanel({
       {/* Toolbar */}
       <div className={`${CARD_SURFACE} p-4 flex flex-wrap items-center justify-between gap-3`}>
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Users className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Teacher Assignments
             </h2>
-            <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
               Manage section class teachers and subject-wise faculty allocations across{" "}
               {snapshot.activeAcademicYear}.
             </p>
@@ -405,7 +405,7 @@ export function AcademicTeacherAssignmentsPanel({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px]">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
               aria-hidden="true"
             />
             <input
@@ -432,15 +432,15 @@ export function AcademicTeacherAssignmentsPanel({
       {/* Section Class Teachers */}
       <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
         <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Section Class Teachers ({sectionRows.length})
           </h3>
         </div>
 
-        <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th scope="col" className="px-3.5 py-2.5">
                   Class &amp; Section
@@ -458,12 +458,12 @@ export function AcademicTeacherAssignmentsPanel({
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {sectionRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={canWrite ? 4 : 3}
-                    className="px-4 py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No sections match the active filter.
                   </td>
@@ -472,8 +472,8 @@ export function AcademicTeacherAssignmentsPanel({
                 sectionRows.map((row) => {
                   const isEditing = editingKey === row.id;
                   return (
-                    <tr key={row.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]">
-                      <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <tr key={row.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                      <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {row.className} – Section {row.sectionName}
                       </td>
                       <td className="px-3.5 py-2.5">
@@ -496,20 +496,20 @@ export function AcademicTeacherAssignmentsPanel({
                                   `${row.className} - ${row.sectionName}`,
                                 )
                               }
-                              className="rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                              className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingKey(null)}
-                              className="rounded-lg border border-[#CAD0EB] px-2 py-1 text-[11px] font-bold text-[#4D5072] cursor-pointer dark:border-[#313761] dark:text-[#9DA6CC]"
+                              className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                             >
                               Cancel
                             </button>
                           </div>
                         ) : row.classTeacherName ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             <UserCheck
                               className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                               aria-hidden="true"
@@ -522,7 +522,7 @@ export function AcademicTeacherAssignmentsPanel({
                           </span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
                         Room {row.roomNumber || "TBD"} · {row.studentCount}/{row.capacity} students
                       </td>
                       {canWrite && (
@@ -533,7 +533,7 @@ export function AcademicTeacherAssignmentsPanel({
                               setEditingKey(row.id);
                               setTeacherInput(row.classTeacherName || "");
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                           >
                             <Pencil className="h-3 w-3" aria-hidden="true" />
                             <span>{row.classTeacherName ? "Change" : "Assign"}</span>
@@ -552,15 +552,15 @@ export function AcademicTeacherAssignmentsPanel({
       {/* Class Subject Teacher Mappings */}
       <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
         <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" aria-hidden="true" />
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Class &amp; Subject Allocations ({subjectRows.length})
           </h3>
         </div>
 
-        <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th scope="col" className="px-3.5 py-2.5">
                   Class
@@ -576,33 +576,33 @@ export function AcademicTeacherAssignmentsPanel({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {subjectRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-4 py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No subject-teacher allocations recorded for this filter.
                   </td>
                 </tr>
               ) : (
                 subjectRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1A1F3D]">
-                    <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <tr key={row.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                    <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.className}
                     </td>
                     <td className="px-3.5 py-2.5">
-                      <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {row.subjectName}
                       </span>{" "}
-                      <span className="text-[10.5px] font-mono text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="text-[10.5px] font-mono text-[#64748B] dark:text-[#94A3B8]">
                         ({row.subjectCode})
                       </span>
                     </td>
                     <td className="px-3.5 py-2.5">
                       {row.teacherName ? (
-                        <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                           {row.teacherName}
                         </span>
                       ) : (
@@ -611,7 +611,7 @@ export function AcademicTeacherAssignmentsPanel({
                         </span>
                       )}
                     </td>
-                    <td className="px-3.5 py-2.5 text-right font-bold tabular-nums text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 text-right font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.weeklyPeriods}
                     </td>
                   </tr>

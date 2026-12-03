@@ -220,13 +220,13 @@ export function computeStudentAnalytics(
       label: "Inactive",
       count: inactiveStudents,
       percentage: Math.round((inactiveStudents / denom) * 1000) / 10,
-      color: "#38BDF8",
+      color: "#29D8F5",
     },
     {
       label: "Transferred",
       count: transferredCount,
       percentage: Math.round((transferredCount / denom) * 1000) / 10,
-      color: "#8B5CF6",
+      color: "#1FA2FF",
     },
     {
       label: "Alumni",
@@ -259,7 +259,7 @@ export function computeStudentAnalytics(
       label: "Boys",
       count: boys,
       percentage: Math.round((boys / denom) * 1000) / 10,
-      color: "#663CF6",
+      color: "#7A38E5",
     },
     {
       label: "Girls",

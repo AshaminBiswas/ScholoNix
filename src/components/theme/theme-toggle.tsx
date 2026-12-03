@@ -78,10 +78,10 @@ export function ThemeToggle({
       title={accessibleLabel}
       data-testid="theme-toggle"
       className={cn(
-        "group relative inline-flex items-center justify-center rounded-full border border-[#D6DBF0] bg-white text-[#4D5072] shadow-xs transition-all duration-200 cursor-pointer",
-        "hover:border-[#9B76FF] hover:bg-[#F2EEFD] hover:text-[#663CF6]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
-        "dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6] dark:hover:bg-[#231D4B] dark:hover:text-[#D9CEFF] dark:focus-visible:ring-offset-[#090B1A]",
+        "group relative inline-flex items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] shadow-xs transition-all duration-200 cursor-pointer",
+        "hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+        "dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#29D8F5] dark:hover:bg-[#0A2236] dark:hover:text-[#29D8F5] dark:focus-visible:ring-offset-[#070C18]",
         variant === "pill" || showLabel ? "h-9 gap-2 px-3 text-xs font-bold" : "h-9 w-9",
         className,
       )}

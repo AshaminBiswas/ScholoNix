@@ -75,10 +75,10 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#08093B] tracking-tight dark:text-[#F3F5FF]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight dark:text-[#F8FAFC]">
               School Profile
             </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="mt-1 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
               Official institution identity, Unique School ID for support lookup, and authorized login URL.
             </p>
           </div>
@@ -90,19 +90,19 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
 
         {/* Highlight Cards: Unique School ID & Unique Portal URL */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="relative overflow-hidden rounded-[20px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(102,60,246,0.09)] dark:border-[#372E66] dark:from-[#1B1740]/95 dark:via-[#141731]/90 dark:to-[#132042]/88">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(122, 56, 229,0.09)] dark:border-[#372E66] dark:from-[#1B1740]/95 dark:via-[#0F172A]/90 dark:to-[#132042]/88">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] ring-2 ring-[#DDD5FA]/80 dark:ring-[#4C3F8F]/80">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] ring-2 ring-[#DDD5FA]/80 dark:ring-[#4C3F8F]/80">
                   <KeyRound className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
                     Unique School ID
                   </p>
                   <h2
                     data-testid="school-profile-unique-id"
-                    className="text-lg sm:text-xl font-black tracking-wide text-[#08093B] font-mono dark:text-[#F3F5FF]"
+                    className="text-lg sm:text-xl font-black tracking-wide text-[#0F172A] font-mono dark:text-[#F8FAFC]"
                   >
                     {profile.uniqueId || "Pending Backfill"}
                   </h2>
@@ -113,7 +113,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                 <button
                   type="button"
                   onClick={() => handleCopy("uniqueId", profile.uniqueId!)}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E2E8F0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]/85 dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF]"
                 >
                   {copiedKey === "uniqueId" ? (
                     <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -124,24 +124,24 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                 </button>
               )}
             </div>
-            <p className="mt-3 text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            <p className="mt-3 text-xs text-[#475569] leading-relaxed dark:text-[#94A3B8]">
               Use this Unique School ID when contacting ScholoNix support. Company administrators can look up your school record directly using this ID.
             </p>
           </section>
 
-          <section className="relative overflow-hidden rounded-[20px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(102,60,246,0.08)] dark:border-[#342F68]/90 dark:from-[#141731]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/85 dark:shadow-[0_12px_32px_rgba(3,5,18,0.45)]">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-5 shadow-[0_10px_28px_rgba(122, 56, 229,0.08)] dark:border-[#342F68]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/85 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
                     Unique Authorized Login URL
                   </p>
                   <p
                     data-testid="school-profile-login-url"
-                    className="truncate text-sm font-bold text-[#08093B] font-mono dark:text-[#F3F5FF]"
+                    className="truncate text-sm font-bold text-[#0F172A] font-mono dark:text-[#F8FAFC]"
                   >
                     {uniqueLoginPath}
                   </p>
@@ -154,7 +154,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                   const origin = typeof window !== "undefined" ? window.location.origin : "";
                   handleCopy("loginUrl", `${origin}${uniqueLoginPath}`);
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#D6DBF0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#08093B] transition hover:border-[#7C3AED] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#E2E8F0]/90 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]/85 dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF]"
               >
                 {copiedKey === "loginUrl" ? (
                   <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -164,24 +164,24 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
                 <span>{copiedKey === "loginUrl" ? "Copied" : "Copy URL"}</span>
               </button>
             </div>
-            <p className="mt-3 text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+            <p className="mt-3 text-xs text-[#475569] leading-relaxed dark:text-[#94A3B8]">
               Your portal URL uses an encoded opaque token so your school name is hidden from URLs. Only authorized members of{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{profile.name}</strong> can sign in on this link.
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{profile.name}</strong> can sign in on this link.
             </p>
           </section>
         </div>
 
         {/* Institutional Details Card */}
-        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-6 shadow-[0_10px_28px_rgba(24,18,77,0.07)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_12px_32px_rgba(3,5,18,0.45)]">
-          <div className="flex items-center gap-2.5 border-b border-[#DFE3F5] pb-4 mb-5 dark:border-[#232746]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] ring-1 ring-[#D4C5FA] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#43347A]">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-6 shadow-[0_10px_28px_rgba(15, 23, 42,0.07)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+          <div className="flex items-center gap-2.5 border-b border-[#E2E8F0] pb-4 mb-5 dark:border-[#1E293B]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] ring-1 ring-[#D4C5FA] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#43347A]">
               <Building2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Institution Details
               </h2>
-              <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Registered school metadata and primary contact details
               </p>
             </div>
@@ -189,77 +189,77 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-xs">
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">School Name</dt>
-              <dd className="mt-1 font-bold text-[#08093B] text-sm dark:text-[#F3F5FF]">{profile.name}</dd>
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">School Name</dt>
+              <dd className="mt-1 font-bold text-[#0F172A] text-sm dark:text-[#F8FAFC]">{profile.name}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Institutional Code</dt>
-              <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">{profile.code || "—"}</dd>
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Institutional Code</dt>
+              <dd className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{profile.code || "—"}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Affiliation Board</dt>
-              <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">{profile.affiliationBoard}</dd>
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Affiliation Board</dt>
+              <dd className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{profile.affiliationBoard}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 Government Registration No
               </dt>
-              <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dd className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.govtRegistrationNo || "—"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">U-DISE Code</dt>
-              <dd className="mt-1 font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">U-DISE Code</dt>
+              <dd className="mt-1 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.udiseCode || "—"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Category</dt>
-              <dd className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">{profile.category}</dd>
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Category</dt>
+              <dd className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{profile.category}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Plan</dt>
-              <dd className="mt-1 font-bold capitalize text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Plan</dt>
+              <dd className="mt-1 font-bold capitalize text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.plan || "Starter"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Opaque Route Token</dt>
-              <dd className="mt-1 font-mono font-bold text-[#663CF6] dark:text-[#A78BFA]">{profile.slug}</dd>
+              <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Opaque Route Token</dt>
+              <dd className="mt-1 font-mono font-bold text-[#7A38E5] dark:text-[#29D8F5]">{profile.slug}</dd>
             </div>
             <div className="flex items-start gap-2">
-              <Phone className="h-4 w-4 text-[#663CF6] mt-0.5 shrink-0 dark:text-[#A78BFA]" />
+              <Phone className="h-4 w-4 text-[#7A38E5] mt-0.5 shrink-0 dark:text-[#29D8F5]" />
               <div>
-                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Contact Phone</dt>
-                <dd className="mt-0.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Contact Phone</dt>
+                <dd className="mt-0.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {profile.contactPhone || "—"}
                 </dd>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Mail className="h-4 w-4 text-[#663CF6] mt-0.5 shrink-0 dark:text-[#A78BFA]" />
+              <Mail className="h-4 w-4 text-[#7A38E5] mt-0.5 shrink-0 dark:text-[#29D8F5]" />
               <div className="min-w-0">
-                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Contact Email</dt>
-                <dd className="mt-0.5 font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Contact Email</dt>
+                <dd className="mt-0.5 font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   {profile.contactEmail || "—"}
                 </dd>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Globe className="h-4 w-4 text-[#663CF6] mt-0.5 shrink-0 dark:text-[#A78BFA]" />
+              <Globe className="h-4 w-4 text-[#7A38E5] mt-0.5 shrink-0 dark:text-[#29D8F5]" />
               <div className="min-w-0">
-                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Website</dt>
-                <dd className="mt-0.5 font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Website</dt>
+                <dd className="mt-0.5 font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   {profile.website || "—"}
                 </dd>
               </div>
             </div>
-            <div className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
-              <MapPin className="h-4 w-4 text-[#663CF6] mt-0.5 shrink-0 dark:text-[#A78BFA]" />
+            <div className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+              <MapPin className="h-4 w-4 text-[#7A38E5] mt-0.5 shrink-0 dark:text-[#29D8F5]" />
               <div>
-                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Campus Address</dt>
-                <dd className="mt-0.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Campus Address</dt>
+                <dd className="mt-0.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {[
                     profile.addressLine,
                     profile.city,
@@ -273,28 +273,28 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
               </div>
             </div>
             {profile.registrationDocuments && profile.registrationDocuments.length > 0 && (
-              <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
-                <dt className="font-semibold text-[#76799C] dark:text-[#9DA6CC] mb-2">
+              <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+                <dt className="font-semibold text-[#64748B] dark:text-[#94A3B8] mb-2">
                   Uploaded Registration Documents
                 </dt>
                 <dd className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {profile.registrationDocuments.map((doc) => (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE0F4] bg-white/80 px-3 py-2 dark:border-[#2C3159] dark:bg-[#10142C]/80"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE0F4] bg-white/80 px-3 py-2 dark:border-[#334155] dark:bg-[#0B1222]/80"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
+                        <FileText className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
                         <div className="min-w-0">
-                          <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                             {doc.documentLabel}
                           </p>
-                          <p className="text-[11px] text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                          <p className="text-[11px] text-[#475569] truncate dark:text-[#94A3B8]">
                             {doc.fileName}
                           </p>
                         </div>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="shrink-0 rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {doc.verificationStatus}
                       </span>
                     </div>

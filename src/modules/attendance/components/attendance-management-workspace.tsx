@@ -413,12 +413,12 @@ export function AttendanceManagementWorkspace({
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
             Attendance &amp; Academic Calendar &middot; {snapshot.schoolName}
           </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F3F5FF]">
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
             Class &amp; Subject Attendance
           </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
             Policy Mode:{" "}
-            <strong className="text-slate-700 dark:text-[#D5DBFA]">
+            <strong className="text-slate-700 dark:text-[#CBEBFA]">
               {snapshot.setting.attendanceMode === "DAILY_START"
                 ? "Day-Start Roll Call Only"
                 : snapshot.setting.attendanceMode === "EVERY_CLASS"
@@ -439,7 +439,7 @@ export function AttendanceManagementWorkspace({
             aria-label="Attendance working date"
             value={selectedDate}
             onChange={(e) => loadDateFromApi(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#F3F5FF]"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
           />
         </div>
       </div>
@@ -501,7 +501,7 @@ export function AttendanceManagementWorkspace({
       <div
         role="tablist"
         aria-label="Attendance workspace tabs"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]"
       >
         {tabs.map((tab) => {
           const active = activeSection === tab.id;
@@ -514,8 +514,8 @@ export function AttendanceManagementWorkspace({
               onClick={() => switchSection(tab.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#141731] dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#9CA5C7] dark:hover:bg-[#141731]/60 dark:hover:text-[#F3F5FF]"
+                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
+                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
               }`}
             >
               {tab.icon}
@@ -529,17 +529,17 @@ export function AttendanceManagementWorkspace({
       {activeSection === "mark" && (
         <form onSubmit={handleSubmitAttendance} className={`${STUDENT_CARD_SURFACE} space-y-5 p-5`}>
           {/* Mode + Class + Section + Subject Toolbar */}
-          <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 dark:border-[#272B4D]">
+          <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 dark:border-[#1E293B]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {snapshot.setting.attendanceMode === "BOTH" ? (
-                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-[#272B4D] dark:bg-[#0D0F24]">
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-[#1E293B] dark:bg-[#070C18]">
                   <button
                     type="button"
                     onClick={() => setSessionMode("DAILY_START")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       sessionMode === "DAILY_START"
-                        ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#9CA5C7]"
+                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                        : "text-slate-600 dark:text-[#94A3B8]"
                     }`}
                   >
                     Day-Start Class Only
@@ -549,8 +549,8 @@ export function AttendanceManagementWorkspace({
                     onClick={() => setSessionMode("EVERY_CLASS")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       sessionMode === "EVERY_CLASS"
-                        ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#9CA5C7]"
+                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                        : "text-slate-600 dark:text-[#94A3B8]"
                     }`}
                   >
                     Every Class &amp; Subject
@@ -581,7 +581,7 @@ export function AttendanceManagementWorkspace({
                       return next;
                     })
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   Mark All Present
                 </button>
@@ -597,7 +597,7 @@ export function AttendanceManagementWorkspace({
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#9CA5C7]">
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
                     Class / Grade
                   </label>
                   <select
@@ -611,7 +611,7 @@ export function AttendanceManagementWorkspace({
                       if (nextCls?.sections[0]) setSelectedSection(nextCls.sections[0]);
                       if (nextCls?.subjects[0]) setSelectedSubject(nextCls.subjects[0]);
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   >
                     {snapshot.availableClasses.map((cls) => (
                       <option key={cls.name} value={cls.name}>
@@ -622,14 +622,14 @@ export function AttendanceManagementWorkspace({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#9CA5C7]">
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
                     Section
                   </label>
                   <select
                     aria-label="Select section"
                     value={selectedSection}
                     onChange={(e) => setSelectedSection(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   >
                     {(activeClassObj?.sections ?? ["A"]).map((sec) => (
                       <option key={sec} value={sec}>
@@ -642,14 +642,14 @@ export function AttendanceManagementWorkspace({
                 {sessionMode === "EVERY_CLASS" && (
                   <>
                     <div>
-                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#9CA5C7]">
+                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
                         Subject
                       </label>
                       <select
                         aria-label="Select subject"
                         value={selectedSubject}
                         onChange={(e) => setSelectedSubject(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                       >
                         {(activeClassObj?.subjects.length
                           ? activeClassObj.subjects
@@ -662,14 +662,14 @@ export function AttendanceManagementWorkspace({
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#9CA5C7]">
+                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
                         Period / Slot
                       </label>
                       <select
                         aria-label="Select period"
                         value={periodLabel}
                         onChange={(e) => setPeriodLabel(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                       >
                         {["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"].map((p) => (
                           <option key={p} value={p}>
@@ -684,16 +684,16 @@ export function AttendanceManagementWorkspace({
             )}
 
             {activeClassObj && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8DEFA]/80 bg-[#FAF8FE]/80 px-3 py-2 text-xs dark:border-[#2C3159] dark:bg-[#10142C]/80">
-                <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-[#DCE1F9]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8DEFA]/80 bg-[#F6F2FF]/80 px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]/80">
+                <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-[#E2E8F0]">
                   <UserCheck
-                    className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#C4B5FD]"
+                    className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]"
                     aria-hidden="true"
                   />
-                  <span className="font-semibold text-slate-500 dark:text-[#9CA5C7]">
+                  <span className="font-semibold text-slate-500 dark:text-[#94A3B8]">
                     Class Teacher:
                   </span>
-                  <strong className="font-black text-slate-900 dark:text-[#F3F5FF]">
+                  <strong className="font-black text-slate-900 dark:text-[#F8FAFC]">
                     {activeClassTeacher || "Unassigned"}
                   </strong>
                 </span>
@@ -731,7 +731,7 @@ export function AttendanceManagementWorkspace({
 
           {/* Student Roster Grid */}
           {classStudents.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
               No active students found in {activeClassObj?.name ?? selectedClass} Section{" "}
               {selectedSection}.
             </div>
@@ -743,15 +743,15 @@ export function AttendanceManagementWorkspace({
               className="overflow-x-auto max-h-[34rem] rounded-xl"
             >
               <table className="w-full border-separate border-spacing-0 text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#141731]/95">
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                     <th scope="col" className="py-2.5 pr-4">Roll / Adm No</th>
                     <th scope="col" className="py-2.5 pr-4">Student Name</th>
                     <th scope="col" className="py-2.5 pr-4">Status</th>
                     <th scope="col" className="py-2.5">Remarks</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                   {classStudents.map((st) => {
                     const current = marksDraft[st.id] ?? { status: "PRESENT", remarks: "" };
                     return (
@@ -759,13 +759,13 @@ export function AttendanceManagementWorkspace({
                         <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-600 dark:text-[#B4BCE0]">
                           {st.rollNumber || st.admissionNumber}
                         </td>
-                        <th scope="row" className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                        <th scope="row" className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                           <Link
                             href={buildSchoolRoute(
                               snapshot.schoolSlug,
                               `students/profile/${encodeURIComponent(st.id)}?tab=attendance`,
                             )}
-                            className="inline-flex items-center gap-1 text-slate-900 underline-offset-4 transition hover:text-[#663CF6] hover:underline dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                            className="inline-flex items-center gap-1 text-slate-900 underline-offset-4 transition hover:text-[#7A38E5] hover:underline dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                           >
                             <span>{st.studentName}</span>
                             <ArrowUpRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
@@ -790,7 +790,7 @@ export function AttendanceManagementWorkspace({
                                   className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                                     isSelected
                                       ? opt.activeClass
-                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#B4BCE0]"
+                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#B4BCE0]"
                                   }`}
                                 >
                                   {opt.short}
@@ -811,7 +811,7 @@ export function AttendanceManagementWorkspace({
                               }))
                             }
                             placeholder="Optional note..."
-                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           />
                         </td>
                       </tr>
@@ -823,7 +823,7 @@ export function AttendanceManagementWorkspace({
           )}
 
           {permissions.canWrite && classStudents.length > 0 && (
-            <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#272B4D]">
+            <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B]">
               {existingSession ? (
                 <input
                   type="text"
@@ -834,10 +834,10 @@ export function AttendanceManagementWorkspace({
                       ? "Correction reason required if changing any student status..."
                       : "Optional correction note..."
                   }
-                  className="flex-1 rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2 text-xs text-slate-900 dark:border-amber-500/30 dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                  className="flex-1 rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2 text-xs text-slate-900 dark:border-amber-500/30 dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
               ) : (
-                <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+                <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                   Ready to submit {classStudents.length} student attendance records for{" "}
                   {selectedDate}.
                 </p>
@@ -846,7 +846,7 @@ export function AttendanceManagementWorkspace({
               <button
                 type="submit"
                 disabled={savingMarks}
-                className="rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
                 {savingMarks
                   ? "Saving..."
@@ -862,21 +862,21 @@ export function AttendanceManagementWorkspace({
       {/* TAB 2: SESSION REGISTER */}
       {activeSection === "sessions" && (
         <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Recent Attendance Sessions
           </h2>
-          <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
             Every Day-Start and Class/Subject attendance register marked across the school.
           </p>
           {snapshot.recentSessions.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+            <p className="text-xs text-slate-500 dark:text-[#64748B]">
               No attendance sessions recorded yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                     <th className="py-2 pr-4">Date</th>
                     <th className="py-2 pr-4">Mode</th>
                     <th className="py-2 pr-4">Class &amp; Subject</th>
@@ -884,10 +884,10 @@ export function AttendanceManagementWorkspace({
                     <th className="py-2 text-right">P / A / L / LV</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                   {snapshot.recentSessions.map((sess) => (
                     <tr key={sess.id}>
-                      <td className="py-2.5 pr-4 font-mono text-slate-700 dark:text-[#D5DBFA]">
+                      <td className="py-2.5 pr-4 font-mono text-slate-700 dark:text-[#CBEBFA]">
                         {sess.attendanceDate}
                       </td>
                       <td className="py-2.5 pr-4">
@@ -895,16 +895,16 @@ export function AttendanceManagementWorkspace({
                           {sess.mode === "DAILY_START" ? "Day-Start" : `Class (${sess.periodLabel})`}
                         </span>
                       </td>
-                      <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                      <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                         {sess.className}-{sess.sectionName}{" "}
-                        <span className="font-normal text-slate-500 dark:text-[#9CA5C7]">
+                        <span className="font-normal text-slate-500 dark:text-[#94A3B8]">
                           &middot; {sess.subjectName}
                         </span>
                       </td>
                       <td className="py-2.5 pr-4 text-slate-600 dark:text-[#B4BCE0]">
                         {sess.markedByName}
                       </td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-slate-800 dark:text-[#F3F5FF]">
+                      <td className="py-2.5 text-right font-mono font-semibold text-slate-800 dark:text-[#F8FAFC]">
                         {sess.presentCount} / {sess.absentCount} / {sess.lateCount} /{" "}
                         {sess.leaveCount}
                       </td>
@@ -977,10 +977,10 @@ export function AttendanceManagementWorkspace({
           className={`${STUDENT_CARD_SURFACE} space-y-5 p-5`}
         >
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               School Attendance Mode &amp; Policy
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
               Configure whether teachers mark attendance for every class/subject, only Day-Start roll call, or both.
             </p>
           </div>
@@ -1014,10 +1014,10 @@ export function AttendanceManagementWorkspace({
                   className={`rounded-2xl border p-4 text-left transition ${
                     selected
                       ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15"
-                      : "border-slate-200 bg-white hover:border-indigo-300 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                      : "border-slate-200 bg-white hover:border-indigo-300 dark:border-[#1E293B] dark:bg-[#070C18]"
                   }`}
                 >
-                  <p className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">{opt.title}</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">{opt.title}</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-[#B4BCE0]">
                     {opt.desc}
                   </p>
@@ -1028,18 +1028,18 @@ export function AttendanceManagementWorkspace({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 School Timezone
               </label>
               <input
                 type="text"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Lock Window (Days)
               </label>
               <input
@@ -1048,13 +1048,13 @@ export function AttendanceManagementWorkspace({
                 max={90}
                 value={lockAfterDays}
                 onChange={(e) => setLockAfterDays(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <label className="flex items-center gap-2 text-slate-700 dark:text-[#D5DBFA]">
+            <label className="flex items-center gap-2 text-slate-700 dark:text-[#CBEBFA]">
               <input
                 type="checkbox"
                 checked={requireReasonOnEdit}
@@ -1062,7 +1062,7 @@ export function AttendanceManagementWorkspace({
               />
               Require correction reason when modifying already submitted attendance
             </label>
-            <label className="flex items-center gap-2 text-slate-700 dark:text-[#D5DBFA]">
+            <label className="flex items-center gap-2 text-slate-700 dark:text-[#CBEBFA]">
               <input
                 type="checkbox"
                 checked={allowTeacherAllClasses}
@@ -1072,11 +1072,11 @@ export function AttendanceManagementWorkspace({
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
             <button
               type="button"
               onClick={(e) => handleSaveSettings(e, true)}
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
             >
               Rotate Google Calendar Feed Token
             </button>

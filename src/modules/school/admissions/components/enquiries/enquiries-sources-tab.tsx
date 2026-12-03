@@ -152,7 +152,7 @@ export function EnquiriesSourcesTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#6366F1] p-5 text-white shadow-sm">
+      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
         <h3 className="text-base font-extrabold">Enquiry Sources</h3>
         <p className="text-xs text-violet-100 mt-0.5">
           Manage enquiry sources, track source-wise performance, and measure conversion.
@@ -161,22 +161,22 @@ export function EnquiriesSourcesTab({
 
       {/* 5 KPI Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totals.totalEnq}
           </p>
-          <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             Total Enquiries
           </p>
         </div>
         <div className="rounded-[16px] border border-sky-200/80 bg-sky-50/50 p-3.5 dark:border-sky-900/50 dark:bg-[#112238]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totals.activeSources}
           </p>
           <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">Active Sources</p>
         </div>
         <div className="rounded-[16px] border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-[#0E2920]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totals.overallConv.toFixed(1)}%
           </p>
           <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -184,7 +184,7 @@ export function EnquiriesSourcesTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-[#DFD8FA] bg-[#F7F3FF] p-3.5 dark:border-[#2F295C] dark:bg-[#1B173D]">
-          <p className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF] truncate">
+          <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] truncate">
             {totals.topSource?.name || "—"}
           </p>
           <p className="text-[11px] font-semibold text-[#5B4B9A] dark:text-violet-300">
@@ -192,7 +192,7 @@ export function EnquiriesSourcesTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-amber-200/80 bg-amber-50/50 p-3.5 dark:border-amber-900/50 dark:bg-[#2B210E]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totals.bestConversion ? `${totals.bestConversion.conversionRate.toFixed(1)}%` : "—"}
           </p>
           <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 truncate">
@@ -203,8 +203,8 @@ export function EnquiriesSourcesTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Enquiries by Source
           </h3>
           <EnquiriesDonutChart
@@ -214,30 +214,30 @@ export function EnquiriesSourcesTab({
           />
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Source-wise Conversion Rate
           </h3>
           {sourceMetrics.filter((s) => s.total > 0).length === 0 ? (
-            <div className="flex h-36 items-center justify-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <div className="flex h-36 items-center justify-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No conversion data yet
             </div>
           ) : (
             <div className="flex items-end gap-3 h-40 pt-5 px-2">
               {sourceMetrics.slice(0, 6).map((s) => (
                 <div key={s.id} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] font-bold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+                  <span className="text-[10px] font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
                     {s.conversionRate.toFixed(1)}%
                   </span>
-                  <div className="w-full max-w-[42px] h-24 rounded-t-lg bg-[#F0EBFE] dark:bg-[#1E2246] flex items-end overflow-hidden">
+                  <div className="w-full max-w-[42px] h-24 rounded-t-lg bg-[#F6F2FF] dark:bg-[#162036] flex items-end overflow-hidden">
                     <div
-                      className="w-full rounded-t-lg bg-gradient-to-t from-[#7C3AED] to-[#A78BFA] transition-all"
+                      className="w-full rounded-t-lg bg-gradient-to-t from-[#7A38E5] to-[#29D8F5] transition-all"
                       style={{
                         height: `${Math.max(4, Math.min(100, s.conversionRate))}%`,
                       }}
                     />
                   </div>
-                  <span className="text-[10px] font-medium text-[#4D5072] dark:text-[#9DA6CC] truncate max-w-full text-center">
+                  <span className="text-[10px] font-medium text-[#475569] dark:text-[#94A3B8] truncate max-w-full text-center">
                     {s.name}
                   </span>
                 </div>
@@ -248,9 +248,9 @@ export function EnquiriesSourcesTab({
       </div>
 
       {/* Source List Table */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Source List ({filteredSources.length})
           </h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -259,14 +259,14 @@ export function EnquiriesSourcesTab({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search source by name..."
-              className="w-56 rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+              className="w-56 rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
             />
             <select
               value={statusFilter}
               onChange={(e) =>
                 setStatusFilter(e.target.value as "all" | "active" | "inactive")
               }
-              className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -278,7 +278,7 @@ export function EnquiriesSourcesTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-3">Source Name</th>
                 <th className="py-2.5 px-3">Description</th>
                 <th className="py-2.5 px-3 text-right">Enquiries</th>
@@ -288,33 +288,33 @@ export function EnquiriesSourcesTab({
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {filteredSources.map((src) => {
                 const isEditing = editingId === src.id;
                 return (
                   <tr
                     key={src.id}
-                    className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
+                    className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
                   >
-                    <td className="py-3 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-3 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {isEditing ? (
                         <input
                           type="text"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="w-36 rounded-lg border border-[#7C3AED] bg-white px-2 py-1 text-xs dark:bg-[#1A1F3D]"
+                          className="w-36 rounded-lg border border-[#7A38E5] bg-white px-2 py-1 text-xs dark:bg-[#162036]"
                         />
                       ) : (
                         src.name
                       )}
                     </td>
-                    <td className="py-3 px-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="py-3 px-3 text-[#475569] dark:text-[#94A3B8]">
                       {isEditing ? (
                         <input
                           type="text"
                           value={editDesc}
                           onChange={(e) => setEditDesc(e.target.value)}
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs dark:border-[#334155] dark:bg-[#162036]"
                         />
                       ) : (
                         src.description || "—"
@@ -350,14 +350,14 @@ export function EnquiriesSourcesTab({
                                 });
                                 setEditingId(null);
                               }}
-                              className="rounded-lg bg-[#6D28D9] px-2.5 py-1 text-[11px] font-bold text-white"
+                              className="rounded-lg bg-[#6528C8] px-2.5 py-1 text-[11px] font-bold text-white"
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="rounded-lg border border-[#D6DBF0] px-2 py-1 text-[11px] font-semibold dark:border-[#313761]"
+                              className="rounded-lg border border-[#E2E8F0] px-2 py-1 text-[11px] font-semibold dark:border-[#334155]"
                             >
                               Cancel
                             </button>
@@ -368,7 +368,7 @@ export function EnquiriesSourcesTab({
                               type="button"
                               aria-label={`View enquiries from ${src.name}`}
                               onClick={() => onFilterBySource(src.name)}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6D28D9] hover:bg-[#F0EBFE] dark:text-violet-300 dark:hover:bg-[#252A4E]"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6528C8] hover:bg-[#F6F2FF] dark:text-violet-300 dark:hover:bg-[#252A4E]"
                             >
                               <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                                 <path d="M10 4.5c-4.17 0-7.63 2.57-9 5.5 1.37 2.93 4.83 5.5 9 5.5s7.63-2.57 9-5.5c-1.37-2.93-4.83-5.5-9-5.5zm0 8.83A3.33 3.33 0 1110 6.67a3.33 3.33 0 010 6.66z" />
@@ -423,14 +423,14 @@ export function EnquiriesSourcesTab({
 
       {/* Bottom 2-Col Row: Add New Source + Source Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             + Add New Source
           </h3>
           <form onSubmit={handleAddSource} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Source Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -438,24 +438,24 @@ export function EnquiriesSourcesTab({
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Enter source name"
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Status <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as "active" | "inactive")}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Color Tag
                 </label>
                 <select
@@ -472,7 +472,7 @@ export function EnquiriesSourcesTab({
                         | "rose",
                     )
                   }
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   <option value="violet">Violet</option>
                   <option value="sky">Sky</option>
@@ -486,7 +486,7 @@ export function EnquiriesSourcesTab({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Description
               </label>
               <textarea
@@ -495,9 +495,9 @@ export function EnquiriesSourcesTab({
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="Enter a short description for this source..."
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
               />
-              <div className="text-right text-[10px] text-[#76799C] dark:text-[#8A94B8]">
+              <div className="text-right text-[10px] text-[#64748B] dark:text-[#8A94B8]">
                 {newDesc.length} / 250
               </div>
             </div>
@@ -522,14 +522,14 @@ export function EnquiriesSourcesTab({
                   setFormError(null);
                   setFormSuccess(null);
                 }}
-                className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-semibold text-[#1B1D45] dark:border-[#313761] dark:text-[#DCE1F9]"
+                className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#1E293B] dark:border-[#334155] dark:text-[#E2E8F0]"
               >
                 Clear
               </button>
               <button
                 type="submit"
                 disabled={!canWrite || submitting}
-                className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
               >
                 {submitting ? "Saving..." : "Save Source"}
               </button>
@@ -537,14 +537,14 @@ export function EnquiriesSourcesTab({
           </form>
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Source Insights
           </h3>
           <div className="space-y-2.5 text-xs">
-            <div className="rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 p-3 dark:border-[#272B4D] dark:bg-[#191D3D]">
-              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">Top Source</p>
-              <p className="text-[#4D5072] dark:text-[#9DA6CC] mt-0.5">
+            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
+              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Top Source</p>
+              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
                 {totals.topSource
                   ? `${totals.topSource.name} — ${totals.topSource.total} enquiries (${
                       totals.totalEnq > 0
@@ -554,17 +554,17 @@ export function EnquiriesSourcesTab({
                   : "No enquiry data available yet."}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 p-3 dark:border-[#272B4D] dark:bg-[#191D3D]">
-              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">Best Conversion</p>
-              <p className="text-[#4D5072] dark:text-[#9DA6CC] mt-0.5">
+            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
+              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Best Conversion</p>
+              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
                 {totals.bestConversion
                   ? `${totals.bestConversion.name} — ${totals.bestConversion.conversionRate.toFixed(1)}%`
                   : "No conversions recorded yet."}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 p-3 dark:border-[#272B4D] dark:bg-[#191D3D]">
-              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">Lowest Conversion</p>
-              <p className="text-[#4D5072] dark:text-[#9DA6CC] mt-0.5">
+            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
+              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Lowest Conversion</p>
+              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
                 {totals.lowestConversion
                   ? `${totals.lowestConversion.name} — ${totals.lowestConversion.conversionRate.toFixed(1)}%`
                   : "No conversions recorded yet."}

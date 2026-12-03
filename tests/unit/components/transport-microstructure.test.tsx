@@ -151,8 +151,8 @@ describe("Transport Basic Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Transport – Basic Records")).toBeTruthy();
-    expect(container.querySelector(".dark\\:bg-\\[\\#141731\\]\\/95")).toBeTruthy();
-    expect(container.querySelector(".dark\\:text-\\[\\#F3F5FF\\]")).toBeTruthy();
+    expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
+    expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
     expect(screen.getByText("Indiranagar Express")).toBeTruthy();
     expect(screen.getByText("#1 CMH Road Metro")).toBeTruthy();
 

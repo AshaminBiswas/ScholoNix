@@ -43,20 +43,20 @@ export async function renderSchoolLibraryWorkspacePage({
   if (!hasPermission(permActor, "library:read")) {
     return (
       <SchoolWorkspaceShell school={school} user={user} activeNav="library">
-        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#141731]">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Library Workspace Restricted
           </h1>
-          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] leading-relaxed dark:text-[#94A3B8]">
             Your current role ({user.displayRole}) does not have permission to access the library
             workspace for {school.name}.
           </p>
           <Link
             href={buildSchoolRoute(school.slug)}
-            className="inline-flex items-center justify-center rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8]"
+            className="inline-flex items-center justify-center rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5]"
           >
             Back to Dashboard
           </Link>
@@ -115,14 +115,14 @@ export async function renderSchoolLibraryWorkspacePage({
 
     return (
       <SchoolWorkspaceShell school={school} user={user} activeNav="library">
-        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#141731]">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#0F172A]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
             <DatabaseZap className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Unable to Load Library Workspace
           </h1>
-          <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] leading-relaxed dark:text-[#94A3B8]">
             {err instanceof ServiceUnavailableError ? err.message : message}
           </p>
         </div>

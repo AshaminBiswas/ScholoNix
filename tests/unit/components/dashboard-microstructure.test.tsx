@@ -75,7 +75,7 @@ const sampleData: SchoolDashboardData = {
       title: "Annual Sports Meet",
       time: "All Day",
       category: "Sports",
-      badgeBg: "bg-[#EDE7FF]",
+      badgeBg: "bg-[#F6F2FF]",
       badgeText: "text-[#5B21B6]",
     },
   ],

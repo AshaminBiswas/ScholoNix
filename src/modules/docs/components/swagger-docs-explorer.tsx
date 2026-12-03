@@ -184,13 +184,13 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1B1D45] dark:text-[#DCE1F9]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1E293B] dark:text-[#E2E8F0]">
       <AtmosphericBackground />
-      <header className="sticky top-0 z-30 border-b border-[#D6DBF0]/85 surface-glass-chrome dark:border-[#2C3159]/85">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/85 surface-glass-chrome dark:border-[#334155]/85">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 h-16">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo imgClassName="h-7 w-auto" />
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <FileCode2 className="h-3 w-3" />
               <span>OpenAPI {spec.openapi}</span>
             </span>
@@ -200,14 +200,14 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
             <a
               href="/api/docs/openapi.json"
               download="scholonix-openapi.json"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
-              <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" />
+              <Download className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>openapi.json</span>
             </a>
             <Link
               href="/help"
-              className="hidden sm:inline-flex items-center rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+              className="hidden sm:inline-flex items-center rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
             >
               School Guide
             </Link>
@@ -217,22 +217,22 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
-        <section className="relative overflow-hidden rounded-[22px] border border-[#CDC2F7]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-6 shadow-[0_12px_32px_rgba(102,60,246,0.09)] dark:border-[#3A3570]/90 dark:from-[#141731]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#0284C7]" />
+        <section className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-6 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 {spec.info.title}
               </h1>
-              <p className="text-sm text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
                 {spec.info.description}
               </p>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-1.5 text-xs">
-              <span className="rounded-lg bg-[#EDE7FF] px-2.5 py-1 font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="rounded-lg bg-[#F6F2FF] px-2.5 py-1 font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 v{spec.info.version} • License: {spec.info.license.name}
               </span>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">
                 {endpoints.length} documented operations across {spec.tags.length} modules
               </span>
             </div>
@@ -240,14 +240,14 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#76799C] dark:text-[#9DA6CC]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 type="search"
                 aria-label="Filter API endpoints"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search paths, methods, summaries (e.g. /api/school/students, promote, billing)..."
-                className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] pl-9 pr-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
@@ -255,7 +255,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
               aria-label="Filter API endpoints by tag"
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value)}
-              className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="ALL">All API Groups ({endpoints.length})</option>
               {spec.tags.map((t) => (
@@ -271,10 +271,10 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
           {grouped.map(([tag, rows]) => (
             <section key={tag} className="space-y-2.5">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {tag}
                 </h2>
-                <span className="text-xs font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {rows.length} endpoint(s)
                 </span>
               </div>
@@ -286,12 +286,12 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                   return (
                     <div
                       key={ep.id}
-                      className="rounded-2xl border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md overflow-hidden shadow-[0_6px_18px_rgba(24,18,77,0.05)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
+                      className="rounded-2xl border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md overflow-hidden shadow-[0_6px_18px_rgba(15, 23, 42,0.05)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
                     >
                       <button
                         type="button"
                         onClick={() => setExpandedId(open ? null : ep.id)}
-                        className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[#FAF8FE] cursor-pointer dark:hover:bg-[#191E3D]"
+                        className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#191E3D]"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
@@ -301,46 +301,46 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                           >
                             {ep.method}
                           </span>
-                          <span className="font-mono text-xs font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          <span className="font-mono text-xs font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                             {ep.path}
                           </span>
-                          <span className="text-xs text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                          <span className="text-xs text-[#475569] truncate dark:text-[#94A3B8]">
                             {ep.summary}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           {ep.security && ep.security.length > 0 && (
                             <Shield
-                              className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]"
+                              className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]"
                               aria-label="Authenticated route"
                             />
                           )}
                           {open ? (
-                            <ChevronDown className="h-4 w-4 text-[#76799C]" />
+                            <ChevronDown className="h-4 w-4 text-[#64748B]" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-[#76799C]" />
+                            <ChevronRight className="h-4 w-4 text-[#64748B]" />
                           )}
                         </div>
                       </button>
 
                       {open && (
-                        <div className="border-t border-[#EEF1FA] bg-[#FAF8FE]/70 p-4 space-y-4 text-xs dark:border-[#232746] dark:bg-[#10142C]">
+                        <div className="border-t border-[#F7F9FC] bg-[#F6F2FF]/70 p-4 space-y-4 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
                           {ep.description && (
-                            <p className="text-[#4D5072] dark:text-[#9DA6CC]">
+                            <p className="text-[#475569] dark:text-[#94A3B8]">
                               {ep.description}
                             </p>
                           )}
 
                           {ep.parameters && ep.parameters.length > 0 && (
                             <div className="space-y-1.5">
-                              <h3 className="text-[11px] font-extrabold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                              <h3 className="text-[11px] font-extrabold uppercase text-[#64748B] dark:text-[#94A3B8]">
                                 Parameters
                               </h3>
                               <div className="flex flex-wrap gap-2">
                                 {ep.parameters.map((p) => (
                                   <span
                                     key={`${p.in}:${p.name}`}
-                                    className="rounded-lg border border-[#D6DBF0] bg-white px-2.5 py-1 font-mono text-[11px] dark:border-[#272B4D] dark:bg-[#141731]"
+                                    className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[11px] dark:border-[#1E293B] dark:bg-[#0F172A]"
                                   >
                                     <strong>{p.name}</strong> ({p.in}
                                     {p.required ? ", required" : ""})
@@ -352,7 +352,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
 
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                             <div>
-                              <label className="text-[11px] font-extrabold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                              <label className="text-[11px] font-extrabold uppercase text-[#64748B] dark:text-[#94A3B8]">
                                 Query String (Optional)
                               </label>
                               <input
@@ -364,13 +364,13 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                                   }))
                                 }
                                 placeholder="e.g. grade=Class%20I&page=1"
-                                className="mt-1 w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 font-mono text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                                className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 font-mono text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                               />
                             </div>
 
                             {ep.method !== "get" && (
                               <div>
-                                <label className="text-[11px] font-extrabold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+                                <label className="text-[11px] font-extrabold uppercase text-[#64748B] dark:text-[#94A3B8]">
                                   JSON Request Body
                                 </label>
                                 <textarea
@@ -382,7 +382,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                                       [ep.id]: e.target.value,
                                     }))
                                   }
-                                  className="mt-1 w-full rounded-xl border border-[#CAD0EB] bg-white p-2.5 font-mono text-[11px] dark:border-[#343B6B] dark:bg-[#141731]"
+                                  className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white p-2.5 font-mono text-[11px] dark:border-[#334155] dark:bg-[#0F172A]"
                                 />
                               </div>
                             )}
@@ -393,7 +393,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                               type="button"
                               onClick={() => handleTryExecute(ep)}
                               disabled={runningId === ep.id}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#5B35F5] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
                             >
                               {runningId === ep.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -406,7 +406,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                             <button
                               type="button"
                               onClick={() => handleCopyCurl(ep)}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                             >
                               {copiedId === ep.id ? (
                                 <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -419,7 +419,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
 
                           {result && (
                             <div className="space-y-1">
-                              <p className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                              <p className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Response Status:{" "}
                                 <span
                                   className={
@@ -431,7 +431,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                                   HTTP {result.status}
                                 </span>
                               </p>
-                              <pre className="max-h-64 overflow-auto rounded-xl border border-[#D6DBF0] bg-white p-3 font-mono text-[11px] text-[#08093B] dark:border-[#272B4D] dark:bg-[#090A1A] dark:text-[#DCE1F9]">
+                              <pre className="max-h-64 overflow-auto rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-[11px] text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090A1A] dark:text-[#E2E8F0]">
                                 {result.body}
                               </pre>
                             </div>

@@ -76,7 +76,7 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     trend: [],
     byGrade: [],
     statusBreakdown: [
-      { status: "UNDER_REVIEW", label: "Under Review", count: 0, percentage: 0, color: "#8B5CF6" },
+      { status: "UNDER_REVIEW", label: "Under Review", count: 0, percentage: 0, color: "#7A38E5" },
       {
         status: "DOCUMENTS_PENDING",
         label: "Documents Pending",

@@ -25,11 +25,11 @@ import type {
 } from "@/modules/documents/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type DocsTab = "repository" | "issue" | "templates" | "history";
 
@@ -219,15 +219,15 @@ export function DocumentsCertificatesWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <FileCheck2 className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <FileCheck2 className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Documents &amp; Certificates – Core
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Student &amp; teacher document vault, customizable certificate templates, Bonafide/Character/Transfer PDFs, and certificate history.
           </p>
         </div>
@@ -236,49 +236,49 @@ export function DocumentsCertificatesWorkspace({
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Repository Documents
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.summary.totalDocuments}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.studentDocumentsCount} Student · {workspace.summary.teacherDocumentsCount} Teacher
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Verified Files
           </span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {workspace.summary.verifiedDocumentsCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Document vault compliance
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Certificates Issued
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-2xl font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.summary.totalCertificatesIssued}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Bonafide {workspace.summary.bonafideCount} · Char {workspace.summary.characterCount} · TC {workspace.summary.transferCount}
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Certificate Templates
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#0284C7] dark:text-[#56C2FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#1FA2FF] dark:text-[#29D8F5]">
             {workspace.templates.length || 3}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Bonafide, Character &amp; Transfer
           </p>
         </div>
@@ -288,7 +288,7 @@ export function DocumentsCertificatesWorkspace({
       <nav
         aria-label="Documents and Certificates Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           { id: "repository" as const, label: `Document Repository (${workspace.documents.length})`, icon: FolderArchive, show: true },
@@ -309,8 +309,8 @@ export function DocumentsCertificatesWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -337,8 +337,8 @@ export function DocumentsCertificatesWorkspace({
         <div className="space-y-6">
           {workspace.canManageDocuments && (
             <section className={CARD} aria-label="Upload Student or Teacher Document">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <FilePlus2 className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <FilePlus2 className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                 <span>Add Student / Teacher Document to Vault</span>
               </h2>
               <form onSubmit={handleDocumentUpload} className="mt-4 space-y-3">
@@ -346,7 +346,7 @@ export function DocumentsCertificatesWorkspace({
                   <div>
                     <label
                       htmlFor="doc-owner-type"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Record Owner Type
                     </label>
@@ -371,7 +371,7 @@ export function DocumentsCertificatesWorkspace({
                   <div>
                     <label
                       htmlFor="doc-owner-id"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       {ownerType === "STUDENT" ? "Student" : "Teacher"}
                     </label>
@@ -397,7 +397,7 @@ export function DocumentsCertificatesWorkspace({
                   <div>
                     <label
                       htmlFor="doc-category"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Document Category
                     </label>
@@ -420,7 +420,7 @@ export function DocumentsCertificatesWorkspace({
                   <div>
                     <label
                       htmlFor="doc-title"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Document Title
                     </label>
@@ -436,7 +436,7 @@ export function DocumentsCertificatesWorkspace({
                   <div>
                     <label
                       htmlFor="doc-external-url"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Or Reference URL (optional if uploading file)
                     </label>
@@ -456,12 +456,12 @@ export function DocumentsCertificatesWorkspace({
                     type="file"
                     accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
                     onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                    className="text-xs text-[#4D5072] file:mr-3 file:rounded-lg file:border-0 file:bg-[#EDE7FF] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#5B35F5] dark:text-[#9EA4C8] dark:file:bg-[#251D4A] dark:file:text-[#CBB8FF]"
+                    className="text-xs text-[#475569] file:mr-3 file:rounded-lg file:border-0 file:bg-[#F6F2FF] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#4666E5] dark:text-[#94A3B8] dark:file:bg-[#1D1538] dark:file:text-[#D8C8FE]"
                   />
                   <button
                     type="submit"
                     disabled={busy || !ownerId}
-                    className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                    className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                   >
                     Save Document
                   </button>
@@ -473,7 +473,7 @@ export function DocumentsCertificatesWorkspace({
           <div className={`${CARD} grid grid-cols-1 gap-3 sm:grid-cols-2`}>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -499,7 +499,7 @@ export function DocumentsCertificatesWorkspace({
 
           <div className="space-y-3">
             {filteredDocuments.length === 0 ? (
-              <div className={`${CARD} text-center py-10 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+              <div className={`${CARD} text-center py-10 text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No documents found in repository.
               </div>
             ) : (
@@ -510,20 +510,20 @@ export function DocumentsCertificatesWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {doc.ownerType}
                       </span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${VERIFY_BADGE[doc.verificationStatus]}`}>
                         {doc.verificationStatus}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {doc.category.replace(/_/g, " ")}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {doc.documentTitle}
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {doc.ownerName} ({doc.ownerCode}) · {doc.ownerSubLabel}
                       {doc.fileName ? ` · ${doc.fileName}` : ""}
                     </p>
@@ -532,7 +532,7 @@ export function DocumentsCertificatesWorkspace({
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`/api/school/documents/${encodeURIComponent(doc.id)}/download`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       Download
@@ -586,8 +586,8 @@ export function DocumentsCertificatesWorkspace({
       {/* TAB 2: Generate Bonafide, Character & Transfer Certificates */}
       {activeTab === "issue" && workspace.canIssueCertificates && (
         <section className={CARD} aria-label="Generate Student Certificate">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <ScrollText className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <ScrollText className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             <span>Generate Official Bonafide, Character, or Transfer Certificate</span>
           </h2>
           <form
@@ -616,7 +616,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="cert-type"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Certificate Type
                 </label>
@@ -634,7 +634,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="cert-student"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Select Student
                 </label>
@@ -654,7 +654,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="cert-issue-date"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Issue Date
                 </label>
@@ -673,7 +673,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="cert-reason"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Purpose / Reason
                 </label>
@@ -688,7 +688,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="cert-conduct"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Character / Conduct Note
                 </label>
@@ -703,7 +703,7 @@ export function DocumentsCertificatesWorkspace({
                 <div>
                   <label
                     htmlFor="cert-leaving-date"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Leaving Date (TC)
                   </label>
@@ -722,7 +722,7 @@ export function DocumentsCertificatesWorkspace({
               <button
                 type="submit"
                 disabled={busy || !certStudentId}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 <Award className="h-3.5 w-3.5" aria-hidden="true" />
                 Generate Official Certificate
@@ -736,7 +736,7 @@ export function DocumentsCertificatesWorkspace({
       {activeTab === "templates" && workspace.canIssueCertificates && (
         <section className={CARD} aria-label="Certificate Templates Configuration">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Customize Certificate Templates
             </h2>
             <div className="flex gap-1.5">
@@ -747,8 +747,8 @@ export function DocumentsCertificatesWorkspace({
                   onClick={() => handleSelectTemplate(t)}
                   className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
                     editingTplType === t
-                      ? "bg-[#663CF6] text-white"
-                      : "border border-[#D4DAF0] bg-white text-[#1B1D45] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#DCE1F9]"
+                      ? "bg-[#7A38E5] text-white"
+                      : "border border-[#E2E8F0] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                   }`}
                 >
                   {t}
@@ -779,7 +779,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="tpl-title"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Template Title
                 </label>
@@ -794,7 +794,7 @@ export function DocumentsCertificatesWorkspace({
               <div>
                 <label
                   htmlFor="tpl-header"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Header Salutation
                 </label>
@@ -811,7 +811,7 @@ export function DocumentsCertificatesWorkspace({
             <div>
               <label
                 htmlFor="tpl-body"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Body Template (supports {"{{studentName}}"}, {"{{admissionNumber}}"}, {"{{className}}"}, {"{{schoolName}}"}, {"{{reason}}"})
               </label>
@@ -846,7 +846,7 @@ export function DocumentsCertificatesWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Save Template
               </button>
@@ -858,12 +858,12 @@ export function DocumentsCertificatesWorkspace({
       {/* TAB 4: Certificate History */}
       {activeTab === "history" && (
         <section className={CARD} aria-label="Issued Certificate History">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <History className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <History className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             <span>Certificate Issue Register ({workspace.certificates.length})</span>
           </h2>
           {workspace.certificates.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No Bonafide, Character, or Transfer certificates generated yet.
             </p>
           ) : (
@@ -875,7 +875,7 @@ export function DocumentsCertificatesWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {cert.certificateNumber}
                       </span>
                       <span
@@ -887,11 +887,11 @@ export function DocumentsCertificatesWorkspace({
                       >
                         {cert.status}
                       </span>
-                      <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {cert.title}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {cert.studentName} ({cert.admissionNumber}) · {cert.className} - {cert.sectionName} ·
                       Issued {cert.issueDate} by {cert.issuedByName}
                     </p>
@@ -900,7 +900,7 @@ export function DocumentsCertificatesWorkspace({
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`/api/school/documents/certificates/${encodeURIComponent(cert.id)}/pdf`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
                     >
                       <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                       Download PDF

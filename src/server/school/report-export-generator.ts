@@ -67,7 +67,7 @@ export function buildReportExcelXml(params: {
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"',
     ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
     "<Styles>",
-    '<Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4F27E8" ss:Pattern="Solid"/></Style>',
+    '<Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4666E5" ss:Pattern="Solid"/></Style>',
     '<Style ss:ID="Title"><Font ss:Bold="1" ss:Size="13"/></Style>',
     "</Styles>",
     `<Worksheet ss:Name="${sheetName}">`,

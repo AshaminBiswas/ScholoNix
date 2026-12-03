@@ -225,7 +225,7 @@ describe("ParentsManagementWorkspace UI & Light/Dark mode", () => {
       />,
     );
 
-    expect(container.innerHTML).toContain("dark:bg-[#141731]");
+    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
     fireEvent.click(screen.getByRole("button", { name: /Edit Guardian/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Edit Guardian Profile")).toBeInTheDocument();

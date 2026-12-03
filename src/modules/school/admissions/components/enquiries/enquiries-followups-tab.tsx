@@ -185,7 +185,7 @@ export function EnquiriesFollowUpsTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#6366F1] p-5 text-white shadow-sm">
+      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
         <h3 className="text-base font-extrabold">Follow-ups</h3>
         <p className="text-xs text-violet-100 mt-0.5">
           Schedule, track, and manage all enquiry follow-ups.
@@ -194,28 +194,28 @@ export function EnquiriesFollowUpsTab({
 
       {/* 5 KPI Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.total}
           </p>
-          <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             Total Follow-ups
           </p>
         </div>
         <div className="rounded-[16px] border border-sky-200/80 bg-sky-50/50 p-3.5 dark:border-sky-900/50 dark:bg-[#112238]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.upcoming}
           </p>
           <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">Upcoming</p>
         </div>
         <div className="rounded-[16px] border border-amber-200/80 bg-amber-50/50 p-3.5 dark:border-amber-900/50 dark:bg-[#2B210E]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.dueToday}
           </p>
           <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Due Today</p>
         </div>
         <div className="rounded-[16px] border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-[#0E2920]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.completed}
           </p>
           <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
@@ -223,7 +223,7 @@ export function EnquiriesFollowUpsTab({
           </p>
         </div>
         <div className="rounded-[16px] border border-rose-200/80 bg-rose-50/50 p-3.5 dark:border-rose-900/50 dark:bg-[#2C1219]">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {stats.overdue}
           </p>
           <p className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">Overdue</p>
@@ -231,7 +231,7 @@ export function EnquiriesFollowUpsTab({
       </div>
 
       {/* Filters & Follow-ups Table */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center gap-2.5">
           <input
             type="search"
@@ -241,7 +241,7 @@ export function EnquiriesFollowUpsTab({
               setPage(1);
             }}
             placeholder="Search by enquiry ID, parent name, student name..."
-            className="flex-1 min-w-[240px] rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3.5 py-2 text-xs text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#7C3AED] focus:outline-none dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+            className="flex-1 min-w-[240px] rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3.5 py-2 text-xs text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
           />
           <button
             type="button"
@@ -253,7 +253,7 @@ export function EnquiriesFollowUpsTab({
               setStaffFilter("all");
               setPage(1);
             }}
-            className="rounded-xl border border-[#D6DBF0] px-3.5 py-2 text-xs font-bold text-[#6D28D9] hover:bg-[#F0EBFE] dark:border-[#313761] dark:text-violet-300 dark:hover:bg-[#23274D]"
+            className="rounded-xl border border-[#E2E8F0] px-3.5 py-2 text-xs font-bold text-[#6528C8] hover:bg-[#F6F2FF] dark:border-[#334155] dark:text-violet-300 dark:hover:bg-[#23274D]"
           >
             Clear Filters
           </button>
@@ -261,13 +261,13 @@ export function EnquiriesFollowUpsTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] mb-1">
+            <label className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] mb-1">
               Academic Year
             </label>
             <select
               value={yearFilter}
               onChange={(e) => setYearFilter(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="all">All Academic Years</option>
               {availableAcademicYears.map((ay) => (
@@ -278,7 +278,7 @@ export function EnquiriesFollowUpsTab({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] mb-1">
+            <label className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] mb-1">
               Follow-up Status
             </label>
             <select
@@ -286,7 +286,7 @@ export function EnquiriesFollowUpsTab({
               onChange={(e) =>
                 setStatusFilter(e.target.value as "all" | EnquiryFollowUpStatusValue)
               }
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="all">All Statuses</option>
               <option value="UPCOMING">Upcoming</option>
@@ -297,13 +297,13 @@ export function EnquiriesFollowUpsTab({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] mb-1">
+            <label className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] mb-1">
               Follow-up Type
             </label>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as "all" | EnquiryFollowUpTypeValue)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="all">All Types</option>
               {FOLLOW_UP_TYPE_OPTIONS.map((t) => (
@@ -314,13 +314,13 @@ export function EnquiriesFollowUpsTab({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] mb-1">
+            <label className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] mb-1">
               Assigned To
             </label>
             <select
               value={staffFilter}
               onChange={(e) => setStaffFilter(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="all">All Staff</option>
               {staffNames.map((n) => (
@@ -335,7 +335,7 @@ export function EnquiriesFollowUpsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-3">Enquiry ID</th>
                 <th className="py-2.5 px-3">Parent / Enquirer Name</th>
                 <th className="py-2.5 px-3">Student Name</th>
@@ -346,10 +346,10 @@ export function EnquiriesFollowUpsTab({
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                  <td colSpan={8} className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No follow-ups scheduled yet.
                   </td>
                 </tr>
@@ -359,9 +359,9 @@ export function EnquiriesFollowUpsTab({
                   return (
                     <tr
                       key={fu.id}
-                      className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
+                      className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
                     >
-                      <td className="py-3 pr-3 font-bold text-[#6D28D9] dark:text-violet-300">
+                      <td className="py-3 pr-3 font-bold text-[#6528C8] dark:text-violet-300">
                         <button
                           type="button"
                           onClick={() => onViewEnquiryById(fu.enquiryId)}
@@ -370,16 +370,16 @@ export function EnquiriesFollowUpsTab({
                           {fu.enquiryCode || "Enquiry"}
                         </button>
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <td className="py-3 px-3 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {fu.guardianName || "—"}
                       </td>
-                      <td className="py-3 px-3 text-[#4D5072] dark:text-[#BAC2E2]">
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#BAC2E2]">
                         {fu.studentName || "—"}
                       </td>
-                      <td className="py-3 px-3 text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <td className="py-3 px-3 text-[#1E293B] dark:text-[#E2E8F0]">
                         {fu.followUpType}
                       </td>
-                      <td className="py-3 px-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {formatDateTimeIst(fu.scheduledAt)}
                       </td>
                       <td className="py-3 px-3">
@@ -389,7 +389,7 @@ export function EnquiriesFollowUpsTab({
                           {meta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {fu.assignedToName || "Unassigned"}
                       </td>
                       <td className="py-3 pl-3">
@@ -398,7 +398,7 @@ export function EnquiriesFollowUpsTab({
                             type="button"
                             aria-label="View enquiry"
                             onClick={() => onViewEnquiryById(fu.enquiryId)}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6D28D9] hover:bg-[#F0EBFE] dark:text-violet-300 dark:hover:bg-[#252A4E]"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6528C8] hover:bg-[#F6F2FF] dark:text-violet-300 dark:hover:bg-[#252A4E]"
                           >
                             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                               <path d="M10 4.5c-4.17 0-7.63 2.57-9 5.5 1.37 2.93 4.83 5.5 9 5.5s7.63-2.57 9-5.5c-1.37-2.93-4.83-5.5-9-5.5zm0 8.83A3.33 3.33 0 1110 6.67a3.33 3.33 0 010 6.66z" />
@@ -450,7 +450,7 @@ export function EnquiriesFollowUpsTab({
         </div>
 
         {filtered.length > pageSize && (
-          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#232746] text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#1E293B] text-xs text-[#475569] dark:text-[#94A3B8]">
             <span>
               Showing {(safePage - 1) * pageSize + 1} –{" "}
               {Math.min(safePage * pageSize, filtered.length)} of {filtered.length} follow-ups
@@ -460,18 +460,18 @@ export function EnquiriesFollowUpsTab({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#D6DBF0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#313761]"
+                className="rounded-lg border border-[#E2E8F0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#334155]"
               >
                 Prev
               </button>
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded-lg border border-[#D6DBF0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#313761]"
+                className="rounded-lg border border-[#E2E8F0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#334155]"
               >
                 Next
               </button>
@@ -481,7 +481,7 @@ export function EnquiriesFollowUpsTab({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -493,20 +493,20 @@ export function EnquiriesFollowUpsTab({
 
       {/* Bottom 2-Col Row: Schedule New Follow-up + Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Schedule New Follow-up
           </h3>
           <form onSubmit={handleScheduleSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Enquiry ID <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={targetEnquiryId}
                   onChange={(e) => setTargetEnquiryId(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   <option value="">Select enquiry</option>
                   {enquiries
@@ -519,35 +519,35 @@ export function EnquiriesFollowUpsTab({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Student Name
                 </label>
                 <input
                   type="text"
                   readOnly
                   value={selectedEnquiry?.studentName || "—"}
-                  className="w-full rounded-xl border border-[#E5E9F8] bg-[#F5F7FD] px-3 py-2 text-xs text-[#4D5072] dark:border-[#2A2F54] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                  className="w-full rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3 py-2 text-xs text-[#475569] dark:border-[#2A2F54] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Parent / Enquirer Name
                 </label>
                 <input
                   type="text"
                   readOnly
                   value={selectedEnquiry?.guardianName || "—"}
-                  className="w-full rounded-xl border border-[#E5E9F8] bg-[#F5F7FD] px-3 py-2 text-xs text-[#4D5072] dark:border-[#2A2F54] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                  className="w-full rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3 py-2 text-xs text-[#475569] dark:border-[#2A2F54] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Follow-up Type <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={followUpType}
                   onChange={(e) => setFollowUpType(e.target.value as EnquiryFollowUpTypeValue)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   {FOLLOW_UP_TYPE_OPTIONS.map((t) => (
                     <option key={t} value={t}>
@@ -560,24 +560,24 @@ export function EnquiriesFollowUpsTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Follow-up Date <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="date"
                   value={followUpDate}
                   onChange={(e) => setFollowUpDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Follow-up Time <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={followUpTime}
                   onChange={(e) => setFollowUpTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   {FOLLOW_UP_TIME_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -587,13 +587,13 @@ export function EnquiriesFollowUpsTab({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Assign To
                 </label>
                 <select
                   value={assignStaffId}
                   onChange={(e) => setAssignStaffId(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                 >
                   <option value="">Assign to me</option>
                   {staffOptions.map((s) => (
@@ -606,7 +606,7 @@ export function EnquiriesFollowUpsTab({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Follow-up Notes <span className="text-rose-500">*</span>
               </label>
               <textarea
@@ -615,9 +615,9 @@ export function EnquiriesFollowUpsTab({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add notes, discussion points or next steps..."
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
               />
-              <div className="text-right text-[10px] text-[#76799C] dark:text-[#8A94B8]">
+              <div className="text-right text-[10px] text-[#64748B] dark:text-[#8A94B8]">
                 {notes.length} / 500
               </div>
             </div>
@@ -643,14 +643,14 @@ export function EnquiriesFollowUpsTab({
                   setFormError(null);
                   setFormSuccess(null);
                 }}
-                className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-semibold text-[#1B1D45] dark:border-[#313761] dark:text-[#DCE1F9]"
+                className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#1E293B] dark:border-[#334155] dark:text-[#E2E8F0]"
               >
                 Clear
               </button>
               <button
                 type="submit"
                 disabled={!canWrite || submitting}
-                className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
               >
                 {submitting ? "Scheduling..." : "Schedule Follow-up"}
               </button>
@@ -658,8 +658,8 @@ export function EnquiriesFollowUpsTab({
           </form>
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Follow-up Insights
           </h3>
           <EnquiriesDonutChart
@@ -669,12 +669,12 @@ export function EnquiriesFollowUpsTab({
             emptyLabel="No follow-up analytics available yet"
           />
 
-          <div className="pt-3 border-t border-[#F1F5F9] dark:border-[#232746] space-y-2">
-            <h4 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="pt-3 border-t border-[#F1F5F9] dark:border-[#1E293B] space-y-2">
+            <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Upcoming Follow-ups
             </h4>
             {upcomingQueue.length === 0 ? (
-              <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                 No upcoming follow-ups scheduled.
               </p>
             ) : (
@@ -683,12 +683,12 @@ export function EnquiriesFollowUpsTab({
                   key={u.id}
                   type="button"
                   onClick={() => onViewEnquiryById(u.enquiryId)}
-                  className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] px-3 py-2 text-left text-xs hover:border-[#9B76FF] dark:border-[#272B4D] dark:hover:border-violet-500/60"
+                  className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] px-3 py-2 text-left text-xs hover:border-[#7A38E5] dark:border-[#1E293B] dark:hover:border-violet-500/60"
                 >
-                  <span className="truncate font-semibold text-[#6D28D9] dark:text-violet-300">
+                  <span className="truncate font-semibold text-[#6528C8] dark:text-violet-300">
                     {u.enquiryCode} — {u.studentName}
                   </span>
-                  <span className="shrink-0 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <span className="shrink-0 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     {formatDateTimeIst(u.scheduledAt)}
                   </span>
                 </button>

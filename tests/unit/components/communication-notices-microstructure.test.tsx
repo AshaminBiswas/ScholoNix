@@ -115,8 +115,8 @@ describe("Starter Plan 10: Notice & Communication Micro-Structure & Light/Dark U
 
     // Verify Light + Dark parity classes
     const html = container.innerHTML;
-    expect(html).toContain("dark:bg-[#141731]/95");
-    expect(html).toContain("dark:text-[#F3F5FF]");
+    expect(html).toContain("dark:bg-[#0F172A]/95");
+    expect(html).toContain("dark:text-[#F8FAFC]");
   });
 
   it("supports creating targeted circular with attachments, acknowledging notices, notifications, and history tabs", async () => {

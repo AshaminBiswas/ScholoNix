@@ -72,10 +72,10 @@ function PromotionTrendSvgChart({
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Promotion Trend
         </h3>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
           <span>{granularityLabel}</span>
           <ChevronDown className="h-3 w-3" />
         </span>
@@ -90,8 +90,8 @@ function PromotionTrendSvgChart({
         >
           <defs>
             <linearGradient id="snxPromoTrendGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#663CF6" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#663CF6" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
             </linearGradient>
           </defs>
           {[0.2, 0.5, 0.8].map((frac) => (
@@ -101,7 +101,7 @@ function PromotionTrendSvgChart({
               x2={w - padX}
               y1={padTop + plotH * frac}
               y2={padTop + plotH * frac}
-              className="stroke-[#E3E7F7] dark:stroke-[#272B4D]"
+              className="stroke-[#E3E7F7] dark:stroke-[#1E293B]"
               strokeDasharray="3 4"
             />
           ))}
@@ -110,7 +110,7 @@ function PromotionTrendSvgChart({
             <path
               d={linePath}
               fill="none"
-              stroke="#663CF6"
+              stroke="#7A38E5"
               strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -122,15 +122,15 @@ function PromotionTrendSvgChart({
                 cx={c.x}
                 cy={c.y}
                 r="4.2"
-                className="fill-white dark:fill-[#141731]"
-                stroke="#663CF6"
+                className="fill-white dark:fill-[#0F172A]"
+                stroke="#7A38E5"
                 strokeWidth="2.4"
               />
               <text
                 x={c.x}
                 y={c.y - 10}
                 textAnchor="middle"
-                className="fill-[#08093B] dark:fill-[#E9ECFF] text-[10px] font-bold"
+                className="fill-[#0F172A] dark:fill-[#E9ECFF] text-[10px] font-bold"
               >
                 {c.count.toLocaleString("en-IN")}
               </text>
@@ -138,7 +138,7 @@ function PromotionTrendSvgChart({
                 x={c.x}
                 y={h - 6}
                 textAnchor="middle"
-                className="fill-[#76799C] dark:fill-[#9DA6CC] text-[9.5px] font-semibold"
+                className="fill-[#64748B] dark:fill-[#94A3B8] text-[9.5px] font-semibold"
               >
                 {c.label}
               </text>
@@ -203,14 +203,14 @@ export function PromotionOverviewTab({
   const pagedMatrix = filteredMatrix.slice((page - 1) * pageSize, page * pageSize);
 
   const selectCls =
-    "h-9 rounded-xl border border-[#D9DEF2] bg-white/95 px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+    "h-9 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
   return (
     <div className="space-y-5">
       {/* Filter Strip */}
       <div className={`${STUDENT_CARD_SURFACE} p-3.5 sm:p-4 flex flex-wrap items-end gap-3`}>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             Academic Year
           </span>
           <select
@@ -227,7 +227,7 @@ export function PromotionOverviewTab({
         </label>
 
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             From Class
           </span>
           <select
@@ -245,7 +245,7 @@ export function PromotionOverviewTab({
         </label>
 
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             To Class
           </span>
           <select
@@ -264,7 +264,7 @@ export function PromotionOverviewTab({
         </label>
 
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
             Status
           </span>
           <select
@@ -283,7 +283,7 @@ export function PromotionOverviewTab({
         <button
           type="button"
           onClick={onResetFilters}
-          className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white/90 px-3 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#C5CCF0] dark:hover:bg-[#1B1F3F]"
+          className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white/90 px-3 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset</span>
@@ -377,16 +377,16 @@ export function PromotionOverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Promotion Readiness{" "}
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 (Current Year)
               </span>
             </h3>
             <button
               type="button"
               onClick={() => onSwitchTab("criteria")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               Review Criteria
             </button>
@@ -414,9 +414,9 @@ export function PromotionOverviewTab({
                 key={item.label}
                 type="button"
                 onClick={() => onSwitchTab(item.targetTab)}
-                className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#E5E8F8] bg-white/75 px-3.5 py-2.5 text-left hover:border-[#C4B5FD] transition-colors cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A] dark:hover:border-[#663CF6]"
+                className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#E5E8F8] bg-white/75 px-3.5 py-2.5 text-left hover:border-[#C4B5FD] transition-colors cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#7A38E5]"
               >
-                <span className="text-xs font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                   {item.label}
                 </span>
                 <span
@@ -445,16 +445,16 @@ export function PromotionOverviewTab({
 
       {/* Class-wise Promotion List Matrix */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 dark:border-[#272B4D]">
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Promotion List
             </h3>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#76799C] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={classQuery}
@@ -463,13 +463,13 @@ export function PromotionOverviewTab({
                   setPage(1);
                 }}
                 placeholder="Search by class, section..."
-                className="h-8 w-56 rounded-xl border border-[#D9DEF2] bg-white/95 pl-8 pr-3 text-xs text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-8 w-56 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
               type="button"
               onClick={() => onSwitchTab("list")}
-              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white/90 px-2.5 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#C5CCF0]"
+              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white/90 px-2.5 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
             >
               <Filter className="h-3.5 w-3.5" />
               <span>Filter</span>
@@ -480,7 +480,7 @@ export function PromotionOverviewTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 px-4">Class (Current)</th>
                 <th className="py-2.5 px-3">Section</th>
                 <th className="py-2.5 px-3">Promote To</th>
@@ -493,12 +493,12 @@ export function PromotionOverviewTab({
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {pagedMatrix.length === 0 ? (
                 <tr>
                   <td
                     colSpan={10}
-                    className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No class promotion data matches the current filters.
                   </td>
@@ -507,18 +507,18 @@ export function PromotionOverviewTab({
                 pagedMatrix.map((row) => (
                   <tr
                     key={row.fromGrade}
-                    className="hover:bg-[#F6F5FF]/70 transition-colors dark:hover:bg-[#1B1F3F]/60"
+                    className="hover:bg-[#F6F5FF]/70 transition-colors dark:hover:bg-[#162036]/60"
                   >
-                    <td className="py-2.5 px-4 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 px-4 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.fromGrade}
                     </td>
-                    <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                       {row.sectionSummary}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <td className="py-2.5 px-3 font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                       {row.toGrade}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {row.totalStudents}
                     </td>
                     <td className="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-300">
@@ -530,7 +530,7 @@ export function PromotionOverviewTab({
                     <td className="py-2.5 px-3 text-right font-semibold text-rose-700 dark:text-rose-300">
                       {row.notPromotedCount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                       {row.promotionPct.toFixed(1)}%
                     </td>
                     <td className="py-2.5 px-3">
@@ -550,7 +550,7 @@ export function PromotionOverviewTab({
                           type="button"
                           onClick={() => onOpenClassList(row.fromGrade)}
                           title={`View ${row.fromGrade} Promotion List`}
-                          className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                          className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
@@ -558,7 +558,7 @@ export function PromotionOverviewTab({
                           type="button"
                           onClick={() => onOpenBatchModal(row.fromGrade)}
                           title={`Run promotion batch for ${row.fromGrade}`}
-                          className="p-1.5 rounded-lg text-[#4D5072] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#B4BDD9] dark:hover:bg-[#251D4A]"
+                          className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -571,7 +571,7 @@ export function PromotionOverviewTab({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#EAEEFA] flex items-center justify-between text-[11px] text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex items-center justify-between text-[11px] text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
           <span>
             Showing {pagedMatrix.length} of {filteredMatrix.length} classes
           </span>
@@ -580,18 +580,18 @@ export function PromotionOverviewTab({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            <span className="px-2 font-bold text-[#08093B] dark:text-[#EEF0FF]">
+            <span className="px-2 font-bold text-[#0F172A] dark:text-[#F7F9FC]">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -602,7 +602,7 @@ export function PromotionOverviewTab({
       {/* Bottom 3-Column Bento: Summary | Recent Promotions | Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Promotion Summary
           </h3>
           <div className="space-y-2 text-xs">
@@ -616,14 +616,14 @@ export function PromotionOverviewTab({
             ].map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between py-1.5 border-b border-[#F0F2FB] last:border-0 dark:border-[#232746]"
+                className="flex items-center justify-between py-1.5 border-b border-[#F0F2FB] last:border-0 dark:border-[#1E293B]"
               >
-                <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                   {row.label}
                 </span>
                 <span
                   className={`font-black ${
-                    row.cls || "text-[#08093B] dark:text-[#EEF0FF]"
+                    row.cls || "text-[#0F172A] dark:text-[#F7F9FC]"
                   }`}
                 >
                   {row.val.toLocaleString("en-IN")}
@@ -635,20 +635,20 @@ export function PromotionOverviewTab({
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Recent Promotions
             </h3>
             <button
               type="button"
               onClick={() => onSwitchTab("list")}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               <span>View All</span>
               <ArrowRight className="h-3 w-3" />
             </button>
           </div>
           {data.recentPromotions.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <div className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No promotion records finalized yet for {academicYear}.
             </div>
           ) : (
@@ -658,10 +658,10 @@ export function PromotionOverviewTab({
                   key={item.studentId}
                   type="button"
                   onClick={() => onOpenStudentProfile(item.studentId)}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#EAEEFA] bg-white/80 px-3 py-2 text-left hover:border-[#C4B5FD] transition-colors cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-white/80 px-3 py-2 text-left hover:border-[#C4B5FD] transition-colors cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-8 w-8 rounded-full bg-gradient-to-br from-[#663CF6] to-[#4F27E8] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                    <span className="h-8 w-8 rounded-full bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                       {item.studentName
                         .split(" ")
                         .slice(0, 2)
@@ -669,10 +669,10 @@ export function PromotionOverviewTab({
                         .join("")}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="text-xs font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {item.studentName}
                       </p>
-                      <p className="text-[10px] font-medium text-[#76799C] truncate dark:text-[#9DA6CC]">
+                      <p className="text-[10px] font-medium text-[#64748B] truncate dark:text-[#94A3B8]">
                         {item.currentGrade} → {item.nextGrade}
                       </p>
                     </div>
@@ -687,7 +687,7 @@ export function PromotionOverviewTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Quick Actions
           </h3>
           <div className="grid grid-cols-2 gap-2.5">
@@ -733,13 +733,13 @@ export function PromotionOverviewTab({
                 key={act.label}
                 type="button"
                 onClick={act.onClick}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-2.5 py-3 text-center hover:border-[#663CF6] hover:bg-[#F6F5FF] transition-colors cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1B1F3F]"
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-2.5 py-3 text-center hover:border-[#7A38E5] hover:bg-[#F6F5FF] transition-colors cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
               >
-                <span className="text-[#663CF6] dark:text-[#C4B5FD]">{act.icon}</span>
-                <span className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{act.icon}</span>
+                <span className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {act.label}
                 </span>
-                <span className="text-[9.5px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                <span className="text-[9.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                   ({act.sub})
                 </span>
               </button>

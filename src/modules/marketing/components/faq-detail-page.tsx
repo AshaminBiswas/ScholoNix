@@ -50,7 +50,7 @@ function FAQDashboardArtwork() {
   return (
     <div className="relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-2xl border border-[#D5D3F8] dark:border-[#3A3570] bg-gradient-to-b from-[#F2F4FF] dark:from-[#171B3D] via-[#EEF0FE] dark:via-[#191D42] to-[#E9EAFF] dark:to-[#1E224A] p-4 sm:p-8">
       {/* Soft ambient background glow */}
-      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#C4B5FD]/30 dark:from-[#663CF6]/20 to-[#93C5FD]/30 dark:to-[#0284C7]/20 blur-2xl filter" />
+      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#C4B5FD]/30 dark:from-[#7A38E5]/20 to-[#93C5FD]/30 dark:to-[#1FA2FF]/20 blur-2xl filter" />
 
       <svg
         viewBox="0 0 620 340"
@@ -94,11 +94,11 @@ function FAQDashboardArtwork() {
 
           {/* Stack of Books */}
           {/* Bottom Book (Cyan) */}
-          <rect x="15" y="130" width="95" height="18" rx="3" fill="#38BDF8" filter="url(#cardShadow)" />
-          <rect x="17" y="133" width="90" height="3" rx="1.5" fill="#BAE6FD" />
+          <rect x="15" y="130" width="95" height="18" rx="3" fill="#29D8F5" filter="url(#cardShadow)" />
+          <rect x="17" y="133" width="90" height="3" rx="1.5" fill="#CBEBFA" />
           {/* Middle Book (Purple) */}
-          <rect x="25" y="116" width="85" height="16" rx="3" fill="#8B5CF6" />
-          <rect x="27" y="119" width="80" height="3" rx="1.5" fill="#DDD6FE" />
+          <rect x="25" y="116" width="85" height="16" rx="3" fill="#1FA2FF" />
+          <rect x="27" y="119" width="80" height="3" rx="1.5" fill="#E4D8FD" />
         </g>
 
         {/* ================= RIGHT ACCENT: Pen & Pencil Holder ================= */}
@@ -107,11 +107,11 @@ function FAQDashboardArtwork() {
           {/* Yellow Pencil */}
           <line x1="25" y1="90" x2="15" y2="40" stroke="#FBBF24" strokeWidth="5" strokeLinecap="round" />
           {/* Purple Pen */}
-          <line x1="35" y1="90" x2="35" y2="35" stroke="#7C3AED" strokeWidth="5" strokeLinecap="round" />
+          <line x1="35" y1="90" x2="35" y2="35" stroke="#7A38E5" strokeWidth="5" strokeLinecap="round" />
           {/* Pink Pencil */}
           <line x1="45" y1="90" x2="55" y2="38" stroke="#F43F5E" strokeWidth="5" strokeLinecap="round" />
           {/* Blue Pen */}
-          <line x1="40" y1="90" x2="48" y2="48" stroke="#0284C7" strokeWidth="4" strokeLinecap="round" />
+          <line x1="40" y1="90" x2="48" y2="48" stroke="#1FA2FF" strokeWidth="4" strokeLinecap="round" />
 
           {/* Cup / Pen Holder */}
           <rect x="15" y="80" width="50" height="60" rx="6" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="2" />
@@ -129,7 +129,7 @@ function FAQDashboardArtwork() {
           {/* Dashboard Header Bar */}
           <rect x="30" y="25" width="300" height="24" rx="4" fill="#F8FAFC" />
           <line x1="30" y1="49" x2="330" y2="49" stroke="#E2E8F0" strokeWidth="1" />
-          <text x="45" y="41" fill="#08093B" fontSize="9" fontWeight="800" fontFamily="system-ui">
+          <text x="45" y="41" fill="#0F172A" fontSize="9" fontWeight="800" fontFamily="system-ui">
             ScholoNix
           </text>
           {/* Mini Header Avatar / Bell */}
@@ -141,27 +141,27 @@ function FAQDashboardArtwork() {
             {/* Stat Card 1: Students */}
             <rect x="0" y="0" width="55" height="34" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
             <text x="6" y="11" fill="#64748B" fontSize="6.5" fontWeight="600">Students</text>
-            <text x="6" y="25" fill="#08093B" fontSize="10" fontWeight="800">1,248</text>
+            <text x="6" y="25" fill="#0F172A" fontSize="10" fontWeight="800">1,248</text>
 
             {/* Stat Card 2: Teachers */}
             <rect x="62" y="0" width="55" height="34" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
             <text x="68" y="11" fill="#64748B" fontSize="6.5" fontWeight="600">Teachers</text>
-            <text x="68" y="25" fill="#08093B" fontSize="10" fontWeight="800">82</text>
+            <text x="68" y="25" fill="#0F172A" fontSize="10" fontWeight="800">82</text>
 
             {/* Stat Card 3: Classes */}
             <rect x="124" y="0" width="55" height="34" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
             <text x="130" y="11" fill="#64748B" fontSize="6.5" fontWeight="600">Classes</text>
-            <text x="130" y="25" fill="#08093B" fontSize="10" fontWeight="800">36</text>
+            <text x="130" y="25" fill="#0F172A" fontSize="10" fontWeight="800">36</text>
 
             {/* Stat Card 4: Fees Collected */}
             <rect x="186" y="0" width="88" height="34" rx="4" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
             <text x="192" y="11" fill="#64748B" fontSize="6.5" fontWeight="600">Fees Collected</text>
-            <text x="192" y="25" fill="#08093B" fontSize="10" fontWeight="800">₹24,56,000</text>
+            <text x="192" y="25" fill="#0F172A" fontSize="10" fontWeight="800">₹24,56,000</text>
 
             {/* Charts Section */}
             {/* Bar Chart Container */}
             <rect x="0" y="44" width="170" height="95" rx="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
-            <text x="10" y="58" fill="#08093B" fontSize="7.5" fontWeight="700">Attendance Trends</text>
+            <text x="10" y="58" fill="#0F172A" fontSize="7.5" fontWeight="700">Attendance Trends</text>
 
             {/* Bar Chart Bars */}
             <rect x="16" y="98" width="10" height="30" rx="2" fill="url(#barGrad)" />
@@ -176,7 +176,7 @@ function FAQDashboardArtwork() {
 
             {/* Donut Chart Container */}
             <rect x="180" y="44" width="94" height="95" rx="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
-            <text x="188" y="58" fill="#08093B" fontSize="7.5" fontWeight="700">Fee Distribution</text>
+            <text x="188" y="58" fill="#0F172A" fontSize="7.5" fontWeight="700">Fee Distribution</text>
 
             {/* Donut Chart Ring */}
             <g transform="translate(227, 95)">
@@ -185,7 +185,7 @@ function FAQDashboardArtwork() {
                 cx="0"
                 cy="0"
                 r="26"
-                stroke="#663CF6"
+                stroke="#7A38E5"
                 strokeWidth="10"
                 fill="none"
                 strokeDasharray="120 180"
@@ -195,7 +195,7 @@ function FAQDashboardArtwork() {
                 cx="0"
                 cy="0"
                 r="26"
-                stroke="#38BDF8"
+                stroke="#29D8F5"
                 strokeWidth="10"
                 fill="none"
                 strokeDasharray="40 180"
@@ -308,18 +308,18 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1B1D45] dark:text-[#F3F5FF]">
+    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
       <AtmosphericBackground />
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-[100] flex animate-fade-in items-center gap-2 rounded-xl border border-[#D4C4FE] dark:border-[#42357D] bg-white dark:bg-[#141731] px-4 py-3 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-2xl shadow-[#663CF6]/20">
+        <div className="fixed top-20 right-6 z-[100] flex animate-fade-in items-center gap-2 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-white dark:bg-[#0F172A] px-4 py-3 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-2xl shadow-[#7A38E5]/20">
           <CheckCircle2 className="h-4 w-4 text-[#10B981] dark:text-[#34D399]" />
           <span>{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="ml-2 text-[#7C829E] dark:text-[#969CC2] hover:text-[#08093B] dark:hover:text-white"
+            className="ml-2 text-[#7C829E] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -329,20 +329,20 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
       {/* =========================================================================
           1. HEADER / NAVBAR
           ========================================================================= */}
-      <header className="sticky top-0 z-50 border-b border-[#E6EAF5]/80 dark:border-[#2A2F56]/90 bg-white/90 dark:bg-[#141731]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#E6EAF5]/80 dark:border-[#2A2F56]/90 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 text-xs font-bold text-[#4D5072] dark:text-[#B4B9DA] md:flex">
-            <Link href="/features" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+          <nav className="hidden items-center gap-7 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] md:flex">
+            <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
-            <Link href="/pricing" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/pricing" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Pricing
             </Link>
-            <Link href="/#for-schools" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/#for-schools" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               For Schools
             </Link>
             <ResourcesDropdown active={true} />
@@ -354,13 +354,13 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             <div className="hidden items-center gap-3 md:flex">
             <Link
               href="/login"
-              className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-4 py-2 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-sm transition-all hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+              className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-sm transition-all hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#663CF6]/25 transition-all hover:opacity-95"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
             >
               Get Started Free
             </Link>
@@ -370,7 +370,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] text-[#08093B] dark:text-[#F3F5FF] md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] md:hidden"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -380,26 +380,26 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
         {/* Mobile Dropdown Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#141731] px-4 py-4 md:hidden animate-in slide-in-from-top-2 duration-200">
-            <nav className="flex flex-col gap-3 text-sm font-bold text-[#4D5072] dark:text-[#B4B9DA]">
+          <div className="border-b border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] px-4 py-4 md:hidden animate-in slide-in-from-top-2 duration-200">
+            <nav className="flex flex-col gap-3 text-sm font-bold text-[#475569] dark:text-[#CBD5E1]">
               <Link
                 href="/features"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 Features
               </Link>
               <Link
                 href="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 Pricing
               </Link>
               <Link
                 href="/#for-schools"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 For Schools
               </Link>
@@ -412,14 +412,14 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] py-2.5 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] py-2.5 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] py-2.5 text-center text-xs font-bold text-white shadow-md"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 text-center text-xs font-bold text-white shadow-md"
                 >
                   Get Started Free
                 </Link>
@@ -434,20 +434,20 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
         {/* =========================================================================
             2. BREADCRUMBS BAR
             ========================================================================= */}
-        <nav className="flex items-center gap-2 text-xs font-semibold text-[#5A5E7A] dark:text-[#B4B9DA] pb-6">
-          <Link href="/" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] flex items-center gap-1">
+        <nav className="flex items-center gap-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] pb-6">
+          <Link href="/" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] flex items-center gap-1">
             <Home className="h-3.5 w-3.5" />
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#888EB5]" />
-          <Link href="/faqs" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <Link href="/faqs" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             FAQs
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#888EB5]" />
-          <Link href={`/faqs#${article.categoryId}`} className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <Link href={`/faqs#${article.categoryId}`} className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             {article.category}
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#888EB5]" />
-          <span className="text-[#08093B] dark:text-[#F3F5FF] font-bold truncate max-w-[280px] sm:max-w-md">
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <span className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-[280px] sm:max-w-md">
             {article.question}
           </span>
         </nav>
@@ -463,29 +463,29 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             {/* Header: Badge, Question Title, Subtitle & Metadata */}
             <header className="space-y-3">
               {/* Category Badge */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4FE]/80 dark:border-[#42357D]/90 bg-[#EDE7FF] dark:bg-[#251D4A] px-3.5 py-1 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                 <span>{article.category}</span>
               </div>
 
               {/* Title */}
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-3xl lg:text-[38px] lg:leading-[1.2]">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-3xl lg:text-[38px] lg:leading-[1.2]">
                 {article.question}
               </h1>
 
               {/* Subtitle */}
-              <p className="text-sm sm:text-base font-medium text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed">
+              <p className="text-sm sm:text-base font-medium text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                 {article.subtitle}
               </p>
 
               {/* Metadata Row */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6EAF5] dark:border-[#2A2F56] pb-5 pt-2 text-xs font-medium text-[#7C829E] dark:text-[#969CC2]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6EAF5] dark:border-[#2A2F56] pb-5 pt-2 text-xs font-medium text-[#7C829E] dark:text-[#94A3B8]">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                    <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                     <span>Last updated: {article.lastUpdated}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                    <Clock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                     <span>Reading time: {article.readingTime}</span>
                   </div>
                 </div>
@@ -494,7 +494,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-3.5 py-1.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-xs hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 hover:text-[#663CF6] dark:hover:text-[#C4B5FD] transition-colors"
+                  className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3.5 py-1.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-xs hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Share</span>
@@ -504,8 +504,8 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Overview Section */}
             <section className="space-y-4">
-              <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Overview</h2>
-              <p className="text-xs sm:text-sm font-normal leading-relaxed text-[#5A5E7A] dark:text-[#B4B9DA]">
+              <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Overview</h2>
+              <p className="text-xs sm:text-sm font-normal leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                 {article.overview}
               </p>
 
@@ -517,28 +517,28 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* How It Works Section */}
             <section className="space-y-3 pt-2">
-              <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">How It Works</h2>
-              <p className="text-xs sm:text-sm font-normal leading-relaxed text-[#5A5E7A] dark:text-[#B4B9DA]">
+              <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">How It Works</h2>
+              <p className="text-xs sm:text-sm font-normal leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                 {article.howItWorks}
               </p>
             </section>
 
             {/* Key Benefits Grid (4 Cards) */}
             <section className="space-y-4 pt-2">
-              <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Key Benefits</h2>
+              <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Key Benefits</h2>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {article.keyBenefits.map((benefit, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col items-center rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F5F1FE] dark:to-[#211C47] p-4 text-center shadow-[0_6px_20px_rgba(24,18,77,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#663CF6] dark:hover:border-[#9D7CFE] hover:shadow-[0_12px_28px_rgba(102,60,246,0.12)]"
+                    className="flex flex-col items-center rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-center shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE]/60 dark:ring-[#42357D]/60">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                       <BenefitIcon type={benefit.iconType} className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-3 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] leading-snug">
+                    <h3 className="mt-3 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-snug">
                       {benefit.title}
                     </h3>
-                    <p className="mt-1 text-[11px] font-medium text-[#7C829E] dark:text-[#969CC2] leading-relaxed">
+                    <p className="mt-1 text-[11px] font-medium text-[#7C829E] dark:text-[#94A3B8] leading-relaxed">
                       {benefit.description}
                     </p>
                   </div>
@@ -548,21 +548,21 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Getting Started in 3 Steps Flow */}
             <section className="space-y-4 pt-2">
-              <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Getting Started in 3 Steps
               </h2>
-              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-5 sm:flex-row shadow-[0_6px_20px_rgba(24,18,77,0.06)] backdrop-blur-sm">
+              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-5 sm:flex-row shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
                 {article.steps.map((step, idx) => (
                   <React.Fragment key={step.stepNumber}>
                     <div className="flex flex-1 items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-xs font-extrabold text-[#663CF6] dark:text-[#B59CFF]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                         {step.stepNumber}
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {step.title}
                         </h4>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#7C829E] dark:text-[#969CC2] leading-relaxed">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#7C829E] dark:text-[#94A3B8] leading-relaxed">
                           {step.description}
                         </p>
                       </div>
@@ -577,14 +577,14 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </section>
 
             {/* Info Callout Box */}
-            <div className="flex items-start gap-3 rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-r from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#EDE7FF]/70 dark:to-[#251D4A]/75 p-4 text-xs font-medium text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed shadow-xs backdrop-blur-sm">
-              <Info className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#B59CFF] mt-0.5" />
+            <div className="flex items-start gap-3 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-4 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] leading-relaxed shadow-xs backdrop-blur-sm">
+              <Info className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD] mt-0.5" />
               <span>{article.callout}</span>
             </div>
 
             {/* Helpfulness Feedback Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(24,18,77,0.06)] backdrop-blur-sm">
-              <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
+              <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Was this answer helpful?
               </span>
               <div className="flex items-center gap-2">
@@ -593,8 +593,8 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   onClick={() => handleFeedback("yes")}
                   className={`flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold transition-all ${
                     helpfulFeedback === "yes"
-                      ? "bg-[#663CF6] text-white shadow-md shadow-[#663CF6]/25"
-                      : "bg-[#663CF6] text-white hover:bg-[#5228E0]"
+                      ? "bg-[#7A38E5] text-white shadow-md shadow-[#7A38E5]/25"
+                      : "bg-[#7A38E5] text-white hover:bg-[#5228E0]"
                   }`}
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
@@ -603,10 +603,10 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <button
                   type="button"
                   onClick={() => handleFeedback("no")}
-                  className={`flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-4 py-1.5 text-xs font-bold transition-all ${
+                  className={`flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-1.5 text-xs font-bold transition-all ${
                     helpfulFeedback === "no"
                       ? "bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700/70 text-rose-600 dark:text-rose-400"
-                      : "text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                      : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                   }`}
                 >
                   <ThumbsDown className="h-3.5 w-3.5" />
@@ -619,15 +619,15 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             {article.relatedFaqs.length > 0 && (
               <section className="space-y-3 pt-2">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Layers className="h-3.5 w-3.5" />
                   </div>
-                  <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Related FAQs
                   </h3>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(24,18,77,0.06)] backdrop-blur-sm divide-y divide-[#F0F2FA] dark:divide-[#23284A]">
+                <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm divide-y divide-[#F0F2FA] dark:divide-[#23284A]">
                   {article.relatedFaqs.map((rel: FAQItem) => {
                     const isOpen = !!openRelated[rel.id];
                     return (
@@ -637,23 +637,23 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                           onClick={() => toggleRelated(rel.id)}
                           className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-slate-50/70 dark:hover:bg-[#1D2145]/80"
                         >
-                          <span className="text-xs sm:text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             {rel.question}
                           </span>
                           <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-[#8E92BC] dark:text-[#888EB5] transition-transform duration-200 ${
-                              isOpen ? "rotate-180 text-[#663CF6] dark:text-[#B59CFF]" : ""
+                            className={`h-4 w-4 shrink-0 text-[#8E92BC] dark:text-[#64748B] transition-transform duration-200 ${
+                              isOpen ? "rotate-180 text-[#7A38E5] dark:text-[#C4B5FD]" : ""
                             }`}
                           />
                         </button>
 
                         {isOpen && (
-                          <div className="border-t border-[#F0F2FA] dark:border-[#23284A] bg-[#FAFBFD]/60 dark:bg-[#10132C]/70 p-4 text-xs font-normal leading-relaxed text-[#5A5E7A] dark:text-[#B4B9DA] animate-in fade-in duration-150">
+                          <div className="border-t border-[#F0F2FA] dark:border-[#23284A] bg-[#FAFBFD]/60 dark:bg-[#0B1222]/70 p-4 text-xs font-normal leading-relaxed text-[#475569] dark:text-[#CBD5E1] animate-in fade-in duration-150">
                             <p>{rel.answer}</p>
                             <div className="mt-3">
                               <Link
                                 href={`/faqs/${rel.id}`}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                               >
                                 <span>Read full answer guide</span>
                                 <ArrowRight className="h-3 w-3" />
@@ -674,10 +674,10 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               ========================================== */}
           <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: Search FAQs */}
-            <div className="rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(24,18,77,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-[#663CF6] dark:text-[#B59CFF]" />
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+                <Search className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                   Search FAQs
                 </h3>
               </div>
@@ -696,11 +696,11 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   value={sidebarSearch}
                   onChange={(e) => setSidebarSearch(e.target.value)}
                   placeholder="Search for a question..."
-                  className="w-full rounded-full border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] py-2.5 pr-11 pl-4 text-xs text-[#08093B] dark:text-[#F3F5FF] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2.5 pr-11 pl-4 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#663CF6] text-white hover:bg-[#5228E0] transition-colors"
+                  className="absolute right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#7A38E5] text-white hover:bg-[#5228E0] transition-colors"
                   aria-label="Search FAQs"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -709,8 +709,8 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Card 2: FAQ Categories */}
-            <div className="rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(24,18,77,0.07)] backdrop-blur-sm">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 FAQ Categories
               </h3>
 
@@ -723,8 +723,8 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                       href={`/faqs#${cat.id}`}
                       className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
                         isActive
-                          ? "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]"
-                          : "text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#08093B] dark:hover:text-white"
+                          ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
+                          : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#0F172A] dark:hover:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -734,8 +734,8 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                           isActive
-                            ? "bg-[#663CF6] text-white"
-                            : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#969CC2]"
+                            ? "bg-[#7A38E5] text-white"
+                            : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#94A3B8]"
                         }`}
                       >
                         {cat.count}
@@ -747,23 +747,23 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Card 3: Still Need Help? */}
-            <div className="rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F2ECFE] dark:to-[#221B48] p-6 text-center shadow-[0_8px_24px_rgba(24,18,77,0.07)] backdrop-blur-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-6 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Headphones className="h-7 w-7" />
               </div>
 
-              <h3 className="mt-4 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="mt-4 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Still Need Help?
               </h3>
 
-              <p className="mt-2 text-xs font-medium text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed">
+              <p className="mt-2 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                 Can&apos;t find the answer you&apos;re looking for? Our support team is here to help.
               </p>
 
               <button
                 type="button"
                 onClick={() => setContactModalOpen(true)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#663CF6]/20 transition-all hover:opacity-95"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/20 transition-all hover:opacity-95"
               >
                 <span>Contact Support</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -771,7 +771,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Card 4: Book a Demo (Purple Gradient Card with Laptop) */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F46E5] p-6 text-white shadow-lg shadow-[#663CF6]/25">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-6 text-white shadow-lg shadow-[#7A38E5]/25">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-purple-200" />
                 <h3 className="text-sm font-extrabold text-white">Book a Demo</h3>
@@ -784,16 +784,16 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               <button
                 type="button"
                 onClick={() => setDemoModalOpen(true)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#141731] py-2 px-4 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] py-2 px-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
               >
                 <span>Book a Demo</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
               </button>
 
               {/* Mini Laptop graphic with play button inside the card */}
               <div className="mt-5 flex justify-center">
                 <div className="relative flex h-28 w-44 items-center justify-center rounded-xl border border-white/20 bg-white/10 backdrop-blur-md shadow-inner">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-[#141731] text-[#663CF6] dark:text-[#B59CFF] shadow-md transition-transform hover:scale-110">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-[#0F172A] text-[#7A38E5] dark:text-[#C4B5FD] shadow-md transition-transform hover:scale-110">
                     <Play className="h-5 w-5 fill-current ml-0.5" />
                   </div>
                 </div>
@@ -805,7 +805,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
         {/* =========================================================================
             4. BOTTOM BANNER: Have More Questions?
             ========================================================================= */}
-        <section className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-[#663CF6] via-[#7C3AED] to-[#4F46E5] p-6 text-white shadow-xl shadow-[#663CF6]/20 sm:p-8">
+        <section className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-6 text-white shadow-xl shadow-[#7A38E5]/20 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-md">
@@ -823,10 +823,10 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             <Link
               href="/faqs"
-              className="flex shrink-0 items-center gap-2 rounded-xl bg-white dark:bg-[#141731] px-5 py-2.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+              className="flex shrink-0 items-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
             >
               <span>View All FAQs</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
             </Link>
           </div>
         </section>
@@ -837,24 +837,24 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
           ========================================================================= */}
       {contactModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white dark:from-[#141731] via-[#FAF8FF] dark:via-[#191C3B] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#888EB5] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Headphones className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Contact Support
                 </h3>
-                <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                   Ask about &ldquo;{article.question}&rdquo; or any school topic.
                 </p>
               </div>
@@ -872,38 +872,38 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               className="mt-5 space-y-3.5"
             >
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your Name *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
                 <input
                   type="text"
                   required
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder="e.g. Principal Anita Sharma"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Email Address *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Email Address *</label>
                 <input
                   type="email"
                   required
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder="e.g. principal@greenvalley.edu"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Message / Inquiry *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Message / Inquiry *</label>
                 <textarea
                   required
                   rows={4}
                   value={contactMsg}
                   onChange={(e) => setContactMsg(e.target.value)}
                   placeholder="Tell us what you'd like more clarification on..."
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
@@ -911,13 +911,13 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <button
                   type="button"
                   onClick={() => setContactModalOpen(false)}
-                  className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-4 py-2 text-xs font-bold text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send Inquiry</span>
@@ -933,24 +933,24 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
           ========================================================================= */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white dark:from-[#141731] via-[#FAF8FF] dark:via-[#191C3B] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#888EB5] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Schedule a Live Demo
                 </h3>
-                <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                   Experience a 20-minute tailored walkthrough of ScholoNix.
                 </p>
               </div>
@@ -968,38 +968,38 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               className="mt-5 space-y-3.5"
             >
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your Name *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
                 <input
                   type="text"
                   required
                   value={demoName}
                   onChange={(e) => setDemoName(e.target.value)}
                   placeholder="e.g. Principal Rajesh Mehta"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">School / Institution *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">School / Institution *</label>
                 <input
                   type="text"
                   required
                   value={demoSchool}
                   onChange={(e) => setDemoSchool(e.target.value)}
                   placeholder="e.g. Greenfield Academy"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Official Email *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Official Email *</label>
                 <input
                   type="email"
                   required
                   value={demoEmail}
                   onChange={(e) => setDemoEmail(e.target.value)}
                   placeholder="e.g. admin@greenfield.edu"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
@@ -1007,13 +1007,13 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <button
                   type="button"
                   onClick={() => setDemoModalOpen(false)}
-                  className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-4 py-2 text-xs font-bold text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>Confirm Demo</span>
@@ -1027,21 +1027,21 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
       {/* =========================================================================
           7. FOOTER
           ========================================================================= */}
-      <footer className="mt-20 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#141731] pt-12 pb-8">
+      <footer className="mt-20 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] pt-12 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-10">
             {/* Brand Column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
-              <p className="max-w-sm text-xs text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed">
+              <p className="max-w-sm text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                 A comprehensive, cloud-based school management platform to simplify and streamline your school operations.
               </p>
-              <div className="flex items-center gap-2.5 pt-1 text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex items-center gap-2.5 pt-1 text-[#7A38E5] dark:text-[#C4B5FD]">
                 <a
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="LinkedIn"
                 >
                   <Linkedin className="h-4 w-4" />
@@ -1050,7 +1050,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   href="https://youtube.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="YouTube"
                 >
                   <Youtube className="h-4 w-4" />
@@ -1059,7 +1059,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   href="https://facebook.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="Facebook"
                 >
                   <Facebook className="h-4 w-4" />
@@ -1068,7 +1068,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="Instagram"
                 >
                   <Instagram className="h-4 w-4" />
@@ -1078,27 +1078,27 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Product Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Product
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/features" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Features
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/pricing" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Pricing
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#for-schools" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#for-schools" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     For Schools
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#integrations" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#integrations" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Integrations
                   </Link>
                 </li>
@@ -1107,27 +1107,27 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Resources Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Resources
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/blog" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/blog" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Blog
                   </Link>
                 </li>
                 <li>
-                  <Link href="/help" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/help" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Help Center
                   </Link>
                 </li>
                 <li>
-                  <Link href="/faqs" className="text-[#663CF6] dark:text-[#B59CFF] font-bold">
+                  <Link href="/faqs" className="text-[#7A38E5] dark:text-[#C4B5FD] font-bold">
                     FAQs
                   </Link>
                 </li>
                 <li>
-                  <Link href="/guides" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/guides" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Guides
                   </Link>
                 </li>
@@ -1136,27 +1136,27 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Company Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Company
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/#about" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#about" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#contact" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#contact" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Contact Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#privacy" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#privacy" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#terms" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#terms" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Terms of Service
                   </Link>
                 </li>
@@ -1165,10 +1165,10 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
 
             {/* Stay Updated Newsletter */}
             <div className="space-y-3 sm:col-span-2 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Stay Updated
               </h4>
-              <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+              <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                 Subscribe to get product updates, tips and school management insights.
               </p>
               <form
@@ -1181,11 +1181,11 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] py-2 pr-10 pl-3 text-xs text-[#08093B] dark:text-[#F3F5FF] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#663CF6] text-white hover:bg-[#4F27E8]"
+                  className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#7A38E5] text-white hover:bg-[#4666E5]"
                   aria-label="Submit newsletter"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1195,7 +1195,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
           </div>
 
           {/* Bottom Copyright */}
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#5A5E7A] dark:text-[#B4B9DA] sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

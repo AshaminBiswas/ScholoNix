@@ -368,15 +368,15 @@ export function CompanyAdminPanel({
   const navBtnCls = (isActive: boolean) =>
     `w-full flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-xs font-bold transition cursor-pointer ${
       isActive
-        ? "bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)]"
-        : "text-[#383A63] hover:bg-white/80 hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:bg-[#1B1F3F] dark:hover:text-[#F3F5FF]"
+        ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)]"
+        : "text-[#383A63] hover:bg-white/80 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
     }`;
 
   const subBtnCls = (isActive: boolean) =>
     `w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer ${
       isActive
-        ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
     }`;
 
   const renderSidebarContent = (collapsed: boolean) => (
@@ -399,7 +399,7 @@ export function CompanyAdminPanel({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden shrink-0 rounded-lg p-1.5 text-[#4D5072] hover:bg-white/60 dark:text-[#C5CCF0] dark:hover:bg-[#1B1F3F]"
+            className="lg:hidden shrink-0 rounded-lg p-1.5 text-[#475569] hover:bg-white/60 dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
             aria-label="Close navigation menu"
           >
             <X className="h-5 w-5" />
@@ -409,7 +409,7 @@ export function CompanyAdminPanel({
             onClick={toggleSidebarCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D6DBF0] bg-white/90 text-[#663CF6] shadow-xs hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#1B1F3F] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6]"
+            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#7A38E5] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF]"
           >
             {collapsed ? (
               <ChevronsRight className="h-3.5 w-3.5" />
@@ -422,7 +422,7 @@ export function CompanyAdminPanel({
         {/* Workspace Subtitle Badge */}
         {!collapsed && (
           <div className="rounded-[10px] border border-[#E4DDFC] bg-white/70 px-3 py-1.5 dark:border-[#342B63] dark:bg-[#181538]">
-            <p className="flex items-center gap-2 text-[11px] font-extrabold text-[#4F27E8] truncate dark:text-[#CBB8FF]">
+            <p className="flex items-center gap-2 text-[11px] font-extrabold text-[#4666E5] truncate dark:text-[#D8C8FE]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Company Admin Panel</span>
             </p>
@@ -476,7 +476,7 @@ export function CompanyAdminPanel({
               </button>
 
               {item.tab === "employees" && activeTab === "employees" && !collapsed && (
-                <div className="ml-5 mt-1 space-y-0.5 border-l border-[#DDD6FE] pl-2.5 dark:border-[#322960]">
+                <div className="ml-5 mt-1 space-y-0.5 border-l border-[#E4D8FD] pl-2.5 dark:border-[#322960]">
                   <button
                     type="button"
                     onClick={() => setEmployeesSubView("all")}
@@ -560,7 +560,7 @@ export function CompanyAdminPanel({
                         activeTab === "parents" ||
                         activeTab === "promotions"
                           ? "bg-white/20 text-white"
-                          : "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                          : "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                       }`}
                     >
                       {schools.length}
@@ -575,7 +575,7 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && clientsMenuOpen && (
-              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#D6DBF0] pl-2.5 dark:border-[#272B4D]">
+              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                 <button
                   type="button"
                   title="Schools"
@@ -583,8 +583,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("schools")}
                   className={`w-full flex items-center justify-between gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "schools"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <span className="flex items-center gap-1.5 min-w-0">
@@ -592,7 +592,7 @@ export function CompanyAdminPanel({
                     <span className="truncate">Schools</span>
                   </span>
                   {schools.length > 0 && (
-                    <span className="rounded-full bg-[#EDE7FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="rounded-full bg-[#F6F2FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       {schools.length}
                     </span>
                   )}
@@ -605,8 +605,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("academics")}
                   className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "academics"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <BookOpen className="h-3 w-3 shrink-0" />
@@ -620,8 +620,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("students")}
                   className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "students"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <GraduationCap className="h-3 w-3 shrink-0" />
@@ -635,8 +635,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("parents")}
                   className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "parents"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <Users className="h-3 w-3 shrink-0" />
@@ -650,8 +650,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("promotions")}
                   className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "promotions"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <TrendingUp className="h-3 w-3 shrink-0" />
@@ -665,8 +665,8 @@ export function CompanyAdminPanel({
                   onClick={() => navigateTab("users")}
                   className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                     activeTab === "users"
-                      ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <Users className="h-3 w-3 shrink-0" />
@@ -728,7 +728,7 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && billingMenuOpen && (
-              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#D6DBF0] pl-2.5 dark:border-[#272B4D]">
+              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                 {(
                   [
                     { id: "plans", label: "Subscription Plans" },
@@ -751,8 +751,8 @@ export function CompanyAdminPanel({
                       }}
                       className={`w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                         activeItem
-                          ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                          ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                       }`}
                     >
                       <span
@@ -820,14 +820,14 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && securityMenuOpen && (
-                <div className="mt-1 ml-5 space-y-0.5 border-l border-[#D6DBF0] pl-2.5 dark:border-[#272B4D]">
+                <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                   <button
                     type="button"
                     onClick={() => navigateTab("admins")}
                     className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                       activeTab === "admins"
-                        ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                     }`}
                   >
                     <UserCog className="h-3 w-3 shrink-0" />
@@ -838,8 +838,8 @@ export function CompanyAdminPanel({
                     onClick={() => navigateTab("audit")}
                     className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
                       activeTab === "audit"
-                        ? "text-[#663CF6] bg-[#EDE7FF]/75 dark:text-[#CBB8FF] dark:bg-[#251D4A]"
-                        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#B4BDD9] dark:hover:text-[#F3F5FF]"
+                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                     }`}
                   >
                     <Activity className="h-3 w-3 shrink-0" />
@@ -884,12 +884,12 @@ export function CompanyAdminPanel({
             type="button"
             title="Sign Out"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center rounded-xl border border-[#D6DBF0] bg-white p-2 text-rose-600 cursor-pointer dark:border-[#2E345B] dark:bg-[#141731]"
+            className="w-full flex items-center justify-center rounded-xl border border-[#E2E8F0] bg-white p-2 text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A]"
           >
             <LogOut className="h-4 w-4" />
           </button>
         ) : (
-          <p className="text-center text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-center text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             v1.0.0 &nbsp;|&nbsp; © 2026 ScholoNix
           </p>
         )}
@@ -898,11 +898,11 @@ export function CompanyAdminPanel({
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1B1D45] flex dark:text-[#DCE1F9]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1E293B] flex dark:text-[#E2E8F0]">
       <AtmosphericBackground />
       {/* Desktop Frosted Lavender Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 border-r border-[#D6DBF0]/85 surface-glass-chrome sticky top-0 h-screen transition-all duration-200 dark:border-[#2C3159]/85 ${
+        className={`hidden lg:block shrink-0 border-r border-[#E2E8F0]/85 surface-glass-chrome sticky top-0 h-screen transition-all duration-200 dark:border-[#334155]/85 ${
           sidebarCollapsed ? "w-[78px]" : "w-64"
         }`}
       >
@@ -916,7 +916,7 @@ export function CompanyAdminPanel({
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-gradient-to-b from-[#F4F0FC] via-[#EFEAFD] to-[#EAE3FC] h-full shadow-2xl dark:from-[#0E1026] dark:via-[#10132C] dark:to-[#111430]">
+          <aside className="relative w-72 max-w-[85vw] bg-gradient-to-b from-[#F4F0FC] via-[#EFEAFD] to-[#EAE3FC] h-full shadow-2xl dark:from-[#0E1026] dark:via-[#0B1222] dark:to-[#111430]">
             {renderSidebarContent(false)}
           </aside>
         </div>
@@ -925,13 +925,13 @@ export function CompanyAdminPanel({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Frosted Top Utility Bar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#D6DBF0]/85 surface-glass-chrome px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#2C3159]/85">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#E2E8F0]/85 surface-glass-chrome px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#334155]/85">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#4D5072] hover:bg-[#FAF8FE] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#C5CCF0] dark:hover:bg-[#1B1F3F]"
+              className="lg:hidden shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F2FF] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -945,14 +945,14 @@ export function CompanyAdminPanel({
             <button
               type="button"
               onClick={() => setQuickSearchOpen(true)}
-              className="inline-flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-[#D6DBF0] bg-white/85 px-3 sm:px-4 py-2 text-xs font-semibold text-[#76799C] shadow-2xs hover:border-[#663CF6] w-full max-w-[190px] sm:max-w-xs md:max-w-md min-w-0 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6]"
+              className="inline-flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-[#E2E8F0] bg-white/85 px-3 sm:px-4 py-2 text-xs font-semibold text-[#64748B] shadow-2xs hover:border-[#7A38E5] w-full max-w-[190px] sm:max-w-xs md:max-w-md min-w-0 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF]"
             >
               <span className="flex items-center gap-2 truncate min-w-0">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
                 <span className="truncate hidden sm:inline">Search schools, users, invoices, tickets...</span>
                 <span className="truncate sm:hidden">Search...</span>
               </span>
-              <kbd className="hidden md:inline-block shrink-0 rounded-md border border-[#D6DBF0] bg-[#FAF8FE] px-1.5 py-0.5 text-[10px] font-bold text-[#4D5072] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+              <kbd className="hidden md:inline-block shrink-0 rounded-md border border-[#E2E8F0] bg-[#F6F2FF] px-1.5 py-0.5 text-[10px] font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 Ctrl + K
               </kbd>
             </button>
@@ -969,30 +969,30 @@ export function CompanyAdminPanel({
                   setNotificationsOpen((v) => !v);
                   setProfileMenuOpen(false);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#D6DBF0] bg-white/90 text-[#4D5072] shadow-2xs hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#C5CCF0]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#475569] shadow-2xs hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
               >
                 <Bell className="h-4 w-4" />
                 {alertCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#141731]" />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0F172A]" />
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-[16px] border border-[#D6DBF0] bg-white p-3.5 shadow-xl space-y-2.5 z-50 dark:border-[#272B4D] dark:bg-[#141731]">
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 shadow-xl space-y-2.5 z-50 dark:border-[#1E293B] dark:bg-[#0F172A]">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Platform Alerts ({alertCount})
                     </p>
                     <button
                       type="button"
                       onClick={() => setNotificationsOpen(false)}
-                      className="text-[11px] font-bold text-[#76799C] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                      className="text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                     >
                       Close
                     </button>
                   </div>
                   {overview.expiringTrials.length === 0 && overview.kpis.openSupportTickets === 0 ? (
-                    <p className="py-3 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="py-3 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       No pending trial expirations or open tickets.
                     </p>
                   ) : (
@@ -1011,9 +1011,9 @@ export function CompanyAdminPanel({
                           key={s.id}
                           type="button"
                           onClick={() => handleSelectSchoolFromAnywhere(s.id)}
-                          className="w-full text-left rounded-xl border border-[#EEF1FA] bg-[#FAF8FE] px-3 py-2 text-xs hover:border-[#663CF6] cursor-pointer dark:border-[#232746] dark:bg-[#10142C]"
+                          className="w-full text-left rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3 py-2 text-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
                         >
-                          <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                             {s.name} trial ends {formatDateShort(s.trialEndsAt)}
                           </p>
                         </button>
@@ -1029,7 +1029,7 @@ export function CompanyAdminPanel({
               aria-label="Help & Support Queue"
               title="Open Support Queue"
               onClick={() => navigateTab("support")}
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[#D6DBF0] bg-white/90 text-[#4D5072] shadow-2xs hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#C5CCF0]"
+              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#475569] shadow-2xs hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
             >
               <HelpCircle className="h-4 w-4" />
             </button>
@@ -1045,46 +1045,46 @@ export function CompanyAdminPanel({
                   setProfileMenuOpen((v) => !v);
                   setNotificationsOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-[#D6DBF0] bg-white/90 pl-1.5 pr-2.5 sm:pr-3 py-1 shadow-2xs hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#141731]"
+                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white/90 pl-1.5 pr-2.5 sm:pr-3 py-1 shadow-2xs hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A]"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#4F27E8] text-[11px] font-black text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-[11px] font-black text-white">
                   {getInitials(adminUser.name)}
                 </span>
                 <span className="hidden md:block text-left leading-tight">
-                  <span className="block text-xs font-extrabold text-[#08093B] max-w-[140px] truncate dark:text-[#F3F5FF]">
+                  <span className="block text-xs font-extrabold text-[#0F172A] max-w-[140px] truncate dark:text-[#F8FAFC]">
                     {adminUser.name}
                   </span>
-                  <span className="block text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="block text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {adminUser.platformRole || "SUPER_ADMIN"}
                   </span>
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9DA6CC]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
               </button>
 
               {profileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-[#D6DBF0] bg-white p-2 shadow-xl space-y-1 z-50 dark:border-[#272B4D] dark:bg-[#141731]">
-                  <div className="px-2.5 py-2 border-b border-[#EEF1FA] dark:border-[#232746]">
-                    <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-[#E2E8F0] bg-white p-2 shadow-xl space-y-1 z-50 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                  <div className="px-2.5 py-2 border-b border-[#F7F9FC] dark:border-[#1E293B]">
+                    <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                       {adminUser.name}
                     </p>
-                    <p className="text-[10px] text-[#76799C] truncate dark:text-[#9DA6CC]">
+                    <p className="text-[10px] text-[#64748B] truncate dark:text-[#94A3B8]">
                       {adminUser.email || "Company Super Admin"}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateTab("settings")}
-                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1B1D45] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1B2042]"
+                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
                   >
-                    <Settings className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Settings className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <span>Settings &amp; Passkeys</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTab("admins")}
-                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1B1D45] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1B2042]"
+                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
                   >
-                    <UserCog className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <UserCog className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <span>Team &amp; 2FA Controls</span>
                   </button>
                   <button
@@ -1323,28 +1323,28 @@ export function CompanyAdminPanel({
           aria-label="Quick search registered schools"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(24,18,77,0.22)] dark:border-[#2C3159] space-y-3">
-            <div className="flex items-center gap-2 border-b border-[#EEF1FA] pb-2.5 dark:border-[#232746]">
-              <Search className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+              <Search className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <input
                 type="text"
                 autoFocus
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Type School Name, SNX Unique ID, city, or email..."
-                className="flex-1 bg-transparent text-xs font-semibold text-[#08093B] focus:outline-none dark:text-[#F3F5FF]"
+                className="flex-1 bg-transparent text-xs font-semibold text-[#0F172A] focus:outline-none dark:text-[#F8FAFC]"
               />
               <button
                 type="button"
                 onClick={() => setQuickSearchOpen(false)}
-                className="text-xs font-bold text-[#76799C] cursor-pointer dark:text-[#9DA6CC]"
+                className="text-xs font-bold text-[#64748B] cursor-pointer dark:text-[#94A3B8]"
               >
                 Esc
               </button>
             </div>
             <div className="max-h-72 overflow-y-auto space-y-1">
               {quickResults.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   No matching schools
                 </p>
               ) : (
@@ -1353,17 +1353,17 @@ export function CompanyAdminPanel({
                     key={e.school.id}
                     type="button"
                     onClick={() => handleSelectSchoolFromAnywhere(e.school.id)}
-                    className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs hover:bg-[#FAF8FE] cursor-pointer dark:hover:bg-[#1B2042]"
+                    className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
                   >
                     <div>
-                      <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {e.school.name}
                       </p>
-                      <p className="font-mono text-[10px] text-[#663CF6] dark:text-[#A78BFA]">
+                      <p className="font-mono text-[10px] text-[#7A38E5] dark:text-[#29D8F5]">
                         {e.school.uniqueId || e.school.slug} · {e.school.city || "—"}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                       {e.school.status}
                     </span>
                   </button>

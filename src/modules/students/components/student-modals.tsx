@@ -72,7 +72,7 @@ export function AddEditStudentModal({
   if (!open) return null;
 
   const inputCls =
-    "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+    "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,13 +129,13 @@ export function AddEditStudentModal({
       aria-label={mode === "create" ? "Add New Student" : "Edit Student Profile"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
-        <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#334155]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
-            <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {mode === "create" ? "Add New Student" : `Edit ${initialStudent?.studentName}`}
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Manage student profile, class section placement, and primary guardian details.
             </p>
           </div>
@@ -143,7 +143,7 @@ export function AddEditStudentModal({
             type="button"
             onClick={onClose}
             aria-label="Close student modal"
-            className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#C5CCF0] dark:hover:bg-[#1B1F3F]"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -447,18 +447,18 @@ export function AddEditStudentModal({
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#EEF1FA] dark:border-[#232746]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[10px] border border-[#D6DBF0] px-4 py-2 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#C5CCF0]"
+              className="rounded-[10px] border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{mode === "create" ? "Add Student" : "Save Changes"}</span>
@@ -532,9 +532,9 @@ export function StudentIdCardsModal({
       aria-label="Student ID Cards"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF1FA] pb-3 dark:border-[#232746] print:hidden">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#334155]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B] print:hidden">
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Student ID Cards ({students.length})
           </h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -542,7 +542,7 @@ export function StudentIdCardsModal({
               type="button"
               disabled={downloadingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#663CF6] bg-[#EDE7FF] px-3 py-1.5 text-xs font-bold text-[#5B35F5] hover:bg-[#DDD6FE] cursor-pointer disabled:opacity-60 dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#7A38E5] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#4666E5] hover:bg-[#E4D8FD] cursor-pointer disabled:opacity-60 dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
             >
               {downloadingPdf ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -554,7 +554,7 @@ export function StudentIdCardsModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print Cards</span>
@@ -563,7 +563,7 @@ export function StudentIdCardsModal({
               type="button"
               onClick={onClose}
               aria-label="Close ID cards modal"
-              className="p-1.5 text-[#4D5072] hover:text-[#08093B] cursor-pointer dark:text-[#C5CCF0] dark:hover:text-white"
+              className="p-1.5 text-[#475569] hover:text-[#0F172A] cursor-pointer dark:text-[#E2E8F0] dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -580,34 +580,34 @@ export function StudentIdCardsModal({
           {students.map((s) => (
             <div
               key={s.id}
-              className="rounded-2xl border border-[#DDD6FE] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 space-y-2.5 shadow-xs dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#141731] dark:to-[#112038]"
+              className="rounded-2xl border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 space-y-2.5 shadow-xs dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]"
             >
               <div className="flex items-center justify-between border-b border-[#E5DDFD] pb-2 dark:border-[#2E2759]">
-                <span className="text-[11px] font-black text-[#663CF6] truncate dark:text-[#CBB8FF]">
+                <span className="text-[11px] font-black text-[#7A38E5] truncate dark:text-[#D8C8FE]">
                   {schoolName}
                 </span>
-                <span className="rounded bg-[#EDE7FF] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="rounded bg-[#F6F2FF] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   {s.currentAcademicYear}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#4F27E8] text-sm font-black text-white">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-sm font-black text-white">
                   {s.studentName.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                  <p className="text-sm font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                     {s.studentName}
                   </p>
-                  <p className="font-mono text-[10px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                  <p className="font-mono text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                     {s.admissionNumber}
                   </p>
-                  <p className="text-[10px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {s.currentGrade} - Sec {s.currentSection}
                     {s.currentRollNumber ? ` · Roll ${s.currentRollNumber}` : ""}
                   </p>
                 </div>
               </div>
-              <div className="text-[10px] space-y-0.5 text-[#4D5072] dark:text-[#9DA6CC]">
+              <div className="text-[10px] space-y-0.5 text-[#475569] dark:text-[#94A3B8]">
                 {s.houseName && (
                   <p>
                     <strong>House:</strong> {s.houseName}
@@ -632,7 +632,7 @@ export function StudentIdCardsModal({
                   </p>
                 )}
                 {settings.idCardConfig.motto && (
-                  <p className="pt-1 text-[9px] italic text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="pt-1 text-[9px] italic text-[#64748B] dark:text-[#94A3B8]">
                     {settings.idCardConfig.motto}
                   </p>
                 )}

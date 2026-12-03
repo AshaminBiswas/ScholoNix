@@ -25,7 +25,7 @@ test.describe("Step-by-Step Guides Page", () => {
     // 2. Verify Resources dropdown in header is highlighted as active purple pill
     const resourcesDropdownTrigger = page.locator("header button:has-text('Resources')");
     await expect(resourcesDropdownTrigger).toBeVisible();
-    await expect(resourcesDropdownTrigger).toHaveClass(/bg-\[#8B5CF6\]/);
+    await expect(resourcesDropdownTrigger).toHaveClass(/bg-\[#7A38E5\]/);
 
     // 3. Verify Hero Badge: Guides with Book icon
     const heroBadge = page.locator("section").first().locator("div.inline-flex:has-text('Guides')");

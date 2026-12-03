@@ -56,11 +56,11 @@ export function AttendanceMonthlyReportPanel({
     <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <BarChart3 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <BarChart3 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Monthly Attendance Percentage &amp; Register Report</span>
           </h2>
-          <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             Inspect student-level Present, Late, Leave, and Absent counts with automatic attendance %.
           </p>
         </div>
@@ -71,7 +71,7 @@ export function AttendanceMonthlyReportPanel({
             aria-label="Report month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
           <select
             aria-label="Report class filter"
@@ -80,7 +80,7 @@ export function AttendanceMonthlyReportPanel({
               setClassName(e.target.value);
               setSectionName("ALL");
             }}
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             <option value="ALL">All Classes</option>
             {availableClasses.map((c) => (
@@ -93,7 +93,7 @@ export function AttendanceMonthlyReportPanel({
             aria-label="Report section filter"
             value={sectionName}
             onChange={(e) => setSectionName(e.target.value)}
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             <option value="ALL">All Sections</option>
             {sectionOptions.map((sec) => (
@@ -106,7 +106,7 @@ export function AttendanceMonthlyReportPanel({
           {canExport && (
             <a
               href={exportUrl}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#4F27E8]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#4666E5]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export CSV</span>
@@ -117,24 +117,24 @@ export function AttendanceMonthlyReportPanel({
 
       {report && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Sessions Recorded ({report.month})
             </p>
-            <p className="mt-1 text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-1 text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {report.sessionsCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Students in Report
             </p>
-            <p className="mt-1 text-xl font-black text-[#663CF6] dark:text-[#C4B5FD]">
+            <p className="mt-1 text-xl font-black text-[#7A38E5] dark:text-[#C4B5FD]">
               {report.rows.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Monthly Present Rate
             </p>
             <p className="mt-1 text-xl font-black text-emerald-700 dark:text-emerald-300">
@@ -151,19 +151,19 @@ export function AttendanceMonthlyReportPanel({
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-8 text-xs text-[#76799C] dark:text-[#9DA6CC]">
+        <div className="flex items-center justify-center py-8 text-xs text-[#64748B] dark:text-[#94A3B8]">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           <span>Calculating monthly attendance register...</span>
         </div>
       ) : !report || report.rows.length === 0 ? (
-        <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+        <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
           No attendance entries recorded for {month} with current filters.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5E9F8] bg-[#FAF8FE] text-[10px] font-extrabold uppercase text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="p-2.5">Student</th>
                 <th className="p-2.5">Adm No.</th>
                 <th className="p-2.5 text-center">Present</th>
@@ -174,13 +174,13 @@ export function AttendanceMonthlyReportPanel({
                 <th className="p-2.5 text-right">Attendance %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {report.rows.map((r) => (
                 <tr key={r.studentId}>
-                  <td className="p-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="p-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {r.studentName}
                   </td>
-                  <td className="p-2.5 font-mono text-[11px] text-[#663CF6] dark:text-[#C4B5FD]">
+                  <td className="p-2.5 font-mono text-[11px] text-[#7A38E5] dark:text-[#C4B5FD]">
                     {r.admissionNumber}
                   </td>
                   <td className="p-2.5 text-center font-bold text-emerald-700 dark:text-emerald-300">
@@ -195,7 +195,7 @@ export function AttendanceMonthlyReportPanel({
                   <td className="p-2.5 text-center font-bold text-rose-600 dark:text-rose-300">
                     {r.absentCount}
                   </td>
-                  <td className="p-2.5 text-center font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <td className="p-2.5 text-center font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {r.totalMarkedDays}
                   </td>
                   <td className="p-2.5 text-right">

@@ -107,13 +107,13 @@ export function WidgetQuickLinks({
   return (
     <section
       aria-label="Quick links to school operations"
-      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
     >
       <div className="flex items-center gap-2 pb-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
           <Zap className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
-        <h2 className="text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <h2 className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Quick Links
         </h2>
       </div>
@@ -125,13 +125,13 @@ export function WidgetQuickLinks({
             <Link
               key={tile.id}
               href={tile.href}
-              className="group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#ECEFFB] bg-[#FAF9FE] px-2 py-2.5 text-center transition hover:border-[#9B76FF] hover:bg-[#F3EEFF] dark:border-[#252A4D] dark:bg-[#181B38]/80 dark:hover:border-[#7C5CFF] dark:hover:bg-[#211E4A]"
+              className="group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#ECEFFB] bg-[#FAF9FE] px-2 py-2.5 text-center transition hover:border-[#7A38E5] hover:bg-[#F3EEFF] dark:border-[#252A4D] dark:bg-[#181B38]/80 dark:hover:border-[#8D54F0] dark:hover:bg-[#211E4A]"
             >
               <Icon
-                className="h-4 w-4 sm:h-[18px] sm:w-[18px] text-[#663CF6] transition-transform group-hover:scale-110 dark:text-[#A78BFA]"
+                className="h-4 w-4 sm:h-[18px] sm:w-[18px] text-[#7A38E5] transition-transform group-hover:scale-110 dark:text-[#29D8F5]"
                 aria-hidden={true}
               />
-              <span className="text-[10.5px] font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[10.5px] font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 {tile.label}
               </span>
             </Link>

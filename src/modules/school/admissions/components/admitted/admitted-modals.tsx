@@ -53,15 +53,15 @@ export function DirectAdmitModal({
       aria-label="Admit Student"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#2C3159] space-y-4">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             + Admit Student Directly
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-bold text-[#76799C] hover:text-[#08093B] dark:hover:text-white"
+            className="text-xs font-bold text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
           >
             Close
           </button>
@@ -108,7 +108,7 @@ export function DirectAdmitModal({
                 type="text"
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
@@ -123,7 +123,7 @@ export function DirectAdmitModal({
                     setTotalFeeRupees(nextPaise > 0 ? String(nextPaise / 100) : "");
                   }
                 }}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {availableGrades.map((g) => (
                   <option key={g} value={g}>
@@ -137,7 +137,7 @@ export function DirectAdmitModal({
               <select
                 value={admissionType}
                 onChange={(e) => setAdmissionType(e.target.value as AdmissionTypeValue)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 <option value="FRESH">New Admission</option>
                 <option value="TRANSFER">Transfer</option>
@@ -155,7 +155,7 @@ export function DirectAdmitModal({
                       setTotalFeeRupees(String(configuredGradeFeePaise / 100));
                       setFeeManuallyEdited(false);
                     }}
-                    className="text-[10px] font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+                    className="text-[10px] font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
                   >
                     Use {gradeApplied} Fee ({formatInrFromPaise(configuredGradeFeePaise)})
                   </button>
@@ -170,7 +170,7 @@ export function DirectAdmitModal({
                   setFeeManuallyEdited(true);
                 }}
                 placeholder="Optional e.g. 50000"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
@@ -179,7 +179,7 @@ export function DirectAdmitModal({
                 type="text"
                 value={guardianName}
                 onChange={(e) => setGuardianName(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
@@ -188,7 +188,7 @@ export function DirectAdmitModal({
                 type="tel"
                 value={guardianPhone}
                 onChange={(e) => setGuardianPhone(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
           </div>
@@ -199,14 +199,14 @@ export function DirectAdmitModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-bold dark:border-[#313761]"
+              className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold dark:border-[#334155]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               {submitting ? "Admitting..." : "Confirm Admission"}
             </button>
@@ -243,17 +243,17 @@ export function ImportAdmittedModal({
       aria-label="Import Admitted List"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-xl rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#2C3159] space-y-4">
+      <div className="w-full max-w-xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Import Admitted Students CSV
           </h3>
-          <button type="button" onClick={onClose} className="text-xs font-bold text-[#76799C]">
+          <button type="button" onClick={onClose} className="text-xs font-bold text-[#64748B]">
             Close
           </button>
         </div>
 
-        <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
           Paste comma-separated rows (`studentName, gradeApplied, guardianName, guardianPhone, admissionType`) for Academic Year {academicYear}. Up to 100 rows per import.
         </p>
 
@@ -261,7 +261,7 @@ export function ImportAdmittedModal({
           rows={6}
           value={csvText}
           onChange={(e) => setCsvText(e.target.value)}
-          className="w-full rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] p-3 font-mono text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+          className="w-full rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] p-3 font-mono text-xs dark:border-[#334155] dark:bg-[#162036]"
         />
 
         {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
@@ -270,7 +270,7 @@ export function ImportAdmittedModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-bold dark:border-[#313761]"
+            className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold dark:border-[#334155]"
           >
             Cancel
           </button>
@@ -314,7 +314,7 @@ export function ImportAdmittedModal({
                 setSubmitting(false);
               }
             }}
-            className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
           >
             {submitting ? "Importing..." : "Import Students"}
           </button>
@@ -342,26 +342,26 @@ export function IdCardsModal({
       aria-label="Student ID Cards Preview"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto"
     >
-      <div className="w-full max-w-3xl rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#2C3159] space-y-4">
+      <div className="w-full max-w-3xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Student ID Cards ({students.length})
             </h3>
-            <p className="text-xs text-[#76799C]">Ready to print or save as PDF.</p>
+            <p className="text-xs text-[#64748B]">Ready to print or save as PDF.</p>
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white"
             >
               Print ID Cards
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-bold dark:border-[#313761]"
+              className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold dark:border-[#334155]"
             >
               Close
             </button>
@@ -372,30 +372,30 @@ export function IdCardsModal({
           {students.map((stu) => (
             <div
               key={stu.id}
-              className="rounded-[16px] border border-[#D6DBF0] bg-gradient-to-br from-[#F7F3FF] to-white p-4 space-y-2.5 dark:border-[#313761] dark:from-[#1B173D] dark:to-[#141731]"
+              className="rounded-[16px] border border-[#E2E8F0] bg-gradient-to-br from-[#F7F3FF] to-white p-4 space-y-2.5 dark:border-[#334155] dark:from-[#1B173D] dark:to-[#0F172A]"
             >
-              <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-2 dark:border-[#232746]">
-                <span className="text-xs font-extrabold text-[#6D28D9] dark:text-violet-300">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2 dark:border-[#1E293B]">
+                <span className="text-xs font-extrabold text-[#6528C8] dark:text-violet-300">
                   {schoolName}
                 </span>
-                <span className="rounded bg-[#6D28D9] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded bg-[#6528C8] px-2 py-0.5 text-[10px] font-bold text-white">
                   {stu.academicYear}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#6366F1] text-white flex items-center justify-center font-extrabold text-sm">
+                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white flex items-center justify-center font-extrabold text-sm">
                   {stu.studentName.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {stu.studentName}
                   </p>
-                  <p className="text-xs font-bold text-[#6D28D9] dark:text-violet-300">
+                  <p className="text-xs font-bold text-[#6528C8] dark:text-violet-300">
                     {stu.admissionNumber || stu.applicationCode} · {stu.gradeApplied}
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 <span>DOB: {stu.dateOfBirth ? formatShortDate(stu.dateOfBirth) : "—"}</span>
                 <span>Type: {ADMISSION_TYPE_META[stu.admissionType || "FRESH"].label}</span>
                 <span>Guardian: {stu.guardianName}</span>
@@ -457,8 +457,8 @@ export function SetFeeLedgerModal({
       aria-label="Set Student Fee and Concession"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#2C3159] space-y-4">
-        <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+        <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Set Fee Assessment &amp; Concession
         </h3>
         <form
@@ -487,7 +487,7 @@ export function SetFeeLedgerModal({
             <select
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             >
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -503,7 +503,7 @@ export function SetFeeLedgerModal({
                 <button
                   type="button"
                   onClick={() => setTotalFee(String(configuredClassFeePaise / 100))}
-                  className="text-[10px] font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+                  className="text-[10px] font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
                 >
                   Apply {activeStudent.gradeApplied} Plan ({formatInrFromPaise(configuredClassFeePaise)})
                 </button>
@@ -515,7 +515,7 @@ export function SetFeeLedgerModal({
               step="0.01"
               value={totalFee}
               onChange={(e) => setTotalFee(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             />
           </div>
           <div>
@@ -526,7 +526,7 @@ export function SetFeeLedgerModal({
               step="0.01"
               value={concession}
               onChange={(e) => setConcession(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             />
           </div>
           <div>
@@ -536,7 +536,7 @@ export function SetFeeLedgerModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g., Merit Scholarship / Sibling Concession"
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             />
           </div>
           {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
@@ -544,14 +544,14 @@ export function SetFeeLedgerModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#D6DBF0] px-4 py-2 text-xs font-bold dark:border-[#313761]"
+              className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold dark:border-[#334155]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white"
             >
               {busy ? "Saving..." : "Save Fee Assessment"}
             </button>
@@ -580,39 +580,39 @@ export function FeeReceiptModal({
       aria-label="Fee Receipt"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#2C3159] space-y-4">
-        <div className="border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
-          <p className="text-xs font-bold text-[#6D28D9] dark:text-violet-300">{schoolName}</p>
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+        <div className="border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
+          <p className="text-xs font-bold text-[#6528C8] dark:text-violet-300">{schoolName}</p>
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Official Fee Receipt &ndash; {payment.receiptNumber}
           </h3>
         </div>
         <div className="space-y-2 text-xs">
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Student</span>
+            <span className="text-[#64748B]">Student</span>
             <span className="font-bold">{payment.studentName || "Student"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Admission No.</span>
+            <span className="text-[#64748B]">Admission No.</span>
             <span className="font-bold">{payment.admissionNumber || "—"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Fee Head</span>
+            <span className="text-[#64748B]">Fee Head</span>
             <span className="font-bold">{payment.feeHead}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Payment Mode</span>
+            <span className="text-[#64748B]">Payment Mode</span>
             <span className="font-bold">{payment.paymentMode}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Reference</span>
+            <span className="text-[#64748B]">Reference</span>
             <span className="font-bold">{payment.referenceNo || "—"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#76799C]">Date</span>
+            <span className="text-[#64748B]">Date</span>
             <span className="font-bold">{formatDateTimeIst(payment.paymentDate)}</span>
           </div>
-          <div className="flex justify-between border-t border-[#DFE3F5] pt-2 text-sm dark:border-[#232746]">
+          <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm dark:border-[#1E293B]">
             <span className="font-bold">Amount Paid</span>
             <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
               {formatInrFromPaise(payment.amountPaise)}
@@ -623,14 +623,14 @@ export function FeeReceiptModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-xl bg-[#F0EBFE] px-4 py-2 text-xs font-bold text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300"
+            className="rounded-xl bg-[#F6F2FF] px-4 py-2 text-xs font-bold text-[#6528C8] dark:bg-violet-950/60 dark:text-violet-300"
           >
             Print Receipt
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white"
+            className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white"
           >
             Close
           </button>

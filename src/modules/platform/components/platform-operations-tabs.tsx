@@ -82,19 +82,19 @@ export function PlatformUsersTab({
   };
 
   return (
-    <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Global Users &amp; Active Sessions
           </h2>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Search any user across all registered schools and revoke compromised sessions immediately.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
             <input
               type="search"
               value={q}
@@ -103,7 +103,7 @@ export function PlatformUsersTab({
                 if (e.key === "Enter") void loadUsers(q, role);
               }}
               placeholder="Name, email, phone..."
-              className="rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] pl-8 pr-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] pl-8 pr-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
             />
           </div>
           <select
@@ -112,7 +112,7 @@ export function PlatformUsersTab({
               setRole(e.target.value);
               void loadUsers(q, e.target.value);
             }}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="ALL">All Roles</option>
             <option value="PLATFORM_SUPER_ADMIN">Super Admin</option>
@@ -127,7 +127,7 @@ export function PlatformUsersTab({
           <button
             type="button"
             onClick={() => void loadUsers(q, role)}
-            className="rounded-[10px] bg-[#663CF6] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+            className="rounded-[10px] bg-[#7A38E5] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
           >
             Filter
           </button>
@@ -135,11 +135,11 @@ export function PlatformUsersTab({
       </div>
 
       {loading ? (
-        <p className="py-8 text-center text-xs text-[#76799C]">Loading platform users...</p>
+        <p className="py-8 text-center text-xs text-[#64748B]">Loading platform users...</p>
       ) : (
-        <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th className="px-3 py-2">User</th>
                 <th className="px-3 py-2">School</th>
@@ -149,19 +149,19 @@ export function PlatformUsersTab({
                 <th className="px-3 py-2 text-right">Security</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-3 py-2">
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{u.name}</p>
-                    <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{u.name}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       {u.email || "—"} · {u.phone || "—"}
                     </p>
                   </td>
                   <td className="px-3 py-2">
                     <p className="font-semibold">{u.schoolName || "Platform"}</p>
                     {u.schoolUniqueId && (
-                      <p className="font-mono text-[10px] text-[#663CF6] dark:text-[#A78BFA]">
+                      <p className="font-mono text-[10px] text-[#7A38E5] dark:text-[#29D8F5]">
                         {u.schoolUniqueId}
                       </p>
                     )}
@@ -173,7 +173,7 @@ export function PlatformUsersTab({
                     <button
                       type="button"
                       onClick={() => void handleRevoke(u.id, u.name)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2.5 py-1 text-[11px] font-bold hover:border-rose-500 hover:text-rose-600 cursor-pointer dark:border-[#343B6B]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1 text-[11px] font-bold hover:border-rose-500 hover:text-rose-600 cursor-pointer dark:border-[#334155]"
                     >
                       <Lock className="h-3 w-3" />
                       <span>Revoke Sessions</span>
@@ -282,13 +282,13 @@ export function PlatformBillingTab({
   return (
     <div className="space-y-5">
       {/* Create SaaS Invoice */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               SaaS Subscriptions &amp; Company Billing
             </h2>
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
               Generate idempotent subscription invoices and track school payments in exact minor units.
             </p>
           </div>
@@ -309,7 +309,7 @@ export function PlatformBillingTab({
                 ]),
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] px-3 py-1.5 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] px-3 py-1.5 text-xs font-bold cursor-pointer dark:border-[#334155]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export Revenue CSV</span>
@@ -321,7 +321,7 @@ export function PlatformBillingTab({
             value={schoolId}
             onChange={(e) => setSchoolId(e.target.value)}
             aria-label="Target school for invoice"
-            className="sm:col-span-2 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="sm:col-span-2 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             {schools.map((s) => (
               <option key={s.school.id} value={s.school.id}>
@@ -341,7 +341,7 @@ export function PlatformBillingTab({
                 ),
               );
             }}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="ESSENTIAL">Essential</option>
             <option value="PROFESSIONAL">Professional</option>
@@ -358,7 +358,7 @@ export function PlatformBillingTab({
                 String((nextC === "YEARLY" ? cat.yearlyTotalPaise : cat.monthlyPaise) / 100),
               );
             }}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="MONTHLY">Monthly</option>
             <option value="YEARLY">Yearly</option>
@@ -371,12 +371,12 @@ export function PlatformBillingTab({
             value={amountRupees}
             onChange={(e) => setAmountRupees(e.target.value)}
             placeholder="Amount ₹"
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           />
           <button
             type="submit"
             disabled={creating || !schoolId}
-            className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1 rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{creating ? "Creating..." : "Create Invoice"}</span>
@@ -385,7 +385,7 @@ export function PlatformBillingTab({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as "PENDING" | "PAID")}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
             >
               <option value="PAID">Mark Paid Immediately</option>
               <option value="PENDING">Pending Collection</option>
@@ -396,30 +396,30 @@ export function PlatformBillingTab({
             value={paymentMode}
             onChange={(e) => setPaymentMode(e.target.value)}
             placeholder="Payment Mode"
-            className="sm:col-span-2 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="sm:col-span-2 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
           />
           <input
             type="text"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
             placeholder="UTR / Reference ID"
-            className="sm:col-span-2 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="sm:col-span-2 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
           />
         </form>
       </section>
 
       {/* Invoices List */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         {loading ? (
-          <p className="py-6 text-center text-xs text-[#76799C]">Loading SaaS invoices...</p>
+          <p className="py-6 text-center text-xs text-[#64748B]">Loading SaaS invoices...</p>
         ) : invoices.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#76799C]">
+          <p className="py-6 text-center text-xs text-[#64748B]">
             No SaaS subscription invoices issued yet.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th className="px-3 py-2">Invoice #</th>
                   <th className="px-3 py-2">School</th>
@@ -430,7 +430,7 @@ export function PlatformBillingTab({
                   <th className="px-3 py-2 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {invoices.map((inv) => (
                   <tr key={inv.id}>
                     <td className="px-3 py-2 font-mono font-bold">{inv.invoiceNumber}</td>
@@ -459,7 +459,7 @@ export function PlatformBillingTab({
                         <button
                           type="button"
                           onClick={() => void handleUpdateInvoiceStatus(inv.id, "VOID")}
-                          className="rounded border border-[#CAD0EB] px-2 py-0.5 text-[10px] font-bold text-[#76799C] cursor-pointer dark:border-[#343B6B]"
+                          className="rounded border border-[#CBD5E1] px-2 py-0.5 text-[10px] font-bold text-[#64748B] cursor-pointer dark:border-[#334155]"
                         >
                           Void
                         </button>
@@ -524,13 +524,13 @@ export function PlatformSupportTab({
   };
 
   return (
-    <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Support, Contact &amp; Feedback Inbox
           </h2>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Incoming Contact inquiries, product ratings &amp; feedback submissions, and school support requests.
           </p>
         </div>
@@ -540,7 +540,7 @@ export function PlatformSupportTab({
             setStatusFilter(e.target.value);
             void loadTickets(e.target.value);
           }}
-          className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+          className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
         >
           <option value="ALL">All Tickets</option>
           <option value="OPEN">Open</option>
@@ -551,9 +551,9 @@ export function PlatformSupportTab({
       </div>
 
       {loading ? (
-        <p className="py-6 text-center text-xs text-[#76799C]">Loading tickets...</p>
+        <p className="py-6 text-center text-xs text-[#64748B]">Loading tickets...</p>
       ) : tickets.length === 0 ? (
-        <p className="py-8 text-center text-xs text-[#76799C]">
+        <p className="py-8 text-center text-xs text-[#64748B]">
           No support tickets or contact/feedback submissions in this filter.
         </p>
       ) : (
@@ -561,12 +561,12 @@ export function PlatformSupportTab({
           {tickets.map((t) => (
             <div
               key={t.id}
-              className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 space-y-2 dark:border-[#272B4D] dark:bg-[#10142C]"
+              className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <span className="font-mono text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {t.referenceCode}
                     </span>
                     <TicketStatusBadge status={t.status} />
@@ -574,10 +574,10 @@ export function PlatformSupportTab({
                       {t.source.replace("_", " ")}
                     </span>
                   </div>
-                  <h4 className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {t.subject}
                   </h4>
-                  <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                     From: {t.senderName} ({t.senderEmail || t.senderPhone || "No contact"}) ·{" "}
                     {t.schoolName || "General"} · {formatDateTime(t.createdAt)}
                   </p>
@@ -587,7 +587,7 @@ export function PlatformSupportTab({
                     aria-label={`Status for ${t.referenceCode}`}
                     value={t.status}
                     onChange={(e) => void handleUpdate(t.id, { status: e.target.value })}
-                    className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-xs font-bold dark:border-[#343B6B] dark:bg-[#141731]"
+                    className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-bold dark:border-[#334155] dark:bg-[#0F172A]"
                   >
                     <option value="OPEN">OPEN</option>
                     <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -596,7 +596,7 @@ export function PlatformSupportTab({
                   </select>
                 </div>
               </div>
-              <p className="text-xs text-[#1B1D45] dark:text-[#DCE1F9] whitespace-pre-wrap">
+              <p className="text-xs text-[#1E293B] dark:text-[#E2E8F0] whitespace-pre-wrap">
                 {t.message}
               </p>
             </div>
@@ -640,8 +640,8 @@ export function PlatformAuditHealthTab() {
     <div className="space-y-5">
       {health && (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-4 dark:border-[#272B4D] dark:bg-[#141731]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">PostgreSQL Pool</p>
+          <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">PostgreSQL Pool</p>
             <p className="mt-1 text-base font-extrabold flex items-center gap-1.5">
               <CheckCircle2
                 className={`h-4 w-4 ${health.databaseConnected ? "text-emerald-500" : "text-amber-500"}`}
@@ -651,20 +651,20 @@ export function PlatformAuditHealthTab() {
               </span>
             </p>
           </div>
-          <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-4 dark:border-[#272B4D] dark:bg-[#141731]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Upstash Redis</p>
+          <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">Upstash Redis</p>
             <p className="mt-1 text-base font-extrabold">
               {health.redisConfigured ? "Configured" : "In-Memory Cache"}
             </p>
           </div>
-          <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-4 dark:border-[#272B4D] dark:bg-[#141731]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Platform Tables</p>
+          <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">Platform Tables</p>
             <p className="mt-1 text-base font-extrabold">
               {health.platformSchemaProvisioned ? "Provisioned" : "Pending SQL Migration"}
             </p>
           </div>
-          <div className="rounded-[16px] border border-[#D6DBF0] bg-white p-4 dark:border-[#272B4D] dark:bg-[#141731]">
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Admissions &amp; Fees Schema</p>
+          <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">Admissions &amp; Fees Schema</p>
             <p className="mt-1 text-base font-extrabold">
               {health.admissionsSchemaProvisioned ? "Provisioned" : "Partial"}
             </p>
@@ -672,11 +672,11 @@ export function PlatformAuditHealthTab() {
         </section>
       )}
 
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#663CF6]" />
-            <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Activity className="h-4 w-4 text-[#7A38E5]" />
+            <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Immutable Security &amp; Governance Audit Logs
             </h2>
           </div>
@@ -689,12 +689,12 @@ export function PlatformAuditHealthTab() {
                 if (e.key === "Enter") void loadData(q);
               }}
               placeholder="Filter action or entity..."
-              className="rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
             />
             <button
               type="button"
               onClick={() => void loadData(q)}
-              className="rounded-[10px] bg-[#663CF6] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+              className="rounded-[10px] bg-[#7A38E5] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
             >
               Search
             </button>
@@ -702,11 +702,11 @@ export function PlatformAuditHealthTab() {
         </div>
 
         {loading ? (
-          <p className="py-6 text-center text-xs text-[#76799C]">Loading audit trail...</p>
+          <p className="py-6 text-center text-xs text-[#64748B]">Loading audit trail...</p>
         ) : (
-          <div className="overflow-x-auto rounded-[12px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th className="px-3 py-2">Timestamp</th>
                   <th className="px-3 py-2">Action</th>
@@ -715,11 +715,11 @@ export function PlatformAuditHealthTab() {
                   <th className="px-3 py-2">Target</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {logs.map((log) => (
                   <tr key={log.id}>
                     <td className="px-3 py-2 whitespace-nowrap">{formatDateTime(log.createdAt)}</td>
-                    <td className="px-3 py-2 font-mono text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <td className="px-3 py-2 font-mono text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {log.action}
                     </td>
                     <td className="px-3 py-2">{log.schoolName || "Platform"}</td>
@@ -819,10 +819,10 @@ export function PlatformAnnouncementsTab({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2">
-          <Megaphone className="h-4 w-4 text-[#663CF6]" />
-          <h2 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <Megaphone className="h-4 w-4 text-[#7A38E5]" />
+          <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Platform Announcements &amp; Maintenance Notices
           </h2>
         </div>
@@ -834,12 +834,12 @@ export function PlatformAnnouncementsTab({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Announcement title..."
-            className="sm:col-span-2 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="sm:col-span-2 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
           />
           <select
             value={severity}
             onChange={(e) => setSeverity(e.target.value as PlatformAnnouncementSeverityValue)}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="INFO">Info / Release Update</option>
             <option value="WARNING">Billing / Policy Notice</option>
@@ -851,12 +851,12 @@ export function PlatformAnnouncementsTab({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Broadcast message to schools..."
-            className="sm:col-span-3 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="sm:col-span-3 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
           />
           <select
             value={targetPlan}
             onChange={(e) => setTargetPlan(e.target.value)}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="">All SaaS Plans</option>
             <option value="ESSENTIAL">Essential Only</option>
@@ -867,7 +867,7 @@ export function PlatformAnnouncementsTab({
           <select
             value={targetSchoolId}
             onChange={(e) => setTargetSchoolId(e.target.value)}
-            className="rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
           >
             <option value="">All Schools</option>
             {schools.map((s) => (
@@ -879,33 +879,33 @@ export function PlatformAnnouncementsTab({
           <button
             type="submit"
             disabled={creating}
-            className="rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+            className="rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
           >
             {creating ? "Publishing..." : "Publish Announcement"}
           </button>
         </form>
       </section>
 
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         {announcements.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#76799C]">
+          <p className="py-6 text-center text-xs text-[#64748B]">
             No active platform announcements.
           </p>
         ) : (
           announcements.map((a) => (
             <div
               key={a.id}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] p-3.5 dark:border-[#272B4D] dark:bg-[#10142C]"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="rounded bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {a.severity}
                   </span>
-                  <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{a.title}</p>
+                  <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{a.title}</p>
                 </div>
-                <p className="mt-1 text-xs text-[#4D5072] dark:text-[#C5CCF0]">{a.message}</p>
-                <p className="mt-1 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="mt-1 text-xs text-[#475569] dark:text-[#E2E8F0]">{a.message}</p>
+                <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                   Scope: {a.targetSchoolName || a.targetPlan || "Global (All Schools)"} ·{" "}
                   {a.isActive ? "Active" : "Paused"}
                 </p>
@@ -914,7 +914,7 @@ export function PlatformAnnouncementsTab({
                 <button
                   type="button"
                   onClick={() => void handleToggle(a)}
-                  className="rounded-lg border border-[#CAD0EB] px-2.5 py-1 text-[11px] font-bold cursor-pointer dark:border-[#343B6B]"
+                  className="rounded-lg border border-[#CBD5E1] px-2.5 py-1 text-[11px] font-bold cursor-pointer dark:border-[#334155]"
                 >
                   {a.isActive ? "Pause" : "Activate"}
                 </button>
@@ -922,7 +922,7 @@ export function PlatformAnnouncementsTab({
                   type="button"
                   onClick={() => void handleDelete(a.id)}
                   aria-label={`Delete announcement ${a.title}`}
-                  className="rounded-lg p-1.5 text-[#76799C] hover:text-rose-600 cursor-pointer"
+                  className="rounded-lg p-1.5 text-[#64748B] hover:text-rose-600 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

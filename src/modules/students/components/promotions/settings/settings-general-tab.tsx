@@ -42,7 +42,7 @@ function ToggleSwitch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-45 ${
-        checked ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#334155]"
+        checked ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
       }`}
     >
       <span
@@ -55,7 +55,7 @@ function ToggleSwitch({
 }
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 export function SettingsGeneralTab({
   data,
@@ -92,8 +92,8 @@ export function SettingsGeneralTab({
       {/* Row 1: General Settings + Promotion Scheme */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <Settings className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>General Settings</span>
           </h4>
           <div className="space-y-2.5 text-xs">
@@ -108,9 +108,9 @@ export function SettingsGeneralTab({
             ).map((row) => (
               <div
                 key={row.key}
-                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#232746]"
+                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#1E293B]"
               >
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{row.label}</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{row.label}</span>
                 <ToggleSwitch
                   checked={general[row.key]}
                   disabled={!canManageSettings}
@@ -121,7 +121,7 @@ export function SettingsGeneralTab({
             ))}
 
             <div className="flex items-center justify-between pt-1">
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                 Auto-Assign New Roll Numbers
               </span>
               <ToggleSwitch
@@ -135,17 +135,17 @@ export function SettingsGeneralTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Scheme</span>
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Academic Year</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Academic Year</span>
               <input type="text" readOnly value={academicYear} className={`${INPUT_CLS} opacity-80`} />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Default Promotion Type
               </span>
               <select
@@ -167,7 +167,7 @@ export function SettingsGeneralTab({
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Overall Pass Percentage (%)
               </span>
               <input
@@ -185,7 +185,7 @@ export function SettingsGeneralTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Minimum Subject Pass %
               </span>
               <input
@@ -199,7 +199,7 @@ export function SettingsGeneralTab({
               />
             </label>
             <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Final Graduating Class (Alumni Transition)
               </span>
               <input
@@ -212,7 +212,7 @@ export function SettingsGeneralTab({
             </label>
           </div>
           <div className="flex items-center justify-between pt-1 text-xs">
-            <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">
+            <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">
               Consider All Subjects
             </span>
             <ToggleSwitch
@@ -228,14 +228,14 @@ export function SettingsGeneralTab({
       {/* Row 2: Grade Configuration + Promotion Conditions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <div className="flex items-center justify-between gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Grade Configuration
             </h4>
             <button
               type="button"
               onClick={() => onSwitchSuiteTab("rules")}
-              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#D9DEF2] px-2.5 text-[11px] font-bold text-[#4F27E8] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[11px] font-bold text-[#4666E5] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               <Pencil className="h-3 w-3" />
               <span>Manage Grades</span>
@@ -244,20 +244,20 @@ export function SettingsGeneralTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-2">Grade</th>
                   <th className="py-2 px-2">Marks Range (%)</th>
                   <th className="py-2 px-2 text-center">Grade Point</th>
                   <th className="py-2 pl-2 text-right">Result</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {gradeRows.map((g, idx) => (
                   <tr key={`${g.grade}-${idx}`}>
-                    <td className="py-1.5 pr-2 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-1.5 pr-2 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {g.grade}
                     </td>
-                    <td className="py-1.5 px-2 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-1.5 px-2 text-[#475569] dark:text-[#94A3B8]">
                       {g.minPct} – {g.maxPct}
                     </td>
                     <td className="py-1.5 px-2 text-center font-bold">
@@ -282,13 +282,13 @@ export function SettingsGeneralTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <ShieldCheck className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <ShieldCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Conditions</span>
           </h4>
           <div className="space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                 Enforce Attendance Criteria
               </span>
               <ToggleSwitch
@@ -300,8 +300,8 @@ export function SettingsGeneralTab({
             </div>
 
             {general.enforceAttendance && (
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] px-3 py-2 dark:border-[#272B4D] dark:bg-[#10132A]">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3 py-2 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                   Minimum Attendance (%)
                 </span>
                 <input
@@ -315,7 +315,7 @@ export function SettingsGeneralTab({
                     onGeneralChange({ minAttendancePct: v });
                     onSettingsChange({ minAttendancePct: v });
                   }}
-                  className="h-7 w-20 rounded-lg border border-[#D9DEF2] bg-white px-2 text-right font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#0B0D1F] dark:text-[#EEF0FF]"
+                  className="h-7 w-20 rounded-lg border border-[#E2E8F0] bg-white px-2 text-right font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B0D1F] dark:text-[#F7F9FC]"
                 />
               </label>
             )}
@@ -330,9 +330,9 @@ export function SettingsGeneralTab({
             ).map((row) => (
               <div
                 key={row.key}
-                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#232746]"
+                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#1E293B]"
               >
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{row.label}</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{row.label}</span>
                 <ToggleSwitch
                   checked={general[row.key]}
                   disabled={!canManageSettings}
@@ -348,7 +348,7 @@ export function SettingsGeneralTab({
             ))}
 
             <div className="flex items-center justify-between pt-1">
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                 Lock Batch Records After Completion
               </span>
               <ToggleSwitch
@@ -365,15 +365,15 @@ export function SettingsGeneralTab({
       {/* Row 3: Result & Criteria Mapping + Next Class Mapping */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Result &amp; Criteria Mapping</span>
             </h4>
             <button
               type="button"
               onClick={() => onSwitchSuiteTab("criteria")}
-              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#D9DEF2] px-2.5 text-[11px] font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[11px] font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               <Pencil className="h-3 w-3" />
               <span>Edit Criteria</span>
@@ -382,19 +382,19 @@ export function SettingsGeneralTab({
           <div className="overflow-x-auto max-h-64 overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-2">Class</th>
                   <th className="py-2 px-2">Criteria Used</th>
                   <th className="py-2 px-2 text-right">Pass %</th>
                   <th className="py-2 pl-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {data.rules.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No result criteria configured yet.
                     </td>
@@ -402,10 +402,10 @@ export function SettingsGeneralTab({
                 ) : (
                   data.rules.map((r) => (
                   <tr key={r.id}>
-                    <td className="py-1.5 pr-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-1.5 pr-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {r.fromGrade}
                     </td>
-                    <td className="py-1.5 px-2 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-1.5 px-2 text-[#475569] dark:text-[#94A3B8]">
                       {r.ruleName}
                     </td>
                     <td className="py-1.5 px-2 text-right font-bold">{r.minResultPct}%</td>
@@ -429,15 +429,15 @@ export function SettingsGeneralTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <GitBranch className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <GitBranch className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Next Class Mapping</span>
             </h4>
             <button
               type="button"
               onClick={() => onSwitchSuiteTab("rules")}
-              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#D9DEF2] px-2.5 text-[11px] font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+              className="h-7 inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 text-[11px] font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               <Pencil className="h-3 w-3" />
               <span>Edit Mapping</span>
@@ -446,18 +446,18 @@ export function SettingsGeneralTab({
           <div className="overflow-x-auto max-h-64 overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-2">Current Class</th>
                   <th className="py-2 px-2">Next Class</th>
                   <th className="py-2 pl-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {data.rules.length === 0 ? (
                   <tr>
                     <td
                       colSpan={3}
-                      className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No class progression rules configured yet.
                     </td>
@@ -465,10 +465,10 @@ export function SettingsGeneralTab({
                 ) : (
                   data.rules.map((r) => (
                   <tr key={r.id}>
-                    <td className="py-1.5 pr-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-1.5 pr-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {r.fromGrade}
                     </td>
-                    <td className="py-1.5 px-2 font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <td className="py-1.5 px-2 font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                       {r.toGrade}
                     </td>
                     <td className="py-1.5 pl-2 text-right">
@@ -495,8 +495,8 @@ export function SettingsGeneralTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <Zap className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Auto Promotion (Workflow)</span>
             </h4>
             <ToggleSwitch
@@ -515,15 +515,15 @@ export function SettingsGeneralTab({
             ].map((step, i) => (
               <div
                 key={step}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] p-2.5 text-center dark:border-[#272B4D] dark:bg-[#10132A]"
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-2.5 text-center dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
-                <span className="h-6 w-6 rounded-full bg-[#EDE7FF] text-[#663CF6] text-[11px] font-black flex items-center justify-center dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                <span className="h-6 w-6 rounded-full bg-[#F6F2FF] text-[#7A38E5] text-[11px] font-black flex items-center justify-center dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   {i + 1}
                 </span>
-                <span className="text-[10.5px] font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                <span className="text-[10.5px] font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                   {step}
                 </span>
-                {i < 3 && <ArrowRight className="h-3 w-3 text-[#663CF6] sm:hidden" />}
+                {i < 3 && <ArrowRight className="h-3 w-3 text-[#7A38E5] sm:hidden" />}
               </div>
             ))}
           </div>
@@ -531,8 +531,8 @@ export function SettingsGeneralTab({
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Promotion Notifications</span>
             </h4>
             <ToggleSwitch
@@ -553,16 +553,16 @@ export function SettingsGeneralTab({
             ).map((chk) => (
               <label
                 key={chk.key}
-                className="flex items-center gap-2 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+                className="flex items-center gap-2 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <input
                   type="checkbox"
                   disabled={!canManageSettings}
                   checked={general[chk.key]}
                   onChange={(e) => onGeneralChange({ [chk.key]: e.target.checked })}
-                  className="h-3.5 w-3.5 accent-[#663CF6]"
+                  className="h-3.5 w-3.5 accent-[#7A38E5]"
                 />
-                <span className="font-semibold text-[#08093B] dark:text-[#EEF0FF]">
+                <span className="font-semibold text-[#0F172A] dark:text-[#F7F9FC]">
                   {chk.label}
                 </span>
               </label>
@@ -577,7 +577,7 @@ export function SettingsGeneralTab({
           <button
             type="button"
             onClick={onReset}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white px-4 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#C5CCF0]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -586,7 +586,7 @@ export function SettingsGeneralTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Settings"}</span>

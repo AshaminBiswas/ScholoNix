@@ -59,9 +59,9 @@ function HistoryRateTrendChart({
 
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-      <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+      <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
         Promotion Trend{" "}
-        <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+        <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
           (Last {safe.length} Years)
         </span>
       </h3>
@@ -69,8 +69,8 @@ function HistoryRateTrendChart({
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full min-w-[320px] h-44" role="img" aria-label="Historical promotion rate chart">
           <defs>
             <linearGradient id="snxHistPromoGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#663CF6" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#663CF6" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
             </linearGradient>
           </defs>
           {[0.2, 0.5, 0.8].map((frac) => (
@@ -80,21 +80,21 @@ function HistoryRateTrendChart({
               x2={w - padX}
               y1={padTop + plotH * frac}
               y2={padTop + plotH * frac}
-              className="stroke-[#E3E7F7] dark:stroke-[#272B4D]"
+              className="stroke-[#E3E7F7] dark:stroke-[#1E293B]"
               strokeDasharray="3 4"
             />
           ))}
           {areaPath && <path d={areaPath} fill="url(#snxHistPromoGrad)" />}
           {linePath && (
-            <path d={linePath} fill="none" stroke="#663CF6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={linePath} fill="none" stroke="#7A38E5" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           )}
           {coords.map((c, idx) => (
             <g key={`${c.label}-${idx}`}>
-              <circle cx={c.x} cy={c.y} r="4.2" className="fill-white dark:fill-[#141731]" stroke="#663CF6" strokeWidth="2.4" />
-              <text x={c.x} y={c.y - 10} textAnchor="middle" className="fill-[#08093B] dark:fill-[#E9ECFF] text-[10px] font-bold">
+              <circle cx={c.x} cy={c.y} r="4.2" className="fill-white dark:fill-[#0F172A]" stroke="#7A38E5" strokeWidth="2.4" />
+              <text x={c.x} y={c.y - 10} textAnchor="middle" className="fill-[#0F172A] dark:fill-[#E9ECFF] text-[10px] font-bold">
                 {c.pct.toFixed(1)}%
               </text>
-              <text x={c.x} y={h - 6} textAnchor="middle" className="fill-[#76799C] dark:fill-[#9DA6CC] text-[9.5px] font-semibold">
+              <text x={c.x} y={h - 6} textAnchor="middle" className="fill-[#64748B] dark:fill-[#94A3B8] text-[9.5px] font-semibold">
                 {c.label}
               </text>
             </g>
@@ -169,17 +169,17 @@ export function PromotionHistoryTab({
       {/* History KPI Strip + Year Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Promotion History
           </h3>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Track all past promotion batches, inspect year-wise completions, and download audit-ready reports.
           </p>
         </div>
         <select
           value={yearFilter}
           onChange={(e) => setYearFilter(e.target.value)}
-          className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+          className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
         >
           <option value="ALL">All Academic Years</option>
           {data.academicYears.map((ay) => (
@@ -264,9 +264,9 @@ export function PromotionHistoryTab({
 
       {/* Promotion History Records (Year-wise) Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex items-center justify-between dark:border-[#272B4D]">
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <History className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex items-center justify-between dark:border-[#1E293B]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <History className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion History Records (Year-wise)</span>
           </h3>
         </div>
@@ -274,7 +274,7 @@ export function PromotionHistoryTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 px-4">#</th>
                 <th className="py-2.5 px-3">Academic Year</th>
                 <th className="py-2.5 px-3">From Class</th>
@@ -288,30 +288,30 @@ export function PromotionHistoryTab({
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {visibleBatches.length === 0 ? (
                 <tr>
                   <td
                     colSpan={11}
-                    className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No finalized promotion batch history recorded yet. Execute a batch from Overview or Promotion List to populate audit history.
                   </td>
                 </tr>
               ) : (
                 visibleBatches.map((batch, idx) => (
-                  <tr key={batch.id} className="hover:bg-[#F6F5FF]/70 dark:hover:bg-[#1B1F3F]/60">
-                    <td className="py-2.5 px-4 text-[#76799C] dark:text-[#9DA6CC]">{idx + 1}</td>
-                    <td className="py-2.5 px-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <tr key={batch.id} className="hover:bg-[#F6F5FF]/70 dark:hover:bg-[#162036]/60">
+                    <td className="py-2.5 px-4 text-[#64748B] dark:text-[#94A3B8]">{idx + 1}</td>
+                    <td className="py-2.5 px-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {batch.academicYear} → {batch.toAcademicYear}
                     </td>
-                    <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                       {batch.fromGrade || "All Classes"}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <td className="py-2.5 px-3 font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                       {batch.toGrade || "Next Class"}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {batch.totalEligible}
                     </td>
                     <td className="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-300">
@@ -320,10 +320,10 @@ export function PromotionHistoryTab({
                     <td className="py-2.5 px-3 text-right font-semibold text-rose-700 dark:text-rose-300">
                       {batch.retainedCount}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                       {batch.promotionPct.toFixed(1)}%
                     </td>
-                    <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                       {batch.completedAt ? batch.completedAt.slice(0, 10) : "—"}
                     </td>
                     <td className="py-2.5 px-3">
@@ -339,7 +339,7 @@ export function PromotionHistoryTab({
                             onSelectYearAndOpenList(batch.academicYear, batch.fromGrade || undefined)
                           }
                           title="View batch students"
-                          className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                          className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
@@ -347,7 +347,7 @@ export function PromotionHistoryTab({
                           type="button"
                           onClick={onDownloadReport}
                           title="Download CSV report"
-                          className="p-1.5 rounded-lg text-[#4D5072] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#B4BDD9] dark:hover:bg-[#251D4A]"
+                          className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                         >
                           <Download className="h-3.5 w-3.5" />
                         </button>
@@ -364,13 +364,13 @@ export function PromotionHistoryTab({
       {/* Class-wise Promotion History + Recent Promotion Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Class-wise Promotion History
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-3">Class (From)</th>
                   <th className="py-2 px-3">Class (To)</th>
                   <th className="py-2 px-3 text-right">Total</th>
@@ -379,13 +379,13 @@ export function PromotionHistoryTab({
                   <th className="py-2 pl-3 text-right">Promotion %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {data.classMatrix.map((c) => (
                   <tr key={c.fromGrade}>
-                    <td className="py-2 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {c.fromGrade}
                     </td>
-                    <td className="py-2 px-3 text-[#4D5072] dark:text-[#B4BDD9]">{c.toGrade}</td>
+                    <td className="py-2 px-3 text-[#475569] dark:text-[#94A3B8]">{c.toGrade}</td>
                     <td className="py-2 px-3 text-right font-semibold">{c.totalStudents}</td>
                     <td className="py-2 px-3 text-right text-emerald-700 dark:text-emerald-300 font-semibold">
                       {c.promotedCount}
@@ -406,11 +406,11 @@ export function PromotionHistoryTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Recent Promotion Activity
           </h3>
           {data.batches.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               Activity timeline updates automatically whenever promotion batches or rules are saved.
             </p>
           ) : (
@@ -418,19 +418,19 @@ export function PromotionHistoryTab({
               {data.batches.slice(0, 4).map((b) => (
                 <div
                   key={b.id}
-                  className="flex items-start gap-2.5 rounded-xl border border-[#EAEEFA] bg-white/80 p-3 dark:border-[#272B4D] dark:bg-[#10132A]"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#F7F9FC] bg-white/80 p-3 dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5 dark:text-emerald-400" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Promotion Completed ({b.toGrade || "Batch"})
                       </p>
-                      <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                         {b.completedAt ? b.completedAt.slice(0, 10) : "Recent"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#B4BDD9] mt-0.5">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5">
                       {b.promotedCount + b.alumniCount} promoted, {b.retainedCount} retained by{" "}
                       {b.triggeredByName}.
                     </p>
@@ -444,7 +444,7 @@ export function PromotionHistoryTab({
 
       {/* Bottom Quick Actions Strip matching Screenshot 3 */}
       <div className={`${STUDENT_CARD_SURFACE} p-4`}>
-        <h3 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF] mb-3">
+        <h3 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC] mb-3">
           Quick Actions
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -479,10 +479,10 @@ export function PromotionHistoryTab({
               key={item.label}
               type="button"
               onClick={item.onClick}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#663CF6] hover:bg-[#F6F5FF] transition-colors cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1B1F3F]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#7A38E5] hover:bg-[#F6F5FF] transition-colors cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
             >
-              <span className="text-[#663CF6] dark:text-[#C4B5FD]">{item.icon}</span>
-              <span className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{item.icon}</span>
+              <span className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {item.label}
               </span>
             </button>

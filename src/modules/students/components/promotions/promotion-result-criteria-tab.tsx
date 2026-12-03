@@ -41,7 +41,7 @@ import {
 } from "@/modules/students/components/promotions/promotion-rules-modals";
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 interface CriteriaItem {
   id?: string;
@@ -134,15 +134,15 @@ function CriteriaEditorModal({
       aria-modal="true"
       aria-label={mode === "create" ? "Add Result Criteria" : "Edit Result Criteria"}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
-        <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             {mode === "create" ? "Add Result Criteria" : "Edit Result Criteria"}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -150,7 +150,7 @@ function CriteriaEditorModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Criteria Name</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Criteria Name</span>
             <input
               type="text"
               value={draft.criteriaName}
@@ -159,7 +159,7 @@ function CriteriaEditorModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Class</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Class</span>
             <input
               type="text"
               list="rc-grades-list"
@@ -176,7 +176,7 @@ function CriteriaEditorModal({
             </datalist>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Evaluation Type</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Evaluation Type</span>
             <select
               value={draft.evaluationType}
               onChange={(e) =>
@@ -189,7 +189,7 @@ function CriteriaEditorModal({
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Overall Passing %
             </span>
             <input
@@ -207,7 +207,7 @@ function CriteriaEditorModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Min Subject Pass %
             </span>
             <input
@@ -220,7 +220,7 @@ function CriteriaEditorModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Min Attendance %
             </span>
             <input
@@ -244,17 +244,17 @@ function CriteriaEditorModal({
               onChange={(e) =>
                 setDraft((d) => ({ ...d, rule: { ...d.rule, isActive: e.target.checked } }))
               }
-              className="h-4 w-4 accent-[#663CF6]"
+              className="h-4 w-4 accent-[#7A38E5]"
             />
             <span>Active Criteria</span>
           </label>
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-[#EAEEFA] dark:border-[#272B4D]">
+        <div className="flex justify-end gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl border border-[#D9DEF2] px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+            className="h-9 rounded-xl border border-[#E2E8F0] px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
           >
             Cancel
           </button>
@@ -262,7 +262,7 @@ function CriteriaEditorModal({
             type="button"
             disabled={saving || !draft.criteriaName.trim()}
             onClick={() => void onSave(draft)}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : mode === "create" ? "Create Criteria" : "Save Criteria"}</span>
@@ -415,8 +415,8 @@ export function PromotionResultCriteriaTab({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">Result Criteria</h3>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <h3 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">Result Criteria</h3>
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Set subject-wise passing marks, grading structure and overall promotion criteria for each class.
           </p>
         </div>
@@ -425,7 +425,7 @@ export function PromotionResultCriteriaTab({
           <button
             type="button"
             onClick={openAddCriteria}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Criteria</span>
@@ -468,13 +468,13 @@ export function PromotionResultCriteriaTab({
       {/* Filter Strip matching screenshot */}
       <div className={`${STUDENT_CARD_SURFACE} p-3.5 sm:p-4 flex flex-wrap items-end gap-3`}>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
             Academic Year
           </span>
           <input type="text" readOnly value={academicYear} className={`${INPUT_CLS} opacity-80`} />
         </label>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
             Class
           </span>
           <select
@@ -494,7 +494,7 @@ export function PromotionResultCriteriaTab({
           </select>
         </label>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
             Section
           </span>
           <select
@@ -511,7 +511,7 @@ export function PromotionResultCriteriaTab({
           </select>
         </label>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-          <span className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
             Status
           </span>
           <select
@@ -530,7 +530,7 @@ export function PromotionResultCriteriaTab({
         <button
           type="button"
           onClick={() => setPage(1)}
-          className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white cursor-pointer"
+          className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white cursor-pointer"
         >
           <Search className="h-3.5 w-3.5" />
           <span>Search</span>
@@ -539,14 +539,14 @@ export function PromotionResultCriteriaTab({
 
       {/* Result Criteria List (N) */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 dark:border-[#272B4D]">
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <CalendarCheck2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <CalendarCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Result Criteria List ({filtered.length})</span>
           </h4>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#76799C] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={searchQuery}
@@ -555,7 +555,7 @@ export function PromotionResultCriteriaTab({
                   setPage(1);
                 }}
                 placeholder="Search by class or criteria name..."
-                className="h-8 w-60 rounded-xl border border-[#D9DEF2] bg-white/95 pl-8 pr-3 text-xs text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-8 w-60 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
@@ -565,7 +565,7 @@ export function PromotionResultCriteriaTab({
                   prev === "ALL" ? "ACTIVE" : prev === "ACTIVE" ? "INACTIVE" : "ALL",
                 )
               }
-              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+              className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
             >
               <Filter className="h-3.5 w-3.5" />
               <span>Filter</span>
@@ -576,7 +576,7 @@ export function PromotionResultCriteriaTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 pl-4 pr-2 w-8">
                   <input
                     type="checkbox"
@@ -592,7 +592,7 @@ export function PromotionResultCriteriaTab({
                       );
                     }}
                     aria-label="Select criteria rows"
-                    className="h-3.5 w-3.5 accent-[#663CF6]"
+                    className="h-3.5 w-3.5 accent-[#7A38E5]"
                   />
                 </th>
                 <th className="py-2.5 px-2">#</th>
@@ -604,12 +604,12 @@ export function PromotionResultCriteriaTab({
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {pagedRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={8}
-                    className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     {items.length === 0
                       ? 'No result criteria configured yet. Click "+ Add Criteria" to create one.'
@@ -623,8 +623,8 @@ export function PromotionResultCriteriaTab({
                   onClick={() => setSelectedIdx(idx)}
                   className={`cursor-pointer transition-colors ${
                     idx === selectedIdx
-                      ? "bg-[#EDE7FF]/55 dark:bg-[#221A44]/70"
-                      : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#1B1F3F]/60"
+                      ? "bg-[#F6F2FF]/55 dark:bg-[#221A44]/70"
+                      : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#162036]/60"
                   }`}
                 >
                   <td className="py-2.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
@@ -637,14 +637,14 @@ export function PromotionResultCriteriaTab({
                         )
                       }
                       aria-label={`Select ${item.criteriaName}`}
-                      className="h-3.5 w-3.5 accent-[#663CF6]"
+                      className="h-3.5 w-3.5 accent-[#7A38E5]"
                     />
                   </td>
-                  <td className="py-2.5 px-2 text-[#76799C]">{idx + 1}</td>
-                  <td className="py-2.5 px-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="py-2.5 px-2 text-[#64748B]">{idx + 1}</td>
+                  <td className="py-2.5 px-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {item.criteriaName}
                   </td>
-                  <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                  <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                     {item.rule.fromGrade}
                   </td>
                   <td className="py-2.5 px-3">{item.evaluationType}</td>
@@ -666,7 +666,7 @@ export function PromotionResultCriteriaTab({
                         type="button"
                         onClick={() => setSelectedIdx(idx)}
                         title={`Inspect ${item.criteriaName}`}
-                        className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                        className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </button>
@@ -678,7 +678,7 @@ export function PromotionResultCriteriaTab({
                               setCriteriaModal({ mode: "edit", targetIdx: idx, item })
                             }
                             title={`Edit ${item.criteriaName}`}
-                            className="p-1.5 rounded-lg text-[#4D5072] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#B4BDD9] dark:hover:bg-[#251D4A]"
+                            className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -705,7 +705,7 @@ export function PromotionResultCriteriaTab({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#76799C] dark:border-[#272B4D]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B] dark:border-[#1E293B]">
           <span>
             Showing {filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1} –{" "}
             {Math.min(safePage * pageSize, filtered.length)} of {filtered.length} criteria
@@ -717,7 +717,7 @@ export function PromotionResultCriteriaTab({
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="h-7 rounded-lg border border-[#D9DEF2] bg-white px-2 text-[11px] font-bold dark:border-[#2E345E] dark:bg-[#10132A]"
+              className="h-7 rounded-lg border border-[#E2E8F0] bg-white px-2 text-[11px] font-bold dark:border-[#334155] dark:bg-[#0B1222]"
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
@@ -727,18 +727,18 @@ export function PromotionResultCriteriaTab({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            <span className="px-1 font-bold text-[#08093B] dark:text-[#EEF0FF]">
+            <span className="px-1 font-bold text-[#0F172A] dark:text-[#F7F9FC]">
               {safePage} / {totalPages}
             </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+              className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -750,9 +750,9 @@ export function PromotionResultCriteriaTab({
       {selectedItem && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
-            <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+                <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Selected Criteria Details</span>
               </h4>
               {canManageSettings && (
@@ -761,9 +761,9 @@ export function PromotionResultCriteriaTab({
                   onClick={() =>
                     setCriteriaModal({ mode: "edit", targetIdx: selectedIdx, item: selectedItem })
                   }
-                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 >
-                  <Pencil className="h-3 w-3 text-[#663CF6]" />
+                  <Pencil className="h-3 w-3 text-[#7A38E5]" />
                   <span>Edit Criteria</span>
                 </button>
               )}
@@ -792,18 +792,18 @@ export function PromotionResultCriteriaTab({
               ].map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-start justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#232746]"
+                  className="flex items-start justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#1E293B]"
                 >
-                  <dt className="text-[#76799C] dark:text-[#9DA6CC] font-semibold shrink-0">
+                  <dt className="text-[#64748B] dark:text-[#94A3B8] font-semibold shrink-0">
                     {row.label}
                   </dt>
-                  <dd className="text-right font-bold text-[#08093B] dark:text-[#EEF0FF]">
+                  <dd className="text-right font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                     {row.val}
                   </dd>
                 </div>
               ))}
               <div className="flex items-center justify-between pt-1">
-                <dt className="text-[#76799C] dark:text-[#9DA6CC] font-semibold">Rule Status</dt>
+                <dt className="text-[#64748B] dark:text-[#94A3B8] font-semibold">Rule Status</dt>
                 <dd>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -820,17 +820,17 @@ export function PromotionResultCriteriaTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-            <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Grading Structure
               </h4>
               {canManageSettings && (
                 <button
                   type="button"
                   onClick={() => setGradingModalOpen(true)}
-                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 >
-                  <Pencil className="h-3 w-3 text-[#663CF6]" />
+                  <Pencil className="h-3 w-3 text-[#7A38E5]" />
                   <span>Configure</span>
                 </button>
               )}
@@ -839,20 +839,20 @@ export function PromotionResultCriteriaTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                     <th className="py-2 px-3">Grade</th>
                     <th className="py-2 px-3">Marks Range (%)</th>
                     <th className="py-2 px-3 text-center">Grade Point</th>
                     <th className="py-2 px-3 text-right">Result</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                   {selectedItem.rule.gradeCriteria.map((b, i) => (
                     <tr key={`${b.grade}-${i}`}>
-                      <td className="py-2 px-3 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-2 px-3 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         {b.grade}
                       </td>
-                      <td className="py-2 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="py-2 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {b.minPct} – {b.maxPct}
                       </td>
                       <td className="py-2 px-3 text-center font-bold">
@@ -882,15 +882,15 @@ export function PromotionResultCriteriaTab({
       {selectedItem && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Subject-wise Criteria ({selectedItem.rule.fromGrade})</span>
             </h4>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                     <th className="py-2 px-2">#</th>
                     <th className="py-2 px-2">Subject</th>
                     <th className="py-2 px-2 text-right">Max Marks</th>
@@ -899,11 +899,11 @@ export function PromotionResultCriteriaTab({
                     {canManageSettings && <th className="py-2 px-2" />}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                   {selectedItem.subjects.map((sub, sIdx) => (
                     <tr key={`${sub.subject}-${sIdx}`}>
-                      <td className="py-2 px-2 text-[#76799C]">{sIdx + 1}</td>
-                      <td className="py-2 px-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-2 px-2 text-[#64748B]">{sIdx + 1}</td>
+                      <td className="py-2 px-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {sub.subject}
                       </td>
                       <td className="py-2 px-2 text-right">{sub.maxMarks}</td>
@@ -935,7 +935,7 @@ export function PromotionResultCriteriaTab({
                       )}
                     </tr>
                   ))}
-                  <tr className="bg-[#EDE7FF]/55 font-black text-[#08093B] dark:bg-[#221A44]/70 dark:text-[#F3F5FF]">
+                  <tr className="bg-[#F6F2FF]/55 font-black text-[#0F172A] dark:bg-[#221A44]/70 dark:text-[#F8FAFC]">
                     <td className="py-2 px-2" />
                     <td className="py-2 px-2">Overall</td>
                     <td className="py-2 px-2 text-right">{totalMaxMarks}</td>
@@ -999,7 +999,7 @@ export function PromotionResultCriteriaTab({
                     );
                     setNewSubName("");
                   }}
-                  className="h-9 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+                  className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
                 >
                   + Add Subject
                 </button>
@@ -1008,9 +1008,9 @@ export function PromotionResultCriteriaTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3 text-xs`}>
-            <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-                <Settings className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+                <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Promotion Conditions</span>
               </h4>
               {canManageSettings && (
@@ -1018,7 +1018,7 @@ export function PromotionResultCriteriaTab({
                   type="button"
                   disabled={saving}
                   onClick={() => void persistAllItems(items)}
-                  className="h-8 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-3.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+                  className="h-8 inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>{saving ? "Saving..." : "Save Criteria"}</span>
@@ -1098,16 +1098,16 @@ export function PromotionResultCriteriaTab({
               ].map((cond) => (
                 <label
                   key={cond.label}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+                  className="flex items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <input
                     type="checkbox"
                     disabled={cond.disabled}
                     checked={cond.checked}
                     onChange={(e) => cond.onChange(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
-                  <span className="font-semibold text-[#08093B] dark:text-[#EEF0FF]">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F7F9FC]">
                     {cond.label}
                   </span>
                 </label>
@@ -1119,7 +1119,7 @@ export function PromotionResultCriteriaTab({
 
       {/* Quick Actions 4-Card Bar */}
       <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-        <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Quick Actions</h4>
+        <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             {
@@ -1170,13 +1170,13 @@ export function PromotionResultCriteriaTab({
               type="button"
               disabled={act.disabled}
               onClick={act.onClick}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#663CF6] hover:bg-[#F6F5FF] disabled:opacity-45 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#7A38E5] hover:bg-[#F6F5FF] disabled:opacity-45 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
-              <span className="text-[#663CF6] dark:text-[#C4B5FD]">{act.icon}</span>
-              <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{act.icon}</span>
+              <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {act.label}
               </span>
-              <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{act.sub}</span>
+              <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{act.sub}</span>
             </button>
           ))}
         </div>

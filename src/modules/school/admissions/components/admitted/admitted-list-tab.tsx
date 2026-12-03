@@ -133,17 +133,17 @@ export function AdmittedListTab({
       {/* 5 Type KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
-          { label: "Total Admitted", val: counts.total, cls: "border-[#D6DBF0] bg-white dark:border-[#272B4D] dark:bg-[#141731]" },
+          { label: "Total Admitted", val: counts.total, cls: "border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]" },
           { label: "New Admission", val: counts.fresh, cls: "border-violet-200/80 bg-violet-50/50 dark:border-violet-900/50 dark:bg-[#1B173D]" },
           { label: "Transfer", val: counts.transfer, cls: "border-sky-200/80 bg-sky-50/50 dark:border-sky-900/50 dark:bg-[#112238]" },
           { label: "Re-Admission", val: counts.reAdmission, cls: "border-emerald-200/80 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-[#0E2920]" },
           { label: "Others", val: counts.others, cls: "border-pink-200/80 bg-pink-50/50 dark:border-pink-900/50 dark:bg-[#2C121E]" },
         ].map((k) => (
           <div key={k.label} className={`rounded-[16px] border p-3.5 ${k.cls}`}>
-            <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+            <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
               {k.val}
             </p>
-            <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
               {k.label}
             </p>
           </div>
@@ -151,9 +151,9 @@ export function AdmittedListTab({
       </div>
 
       {/* Main List Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Admitted Students List ({filtered.length})
           </h3>
           <input
@@ -164,20 +164,20 @@ export function AdmittedListTab({
               setPage(1);
             }}
             placeholder="Search by admission no., student name, etc."
-            className="w-64 rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+            className="w-64 rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#162036]"
           />
         </div>
 
         {/* Bulk Bar */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#191D3D]">
-          <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#162036]">
+          <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
             {selectedIds.length} selected
           </span>
           <button
             type="button"
             disabled={selectedStudents.length === 0}
             onClick={() => onOpenIdCard(selectedStudents)}
-            className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1 font-semibold text-[#1B1D45] disabled:opacity-40 hover:border-[#7C3AED] dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 font-semibold text-[#1E293B] disabled:opacity-40 hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             Generate ID Card
           </button>
@@ -185,7 +185,7 @@ export function AdmittedListTab({
             type="button"
             disabled={selectedStudents.length === 0}
             onClick={() => onOpenCommunication(selectedStudents)}
-            className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1 font-semibold text-[#1B1D45] disabled:opacity-40 hover:border-[#7C3AED] dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 font-semibold text-[#1E293B] disabled:opacity-40 hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             Send Communication
           </button>
@@ -193,7 +193,7 @@ export function AdmittedListTab({
             <button
               type="button"
               onClick={onExportCsv}
-              className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1 font-semibold text-[#1B1D45] hover:border-[#7C3AED] dark:border-[#313761] dark:bg-[#141731] dark:text-[#DCE1F9]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 font-semibold text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
             >
               Export
             </button>
@@ -203,14 +203,14 @@ export function AdmittedListTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DFE3F5] text-[11px] uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#E2E8F0] text-[11px] uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2.5 pr-2">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
                     checked={paged.length > 0 && paged.every((s) => selectedIds.includes(s.id))}
                     onChange={toggleAllPaged}
-                    className="accent-[#7C3AED]"
+                    className="accent-[#7A38E5]"
                   />
                 </th>
                 <th className="py-2.5 pr-3">#</th>
@@ -224,10 +224,10 @@ export function AdmittedListTab({
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                  <td colSpan={10} className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No admitted students match the current filter.
                   </td>
                 </tr>
@@ -240,7 +240,7 @@ export function AdmittedListTab({
                   return (
                     <tr
                       key={stu.id}
-                      className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
+                      className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#1A1E3D]/70 transition-colors"
                     >
                       <td className="py-3 pr-2">
                         <input
@@ -254,13 +254,13 @@ export function AdmittedListTab({
                                 : [...prev, stu.id],
                             )
                           }
-                          className="accent-[#7C3AED]"
+                          className="accent-[#7A38E5]"
                         />
                       </td>
                       <td className="py-3 pr-3 font-bold">
                         {(safePage - 1) * pageSize + idx + 1}
                       </td>
-                      <td className="py-3 px-3 font-extrabold text-[#6D28D9] dark:text-violet-300">
+                      <td className="py-3 px-3 font-extrabold text-[#6528C8] dark:text-violet-300">
                         <button
                           type="button"
                           onClick={() => onViewStudent(stu)}
@@ -269,11 +269,11 @@ export function AdmittedListTab({
                           {stu.admissionNumber || stu.applicationCode}
                         </button>
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-3 px-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {stu.studentName}
                       </td>
                       <td className="py-3 px-3">{stu.gradeApplied}</td>
-                      <td className="py-3 px-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {formatShortDate(stu.admittedAt || stu.appliedAt)}
                       </td>
                       <td className="py-3 px-3">{typeMeta.label}</td>
@@ -297,7 +297,7 @@ export function AdmittedListTab({
                             type="button"
                             aria-label={`Inspect ${stu.studentName}`}
                             onClick={() => onViewStudent(stu)}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6D28D9] hover:bg-[#F0EBFE] dark:text-violet-300 dark:hover:bg-[#252A4E]"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#6528C8] hover:bg-[#F6F2FF] dark:text-violet-300 dark:hover:bg-[#252A4E]"
                           >
                             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                               <path d="M10 4.5c-4.17 0-7.63 2.57-9 5.5 1.37 2.93 4.83 5.5 9 5.5s7.63-2.57 9-5.5c-1.37-2.93-4.83-5.5-9-5.5zm0 8.83A3.33 3.33 0 1110 6.67a3.33 3.33 0 010 6.66z" />
@@ -309,7 +309,7 @@ export function AdmittedListTab({
                               type="button"
                               aria-label={`Edit ${stu.studentName}`}
                               onClick={() => onEditStudent(stu)}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#F0EBFE] hover:text-[#6D28D9] dark:text-[#9DA6CC] dark:hover:bg-[#252A4E]"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F6F2FF] hover:text-[#6528C8] dark:text-[#94A3B8] dark:hover:bg-[#252A4E]"
                             >
                               <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
                                 <path d="M13.58 3.58a2 2 0 112.83 2.83l-9.2 9.2-3.5.7.7-3.5 9.17-9.23z" />
@@ -359,7 +359,7 @@ export function AdmittedListTab({
           </table>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#232746] text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+        <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] dark:border-[#1E293B] text-xs text-[#475569] dark:text-[#94A3B8]">
           <span>
             Showing {filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1} –{" "}
             {Math.min(safePage * pageSize, filtered.length)} of {filtered.length} admitted students
@@ -369,18 +369,18 @@ export function AdmittedListTab({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-[#D6DBF0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#313761]"
+              className="rounded-lg border border-[#E2E8F0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#334155]"
             >
               Prev
             </button>
-            <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               {safePage} / {totalPages}
             </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-[#D6DBF0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#313761]"
+              className="rounded-lg border border-[#E2E8F0] px-2.5 py-1 font-semibold disabled:opacity-40 dark:border-[#334155]"
             >
               Next
             </button>
@@ -390,7 +390,7 @@ export function AdmittedListTab({
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value={15}>15</option>
               <option value={25}>25</option>
@@ -402,12 +402,12 @@ export function AdmittedListTab({
 
       {/* Bottom 3-Column Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Admissions by Grade
           </h3>
           {gradeBars.length === 0 ? (
-            <p className="text-xs text-[#76799C]">No grade distribution yet.</p>
+            <p className="text-xs text-[#64748B]">No grade distribution yet.</p>
           ) : (
             gradeBars.map(([grade, count]) => {
               const pct = students.length > 0 ? (count / students.length) * 100 : 0;
@@ -419,9 +419,9 @@ export function AdmittedListTab({
                       {count} ({pct.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#F0EBFE] dark:bg-[#1E2246] overflow-hidden">
+                  <div className="h-2 rounded-full bg-[#F6F2FF] dark:bg-[#162036] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#A78BFA]"
+                      className="h-full rounded-full bg-gradient-to-r from-[#7A38E5] to-[#29D8F5]"
                       style={{ width: `${Math.max(4, pct)}%` }}
                     />
                   </div>
@@ -431,8 +431,8 @@ export function AdmittedListTab({
           )}
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
             Admission by Type
           </h3>
           <EnquiriesDonutChart
@@ -442,8 +442,8 @@ export function AdmittedListTab({
           />
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2.5 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-2">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
             Quick Actions
           </h3>
           {[
@@ -477,15 +477,15 @@ export function AdmittedListTab({
               key={act.title}
               type="button"
               onClick={act.onClick}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E5E9F8] bg-[#FAF8FE]/70 px-3.5 py-2.5 text-left hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
             >
               <div>
-                <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {act.title}
                 </p>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">{act.desc}</p>
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{act.desc}</p>
               </div>
-              <span className="text-xs font-bold text-[#6D28D9] dark:text-violet-300">&rarr;</span>
+              <span className="text-xs font-bold text-[#6528C8] dark:text-violet-300">&rarr;</span>
             </button>
           ))}
         </section>

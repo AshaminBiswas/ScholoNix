@@ -29,11 +29,11 @@ import {
 } from "./teacher-portal-interactive-panels";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type TeacherPortalTab = "overview" | "timetable" | "attendance" | "marks" | "notices";
 
@@ -103,11 +103,11 @@ export function TeacherPortalView({
       <div className="space-y-6">
         <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
         <div className={`${CARD} text-center py-12`}>
-          <BookOpen className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
-          <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <BookOpen className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
+          <h2 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             No Teacher Profile Linked Yet
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          <p className="mx-auto mt-1.5 max-w-md text-xs text-[#475569] dark:text-[#94A3B8]">
             {data.isPreviewMode
               ? "Add a teacher via Staff Directory -> Add Teacher to preview the dedicated Teacher Portal."
               : "Your login account is not yet linked to a faculty profile. Contact your school administrator."}
@@ -127,7 +127,7 @@ export function TeacherPortalView({
 
       {data.isPreviewMode && data.teacherOptions && data.teacherOptions.length > 1 && (
         <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Admin Preview · Viewing Teacher:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -137,8 +137,8 @@ export function TeacherPortalView({
                 href={`/${schoolSlug}/teacher?teacherId=${encodeURIComponent(opt.id)}` as Route}
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                   opt.id === t.id
-                    ? "bg-[#663CF6] text-white"
-                    : "border border-[#CAD0EB] bg-white text-[#1B1D45] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                    ? "bg-[#7A38E5] text-white"
+                    : "border border-[#CBD5E1] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 }`}
               >
                 {opt.fullName} ({opt.department})
@@ -152,60 +152,60 @@ export function TeacherPortalView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
               Faculty Profile
             </span>
-            <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {t.fullName}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {t.employeeCode} · {t.designation}
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
               Assigned Classes
             </span>
-            <Clock className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+            <Clock className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {data.classAssignments.length || t.assignedClasses.length} Assignments
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Weekly target load: {t.weeklyLoadPeriods} periods
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
               Assigned Roster
             </span>
             <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {roster.length} Students
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {(data.todayAttendanceSessions ?? []).length} session(s) marked today
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
               Exams &amp; Leave
             </span>
             <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {(data.assignedExamPapers ?? []).length} Exam Papers
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {pendingLeavesCount} pending leave · {t.department}
           </p>
         </div>
@@ -215,7 +215,7 @@ export function TeacherPortalView({
       <nav
         aria-label="Teacher Portal Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -229,8 +229,8 @@ export function TeacherPortalView({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 selected
-                  ? "bg-[#663CF6] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                  ? "bg-[#7A38E5] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,12 +244,12 @@ export function TeacherPortalView({
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className={CARD}>
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               Class &amp; Subject Allocations
             </h2>
             {data.classAssignments.length === 0 ? (
-              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Assigned subjects: {t.subjects.join(", ") || "None yet"}
               </p>
             ) : (
@@ -257,16 +257,16 @@ export function TeacherPortalView({
                 {data.classAssignments.map((a) => (
                   <div key={a.id} className={`${SUBTLE} flex items-center justify-between gap-2`}>
                     <div>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {a.className}
                         {a.sectionName ? ` - ${a.sectionName}` : ""} · {a.subjectName}
                       </p>
-                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {a.academicYear}
                         {a.isClassTeacher ? " · Class Teacher" : ""}
                       </p>
                     </div>
-                    <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <span className="font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {a.weeklyPeriods} periods/wk
                     </span>
                   </div>
@@ -277,7 +277,7 @@ export function TeacherPortalView({
 
           <section className={CARD}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 Assigned Class Student Roster ({filteredRoster.length})
               </h2>
@@ -286,7 +286,7 @@ export function TeacherPortalView({
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
                   aria-hidden="true"
                 />
                 <input
@@ -314,7 +314,7 @@ export function TeacherPortalView({
             </div>
 
             {filteredRoster.length === 0 ? (
-              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                 No students matched your current roster filter.
               </p>
             ) : (
@@ -325,10 +325,10 @@ export function TeacherPortalView({
                     className={`${SUBTLE} flex items-center justify-between gap-2`}
                   >
                     <div>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {st.studentName}
                       </p>
-                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         {st.className} - {st.sectionName} · Adm {st.admissionNumber}
                         {st.subjectName ? ` · ${st.subjectName}` : ""}
                       </p>
@@ -345,12 +345,12 @@ export function TeacherPortalView({
           </section>
 
           <section className={CARD}>
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <Phone className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Phone className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
               Guardian Contacts
             </h2>
             {data.linkedGuardians.length === 0 ? (
-              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Guardian contacts appear here once students and guardians are linked in the directory.
               </p>
             ) : (
@@ -358,12 +358,12 @@ export function TeacherPortalView({
                 {data.linkedGuardians.slice(0, 8).map((g) => (
                   <div key={g.id} className={`${SUBTLE} flex items-center justify-between`}>
                     <div>
-                      <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {g.guardianName}
                       </p>
-                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{g.phone}</p>
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">{g.phone}</p>
                     </div>
-                    <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       {g.relationType}
                     </span>
                   </div>

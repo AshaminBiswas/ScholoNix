@@ -114,15 +114,15 @@ export function TabProfileOverview({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <User className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <User className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Personal Information</span>
             </h3>
             {canEdit && (
               <button
                 type="button"
                 onClick={onEditStudent}
-                className="rounded-lg p-1 text-[#663CF6] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                className="rounded-lg p-1 text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                 aria-label="Edit personal information"
               >
                 <Edit3 className="h-3.5 w-3.5" />
@@ -142,13 +142,13 @@ export function TabProfileOverview({
               ["Languages Known", ext.languagesKnown || "—"],
             ].map(([label, val]) => (
               <div key={label} className="flex items-center justify-between gap-2">
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">{label}</dt>
-                <dd className="font-bold text-[#08093B] text-right dark:text-[#F3F5FF]">{val}</dd>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">{label}</dt>
+                <dd className="font-bold text-[#0F172A] text-right dark:text-[#F8FAFC]">{val}</dd>
               </div>
             ))}
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Aadhaar No.</dt>
-              <dd className="inline-flex items-center gap-1.5 font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Aadhaar No.</dt>
+              <dd className="inline-flex items-center gap-1.5 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <span>
                   {revealAadhaar && dossier.canRevealSensitiveId && ext.aadhaarFull
                     ? ext.aadhaarFull
@@ -159,7 +159,7 @@ export function TabProfileOverview({
                     type="button"
                     onClick={() => setRevealAadhaar((v) => !v)}
                     aria-label="Toggle sensitive Aadhaar reveal"
-                    className="text-[#663CF6] cursor-pointer dark:text-[#C4B5FD]"
+                    className="text-[#7A38E5] cursor-pointer dark:text-[#C4B5FD]"
                   >
                     {revealAadhaar ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -170,8 +170,8 @@ export function TabProfileOverview({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Award className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Profile Summary</span>
           </h3>
           <dl className="space-y-2 text-xs">
@@ -188,18 +188,18 @@ export function TabProfileOverview({
               ["Hostel", ext.hostelName || "No"],
             ].map(([label, val]) => (
               <div key={label} className="flex items-center justify-between gap-2">
-                <dt className="text-[#76799C] dark:text-[#9DA6CC]">{label}</dt>
-                <dd className="font-bold text-[#08093B] text-right dark:text-[#F3F5FF]">{val}</dd>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">{label}</dt>
+                <dd className="font-bold text-[#0F172A] text-right dark:text-[#F8FAFC]">{val}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 flex flex-col items-center justify-between space-y-3`}>
-          <h3 className="self-start text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="self-start text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Profile Picture
           </h3>
-          <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#5B35F5] text-4xl font-black text-white shadow-inner">
+          <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-4xl font-black text-white shadow-inner">
             {s.studentName.slice(0, 2).toUpperCase()}
           </div>
           {canEdit && (
@@ -207,7 +207,7 @@ export function TabProfileOverview({
               <button
                 type="button"
                 onClick={onEditStudent}
-                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Change Photo</span>
@@ -222,7 +222,7 @@ export function TabProfileOverview({
               </button>
             </div>
           )}
-          <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
             Allowed: JPG, PNG (Max 2 MB)
           </p>
         </div>
@@ -231,32 +231,32 @@ export function TabProfileOverview({
       {/* Row 2: Contact Info & Parent / Guardian Switcher */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Phone className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Phone className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Contact Information</span>
           </h3>
           <dl className="space-y-2 text-xs">
             <div className="flex justify-between gap-2">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Student Mobile</dt>
-              <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Student Mobile</dt>
+              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {s.phone || s.guardianPhone}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Student Email</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Student Email</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {s.email || "—"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Alternate Mobile</dt>
-              <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Alternate Mobile</dt>
+              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {ext.alternatePhone || "—"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Address (Current)</dt>
-              <dd className="font-semibold text-right text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Address (Current)</dt>
+              <dd className="font-semibold text-right text-[#0F172A] dark:text-[#F8FAFC]">
                 {[s.address?.addressLine1, s.address?.city, s.address?.state, s.address?.postalCode]
                   .filter(Boolean)
                   .join(", ") || "—"}
@@ -267,11 +267,11 @@ export function TabProfileOverview({
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <Users className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Parent / Guardian Information</span>
             </h3>
-            <div className="inline-flex rounded-xl bg-[#F3EFFF] p-1 dark:bg-[#10142C]">
+            <div className="inline-flex rounded-xl bg-[#F3EFFF] p-1 dark:bg-[#0B1222]">
               {(["father", "mother", "guardian"] as const).map((g) => (
                 <button
                   key={g}
@@ -279,8 +279,8 @@ export function TabProfileOverview({
                   onClick={() => setGuardianTab(g)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize cursor-pointer ${
                     guardianTab === g
-                      ? "bg-[#663CF6] text-white"
-                      : "text-[#4D5072] dark:text-[#9DA6CC]"
+                      ? "bg-[#7A38E5] text-white"
+                      : "text-[#475569] dark:text-[#94A3B8]"
                   }`}
                 >
                   {g}
@@ -290,31 +290,31 @@ export function TabProfileOverview({
           </div>
           <dl className="space-y-2 text-xs">
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Name</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{activeGuardian.name}</dd>
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Name</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.name}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Relation</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{activeGuardian.relation}</dd>
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Relation</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.relation}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Mobile</dt>
-              <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">{activeGuardian.phone}</dd>
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Mobile</dt>
+              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.phone}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Email</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">{activeGuardian.email}</dd>
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Email</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.email}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Occupation</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">{activeGuardian.occupation}</dd>
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Occupation</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.occupation}</dd>
             </div>
           </dl>
           {schoolSlug && (
-            <div className="pt-2 border-t border-[#DFE3F5] dark:border-[#232746] flex justify-end">
+            <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B] flex justify-end">
               <Link
                 href={`/${encodeURIComponent(schoolSlug)}/parents`}
-                className="text-[11px] font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+                className="text-[11px] font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
               >
                 Open Parents &amp; Guardians Directory &rarr;
               </Link>
@@ -326,32 +326,32 @@ export function TabProfileOverview({
       {/* Row 3: Identifications & Address */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Shield className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Shield className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Identifications &amp; Other Details</span>
           </h3>
           <dl className="space-y-2 text-xs">
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Identification Marks</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Identification Marks</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {ext.identificationMarks || "—"}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Medical Information</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Medical Information</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {s.medicalNotes || "No known allergies"}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">Special Need</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">Special Need</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {ext.specialNeed || "No"}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#76799C] dark:text-[#9DA6CC]">RTE / Concession</dt>
-              <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="text-[#64748B] dark:text-[#94A3B8]">RTE / Concession</dt>
+              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 {ext.rteConcession || "No"}
               </dd>
             </div>
@@ -359,14 +359,14 @@ export function TabProfileOverview({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Home className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Home className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Address Information</span>
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl bg-[#FAF8FE] p-3 dark:bg-[#10142C]">
-              <p className="font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">Permanent Address</p>
-              <p className="mt-1 text-[#08093B] dark:text-[#DCE1F9]">
+            <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
+              <p className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">Permanent Address</p>
+              <p className="mt-1 text-[#0F172A] dark:text-[#E2E8F0]">
                 {[
                   ext.permanentAddress?.line1 || s.address?.addressLine1,
                   ext.permanentAddress?.city || s.address?.city,
@@ -377,9 +377,9 @@ export function TabProfileOverview({
                   .join(", ") || "Not updated yet"}
               </p>
             </div>
-            <div className="rounded-xl bg-[#FAF8FE] p-3 dark:bg-[#10142C]">
-              <p className="font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">Current Address</p>
-              <p className="mt-1 text-[#08093B] dark:text-[#DCE1F9]">
+            <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
+              <p className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">Current Address</p>
+              <p className="mt-1 text-[#0F172A] dark:text-[#E2E8F0]">
                 {ext.currentAddressSameAsPermanent
                   ? "Same as Permanent Address"
                   : [s.address?.addressLine1, s.address?.city, s.address?.state, s.address?.postalCode]
@@ -394,26 +394,26 @@ export function TabProfileOverview({
       {/* Row 4: Quick Stats + Recent Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Quick Stats</h3>
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Stats</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
-            <div className="rounded-xl bg-[#EDE7FF]/70 p-3 dark:bg-[#221A44]">
-              <p className="text-lg font-black text-[#5B35F5] dark:text-[#CBB8FF]">
+            <div className="rounded-xl bg-[#F6F2FF]/70 p-3 dark:bg-[#221A44]">
+              <p className="text-lg font-black text-[#4666E5] dark:text-[#D8C8FE]">
                 {avgExamPct}%
               </p>
-              <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Academic</p>
+              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Academic</p>
             </div>
             <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/50">
               <p className="text-lg font-black text-emerald-700 dark:text-emerald-300">
                 {attendancePct}%
               </p>
-              <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Attendance</p>
+              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Attendance</p>
             </div>
             <div className="rounded-xl bg-rose-50 p-3 dark:bg-rose-950/50">
               <p className="flex items-center justify-center gap-0.5 text-lg font-black text-rose-700 dark:text-rose-300">
                 <CreditCard className="h-3.5 w-3.5" />
                 <span>₹{Math.round(dossier.feeSummary.paidPaise / 100).toLocaleString("en-IN")}</span>
               </p>
-              <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Fees Paid</p>
+              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Fees Paid</p>
             </div>
             <div className="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/50">
               <p className="flex items-center justify-center gap-1 text-lg font-black text-sky-700 dark:text-sky-300">
@@ -422,24 +422,24 @@ export function TabProfileOverview({
                   {verifiedDocs}/{dossier.documents.length}
                 </span>
               </p>
-              <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Docs Verified</p>
+              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Docs Verified</p>
             </div>
           </div>
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Activity className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Activity className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Recent Activities</span>
           </h3>
           {dossier.activities.length === 0 ? (
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">No recent activities logged yet.</p>
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">No recent activities logged yet.</p>
           ) : (
             <div className="space-y-1.5 text-xs">
               {dossier.activities.slice(0, 4).map((a) => (
                 <div key={a.id} className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#08093B] truncate dark:text-[#DCE1F9]">{a.summary}</span>
-                  <span className="shrink-0 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="font-semibold text-[#0F172A] truncate dark:text-[#E2E8F0]">{a.summary}</span>
+                  <span className="shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                     {new Date(a.createdAt).toLocaleDateString("en-IN")}
                   </span>
                 </div>
@@ -453,15 +453,15 @@ export function TabProfileOverview({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <CheckSquare className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <CheckSquare className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Open Tasks &amp; Reminders</span>
             </h3>
             {canEdit && (
               <button
                 type="button"
                 onClick={() => setAddingTask((v) => !v)}
-                className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
               >
                 {addingTask ? "Cancel" : "+ Add Task"}
               </button>
@@ -473,16 +473,16 @@ export function TabProfileOverview({
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder="Collect transport consent form..."
-                className="flex-1 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+                className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
               />
-              <button type="submit" className="rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
+              <button type="submit" className="rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
                 Add
               </button>
             </form>
           )}
           <div className="space-y-2 text-xs">
             {tasks.length === 0 ? (
-              <p className="text-[#76799C] dark:text-[#9DA6CC]">No open tasks.</p>
+              <p className="text-[#64748B] dark:text-[#94A3B8]">No open tasks.</p>
             ) : (
               tasks.map((t) => (
                 <label key={t.id} className="flex items-center justify-between gap-2 cursor-pointer">
@@ -494,7 +494,7 @@ export function TabProfileOverview({
                         onMutate({ action: "TOGGLE_TASK", remarkId: t.id, isCompleted: !t.isCompleted })
                       }
                     />
-                    <span className={t.isCompleted ? "line-through text-[#76799C]" : "font-semibold"}>
+                    <span className={t.isCompleted ? "line-through text-[#64748B]" : "font-semibold"}>
                       {t.body}
                     </span>
                   </span>

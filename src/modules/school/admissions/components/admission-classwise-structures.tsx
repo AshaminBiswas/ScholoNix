@@ -184,34 +184,34 @@ function ClasswiseSectionHeader({
   totalGrades,
 }: ClasswiseSectionHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF1FA] pb-3.5 dark:border-[#232746]">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F7F9FC] pb-3.5 dark:border-[#1E293B]">
       <div className="flex items-start gap-2.5 min-w-0">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
           {icon}
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{title}</h3>
-            <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
+            <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {configuredCount}/{totalGrades} Classes Configured
             </span>
           </div>
-          <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">{subtitle}</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{subtitle}</p>
         </div>
       </div>
 
       <div
         role="group"
         aria-label={`${title} view mode`}
-        className="inline-flex shrink-0 items-center rounded-[11px] border border-[#CAD0EB] bg-[#FAF8FE] p-0.5 dark:border-[#343B6B] dark:bg-[#10142C]"
+        className="inline-flex shrink-0 items-center rounded-[11px] border border-[#CBD5E1] bg-[#F6F2FF] p-0.5 dark:border-[#334155] dark:bg-[#0B1222]"
       >
         <button
           type="button"
           onClick={() => onChangeViewMode("editor")}
           className={`rounded-[9px] px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
             viewMode === "editor"
-              ? "bg-[#663CF6] text-white shadow-2xs"
-              : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+              ? "bg-[#7A38E5] text-white shadow-2xs"
+              : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
           }`}
         >
           Class Editor
@@ -221,8 +221,8 @@ function ClasswiseSectionHeader({
           onClick={() => onChangeViewMode("matrix")}
           className={`rounded-[9px] px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
             viewMode === "matrix"
-              ? "bg-[#663CF6] text-white shadow-2xs"
-              : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+              ? "bg-[#7A38E5] text-white shadow-2xs"
+              : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
           }`}
         >
           All Classes Matrix
@@ -253,23 +253,23 @@ function CopyToClassesPicker({
 }: CopyToClassesPickerProps) {
   const candidates = gradeOptions.filter((g) => g !== sourceGrade);
   return (
-    <div className="rounded-[14px] border border-[#D6DBF0] bg-[#FAF8FE] p-3.5 space-y-2.5 dark:border-[#343B6B] dark:bg-[#10142C]">
+    <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 space-y-2.5 dark:border-[#334155] dark:bg-[#0B1222]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+        <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
           Copy {sourceGrade} {targetNoun} to selected classes:
         </p>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onChangeTargets(candidates)}
-            className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+            className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
           >
             Select All
           </button>
           <button
             type="button"
             onClick={() => onChangeTargets([])}
-            className="text-[11px] font-semibold text-[#76799C] hover:underline cursor-pointer dark:text-[#9DA6CC]"
+            className="text-[11px] font-semibold text-[#64748B] hover:underline cursor-pointer dark:text-[#94A3B8]"
           >
             None
           </button>
@@ -289,8 +289,8 @@ function CopyToClassesPicker({
               }
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                 checked
-                  ? "border-[#663CF6] bg-[#EDE7FF] text-[#663CF6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                  : "border-[#CAD0EB] bg-white text-[#4D5072] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                  ? "border-[#7A38E5] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#1FA2FF] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                  : "border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               }`}
             >
               {checked && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -303,7 +303,7 @@ function CopyToClassesPicker({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-[#CAD0EB] px-3 py-1 text-[11px] font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#C5CCF0]"
+          className="rounded-lg border border-[#CBD5E1] px-3 py-1 text-[11px] font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0]"
         >
           Cancel
         </button>
@@ -311,7 +311,7 @@ function CopyToClassesPicker({
           type="button"
           disabled={copyTargets.length === 0}
           onClick={onApply}
-          className="rounded-lg bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3.5 py-1 text-[11px] font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
+          className="rounded-lg bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-1 text-[11px] font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
         >
           Apply to {copyTargets.length} Class{copyTargets.length === 1 ? "" : "es"}
         </button>
@@ -457,7 +457,7 @@ export function AdmissionClasswiseFeeCard({
   return (
     <section
       aria-label="Classwise Fee Structure"
-      className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
@@ -470,12 +470,12 @@ export function AdmissionClasswiseFeeCard({
       />
 
       {/* Auto-apply option */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/80 px-3.5 py-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/80 px-3.5 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
         <div>
-          <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Auto-Apply Compulsory Class Fee on Admission
           </p>
-          <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
             Automatically initializes an admitted student&apos;s fee ledger from their class&apos;s compulsory annual total unless overridden.
           </p>
         </div>
@@ -489,8 +489,8 @@ export function AdmissionClasswiseFeeCard({
           onClick={() => onPatchExt({ autoApplyClassFeeOnAdmit: !ext.autoApplyClassFeeOnAdmit })}
           className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
             ext.autoApplyClassFeeOnAdmit
-              ? "border-[#663CF6] bg-[#663CF6] dark:border-[#8B5CF6] dark:bg-[#7C3AED]"
-              : "border-[#CAD0EB] bg-[#E2E8F0] dark:border-[#343B6B] dark:bg-[#232746]"
+              ? "border-[#7A38E5] bg-[#7A38E5] dark:border-[#1FA2FF] dark:bg-[#7A38E5]"
+              : "border-[#CBD5E1] bg-[#E2E8F0] dark:border-[#334155] dark:bg-[#1E293B]"
           }`}
         >
           <span
@@ -502,9 +502,9 @@ export function AdmissionClasswiseFeeCard({
       </div>
 
       {viewMode === "matrix" ? (
-        <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th scope="col" className="px-3.5 py-2.5">Class</th>
                 <th scope="col" className="px-3.5 py-2.5">Billing Cycle</th>
@@ -515,14 +515,14 @@ export function AdmissionClasswiseFeeCard({
                 <th scope="col" className="px-3.5 py-2.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {gradeOptions.map((grade) => {
                 const st = structureByGrade.get(grade);
                 const t = computeClassFeeTotalsPaise(st);
                 const isOpen = enabledGrades.includes(grade);
                 return (
-                  <tr key={grade} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]">
-                    <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <tr key={grade} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                    <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       <div className="flex items-center gap-1.5">
                         <span>{grade}</span>
                         {!isOpen && (
@@ -532,19 +532,19 @@ export function AdmissionClasswiseFeeCard({
                         )}
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
                       {st ? st.billingCycle.replace("_", "-") : "—"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 text-center font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {st ? st.feeItems.length : 0}
                     </td>
-                    <td className="px-3.5 py-2.5 text-right font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <td className="px-3.5 py-2.5 text-right font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {st ? formatRupeesFromPaise(t.compulsoryAnnualPaise) : "Not set"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-right text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-right text-[#475569] dark:text-[#94A3B8]">
                       {st ? formatRupeesFromPaise(t.optionalAnnualPaise) : "—"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-right font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 text-right font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {st ? formatRupeesFromPaise(t.totalAnnualPaise) : "—"}
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
@@ -554,7 +554,7 @@ export function AdmissionClasswiseFeeCard({
                           setSelectedGrade(grade);
                           setViewMode("editor");
                         }}
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                       >
                         Customize
                       </button>
@@ -569,7 +569,7 @@ export function AdmissionClasswiseFeeCard({
         <div className="space-y-4">
           {/* Class Selector Strip */}
           <div>
-            <p className="text-[11px] font-bold text-[#4D5072] mb-2 dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-bold text-[#475569] mb-2 dark:text-[#94A3B8]">
               Select Class to Customize Fee Structure:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -588,10 +588,10 @@ export function AdmissionClasswiseFeeCard({
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       selected
-                        ? "border-[#663CF6] bg-[#663CF6] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#7C3AED]"
+                        ? "border-[#7A38E5] bg-[#7A38E5] text-white shadow-xs dark:border-[#1FA2FF] dark:bg-[#7A38E5]"
                         : hasItems
-                          ? "border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:border-[#663CF6] dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300"
-                          : "border-[#DFE3F5] bg-[#FAF8FE] text-[#4D5072] hover:border-[#663CF6] dark:border-[#2A2F58] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                          ? "border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:border-[#7A38E5] dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300"
+                          : "border-[#E2E8F0] bg-[#F6F2FF] text-[#475569] hover:border-[#7A38E5] dark:border-[#2A2F58] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                     }`}
                   >
                     <span>{grade}</span>
@@ -611,11 +611,11 @@ export function AdmissionClasswiseFeeCard({
           </div>
 
           {/* Active Class Configuration Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div className="md:col-span-3">
               <label
                 htmlFor="fee-billing-cycle"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Billing Cycle ({activeGrade})
               </label>
@@ -629,7 +629,7 @@ export function AdmissionClasswiseFeeCard({
                     billingCycle: e.target.value as AdmissionFeeBillingCycleValue,
                   })
                 }
-                className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               >
                 <option value="ANNUAL">Annual (Lump Sum)</option>
                 <option value="TERM_WISE">Term-Wise (2 Terms)</option>
@@ -641,7 +641,7 @@ export function AdmissionClasswiseFeeCard({
             <div className="md:col-span-5">
               <label
                 htmlFor="fee-class-notes"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Fee Policy / Concession Notes
               </label>
@@ -655,24 +655,24 @@ export function AdmissionClasswiseFeeCard({
                 }
                 maxLength={300}
                 placeholder="e.g., 10% sibling concession on tuition fee"
-                className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               />
             </div>
 
             <div className="md:col-span-4 flex flex-wrap items-end justify-start md:justify-end gap-2">
-              <div className="rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-right dark:border-[#2E345B] dark:bg-[#141731]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-right dark:border-[#334155] dark:bg-[#0F172A]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Compulsory / Yr
                 </p>
-                <p className="text-sm font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+                <p className="text-sm font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {formatRupeesFromPaise(totals.compulsoryAnnualPaise)}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-right dark:border-[#2E345B] dark:bg-[#141731]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-right dark:border-[#334155] dark:bg-[#0F172A]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   With Optional
                 </p>
-                <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {formatRupeesFromPaise(totals.totalAnnualPaise)}
                 </p>
               </div>
@@ -680,7 +680,7 @@ export function AdmissionClasswiseFeeCard({
           </div>
 
           {/* Fee Heads Table */}
-          <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <datalist id="scholonix-fee-head-suggestions">
               {FEE_HEAD_SUGGESTIONS.map((s) => (
                 <option key={s} value={s} />
@@ -688,7 +688,7 @@ export function AdmissionClasswiseFeeCard({
             </datalist>
 
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th scope="col" className="px-3 py-2.5 min-w-[180px]">Fee Head Name</th>
                   <th scope="col" className="px-3 py-2.5 w-36">Amount (₹)</th>
@@ -698,12 +698,12 @@ export function AdmissionClasswiseFeeCard({
                   <th scope="col" className="px-3 py-2.5 text-center w-14">Del</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {activeStructure.feeItems.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No fee heads configured for <strong>{activeGrade}</strong> yet. Add custom fee heads or load a starter template below.
                     </td>
@@ -714,7 +714,7 @@ export function AdmissionClasswiseFeeCard({
                     const amountRupeesValue =
                       item.amountPaise === 0 ? "0" : String(item.amountPaise / 100);
                     return (
-                      <tr key={item.id} className="hover:bg-[#FAF8FE]/60 dark:hover:bg-[#1B2042]">
+                      <tr key={item.id} className="hover:bg-[#F6F2FF]/60 dark:hover:bg-[#162036]">
                         <td className="px-3 py-2">
                           <input
                             type="text"
@@ -726,12 +726,12 @@ export function AdmissionClasswiseFeeCard({
                               handleUpdateFeeItem(item.id, { name: e.target.value })
                             }
                             placeholder="Fee head name"
-                            className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                            className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                           />
                         </td>
                         <td className="px-3 py-2">
                           <div className="relative">
-                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                               ₹
                             </span>
                             <input
@@ -746,7 +746,7 @@ export function AdmissionClasswiseFeeCard({
                                   amountPaise: parseRupeesToPaise(e.target.value),
                                 })
                               }
-                              className="w-full rounded-lg border border-[#CAD0EB] bg-white pl-6 pr-2 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-6 pr-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                             />
                           </div>
                         </td>
@@ -760,7 +760,7 @@ export function AdmissionClasswiseFeeCard({
                                 frequency: e.target.value as AdmissionFeeFrequencyValue,
                               })
                             }
-                            className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                            className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                           >
                             {(Object.keys(FEE_FREQUENCY_LABELS) as AdmissionFeeFrequencyValue[]).map(
                               (freq) => (
@@ -780,10 +780,10 @@ export function AdmissionClasswiseFeeCard({
                             onChange={(e) =>
                               handleUpdateFeeItem(item.id, { mandatory: e.target.checked })
                             }
-                            className="h-4 w-4 rounded accent-[#663CF6] cursor-pointer"
+                            className="h-4 w-4 rounded accent-[#7A38E5] cursor-pointer"
                           />
                         </td>
-                        <td className="px-3 py-2 text-right font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3 py-2 text-right font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {formatRupeesFromPaise(annual)}
                         </td>
                         <td className="px-3 py-2 text-center">
@@ -792,7 +792,7 @@ export function AdmissionClasswiseFeeCard({
                             disabled={!canManageSettings}
                             onClick={() => handleRemoveFeeItem(item.id)}
                             aria-label={`Remove ${item.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#76799C] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#64748B] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#94A3B8] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -813,7 +813,7 @@ export function AdmissionClasswiseFeeCard({
                   <button
                     type="button"
                     onClick={handleAddFeeHead}
-                    className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add Fee Head</span>
@@ -821,7 +821,7 @@ export function AdmissionClasswiseFeeCard({
                   <button
                     type="button"
                     onClick={handleLoadStarter}
-                    className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                    className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Load Starter Fee Plan</span>
@@ -830,7 +830,7 @@ export function AdmissionClasswiseFeeCard({
                     <button
                       type="button"
                       onClick={() => setCopyMenuOpen((o) => !o)}
-                      className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                      className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                     >
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Copy to Other Classes</span>
@@ -1062,7 +1062,7 @@ export function AdmissionClasswiseSubjectCard({
   return (
     <section
       aria-label="Classwise Subject Structure"
-      className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
@@ -1077,9 +1077,9 @@ export function AdmissionClasswiseSubjectCard({
       />
 
       {viewMode === "matrix" ? (
-        <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
               <tr>
                 <th scope="col" className="px-3.5 py-2.5">Class</th>
                 <th scope="col" className="px-3.5 py-2.5">Streams / Tracks</th>
@@ -1090,7 +1090,7 @@ export function AdmissionClasswiseSubjectCard({
                 <th scope="col" className="px-3.5 py-2.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
               {gradeOptions.map((grade) => {
                 const st = structureByGrade.get(grade);
                 const comp = st ? st.subjects.filter((s) => s.isCompulsory).length : 0;
@@ -1099,23 +1099,23 @@ export function AdmissionClasswiseSubjectCard({
                   ? st.subjects.reduce((acc, s) => acc + (s.weeklyPeriods || 0), 0)
                   : 0;
                 return (
-                  <tr key={grade} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]">
-                    <td className="px-3.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <tr key={grade} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
+                    <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {grade}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
                       {st && st.streams.length > 0 ? st.streams.join(", ") : "—"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3.5 py-2.5 text-center font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {st ? comp : "Not set"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-center text-[#475569] dark:text-[#94A3B8]">
                       {st ? elec : "—"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="px-3.5 py-2.5 text-center text-[#475569] dark:text-[#94A3B8]">
                       {st ? st.maxElectivesAllowed : "—"}
                     </td>
-                    <td className="px-3.5 py-2.5 text-center font-semibold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <td className="px-3.5 py-2.5 text-center font-semibold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {st ? periods : "—"}
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
@@ -1126,7 +1126,7 @@ export function AdmissionClasswiseSubjectCard({
                           setStreamFilter("ALL");
                           setViewMode("editor");
                         }}
-                        className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                        className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                       >
                         Customize
                       </button>
@@ -1141,7 +1141,7 @@ export function AdmissionClasswiseSubjectCard({
         <div className="space-y-4">
           {/* Class Selector Strip */}
           <div>
-            <p className="text-[11px] font-bold text-[#4D5072] mb-2 dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-bold text-[#475569] mb-2 dark:text-[#94A3B8]">
               Select Class to Customize Subject Structure:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -1160,17 +1160,17 @@ export function AdmissionClasswiseSubjectCard({
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       selected
-                        ? "border-[#663CF6] bg-[#663CF6] text-white shadow-xs dark:border-[#8B5CF6] dark:bg-[#7C3AED]"
+                        ? "border-[#7A38E5] bg-[#7A38E5] text-white shadow-xs dark:border-[#1FA2FF] dark:bg-[#7A38E5]"
                         : count > 0
-                          ? "border-[#C4B5FD] bg-[#EDE7FF]/70 text-[#5B21B6] hover:border-[#663CF6] dark:border-[#4D3B94] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                          : "border-[#DFE3F5] bg-[#FAF8FE] text-[#4D5072] hover:border-[#663CF6] dark:border-[#2A2F58] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                          ? "border-[#C4B5FD] bg-[#F6F2FF]/70 text-[#5B21B6] hover:border-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                          : "border-[#E2E8F0] bg-[#F6F2FF] text-[#475569] hover:border-[#7A38E5] dark:border-[#2A2F58] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                     }`}
                   >
                     <span>{grade}</span>
                     {count > 0 && (
                       <span
                         className={`text-[10px] font-semibold ${
-                          selected ? "text-white/90" : "text-[#663CF6] dark:text-[#CBB8FF]"
+                          selected ? "text-white/90" : "text-[#7A38E5] dark:text-[#D8C8FE]"
                         }`}
                       >
                         · {count}
@@ -1183,25 +1183,25 @@ export function AdmissionClasswiseSubjectCard({
           </div>
 
           {/* Streams, Electives & Summary Strip */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE]/70 p-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div className="lg:col-span-6 space-y-2">
-              <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Streams / Academic Tracks ({activeGrade})
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 {activeStructure.streams.map((streamName) => (
                   <span
                     key={streamName}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                   >
-                    <Layers className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                    <Layers className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                     <span>{streamName}</span>
                     {canManageSettings && activeStructure.streams.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveStream(streamName)}
                         aria-label={`Remove stream ${streamName}`}
-                        className="ml-0.5 text-[#76799C] hover:text-rose-600 cursor-pointer"
+                        className="ml-0.5 text-[#64748B] hover:text-rose-600 cursor-pointer"
                       >
                         ×
                       </button>
@@ -1222,12 +1222,12 @@ export function AdmissionClasswiseSubjectCard({
                       }}
                       placeholder="Add stream (e.g., Science)"
                       aria-label="New stream name"
-                      className="w-40 rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                      className="w-40 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                     />
                     <button
                       type="button"
                       onClick={handleAddStream}
-                      className="inline-flex items-center gap-0.5 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                      className="inline-flex items-center gap-0.5 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
                       <span>Add</span>
@@ -1240,7 +1240,7 @@ export function AdmissionClasswiseSubjectCard({
             <div className="lg:col-span-2">
               <label
                 htmlFor="subjects-max-electives"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Max Electives
               </label>
@@ -1260,32 +1260,32 @@ export function AdmissionClasswiseSubjectCard({
                     ),
                   })
                 }
-                className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               />
             </div>
 
             <div className="lg:col-span-4 flex flex-wrap items-end justify-start lg:justify-end gap-2">
-              <div className="rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-center dark:border-[#2E345B] dark:bg-[#141731]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-center dark:border-[#334155] dark:bg-[#0F172A]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Compulsory
                 </p>
-                <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {compulsoryCount}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-center dark:border-[#2E345B] dark:bg-[#141731]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-center dark:border-[#334155] dark:bg-[#0F172A]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Electives
                 </p>
-                <p className="text-sm font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+                <p className="text-sm font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {electiveCount}
                 </p>
               </div>
-              <div className="rounded-[10px] border border-[#D6DBF0] bg-white px-3 py-1.5 text-center dark:border-[#2E345B] dark:bg-[#141731]">
-                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-center dark:border-[#334155] dark:bg-[#0F172A]">
+                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Periods / Wk
                 </p>
-                <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {totalWeeklyPeriods}
                 </p>
               </div>
@@ -1295,7 +1295,7 @@ export function AdmissionClasswiseSubjectCard({
           {/* Stream Filter Pills when multiple streams configured */}
           {activeStructure.streams.length > 1 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-[#76799C] mr-1 dark:text-[#9DA6CC]">
+              <span className="text-[11px] font-bold text-[#64748B] mr-1 dark:text-[#94A3B8]">
                 Filter by Stream:
               </span>
               {["ALL", ...activeStructure.streams].map((stName) => (
@@ -1305,8 +1305,8 @@ export function AdmissionClasswiseSubjectCard({
                   onClick={() => setStreamFilter(stName)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer transition ${
                     streamFilter === stName
-                      ? "bg-[#663CF6] text-white"
-                      : "bg-[#FAF8FE] text-[#4D5072] border border-[#DFE3F5] dark:bg-[#10142C] dark:text-[#9DA6CC] dark:border-[#2A2F58]"
+                      ? "bg-[#7A38E5] text-white"
+                      : "bg-[#F6F2FF] text-[#475569] border border-[#E2E8F0] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:border-[#2A2F58]"
                   }`}
                 >
                   {stName === "ALL" ? "All Streams" : stName}
@@ -1316,9 +1316,9 @@ export function AdmissionClasswiseSubjectCard({
           )}
 
           {/* Subjects Table */}
-          <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[11px] font-bold text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th scope="col" className="px-3 py-2.5 min-w-[170px]">Subject Name</th>
                   <th scope="col" className="px-3 py-2.5 w-28">Code</th>
@@ -1330,12 +1330,12 @@ export function AdmissionClasswiseSubjectCard({
                   <th scope="col" className="px-3 py-2.5 text-center w-14">Del</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {visibleSubjects.length === 0 ? (
                   <tr>
                     <td
                       colSpan={8}
-                      className="px-4 py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No subjects configured for <strong>{activeGrade}</strong>
                       {streamFilter !== "ALL" ? ` (${streamFilter})` : ""} yet. Add custom subjects or load a starter curriculum below.
@@ -1343,7 +1343,7 @@ export function AdmissionClasswiseSubjectCard({
                   </tr>
                 ) : (
                   visibleSubjects.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#FAF8FE]/60 dark:hover:bg-[#1B2042]">
+                    <tr key={sub.id} className="hover:bg-[#F6F2FF]/60 dark:hover:bg-[#162036]">
                       <td className="px-3 py-2">
                         <input
                           type="text"
@@ -1354,7 +1354,7 @@ export function AdmissionClasswiseSubjectCard({
                             handleUpdateSubject(sub.id, { name: e.target.value })
                           }
                           placeholder="Subject name"
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -1370,7 +1370,7 @@ export function AdmissionClasswiseSubjectCard({
                             })
                           }
                           placeholder="ENG-101"
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -1381,7 +1381,7 @@ export function AdmissionClasswiseSubjectCard({
                           onChange={(e) =>
                             handleUpdateSubject(sub.id, { stream: e.target.value })
                           }
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         >
                           {activeStructure.streams.map((stName) => (
                             <option key={stName} value={stName}>
@@ -1400,7 +1400,7 @@ export function AdmissionClasswiseSubjectCard({
                               category: e.target.value as AdmissionSubjectCategoryValue,
                             })
                           }
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         >
                           {(Object.keys(SUBJECT_CATEGORY_LABELS) as AdmissionSubjectCategoryValue[]).map(
                             (cat) => (
@@ -1420,7 +1420,7 @@ export function AdmissionClasswiseSubjectCard({
                           onChange={(e) =>
                             handleUpdateSubject(sub.id, { isCompulsory: e.target.checked })
                           }
-                          className="h-4 w-4 rounded accent-[#663CF6] cursor-pointer"
+                          className="h-4 w-4 rounded accent-[#7A38E5] cursor-pointer"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -1436,7 +1436,7 @@ export function AdmissionClasswiseSubjectCard({
                               maxMarks: Math.max(0, Math.min(1000, Math.round(Number(e.target.value) || 0))),
                             })
                           }
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </td>
                       <td className="px-3 py-2">
@@ -1452,7 +1452,7 @@ export function AdmissionClasswiseSubjectCard({
                               weeklyPeriods: Math.max(0, Math.min(60, Math.round(Number(e.target.value) || 0))),
                             })
                           }
-                          className="w-full rounded-lg border border-[#CAD0EB] bg-white px-2 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                         />
                       </td>
                       <td className="px-3 py-2 text-center">
@@ -1461,7 +1461,7 @@ export function AdmissionClasswiseSubjectCard({
                           disabled={!canManageSettings}
                           onClick={() => handleRemoveSubject(sub.id)}
                           aria-label={`Remove subject ${sub.name}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#76799C] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#64748B] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#94A3B8] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1478,7 +1478,7 @@ export function AdmissionClasswiseSubjectCard({
             <div>
               <label
                 htmlFor="subjects-class-notes"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Curriculum &amp; Elective Notes ({activeGrade})
               </label>
@@ -1492,7 +1492,7 @@ export function AdmissionClasswiseSubjectCard({
                 }
                 maxLength={300}
                 placeholder="e.g., Students select 1 elective from Skill or Language track during admission"
-                className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
@@ -1503,7 +1503,7 @@ export function AdmissionClasswiseSubjectCard({
                     <button
                       type="button"
                       onClick={handleAddSubject}
-                      className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-110 cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Add Subject</span>
@@ -1511,7 +1511,7 @@ export function AdmissionClasswiseSubjectCard({
                     <button
                       type="button"
                       onClick={handleLoadStarter}
-                      className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                      className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Load Starter Subjects</span>
@@ -1520,7 +1520,7 @@ export function AdmissionClasswiseSubjectCard({
                       <button
                         type="button"
                         onClick={() => setCopyMenuOpen((o) => !o)}
-                        className="inline-flex items-center gap-1 rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                        className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                       >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Copy to Other Classes</span>

@@ -371,13 +371,13 @@ export function StudentBulkImportModal({
       aria-label="Bulk Import Students CSV or Excel"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#2E345B]">
-        <div className="flex items-start justify-between gap-3 border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#334155]">
+        <div className="flex items-start justify-between gap-3 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
-            <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Bulk Import Students (CSV & Excel Templates)
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Download a validated template, upload your completed sheet, verify row checks, and commit safely.
             </p>
           </div>
@@ -385,14 +385,14 @@ export function StudentBulkImportModal({
             type="button"
             onClick={onClose}
             aria-label="Close bulk import modal"
-            className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#C5CCF0] dark:hover:bg-[#1B1F3F]"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Template Downloads + File Picker */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE]/80 p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/80 p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -403,9 +403,9 @@ export function StudentBulkImportModal({
                   "text/csv;charset=utf-8",
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
-              <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" />
+              <Download className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>CSV Template</span>
             </button>
             <button
@@ -417,7 +417,7 @@ export function StudentBulkImportModal({
                   "application/vnd.ms-excel;charset=utf-8",
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Excel (.xls) Template</span>
@@ -435,7 +435,7 @@ export function StudentBulkImportModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EDE7FF] px-3 py-1.5 text-xs font-extrabold text-[#5B35F5] hover:bg-[#DDD6FE] cursor-pointer dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F6F2FF] px-3 py-1.5 text-xs font-extrabold text-[#4666E5] hover:bg-[#E4D8FD] cursor-pointer dark:bg-[#1D1538] dark:text-[#D8C8FE]"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Upload CSV / Excel</span>
@@ -450,21 +450,21 @@ export function StudentBulkImportModal({
         )}
 
         <div className="space-y-1.5">
-          <label className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             CSV / Sheet Data Editor
           </label>
           <textarea
             rows={6}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] p-3 font-mono text-[11px] text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#E5E9FA]"
+            className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] p-3 font-mono text-[11px] text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E5E9FA]"
           />
         </div>
 
         {/* Live Validation Summary & Preview Table */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-            <span className="text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="text-[#0F172A] dark:text-[#F8FAFC]">
               Validation Preview ({preview.rows.length} row{preview.rows.length === 1 ? "" : "s"})
             </span>
             <div className="flex items-center gap-2">
@@ -486,9 +486,9 @@ export function StudentBulkImportModal({
               {preview.headerError}
             </p>
           ) : (
-            <div className="max-h-44 overflow-y-auto rounded-xl border border-[#E5E9F8] dark:border-[#272B4D]">
+            <div className="max-h-44 overflow-y-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="min-w-full text-left text-[11px]">
-                <thead className="bg-[#FAF8FE] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-3 py-2">Row</th>
                     <th className="px-3 py-2">Student</th>
@@ -497,19 +497,19 @@ export function StudentBulkImportModal({
                     <th className="px-3 py-2">Validation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {preview.rows.slice(0, 25).map((r) => (
                     <tr key={r.rowNum}>
-                      <td className="px-3 py-1.5 font-mono text-[#76799C] dark:text-[#9DA6CC]">
+                      <td className="px-3 py-1.5 font-mono text-[#64748B] dark:text-[#94A3B8]">
                         #{r.rowNum}
                       </td>
-                      <td className="px-3 py-1.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="px-3 py-1.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {r.studentName}
                       </td>
-                      <td className="px-3 py-1.5 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="px-3 py-1.5 text-[#475569] dark:text-[#94A3B8]">
                         {r.grade} - {r.section}
                       </td>
-                      <td className="px-3 py-1.5 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="px-3 py-1.5 text-[#475569] dark:text-[#94A3B8]">
                         {r.guardianName}
                       </td>
                       <td className="px-3 py-1.5">
@@ -531,11 +531,11 @@ export function StudentBulkImportModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#EEF1FA] dark:border-[#232746]">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#D6DBF0] px-3.5 py-2 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#343B6B] dark:text-[#C5CCF0]"
+            className="rounded-lg border border-[#E2E8F0] px-3.5 py-2 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0]"
           >
             Cancel
           </button>
@@ -543,7 +543,7 @@ export function StudentBulkImportModal({
             type="button"
             disabled={importing || validRows.length === 0}
             onClick={handleCommitImport}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#663CF6] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
           >
             {importing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

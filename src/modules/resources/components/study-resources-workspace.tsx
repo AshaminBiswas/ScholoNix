@@ -25,11 +25,11 @@ import type {
 } from "@/modules/resources/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type ResourcesTab = "folders" | "resources" | "upload";
 
@@ -233,15 +233,15 @@ export function StudyResourcesWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <BookOpen className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Study Materials &amp; Learning Resources – Basic
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Subject-wise and class-wise folders for teacher PDFs, notes, worksheets, and presentations.
           </p>
         </div>
@@ -252,7 +252,7 @@ export function StudyResourcesWorkspace({
               setFeedback(null);
               setActiveTab("upload");
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Upload Material
@@ -263,49 +263,49 @@ export function StudyResourcesWorkspace({
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Study Materials
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.summary.totalResources}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.pdfCount} PDFs · {workspace.summary.worksheetCount} Worksheets
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Notes &amp; Decks
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-2xl font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.summary.notesCount + workspace.summary.presentationCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.notesCount} Notes · {workspace.summary.presentationCount} Presentations
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Subject Folders
           </span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {workspace.summary.folderCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Organized by Class &amp; Subject
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Permitted Downloads
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#0284C7] dark:text-[#56C2FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#1FA2FF] dark:text-[#29D8F5]">
             {workspace.summary.totalDownloads}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Tracked student &amp; parent downloads
           </p>
         </div>
@@ -315,7 +315,7 @@ export function StudyResourcesWorkspace({
       <nav
         aria-label="Study Resources Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           { id: "folders" as const, label: `Subject Folders (${workspace.folders.length})`, icon: FolderOpen, show: true },
@@ -335,8 +335,8 @@ export function StudyResourcesWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -363,11 +363,11 @@ export function StudyResourcesWorkspace({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {workspace.folders.length === 0 ? (
             <div className={`${CARD} sm:col-span-2 lg:col-span-3 text-center py-10`}>
-              <FolderOpen className="mx-auto h-9 w-9 text-[#663CF6] dark:text-[#A78BFA]" />
-              <p className="mt-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <FolderOpen className="mx-auto h-9 w-9 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 No Resource Folders Yet
               </p>
-              <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Subject-wise and class-wise folders appear automatically when materials are uploaded.
               </p>
             </div>
@@ -380,24 +380,24 @@ export function StudyResourcesWorkspace({
                   setSelectedFolderKey(folder.folderKey);
                   setActiveTab("resources");
                 }}
-                className={`${CARD} text-left transition hover:border-[#663CF6] dark:hover:border-[#8B5CF6]`}
+                className={`${CARD} text-left transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <FolderOpen className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="rounded-full bg-[#F1F3FC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4D5072] dark:bg-[#1D2246] dark:text-[#B4BDD9]">
+                  <span className="rounded-full bg-[#F1F3FC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#475569] dark:bg-[#1D2246] dark:text-[#94A3B8]">
                     {folder.resourceCount} files
                   </span>
                 </div>
-                <h2 className="mt-3 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="mt-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {folder.subjectName}
                 </h2>
-                <p className="mt-0.5 text-xs font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                <p className="mt-0.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   {folder.className}
                   {folder.sectionName !== "ALL" ? ` · Section ${folder.sectionName}` : ""}
                 </p>
-                <p className="mt-2 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="mt-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {folder.pdfCount} PDF · {folder.notesCount} Notes · {folder.worksheetCount} Worksheets ·{" "}
                   {folder.presentationCount} PPT
                 </p>
@@ -413,7 +413,7 @@ export function StudyResourcesWorkspace({
           <div className={`${CARD} grid grid-cols-1 gap-3 sm:grid-cols-4`}>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -472,14 +472,14 @@ export function StudyResourcesWorkspace({
           </div>
 
           {selectedFolderKey !== "ALL" && (
-            <div className="flex items-center justify-between rounded-xl border border-[#D4DAF0] bg-[#F7F8FD] px-3.5 py-2 text-xs dark:border-[#2F355E] dark:bg-[#10132C]">
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F7F8FD] px-3.5 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Viewing selected folder
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedFolderKey("ALL")}
-                className="font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+                className="font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
               >
                 Show All Folders
               </button>
@@ -488,11 +488,11 @@ export function StudyResourcesWorkspace({
 
           {filteredResources.length === 0 ? (
             <div className={`${CARD} text-center py-10`}>
-              <Presentation className="mx-auto h-9 w-9 text-[#663CF6] dark:text-[#A78BFA]" />
-              <p className="mt-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Presentation className="mx-auto h-9 w-9 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 No Study Materials Found
               </p>
-              <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Adjust search filters or upload a PDF, worksheet, note, or presentation.
               </p>
             </div>
@@ -508,7 +508,7 @@ export function StudyResourcesWorkspace({
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${TYPE_BADGE[res.resourceType]}`}>
                         {res.resourceType}
                       </span>
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {res.subjectName} · {res.className}
                         {res.sectionName !== "ALL" ? ` (${res.sectionName})` : ""}
                       </span>
@@ -518,13 +518,13 @@ export function StudyResourcesWorkspace({
                         </span>
                       )}
                     </div>
-                    <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {res.title}
                     </h2>
                     {res.description && (
-                      <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">{res.description}</p>
+                      <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{res.description}</p>
                     )}
-                    <p className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       {res.fileName ? `${res.fileName} · ` : ""}
                       {formatFileSizeLabel(res.fileSizeBytes)} · Uploaded{" "}
                       {new Date(res.uploadedAt).toLocaleDateString("en-IN")} by {res.uploadedByName} ·{" "}
@@ -535,7 +535,7 @@ export function StudyResourcesWorkspace({
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`/api/school/resources/${encodeURIComponent(res.id)}/download`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#552AE2]"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#552AE2]"
                     >
                       <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                       Download
@@ -547,7 +547,7 @@ export function StudyResourcesWorkspace({
                             type="button"
                             disabled={busy}
                             onClick={() => handleResourceAction("ARCHIVE_RESOURCE", res)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#D4DAF0] bg-white px-2.5 py-2 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#9EA4C8]"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2 text-xs font-bold text-[#475569] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                           >
                             <Archive className="h-3.5 w-3.5" />
                             Archive
@@ -575,7 +575,7 @@ export function StudyResourcesWorkspace({
       {/* TAB 3: Upload Material */}
       {activeTab === "upload" && workspace.canUpload && (
         <section className={CARD} aria-label="Upload Study Resource">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Upload Study Material (PDF, Notes, Worksheet, or Presentation)
           </h2>
           <form onSubmit={handleUploadSubmit} className="mt-4 space-y-4">
@@ -583,7 +583,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-title"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Resource Title
                 </label>
@@ -599,7 +599,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-type"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Resource Type
                 </label>
@@ -621,7 +621,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-class"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Target Class
                 </label>
@@ -641,7 +641,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-section"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Section
                 </label>
@@ -656,7 +656,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-subject"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Subject Folder
                 </label>
@@ -678,7 +678,7 @@ export function StudyResourcesWorkspace({
             <div>
               <label
                 htmlFor="resource-description"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Summary / Instructions (Optional)
               </label>
@@ -694,7 +694,7 @@ export function StudyResourcesWorkspace({
             <div className={SUBTLE}>
               <label
                 htmlFor="resource-file-input"
-                className="mb-1 block text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                className="mb-1 block text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]"
               >
                 Attach Study File (.pdf, .ppt/.pptx, .doc/.docx, .txt, .png, .jpg)
               </label>
@@ -703,7 +703,7 @@ export function StudyResourcesWorkspace({
                 type="file"
                 accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.md,.png,.jpg,.jpeg"
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs text-[#4D5072] file:mr-3 file:rounded-lg file:border-0 file:bg-[#EDE7FF] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#5B35F5] dark:text-[#9EA4C8] dark:file:bg-[#251D4A] dark:file:text-[#CBB8FF]"
+                className="block w-full text-xs text-[#475569] file:mr-3 file:rounded-lg file:border-0 file:bg-[#F6F2FF] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#4666E5] dark:text-[#94A3B8] dark:file:bg-[#1D1538] dark:file:text-[#D8C8FE]"
               />
             </div>
 
@@ -711,7 +711,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-notes-text"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Or Direct Study Notes Text
                 </label>
@@ -727,7 +727,7 @@ export function StudyResourcesWorkspace({
               <div>
                 <label
                   htmlFor="resource-external-url"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Or Reference Resource URL (https://...)
                 </label>
@@ -745,7 +745,7 @@ export function StudyResourcesWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
               >
                 <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
                 {busy ? "Uploading..." : "Publish Study Material"}

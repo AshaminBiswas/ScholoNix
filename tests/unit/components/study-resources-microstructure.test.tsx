@@ -120,8 +120,8 @@ describe("Starter Plan 11: Study Resources Micro-Structure & Light/Dark UI", () 
 
     // Verify dual Light & Dark mode classes
     const html = container.innerHTML;
-    expect(html).toContain("dark:bg-[#141731]/95");
-    expect(html).toContain("dark:text-[#F3F5FF]");
+    expect(html).toContain("dark:bg-[#0F172A]/95");
+    expect(html).toContain("dark:text-[#F8FAFC]");
   });
 
   it("supports uploading study material via multipart upload + metadata submission", async () => {

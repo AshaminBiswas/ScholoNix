@@ -30,13 +30,13 @@ interface FeesManagementWorkspaceProps {
 }
 
 const SURFACE_CARD =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-4 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
-  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#4D5072] dark:text-[#9DA6CC]";
+  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
 
 function rupeesInputToPaise(rupeesStr: string): number {
   const numeric = Number(rupeesStr);
@@ -328,15 +328,15 @@ export function FeesManagementWorkspace({
       <section className={SURFACE_CARD}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
               Net Billed
             </p>
-            <p className="mt-1 text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-1 text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {formatInrFromPaise(workspace.totals.netPayablePaise)}
             </p>
           </div>
           <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
               Collected ({workspace.totals.collectionRatePct}%)
             </p>
             <p className="mt-1 text-base font-black text-emerald-600 dark:text-emerald-400">
@@ -344,7 +344,7 @@ export function FeesManagementWorkspace({
             </p>
           </div>
           <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
               Outstanding Dues
             </p>
             <p className="mt-1 text-base font-black text-amber-600 dark:text-amber-400">
@@ -352,12 +352,12 @@ export function FeesManagementWorkspace({
             </p>
           </div>
           <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
               Overdue / Advance
             </p>
             <p className="mt-1 text-base font-black text-rose-600 dark:text-rose-400">
               {formatInrFromPaise(workspace.totals.overduePaise)}
-              <span className="ml-1.5 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD]">
+              <span className="ml-1.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                 / {formatInrFromPaise(workspace.totals.advanceBalancePaise)}
               </span>
             </p>
@@ -368,7 +368,7 @@ export function FeesManagementWorkspace({
           <div
             role="tablist"
             aria-label="Fee Management Sections"
-            className="flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F5F7FD] p-1 dark:border-[#272B4D] dark:bg-[#10132C]"
+            className="flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] p-1 dark:border-[#1E293B] dark:bg-[#0B1222]"
           >
             {[
               ...(canWrite
@@ -394,8 +394,8 @@ export function FeesManagementWorkspace({
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                     active
-                      ? "bg-white text-[#4F27E8] shadow-xs dark:bg-[#221D4A] dark:text-[#E2D9FF]"
-                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                      ? "bg-white text-[#4666E5] shadow-xs dark:bg-[#162036] dark:text-[#E2D9FF]"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -409,7 +409,7 @@ export function FeesManagementWorkspace({
             type="button"
             disabled={busy}
             onClick={() => void refreshWorkspace()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#272B4D] dark:bg-[#10132C] dark:text-[#C5CCE8]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#C5CCE8]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
             <span>Refresh</span>
@@ -423,14 +423,14 @@ export function FeesManagementWorkspace({
           <form onSubmit={handleCounterPayment} className={`${SURFACE_CARD} lg:col-span-7 space-y-4`}>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Manual Counter Fee Collection
                 </h2>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Record Full, Partial, or Advance payments with sequential receipt numbering.
                 </p>
               </div>
-              <span className="rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-extrabold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+              <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 Next: {workspace.nextReceiptPreview}
               </span>
             </div>
@@ -566,7 +566,7 @@ export function FeesManagementWorkspace({
             <button
               type="submit"
               disabled={busy || !payStudentId}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#4F27E8] px-4 py-2.5 text-xs font-extrabold text-white hover:opacity-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white hover:opacity-95 disabled:opacity-50"
             >
               <HandCoins className="h-4 w-4" aria-hidden="true" />
               <span>Record Payment &amp; Issue Receipt</span>
@@ -574,12 +574,12 @@ export function FeesManagementWorkspace({
           </form>
 
           <aside className={`${SURFACE_CARD} lg:col-span-5 space-y-3`}>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Selected Student Live Ledger
             </h3>
             {!selectedPayLedger ? (
               <div className={SUBTLE_BOX}>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">Select a student to inspect dues.</p>
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">Select a student to inspect dues.</p>
               </div>
             ) : (
               <div className="space-y-2 text-xs">
@@ -596,10 +596,10 @@ export function FeesManagementWorkspace({
                 ].map(([label, value]) => (
                   <div
                     key={String(label)}
-                    className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3 py-2 dark:border-[#272B4D] dark:bg-[#10132C]"
+                    className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3 py-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
-                    <span className="font-semibold text-[#5E638B] dark:text-[#98A0CA]">{label}</span>
-                    <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{value}</span>
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">{label}</span>
+                    <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{value}</span>
                   </div>
                 ))}
               </div>
@@ -614,10 +614,10 @@ export function FeesManagementWorkspace({
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Student Fee Ledgers &amp; Outstanding Dues
                 </h2>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Server-computed balances tracking due dates, concessions, partial payments, and advance credits.
                 </p>
               </div>
@@ -626,13 +626,13 @@ export function FeesManagementWorkspace({
                 value={ledgerSearch}
                 onChange={(e) => setLedgerSearch(e.target.value)}
                 placeholder="Search student, Adm No, or class..."
-                className="w-64 rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                className="w-64 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
               />
             </div>
 
             {filteredLedgers.length === 0 ? (
               <div className={SUBTLE_BOX}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   No matching student fee ledgers found.
                 </p>
               </div>
@@ -640,7 +640,7 @@ export function FeesManagementWorkspace({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">Student</th>
                       <th className="py-2 pr-3">Class</th>
                       <th className="py-2 pr-3">Gross / Conc.</th>
@@ -650,19 +650,19 @@ export function FeesManagementWorkspace({
                       <th className="py-2">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                     {filteredLedgers.map((l) => (
                       <tr key={l.studentId}>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {l.studentName}
-                          <div className="text-[10px] font-medium text-[#5E638B] dark:text-[#98A0CA]">
+                          <div className="text-[10px] font-medium text-[#475569] dark:text-[#94A3B8]">
                             {l.admissionNumber}
                           </div>
                         </td>
                         <td className="py-2.5 pr-3 text-[#3D4270] dark:text-[#C5CCE8]">
                           {l.className}-{l.sectionName}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 text-[#0F172A] dark:text-[#F8FAFC]">
                           {formatInrFromPaise(l.grossFeePaise)}
                           {l.concessionPaise > 0 && (
                             <span className="ml-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -678,7 +678,7 @@ export function FeesManagementWorkspace({
                             ? `Adv ${formatInrFromPaise(l.advanceBalancePaise)}`
                             : formatInrFromPaise(l.outstandingPaise)}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {l.nextDueDate || "—"}
                         </td>
                         <td className="py-2.5">
@@ -703,12 +703,12 @@ export function FeesManagementWorkspace({
           </section>
 
           <section className={SURFACE_CARD}>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Sequential Fee Receipts Register
             </h3>
             {workspace.payments.length === 0 ? (
               <div className={`mt-3 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   No receipts issued yet. Collect a fee payment to generate sequential receipts.
                 </p>
               </div>
@@ -716,7 +716,7 @@ export function FeesManagementWorkspace({
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">Receipt No</th>
                       <th className="py-2 pr-3">Student</th>
                       <th className="py-2 pr-3">Date &amp; Mode</th>
@@ -725,10 +725,10 @@ export function FeesManagementWorkspace({
                       <th className="py-2 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                     {workspace.payments.map((p) => (
                       <tr key={p.id} className={p.isReversed ? "opacity-60" : ""}>
-                        <td className="py-2.5 pr-3 font-extrabold text-[#4F27E8] dark:text-[#C4B5FD]">
+                        <td className="py-2.5 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
                           {p.receiptNumber}
                           {p.isReversed && (
                             <span className="ml-1.5 rounded-full bg-rose-50 px-2 py-0.5 text-[9px] text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
@@ -736,10 +736,10 @@ export function FeesManagementWorkspace({
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {p.studentName} ({p.className}-{p.sectionName})
                         </td>
-                        <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {p.paymentDate} &middot; {p.paymentMode}
                         </td>
                         <td className="py-2.5 pr-3 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
@@ -751,7 +751,7 @@ export function FeesManagementWorkspace({
                         <td className="py-2.5 text-right space-x-2">
                           <a
                             href={`/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(p.receiptNumber)}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE0F4] bg-[#F5F7FD] px-2.5 py-1 text-[11px] font-bold text-[#4F27E8] hover:bg-[#EDE7FF] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#C4B5FD]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE0F4] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                           >
                             <FileDown className="h-3 w-3" aria-hidden="true" />
                             <span>Receipt PDF</span>
@@ -805,7 +805,7 @@ export function FeesManagementWorkspace({
                 <button
                   type="button"
                   onClick={() => setReversingId(null)}
-                  className="rounded-xl border border-[#DCE0F4] px-3 py-2 text-xs font-bold text-[#4D5072] dark:border-[#2F355E] dark:text-[#9DA6CC]"
+                  className="rounded-xl border border-[#DCE0F4] px-3 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:text-[#94A3B8]"
                 >
                   Cancel
                 </button>
@@ -819,7 +819,7 @@ export function FeesManagementWorkspace({
       {activeTab === "assign" && canWrite && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <form onSubmit={handleAssignClassStructure} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Class-Wise Structure Assignment
             </h2>
             <div>
@@ -858,14 +858,14 @@ export function FeesManagementWorkspace({
             <button
               type="submit"
               disabled={busy || workspace.feeStructures.length === 0}
-              className="w-full rounded-xl bg-[#663CF6] py-2.5 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+              className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
             >
               Assign to Class Students
             </button>
           </form>
 
           <form onSubmit={handleAssignStudentFee} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Student-Wise Fee Assignment
             </h2>
             <div>
@@ -924,14 +924,14 @@ export function FeesManagementWorkspace({
             <button
               type="submit"
               disabled={busy || workspace.feeHeads.length === 0}
-              className="w-full rounded-xl bg-[#663CF6] py-2.5 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+              className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
             >
               Assign Fee Item
             </button>
           </form>
 
           <form onSubmit={handleApplyConcession} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Basic Fee Concession Entry
             </h2>
             <div>
@@ -999,7 +999,7 @@ export function FeesManagementWorkspace({
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <form onSubmit={handleCreateHead} className={`${SURFACE_CARD} space-y-3`}>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Create Fee Head &amp; Category
               </h2>
               <div className="grid grid-cols-2 gap-3">
@@ -1045,7 +1045,7 @@ export function FeesManagementWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Fee Head</span>
@@ -1053,7 +1053,7 @@ export function FeesManagementWorkspace({
             </form>
 
             <form onSubmit={handleCreateStructure} className={`${SURFACE_CARD} space-y-3`}>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Create Class Fee Structure
               </h2>
               <div className="grid grid-cols-2 gap-3">
@@ -1098,7 +1098,7 @@ export function FeesManagementWorkspace({
               <button
                 type="submit"
                 disabled={busy || workspace.feeHeads.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Save Fee Structure</span>
@@ -1107,19 +1107,19 @@ export function FeesManagementWorkspace({
           </div>
 
           <section className={SURFACE_CARD}>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Configured Fee Heads ({workspace.feeHeads.length}) &amp; Structures ({workspace.feeStructures.length})
             </h3>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
               {workspace.feeStructures.map((st) => (
                 <div key={st.id} className={SUBTLE_BOX}>
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{st.name}</p>
-                    <span className="text-xs font-black text-[#4F27E8] dark:text-[#C4B5FD]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{st.name}</p>
+                    <span className="text-xs font-black text-[#4666E5] dark:text-[#C4B5FD]">
                       {formatInrFromPaise(st.totalAmountPaise)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     {st.className} &middot; {st.academicYear} &middot; {st.lines.length} fee line(s)
                   </p>
                 </div>
@@ -1135,10 +1135,10 @@ export function FeesManagementWorkspace({
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Daily Collection Summary &amp; Dues Report
                 </h2>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Date-wise counter collection totals grouped by payment mode plus class-wise recovery report.
                 </p>
               </div>
@@ -1151,11 +1151,11 @@ export function FeesManagementWorkspace({
                     setReportDate(e.target.value);
                     void refreshWorkspace(e.target.value);
                   }}
-                  className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                 />
                 <a
                   href={`/api/school/fees/reports/csv?reportDate=${encodeURIComponent(reportDate)}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export Dues CSV</span>
@@ -1165,7 +1165,7 @@ export function FeesManagementWorkspace({
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className={SUBTLE_BOX}>
-                <p className="text-[11px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+                <p className="text-[11px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                   Collected on {workspace.dailySummary.reportDate}
                 </p>
                 <p className="mt-1 text-lg font-black text-emerald-600 dark:text-emerald-400">
@@ -1173,18 +1173,18 @@ export function FeesManagementWorkspace({
                 </p>
               </div>
               <div className={SUBTLE_BOX}>
-                <p className="text-[11px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+                <p className="text-[11px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                   Receipts Issued
                 </p>
-                <p className="mt-1 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-1 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {workspace.dailySummary.receiptsCount}
                 </p>
               </div>
               <div className={SUBTLE_BOX}>
-                <p className="text-[11px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">
+                <p className="text-[11px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                   Advance Deposits
                 </p>
-                <p className="mt-1 text-lg font-black text-[#4F27E8] dark:text-[#C4B5FD]">
+                <p className="mt-1 text-lg font-black text-[#4666E5] dark:text-[#C4B5FD]">
                   {formatInrFromPaise(workspace.dailySummary.advanceCollectedPaise)}
                 </p>
               </div>
@@ -1195,7 +1195,7 @@ export function FeesManagementWorkspace({
                 {workspace.dailySummary.byPaymentMode.map((m) => (
                   <div
                     key={m.paymentMode}
-                    className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#272B4D] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                    className="rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   >
                     {m.paymentMode}: {formatInrFromPaise(m.collectedPaise)} ({m.receiptsCount})
                   </div>
@@ -1206,7 +1206,7 @@ export function FeesManagementWorkspace({
             <div className="mt-5 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                  <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th className="py-2 pr-3">Class</th>
                     <th className="py-2 pr-3">Students</th>
                     <th className="py-2 pr-3">Gross Billed</th>
@@ -1216,16 +1216,16 @@ export function FeesManagementWorkspace({
                     <th className="py-2">Collection %</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                   {workspace.classReport.map((row) => (
                     <tr key={row.className}>
-                      <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">{row.className}</td>
-                      <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">{row.studentsCount}</td>
-                      <td className="py-2.5 pr-3 text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(row.grossBilledPaise)}</td>
-                      <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">{formatInrFromPaise(row.concessionPaise)}</td>
+                      <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{row.className}</td>
+                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">{row.studentsCount}</td>
+                      <td className="py-2.5 pr-3 text-[#0F172A] dark:text-[#F8FAFC]">{formatInrFromPaise(row.grossBilledPaise)}</td>
+                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">{formatInrFromPaise(row.concessionPaise)}</td>
                       <td className="py-2.5 pr-3 font-bold text-emerald-600 dark:text-emerald-400">{formatInrFromPaise(row.collectedPaise)}</td>
                       <td className="py-2.5 pr-3 font-bold text-amber-600 dark:text-amber-400">{formatInrFromPaise(row.outstandingPaise)}</td>
-                      <td className="py-2.5 font-extrabold text-[#4F27E8] dark:text-[#C4B5FD]">{row.collectionRatePct}%</td>
+                      <td className="py-2.5 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">{row.collectionRatePct}%</td>
                     </tr>
                   ))}
                 </tbody>

@@ -826,7 +826,7 @@ export const ADMISSION_STATUS_META: Record<
 > = {
   UNDER_REVIEW: {
     label: "Under Review",
-    color: "#8B5CF6",
+    color: "#1FA2FF",
     bgClass: "bg-amber-50 dark:bg-amber-950/60",
     textClass: "text-amber-700 dark:text-amber-300",
     borderClass: "border-amber-200 dark:border-amber-800/70",
@@ -840,10 +840,10 @@ export const ADMISSION_STATUS_META: Record<
   },
   SHORTLISTED: {
     label: "Shortlisted",
-    color: "#38BDF8",
-    bgClass: "bg-[#EDE7FF] dark:bg-[#251D4A]",
-    textClass: "text-[#5B21B6] dark:text-[#CBB8FF]",
-    borderClass: "border-[#DDD6FE] dark:border-[#4D3B94]",
+    color: "#29D8F5",
+    bgClass: "bg-[#F6F2FF] dark:bg-[#1D1538]",
+    textClass: "text-[#5B21B6] dark:text-[#D8C8FE]",
+    borderClass: "border-[#E4D8FD] dark:border-[#4C2C96]",
   },
   ADMITTED: {
     label: "Admitted",
@@ -891,9 +891,9 @@ export const ENQUIRY_STATUS_META: Record<
 > = {
   NEW: {
     label: "New",
-    bgClass: "bg-[#EDE7FF] dark:bg-[#251D4A]",
-    textClass: "text-[#5B21B6] dark:text-[#CBB8FF]",
-    borderClass: "border-[#DDD6FE] dark:border-[#4D3B94]",
+    bgClass: "bg-[#F6F2FF] dark:bg-[#1D1538]",
+    textClass: "text-[#5B21B6] dark:text-[#D8C8FE]",
+    borderClass: "border-[#E4D8FD] dark:border-[#4C2C96]",
   },
   CONTACTED: {
     label: "Contacted",

@@ -4,7 +4,7 @@ import React from "react";
 import { Calendar, Clock, MapPin } from "lucide-react";
 
 const CARD =
-  "rounded-2xl border border-[#D8DEEF]/90 bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#D8DEEF]/90 bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 export interface PortalEventItem {
   id: string;
@@ -40,12 +40,12 @@ export function PortalUpcomingEventsWidget({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
         <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <span>{title}</span>
       </h2>
       {events.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No upcoming events scheduled for your role at this time.
         </p>
       ) : (
@@ -53,15 +53,15 @@ export function PortalUpcomingEventsWidget({
           {events.slice(0, 8).map((ev) => (
             <div
               key={ev.id}
-              className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ev.title}</p>
-                <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{ev.title}</p>
+                <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   {ev.eventType}
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 <span>{new Date(ev.startDate).toLocaleDateString("en-IN")}</span>
                 {ev.startTime && (
                   <span className="inline-flex items-center gap-1">
@@ -78,7 +78,7 @@ export function PortalUpcomingEventsWidget({
                 )}
               </div>
               {ev.description && (
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8] line-clamp-2">
+                <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2">
                   {ev.description}
                 </p>
               )}
@@ -101,12 +101,12 @@ export function PortalTimetableWidget({
 }) {
   return (
     <section className={`${CARD} ${classSpanTwo ? "lg:col-span-2" : ""}`}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-        <Clock className="h-4 w-4 text-[#663CF6] dark:text-[#A992FF]" />
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <Clock className="h-4 w-4 text-[#7A38E5] dark:text-[#A992FF]" />
         <span>{title}</span>
       </h2>
       {slots.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No published timetable periods available yet.
         </p>
       ) : (
@@ -114,20 +114,20 @@ export function PortalTimetableWidget({
           {slots.map((slot) => (
             <div
               key={slot.id}
-              className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+                <span className="font-mono text-[10px] font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {slot.dayOfWeek} · Period {slot.periodNumber}
                 </span>
-                <span className="text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                   {slot.startTime}–{slot.endTime}
                 </span>
               </div>
-              <p className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {slot.subjectName}
               </p>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 {slot.className && slot.sectionName
                   ? `${slot.className} - Sec ${slot.sectionName}`
                   : slot.teacherName || "Faculty"}

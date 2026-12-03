@@ -136,8 +136,8 @@ describe("Reports & Settings Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Reports & Exports – Core")).toBeTruthy();
-    expect(container.querySelector(".dark\\:bg-\\[\\#141731\\]\\/95")).toBeTruthy();
-    expect(container.querySelector(".dark\\:text-\\[\\#F3F5FF\\]")).toBeTruthy();
+    expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
+    expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
 
     expect(screen.getByRole("link", { name: "Export PDF" }).getAttribute("href")).toBe(
       "/api/school/reports/export?domain=STUDENTS&format=pdf&month=2026-12",
@@ -170,7 +170,7 @@ describe("Reports & Settings Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Settings & Security – Core")).toBeTruthy();
-    expect(container.querySelector(".dark\\:bg-\\[\\#141731\\]\\/95")).toBeTruthy();
+    expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
 
     // 1. Save School Profile
     fireEvent.change(screen.getByLabelText("School Name"), {

@@ -178,7 +178,7 @@ interface RegistrationPlanCard {
 
 const PLAN_ICON_PALETTES = [
   "bg-[#EAF7FE] dark:bg-[#12233E] text-[#0891B2] dark:text-[#38D6DC]",
-  "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]",
+  "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]",
   "bg-[#EFF6FF] dark:bg-[#172554] text-[#2563EB] dark:text-[#60A5FA]",
   "bg-[#F0F2FF] dark:bg-[#1F234A] text-[#4F46E5] dark:text-[#A5B4FC]",
 ];
@@ -1264,28 +1264,28 @@ export function RegisterSchoolPage() {
   };
 
   return (
-    <div className="relative min-h-screen text-[#1B1D45] dark:text-[#F3F5FF]">
+    <div className="relative min-h-screen text-[#1E293B] dark:text-[#F8FAFC]">
       {/* Luminous Atmospheric Aurora & Wave Background */}
       <AtmosphericBackground />
 
       {/* 1. TOP NAVBAR */}
-      <header className="sticky top-0 z-40 border-b border-[#D6DBF0] dark:border-[#2C3159] bg-white/95 dark:bg-[#141731]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Navigation Links */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#4D5072] dark:text-[#B4B9DA] md:flex">
-            <Link href="/#features" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+            <Link href="/#features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
-            <Link href="/#pricing" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/#pricing" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Pricing
             </Link>
-            <Link href="/#for-schools" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/#for-schools" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               For Schools
             </Link>
-            <Link href="/#contact" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/#contact" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Support
             </Link>
           </nav>
@@ -1293,7 +1293,7 @@ export function RegisterSchoolPage() {
           {/* Theme Toggle & Sign In CTA */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <ThemeToggle />
-            <span className="hidden text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA] sm:inline">
+            <span className="hidden text-xs font-medium text-[#475569] dark:text-[#CBD5E1] sm:inline">
               Already have an account?
             </span>
             <Link href="/login">
@@ -1322,10 +1322,10 @@ export function RegisterSchoolPage() {
           {currentStep < 4 && (
             <div className="space-y-6 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               <div>
-                <h1 className="text-3xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-4xl">
+                <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl">
                   Register Your School
                 </h1>
-                <p className="mt-3 text-sm leading-relaxed text-[#4D5072] dark:text-[#B4B9DA] font-medium">
+                <p className="mt-3 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1] font-medium">
                   Create your school&apos;s own independent workspace on our School
                   Management Platform.
                 </p>
@@ -1334,42 +1334,42 @@ export function RegisterSchoolPage() {
               {/* Value Propositions on Desktop */}
               <div className="hidden lg:block space-y-4 pt-1">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                     <CheckCircle2 className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       Your own secure school workspace
                     </h3>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                       Manage students, staff, academics, fees and more
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                     <Users className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       Multi-user access for your team
                     </h3>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                       Admin, teachers and other staff with role-based access
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                     <Zap className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       Quick and easy setup
                     </h3>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                       Get started in minutes and configure your school in the onboarding
                       wizard
                     </p>
@@ -1390,7 +1390,7 @@ export function RegisterSchoolPage() {
               currentStep >= 4 ? "w-full" : "lg:col-span-6"
             }`}
           >
-            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 shadow-[0_12px_32px_rgba(24,18,77,0.09)] sm:p-8">
+            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.09)] sm:p-8">
               {/* Stepper Header */}
               <div className="mb-7 sm:mb-8">
                 <div
@@ -1401,10 +1401,10 @@ export function RegisterSchoolPage() {
                   {/* Connecting Track aligned to the exact center of the step circles */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-[10%] right-[10%] top-3.5 sm:top-4 z-0 h-0.5 -translate-y-1/2 rounded-full bg-[#DFE3F5] dark:bg-[#2C3159]"
+                    className="pointer-events-none absolute left-[10%] right-[10%] top-3.5 sm:top-4 z-0 h-0.5 -translate-y-1/2 rounded-full bg-[#E2E8F0] dark:bg-[#334155]"
                   >
                     <div
-                      className="h-full rounded-full bg-[#663CF6] transition-all duration-300"
+                      className="h-full rounded-full bg-[#7A38E5] transition-all duration-300"
                       style={{
                         width: `${((currentStep - 1) / 4) * 100}%`,
                       }}
@@ -1420,15 +1420,15 @@ export function RegisterSchoolPage() {
                       aria-current={currentStep === 1 ? "step" : undefined}
                       className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold transition-all ${
                         currentStep === 1
-                          ? "bg-[#663CF6] text-white ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35"
+                          ? "bg-[#7A38E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35"
                           : currentStep > 1
-                            ? "bg-[#663CF6] text-white ring-2 ring-white dark:ring-[#141731]"
-                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA] ring-2 ring-white dark:ring-[#141731]"
+                            ? "bg-[#7A38E5] text-white ring-2 ring-white dark:ring-[#0F172A]"
+                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1] ring-2 ring-white dark:ring-[#0F172A]"
                       }`}
                     >
                       {currentStep > 1 ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : "1"}
                     </button>
-                    <span className="mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       <span className="sm:hidden">School</span>
                       <span className="hidden sm:inline">Institution Details</span>
                     </span>
@@ -1445,10 +1445,10 @@ export function RegisterSchoolPage() {
                       aria-current={currentStep === 2 ? "step" : undefined}
                       className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold transition-all ${
                         currentStep === 2
-                          ? "bg-[#663CF6] text-white ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35"
+                          ? "bg-[#7A38E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35"
                           : currentStep > 2
-                            ? "bg-[#663CF6] text-white ring-2 ring-white dark:ring-[#141731]"
-                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA] ring-2 ring-white dark:ring-[#141731]"
+                            ? "bg-[#7A38E5] text-white ring-2 ring-white dark:ring-[#0F172A]"
+                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1] ring-2 ring-white dark:ring-[#0F172A]"
                       }`}
                     >
                       {currentStep > 2 ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : "2"}
@@ -1456,8 +1456,8 @@ export function RegisterSchoolPage() {
                     <span
                       className={`mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight ${
                         currentStep >= 2
-                          ? "font-bold text-[#08093B] dark:text-[#F3F5FF]"
-                          : "font-semibold text-[#4D5072] dark:text-[#B4B9DA]"
+                          ? "font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                          : "font-semibold text-[#475569] dark:text-[#CBD5E1]"
                       }`}
                     >
                       <span className="sm:hidden">Admin</span>
@@ -1476,10 +1476,10 @@ export function RegisterSchoolPage() {
                       aria-current={currentStep === 3 ? "step" : undefined}
                       className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold transition-all ${
                         currentStep === 3
-                          ? "bg-[#663CF6] text-white ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35"
+                          ? "bg-[#7A38E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35"
                           : currentStep > 3
-                            ? "bg-[#663CF6] text-white ring-2 ring-white dark:ring-[#141731]"
-                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA] ring-2 ring-white dark:ring-[#141731]"
+                            ? "bg-[#7A38E5] text-white ring-2 ring-white dark:ring-[#0F172A]"
+                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1] ring-2 ring-white dark:ring-[#0F172A]"
                       }`}
                     >
                       {currentStep > 3 ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : "3"}
@@ -1487,8 +1487,8 @@ export function RegisterSchoolPage() {
                     <span
                       className={`mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight ${
                         currentStep >= 3
-                          ? "font-bold text-[#08093B] dark:text-[#F3F5FF]"
-                          : "font-semibold text-[#4D5072] dark:text-[#B4B9DA]"
+                          ? "font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                          : "font-semibold text-[#475569] dark:text-[#CBD5E1]"
                       }`}
                     >
                       <span className="sm:hidden">Verify</span>
@@ -1507,10 +1507,10 @@ export function RegisterSchoolPage() {
                       aria-current={currentStep === 4 ? "step" : undefined}
                       className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold transition-all ${
                         currentStep === 4
-                          ? "bg-[#663CF6] text-white ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35"
+                          ? "bg-[#7A38E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35"
                           : currentStep > 4
-                            ? "bg-[#663CF6] text-white ring-2 ring-white dark:ring-[#141731]"
-                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA] ring-2 ring-white dark:ring-[#141731]"
+                            ? "bg-[#7A38E5] text-white ring-2 ring-white dark:ring-[#0F172A]"
+                            : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1] ring-2 ring-white dark:ring-[#0F172A]"
                       }`}
                     >
                       {currentStep > 4 ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : "4"}
@@ -1518,8 +1518,8 @@ export function RegisterSchoolPage() {
                     <span
                       className={`mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight ${
                         currentStep >= 4
-                          ? "font-bold text-[#08093B] dark:text-[#F3F5FF]"
-                          : "font-semibold text-[#4D5072] dark:text-[#B4B9DA]"
+                          ? "font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                          : "font-semibold text-[#475569] dark:text-[#CBD5E1]"
                       }`}
                     >
                       <span className="sm:hidden">Plan</span>
@@ -1538,8 +1538,8 @@ export function RegisterSchoolPage() {
                       aria-current={currentStep === 5 ? "step" : undefined}
                       className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold transition-all ${
                         currentStep === 5
-                          ? "bg-[#663CF6] text-white ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35"
-                          : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA] ring-2 ring-white dark:ring-[#141731]"
+                          ? "bg-[#7A38E5] text-white ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35"
+                          : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1] ring-2 ring-white dark:ring-[#0F172A]"
                       }`}
                     >
                       5
@@ -1547,8 +1547,8 @@ export function RegisterSchoolPage() {
                     <span
                       className={`mt-1.5 w-full text-center text-[10px] sm:text-[11px] leading-tight ${
                         currentStep === 5
-                          ? "font-bold text-[#08093B] dark:text-[#F3F5FF]"
-                          : "font-semibold text-[#4D5072] dark:text-[#B4B9DA]"
+                          ? "font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                          : "font-semibold text-[#475569] dark:text-[#CBD5E1]"
                       }`}
                     >
                       <span className="sm:hidden">Review</span>
@@ -1559,7 +1559,7 @@ export function RegisterSchoolPage() {
 
                 {/* Compact Mobile Current-Step Pill */}
                 <div className="mt-3 flex justify-center sm:hidden">
-                  <span className="inline-flex items-center rounded-full border border-[#DDD4FC] dark:border-[#3B306E] bg-[#F5F1FE] dark:bg-[#221B44] px-3 py-0.5 text-[11px] font-bold text-[#5A32E6] dark:text-[#B59CFF]">
+                  <span className="inline-flex items-center rounded-full border border-[#DDD4FC] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#221B44] px-3 py-0.5 text-[11px] font-bold text-[#5A32E6] dark:text-[#C4B5FD]">
                     Step {currentStep} of 5 &middot;{" "}
                     {currentStep === 1
                       ? "Institution Details"
@@ -1599,10 +1599,10 @@ export function RegisterSchoolPage() {
                       className="space-y-5"
                     >
                       <div>
-                        <h2 className="text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                        <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Institution Details
                         </h2>
-                        <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                        <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                           Tell us about your school or institution.
                         </p>
                       </div>
@@ -1610,7 +1610,7 @@ export function RegisterSchoolPage() {
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {/* School Name */}
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             School / Institution Name{" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
@@ -1625,7 +1625,7 @@ export function RegisterSchoolPage() {
 
                         {/* School Category */}
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             School Type / Category{" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
@@ -1645,7 +1645,7 @@ export function RegisterSchoolPage() {
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {/* Board / Affiliation */}
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             Board / Affiliation
                           </Label>
                           <Select
@@ -1665,12 +1665,12 @@ export function RegisterSchoolPage() {
 
                         {/* Contact Phone */}
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             Contact Phone (School){" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
-                          <div className="flex rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] shadow-xs focus-within:border-[#663CF6] dark:focus-within:border-[#9D7CFE] focus-within:ring-2 focus-within:ring-[#663CF6]/20 transition-all">
-                            <div className="border-r border-[#CAD0EB] dark:border-[#343A68] bg-[#F7F9FE] dark:bg-[#171B38] px-2.5 py-1 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] rounded-l-[10px] shrink-0 flex items-center">
+                          <div className="flex rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] shadow-xs focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-2 focus-within:ring-[#7A38E5]/20 transition-all">
+                            <div className="border-r border-[#CBD5E1] dark:border-[#334155] bg-[#F7F9FC] dark:bg-[#171B38] px-2.5 py-1 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] rounded-l-[10px] shrink-0 flex items-center">
                               <CountryCodeSelect
                                 id="register-school-country-code-select"
                                 value={schoolCountryCode}
@@ -1696,7 +1696,7 @@ export function RegisterSchoolPage() {
                                   contactPhone: `${schoolCountryCode} ${cleaned}`.trim(),
                                 });
                               }}
-                              className="w-full rounded-r-[10px] bg-transparent px-3 py-2 text-xs font-semibold text-[#1B1D45] dark:text-[#F3F5FF] placeholder:text-[#999BB2] dark:placeholder:text-[#7A81AC] focus:outline-none"
+                              className="w-full rounded-r-[10px] bg-transparent px-3 py-2 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC] placeholder:text-[#999BB2] dark:placeholder:text-[#7A81AC] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1707,7 +1707,7 @@ export function RegisterSchoolPage() {
                         <div className="space-y-1.5">
                           <Label
                             htmlFor="register-govt-reg-no"
-                            className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                            className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                           >
                             Government Registration No{" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
@@ -1730,7 +1730,7 @@ export function RegisterSchoolPage() {
                         <div className="space-y-1.5">
                           <Label
                             htmlFor="register-udise-code"
-                            className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                            className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                           >
                             U-DISE Code (11 digits){" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
@@ -1754,11 +1754,11 @@ export function RegisterSchoolPage() {
 
                       {/* Official Website */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           Official Website (Optional)
                         </Label>
                         <div className="relative">
-                          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                             <Globe className="h-4 w-4" />
                           </span>
                           <Input
@@ -1774,7 +1774,7 @@ export function RegisterSchoolPage() {
 
                       {/* Registered Address Header */}
                       <div className="pt-2">
-                        <Label className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <Label className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Registered Address{" "}
                           <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                         </Label>
@@ -1782,7 +1782,7 @@ export function RegisterSchoolPage() {
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             Address Line <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Input
@@ -1798,7 +1798,7 @@ export function RegisterSchoolPage() {
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             Locality / Area{" "}
                             <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
@@ -1814,7 +1814,7 @@ export function RegisterSchoolPage() {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             City <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Input
@@ -1827,7 +1827,7 @@ export function RegisterSchoolPage() {
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             State <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Select
@@ -1840,7 +1840,7 @@ export function RegisterSchoolPage() {
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             PIN Code <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                           </Label>
                           <Input
@@ -1856,7 +1856,7 @@ export function RegisterSchoolPage() {
 
                       {/* Country */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           Country <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                         </Label>
                         <Select
@@ -1892,11 +1892,11 @@ export function RegisterSchoolPage() {
                       {/* School Logo */}
                       <div className="space-y-2 pt-1">
                         <div className="flex items-center gap-1.5">
-                          <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             School Logo (Optional)
                           </Label>
                           <span
-                            className="text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]"
+                            className="text-xs font-medium text-[#475569] dark:text-[#CBD5E1]"
                             title="Optional logo"
                           >
                             ⓘ
@@ -1905,13 +1905,13 @@ export function RegisterSchoolPage() {
 
                         <div className="flex flex-wrap items-center gap-4">
                           {/* Logo Preview Card */}
-                          <div className="relative flex h-24 w-28 flex-col items-center justify-center rounded-[14px] border border-[#CAD0EB] dark:border-[#343A68] bg-[#F5F7FD] dark:bg-[#10132C] p-2 text-center shadow-xs">
+                          <div className="relative flex h-24 w-28 flex-col items-center justify-center rounded-[14px] border border-[#CBD5E1] dark:border-[#334155] bg-[#F7F9FC] dark:bg-[#0B1222] p-2 text-center shadow-xs">
                             <button
                               type="button"
                               onClick={() =>
                                 setInstitution({ ...institution, logoUrl: "" })
                               }
-                              className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#08093B] dark:bg-[#1E2248] text-white shadow-xs hover:bg-[#4F27E8]"
+                              className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F172A] dark:bg-[#1E2248] text-white shadow-xs hover:bg-[#4666E5]"
                             >
                               <X className="h-3 w-3" />
                             </button>
@@ -1924,8 +1924,8 @@ export function RegisterSchoolPage() {
                               />
                             ) : (
                               <div className="flex flex-col items-center">
-                                <Building2 className="h-8 w-8 text-[#663CF6] dark:text-[#B59CFF]" />
-                                <span className="mt-1 text-[9px] font-bold uppercase tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                                <Building2 className="h-8 w-8 text-[#7A38E5] dark:text-[#C4B5FD]" />
+                                <span className="mt-1 text-[9px] font-bold uppercase tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                                   {institution.name ? institution.name.slice(0, 12).toUpperCase() : "SCHOOL LOGO"}
                                 </span>
                               </div>
@@ -1934,7 +1934,7 @@ export function RegisterSchoolPage() {
 
                           {/* Upload Logo CTA */}
                           <div className="space-y-1.5">
-                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] border border-[#C8B8FF] dark:border-[#4B3D91] bg-[#EDE7FF] dark:bg-[#251D4A] px-4 py-2 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#DDD2FE] dark:hover:bg-[#3A2D75]">
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] border border-[#E4D8FD] dark:border-[#4B3D91] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-2 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#DDD2FE] dark:hover:bg-[#3A2D75]">
                               <Upload className="h-4 w-4" />
                               Upload Logo
                               <input
@@ -1944,7 +1944,7 @@ export function RegisterSchoolPage() {
                                 onChange={handleLogoUpload}
                               />
                             </label>
-                            <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                            <p className="text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
                               PNG, JPG or WEBP • Max 2 MB • Recommended: 512 × 512 px
                             </p>
                           </div>
@@ -1955,19 +1955,19 @@ export function RegisterSchoolPage() {
                       <div className="space-y-2.5 pt-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Related Registration Documents{" "}
-                              <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                              <span className="font-medium text-[#64748B] dark:text-[#94A3B8]">
                                 (Optional)
                               </span>
                             </Label>
-                            <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                            <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
                               Upload Government Registration certificate, U-DISE certificate, or board affiliation proof (PDF, JPG, PNG, WEBP • Max 5 MB).
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[14px] border border-[#D6DBF0] bg-[#F7F9FE] p-3.5 dark:border-[#2C3159] dark:bg-[#10132C]">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F7F9FC] p-3.5 dark:border-[#334155] dark:bg-[#0B1222]">
                           <div className="flex-1">
                             <Select
                               aria-label="Registration Document Type"
@@ -1980,7 +1980,7 @@ export function RegisterSchoolPage() {
                           </div>
 
                           <label
-                            className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#C8B8FF] dark:border-[#4B3D91] bg-[#EDE7FF] dark:bg-[#251D4A] px-4 py-2.5 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#DDD2FE] dark:hover:bg-[#3A2D75] ${
+                            className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#E4D8FD] dark:border-[#4B3D91] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#DDD2FE] dark:hover:bg-[#3A2D75] ${
                               isUploadingRegDoc ? "opacity-60 pointer-events-none" : ""
                             }`}
                           >
@@ -2012,17 +2012,17 @@ export function RegisterSchoolPage() {
                               return (
                                 <li
                                   key={doc.storageKey}
-                                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#D9DDF0] bg-white px-3.5 py-2.5 text-xs dark:border-[#2C3159] dark:bg-[#171B38]"
+                                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs dark:border-[#334155] dark:bg-[#171B38]"
                                 >
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                                       <FileText className="h-4 w-4" />
                                     </span>
                                     <div className="min-w-0">
-                                      <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                                      <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                                         {doc.documentLabel}
                                       </p>
-                                      <p className="text-[11px] font-medium text-[#4D5072] truncate dark:text-[#B4B9DA]">
+                                      <p className="text-[11px] font-medium text-[#475569] truncate dark:text-[#CBD5E1]">
                                         {doc.fileName} &middot; {sizeText}
                                       </p>
                                     </div>
@@ -2031,7 +2031,7 @@ export function RegisterSchoolPage() {
                                     type="button"
                                     aria-label={`Remove ${doc.fileName}`}
                                     onClick={() => handleRemoveRegDoc(doc.storageKey)}
-                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E6F5] text-[#4D5072] hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:border-[#2C3159] dark:text-[#B4B9DA] dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E6F5] text-[#475569] hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
                                   >
                                     <X className="h-3.5 w-3.5" />
                                   </button>
@@ -2043,7 +2043,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Form Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#DFE3F5] dark:border-[#2C3159]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-admin-btn"
                           type="submit"
@@ -2075,10 +2075,10 @@ export function RegisterSchoolPage() {
                       className="space-y-5"
                     >
                       <div>
-                        <h2 className="text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                        <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Administrator Details
                         </h2>
-                        <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                        <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                           Provide details of the main administrator who will manage this
                           school account.
                         </p>
@@ -2088,12 +2088,12 @@ export function RegisterSchoolPage() {
                         {/* Row 1: Full Name & Designation */}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Administrator Full Name{" "}
                               <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                             </Label>
                             <div className="relative">
-                              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                                 <User className="h-4 w-4" />
                               </span>
                               <Input
@@ -2108,12 +2108,12 @@ export function RegisterSchoolPage() {
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Designation / Role{" "}
                               <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                             </Label>
                             <div className="relative">
-                              <span className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                              <span className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                                 <Briefcase className="h-4 w-4" />
                               </span>
                               <Select
@@ -2134,12 +2134,12 @@ export function RegisterSchoolPage() {
                         {/* Row 2: Mobile Number & Email Address */}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Mobile Number{" "}
                               <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                             </Label>
-                            <div className="flex rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] shadow-xs focus-within:border-[#663CF6] dark:focus-within:border-[#9D7CFE] focus-within:ring-2 focus-within:ring-[#663CF6]/20 transition-all">
-                              <div className="border-r border-[#CAD0EB] dark:border-[#343A68] bg-[#F7F9FE] dark:bg-[#171B38] px-2.5 py-1 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] rounded-l-[10px] shrink-0 flex items-center">
+                            <div className="flex rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] shadow-xs focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-2 focus-within:ring-[#7A38E5]/20 transition-all">
+                              <div className="border-r border-[#CBD5E1] dark:border-[#334155] bg-[#F7F9FC] dark:bg-[#171B38] px-2.5 py-1 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] rounded-l-[10px] shrink-0 flex items-center">
                                 <CountryCodeSelect
                                   id="register-admin-country-code-select"
                                   value={adminCountryCode}
@@ -2159,21 +2159,21 @@ export function RegisterSchoolPage() {
                                   const cleaned = e.target.value.replace(/[^\d\s]/g, "");
                                   handlePhoneChange(`${adminCountryCode} ${cleaned}`.trim());
                                 }}
-                                className="w-full rounded-r-[10px] bg-transparent px-3 py-2 text-xs font-semibold text-[#1B1D45] dark:text-[#F3F5FF] placeholder:text-[#999BB2] dark:placeholder:text-[#7A81AC] focus:outline-none"
+                                className="w-full rounded-r-[10px] bg-transparent px-3 py-2 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC] placeholder:text-[#999BB2] dark:placeholder:text-[#7A81AC] focus:outline-none"
                               />
                             </div>
-                            <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
-                              <Info className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#B59CFF]" />
+                            <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
+                              <Info className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]" />
                               Mobile verification with OTP is required in the next step.
                             </p>
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Email Address <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
                             </Label>
                             <div className="relative">
-                              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                                 <Mail className="h-4 w-4" />
                               </span>
                               <Input
@@ -2187,23 +2187,23 @@ export function RegisterSchoolPage() {
                                 className="pl-9"
                               />
                             </div>
-                            <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
-                              <Info className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#B59CFF]" />
+                            <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
+                              <Info className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]" />
                               Email verification with OTP is required in the next step.
                             </p>
                           </div>
                         </div>
 
                         {/* Notice Card: Account Access */}
-                        <div className="flex items-start gap-3 rounded-[14px] border border-[#DCD3FC] dark:border-[#3B306E] bg-[#F5F1FE] dark:bg-[#221B44] p-4 text-[#202044] dark:text-[#F3F5FF]">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D8CBF9] dark:ring-[#3B306E]">
+                        <div className="flex items-start gap-3 rounded-[14px] border border-[#DCD3FC] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#221B44] p-4 text-[#1E293B] dark:text-[#F8FAFC]">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#D8CBF9] dark:ring-[#4C2C96]">
                             <Lock className="h-4 w-4" />
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Account Access
                             </h4>
-                            <p className="mt-0.5 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                            <p className="mt-0.5 text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                               Use your verified mobile number to sign in. You&apos;ll
                               receive an OTP at login.
                             </p>
@@ -2213,10 +2213,10 @@ export function RegisterSchoolPage() {
                         {/* Set a Password (Optional) */}
                         <div className="pt-2 space-y-3">
                           <div>
-                            <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Set a Password (Optional)
                             </h3>
-                            <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                            <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
                               Add a password if your institution prefers password-based
                               login in addition to mobile OTP.
                             </p>
@@ -2224,11 +2224,11 @@ export function RegisterSchoolPage() {
 
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
-                              <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Password
                               </Label>
                               <div className="relative">
-                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                                   <Lock className="h-4 w-4" />
                                 </span>
                                 <Input
@@ -2246,7 +2246,7 @@ export function RegisterSchoolPage() {
                                 <button
                                   type="button"
                                   onClick={() => setShowPassword(!showPassword)}
-                                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#666987] dark:text-[#AEB4D8] hover:text-[#08093B] dark:hover:text-white"
+                                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#666987] dark:text-[#AEB4D8] hover:text-[#0F172A] dark:hover:text-white"
                                   tabIndex={-1}
                                   aria-label={
                                     showPassword ? "Hide password" : "Show password"
@@ -2262,11 +2262,11 @@ export function RegisterSchoolPage() {
                             </div>
 
                             <div className="space-y-1.5">
-                              <Label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Confirm Password
                               </Label>
                               <div className="relative">
-                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#663CF6] dark:text-[#B59CFF]">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#7A38E5] dark:text-[#C4B5FD]">
                                   <Lock className="h-4 w-4" />
                                 </span>
                                 <Input
@@ -2289,7 +2289,7 @@ export function RegisterSchoolPage() {
                                   onClick={() =>
                                     setShowConfirmPassword(!showConfirmPassword)
                                   }
-                                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#666987] dark:text-[#AEB4D8] hover:text-[#08093B] dark:hover:text-white"
+                                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#666987] dark:text-[#AEB4D8] hover:text-[#0F172A] dark:hover:text-white"
                                   tabIndex={-1}
                                   aria-label={
                                     showConfirmPassword
@@ -2326,7 +2326,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 2 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#DFE3F5] dark:border-[#2C3159]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-verify-mobile-btn"
                           type="submit"
@@ -2361,32 +2361,32 @@ export function RegisterSchoolPage() {
                   {currentStep === 3 && (
                     <div className="space-y-5">
                       <div>
-                        <h2 className="text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                        <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Verify & Confirm
                         </h2>
-                        <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                        <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                           Verify both your mobile number and email address to activate your school account. Both verification steps are required.
                         </p>
                       </div>
 
                       {/* CARD 1: MOBILE NUMBER OTP VERIFICATION */}
-                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 sm:p-5 shadow-xs space-y-4">
+                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                               <Smartphone className="h-5 w-5" />
                             </div>
                             <div>
-                              <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Verify Mobile Number
                               </h3>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#4D5072] dark:text-[#B4B9DA]">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#475569] dark:text-[#CBD5E1]">
                                 <span>
                                   {mobileOtpSent
                                     ? "Enter the 6-digit OTP sent via SMS to"
                                     : "Click Send OTP to receive code at"}
                                 </span>
-                                <strong className="text-[#08093B] dark:text-[#F3F5FF] break-all">{admin.adminPhone}</strong>
+                                <strong className="text-[#0F172A] dark:text-[#F8FAFC] break-all">{admin.adminPhone}</strong>
                                 {!mobileVerified && (
                                   <button
                                     type="button"
@@ -2394,7 +2394,7 @@ export function RegisterSchoolPage() {
                                       setInlineNewPhone(admin.adminPhone);
                                       setIsChangingPhoneInStep3(!isChangingPhoneInStep3);
                                     }}
-                                    className="inline-flex items-center gap-1 font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline ml-1"
+                                    className="inline-flex items-center gap-1 font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline ml-1"
                                   >
                                     <Pencil className="h-3 w-3" />
                                     <span>{isChangingPhoneInStep3 ? "Cancel" : "Change"}</span>
@@ -2410,7 +2410,7 @@ export function RegisterSchoolPage() {
                                 <span>Verified</span>
                               </span>
                             ) : (
-                              <span className="rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] px-2.5 py-0.5 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF]">
+                              <span className="rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-2.5 py-0.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                 Required
                               </span>
                             )}
@@ -2431,7 +2431,7 @@ export function RegisterSchoolPage() {
                                     setInlineNewPhone(admin.adminPhone);
                                     setIsChangingPhoneInStep3(!isChangingPhoneInStep3);
                                   }}
-                                  className="font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                                  className="font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                                 >
                                   {isChangingPhoneInStep3 ? "Cancel" : "Change Mobile"}
                                 </button>
@@ -2451,7 +2451,7 @@ export function RegisterSchoolPage() {
                                   value={inlineNewPhone}
                                   onChange={(e) => setInlineNewPhone(e.target.value)}
                                   placeholder="+91 9876543210"
-                                  className="h-9 w-full sm:w-auto sm:min-w-[200px] flex-1 rounded-[8px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3 text-xs font-semibold text-[#08093B] dark:text-[#F3F5FF] focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none"
+                                  className="h-9 w-full sm:w-auto sm:min-w-[200px] flex-1 rounded-[8px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none"
                                 />
                                 <Button
                                   type="button"
@@ -2469,13 +2469,13 @@ export function RegisterSchoolPage() {
                           <div className="space-y-3.5">
                             {/* Inline Change Number for Unverified State */}
                             {isChangingPhoneInStep3 && (
-                              <div className="rounded-[10px] bg-[#F8F9FE] dark:bg-[#171B38] border border-[#CAD0EB] dark:border-[#343A68] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+                              <div className="rounded-[10px] bg-[#F8F9FE] dark:bg-[#171B38] border border-[#CBD5E1] dark:border-[#334155] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
                                 <input
                                   type="tel"
                                   value={inlineNewPhone}
                                   onChange={(e) => setInlineNewPhone(e.target.value)}
                                   placeholder="+91 9876543210"
-                                  className="h-9 w-full sm:w-auto sm:min-w-[200px] flex-1 rounded-[8px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3 text-xs font-semibold text-[#08093B] dark:text-[#F3F5FF] focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none"
+                                  className="h-9 w-full sm:w-auto sm:min-w-[200px] flex-1 rounded-[8px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none"
                                 />
                                 <div className="flex items-center gap-2">
                                   <Button
@@ -2490,7 +2490,7 @@ export function RegisterSchoolPage() {
                                   <button
                                     type="button"
                                     onClick={() => setIsChangingPhoneInStep3(false)}
-                                    className="px-2.5 py-1 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA] hover:text-[#08093B] dark:hover:text-white"
+                                    className="px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
                                   >
                                     Cancel
                                   </button>
@@ -2548,7 +2548,7 @@ export function RegisterSchoolPage() {
                                         document.getElementById(`mobile-otp-${nextIdx}`)?.focus();
                                       }
                                     }}
-                                    className="h-11 w-10 sm:h-12 sm:w-11 flex-1 min-w-0 max-w-[48px] rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] text-center text-lg font-black text-[#08093B] dark:text-[#F3F5FF] shadow-xs focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 transition-all"
+                                    className="h-11 w-10 sm:h-12 sm:w-11 flex-1 min-w-0 max-w-[48px] rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] text-center text-lg font-black text-[#0F172A] dark:text-[#F8FAFC] shadow-xs focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 transition-all"
                                   />
                                 ))}
                               </div>
@@ -2578,21 +2578,21 @@ export function RegisterSchoolPage() {
                                   type="button"
                                   onClick={() => handleSendMobileOtp()}
                                   disabled={isSendingMobileOtp || mobileResendTimer > 0}
-                                  className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3.5 py-2.5 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA] hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248] hover:border-[#B4BBE2] dark:hover:border-[#4B538F] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex-1 sm:flex-initial min-w-[130px]"
+                                  className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3.5 py-2.5 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248] hover:border-[#B4BBE2] dark:hover:border-[#4B538F] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex-1 sm:flex-initial min-w-[130px]"
                                 >
                                   {isSendingMobileOtp ? (
                                     <>
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Sending code...</span>
                                     </>
                                   ) : mobileResendTimer > 0 ? (
                                     <>
-                                      <Clock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Clock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Resend in {mobileResendTimer}s</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Send className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Send className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Resend Code</span>
                                     </>
                                   )}
@@ -2618,23 +2618,23 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* CARD 2: EMAIL ADDRESS OTP VERIFICATION */}
-                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 sm:p-5 shadow-xs space-y-4">
+                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#E0F2FE] dark:bg-[#132645] text-[#0284C7] dark:text-[#56C2FF]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFFAFF] dark:bg-[#0A2236] text-[#1FA2FF] dark:text-[#29D8F5]">
                               <Mail className="h-5 w-5" />
                             </div>
                             <div>
-                              <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Verify Email Address
                               </h3>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#4D5072] dark:text-[#B4B9DA]">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#475569] dark:text-[#CBD5E1]">
                                 <span>
                                   {emailOtpSent
                                     ? "Enter the 6-digit verification code sent to"
                                     : "Click Send OTP to receive code at"}
                                 </span>
-                                <strong className="text-[#08093B] dark:text-[#F3F5FF] break-all">{admin.adminEmail}</strong>
+                                <strong className="text-[#0F172A] dark:text-[#F8FAFC] break-all">{admin.adminEmail}</strong>
                                 {!emailVerified && (
                                   <button
                                     type="button"
@@ -2642,7 +2642,7 @@ export function RegisterSchoolPage() {
                                       setInlineNewEmail(admin.adminEmail);
                                       setIsChangingEmailInStep3(!isChangingEmailInStep3);
                                     }}
-                                    className="inline-flex items-center gap-1 font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline ml-1"
+                                    className="inline-flex items-center gap-1 font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline ml-1"
                                   >
                                     <Pencil className="h-3 w-3" />
                                     <span>{isChangingEmailInStep3 ? "Cancel" : "Change"}</span>
@@ -2658,7 +2658,7 @@ export function RegisterSchoolPage() {
                                 <span>Verified</span>
                               </span>
                             ) : (
-                              <span className="rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] px-2.5 py-0.5 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF]">
+                              <span className="rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-2.5 py-0.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                                 Required
                               </span>
                             )}
@@ -2679,7 +2679,7 @@ export function RegisterSchoolPage() {
                                     setInlineNewEmail(admin.adminEmail);
                                     setIsChangingEmailInStep3(!isChangingEmailInStep3);
                                   }}
-                                  className="font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                                  className="font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                                 >
                                   {isChangingEmailInStep3 ? "Cancel" : "Change Email"}
                                 </button>
@@ -2699,7 +2699,7 @@ export function RegisterSchoolPage() {
                                   value={inlineNewEmail}
                                   onChange={(e) => setInlineNewEmail(e.target.value)}
                                   placeholder="new.email@school.com"
-                                  className="h-9 w-full sm:w-auto sm:min-w-[220px] flex-1 rounded-[8px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3 text-xs font-semibold text-[#08093B] dark:text-[#F3F5FF] focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none"
+                                  className="h-9 w-full sm:w-auto sm:min-w-[220px] flex-1 rounded-[8px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none"
                                 />
                                 <Button
                                   type="button"
@@ -2717,13 +2717,13 @@ export function RegisterSchoolPage() {
                           <div className="space-y-3.5">
                             {/* Inline Change Email for Unverified State */}
                             {isChangingEmailInStep3 && (
-                              <div className="rounded-[10px] bg-[#F8F9FE] dark:bg-[#171B38] border border-[#CAD0EB] dark:border-[#343A68] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+                              <div className="rounded-[10px] bg-[#F8F9FE] dark:bg-[#171B38] border border-[#CBD5E1] dark:border-[#334155] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
                                 <input
                                   type="email"
                                   value={inlineNewEmail}
                                   onChange={(e) => setInlineNewEmail(e.target.value)}
                                   placeholder="new.email@school.com"
-                                  className="h-9 w-full sm:w-auto sm:min-w-[220px] flex-1 rounded-[8px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3 text-xs font-semibold text-[#08093B] dark:text-[#F3F5FF] focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none"
+                                  className="h-9 w-full sm:w-auto sm:min-w-[220px] flex-1 rounded-[8px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none"
                                 />
                                 <div className="flex items-center gap-2">
                                   <Button
@@ -2738,7 +2738,7 @@ export function RegisterSchoolPage() {
                                   <button
                                     type="button"
                                     onClick={() => setIsChangingEmailInStep3(false)}
-                                    className="px-2.5 py-1 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA] hover:text-[#08093B] dark:hover:text-white"
+                                    className="px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
                                   >
                                     Cancel
                                   </button>
@@ -2796,7 +2796,7 @@ export function RegisterSchoolPage() {
                                         document.getElementById(`email-otp-${nextIdx}`)?.focus();
                                       }
                                     }}
-                                    className="h-11 w-10 sm:h-12 sm:w-11 flex-1 min-w-0 max-w-[48px] rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] text-center text-lg font-black text-[#08093B] dark:text-[#F3F5FF] shadow-xs focus:border-[#663CF6] dark:focus:border-[#9D7CFE] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 transition-all"
+                                    className="h-11 w-10 sm:h-12 sm:w-11 flex-1 min-w-0 max-w-[48px] rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] text-center text-lg font-black text-[#0F172A] dark:text-[#F8FAFC] shadow-xs focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 transition-all"
                                   />
                                 ))}
                               </div>
@@ -2826,21 +2826,21 @@ export function RegisterSchoolPage() {
                                   type="button"
                                   onClick={() => handleSendEmailOtp()}
                                   disabled={isSendingEmailOtp || emailResendTimer > 0}
-                                  className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] bg-white dark:bg-[#141731] px-3.5 py-2.5 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA] hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248] hover:border-[#B4BBE2] dark:hover:border-[#4B538F] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex-1 sm:flex-initial min-w-[130px]"
+                                  className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3.5 py-2.5 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248] hover:border-[#B4BBE2] dark:hover:border-[#4B538F] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex-1 sm:flex-initial min-w-[130px]"
                                 >
                                   {isSendingEmailOtp ? (
                                     <>
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Sending code...</span>
                                     </>
                                   ) : emailResendTimer > 0 ? (
                                     <>
-                                      <Clock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Clock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Resend in {emailResendTimer}s</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Send className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                                      <Send className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                                       <span>Resend Code</span>
                                     </>
                                   )}
@@ -2870,14 +2870,14 @@ export function RegisterSchoolPage() {
                         className={`flex items-start gap-3 rounded-[14px] border p-4 ${
                           mobileVerified && emailVerified
                             ? "border-[#BBF7D0] dark:border-[#1B5742] bg-[#F0FDF4] dark:bg-[#0E261F] text-[#166534] dark:text-[#86EFAC]"
-                            : "border-[#BAE6FD] dark:border-[#1E4670] bg-[#F0F8FF] dark:bg-[#11203B] text-[#0369A1] dark:text-[#56C2FF]"
+                            : "border-[#CBEBFA] dark:border-[#164E63] bg-[#EFFAFF] dark:bg-[#11203B] text-[#0369A1] dark:text-[#29D8F5]"
                         }`}
                       >
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]">
                           {mobileVerified && emailVerified ? (
                             <CheckCircle2 className="h-5 w-5 text-[#16A34A] dark:text-[#4ADE80]" />
                           ) : (
-                            <Shield className="h-5 w-5 text-[#0284C7] dark:text-[#56C2FF]" />
+                            <Shield className="h-5 w-5 text-[#1FA2FF] dark:text-[#29D8F5]" />
                           )}
                         </div>
                         <div>
@@ -2895,7 +2895,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 3 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#DFE3F5] dark:border-[#2C3159]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-plan-btn"
                           type="button"
@@ -2926,32 +2926,32 @@ export function RegisterSchoolPage() {
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <div className="flex items-center gap-3 flex-wrap">
-                            <h2 className="text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-2xl">
+                            <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-2xl">
                               Select a Plan for Your School
                             </h2>
                             <button
                               type="button"
                               onClick={handleSkipPlan}
-                              className="text-xs font-bold text-[#663CF6] dark:text-[#B59CFF] hover:text-[#4F27E8] dark:hover:text-[#C4B5FD] hover:underline"
+                              className="text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:text-[#4666E5] dark:hover:text-[#C4B5FD] hover:underline"
                             >
                               Skip later &rarr;
                             </button>
                           </div>
-                          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA] sm:text-sm">
+                          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] sm:text-sm">
                             Choose the plan that best fits your school&apos;s size and needs.
                             You can upgrade anytime.
                           </p>
                         </div>
 
                         {/* Toggle Monthly / Yearly */}
-                        <div className="inline-flex items-center self-start sm:self-auto rounded-full bg-[#F1F3F9] dark:bg-[#1B1F40] p-1 border border-[#DFE3F5] dark:border-[#2C3159]">
+                        <div className="inline-flex items-center self-start sm:self-auto rounded-full bg-[#F1F3F9] dark:bg-[#1B1F40] p-1 border border-[#E2E8F0] dark:border-[#334155]">
                           <button
                             type="button"
                             onClick={() => setBillingCycle("monthly")}
                             className={`rounded-full px-3.5 py-1 text-xs font-bold transition-all ${
                               billingCycle === "monthly"
-                                ? "bg-[#663CF6] text-white shadow-xs"
-                                : "text-[#4D5072] dark:text-[#B4B9DA] hover:text-[#08093B] dark:hover:text-white"
+                                ? "bg-[#7A38E5] text-white shadow-xs"
+                                : "text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
                             }`}
                           >
                             Monthly
@@ -2961,8 +2961,8 @@ export function RegisterSchoolPage() {
                             onClick={() => setBillingCycle("yearly")}
                             className={`rounded-full px-3.5 py-1 text-xs font-bold transition-all flex items-center gap-1.5 ${
                               billingCycle === "yearly"
-                                ? "bg-[#663CF6] text-white shadow-xs"
-                                : "text-[#4D5072] dark:text-[#B4B9DA] hover:text-[#08093B] dark:hover:text-white"
+                                ? "bg-[#7A38E5] text-white shadow-xs"
+                                : "text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
                             }`}
                           >
                             <span>Yearly</span>
@@ -2991,15 +2991,15 @@ export function RegisterSchoolPage() {
                             <div
                               key={plan.id}
                               onClick={() => setSelectedPlan(plan.id)}
-                              className={`relative rounded-[20px] bg-white dark:bg-[#141731] p-5 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
+                              className={`relative rounded-[20px] bg-white dark:bg-[#0F172A] p-5 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
                                 isSelected
-                                  ? "border-[3.5px] border-[#663CF6] dark:border-[#8B5CF6] shadow-[0_16px_36px_rgba(102,60,246,0.16)] ring-4 ring-[#EDE7FF] dark:ring-[#663CF6]/35 scale-[1.01]"
-                                  : "border border-[#E6E8F5] dark:border-[#2A2F56] shadow-xs hover:border-[#8B5CF6]/50 dark:hover:border-[#A78BFA]/70"
+                                  ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_16px_36px_rgba(122, 56, 229,0.16)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.01]"
+                                  : "border border-[#E6E8F5] dark:border-[#2A2F56] shadow-xs hover:border-[#1FA2FF]/50 dark:hover:border-[#29D8F5]/70"
                               }`}
                             >
                               {/* Popular badge */}
                               {plan.popular && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-[#663CF6] px-3 py-0.5 text-[10px] sm:text-[11px] font-bold text-white shadow-sm">
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-[#7A38E5] px-3 py-0.5 text-[10px] sm:text-[11px] font-bold text-white shadow-sm">
                                   <Crown className="h-3 w-3" /> Most Popular
                                 </div>
                               )}
@@ -3017,7 +3017,7 @@ export function RegisterSchoolPage() {
                                 </div>
 
                                 {/* Plan Title & Tagline */}
-                                <h3 className="mt-3 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                                <h3 className="mt-3 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                   {plan.name}
                                 </h3>
                                 <p className="mt-0.5 text-[11px] text-[#666987] dark:text-[#AEB4D8] min-h-[32px]">
@@ -3027,7 +3027,7 @@ export function RegisterSchoolPage() {
                                 {/* Price */}
                                 <div className="mt-3 flex items-baseline">
                                   {plan.isCustomPricing ? (
-                                    <span className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                                    <span className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                       {plan.customPriceLabel || "Contact Us"}
                                     </span>
                                   ) : (
@@ -3035,8 +3035,8 @@ export function RegisterSchoolPage() {
                                       <span
                                         className={`text-2xl font-black ${
                                           plan.popular
-                                            ? "text-[#4F27E8] dark:text-[#C4B5FD]"
-                                            : "text-[#08093B] dark:text-[#F3F5FF]"
+                                            ? "text-[#4666E5] dark:text-[#C4B5FD]"
+                                            : "text-[#0F172A] dark:text-[#F8FAFC]"
                                         }`}
                                       >
                                         {formatRegisterRupees(
@@ -3052,7 +3052,7 @@ export function RegisterSchoolPage() {
                                 </div>
 
                                 {/* Features Checklist */}
-                                <div className="mt-5 space-y-2.5 text-xs text-[#202044] dark:text-[#F3F5FF]">
+                                <div className="mt-5 space-y-2.5 text-xs text-[#1E293B] dark:text-[#F8FAFC]">
                                   {plan.features.map((feat, idx) => (
                                     <div key={idx} className="flex items-start gap-2">
                                       <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
@@ -3068,7 +3068,7 @@ export function RegisterSchoolPage() {
                                   <button
                                     type="button"
                                     onClick={() => setSelectedPlan(plan.id)}
-                                    className="w-full rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/25 flex items-center justify-center gap-1.5 transition-all"
+                                    className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/25 flex items-center justify-center gap-1.5 transition-all"
                                   >
                                     <Check className="h-4 w-4" /> Selected
                                   </button>
@@ -3076,7 +3076,7 @@ export function RegisterSchoolPage() {
                                   <button
                                     type="button"
                                     onClick={() => setSelectedPlan(plan.id)}
-                                    className="w-full rounded-xl border border-[#8B5CF6] dark:border-[#9D7CFE] bg-white dark:bg-[#141731] py-2.5 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD] hover:bg-[#F2EEFD] dark:hover:bg-[#261E52] transition-colors"
+                                    className="w-full rounded-xl border border-[#1FA2FF] dark:border-[#1FA2FF] bg-white dark:bg-[#0F172A] py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] transition-colors"
                                   >
                                     Select Plan
                                   </button>
@@ -3088,17 +3088,17 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Coupon & Promotional Offer Code */}
-                      <div className="rounded-[14px] border border-[#E2E6F6] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 shadow-xs">
+                      <div className="rounded-[14px] border border-[#E2E6F6] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-start gap-2.5">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                               <Tag className="h-4 w-4" />
                             </div>
                             <div>
-                              <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                                 Have a Coupon or Offer Code?
                               </h4>
-                              <p className="text-[11px] text-[#4D5072] dark:text-[#B4B9DA]">
+                              <p className="text-[11px] text-[#475569] dark:text-[#CBD5E1]">
                                 Apply an institutional launch code or partner discount before
                                 completing setup.
                               </p>
@@ -3115,7 +3115,7 @@ export function RegisterSchoolPage() {
                                 if (couponError) setCouponError(null);
                               }}
                               placeholder="e.g. LAUNCH20"
-                              className="h-9 w-full sm:w-44 uppercase font-mono text-xs bg-[#F8F9FE] dark:bg-[#1A1F3D] border-[#D9DDF0] dark:border-[#343A68] text-[#08093B] dark:text-[#F3F5FF]"
+                              className="h-9 w-full sm:w-44 uppercase font-mono text-xs bg-[#F8F9FE] dark:bg-[#162036] border-[#E2E8F0] dark:border-[#334155] text-[#0F172A] dark:text-[#F8FAFC]"
                             />
                             <Button
                               id="apply-coupon-btn"
@@ -3124,7 +3124,7 @@ export function RegisterSchoolPage() {
                               variant="secondary"
                               onClick={() => void handleApplyCoupon()}
                               disabled={isValidatingCoupon || !couponInput.trim()}
-                              className="h-9 shrink-0 rounded-lg border border-[#8B5CF6] dark:border-[#9D7CFE] text-[#4F27E8] dark:text-[#C4B5FD] text-xs font-bold hover:bg-[#F2EEFD] dark:hover:bg-[#261E52]"
+                              className="h-9 shrink-0 rounded-lg border border-[#1FA2FF] dark:border-[#1FA2FF] text-[#4666E5] dark:text-[#C4B5FD] text-xs font-bold hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538]"
                             >
                               {isValidatingCoupon ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -3144,7 +3144,7 @@ export function RegisterSchoolPage() {
                               )),
                         ) && (
                           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F0F2FA] pt-2.5 dark:border-[#23284A]">
-                            <span className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                            <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                               Available Offers:
                             </span>
                             {activeCampaigns
@@ -3161,7 +3161,7 @@ export function RegisterSchoolPage() {
                                   key={cm.id}
                                   type="button"
                                   onClick={() => void handleApplyCoupon(cm.promoCode || undefined)}
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4FE] bg-[#F8F5FF] px-3 py-1 text-[11px] font-bold text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#42357D] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] bg-[#F8F5FF] px-3 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                                 >
                                   <span className="font-mono font-black">{cm.promoCode}</span>
                                   <span>· {cm.name}</span>
@@ -3217,10 +3217,10 @@ export function RegisterSchoolPage() {
                         <div className="flex items-start gap-2.5">
                           <Info className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA] mt-0.5" />
                           <div>
-                            <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Not sure which plan to choose?{" "}
                             </span>
-                            <span className="text-xs text-[#4D5072] dark:text-[#B4B9DA]">
+                            <span className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                               You can start with the Essential plan and upgrade later, or
                               contact our team for a Custom recommendation.
                             </span>
@@ -3230,22 +3230,22 @@ export function RegisterSchoolPage() {
                         <button
                           type="button"
                           onClick={() => alert("Our sales team will contact you shortly!")}
-                          className="flex items-center gap-1.5 rounded-lg border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-3.5 py-1.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-xs hover:bg-slate-50 dark:hover:bg-[#1D2145] shrink-0 transition-colors"
+                          className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3.5 py-1.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-xs hover:bg-slate-50 dark:hover:bg-[#1D2145] shrink-0 transition-colors"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                          <MessageSquare className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                           <span>Talk to Sales</span>
                         </button>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#DFE3F5] dark:border-[#2C3159]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <div className="flex items-center gap-3 w-full sm:w-auto order-1 sm:order-2">
                           <Button
                             id="skip-plan-btn"
                             type="button"
                             variant="secondary"
                             onClick={handleSkipPlan}
-                            className="w-full sm:w-auto rounded-[12px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-5 py-2.5 text-xs font-bold text-[#4D5072] dark:text-[#B4B9DA] hover:bg-[#F2EEFD] dark:hover:bg-[#261E52] hover:text-[#663CF6] dark:hover:text-[#C4B5FD] shadow-xs transition-colors"
+                            className="w-full sm:w-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] shadow-xs transition-colors"
                           >
                             Skip for Now
                           </Button>
@@ -3281,30 +3281,30 @@ export function RegisterSchoolPage() {
                   {currentStep === 5 && (
                     <div className="space-y-5">
                       <div>
-                        <h2 className="text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                        <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Review & Create
                         </h2>
-                        <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#B4B9DA]">
+                        <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                           Please review your information below before creating your school
                           account.
                         </p>
                       </div>
 
                       {/* Section 1: Institution Details */}
-                      <div className="rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-xs space-y-3.5">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3.5">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                               <Building2 className="h-4 w-4" />
                             </div>
-                            <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Institution Details
                             </h3>
                           </div>
                           <button
                             type="button"
                             onClick={() => goToStep(1)}
-                            className="flex items-center gap-1 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                            className="flex items-center gap-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                           >
                             <Pencil className="h-3 w-3" />
                             Edit
@@ -3313,40 +3313,40 @@ export function RegisterSchoolPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
                           {/* Left Column */}
-                          <div className="md:col-span-7 space-y-2 text-[#4D5072] dark:text-[#B4B9DA]">
+                          <div className="md:col-span-7 space-y-2 text-[#475569] dark:text-[#CBD5E1]">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>School / Institution Name</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.name}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>School Type / Category</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.category}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>Board / Affiliation</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.affiliationBoard}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>Govt. Registration No</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.govtRegistrationNo || "Not provided"}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>U-DISE Code</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold font-mono">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold font-mono">
                                 {institution.udiseCode || "Not provided"}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>Uploaded Documents</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.registrationDocuments.length > 0
                                   ? `${institution.registrationDocuments.length} file(s)`
                                   : "None attached"}
@@ -3354,23 +3354,23 @@ export function RegisterSchoolPage() {
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>Contact Phone (School)</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.contactPhone}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
                               <span>Website</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold truncate max-w-[200px]">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-[200px]">
                                 {institution.website || "Not provided"}
                               </strong>
                             </div>
                           </div>
 
                           {/* Right Column: Address, Country, Logo */}
-                          <div className="md:col-span-5 space-y-2 text-[#4D5072] dark:text-[#B4B9DA]">
+                          <div className="md:col-span-5 space-y-2 text-[#475569] dark:text-[#CBD5E1]">
                             <div>
                               <span>Address</span>
-                              <p className="mt-0.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] leading-relaxed">
+                              <p className="mt-0.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-relaxed">
                                 {institution.addressLine}, {institution.locality},{" "}
                                 {institution.city}, {institution.state} –{" "}
                                 {institution.pinCode}, {institution.country}
@@ -3378,13 +3378,13 @@ export function RegisterSchoolPage() {
                             </div>
                             <div className="flex justify-between items-center pt-1">
                               <span>Country</span>
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.country}
                               </strong>
                             </div>
                             <div className="pt-1 flex items-center justify-between">
                               <span>School Logo</span>
-                              <div className="flex h-16 w-20 flex-col items-center justify-center rounded-[10px] border border-[#CAD0EB] dark:border-[#343A68] bg-[#F7F9FE] dark:bg-[#171B38] p-1 text-center shadow-xs">
+                              <div className="flex h-16 w-20 flex-col items-center justify-center rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-[#F7F9FC] dark:bg-[#171B38] p-1 text-center shadow-xs">
                                 {institution.logoUrl ? (
                                   /* eslint-disable-next-line @next/next/no-img-element */
                                   <img
@@ -3394,10 +3394,10 @@ export function RegisterSchoolPage() {
                                   />
                                 ) : (
                                   <div className="flex flex-col items-center">
-                                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EBF3FF] dark:bg-[#142542] text-[#1683E8] dark:text-[#56C2FF]">
+                                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EBF3FF] dark:bg-[#142542] text-[#1683E8] dark:text-[#29D8F5]">
                                       <GraduationCap className="h-3.5 w-3.5" />
                                     </div>
-                                    <span className="mt-0.5 text-[7px] font-black uppercase tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                                    <span className="mt-0.5 text-[7px] font-black uppercase tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                                       {institution.name ? institution.name.slice(0, 10).toUpperCase() : "SCHOLONIX"}
                                     </span>
                                     <span className="text-[5px] font-bold text-[#666987] dark:text-[#AEB4D8]">
@@ -3412,20 +3412,20 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 2: Administrator Details */}
-                      <div className="rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-xs space-y-3.5">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3.5">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                               <User className="h-4 w-4" />
                             </div>
-                            <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Administrator Details
                             </h3>
                           </div>
                           <button
                             type="button"
                             onClick={() => goToStep(2)}
-                            className="flex items-center gap-1 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                            className="flex items-center gap-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                           >
                             <Pencil className="h-3 w-3" />
                             Edit
@@ -3434,17 +3434,17 @@ export function RegisterSchoolPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                           <div className="flex justify-between items-center">
-                            <span className="text-[#4D5072] dark:text-[#B4B9DA]">
+                            <span className="text-[#475569] dark:text-[#CBD5E1]">
                               Administrator Full Name
                             </span>
-                            <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                            <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                               {admin.adminName}
                             </strong>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-[#4D5072] dark:text-[#B4B9DA]">Mobile Number</span>
+                            <span className="text-[#475569] dark:text-[#CBD5E1]">Mobile Number</span>
                             <div className="flex items-center gap-1.5">
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {admin.adminPhone}
                               </strong>
                               {mobileVerified ? (
@@ -3463,15 +3463,15 @@ export function RegisterSchoolPage() {
                             </div>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-[#4D5072] dark:text-[#B4B9DA]">Designation / Role</span>
-                            <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold">
+                            <span className="text-[#475569] dark:text-[#CBD5E1]">Designation / Role</span>
+                            <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                               {admin.designation}
                             </strong>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-[#4D5072] dark:text-[#B4B9DA]">Email Address</span>
+                            <span className="text-[#475569] dark:text-[#CBD5E1]">Email Address</span>
                             <div className="flex items-center gap-1.5">
-                              <strong className="text-[#08093B] dark:text-[#F3F5FF] font-bold truncate max-w-[150px]">
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-[150px]">
                                 {admin.adminEmail || "Not provided"}
                               </strong>
                               {emailVerified ? (
@@ -3493,20 +3493,20 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 3: Selected Plan */}
-                      <div className="rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-xs space-y-3">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                               <Crown className="h-4 w-4" />
                             </div>
-                            <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               Selected Plan
                             </h3>
                           </div>
                           <button
                             type="button"
                             onClick={() => goToStep(4)}
-                            className="flex items-center gap-1 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF] hover:underline"
+                            className="flex items-center gap-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
                           >
                             <Pencil className="h-3 w-3" /> {isPlanSkipped ? "Choose Plan" : "Edit"}
                           </button>
@@ -3515,13 +3515,13 @@ export function RegisterSchoolPage() {
                         {isPlanSkipped ? (
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-[#F8F7FE] dark:bg-[#171B38] p-3.5 text-xs gap-2">
                             <div>
-                              <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] text-sm">
+                              <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] text-sm">
                                 {planSettings.defaultTrialDays}-Day Free Trial
                               </span>
-                              <span className="ml-2.5 text-[10px] font-bold text-[#663CF6] dark:text-[#B59CFF] bg-[#EDE7FF] dark:bg-[#251D4A] px-2 py-0.5 rounded-full">
+                              <span className="ml-2.5 text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD] bg-[#F6F2FF] dark:bg-[#1D1538] px-2 py-0.5 rounded-full">
                                 Plan Selection Skipped
                               </span>
-                              <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#B4B9DA]">
+                              <p className="mt-1 text-[11px] text-[#475569] dark:text-[#CBD5E1]">
                                 You can choose a paid plan later anytime from your school settings.
                               </p>
                             </div>
@@ -3530,7 +3530,7 @@ export function RegisterSchoolPage() {
                               variant="secondary"
                               size="sm"
                               onClick={() => goToStep(4)}
-                              className="rounded-lg border border-[#8B5CF6] dark:border-[#9D7CFE] text-[#663CF6] dark:text-[#B59CFF] text-xs font-bold hover:bg-[#F2EEFD] dark:hover:bg-[#261E52] shrink-0"
+                              className="rounded-lg border border-[#1FA2FF] dark:border-[#1FA2FF] text-[#7A38E5] dark:text-[#C4B5FD] text-xs font-bold hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] shrink-0"
                             >
                               Select Plan Now
                             </Button>
@@ -3548,7 +3548,7 @@ export function RegisterSchoolPage() {
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between rounded-xl bg-[#F8F7FE] dark:bg-[#171B38] p-3.5 text-xs">
                                   <div>
-                                    <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] text-sm">
+                                    <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] text-sm">
                                       {activeCard ? activeCard.name : selectedPlan} Plan
                                     </span>
                                     <span className="ml-2.5 text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80] bg-[#DCFCE7] dark:bg-[#0F2C24] px-2 py-0.5 rounded-full">
@@ -3557,7 +3557,7 @@ export function RegisterSchoolPage() {
                                         : "Billed Monthly"}
                                     </span>
                                   </div>
-                                  <span className="text-sm font-black text-[#4F27E8] dark:text-[#C4B5FD]">
+                                  <span className="text-sm font-black text-[#4666E5] dark:text-[#C4B5FD]">
                                     {activeCard?.isCustomPricing
                                       ? activeCard.customPriceLabel || "Contact Us"
                                       : `${formatRegisterRupees(monthlyEquiv, planSettings.currencySymbol)}/mo`}
@@ -3593,9 +3593,9 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 4: Verification Status */}
-                      <div className="flex items-center justify-between flex-wrap gap-2 rounded-[14px] border border-[#D4C4FE] dark:border-[#42357D] bg-[#F8F6FE] dark:bg-[#191C3B] px-4 py-3 text-xs">
-                        <span className="flex items-center gap-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                          <Shield className="h-4 w-4 text-[#663CF6] dark:text-[#B59CFF]" />
+                      <div className="flex items-center justify-between flex-wrap gap-2 rounded-[14px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F8F6FE] dark:bg-[#162036] px-4 py-3 text-xs">
+                        <span className="flex items-center gap-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                          <Shield className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                           Verification Status
                         </span>
                         <div className="flex items-center flex-wrap gap-2">
@@ -3629,36 +3629,36 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 4: Terms and Consent */}
-                      <div className="rounded-[16px] border border-[#D9DDF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-xs space-y-3">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3">
                         <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2FA] dark:border-[#23284A]">
-                          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                             <FileText className="h-4 w-4" />
                           </div>
-                          <h3 className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             Terms and Consent
                           </h3>
                         </div>
 
-                        <div className="space-y-2 pt-1 text-xs text-[#4D5072] dark:text-[#B4B9DA]">
+                        <div className="space-y-2 pt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
                           <label className="flex items-start gap-2.5 cursor-pointer">
                             <input
                               type="checkbox"
                               checked={agreeTerms}
                               onChange={(e) => setAgreeTerms(e.target.checked)}
-                              className="mt-0.5 rounded border-[#CAD0EB] dark:border-[#343A68] text-[#663CF6] dark:text-[#B59CFF] focus:ring-[#663CF6]/30 accent-[#663CF6]"
+                              className="mt-0.5 rounded border-[#CBD5E1] dark:border-[#334155] text-[#7A38E5] dark:text-[#C4B5FD] focus:ring-[#7A38E5]/30 accent-[#7A38E5]"
                             />
                             <span>
                               I agree to the{" "}
                               <a
                                 href="#terms"
-                                className="font-bold text-[#663CF6] dark:text-[#B59CFF] underline"
+                                className="font-bold text-[#7A38E5] dark:text-[#C4B5FD] underline"
                               >
                                 Terms of Service
                               </a>{" "}
                               and{" "}
                               <a
                                 href="#privacy"
-                                className="font-bold text-[#663CF6] dark:text-[#B59CFF] underline"
+                                className="font-bold text-[#7A38E5] dark:text-[#C4B5FD] underline"
                               >
                                 Privacy Policy
                               </a>
@@ -3671,7 +3671,7 @@ export function RegisterSchoolPage() {
                               type="checkbox"
                               checked={receiveUpdates}
                               onChange={(e) => setReceiveUpdates(e.target.checked)}
-                              className="mt-0.5 rounded border-[#CAD0EB] dark:border-[#343A68] text-[#663CF6] dark:text-[#B59CFF] focus:ring-[#663CF6]/30 accent-[#663CF6]"
+                              className="mt-0.5 rounded border-[#CBD5E1] dark:border-[#334155] text-[#7A38E5] dark:text-[#C4B5FD] focus:ring-[#7A38E5]/30 accent-[#7A38E5]"
                             />
                             <span>
                               I&apos;d like to receive product updates and helpful
@@ -3682,7 +3682,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 4 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#DFE3F5] dark:border-[#2C3159]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="final-create-school-btn"
                           type="button"
@@ -3719,45 +3719,45 @@ export function RegisterSchoolPage() {
 
             {/* Value Proposition: Placed at the bottom of the Registration Form on mobile to avoid distracting users (Only on Steps 1, 2, 3) */}
             {currentStep < 4 && (
-              <div className="block lg:hidden rounded-[16px] border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)]">
+              <div className="block lg:hidden rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)]">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                       <CheckCircle2 className="h-4.5 w-4.5" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Your own secure school workspace
                       </h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                         Manage students, staff, academics, fees and more
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                       <Users className="h-4.5 w-4.5" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Multi-user access for your team
                       </h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                         Admin, teachers and other staff with role-based access
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] ring-1 ring-[#D4C4FE] dark:ring-[#42357D] shadow-xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
                       <Zap className="h-4.5 w-4.5" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Quick and easy setup
                       </h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                         Get started in minutes and configure your school in the onboarding
                         wizard
                       </p>
@@ -3772,12 +3772,12 @@ export function RegisterSchoolPage() {
           {currentStep < 4 && (
             <div className="space-y-5 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               {/* Card 1: What Happens Next? */}
-              <div className="rounded-[16px] border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-5 shadow-[0_8px_24px_rgba(24,18,77,0.08)]">
+              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Flag className="h-4 w-4" />
                   </div>
-                  <h3 className="text-base font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     What Happens Next?
                   </h3>
                 </div>
@@ -3792,10 +3792,10 @@ export function RegisterSchoolPage() {
                         <span
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                             isCompleted
-                              ? "bg-[#663CF6] text-white shadow-xs"
+                              ? "bg-[#7A38E5] text-white shadow-xs"
                               : isCurrent
-                                ? "bg-[#663CF6] text-white ring-2 ring-[#EDE7FF] dark:ring-[#663CF6]/35 shadow-xs"
-                                : "bg-[#ECEEF7] dark:bg-[#232748] text-[#4D5072] dark:text-[#B4B9DA]"
+                                ? "bg-[#7A38E5] text-white ring-2 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 shadow-xs"
+                                : "bg-[#ECEEF7] dark:bg-[#232748] text-[#475569] dark:text-[#CBD5E1]"
                           }`}
                         >
                           {isCompleted ? <Check className="h-3.5 w-3.5" /> : item.step}
@@ -3803,12 +3803,12 @@ export function RegisterSchoolPage() {
                         <div>
                           <h4
                             className={`text-xs font-bold ${
-                              isCurrent || isCompleted ? "text-[#08093B] dark:text-[#F3F5FF]" : "text-[#4D5072] dark:text-[#B4B9DA]"
+                              isCurrent || isCompleted ? "text-[#0F172A] dark:text-[#F8FAFC]" : "text-[#475569] dark:text-[#CBD5E1]"
                             }`}
                           >
                             {item.title}
                           </h4>
-                          <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                          <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                             {item.desc}
                           </p>
                         </div>
@@ -3819,14 +3819,14 @@ export function RegisterSchoolPage() {
               </div>
 
               {/* Card 2: Your data is secure */}
-              <div className="rounded-[16px] border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-4 shadow-[0_8px_24px_rgba(24,18,77,0.08)]">
+              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
                   <div>
-                    <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       Your data is secure
                     </h4>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#B4B9DA]">
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                       We keep your information safe and use it only to set up and operate
                       your school&apos;s workspace.
                     </p>
@@ -3839,20 +3839,20 @@ export function RegisterSchoolPage() {
       </main>
 
       {/* 3. PAGE FOOTER */}
-      <footer className="border-t border-[#D6DBF0]/70 dark:border-[#2C3159]/80 bg-white/70 dark:bg-[#1A1E3E]/80 py-6 mt-12 backdrop-blur-xs">
+      <footer className="border-t border-[#E2E8F0]/70 dark:border-[#334155]/80 bg-white/70 dark:bg-[#1A1E3E]/80 py-6 mt-12 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs font-semibold text-[#666987] dark:text-[#AEB4D8] sm:flex-row sm:px-6 lg:px-8">
           <p>&copy; {new Date().getFullYear()} ScholoNix. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/#features" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] transition-colors">
+            <Link href="/#features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors">
               Features
             </Link>
-            <Link href="/#pricing" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] transition-colors">
+            <Link href="/#pricing" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors">
               Pricing
             </Link>
-            <Link href="/#for-schools" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] transition-colors">
+            <Link href="/#for-schools" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors">
               For Schools
             </Link>
-            <Link href="/#contact" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] transition-colors">
+            <Link href="/#contact" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors">
               Support
             </Link>
           </div>
@@ -3867,15 +3867,15 @@ export function RegisterSchoolPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="success-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#08093B]/40 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0F172A]/40 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/80 dark:border-[#2C3159] bg-white dark:bg-[#141731] p-7 sm:p-9 shadow-[0_24px_60px_-15px_rgba(8,9,59,0.25)] text-center animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/80 dark:border-[#334155] bg-white dark:bg-[#0F172A] p-7 sm:p-9 shadow-[0_24px_60px_-15px_rgba(8,9,59,0.25)] text-center animate-in zoom-in-95 duration-200">
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setRegistrationSuccess(null)}
               aria-label="Close modal"
-              className="absolute top-5 right-5 sm:top-6 sm:right-6 flex h-8 w-8 items-center justify-center rounded-full text-[#666987] dark:text-[#AEB4D8] hover:bg-[#F1F2F7] dark:hover:bg-[#232748] hover:text-[#08093B] dark:hover:text-white transition-colors"
+              className="absolute top-5 right-5 sm:top-6 sm:right-6 flex h-8 w-8 items-center justify-center rounded-full text-[#666987] dark:text-[#AEB4D8] hover:bg-[#F7F9FC] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white transition-colors"
             >
               <X className="h-5 w-5 stroke-[2.2]" />
             </button>
@@ -3895,7 +3895,7 @@ export function RegisterSchoolPage() {
                   width="5"
                   height="11"
                   rx="2.5"
-                  fill="#8B5CF6"
+                  fill="#1FA2FF"
                   transform="rotate(-35 28 30)"
                 />
                 <circle cx="20" cy="56" r="3" fill="#06B6D4" />
@@ -3917,7 +3917,7 @@ export function RegisterSchoolPage() {
                   fill="#F59E0B"
                   transform="rotate(-15 22 72)"
                 />
-                <circle cx="42" cy="86" r="2.5" fill="#8B5CF6" />
+                <circle cx="42" cy="86" r="2.5" fill="#1FA2FF" />
 
                 {/* Right side confetti */}
                 <rect
@@ -3926,7 +3926,7 @@ export function RegisterSchoolPage() {
                   width="5"
                   height="11"
                   rx="2.5"
-                  fill="#663CF6"
+                  fill="#7A38E5"
                   transform="rotate(35 138 26)"
                 />
                 <circle cx="150" cy="46" r="3" fill="#06B6D4" />
@@ -3948,7 +3948,7 @@ export function RegisterSchoolPage() {
                   fill="#EC4899"
                   transform="rotate(30 140 64)"
                 />
-                <circle cx="134" cy="84" r="2.5" fill="#8B5CF6" />
+                <circle cx="134" cy="84" r="2.5" fill="#1FA2FF" />
               </svg>
 
               {/* Outer halo */}
@@ -3963,26 +3963,26 @@ export function RegisterSchoolPage() {
             {/* Headline */}
             <h2
               id="success-modal-title"
-              className="mt-5 text-center text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-[28px]"
+              className="mt-5 text-center text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[28px]"
             >
               School Account Created Successfully!
             </h2>
 
             {/* Subtitle */}
-            <p className="mt-2 text-center text-sm font-medium leading-relaxed text-[#4D5072] dark:text-[#B4B9DA] sm:text-base">
+            <p className="mt-2 text-center text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-base">
               {registrationSuccess.schoolName || institution.name} has been registered on
               <br className="hidden sm:inline" /> ScholoNix.
             </p>
 
             {/* Unique School ID & Unique Login URL */}
-            <div className="mt-5 space-y-2.5 rounded-2xl border border-[#DDD6FE] bg-[#FAF8FE] p-4 text-left dark:border-[#372E66] dark:bg-[#10142C]">
+            <div className="mt-5 space-y-2.5 rounded-2xl border border-[#E4D8FD] bg-[#F6F2FF] p-4 text-left dark:border-[#372E66] dark:bg-[#0B1222]">
               {registrationSuccess.uniqueId && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
                       Unique School ID
                     </p>
-                    <p className="text-sm font-black tracking-wide text-[#08093B] dark:text-[#F3F5FF] font-mono">
+                    <p className="text-sm font-black tracking-wide text-[#0F172A] dark:text-[#F8FAFC] font-mono">
                       {registrationSuccess.uniqueId}
                     </p>
                   </div>
@@ -3993,7 +3993,7 @@ export function RegisterSchoolPage() {
                       setCopiedField("uniqueId");
                       setTimeout(() => setCopiedField(null), 2000);
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                   >
                     <Copy className="h-3 w-3" />
                     <span>{copiedField === "uniqueId" ? "Copied" : "Copy ID"}</span>
@@ -4001,12 +4001,12 @@ export function RegisterSchoolPage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-2 border-t border-[#EAE6FD] pt-2.5 dark:border-[#272B4D]">
+              <div className="flex items-center justify-between gap-2 border-t border-[#EAE6FD] pt-2.5 dark:border-[#1E293B]">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
                     Unique Portal Login URL
                   </p>
-                  <p className="truncate text-xs font-semibold text-[#4D5072] dark:text-[#C5CCF0] font-mono">
+                  <p className="truncate text-xs font-semibold text-[#475569] dark:text-[#E2E8F0] font-mono">
                     /{registrationSuccess.slug}/login
                   </p>
                 </div>
@@ -4020,7 +4020,7 @@ export function RegisterSchoolPage() {
                     setCopiedField("loginUrl");
                     setTimeout(() => setCopiedField(null), 2000);
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   <Copy className="h-3 w-3" />
                   <span>{copiedField === "loginUrl" ? "Copied" : "Copy URL"}</span>
@@ -4029,34 +4029,34 @@ export function RegisterSchoolPage() {
             </div>
 
             {/* 3-Feature Card Container */}
-            <div className="mt-7 rounded-2xl border border-[#EAE6FD] dark:border-[#372E66] bg-[#F7F6FE] dark:bg-[#191C3B] p-4 sm:p-5">
+            <div className="mt-7 rounded-2xl border border-[#EAE6FD] dark:border-[#372E66] bg-[#F7F6FE] dark:bg-[#162036] p-4 sm:p-5">
               <div className="grid grid-cols-3 divide-x divide-[#E5E0FA] dark:divide-[#2A2F56]">
                 {/* Feature 1 */}
                 <div className="flex flex-col items-center px-1 text-center sm:px-3">
-                  <div className="flex h-10 w-10 items-center justify-center text-[#663CF6] dark:text-[#B59CFF]">
+                  <div className="flex h-10 w-10 items-center justify-center text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Building2 className="h-6 w-6 stroke-[2]" />
                   </div>
-                  <span className="mt-1 block max-w-[110px] text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-[13px]">
+                  <span className="mt-1 block max-w-[110px] text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[13px]">
                     School Account Created
                   </span>
                 </div>
 
                 {/* Feature 2 */}
                 <div className="flex flex-col items-center px-1 text-center sm:px-3">
-                  <div className="flex h-10 w-10 items-center justify-center text-[#663CF6] dark:text-[#B59CFF]">
+                  <div className="flex h-10 w-10 items-center justify-center text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Rocket className="h-6 w-6 stroke-[2]" />
                   </div>
-                  <span className="mt-1 block max-w-[110px] text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-[13px]">
+                  <span className="mt-1 block max-w-[110px] text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[13px]">
                     Onboarding Wizard Ready
                   </span>
                 </div>
 
                 {/* Feature 3 */}
                 <div className="flex flex-col items-center px-1 text-center sm:px-3">
-                  <div className="flex h-10 w-10 items-center justify-center text-[#663CF6] dark:text-[#B59CFF]">
+                  <div className="flex h-10 w-10 items-center justify-center text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Monitor className="h-6 w-6 stroke-[2]" />
                   </div>
-                  <span className="mt-1 block max-w-[120px] text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-[13px]">
+                  <span className="mt-1 block max-w-[120px] text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[13px]">
                     Access Your School Web Panel
                   </span>
                 </div>
@@ -4067,7 +4067,7 @@ export function RegisterSchoolPage() {
             <div className="mt-7 flex flex-col items-center">
               <Link
                 href={`/${registrationSuccess.slug || "workspace"}` as Route}
-                className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(102,60,246,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(122, 56, 229,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
               >
                 <span>Go to Dashboard</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />
@@ -4093,9 +4093,9 @@ export function RegisterSchoolPage() {
                     x2="100%"
                     y2="100%"
                   >
-                    <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.3" />
-                    <stop offset="50%" stopColor="#663CF6" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.25" />
+                    <stop offset="0%" stopColor="#1FA2FF" stopOpacity="0.3" />
+                    <stop offset="50%" stopColor="#7A38E5" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#29D8F5" stopOpacity="0.25" />
                   </linearGradient>
                 </defs>
               </svg>

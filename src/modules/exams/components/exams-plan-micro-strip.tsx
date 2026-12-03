@@ -54,18 +54,18 @@ export function ExamsPlanMicroStrip({
   return (
     <section
       aria-label="Starter Plan Examinations & Results Core Capabilities"
-      className="rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-white via-[#FAF8FF] to-[#F3F6FF] p-4 shadow-xs dark:border-[#272B4D] dark:from-[#141731] dark:via-[#171A38] dark:to-[#121631]"
+      className="rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-white via-[#F6F2FF] to-[#F3F6FF] p-4 shadow-xs dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#0F172A] dark:to-[#121631]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E8F5] dark:border-[#242848]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F7F9FC] dark:border-[#242848]">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Award className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Examinations &amp; Results &ndash; Core
             </p>
-            <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
               {planTier} Plan Module &middot; Exam Scheduling, Marks Validation, Grading Scale &amp; Report Cards
             </p>
           </div>
@@ -83,14 +83,14 @@ export function ExamsPlanMicroStrip({
               key={p.id}
               type="button"
               onClick={() => onSelectTab(p.id)}
-              className="flex items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-white/90 px-3 py-2 text-left transition hover:border-[#663CF6]/50 hover:bg-[#FAF8FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] dark:border-[#272B4D] dark:bg-[#10132C] dark:hover:border-[#8B5CF6]/60 dark:hover:bg-[#1A1D3D]"
+              className="flex items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-white/90 px-3 py-2 text-left transition hover:border-[#7A38E5]/50 hover:bg-[#F6F2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]/60 dark:hover:bg-[#1A1D3D]"
             >
-              <Icon className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+              <Icon className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="truncate text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {p.title}
                 </p>
-                <p className="truncate text-[10px] font-medium text-[#5E638B] dark:text-[#98A0CA]">
+                <p className="truncate text-[10px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   {p.meta}
                 </p>
               </div>

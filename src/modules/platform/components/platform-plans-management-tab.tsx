@@ -71,13 +71,13 @@ export type PlansSubView =
   | "settings";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SELECT_CLS =
-  "rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#1B1D45] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]";
+  "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
 
 const AVATAR_TONES = [
   "from-violet-500 to-indigo-600",
@@ -747,12 +747,12 @@ export function PlatformPlansManagementTab({
         <div>
           <nav
             aria-label="Breadcrumb"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
           >
             <button
               type="button"
               onClick={() => onNavigateTab("overview")}
-              className="inline-flex items-center gap-1 hover:text-[#663CF6] cursor-pointer dark:hover:text-[#CBB8FF]"
+              className="inline-flex items-center gap-1 hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#D8C8FE]"
             >
               <Home className="h-3.5 w-3.5" />
               <span>Home</span>
@@ -761,17 +761,17 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={() => selectSubView("plans")}
-              className="hover:text-[#663CF6] cursor-pointer dark:hover:text-[#CBB8FF]"
+              className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#D8C8FE]"
             >
               Plans &amp; Billing
             </button>
             <span aria-hidden="true">&gt;</span>
-            <span className="font-bold text-[#663CF6] dark:text-[#CBB8FF]">{pageMeta.crumb}</span>
+            <span className="font-bold text-[#7A38E5] dark:text-[#D8C8FE]">{pageMeta.crumb}</span>
           </nav>
-          <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             {pageMeta.title}
           </h2>
-          <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             {pageMeta.subtitle}
           </p>
         </div>
@@ -781,9 +781,9 @@ export function PlatformPlansManagementTab({
             href="/pricing"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
-            <Globe className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+            <Globe className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
             <span>Preview Website Pricing</span>
             <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
@@ -791,9 +791,9 @@ export function PlatformPlansManagementTab({
           <button
             type="button"
             onClick={() => selectSubView("settings")}
-            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
-            <Settings className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+            <Settings className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
             <span>Plan Settings</span>
           </button>
 
@@ -801,7 +801,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={() => setAssignModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add Subscription</span>
@@ -810,7 +810,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={() => setInvModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Generate Invoice</span>
@@ -819,7 +819,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={openCreatePlanModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Create New Plan</span>
@@ -832,21 +832,21 @@ export function PlatformPlansManagementTab({
       {subView === "invoices" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <FileText className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Invoices</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.totalInvoices}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Invoices</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.totalInvoices}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <TrendingUp className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Billed Amount</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Billed Amount</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInrFromPaise(metrics.totalBilledPaise)}
               </p>
             </div>
@@ -856,8 +856,8 @@ export function PlatformPlansManagementTab({
               <CheckCircle2 className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Paid</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Paid</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInrFromPaise(metrics.totalPaidPaise)}
               </p>
             </div>
@@ -867,8 +867,8 @@ export function PlatformPlansManagementTab({
               <Hourglass className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Pending Amount</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Pending Amount</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInrFromPaise(metrics.pendingPaise)}
               </p>
             </div>
@@ -877,21 +877,21 @@ export function PlatformPlansManagementTab({
       ) : subView === "payments" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Layers className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Transactions</p>
-              <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.totalInvoices}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Transactions</p>
+              <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.totalInvoices}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <CreditCard className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Amount Paid</p>
-              <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Amount Paid</p>
+              <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInrFromPaise(metrics.totalPaidPaise)}
               </p>
             </div>
@@ -901,8 +901,8 @@ export function PlatformPlansManagementTab({
               <ThumbsUp className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Successful Payments</p>
-              <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.paidCount}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Successful Payments</p>
+              <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.paidCount}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -910,8 +910,8 @@ export function PlatformPlansManagementTab({
               <Hourglass className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Pending Payments</p>
-              <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.pendingCount}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Pending Payments</p>
+              <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.pendingCount}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -919,8 +919,8 @@ export function PlatformPlansManagementTab({
               <XCircle className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Overdue / Void</p>
-              <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.overdueOrVoidCount}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Overdue / Void</p>
+              <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.overdueOrVoidCount}</p>
             </div>
           </div>
         </div>
@@ -942,12 +942,12 @@ export function PlatformPlansManagementTab({
             return (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Megaphone className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Campaigns</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{campaigns.length}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Campaigns</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{campaigns.length}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
@@ -955,8 +955,8 @@ export function PlatformPlansManagementTab({
                     <CheckCircle2 className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Active Campaigns</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{activeCount}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Active Campaigns</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{activeCount}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
@@ -964,8 +964,8 @@ export function PlatformPlansManagementTab({
                     <Calendar className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Scheduled</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{scheduledCount}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Scheduled</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{scheduledCount}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
@@ -973,17 +973,17 @@ export function PlatformPlansManagementTab({
                     <ThumbsUp className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Completed</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{completedCount}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Completed</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{completedCount}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Users className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Participation</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{totalParticipation}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Participation</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{totalParticipation}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-3.5`}>
@@ -991,8 +991,8 @@ export function PlatformPlansManagementTab({
                     <TrendingUp className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Revenue Impact</p>
-                    <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalRev)}</p>
+                    <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Revenue Impact</p>
+                    <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{formatInrFromPaise(totalRev)}</p>
                   </div>
                 </div>
               </div>
@@ -1008,30 +1008,30 @@ export function PlatformPlansManagementTab({
             return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Tag className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Redemptions</p>
-                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{validR.length}</p>
+                    <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Redemptions</p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{validR.length}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Layers className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Unique Customers</p>
-                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{uniqueSchools}</p>
+                    <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Unique Customers</p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{uniqueSchools}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <TrendingUp className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Discount Given</p>
-                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalDiscount)}</p>
+                    <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Discount Given</p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{formatInrFromPaise(totalDiscount)}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -1039,8 +1039,8 @@ export function PlatformPlansManagementTab({
                     <CreditCard className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Revenue Generated</p>
-                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalRev)}</p>
+                    <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Revenue Generated</p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{formatInrFromPaise(totalRev)}</p>
                   </div>
                 </div>
                 <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -1048,8 +1048,8 @@ export function PlatformPlansManagementTab({
                     <BarChart3 className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Redemption Rate</p>
-                    <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{ratePct}%</p>
+                    <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Redemption Rate</p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{ratePct}%</p>
                   </div>
                 </div>
               </div>
@@ -1070,12 +1070,12 @@ export function PlatformPlansManagementTab({
           return (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Tag className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Coupons</p>
-                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{coupons.length}</p>
+                  <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Coupons</p>
+                  <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{coupons.length}</p>
                 </div>
               </div>
               <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -1083,8 +1083,8 @@ export function PlatformPlansManagementTab({
                   <Gift className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Active Coupons</p>
-                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{activeCoupons}</p>
+                  <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Active Coupons</p>
+                  <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{activeCoupons}</p>
                 </div>
               </div>
               <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -1092,26 +1092,26 @@ export function PlatformPlansManagementTab({
                   <Hourglass className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Scheduled Offers</p>
-                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{scheduledOffers}</p>
+                  <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Scheduled Offers</p>
+                  <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{scheduledOffers}</p>
                 </div>
               </div>
               <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Layers className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Redemptions</p>
-                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{totalRedemptionsCount}</p>
+                  <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Redemptions</p>
+                  <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{totalRedemptionsCount}</p>
                 </div>
               </div>
               <div className={`${CARD_SURFACE} flex items-center gap-3 p-4`}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <TrendingUp className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Discount Given</p>
-                  <p className="text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">{formatInrFromPaise(totalDiscountPaise)}</p>
+                  <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Discount Given</p>
+                  <p className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{formatInrFromPaise(totalDiscountPaise)}</p>
                 </div>
               </div>
             </div>
@@ -1120,21 +1120,21 @@ export function PlatformPlansManagementTab({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Users className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Active Subscriptions</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.activeSubs}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Active Subscriptions</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.activeSubs}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Layers className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Revenue (MRR)</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Revenue (MRR)</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatInrFromPaise(metrics.mrrPaise)}
               </p>
             </div>
@@ -1144,8 +1144,8 @@ export function PlatformPlansManagementTab({
               <AlertTriangle className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Expiring Soon</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">{metrics.expiringSoon}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Expiring Soon</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">{metrics.expiringSoon}</p>
             </div>
           </div>
           <div className={`${CARD_SURFACE} flex items-center gap-3.5 p-4`}>
@@ -1153,8 +1153,8 @@ export function PlatformPlansManagementTab({
               <TrendingUp className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Plans</p>
-              <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Plans</p>
+              <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {metrics.activePlanCount}{" "}
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Active</span>
               </p>
@@ -1167,7 +1167,7 @@ export function PlatformPlansManagementTab({
       <div
         role="tablist"
         aria-label="Plans and billing sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-[#E5E8F5] bg-white/90 p-1.5 dark:border-[#272B4D] dark:bg-[#141731]/95"
+        className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-[#F7F9FC] bg-white/90 p-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]/95"
       >
         {PLAN_SUB_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -1181,8 +1181,8 @@ export function PlatformPlansManagementTab({
               onClick={() => selectSubView(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)]"
-                  : "text-[#4D5072] hover:bg-[#F3EFFF] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1E2346] dark:hover:text-[#F3F5FF]"
+                  ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)]"
+                  : "text-[#475569] hover:bg-[#F3EFFF] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E2346] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -1198,36 +1198,36 @@ export function PlatformPlansManagementTab({
           <section className={`${CARD_SURFACE} p-5`}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Available Subscription Plans
                 </h3>
-                <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   Active plans marked &ldquo;Visible on Website&rdquo; sync directly to{" "}
-                  <code className="font-mono text-[#663CF6] dark:text-[#CBB8FF]">/pricing</code>{" "}
-                  and <code className="font-mono text-[#663CF6] dark:text-[#CBB8FF]">/register</code>.
+                  <code className="font-mono text-[#7A38E5] dark:text-[#D8C8FE]">/pricing</code>{" "}
+                  and <code className="font-mono text-[#7A38E5] dark:text-[#D8C8FE]">/register</code>.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:text-[#DCE1F9]">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:text-[#E2E8F0]">
                   <input
                     type="checkbox"
                     checked={showInactivePlans}
                     onChange={(e) => setShowInactivePlans(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Show Inactive Plans</span>
                 </label>
 
-                <div className="inline-flex rounded-[10px] border border-[#CAD0EB] p-0.5 dark:border-[#343B6B]">
+                <div className="inline-flex rounded-[10px] border border-[#CBD5E1] p-0.5 dark:border-[#334155]">
                   <button
                     type="button"
                     aria-label="Card grid view"
                     onClick={() => setPlansLayout("grid")}
                     className={`rounded-lg p-1.5 cursor-pointer ${
                       plansLayout === "grid"
-                        ? "bg-[#663CF6] text-white"
-                        : "text-[#4D5072] dark:text-[#9DA6CC]"
+                        ? "bg-[#7A38E5] text-white"
+                        : "text-[#475569] dark:text-[#94A3B8]"
                     }`}
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
@@ -1238,8 +1238,8 @@ export function PlatformPlansManagementTab({
                     onClick={() => setPlansLayout("list")}
                     className={`rounded-lg p-1.5 cursor-pointer ${
                       plansLayout === "list"
-                        ? "bg-[#663CF6] text-white"
-                        : "text-[#4D5072] dark:text-[#9DA6CC]"
+                        ? "bg-[#7A38E5] text-white"
+                        : "text-[#475569] dark:text-[#94A3B8]"
                     }`}
                   >
                     <List className="h-3.5 w-3.5" />
@@ -1249,9 +1249,9 @@ export function PlatformPlansManagementTab({
             </div>
 
             {loading ? (
-              <p className="py-8 text-center text-xs text-[#76799C]">Loading subscription plans...</p>
+              <p className="py-8 text-center text-xs text-[#64748B]">Loading subscription plans...</p>
             ) : visiblePlans.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#76799C]">
+              <p className="py-8 text-center text-xs text-[#64748B]">
                 No plans match the current filter.
               </p>
             ) : plansLayout === "grid" ? (
@@ -1269,12 +1269,12 @@ export function PlatformPlansManagementTab({
                       key={plan.id}
                       className={`relative flex flex-col justify-between rounded-[20px] p-5 transition ${
                         plan.isMostPopular
-                          ? "border-2 border-[#663CF6] bg-gradient-to-b from-[#FAF8FF] to-white shadow-[0_12px_28px_rgba(102,60,246,0.14)] dark:border-[#8B5CF6] dark:from-[#1B1740] dark:to-[#141731]"
-                          : "border border-[#DFE3F5] bg-[#FAF9FF]/60 dark:border-[#272B4D] dark:bg-[#10142C]/80"
+                          ? "border-2 border-[#7A38E5] bg-gradient-to-b from-[#F6F2FF] to-white shadow-[0_12px_28px_rgba(122, 56, 229,0.14)] dark:border-[#1FA2FF] dark:from-[#1B1740] dark:to-[#0F172A]"
+                          : "border border-[#E2E8F0] bg-[#F6F2FF]/60 dark:border-[#1E293B] dark:bg-[#0B1222]/80"
                       } ${!plan.isActive ? "opacity-65" : ""}`}
                     >
                       {plan.isMostPopular && (
-                        <span className="absolute -top-3 right-4 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#663CF6] px-3 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
+                        <span className="absolute -top-3 right-4 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] px-3 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
                           <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
                           <span>{plan.badgeText || "Most Popular"}</span>
                         </span>
@@ -1283,7 +1283,7 @@ export function PlatformPlansManagementTab({
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {plan.basePlanTier === "ESSENTIAL" ? (
                                 <Sprout className="h-4 w-4" />
                               ) : plan.basePlanTier === "ENTERPRISE" || plan.basePlanTier === "CUSTOM" ? (
@@ -1293,33 +1293,33 @@ export function PlatformPlansManagementTab({
                               )}
                             </span>
                             <div>
-                              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                 {plan.name}
                               </h4>
-                              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC] line-clamp-2">
+                              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2">
                                 {plan.tagline}
                               </p>
                             </div>
                           </div>
                         </div>
 
-                        <div className="mt-4 pb-3 border-b border-[#E5E8F5] dark:border-[#272B4D]">
+                        <div className="mt-4 pb-3 border-b border-[#F7F9FC] dark:border-[#1E293B]">
                           {plan.isCustomPricing ? (
-                            <p className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                            <p className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                               {plan.customPriceLabel || "Contact Us"}
                             </p>
                           ) : (
                             <>
                               <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+                                <span className="text-2xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                   {settings.currencySymbol}
                                   {monthlyRupees.toLocaleString("en-IN")}
                                 </span>
-                                <span className="text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                                <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                                   / month
                                 </span>
                               </div>
-                              <p className="mt-1 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                              <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                                 or {settings.currencySymbol}
                                 {yearlyRupees.toLocaleString("en-IN")} / year{" "}
                                 {savePct > 0 && (
@@ -1331,7 +1331,7 @@ export function PlatformPlansManagementTab({
                             </>
                           )}
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {plan.showOnWebsite ? "Website Live" : "Admin Only"}
                             </span>
                             {!plan.isActive && (
@@ -1342,10 +1342,10 @@ export function PlatformPlansManagementTab({
                           </div>
                         </div>
 
-                        <ul className="mt-3 space-y-1.5 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                        <ul className="mt-3 space-y-1.5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           {plan.features.map((feat, idx) => (
                             <li key={idx} className="flex items-start gap-2">
-                              <Check className="h-3.5 w-3.5 shrink-0 text-[#663CF6] mt-0.5 dark:text-[#A78BFA]" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] mt-0.5 dark:text-[#29D8F5]" />
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -1358,8 +1358,8 @@ export function PlatformPlansManagementTab({
                           onClick={() => openEditPlanModal(plan)}
                           className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-extrabold cursor-pointer transition ${
                             plan.isMostPopular
-                              ? "bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] text-white shadow-xs"
-                              : "border border-[#CAD0EB] bg-white text-[#1B1D45] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                              ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-xs"
+                              : "border border-[#CBD5E1] bg-white text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
                           }`}
                         >
                           <Pencil className="h-3 w-3" />
@@ -1370,13 +1370,13 @@ export function PlatformPlansManagementTab({
                           type="button"
                           aria-label={`Plan options for ${plan.name}`}
                           onClick={() => setPlanMenuId((cur) => (cur === plan.id ? null : plan.id))}
-                          className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#9DA6CC]"
+                          className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#94A3B8]"
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </button>
 
                         {planMenuId === plan.id && (
-                          <div className="absolute right-0 bottom-10 z-30 w-48 rounded-xl border border-[#DFE3F5] bg-white p-1.5 shadow-xl dark:border-[#2E345B] dark:bg-[#141731]">
+                          <div className="absolute right-0 bottom-10 z-30 w-48 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl dark:border-[#334155] dark:bg-[#0F172A]">
                             <button
                               type="button"
                               onClick={() => {
@@ -1389,7 +1389,7 @@ export function PlatformPlansManagementTab({
                                     : `${plan.name} set as Most Popular plan.`,
                                 );
                               }}
-                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#232746]"
+                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#1E293B]"
                             >
                               {plan.isMostPopular ? "Clear Most Popular" : "Mark Most Popular"}
                             </button>
@@ -1405,7 +1405,7 @@ export function PlatformPlansManagementTab({
                                     : `${plan.name} published to Website Pricing.`,
                                 );
                               }}
-                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#232746]"
+                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#1E293B]"
                             >
                               {plan.showOnWebsite ? "Hide from Website" : "Publish to Website"}
                             </button>
@@ -1421,7 +1421,7 @@ export function PlatformPlansManagementTab({
                                     : `${plan.name} activated.`,
                                 );
                               }}
-                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#232746]"
+                              className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-[#F3EFFF] cursor-pointer dark:hover:bg-[#1E293B]"
                             >
                               {plan.isActive ? "Deactivate Plan" : "Activate Plan"}
                             </button>
@@ -1433,9 +1433,9 @@ export function PlatformPlansManagementTab({
                 })}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+              <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                  <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                     <tr>
                       <th className="px-3.5 py-2.5">Plan</th>
                       <th className="px-3.5 py-2.5">Code</th>
@@ -1446,10 +1446,10 @@ export function PlatformPlansManagementTab({
                       <th className="px-3.5 py-2.5 text-right">Edit</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {visiblePlans.map((p) => (
                       <tr key={p.id}>
-                        <td className="px-3.5 py-2.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3.5 py-2.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {p.name}
                         </td>
                         <td className="px-3.5 py-2.5 font-mono text-[11px]">{p.code}</td>
@@ -1469,7 +1469,7 @@ export function PlatformPlansManagementTab({
                           <button
                             type="button"
                             onClick={() => openEditPlanModal(p)}
-                            className="rounded-lg border border-[#CAD0EB] px-2.5 py-1 font-bold hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B]"
+                            className="rounded-lg border border-[#CBD5E1] px-2.5 py-1 font-bold hover:border-[#7A38E5] cursor-pointer dark:border-[#334155]"
                           >
                             Edit
                           </button>
@@ -1487,17 +1487,17 @@ export function PlatformPlansManagementTab({
             <section className={`${CARD_SURFACE} lg:col-span-7 p-5`}>
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Recent Subscriptions
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Latest school subscription activities on ScholoNix.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => selectSubView("subscriptions")}
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   <span>View All</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1506,7 +1506,7 @@ export function PlatformPlansManagementTab({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#EEF1FA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                    <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">School / Organization</th>
                       <th className="py-2 pr-3">Plan</th>
                       <th className="py-2 pr-3">Billing</th>
@@ -1514,14 +1514,14 @@ export function PlatformPlansManagementTab({
                       <th className="py-2">Start Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {schools.slice(0, 4).map((e) => (
                       <tr key={e.school.id}>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {e.school.name}
                         </td>
                         <td className="py-2.5 pr-3">
-                          <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             {e.school.plan}
                           </span>
                         </td>
@@ -1531,7 +1531,7 @@ export function PlatformPlansManagementTab({
                             {e.school.subscriptionStatus}
                           </span>
                         </td>
-                        <td className="py-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 text-[#475569] dark:text-[#94A3B8]">
                           {formatDateShort(e.school.createdAt)}
                         </td>
                       </tr>
@@ -1544,33 +1544,33 @@ export function PlatformPlansManagementTab({
             <section className={`${CARD_SURFACE} lg:col-span-5 p-5`}>
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Subscription Overview
                   </h3>
-                  <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     Revenue &amp; ARR trajectory
                   </p>
                 </div>
-                <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   Live DB
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="rounded-xl bg-[#FAF9FF] p-2.5 dark:bg-[#191D3D]">
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">MRR</p>
-                  <p className="mt-0.5 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-xl bg-[#F6F2FF] p-2.5 dark:bg-[#162036]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">MRR</p>
+                  <p className="mt-0.5 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatInrFromPaise(metrics.mrrPaise)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FAF9FF] p-2.5 dark:bg-[#191D3D]">
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">ARR</p>
-                  <p className="mt-0.5 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-xl bg-[#F6F2FF] p-2.5 dark:bg-[#162036]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">ARR</p>
+                  <p className="mt-0.5 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatInrFromPaise(metrics.arrPaise)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FAF9FF] p-2.5 dark:bg-[#191D3D]">
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">Paid Inv.</p>
+                <div className="rounded-xl bg-[#F6F2FF] p-2.5 dark:bg-[#162036]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">Paid Inv.</p>
                   <p className="mt-0.5 text-sm font-black text-emerald-600 dark:text-emerald-400">
                     {metrics.paidCount}
                   </p>
@@ -1580,8 +1580,8 @@ export function PlatformPlansManagementTab({
               <svg viewBox="0 0 280 86" className="w-full h-24" aria-label="Subscription revenue curve">
                 <defs>
                   <linearGradient id="mrrAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#663CF6" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#663CF6" stopOpacity="0.02" />
+                    <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
                   </linearGradient>
                 </defs>
                 <path
@@ -1590,7 +1590,7 @@ export function PlatformPlansManagementTab({
                 />
                 <polyline
                   fill="none"
-                  stroke="#663CF6"
+                  stroke="#7A38E5"
                   strokeWidth="2.5"
                   points="10,68 62,56 114,48 166,39 218,28 270,14"
                 />
@@ -1602,7 +1602,7 @@ export function PlatformPlansManagementTab({
                   [218, 28],
                   [270, 14],
                 ].map(([x, y], idx) => (
-                  <circle key={idx} cx={x} cy={y} r="3.5" className="fill-[#663CF6] stroke-white" strokeWidth="1.5" />
+                  <circle key={idx} cx={x} cy={y} r="3.5" className="fill-[#7A38E5] stroke-white" strokeWidth="1.5" />
                 ))}
               </svg>
             </section>
@@ -1615,7 +1615,7 @@ export function PlatformPlansManagementTab({
         <section className={`${CARD_SURFACE} p-5 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
               <input
                 type="search"
                 value={subSearch}
@@ -1683,7 +1683,7 @@ export function PlatformPlansManagementTab({
                     ]),
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D]"
+                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#162036]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export</span>
@@ -1691,9 +1691,9 @@ export function PlatformPlansManagementTab({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
             <table className="w-full min-w-[920px] text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                 <tr>
                   <th className="px-3 py-2.5">#</th>
                   <th className="px-3 py-2.5">Organization / School</th>
@@ -1708,10 +1708,10 @@ export function PlatformPlansManagementTab({
                   <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {pagedSubscriptions.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-xs text-[#76799C]">
+                    <td colSpan={11} className="py-8 text-center text-xs text-[#64748B]">
                       No subscriptions match the active filters.
                     </td>
                   </tr>
@@ -1736,8 +1736,8 @@ export function PlatformPlansManagementTab({
                       `SUB-${entry.school.id.slice(0, 6).toUpperCase()}`;
 
                     return (
-                      <tr key={entry.school.id} className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]/70">
-                        <td className="px-3 py-3 font-semibold text-[#76799C]">
+                      <tr key={entry.school.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70">
+                        <td className="px-3 py-3 font-semibold text-[#64748B]">
                           {(safeSubPage - 1) * subsPageSize + idx + 1}
                         </td>
                         <td className="px-3 py-3">
@@ -1750,23 +1750,23 @@ export function PlatformPlansManagementTab({
                               {getInitials(entry.school.name)}
                             </span>
                             <div>
-                              <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                              <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                                 {entry.school.name}
                               </p>
-                              <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                              <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                 {entry.school.city || entry.school.slug}
                               </p>
                             </div>
                           </div>
                         </td>
                         <td className="px-3 py-3">
-                          <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             {matchedPlan?.name || entry.school.plan}
                           </span>
                         </td>
                         <td className="px-3 py-3 font-mono text-[11px] font-bold">{subNum}</td>
                         <td className="px-3 py-3 font-semibold">{entry.school.billingCycle}</td>
-                        <td className="px-3 py-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3 py-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {matchedPlan?.isCustomPricing
                             ? "Custom"
                             : formatInrFromPaise(amtPaise)}
@@ -1784,9 +1784,9 @@ export function PlatformPlansManagementTab({
                             </span>
                             <span>{pct}%</span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E8F5] dark:bg-[#272B4D]">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F7F9FC] dark:bg-[#1E293B]">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#663CF6]"
+                              className="h-full rounded-full bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1811,7 +1811,7 @@ export function PlatformPlansManagementTab({
                                 type="button"
                                 aria-label={`Inspect ${entry.school.name}`}
                                 onClick={() => onSelectSchool(entry.school.id)}
-                                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCE0F4] text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#CBB8FF]"
+                                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCE0F4] text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#D8C8FE]"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </button>
@@ -1826,7 +1826,7 @@ export function PlatformPlansManagementTab({
                                 setAssignSubStatus(entry.school.subscriptionStatus);
                                 setAssignModalOpen(true);
                               }}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCE0F4] text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#9DA6CC]"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCE0F4] text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -1840,7 +1840,7 @@ export function PlatformPlansManagementTab({
             </table>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8]">
             <span>
               Showing {filteredSubscriptions.length === 0 ? 0 : (safeSubPage - 1) * subsPageSize + 1} –{" "}
               {Math.min(safeSubPage * subsPageSize, filteredSubscriptions.length)} of{" "}
@@ -1851,18 +1851,18 @@ export function PlatformPlansManagementTab({
                 type="button"
                 disabled={safeSubPage <= 1}
                 onClick={() => setSubPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#CAD0EB] px-2.5 py-1 font-bold disabled:opacity-45 cursor-pointer dark:border-[#343B6B]"
+                className="rounded-lg border border-[#CBD5E1] px-2.5 py-1 font-bold disabled:opacity-45 cursor-pointer dark:border-[#334155]"
               >
                 Prev
               </button>
-              <span className="px-2 font-extrabold text-[#663CF6] dark:text-[#CBB8FF]">
+              <span className="px-2 font-extrabold text-[#7A38E5] dark:text-[#D8C8FE]">
                 {safeSubPage} / {subTotalPages}
               </span>
               <button
                 type="button"
                 disabled={safeSubPage >= subTotalPages}
                 onClick={() => setSubPage((p) => Math.min(subTotalPages, p + 1))}
-                className="rounded-lg border border-[#CAD0EB] px-2.5 py-1 font-bold disabled:opacity-45 cursor-pointer dark:border-[#343B6B]"
+                className="rounded-lg border border-[#CBD5E1] px-2.5 py-1 font-bold disabled:opacity-45 cursor-pointer dark:border-[#334155]"
               >
                 Next
               </button>
@@ -1876,7 +1876,7 @@ export function PlatformPlansManagementTab({
         <section className={`${CARD_SURFACE} p-5 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
               <input
                 type="search"
                 value={invSearch}
@@ -1934,7 +1934,7 @@ export function PlatformPlansManagementTab({
                     ]),
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D]"
+                className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#162036]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export</span>
@@ -1942,9 +1942,9 @@ export function PlatformPlansManagementTab({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
             <table className="w-full min-w-[860px] text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                 <tr>
                   <th className="px-3 py-2.5">#</th>
                   <th className="px-3 py-2.5">Invoice Number</th>
@@ -1959,32 +1959,32 @@ export function PlatformPlansManagementTab({
                   <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {filteredInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-xs text-[#76799C]">
+                    <td colSpan={11} className="py-8 text-center text-xs text-[#64748B]">
                       No invoices found. Click &ldquo;Generate Invoice&rdquo; to issue one.
                     </td>
                   </tr>
                 ) : (
                   filteredInvoices.map((inv, idx) => (
                     <tr key={inv.id}>
-                      <td className="px-3 py-3 text-[#76799C]">{idx + 1}</td>
-                      <td className="px-3 py-3 font-mono font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                      <td className="px-3 py-3 text-[#64748B]">{idx + 1}</td>
+                      <td className="px-3 py-3 font-mono font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                         {inv.invoiceNumber}
                       </td>
-                      <td className="px-3 py-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="px-3 py-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {inv.schoolName}
                       </td>
                       <td className="px-3 py-3">
-                        <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                           {inv.plan}
                         </span>
                       </td>
                       <td className="px-3 py-3">{inv.billingCycle}</td>
                       <td className="px-3 py-3">{formatDateShort(inv.createdAt)}</td>
                       <td className="px-3 py-3">{formatDateShort(inv.periodEnd)}</td>
-                      <td className="px-3 py-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="px-3 py-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {formatInrFromPaise(inv.amountPaise)}
                       </td>
                       <td className="px-3 py-3">
@@ -2017,7 +2017,7 @@ export function PlatformPlansManagementTab({
                           <button
                             type="button"
                             onClick={() => void handleInvoiceStatus(inv.id, "VOID")}
-                            className="rounded-lg border border-[#CAD0EB] px-2 py-1 text-[10px] font-bold cursor-pointer dark:border-[#343B6B]"
+                            className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-[10px] font-bold cursor-pointer dark:border-[#334155]"
                           >
                             Void
                           </button>
@@ -2038,7 +2038,7 @@ export function PlatformPlansManagementTab({
           <section className={`${CARD_SURFACE} p-5 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   type="search"
                   value={paySearch}
@@ -2087,7 +2087,7 @@ export function PlatformPlansManagementTab({
                       ]),
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D]"
+                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#162036]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download Report</span>
@@ -2095,9 +2095,9 @@ export function PlatformPlansManagementTab({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="w-full min-w-[820px] text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-3 py-2.5">#</th>
                     <th className="px-3 py-2.5">Transaction ID</th>
@@ -2110,26 +2110,26 @@ export function PlatformPlansManagementTab({
                     <th className="px-3 py-2.5">Payment Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-xs text-[#76799C]">
+                      <td colSpan={9} className="py-8 text-center text-xs text-[#64748B]">
                         No payment transactions recorded yet.
                       </td>
                     </tr>
                   ) : (
                     filteredTransactions.map((tx, idx) => (
                       <tr key={tx.id}>
-                        <td className="px-3 py-3 text-[#76799C]">{idx + 1}</td>
-                        <td className="px-3 py-3 font-mono font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                        <td className="px-3 py-3 text-[#64748B]">{idx + 1}</td>
+                        <td className="px-3 py-3 font-mono font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                           {tx.paymentReference || `TXN-${tx.invoiceNumber}`}
                         </td>
                         <td className="px-3 py-3 font-mono text-[11px]">{tx.invoiceNumber}</td>
-                        <td className="px-3 py-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3 py-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {tx.schoolName}
                         </td>
                         <td className="px-3 py-3">{tx.plan}</td>
-                        <td className="px-3 py-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3 py-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {formatInrFromPaise(tx.amountPaise)}
                         </td>
                         <td className="px-3 py-3">{tx.paymentMode || "Bank / UPI"}</td>
@@ -2156,20 +2156,20 @@ export function PlatformPlansManagementTab({
           {/* Bottom Analytics Cards: Payment Trend + Method Breakdown + Recent Payments */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <section className={`${CARD_SURFACE} p-4`}>
-              <h3 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Payment Trend
               </h3>
               <svg viewBox="0 0 240 80" className="mt-3 w-full h-24">
                 <polyline
                   fill="none"
-                  stroke="#663CF6"
+                  stroke="#7A38E5"
                   strokeWidth="2.5"
                   points="10,64 56,55 102,48 148,38 194,25 230,16"
                 />
               </svg>
             </section>
             <section className={`${CARD_SURFACE} p-4`}>
-              <h3 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Payment Method Breakdown
               </h3>
               <div className="mt-3 space-y-2 text-xs">
@@ -2179,8 +2179,8 @@ export function PlatformPlansManagementTab({
                     .reduce((sum, i) => sum + i.amountPaise, 0);
                   return (
                     <div key={method} className="flex items-center justify-between">
-                      <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">{method}</span>
-                      <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">{method}</span>
+                      <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {formatInrFromPaise(total)}
                       </span>
                     </div>
@@ -2189,7 +2189,7 @@ export function PlatformPlansManagementTab({
               </div>
             </section>
             <section className={`${CARD_SURFACE} p-4`}>
-              <h3 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Recent Payments
               </h3>
               <div className="mt-3 space-y-2 text-xs">
@@ -2198,7 +2198,7 @@ export function PlatformPlansManagementTab({
                   .slice(0, 3)
                   .map((p) => (
                     <div key={p.id} className="flex items-center justify-between">
-                      <span className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <span className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {p.schoolName}
                       </span>
                       <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -2243,7 +2243,7 @@ export function PlatformPlansManagementTab({
       {subView === "analytics" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <section className={`${CARD_SURFACE} p-5 space-y-3`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Plan Adoption Breakdown
             </h3>
             {plans.map((p) => {
@@ -2254,14 +2254,14 @@ export function PlatformPlansManagementTab({
               return (
                 <div key={p.id} className="space-y-1">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-[#08093B] dark:text-[#F3F5FF]">{p.name}</span>
-                    <span className="text-[#663CF6] dark:text-[#CBB8FF]">
+                    <span className="text-[#0F172A] dark:text-[#F8FAFC]">{p.name}</span>
+                    <span className="text-[#7A38E5] dark:text-[#D8C8FE]">
                       {count} schools ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#EEF1FA] dark:bg-[#232746]">
+                  <div className="h-2 w-full rounded-full bg-[#F7F9FC] dark:bg-[#1E293B]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#663CF6]"
+                      className="h-full rounded-full bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -2271,30 +2271,30 @@ export function PlatformPlansManagementTab({
           </section>
 
           <section className={`${CARD_SURFACE} p-5 space-y-3`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Revenue Health Metrics
             </h3>
             <dl className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl bg-[#FAF9FF] p-3.5 dark:bg-[#191D3D]">
-                <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Monthly Recurring (MRR)</dt>
-                <dd className="mt-1 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <div className="rounded-xl bg-[#F6F2FF] p-3.5 dark:bg-[#162036]">
+                <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Monthly Recurring (MRR)</dt>
+                <dd className="mt-1 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {formatInrFromPaise(metrics.mrrPaise)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#FAF9FF] p-3.5 dark:bg-[#191D3D]">
-                <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Annual Run Rate (ARR)</dt>
-                <dd className="mt-1 text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <div className="rounded-xl bg-[#F6F2FF] p-3.5 dark:bg-[#162036]">
+                <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Annual Run Rate (ARR)</dt>
+                <dd className="mt-1 text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {formatInrFromPaise(metrics.arrPaise)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#FAF9FF] p-3.5 dark:bg-[#191D3D]">
-                <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Collected Revenue</dt>
+              <div className="rounded-xl bg-[#F6F2FF] p-3.5 dark:bg-[#162036]">
+                <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Collected Revenue</dt>
                 <dd className="mt-1 text-lg font-black text-emerald-600 dark:text-emerald-400">
                   {formatInrFromPaise(metrics.totalPaidPaise)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#FAF9FF] p-3.5 dark:bg-[#191D3D]">
-                <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Outstanding Dues</dt>
+              <div className="rounded-xl bg-[#F6F2FF] p-3.5 dark:bg-[#162036]">
+                <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Outstanding Dues</dt>
                 <dd className="mt-1 text-lg font-black text-amber-600 dark:text-amber-400">
                   {formatInrFromPaise(metrics.pendingPaise)}
                 </dd>
@@ -2310,7 +2310,7 @@ export function PlatformPlansManagementTab({
           <form onSubmit={handleSaveSettings} className="max-w-2xl space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Default Free Trial Days
                 </label>
                 <input
@@ -2325,7 +2325,7 @@ export function PlatformPlansManagementTab({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Annual Billing Discount (%)
                 </label>
                 <input
@@ -2343,7 +2343,7 @@ export function PlatformPlansManagementTab({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Currency Code &amp; Symbol
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -2366,7 +2366,7 @@ export function PlatformPlansManagementTab({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   GST / Tax Rate (%)
                 </label>
                 <input
@@ -2383,26 +2383,26 @@ export function PlatformPlansManagementTab({
             </div>
 
             <div className="space-y-2.5 pt-2">
-              <label className="flex items-center gap-2.5 text-xs font-bold text-[#08093B] cursor-pointer dark:text-[#F3F5FF]">
+              <label className="flex items-center gap-2.5 text-xs font-bold text-[#0F172A] cursor-pointer dark:text-[#F8FAFC]">
                 <input
                   type="checkbox"
                   checked={settings.showPricingOnWebsite}
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, showPricingOnWebsite: e.target.checked }))
                   }
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
                 <span>Display live subscription pricing cards on public Website Frontend (/pricing)</span>
               </label>
 
-              <label className="flex items-center gap-2.5 text-xs font-bold text-[#08093B] cursor-pointer dark:text-[#F3F5FF]">
+              <label className="flex items-center gap-2.5 text-xs font-bold text-[#0F172A] cursor-pointer dark:text-[#F8FAFC]">
                 <input
                   type="checkbox"
                   checked={settings.allowTrialWithoutCard}
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, allowTrialWithoutCard: e.target.checked }))
                   }
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
                 <span>Allow schools to start free trial on /register without upfront payment</span>
               </label>
@@ -2412,7 +2412,7 @@ export function PlatformPlansManagementTab({
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-5 py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
               >
                 {savingSettings ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2434,13 +2434,13 @@ export function PlatformPlansManagementTab({
           aria-label={editingPlanId ? "Edit Subscription Plan" : "Create Subscription Plan"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
-                <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {editingPlanId ? "Edit Subscription Plan" : "Create New Subscription Plan"}
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Changes sync automatically with your Website Frontend pricing and registration tiers.
                 </p>
               </div>
@@ -2448,7 +2448,7 @@ export function PlatformPlansManagementTab({
                 type="button"
                 aria-label="Close plan modal"
                 onClick={() => setPlanModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] text-[#4D5072] cursor-pointer dark:border-[#2E345B] dark:text-[#9DA6CC]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2457,7 +2457,7 @@ export function PlatformPlansManagementTab({
             <form onSubmit={handleSavePlan} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Plan Code *
                   </label>
                   <input
@@ -2471,7 +2471,7 @@ export function PlatformPlansManagementTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Plan Name *
                   </label>
                   <input
@@ -2484,7 +2484,7 @@ export function PlatformPlansManagementTab({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Tagline *
                   </label>
                   <input
@@ -2497,7 +2497,7 @@ export function PlatformPlansManagementTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Base Entitlement Tier
                   </label>
                   <select
@@ -2512,7 +2512,7 @@ export function PlatformPlansManagementTab({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Display Order
                   </label>
                   <input
@@ -2527,7 +2527,7 @@ export function PlatformPlansManagementTab({
                 {!pCustomPricing && (
                   <>
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                         Monthly Price ({settings.currencySymbol}) *
                       </label>
                       <input
@@ -2540,7 +2540,7 @@ export function PlatformPlansManagementTab({
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                         Yearly Total Price ({settings.currencySymbol}) *
                       </label>
                       <input
@@ -2556,7 +2556,7 @@ export function PlatformPlansManagementTab({
                 )}
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Max Students Limit
                   </label>
                   <input
@@ -2568,7 +2568,7 @@ export function PlatformPlansManagementTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Max Staff Limit
                   </label>
                   <input
@@ -2587,7 +2587,7 @@ export function PlatformPlansManagementTab({
                     type="checkbox"
                     checked={pCustomPricing}
                     onChange={(e) => setPCustomPricing(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Custom Pricing (&ldquo;Contact Us&rdquo;)</span>
                 </label>
@@ -2596,7 +2596,7 @@ export function PlatformPlansManagementTab({
                     type="checkbox"
                     checked={pIsPopular}
                     onChange={(e) => setPIsPopular(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Highlight as Most Popular</span>
                 </label>
@@ -2605,7 +2605,7 @@ export function PlatformPlansManagementTab({
                     type="checkbox"
                     checked={pShowWebsite}
                     onChange={(e) => setPShowWebsite(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Publish on Website Frontend</span>
                 </label>
@@ -2614,14 +2614,14 @@ export function PlatformPlansManagementTab({
                     type="checkbox"
                     checked={pIsActive}
                     onChange={(e) => setPIsActive(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Active Plan</span>
                 </label>
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Features List (one feature per line) *
                 </label>
                 <textarea
@@ -2637,14 +2637,14 @@ export function PlatformPlansManagementTab({
                 <button
                   type="button"
                   onClick={() => setPlanModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingPlan}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-5 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingPlan && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingPlanId ? "Save Plan" : "Create Plan"}</span>
@@ -2663,16 +2663,16 @@ export function PlatformPlansManagementTab({
           aria-label="Assign school subscription"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Assign / Update School Subscription
               </h3>
               <button
                 type="button"
                 aria-label="Close subscription modal"
                 onClick={() => setAssignModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] cursor-pointer dark:border-[#334155]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2738,14 +2738,14 @@ export function PlatformPlansManagementTab({
                 <button
                   type="button"
                   onClick={() => setAssignModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
+                  className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#334155]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingAssign}
-                  className="rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+                  className="rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
                 >
                   {savingAssign ? "Saving..." : "Apply Plan"}
                 </button>
@@ -2763,16 +2763,16 @@ export function PlatformPlansManagementTab({
           aria-label="Generate SaaS invoice"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Generate SaaS Invoice
               </h3>
               <button
                 type="button"
                 aria-label="Close invoice modal"
                 onClick={() => setInvModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] cursor-pointer dark:border-[#334155]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2857,14 +2857,14 @@ export function PlatformPlansManagementTab({
                 <button
                   type="button"
                   onClick={() => setInvModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
+                  className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#334155]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingInv}
-                  className="rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+                  className="rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
                 >
                   {savingInv ? "Creating..." : "Create Invoice"}
                 </button>

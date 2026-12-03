@@ -210,8 +210,8 @@ export function PromotionRulesTab({
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">Promotion Rules</h3>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <h3 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">Promotion Rules</h3>
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Create and manage rules to promote students from one class to the next.
           </p>
         </div>
@@ -220,7 +220,7 @@ export function PromotionRulesTab({
           <button
             type="button"
             onClick={openAddRuleModal}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Rule</span>
@@ -262,15 +262,15 @@ export function PromotionRulesTab({
 
       {/* Promotion Rules (N) Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 dark:border-[#272B4D]">
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <CalendarCheck2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <CalendarCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Rules ({indexedRules.length})</span>
           </h4>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#76799C] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={searchQuery}
@@ -279,13 +279,13 @@ export function PromotionRulesTab({
                   setPage(1);
                 }}
                 placeholder="Search by rule name, class or section..."
-                className="h-8 w-64 rounded-xl border border-[#D9DEF2] bg-white/95 pl-8 pr-3 text-xs text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
               type="button"
               onClick={cycleFilter}
-              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white/90 px-3 text-xs font-bold text-[#4D5072] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#C5CCF0]"
+              className="h-8 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white/90 px-3 text-xs font-bold text-[#475569] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
             >
               <Filter className="h-3.5 w-3.5" />
               <span>
@@ -303,7 +303,7 @@ export function PromotionRulesTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 <th className="py-2.5 pl-4 pr-2 w-8">
                   <input
                     type="checkbox"
@@ -321,7 +321,7 @@ export function PromotionRulesTab({
                       );
                     }}
                     aria-label="Select visible rules"
-                    className="h-3.5 w-3.5 accent-[#663CF6]"
+                    className="h-3.5 w-3.5 accent-[#7A38E5]"
                   />
                 </th>
                 <th className="py-2.5 px-2">#</th>
@@ -334,12 +334,12 @@ export function PromotionRulesTab({
                 <th className="py-2.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {pagedRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={9}
-                    className="py-8 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     {rules.length === 0
                       ? 'No promotion rules configured yet. Click "+ Add Rule" to create your first rule.'
@@ -355,8 +355,8 @@ export function PromotionRulesTab({
                       onClick={() => setSelectedIdx(idx)}
                       className={`cursor-pointer transition-colors ${
                         isFocused
-                          ? "bg-[#EDE7FF]/55 dark:bg-[#221A44]/70"
-                          : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#1B1F3F]/60"
+                          ? "bg-[#F6F2FF]/55 dark:bg-[#221A44]/70"
+                          : "hover:bg-[#F6F5FF]/70 dark:hover:bg-[#162036]/60"
                       }`}
                     >
                       <td className="py-2.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
@@ -369,23 +369,23 @@ export function PromotionRulesTab({
                             )
                           }
                           aria-label={`Select ${rule.ruleName}`}
-                          className="h-3.5 w-3.5 accent-[#663CF6]"
+                          className="h-3.5 w-3.5 accent-[#7A38E5]"
                         />
                       </td>
-                      <td className="py-2.5 px-2 text-[#76799C] dark:text-[#9DA6CC]">{idx + 1}</td>
-                      <td className="py-2.5 px-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-2.5 px-2 text-[#64748B] dark:text-[#94A3B8]">{idx + 1}</td>
+                      <td className="py-2.5 px-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {rule.ruleName}
                       </td>
-                      <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {rule.fromGrade}
                       </td>
-                      <td className="py-2.5 px-3 font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                      <td className="py-2.5 px-3 font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                         {rule.toGrade}
                       </td>
-                      <td className="py-2.5 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="py-2.5 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {sectionDisplay(rule)}
                       </td>
-                      <td className="py-2.5 px-3 text-[#08093B] dark:text-[#EEF0FF]">
+                      <td className="py-2.5 px-3 text-[#0F172A] dark:text-[#F7F9FC]">
                         {rule.criteriaSummary}
                       </td>
                       <td className="py-2.5 px-3">
@@ -405,7 +405,7 @@ export function PromotionRulesTab({
                             type="button"
                             onClick={() => setSelectedIdx(idx)}
                             title={`Inspect ${rule.ruleName}`}
-                            className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                            className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -417,7 +417,7 @@ export function PromotionRulesTab({
                                   setEditorModal({ mode: "edit", targetIdx: idx, rule })
                                 }
                                 title={`Edit ${rule.ruleName}`}
-                                className="p-1.5 rounded-lg text-[#4D5072] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#B4BDD9] dark:hover:bg-[#251D4A]"
+                                className="p-1.5 rounded-lg text-[#475569] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -446,7 +446,7 @@ export function PromotionRulesTab({
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-4 py-3 border-t border-[#EAEEFA] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
           <span>
             Showing {indexedRules.length === 0 ? 0 : (safePage - 1) * pageSize + 1} –{" "}
             {Math.min(safePage * pageSize, indexedRules.length)} of {indexedRules.length} rules
@@ -460,7 +460,7 @@ export function PromotionRulesTab({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="h-7 rounded-lg border border-[#D9DEF2] bg-white px-2 text-[11px] font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                className="h-7 rounded-lg border border-[#E2E8F0] bg-white px-2 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
@@ -472,18 +472,18 @@ export function PromotionRulesTab({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+                className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="px-2 font-bold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="px-2 font-bold text-[#0F172A] dark:text-[#F7F9FC]">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1 rounded-lg border border-[#D9DEF2] disabled:opacity-40 cursor-pointer dark:border-[#2E345E]"
+                className="p-1 rounded-lg border border-[#E2E8F0] disabled:opacity-40 cursor-pointer dark:border-[#334155]"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -497,9 +497,9 @@ export function PromotionRulesTab({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left: Rule Details */}
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
-            <div className="flex items-center justify-between gap-2 border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
-              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Rule Details</span>
               </h4>
               {canManageSettings && (
@@ -512,9 +512,9 @@ export function PromotionRulesTab({
                       rule: selectedRule,
                     })
                   }
-                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                  className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                 >
-                  <Pencil className="h-3 w-3 text-[#663CF6] dark:text-[#C4B5FD]" />
+                  <Pencil className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   <span>Edit Rule</span>
                 </button>
               )}
@@ -538,14 +538,14 @@ export function PromotionRulesTab({
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#232746]"
+                  className="flex items-center justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#1E293B]"
                 >
-                  <dt className="text-[#76799C] dark:text-[#9DA6CC] font-semibold">{item.label}</dt>
+                  <dt className="text-[#64748B] dark:text-[#94A3B8] font-semibold">{item.label}</dt>
                   <dd
                     className={`text-right ${
                       item.bold
-                        ? "font-black text-[#08093B] dark:text-[#F3F5FF]"
-                        : "font-bold text-[#08093B] dark:text-[#EEF0FF]"
+                        ? "font-black text-[#0F172A] dark:text-[#F8FAFC]"
+                        : "font-bold text-[#0F172A] dark:text-[#F7F9FC]"
                     }`}
                   >
                     {item.val}
@@ -553,8 +553,8 @@ export function PromotionRulesTab({
                 </div>
               ))}
 
-              <div className="flex items-center justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#232746]">
-                <dt className="text-[#76799C] dark:text-[#9DA6CC] font-semibold">Rule Status</dt>
+              <div className="flex items-center justify-between gap-3 py-1 border-b border-[#F2F4FC] dark:border-[#1E293B]">
+                <dt className="text-[#64748B] dark:text-[#94A3B8] font-semibold">Rule Status</dt>
                 <dd>
                   <span
                     className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -569,11 +569,11 @@ export function PromotionRulesTab({
               </div>
 
               <div className="pt-1">
-                <dt className="text-[#76799C] dark:text-[#9DA6CC] font-semibold mb-1">
+                <dt className="text-[#64748B] dark:text-[#94A3B8] font-semibold mb-1">
                   Additional Conditions
                 </dt>
                 <dd>
-                  <ul className="list-disc pl-4 space-y-1 text-[11px] font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     <li>Must have attendance ≥ {Math.round(selectedRule.minAttendancePct)}%.</li>
                     <li>
                       {selectedRule.requireFeeClearance
@@ -593,12 +593,12 @@ export function PromotionRulesTab({
 
           {/* Right: Grade Criteria (for this Rule) */}
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-            <div className="flex items-center justify-between gap-2 border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
-              <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>
                   Grade Criteria{" "}
-                  <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     (for this Rule)
                   </span>
                 </span>
@@ -608,15 +608,15 @@ export function PromotionRulesTab({
                   <button
                     type="button"
                     onClick={() => setGradeModalOpen(true)}
-                    className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-2.5 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+                    className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
                   >
-                    <Pencil className="h-3 w-3 text-[#663CF6] dark:text-[#C4B5FD]" />
+                    <Pencil className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
                     <span>Edit Bands</span>
                   </button>
                 )}
                 <span
                   title="Students achieving passing grades automatically qualify for promotion when attendance & result status conditions are met."
-                  className="text-[#76799C] dark:text-[#9DA6CC]"
+                  className="text-[#64748B] dark:text-[#94A3B8]"
                 >
                   <Info className="h-4 w-4" />
                 </span>
@@ -626,23 +626,23 @@ export function PromotionRulesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                     <th className="py-2 px-3">Grade</th>
                     <th className="py-2 px-3">Marks Range (%)</th>
                     <th className="py-2 px-3">Result</th>
                     <th className="py-2 px-3 text-right">Promotion</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                   {selectedRule.gradeCriteria.map((band, idx) => (
                     <tr key={`${band.grade}-${idx}`}>
-                      <td className="py-2 px-3 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-2 px-3 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         {band.grade}
                       </td>
-                      <td className="py-2 px-3 text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="py-2 px-3 text-[#475569] dark:text-[#94A3B8]">
                         {band.minPct} – {band.maxPct}
                       </td>
-                      <td className="py-2 px-3 font-semibold text-[#08093B] dark:text-[#EEF0FF]">
+                      <td className="py-2 px-3 font-semibold text-[#0F172A] dark:text-[#F7F9FC]">
                         {band.resultLabel}
                       </td>
                       <td className="py-2 px-3 text-right">
@@ -673,8 +673,8 @@ export function PromotionRulesTab({
       {/* Promotion Conditions Strip (6 Tiles) matching screenshot */}
       {selectedRule && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <Settings2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Settings2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Conditions</span>
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -682,13 +682,13 @@ export function PromotionRulesTab({
               {
                 title: "Minimum Marks",
                 sub: `≥ ${Math.round(selectedRule.minResultPct)}% in all subjects`,
-                icon: <BarChart3 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />,
+                icon: <BarChart3 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />,
                 highlight: false,
               },
               {
                 title: "Attendance",
                 sub: `≥ ${Math.round(selectedRule.minAttendancePct)}%`,
-                icon: <CalendarCheck2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />,
+                icon: <CalendarCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />,
                 highlight: false,
               },
               {
@@ -696,19 +696,19 @@ export function PromotionRulesTab({
                 sub: selectedRule.requireAssessmentsCompleted
                   ? "All completed"
                   : "Flexible",
-                icon: <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />,
+                icon: <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />,
                 highlight: false,
               },
               {
                 title: "Fee Dues",
                 sub: selectedRule.requireFeeClearance ? "No pending dues" : "Optional clearance",
-                icon: <IndianRupee className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />,
+                icon: <IndianRupee className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />,
                 highlight: false,
               },
               {
                 title: "Result Status",
                 sub: selectedRule.requireResultPublished ? "Published" : "Draft allowed",
-                icon: <FileCheck2 className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />,
+                icon: <FileCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />,
                 highlight: false,
               },
               {
@@ -725,7 +725,7 @@ export function PromotionRulesTab({
                 className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-3 py-3.5 text-center ${
                   cond.highlight
                     ? "border-emerald-200 bg-emerald-50/75 dark:border-emerald-900 dark:bg-emerald-950/40"
-                    : "border-[#E5E8F8] bg-white/80 dark:border-[#272B4D] dark:bg-[#10132A]"
+                    : "border-[#E5E8F8] bg-white/80 dark:border-[#1E293B] dark:bg-[#0B1222]"
                 }`}
               >
                 {cond.icon}
@@ -733,7 +733,7 @@ export function PromotionRulesTab({
                   className={`text-xs font-bold ${
                     cond.highlight
                       ? "text-emerald-800 dark:text-emerald-200"
-                      : "text-[#08093B] dark:text-[#F3F5FF]"
+                      : "text-[#0F172A] dark:text-[#F8FAFC]"
                   }`}
                 >
                   {cond.title}
@@ -742,7 +742,7 @@ export function PromotionRulesTab({
                   className={`text-[10.5px] font-semibold ${
                     cond.highlight
                       ? "text-emerald-700 dark:text-emerald-300"
-                      : "text-[#76799C] dark:text-[#9DA6CC]"
+                      : "text-[#64748B] dark:text-[#94A3B8]"
                   }`}
                 >
                   {cond.sub}
@@ -755,7 +755,7 @@ export function PromotionRulesTab({
 
       {/* Quick Actions (5 Tiles) matching screenshot */}
       <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-        <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Quick Actions</h4>
+        <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {[
             {
@@ -799,13 +799,13 @@ export function PromotionRulesTab({
               type="button"
               disabled={act.disabled}
               onClick={act.onClick}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#663CF6] hover:bg-[#F6F5FF] disabled:opacity-45 transition-colors cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1B1F3F]"
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-3 py-3 text-center hover:border-[#7A38E5] hover:bg-[#F6F5FF] disabled:opacity-45 transition-colors cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
             >
-              <span className="text-[#663CF6] dark:text-[#C4B5FD]">{act.icon}</span>
-              <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{act.icon}</span>
+              <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {act.label}
               </span>
-              <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{act.sub}</span>
+              <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{act.sub}</span>
             </button>
           ))}
         </div>
@@ -921,30 +921,30 @@ export function PromotionSettingsTab({
   ) => (
     <label
       key={key}
-      className="flex items-start justify-between gap-4 rounded-xl border border-[#E5E8F8] bg-white/80 p-3.5 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+      className="flex items-start justify-between gap-4 rounded-xl border border-[#E5E8F8] bg-white/80 p-3.5 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
     >
       <div>
-        <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">{title}</p>
-        <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC] mt-0.5">{desc}</p>
+        <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">{title}</p>
+        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{desc}</p>
       </div>
       <input
         type="checkbox"
         disabled={!canManageSettings}
         checked={Boolean(settings[key])}
         onChange={(e) => setSettings((s) => ({ ...s, [key]: e.target.checked }))}
-        className="mt-0.5 h-4 w-4 accent-[#663CF6]"
+        className="mt-0.5 h-4 w-4 accent-[#7A38E5]"
       />
     </label>
   );
 
   return (
     <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAEEFA] pb-4 dark:border-[#272B4D]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B]">
         <div>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Promotion Governance & Workflow Settings ({academicYear})
           </h3>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC] mt-0.5">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
             Configure alumni transition cutoff, roll number assignment, fee holds, and parent notifications.
           </p>
         </div>
@@ -953,7 +953,7 @@ export function PromotionSettingsTab({
             type="button"
             disabled={saving}
             onClick={() => onSaveSettings(settings)}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Settings"}</span>
@@ -962,8 +962,8 @@ export function PromotionSettingsTab({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <label className="rounded-xl border border-[#E5E8F8] bg-white/80 p-3.5 space-y-1.5 dark:border-[#272B4D] dark:bg-[#10132A]">
-          <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+        <label className="rounded-xl border border-[#E5E8F8] bg-white/80 p-3.5 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+          <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
             Final Graduating Class (Alumni Transition)
           </span>
           <input
@@ -973,9 +973,9 @@ export function PromotionSettingsTab({
             onChange={(e) =>
               setSettings((s) => ({ ...s, finalGradeForAlumni: e.target.value }))
             }
-            className="h-9 w-full rounded-lg border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#0B0D1F] dark:text-[#EEF0FF]"
+            className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B0D1F] dark:text-[#F7F9FC]"
           />
-          <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
             Students promoted from this class automatically transition to Alumni status.
           </p>
         </label>

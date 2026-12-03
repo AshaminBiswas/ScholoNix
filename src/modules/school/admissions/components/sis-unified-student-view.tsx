@@ -56,8 +56,8 @@ export interface UnifiedSisRow {
 }
 
 const AVATAR_TONES = [
-  "bg-[#EDE7FF] text-[#5B21B6] dark:bg-[#2A205C] dark:text-[#C4B5FD]",
-  "bg-[#E0F2FE] text-[#0369A1] dark:bg-[#102A43] dark:text-[#7DD3FC]",
+  "bg-[#F6F2FF] text-[#5B21B6] dark:bg-[#2A205C] dark:text-[#C4B5FD]",
+  "bg-[#EFFAFF] text-[#0369A1] dark:bg-[#102A43] dark:text-[#7DD3FC]",
   "bg-[#FFE4E6] text-[#BE123C] dark:bg-[#3B1220] dark:text-[#FDA4AF]",
   "bg-[#FEF3C7] text-[#B45309] dark:bg-[#3B2608] dark:text-[#FCD34D]",
   "bg-[#DCFCE7] text-[#15803D] dark:bg-[#103221] dark:text-[#86EFAC]",
@@ -91,8 +91,8 @@ function getStatusBadgeClasses(status: UnifiedSisStatus): {
       };
     case "Applicant":
       return {
-        pill: "bg-[#F3EEFF] text-[#663CF6] border-[#DDD6FE] dark:bg-[#231A4A] dark:text-[#C4B5FD] dark:border-[#403275]",
-        dot: "bg-[#7C3AED]",
+        pill: "bg-[#F3EEFF] text-[#7A38E5] border-[#E4D8FD] dark:bg-[#231A4A] dark:text-[#C4B5FD] dark:border-[#403275]",
+        dot: "bg-[#7A38E5]",
       };
     case "Withdrawn":
       return {
@@ -101,13 +101,13 @@ function getStatusBadgeClasses(status: UnifiedSisStatus): {
       };
     case "Transferred":
       return {
-        pill: "bg-[#EEF6FF] text-[#0284C7] border-[#BAE6FD] dark:bg-[#10243D] dark:text-[#38BDF8] dark:border-[#1E476E]",
+        pill: "bg-[#EEF6FF] text-[#1FA2FF] border-[#CBEBFA] dark:bg-[#0A2236] dark:text-[#29D8F5] dark:border-[#164E63]",
         dot: "bg-[#0EA5E9]",
       };
     case "Alumni":
       return {
         pill: "bg-[#F5F2FF] text-[#5B21B6] border-[#E4DDFF] dark:bg-[#1D1840] dark:text-[#C4B5FD] dark:border-[#342F68]",
-        dot: "bg-[#8B5CF6]",
+        dot: "bg-[#1FA2FF]",
       };
   }
 }
@@ -379,8 +379,8 @@ export function SisUnifiedStudentView({
       value: kpis.totalEnrolled,
       icon: Users,
       cardCls:
-        "border-[#E4DDFF] bg-white/95 hover:border-[#9B76FF] dark:border-[#342B6E] dark:bg-[#141731]/95",
-      iconCls: "bg-[#F3EEFF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
+        "border-[#E4DDFF] bg-white/95 hover:border-[#7A38E5] dark:border-[#342B6E] dark:bg-[#0F172A]/95",
+      iconCls: "bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
       delta: growthPct,
     },
     {
@@ -389,7 +389,7 @@ export function SisUnifiedStudentView({
       value: kpis.applicants,
       icon: UserPlus,
       cardCls:
-        "border-[#D1F5DF] bg-white/95 hover:border-emerald-400 dark:border-[#1E543A] dark:bg-[#141731]/95",
+        "border-[#D1F5DF] bg-white/95 hover:border-emerald-400 dark:border-[#1E543A] dark:bg-[#0F172A]/95",
       iconCls: "bg-[#EAFBF0] text-[#16A34A] dark:bg-[#10291D] dark:text-[#4ADE80]",
     },
     {
@@ -398,7 +398,7 @@ export function SisUnifiedStudentView({
       value: kpis.active,
       icon: UserCheck,
       cardCls:
-        "border-[#D8E8FF] bg-white/95 hover:border-sky-400 dark:border-[#1E3B6E] dark:bg-[#141731]/95",
+        "border-[#D8E8FF] bg-white/95 hover:border-sky-400 dark:border-[#1E3B6E] dark:bg-[#0F172A]/95",
       iconCls: "bg-[#EEF6FF] text-[#2563EB] dark:bg-[#10203A] dark:text-[#60A5FA]",
     },
     {
@@ -407,7 +407,7 @@ export function SisUnifiedStudentView({
       value: kpis.withdrawn,
       icon: UserMinus,
       cardCls:
-        "border-[#FFE5C8] bg-white/95 hover:border-amber-400 dark:border-[#5C3A1E] dark:bg-[#141731]/95",
+        "border-[#FFE5C8] bg-white/95 hover:border-amber-400 dark:border-[#5C3A1E] dark:bg-[#0F172A]/95",
       iconCls: "bg-[#FFF6EC] text-[#D97706] dark:bg-[#2B1D12] dark:text-[#FBBF24]",
     },
     {
@@ -416,8 +416,8 @@ export function SisUnifiedStudentView({
       value: kpis.alumni,
       icon: GraduationCap,
       cardCls:
-        "border-[#E4DDFF] bg-white/95 hover:border-[#9B76FF] dark:border-[#342B6E] dark:bg-[#141731]/95",
-      iconCls: "bg-[#F5F2FF] text-[#7C3AED] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
+        "border-[#E4DDFF] bg-white/95 hover:border-[#7A38E5] dark:border-[#342B6E] dark:bg-[#0F172A]/95",
+      iconCls: "bg-[#F5F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
     },
   ];
 
@@ -458,8 +458,8 @@ export function SisUnifiedStudentView({
                 setPage(1);
               }}
               aria-pressed={isSelected}
-              className={`group relative text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(24,18,77,0.04)] dark:shadow-[0_4px_16px_rgba(3,5,18,0.4)] ${card.cardCls} ${
-                isSelected ? "ring-2 ring-[#663CF6] dark:ring-[#8B5CF6]" : ""
+              className={`group relative text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(15, 23, 42,0.04)] dark:shadow-[0_4px_16px_rgba(2, 6, 23,0.4)] ${card.cardCls} ${
+                isSelected ? "ring-2 ring-[#7A38E5] dark:ring-[#1FA2FF]" : ""
               }`}
             >
               <span
@@ -468,11 +468,11 @@ export function SisUnifiedStudentView({
                 <Icon className="h-4 w-4" aria-hidden={true} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[10.5px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="truncate text-[10.5px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                   {card.label}
                 </p>
                 <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-                  <span className="text-base sm:text-lg font-extrabold leading-none text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                  <span className="text-base sm:text-lg font-extrabold leading-none text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                     {card.value.toLocaleString("en-IN")}
                   </span>
                   {typeof card.delta === "number" && card.delta !== 0 && (
@@ -488,12 +488,12 @@ export function SisUnifiedStudentView({
       </div>
 
       {/* Row 2: Unified Search & Filter Strip */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-2.5 shadow-[0_3px_14px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-2.5 shadow-[0_3px_14px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <div className="flex flex-wrap items-center gap-2">
           {/* Instant Client Search */}
           <div className="relative flex-1 min-w-[210px]">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]"
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]"
               aria-hidden="true"
             />
             <input
@@ -505,7 +505,7 @@ export function SisUnifiedStudentView({
               }}
               placeholder="Search by name, admission no., roll no. or mobile..."
               aria-label="Search students or applicants"
-              className="w-full rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] pl-8 pr-7 py-1.5 text-[11.5px] font-medium text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:bg-white focus:outline-none transition dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD] dark:focus:border-[#8B5CF6]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-8 pr-7 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
             />
             {searchTerm && (
               <button
@@ -515,15 +515,15 @@ export function SisUnifiedStudentView({
                   setSearchTerm("");
                   setPage(1);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#76799C] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <label className="flex items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#30365C] dark:bg-[#10142C]">
-            <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Class:</span>
+          <label className="flex items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#334155] dark:bg-[#0B1222]">
+            <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Class:</span>
             <select
               aria-label="Filter roster by class"
               value={classFilter}
@@ -531,7 +531,7 @@ export function SisUnifiedStudentView({
                 setClassFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
+              className="bg-transparent font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:text-[#F8FAFC] dark:[&>option]:bg-[#0F172A]"
             >
               <option value="all">All</option>
               {filterOptions.grades.map((g) => (
@@ -542,8 +542,8 @@ export function SisUnifiedStudentView({
             </select>
           </label>
 
-          <label className="flex items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#30365C] dark:bg-[#10142C]">
-            <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Section:</span>
+          <label className="flex items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#334155] dark:bg-[#0B1222]">
+            <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Section:</span>
             <select
               aria-label="Filter roster by section"
               value={sectionFilter}
@@ -551,7 +551,7 @@ export function SisUnifiedStudentView({
                 setSectionFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
+              className="bg-transparent font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:text-[#F8FAFC] dark:[&>option]:bg-[#0F172A]"
             >
               <option value="all">All</option>
               {filterOptions.sections.map((s) => (
@@ -562,8 +562,8 @@ export function SisUnifiedStudentView({
             </select>
           </label>
 
-          <label className="flex items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#30365C] dark:bg-[#10142C]">
-            <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Status:</span>
+          <label className="flex items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#334155] dark:bg-[#0B1222]">
+            <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Status:</span>
             <select
               aria-label="Filter roster by status"
               value={statusFilter}
@@ -571,7 +571,7 @@ export function SisUnifiedStudentView({
                 setStatusFilter(e.target.value as "all" | UnifiedSisStatus);
                 setPage(1);
               }}
-              className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
+              className="bg-transparent font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:text-[#F8FAFC] dark:[&>option]:bg-[#0F172A]"
             >
               <option value="all">All</option>
               <option value="Active">Active</option>
@@ -582,8 +582,8 @@ export function SisUnifiedStudentView({
             </select>
           </label>
 
-          <label className="flex items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#30365C] dark:bg-[#10142C]">
-            <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">Academic Year:</span>
+          <label className="flex items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] px-2.5 py-1.5 text-[11px] dark:border-[#334155] dark:bg-[#0B1222]">
+            <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">Academic Year:</span>
             <select
               aria-label="Filter roster by academic year"
               value={yearFilter}
@@ -591,7 +591,7 @@ export function SisUnifiedStudentView({
                 setYearFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-transparent font-bold text-[#08093B] focus:outline-none cursor-pointer dark:text-[#F3F5FF] dark:[&>option]:bg-[#141731]"
+              className="bg-transparent font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:text-[#F8FAFC] dark:[&>option]:bg-[#0F172A]"
             >
               <option value="all">All Years</option>
               {filterOptions.years.map((y) => (
@@ -603,7 +603,7 @@ export function SisUnifiedStudentView({
           </label>
 
           <span
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#D6DBF0] bg-[#FAF9FE] text-[#663CF6] dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#A78BFA]"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#29D8F5]"
             title="Active Filters"
             aria-hidden="true"
           >
@@ -613,7 +613,7 @@ export function SisUnifiedStudentView({
           <button
             type="button"
             onClick={handleResetAll}
-            className="inline-flex items-center gap-1 rounded-[10px] border border-[#D6DBF0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#08093B] transition hover:border-[#663CF6] hover:text-[#663CF6] active:scale-95 cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
+            className="inline-flex items-center gap-1 rounded-[10px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF]"
           >
             <RotateCcw
               className={`h-3 w-3 transition-transform duration-300 ${resetSpin ? "-rotate-180" : ""}`}
@@ -625,7 +625,7 @@ export function SisUnifiedStudentView({
 
         {/* Interactive Bulk Selection Bar when checkboxes are checked */}
         {selectedIds.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDD6FE] bg-[#F5F2FF] px-3 py-1.5 text-[11px] dark:border-[#3B2E73] dark:bg-[#221A46]">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4D8FD] bg-[#F5F2FF] px-3 py-1.5 text-[11px] dark:border-[#4C2C96] dark:bg-[#221A46]">
             <div className="flex items-center gap-1.5 font-bold text-[#5B21B6] dark:text-[#C4B5FD]">
               <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{selectedIds.length} selected</span>
@@ -634,7 +634,7 @@ export function SisUnifiedStudentView({
               <button
                 type="button"
                 onClick={handleGenerateSelectedIdCards}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 font-bold text-white shadow-2xs transition hover:bg-[#4F27E8] active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 font-bold text-white shadow-2xs transition hover:bg-[#4666E5] active:scale-95 cursor-pointer"
               >
                 <IdCard className="h-3 w-3" aria-hidden="true" />
                 <span>Generate ID Cards</span>
@@ -643,7 +643,7 @@ export function SisUnifiedStudentView({
                 <button
                   type="button"
                   onClick={onExportCsv}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#D6DBF0] bg-white px-2.5 py-1 font-bold text-[#08093B] transition hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 font-bold text-[#0F172A] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   <Download className="h-3 w-3" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -652,7 +652,7 @@ export function SisUnifiedStudentView({
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="rounded-lg px-2 py-1 font-semibold text-[#4D5072] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                className="rounded-lg px-2 py-1 font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
               >
                 Clear
               </button>
@@ -662,23 +662,23 @@ export function SisUnifiedStudentView({
       </div>
 
       {/* Row 3: Fast Interactive Roster Table + Pagination */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(24,18,77,0.04)] overflow-hidden dark:border-[#272B4D] dark:bg-[#141731]/95">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         {pageRows.length === 0 ? (
           <div className="p-8 text-center space-y-2.5">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               No matching students or applicants found
             </h3>
-            <p className="text-xs text-[#76799C] max-w-md mx-auto dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#64748B] max-w-md mx-auto dark:text-[#94A3B8]">
               Start a new admission application, capture an enquiry, or clear active table filters.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => onOpenQuickTab("new-admission")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#663CF6] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95 cursor-pointer"
               >
                 <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>New Admission</span>
@@ -686,7 +686,7 @@ export function SisUnifiedStudentView({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset Filters</span>
@@ -697,14 +697,14 @@ export function SisUnifiedStudentView({
           <div className="overflow-x-auto no-scrollbar">
             <table className="w-full min-w-[780px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#ECEFFB] bg-[#FAF9FE] text-[10.5px] font-bold text-[#4D5072] dark:border-[#232746] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#ECEFFB] bg-[#FAF9FE] text-[10.5px] font-bold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                   <th className="py-2 pl-3 pr-2 w-8">
                     <input
                       type="checkbox"
                       aria-label="Select all students on current page"
                       checked={allPageSelected}
                       onChange={handleToggleSelectAllPage}
-                      className="h-3.5 w-3.5 rounded border-[#CAD0EB] accent-[#663CF6] cursor-pointer"
+                      className="h-3.5 w-3.5 rounded border-[#CBD5E1] accent-[#7A38E5] cursor-pointer"
                     />
                   </th>
                   <th className="py-2 px-2 w-8">#</th>
@@ -729,7 +729,7 @@ export function SisUnifiedStudentView({
                   return (
                     <tr
                       key={row.rowId}
-                      className={`group transition-colors duration-100 hover:bg-[#FAF8FE] dark:hover:bg-[#191D3D]/70 ${
+                      className={`group transition-colors duration-100 hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70 ${
                         checked ? "bg-[#F5F2FF]/70 dark:bg-[#221A46]/45" : ""
                       }`}
                     >
@@ -739,10 +739,10 @@ export function SisUnifiedStudentView({
                           aria-label={`Select ${row.studentName}`}
                           checked={checked}
                           onChange={() => handleToggleRow(row.rowId)}
-                          className="h-3.5 w-3.5 rounded border-[#CAD0EB] accent-[#663CF6] cursor-pointer"
+                          className="h-3.5 w-3.5 rounded border-[#CBD5E1] accent-[#7A38E5] cursor-pointer"
                         />
                       </td>
-                      <td className="py-2 px-2 text-[#76799C] font-semibold tabular-nums dark:text-[#9DA6CC]">
+                      <td className="py-2 px-2 text-[#64748B] font-semibold tabular-nums dark:text-[#94A3B8]">
                         {rowNum}
                       </td>
                       <td className="py-2 px-2">
@@ -759,7 +759,7 @@ export function SisUnifiedStudentView({
                                 schoolSlug,
                                 `students/profile/${encodeURIComponent(row.rawStudent.id)}`,
                               )}
-                              className="truncate font-bold text-[#08093B] hover:text-[#663CF6] transition dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                              className="truncate font-bold text-[#0F172A] hover:text-[#7A38E5] transition dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                             >
                               {row.studentName}
                             </Link>
@@ -769,27 +769,27 @@ export function SisUnifiedStudentView({
                               onClick={() =>
                                 row.rawApplication && onInspectApplication(row.rawApplication, "view")
                               }
-                              className="truncate text-left font-bold text-[#08093B] hover:text-[#663CF6] transition cursor-pointer dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                              className="truncate text-left font-bold text-[#0F172A] hover:text-[#7A38E5] transition cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                             >
                               {row.studentName}
                             </button>
                           )}
                         </div>
                       </td>
-                      <td className="py-2 px-2 font-mono text-[11px] font-semibold text-[#1B1D45] tabular-nums whitespace-nowrap dark:text-[#DCE1F9]">
+                      <td className="py-2 px-2 font-mono text-[11px] font-semibold text-[#1E293B] tabular-nums whitespace-nowrap dark:text-[#E2E8F0]">
                         {row.admissionNo}
                       </td>
-                      <td className="py-2 px-2 font-medium text-[#1B1D45] whitespace-nowrap dark:text-[#DCE1F9]">
+                      <td className="py-2 px-2 font-medium text-[#1E293B] whitespace-nowrap dark:text-[#E2E8F0]">
                         {row.grade}
                       </td>
-                      <td className="py-2 px-2 font-medium text-[#4D5072] whitespace-nowrap dark:text-[#9DA6CC]">
+                      <td className="py-2 px-2 font-medium text-[#475569] whitespace-nowrap dark:text-[#94A3B8]">
                         {row.section}
                       </td>
-                      <td className="py-2 px-2 text-[#1B1D45] max-w-[180px] truncate dark:text-[#DCE1F9]">
+                      <td className="py-2 px-2 text-[#1E293B] max-w-[180px] truncate dark:text-[#E2E8F0]">
                         {row.guardianName}
                         {row.guardianRelation ? ` (${row.guardianRelation})` : ""}
                       </td>
-                      <td className="py-2 px-2 font-mono text-[11px] text-[#4D5072] whitespace-nowrap tabular-nums dark:text-[#9DA6CC]">
+                      <td className="py-2 px-2 font-mono text-[11px] text-[#475569] whitespace-nowrap tabular-nums dark:text-[#94A3B8]">
                         {row.contact}
                       </td>
                       <td className="py-2 px-2 whitespace-nowrap">
@@ -810,7 +810,7 @@ export function SisUnifiedStudentView({
                               )}
                               aria-label={`View ${row.studentName}`}
                               title="View Student Profile"
-                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#663CF6] hover:bg-[#EDE7FF] active:scale-90 transition dark:text-[#A78BFA] dark:hover:bg-[#251D4A]"
+                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#7A38E5] hover:bg-[#F6F2FF] active:scale-90 transition dark:text-[#29D8F5] dark:hover:bg-[#1D1538]"
                             >
                               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
@@ -822,7 +822,7 @@ export function SisUnifiedStudentView({
                               onClick={() =>
                                 row.rawApplication && onInspectApplication(row.rawApplication, "view")
                               }
-                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#663CF6] hover:bg-[#EDE7FF] active:scale-90 transition cursor-pointer dark:text-[#A78BFA] dark:hover:bg-[#251D4A]"
+                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#7A38E5] hover:bg-[#F6F2FF] active:scale-90 transition cursor-pointer dark:text-[#29D8F5] dark:hover:bg-[#1D1538]"
                             >
                               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -836,7 +836,7 @@ export function SisUnifiedStudentView({
                               )}
                               aria-label={`Edit ${row.studentName}`}
                               title="Manage Student"
-                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#4D5072] hover:bg-[#EDE7FF] hover:text-[#663CF6] active:scale-90 transition dark:text-[#9DA6CC] dark:hover:bg-[#251D4A]"
+                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-90 transition dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                             >
                               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
@@ -848,7 +848,7 @@ export function SisUnifiedStudentView({
                               onClick={() =>
                                 row.rawApplication && onInspectApplication(row.rawApplication, "edit")
                               }
-                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#4D5072] hover:bg-[#EDE7FF] hover:text-[#663CF6] active:scale-90 transition cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#251D4A]"
+                              className="flex h-6 w-6 items-center justify-center rounded-md text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-90 transition cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                             >
                               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -859,7 +859,7 @@ export function SisUnifiedStudentView({
                             aria-label={`ID Card for ${row.studentName}`}
                             title="Generate ID Card"
                             onClick={() => onSelectStudentIdCards([convertRowToIdCardStudent(row)])}
-                            className="flex h-6 w-6 items-center justify-center rounded-md text-[#4D5072] hover:bg-[#EDE7FF] hover:text-[#663CF6] active:scale-90 transition cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#251D4A]"
+                            className="flex h-6 w-6 items-center justify-center rounded-md text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-90 transition cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                           >
                             <IdCard className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -869,7 +869,7 @@ export function SisUnifiedStudentView({
                             aria-label={`More actions for ${row.studentName}`}
                             aria-expanded={menuOpen}
                             onClick={() => setOpenMenuRowId(menuOpen ? null : row.rowId)}
-                            className="flex h-6 w-6 items-center justify-center rounded-md text-[#4D5072] hover:bg-[#EDE7FF] hover:text-[#663CF6] transition cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#251D4A]"
+                            className="flex h-6 w-6 items-center justify-center rounded-md text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] transition cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1D1538]"
                           >
                             <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -878,7 +878,7 @@ export function SisUnifiedStudentView({
                             <div
                               role="menu"
                               aria-label={`Quick actions for ${row.studentName}`}
-                              className="absolute right-0 top-7 z-30 w-44 rounded-xl border border-[#D6DBF0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-[0_12px_32px_rgba(24,18,77,0.16)] dark:border-[#2E345B] dark:bg-[#141731] dark:shadow-[0_14px_34px_rgba(3,5,18,0.65)]"
+                              className="absolute right-0 top-7 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-[0_12px_32px_rgba(15, 23, 42,0.16)] dark:border-[#334155] dark:bg-[#0F172A] dark:shadow-[0_14px_34px_rgba(2, 6, 23,0.65)]"
                             >
                               <button
                                 type="button"
@@ -887,7 +887,7 @@ export function SisUnifiedStudentView({
                                   setOpenMenuRowId(null);
                                   onSelectStudentIdCards([convertRowToIdCardStudent(row)]);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#08093B] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:bg-[#1E2244]"
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#1E2244]"
                               >
                                 <IdCard className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Print / View ID Card</span>
@@ -900,7 +900,7 @@ export function SisUnifiedStudentView({
                                     setOpenMenuRowId(null);
                                     onInspectApplication(row.rawApplication!, "view");
                                   }}
-                                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#663CF6] hover:bg-[#FAF8FE] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1E2244]"
+                                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1E2244]"
                                 >
                                   <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>Inspect Application</span>
@@ -919,15 +919,15 @@ export function SisUnifiedStudentView({
         )}
 
         {/* Bottom Pagination Footer */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#ECEFFB] bg-[#FAF9FE]/70 px-3 py-2 text-[11px] text-[#4D5072] dark:border-[#232746] dark:bg-[#10142C]/80 dark:text-[#9DA6CC]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#ECEFFB] bg-[#FAF9FE]/70 px-3 py-2 text-[11px] text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222]/80 dark:text-[#94A3B8]">
           <p className="font-medium tabular-nums">
             Showing{" "}
-            <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+            <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
               {filteredRows.length === 0 ? 0 : startIndex + 1} –{" "}
               {Math.min(startIndex + pageSize, filteredRows.length)}
             </strong>{" "}
             of{" "}
-            <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+            <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
               {filteredRows.length.toLocaleString("en-IN")}
             </strong>{" "}
             records
@@ -943,7 +943,7 @@ export function SisUnifiedStudentView({
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-lg border border-[#D6DBF0] bg-white px-2 py-0.5 font-bold text-[#08093B] focus:outline-none cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-0.5 font-bold text-[#0F172A] focus:outline-none cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -957,7 +957,7 @@ export function SisUnifiedStudentView({
                 aria-label="First page"
                 disabled={safePage <= 1}
                 onClick={() => setPage(1)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#4D5072] disabled:opacity-40 hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               >
                 <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -966,14 +966,14 @@ export function SisUnifiedStudentView({
                 aria-label="Previous page"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#4D5072] disabled:opacity-40 hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
               {pageNumbers.map((p, idx) =>
                 p === "..." ? (
-                  <span key={`dots-${idx}`} className="px-1 text-[#76799C]">
+                  <span key={`dots-${idx}`} className="px-1 text-[#64748B]">
                     ...
                   </span>
                 ) : (
@@ -984,8 +984,8 @@ export function SisUnifiedStudentView({
                     aria-current={p === safePage ? "page" : undefined}
                     className={`flex h-7 min-w-7 px-1.5 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums transition cursor-pointer ${
                       p === safePage
-                        ? "bg-[#663CF6] text-white shadow-xs"
-                        : "border border-[#D6DBF0] bg-white text-[#08093B] hover:border-[#663CF6] dark:border-[#30365C] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                        ? "bg-[#7A38E5] text-white shadow-xs"
+                        : "border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                     }`}
                   >
                     {p}
@@ -998,7 +998,7 @@ export function SisUnifiedStudentView({
                 aria-label="Next page"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#4D5072] disabled:opacity-40 hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               >
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1007,7 +1007,7 @@ export function SisUnifiedStudentView({
                 aria-label="Last page"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage(totalPages)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] bg-white text-[#4D5072] disabled:opacity-40 hover:border-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               >
                 <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

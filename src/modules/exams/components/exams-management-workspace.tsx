@@ -34,13 +34,13 @@ interface ExamsManagementWorkspaceProps {
 }
 
 const SURFACE_CARD =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-4 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
-  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#4D5072] dark:text-[#9DA6CC]";
+  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
 
 function isLeadershipRole(role: string): boolean {
   const upper = String(role || "").toUpperCase();
@@ -411,7 +411,7 @@ export function ExamsManagementWorkspace({
                   ) : null}
                   {selectedExam.status}
                 </span>
-                <span className="text-xs font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                <span className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   {selectedExam.startDate} to {selectedExam.endDate}
                 </span>
               </div>
@@ -426,7 +426,7 @@ export function ExamsManagementWorkspace({
                   setActiveTab("timetable");
                   setShowCreateExam((v) => !v);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#4F27E8] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{showCreateExam ? "Hide Exam Form" : "New Exam"}</span>
@@ -477,7 +477,7 @@ export function ExamsManagementWorkspace({
               type="button"
               disabled={busy}
               onClick={() => void refreshWorkspace()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#272B4D] dark:bg-[#10132C] dark:text-[#C5CCE8]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#C5CCE8]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
               <span>Refresh</span>
@@ -489,7 +489,7 @@ export function ExamsManagementWorkspace({
         <div
           role="tablist"
           aria-label="Examinations Workspace Sections"
-          className="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F5F7FD] p-1 dark:border-[#272B4D] dark:bg-[#10132C]"
+          className="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] p-1 dark:border-[#1E293B] dark:bg-[#0B1222]"
         >
           {[
             { id: "timetable" as const, label: "Exams & Timetable", icon: CalendarClock },
@@ -509,8 +509,8 @@ export function ExamsManagementWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                   active
-                    ? "bg-white text-[#4F27E8] shadow-xs dark:bg-[#221D4A] dark:text-[#E2D9FF]"
-                    : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                    ? "bg-white text-[#4666E5] shadow-xs dark:bg-[#162036] dark:text-[#E2D9FF]"
+                    : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -526,10 +526,10 @@ export function ExamsManagementWorkspace({
         <div className="space-y-6">
           {showCreateExam && canManageStructure && (
             <form onSubmit={handleCreateExam} className={SURFACE_CARD}>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Create New Examination
               </h2>
-              <p className="mt-0.5 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Define an exam term, date range, and target class scope for timetable scheduling.
               </p>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -616,7 +616,7 @@ export function ExamsManagementWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Create Examination</span>
@@ -629,7 +629,7 @@ export function ExamsManagementWorkspace({
             {/* Schedule Paper Form */}
             {canManageStructure && selectedExam && selectedExam.status !== "PUBLISHED" && (
               <form onSubmit={handleAddPaper} className={`${SURFACE_CARD} lg:col-span-4 space-y-3`}>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Add Exam Timetable Paper
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -763,7 +763,7 @@ export function ExamsManagementWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full rounded-xl bg-[#663CF6] py-2.5 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+                  className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
                 >
                   Schedule Subject Paper
                 </button>
@@ -780,10 +780,10 @@ export function ExamsManagementWorkspace({
             >
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Exam Timetable Schedule
                   </h3>
-                  <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     {selectedExam ? `${selectedExam.title} · ${examPapers.length} scheduled papers` : "Create or select an exam"}
                   </p>
                 </div>
@@ -791,7 +791,7 @@ export function ExamsManagementWorkspace({
 
               {examPapers.length === 0 ? (
                 <div className={SUBTLE_BOX}>
-                  <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                     No timetable papers scheduled yet. Add class subjects and dates to unlock marks entry.
                   </p>
                 </div>
@@ -799,7 +799,7 @@ export function ExamsManagementWorkspace({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                      <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                         <th className="py-2.5 pr-3">Date &amp; Time</th>
                         <th className="py-2.5 pr-3">Class</th>
                         <th className="py-2.5 pr-3">Subject</th>
@@ -808,25 +808,25 @@ export function ExamsManagementWorkspace({
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                    <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                       {examPapers.map((paper) => (
                         <tr key={paper.id}>
-                          <td className="py-3 pr-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                          <td className="py-3 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                             <div>{paper.examDate}</div>
-                            <div className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                            <div className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                               {paper.startTime} &ndash; {paper.endTime}
                             </div>
                           </td>
                           <td className="py-3 pr-3 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
                             {paper.className} ({paper.sectionName})
                           </td>
-                          <td className="py-3 pr-3 font-extrabold text-[#4F27E8] dark:text-[#C4B5FD]">
+                          <td className="py-3 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
                             {paper.subjectName}
                           </td>
-                          <td className="py-3 pr-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                          <td className="py-3 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                             {paper.maxMarks} / {paper.passingMarks}
                           </td>
-                          <td className="py-3 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                          <td className="py-3 pr-3 text-[#475569] dark:text-[#94A3B8]">
                             {paper.roomName || "—"}
                           </td>
                           <td className="py-3 text-right space-x-2">
@@ -836,7 +836,7 @@ export function ExamsManagementWorkspace({
                                 setSelectedPaperId(paper.id);
                                 setActiveTab("marks");
                               }}
-                              className="rounded-lg border border-[#DCE0F4] bg-[#F5F7FD] px-2.5 py-1 text-[11px] font-bold text-[#4F27E8] hover:bg-[#EDE7FF] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#C4B5FD]"
+                              className="rounded-lg border border-[#DCE0F4] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                             >
                               Enter Marks
                             </button>
@@ -907,7 +907,7 @@ export function ExamsManagementWorkspace({
                   type="button"
                   disabled={busy || paperRosterStudents.length === 0}
                   onClick={() => void handleSaveMarks()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Save Subject Marks</span>
@@ -926,13 +926,13 @@ export function ExamsManagementWorkspace({
 
             {!activePaper ? (
               <div className={`mt-4 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   Schedule at least one subject paper under Exams &amp; Timetable first.
                 </p>
               </div>
             ) : paperRosterStudents.length === 0 ? (
               <div className={`mt-4 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   No enrolled students matched {activePaper.className} ({activePaper.sectionName}).
                 </p>
               </div>
@@ -940,7 +940,7 @@ export function ExamsManagementWorkspace({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2.5 pr-3">Student</th>
                       <th className="py-2.5 pr-3">Admission No</th>
                       <th className="py-2.5 pr-3">Marks (/{activePaper.maxMarks})</th>
@@ -948,16 +948,16 @@ export function ExamsManagementWorkspace({
                       <th className="py-2.5">Remarks</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                     {paperRosterStudents.map((st) => {
                       const draft = getMarkDraftValue(st.id);
                       const disabled = !canWriteMarks || selectedExam?.status === "PUBLISHED";
                       return (
                         <tr key={st.id}>
-                          <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             {st.studentName}
                           </td>
-                          <td className="py-2.5 pr-3 font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                          <td className="py-2.5 pr-3 font-semibold text-[#475569] dark:text-[#94A3B8]">
                             {st.admissionNumber} &middot; {st.className}-{st.sectionName}
                           </td>
                           <td className="py-2.5 pr-3 w-36">
@@ -988,7 +988,7 @@ export function ExamsManagementWorkspace({
                                     marks: e.target.checked ? "" : draft.marks,
                                   })
                                 }
-                                className="h-4 w-4 rounded border-[#CBD2EB] text-[#663CF6] focus:ring-[#663CF6]"
+                                className="h-4 w-4 rounded border-[#CBD2EB] text-[#7A38E5] focus:ring-[#7A38E5]"
                               />
                               <span>Absent</span>
                             </label>
@@ -1017,27 +1017,27 @@ export function ExamsManagementWorkspace({
           {/* Change History Audit Log */}
           {workspace.recentChanges.length > 0 && (
             <section className={SURFACE_CARD}>
-              <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Marks Change Audit Trail
               </h3>
               <div className="mt-3 space-y-2 max-h-56 overflow-y-auto">
                 {workspace.recentChanges.slice(0, 10).map((ch) => (
                   <div
                     key={ch.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
                     <div>
-                      <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {ch.studentName}
                       </span>{" "}
                       &middot;{" "}
-                      <span className="font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                      <span className="font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                         {ch.subjectName}
                       </span>
                     </div>
-                    <div className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <div className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                       {ch.previousAbsent ? "AB" : (ch.previousMarks ?? "—")} &rarr;{" "}
-                      <span className="text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="text-[#0F172A] dark:text-[#F8FAFC]">
                         {ch.nextAbsent ? "AB" : (ch.nextMarks ?? "Updated")}
                       </span>{" "}
                       by {ch.changedByName}
@@ -1056,10 +1056,10 @@ export function ExamsManagementWorkspace({
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Calculated Results &amp; Class Rankings
                 </h2>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Automatically aggregated from marks entries using your Grading Scale ({workspace.gradingScale.roundingMode} rounding).
                 </p>
               </div>
@@ -1067,7 +1067,7 @@ export function ExamsManagementWorkspace({
 
             {examResults.length === 0 ? (
               <div className={SUBTLE_BOX}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   No calculated results yet for this exam. Enter subject marks first.
                 </p>
               </div>
@@ -1075,7 +1075,7 @@ export function ExamsManagementWorkspace({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2.5 pr-3">Student</th>
                       <th className="py-2.5 pr-3">Class</th>
                       <th className="py-2.5 pr-3">Total Obtained</th>
@@ -1086,28 +1086,28 @@ export function ExamsManagementWorkspace({
                       <th className="py-2.5 text-right">Report Card</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                     {examResults.map((res) => (
                       <tr key={res.studentId}>
-                        <td className="py-3 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-3 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {res.studentName}
-                          <div className="text-[10px] font-medium text-[#5E638B] dark:text-[#98A0CA]">
+                          <div className="text-[10px] font-medium text-[#475569] dark:text-[#94A3B8]">
                             {res.admissionNumber}
                           </div>
                         </td>
                         <td className="py-3 pr-3 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
                           {res.className}-{res.sectionName}
                         </td>
-                        <td className="py-3 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-3 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {res.totalObtainedMarks} / {res.totalMaxMarks}
                         </td>
-                        <td className="py-3 pr-3 font-bold text-[#4F27E8] dark:text-[#C4B5FD]">
+                        <td className="py-3 pr-3 font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                           {res.percentage}%
                         </td>
-                        <td className="py-3 pr-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-3 pr-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {res.grade}
                         </td>
-                        <td className="py-3 pr-3 font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-3 pr-3 font-semibold text-[#475569] dark:text-[#94A3B8]">
                           {res.classRank ? `#${res.classRank}` : "—"}
                         </td>
                         <td className="py-3 pr-3">
@@ -1130,7 +1130,7 @@ export function ExamsManagementWorkspace({
                               setSelectedStudentId(res.studentId);
                               setActiveTab("report-cards");
                             }}
-                            className="rounded-lg border border-[#DCE0F4] bg-[#F5F7FD] px-2.5 py-1 text-[11px] font-bold text-[#4F27E8] hover:bg-[#EDE7FF] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#C4B5FD]"
+                            className="rounded-lg border border-[#DCE0F4] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                           >
                             Preview Card
                           </button>
@@ -1147,10 +1147,10 @@ export function ExamsManagementWorkspace({
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Student Published Result History
                 </h3>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Historical longitudinal record across published term examinations.
                 </p>
               </div>
@@ -1175,7 +1175,7 @@ export function ExamsManagementWorkspace({
 
             {workspace.studentHistory.length === 0 ? (
               <div className={`mt-4 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                   No published examinations recorded for this student yet.
                 </p>
               </div>
@@ -1185,14 +1185,14 @@ export function ExamsManagementWorkspace({
                   <div key={item.examId} className={SUBTLE_BOX}>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {item.examTitle}
                         </p>
-                        <p className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                        <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                           {item.term} &middot; {item.academicYear}
                         </p>
                       </div>
-                      <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                         Grade {item.grade} ({item.percentage}%)
                       </span>
                     </div>
@@ -1202,7 +1202,7 @@ export function ExamsManagementWorkspace({
                       </span>
                       <a
                         href={`/api/school/exams/report-card/pdf?examId=${encodeURIComponent(item.examId)}&studentId=${encodeURIComponent(selectedStudentId)}`}
-                        className="inline-flex items-center gap-1 font-extrabold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                        className="inline-flex items-center gap-1 font-extrabold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
                       >
                         <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Download PDF</span>
@@ -1221,10 +1221,10 @@ export function ExamsManagementWorkspace({
         <form onSubmit={handleSaveGradingScale} className={SURFACE_CARD}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Grading Scale Configuration
               </h2>
-              <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 Configure school-wide percentage bands, rounding rules, and minimum overall pass threshold.
               </p>
             </div>
@@ -1232,7 +1232,7 @@ export function ExamsManagementWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
               >
                 Save Grading Scale
               </button>
@@ -1273,7 +1273,7 @@ export function ExamsManagementWorkspace({
           <div className="mt-5 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-3">Grade</th>
                   <th className="py-2 pr-3">Min %</th>
                   <th className="py-2 pr-3">Max %</th>
@@ -1282,7 +1282,7 @@ export function ExamsManagementWorkspace({
                   <th className="py-2">Passing Band</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                 {scaleBands.map((band, index) => (
                   <tr key={band.id}>
                     <td className="py-2.5 pr-3 w-24">
@@ -1361,7 +1361,7 @@ export function ExamsManagementWorkspace({
                           next[index] = { ...band, isPassing: e.target.checked };
                           setScaleBands(next);
                         }}
-                        className="h-4 w-4 rounded border-[#CBD2EB] text-[#663CF6]"
+                        className="h-4 w-4 rounded border-[#CBD2EB] text-[#7A38E5]"
                       />
                     </td>
                   </tr>
@@ -1375,12 +1375,12 @@ export function ExamsManagementWorkspace({
       {/* TAB 5: REPORT CARDS & DOWNLOAD */}
       {activeTab === "report-cards" && (
         <section className={SURFACE_CARD}>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E8F5] pb-4 dark:border-[#242848]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F7F9FC] pb-4 dark:border-[#242848]">
             <div>
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Student Report Card Preview &amp; Download
               </h2>
-              <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 Generate official PDF report cards per student and examination.
               </p>
             </div>
@@ -1403,7 +1403,7 @@ export function ExamsManagementWorkspace({
               {selectedExam && selectedReportResult && (
                 <a
                   href={`/api/school/exams/report-card/pdf?examId=${encodeURIComponent(selectedExam.id)}&studentId=${encodeURIComponent(selectedReportResult.studentId)}${selectedExam.status !== "PUBLISHED" ? "&preview=draft" : ""}`}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5]"
                 >
                   <FileDown className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -1418,34 +1418,34 @@ export function ExamsManagementWorkspace({
 
           {!selectedExam || !selectedReportResult ? (
             <div className={`mt-4 ${SUBTLE_BOX}`}>
-              <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 Schedule exam papers and record marks to preview a student report card.
               </p>
             </div>
           ) : (
-            <div className="mt-5 rounded-2xl border border-[#D4DAF0] bg-[#FAF8FE] p-5 dark:border-[#2E3460] dark:bg-[#0D1025]">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E8F5] pb-4 dark:border-[#242848]">
+            <div className="mt-5 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-5 dark:border-[#2E3460] dark:bg-[#0D1025]">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F7F9FC] pb-4 dark:border-[#242848]">
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#663CF6] dark:text-[#A78BFA]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
                     {workspace.schoolName}
                   </p>
-                  <h3 className="mt-0.5 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     {selectedReportResult.studentName}
                   </h3>
-                  <p className="text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                     Adm No: {selectedReportResult.admissionNumber} &middot; Class{" "}
                     {selectedReportResult.className}-{selectedReportResult.sectionName} &middot;{" "}
                     {selectedExam.title} ({selectedExam.term})
                   </p>
                 </div>
                 <div className="text-right">
-                  <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#08093B] shadow-xs dark:bg-[#171B3A] dark:text-[#F3F5FF]">
-                    <Award className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                  <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#0F172A] shadow-xs dark:bg-[#171B3A] dark:text-[#F8FAFC]">
+                    <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                     <span>
                       {selectedReportResult.totalObtainedMarks}/{selectedReportResult.totalMaxMarks} ({selectedReportResult.percentage}%) &middot; Grade {selectedReportResult.grade}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] font-bold text-[#5E638B] dark:text-[#98A0CA]">
+                  <p className="mt-1 text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                     Result: {selectedReportResult.overallStatus}
                     {selectedReportResult.classRank ? ` · Class Rank #${selectedReportResult.classRank}` : ""}
                   </p>
@@ -1455,7 +1455,7 @@ export function ExamsManagementWorkspace({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-extrabold uppercase text-[#5E638B] dark:border-[#272B4D] dark:text-[#98A0CA]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">Subject</th>
                       <th className="py-2 pr-3">Max</th>
                       <th className="py-2 pr-3">Pass</th>
@@ -1464,22 +1464,22 @@ export function ExamsManagementWorkspace({
                       <th className="py-2">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#202447]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
                     {selectedReportResult.subjects.map((sub) => (
                       <tr key={sub.paperId}>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {sub.subjectName}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {sub.maxMarks}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {sub.passingMarks}
                         </td>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {sub.isAbsent ? "AB" : (sub.marksObtained ?? "—")}
                         </td>
-                        <td className="py-2.5 pr-3 font-extrabold text-[#4F27E8] dark:text-[#C4B5FD]">
+                        <td className="py-2.5 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
                           {sub.grade}
                         </td>
                         <td className="py-2.5 font-bold">
@@ -1489,7 +1489,7 @@ export function ExamsManagementWorkspace({
                                 ? "text-emerald-600 dark:text-emerald-400"
                                 : sub.status === "FAIL" || sub.status === "ABSENT"
                                   ? "text-rose-600 dark:text-rose-400"
-                                  : "text-[#5E638B] dark:text-[#98A0CA]"
+                                  : "text-[#475569] dark:text-[#94A3B8]"
                             }
                           >
                             {sub.status}

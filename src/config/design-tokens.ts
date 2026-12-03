@@ -8,46 +8,51 @@ export const designTokens = {
   colors: {
     // 1. Brand Identity
     brand: {
-      primary: "#663CF6",
-      deep: "#4F27E8",
-      light: "#8B5CF6",
-      lavender: "#EDE7FF",
+      primary: "#7A38E5",
+      deep: "#4666E5",
+      secondary: "#1FA2FF",
+      cyan: "#29D8F5",
+      light: "#1FA2FF",
+      lavender: "#F6F2FF",
     },
-    // 2. High-Contrast Typography (Crisp, defined, exceeding WCAG AAA standards)
+    // 2. High-Contrast Typography (Deep Navy Slate & Muted Slate)
     text: {
-      heading: "#08093B", // 19.3:1 contrast on white (WCAG AAA)
-      body: "#1B1D45", // Deep indigo-charcoal (sharper than #202044, 15.5:1 on white)
-      muted: "#4D5072", // Enhanced contrast (7.3:1 on white, exceeding WCAG AAA)
+      heading: "#0F172A",
+      body: "#1E293B",
+      muted: "#475569",
       white: "#FFFFFF",
-      placeholder: "#76799C", // High-contrast input placeholder (4.8:1 on white)
+      placeholder: "#64748B",
     },
-    // 3. Global Backgrounds (Richer atmospheric contrast)
+    // 3. Global Backgrounds
     background: {
-      main: "#FCFDFE",
-      secondary: "#F5F7FD",
-      lavender: "#F0EBFE",
-      blue: "#E6F4FE",
+      main: "#FFFFFF",
+      secondary: "#F7F9FC",
+      lavender: "#F6F2FF",
+      blue: "#EFFAFF",
       card: "#FFFFFF",
+      darkFeature: "#0F172A",
     },
-    // 4. Borders & Dividers (Sharper surface delineation)
+    // 4. Borders & Dividers
     border: {
-      default: "#D6DBF0", // Crisper definition against light background
-      input: "#CAD0EB", // Clearly visible form input borders
-      active: "#9B76FF",
-      focus: "#663CF6",
-      divider: "#DFE3F5",
+      default: "#E2E8F0",
+      input: "#CBD5E1",
+      purple: "#E4D8FD",
+      cyan: "#CBEBFA",
+      active: "#7A38E5",
+      focus: "#4666E5",
+      divider: "#E2E8F0",
     },
     // 5. Module Identity (Pastel Backgrounds with High-Contrast Text and Borders)
     modules: {
       admissions: {
-        text: "#5824EE",
-        bg: "#EDE7FF",
-        border: "#D4C4FE",
+        text: "#4666E5",
+        bg: "#F6F2FF",
+        border: "#E4D8FD",
       },
       academics: {
-        text: "#0E74CE",
-        bg: "#DDF0FF",
-        border: "#BAE0FD",
+        text: "#1FA2FF",
+        bg: "#EFFAFF",
+        border: "#CBEBFA",
       },
       attendance: {
         text: "#15803D",
@@ -75,8 +80,8 @@ export const designTokens = {
         border: "#A5F3FC",
       },
       communication: {
-        text: "#4F27E8",
-        bg: "#F2EEFD",
+        text: "#4666E5",
+        bg: "#F6F2FF",
         border: "#DDD2FE",
       },
     },
@@ -99,37 +104,37 @@ export const designTokens = {
       },
       info: {
         text: "#0369A1",
-        bg: "#DDF0FF",
-        border: "#BAE6FD",
+        bg: "#EFFAFF",
+        border: "#CBEBFA",
       },
       neutral: {
         text: "#334155",
-        bg: "#F1F2F7",
+        bg: "#F7F9FC",
         border: "#CBD5E1",
       },
       brand: {
-        text: "#4F27E8",
-        bg: "#EDE7FF",
-        border: "#C8B8FF",
+        text: "#4666E5",
+        bg: "#F6F2FF",
+        border: "#E4D8FD",
       },
     },
   },
 
   // 7. Gradients
   gradients: {
-    primaryButton: "linear-gradient(135deg, #7C3AED 0%, #663CF6 50%, #4F27E8 100%)",
-    primaryButtonHover: "linear-gradient(135deg, #6D28D9 0%, #4F27E8 50%, #3730A3 100%)",
-    atmosphericCanvas: "linear-gradient(120deg, #F3E8FE 0%, #E8F1FE 55%, #DDF5FE 100%)",
-    bannerCta: "linear-gradient(135deg, #4F27E8 0%, #663CF6 50%, #7C3AED 100%)",
+    primaryButton: "linear-gradient(135deg, #7A38E5 0%, #4666E5 38%, #1FA2FF 76%, #29D8F5 100%)",
+    primaryButtonHover: "linear-gradient(135deg, #6528C8 0%, #3A57D6 45%, #168DE5 100%)",
+    atmosphericCanvas: "linear-gradient(125deg, #FFFFFF 0%, #F7F9FC 45%, #F6F2FF 75%, #EFFAFF 100%)",
+    bannerCta: "linear-gradient(135deg, #7A38E5 0%, #4666E5 50%, #1FA2FF 100%)",
   },
 
   // 8. Elevation & Shadows (Increased contrast & depth)
   shadows: {
-    card: "0 8px 24px rgba(24, 18, 77, 0.08), 0 2px 6px rgba(24, 18, 77, 0.04)",
-    cardHover: "0 14px 34px rgba(102, 60, 246, 0.16), 0 4px 10px rgba(8, 9, 59, 0.06)",
-    previewHero: "0 20px 48px rgba(79, 39, 232, 0.16), 0 4px 14px rgba(8, 9, 59, 0.08)",
-    button: "0 4px 14px rgba(102, 60, 246, 0.28)",
-    buttonHover: "0 6px 20px rgba(102, 60, 246, 0.38)",
+    card: "0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04)",
+    cardHover: "0 14px 34px rgba(122, 56, 229, 0.14), 0 4px 12px rgba(31, 162, 255, 0.10)",
+    previewHero: "0 20px 48px rgba(70, 102, 229, 0.16), 0 4px 14px rgba(15, 23, 42, 0.08)",
+    button: "0 4px 14px rgba(122, 56, 229, 0.28)",
+    buttonHover: "0 6px 20px rgba(31, 162, 255, 0.36)",
   },
 
   // 9. Radii

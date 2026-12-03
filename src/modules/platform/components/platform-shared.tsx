@@ -84,7 +84,7 @@ export function PlanBadge({ plan }: { plan: string }) {
     upper === "ENTERPRISE"
       ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70"
       : upper === "PROFESSIONAL"
-        ? "bg-[#EDE7FF] text-[#5B21B6] border-[#DDD6FE] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:border-[#4D3B94]"
+        ? "bg-[#F6F2FF] text-[#5B21B6] border-[#E4D8FD] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:border-[#4C2C96]"
         : "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
 
   return (
@@ -137,7 +137,7 @@ export function PlatformKpiCard({
   label,
   value,
   sublabel,
-  accentClass = "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
+  accentClass = "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
 }: {
   icon: React.ReactNode;
   label: string;
@@ -146,15 +146,15 @@ export function PlatformKpiCard({
   accentClass?: string;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(24,18,77,0.06)] transition hover:-translate-y-0.5 hover:border-[#8B5CF6] hover:shadow-[0_14px_32px_rgba(102,60,246,0.12)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#0284C7] opacity-0 transition-opacity group-hover:opacity-100" />
+    <div className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] transition hover:-translate-y-0.5 hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.12)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF] opacity-0 transition-opacity group-hover:opacity-100" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">{label}</p>
-          <p className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#08093B] truncate dark:text-[#F3F5FF]">
+          <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">{label}</p>
+          <p className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
             {value}
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-[#4D5072] truncate dark:text-[#9DA6CC]">
+          <p className="mt-1 text-[11px] font-semibold text-[#475569] truncate dark:text-[#94A3B8]">
             {sublabel}
           </p>
         </div>

@@ -18,31 +18,35 @@
     color-scheme: light;
     accent-color: var(--brand-primary);
 
-    /* 1. Brand Identity */
-    --brand-primary: #663cf6;
-    --brand-deep: #4f27e8;
-    --brand-light: #8b5cf6;
-    --brand-lavender: #ede7ff;
+    /* 1. Brand Identity (Purple #7A38E5 -> Indigo #4666E5 -> Blue #1FA2FF -> Cyan #29D8F5) */
+    --brand-primary: #7a38e5;
+    --brand-deep: #4666e5;
+    --brand-secondary: #1fa2ff;
+    --brand-cyan: #29d8f5;
+    --brand-light: #1fa2ff;
+    --brand-lavender: #f6f2ff;
 
     /* 2. High-Contrast Typography */
-    --text-heading: #08093b;
-    --text-body: #1b1d45;
-    --text-muted: #4d5072;
-    --text-placeholder: #76799c;
+    --text-heading: #0f172a;
+    --text-body: #1e293b;
+    --text-muted: #475569;
+    --text-placeholder: #64748b;
 
     /* 3. Global Backgrounds */
-    --bg-main: #fcfdfe;
-    --bg-secondary: #f5f7fd;
-    --bg-lavender: #f0ebfe;
-    --bg-blue: #e6f4fe;
+    --bg-main: #ffffff;
+    --bg-secondary: #f7f9fc;
+    --bg-lavender: #f6f2ff;
+    --bg-blue: #effaff;
     --bg-card: #ffffff;
 
     /* 4. Borders & Dividers (Crisp definition) */
-    --border-default: #d6dbf0;
-    --border-input: #cad0eb;
-    --border-hover: #9b76ff;
-    --border-focus: #663cf6;
-    --border-divider: #dfe3f5;
+    --border-default: #e2e8f0;
+    --border-input: #cbd5e1;
+    --border-purple: #e4d8fd;
+    --border-cyan: #cbebfa;
+    --border-hover: #7a38e5;
+    --border-focus: #4666e5;
+    --border-divider: #e2e8f0;
 
     /* 5. Radii */
     --radius-input: 10px;
@@ -50,9 +54,9 @@
     --radius-card: 16px;
 
     /* 6. Shadows (Enhanced depth & contrast) */
-    --shadow-card: 0 8px 24px rgba(24, 18, 77, 0.08), 0 2px 6px rgba(24, 18, 77, 0.04);
-    --shadow-card-hover: 0 14px 34px rgba(102, 60, 246, 0.16);
-    --shadow-button: 0 4px 14px rgba(102, 60, 246, 0.28);
+    --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --shadow-card-hover: 0 14px 34px rgba(122, 56, 229, 0.14), 0 4px 12px rgba(31, 162, 255, 0.1);
+    --shadow-button: 0 4px 14px rgba(122, 56, 229, 0.28);
 
     /* 7. Backward-compatible shadcn variables */
     --background: var(--bg-main);
@@ -83,33 +87,37 @@
   :root.dark {
     color-scheme: dark;
 
-    --brand-primary: #7c5cff;
-    --brand-deep: #663cf6;
-    --brand-light: #a78bfa;
-    --brand-lavender: #251d4a;
+    --brand-primary: #8d54f0;
+    --brand-deep: #7a38e5;
+    --brand-secondary: #1fa2ff;
+    --brand-cyan: #29d8f5;
+    --brand-light: #29d8f5;
+    --brand-lavender: #1d1538;
 
-    --text-heading: #f3f5ff;
-    --text-body: #dce1f9;
-    --text-muted: #9da6cc;
-    --text-placeholder: #7a83ad;
+    --text-heading: #f8fafc;
+    --text-body: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-placeholder: #64748b;
 
-    --bg-main: #090b1a;
-    --bg-secondary: #10142c;
-    --bg-lavender: #1c183b;
-    --bg-blue: #10243d;
-    --bg-card: #141731;
+    --bg-main: #070c18;
+    --bg-secondary: #0b1222;
+    --bg-lavender: #1a1438;
+    --bg-blue: #0a2236;
+    --bg-card: #0f172a;
 
-    --border-default: #272b4d;
-    --border-input: #343b6b;
-    --border-hover: #8b5cf6;
-    --border-focus: #8b5cf6;
-    --border-divider: #232746;
+    --border-default: #1e293b;
+    --border-input: #334155;
+    --border-purple: #4c2c96;
+    --border-cyan: #164e63;
+    --border-hover: #29d8f5;
+    --border-focus: #1fa2ff;
+    --border-divider: #1e293b;
 
-    --shadow-card: 0 10px 28px rgba(3, 5, 18, 0.45), 0 2px 8px rgba(3, 5, 18, 0.3);
-    --shadow-card-hover: 0 14px 34px rgba(124, 92, 255, 0.24);
-    --shadow-button: 0 4px 16px rgba(124, 92, 255, 0.34);
+    --shadow-card: 0 10px 28px rgba(2, 6, 23, 0.55), 0 2px 8px rgba(2, 6, 23, 0.35);
+    --shadow-card-hover: 0 14px 34px rgba(41, 216, 245, 0.18), 0 4px 16px rgba(122, 56, 229, 0.24);
+    --shadow-button: 0 4px 16px rgba(70, 102, 229, 0.34);
 
-    --secondary-foreground: #c9b8ff;
+    --secondary-foreground: #c4b5fd;
     --accent: var(--brand-lavender);
     --accent-foreground: var(--text-heading);
   }
@@ -202,13 +210,13 @@ body::-webkit-scrollbar {
 
 /* Text highlight colors adapt automatically in Light and Dark themes */
 ::selection {
-  background-color: rgba(102, 60, 246, 0.2);
+  background-color: rgba(122, 56, 229, 0.18);
   color: var(--text-heading);
 }
 
 :root.dark ::selection {
-  background-color: rgba(139, 92, 246, 0.38);
-  color: #f3f5ff;
+  background-color: rgba(41, 216, 245, 0.28);
+  color: #f8fafc;
 }
 
 /* Native <dialog> modal scroll containment (prevents page scroll chaining behind modals) */
@@ -231,58 +239,58 @@ dialog::backdrop {
 
 /* 8. Reusable Design System Utility Classes (Enhanced Contrast) */
 .btn-primary {
-  background-color: #663cf6;
+  background-color: #7a38e5;
   color: #ffffff;
   border-radius: 12px;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(102, 60, 246, 0.28);
+  box-shadow: 0 4px 14px rgba(122, 56, 229, 0.28);
   transition: all 200ms ease;
 }
 .btn-primary:hover {
-  background-color: #4f27e8;
-  box-shadow: 0 6px 20px rgba(102, 60, 246, 0.38);
+  background-color: #4666e5;
+  box-shadow: 0 6px 20px rgba(70, 102, 229, 0.38);
 }
 
 .btn-gradient {
-  background: linear-gradient(135deg, #7c3aed 0%, #663cf6 50%, #4f27e8 100%);
+  background: linear-gradient(135deg, #7a38e5 0%, #4666e5 38%, #1fa2ff 76%, #29d8f5 100%);
   color: #ffffff;
   border-radius: 12px;
   font-weight: 600;
   transition: all 200ms ease;
-  box-shadow: 0 4px 16px rgba(102, 60, 246, 0.3);
+  box-shadow: 0 4px 16px rgba(122, 56, 229, 0.28);
 }
 .btn-gradient:hover {
-  background: linear-gradient(135deg, #6d28d9 0%, #4f27e8 50%, #3730a3 100%);
-  box-shadow: 0 6px 22px rgba(102, 60, 246, 0.42);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 22px rgba(31, 162, 255, 0.38);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
   background-color: var(--bg-card);
-  color: var(--brand-deep);
-  border: 1.5px solid #7c3aed;
+  color: #7a38e5;
+  border: 1.5px solid #e4d8fd;
   border-radius: 12px;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(102, 60, 246, 0.08);
+  box-shadow: 0 2px 6px rgba(122, 56, 229, 0.08);
   transition: all 200ms ease;
 }
 :root.dark .btn-secondary {
-  color: #c9b8ff;
-  border-color: #8b5cf6;
+  color: #29d8f5;
+  border-color: #164e63;
 }
 .btn-secondary:hover {
   background-color: var(--bg-lavender);
   border-color: var(--brand-primary);
-  box-shadow: 0 4px 12px rgba(102, 60, 246, 0.15);
+  box-shadow: 0 4px 12px rgba(122, 56, 229, 0.16);
 }
 
 .card-saas {
   background-color: var(--bg-card);
   background-image: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(250, 248, 255, 0.9) 52%,
-    rgba(241, 245, 255, 0.85) 100%
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(247, 249, 252, 0.92) 55%,
+    rgba(239, 250, 255, 0.85) 100%
   );
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-default);
@@ -296,9 +304,9 @@ dialog::backdrop {
 :root.dark .card-saas {
   background-image: linear-gradient(
     135deg,
-    rgba(20, 23, 49, 0.95) 0%,
-    rgba(24, 27, 58, 0.9) 55%,
-    rgba(18, 24, 52, 0.86) 100%
+    rgba(15, 23, 42, 0.96) 0%,
+    rgba(17, 28, 51, 0.92) 55%,
+    rgba(10, 34, 54, 0.88) 100%
   );
 }
 
@@ -309,40 +317,40 @@ dialog::backdrop {
 }
 
 .surface-glass-chrome {
-  background-color: rgba(255, 255, 255, 0.82);
+  background-color: rgba(255, 255, 255, 0.86);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(247, 249, 255, 0.8) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(247, 249, 252, 0.84) 100%
   );
   backdrop-filter: blur(20px);
 }
 
 :root.dark .surface-glass-chrome {
-  background-color: rgba(14, 16, 38, 0.86);
+  background-color: rgba(15, 23, 42, 0.88);
   background-image: linear-gradient(
     180deg,
-    rgba(14, 16, 38, 0.9) 0%,
-    rgba(11, 14, 34, 0.84) 100%
+    rgba(15, 23, 42, 0.94) 0%,
+    rgba(7, 12, 24, 0.86) 100%
   );
 }
 
 .surface-strip-lavender {
-  background-color: #f5f1fe;
+  background-color: #f6f2ff;
   background-image: linear-gradient(
     90deg,
-    rgba(245, 241, 254, 0.94) 0%,
-    rgba(238, 245, 254, 0.94) 100%
+    rgba(246, 242, 255, 0.95) 0%,
+    rgba(239, 250, 255, 0.95) 100%
   );
   backdrop-filter: blur(12px);
 }
 
 :root.dark .surface-strip-lavender {
-  background-color: #1d1940;
+  background-color: #1a1438;
   background-image: linear-gradient(
     90deg,
-    rgba(29, 25, 64, 0.94) 0%,
-    rgba(24, 34, 69, 0.94) 100%
+    rgba(26, 20, 56, 0.95) 0%,
+    rgba(10, 34, 54, 0.95) 100%
   );
 }
 
@@ -369,7 +377,7 @@ dialog::backdrop {
 .input-saas:focus {
   border-color: var(--border-focus);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(102, 60, 246, 0.25);
+  box-shadow: 0 0 0 3px rgba(122, 56, 229, 0.22);
 }
 
 /* 9. Hero Dashboard Smooth Motion Keyframes */

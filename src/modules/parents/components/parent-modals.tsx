@@ -9,10 +9,10 @@ import type {
 } from "@/modules/parents/types";
 
 const INPUT_CLASS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA] dark:focus:border-[#8B5CF6]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
 
 const LABEL_CLASS =
-  "block text-[11px] font-bold text-[#4D5072] mb-1 dark:text-[#B4BDD9]";
+  "block text-[11px] font-bold text-[#475569] mb-1 dark:text-[#94A3B8]";
 
 const RELATION_OPTIONS = [
   "Father",
@@ -135,20 +135,20 @@ export function AddEditGuardianModal({
       aria-modal="true"
       aria-labelledby="guardian-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Users className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
               <h2
                 id="guardian-modal-title"
-                className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]"
+                className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]"
               >
                 {mode === "create" ? "Add Parent / Guardian" : "Edit Guardian Profile"}
               </h2>
-              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                 Maintain contact identity, KYC verification, and ward relationships.
               </p>
             </div>
@@ -157,7 +157,7 @@ export function AddEditGuardianModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#F5F7FD] dark:text-[#9DA6CC] dark:hover:bg-[#1E2245]"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -321,8 +321,8 @@ export function AddEditGuardianModal({
           </div>
 
           {mode === "create" && (
-            <div className="rounded-xl border border-[#EDE7FF] bg-[#FAF8FE] p-3.5 space-y-3 dark:border-[#2C285A] dark:bg-[#10142C]">
-              <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="rounded-xl border border-[#F6F2FF] bg-[#F6F2FF] p-3.5 space-y-3 dark:border-[#2C285A] dark:bg-[#0B1222]">
+              <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Link Ward (Optional)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -357,13 +357,13 @@ export function AddEditGuardianModal({
                 </div>
               </div>
               {wardStudentId && (
-                <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   <label className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={wardIsPrimary}
                       onChange={(e) => setWardIsPrimary(e.target.checked)}
-                      className="rounded accent-[#663CF6]"
+                      className="rounded accent-[#7A38E5]"
                     />
                     <span>Primary Guardian</span>
                   </label>
@@ -372,7 +372,7 @@ export function AddEditGuardianModal({
                       type="checkbox"
                       checked={wardCanPickup}
                       onChange={(e) => setWardCanPickup(e.target.checked)}
-                      className="rounded accent-[#663CF6]"
+                      className="rounded accent-[#7A38E5]"
                     />
                     <span>Authorized for Pickup</span>
                   </label>
@@ -381,18 +381,18 @@ export function AddEditGuardianModal({
                       type="checkbox"
                       checked={wardIsFeePayer}
                       onChange={(e) => setWardIsFeePayer(e.target.checked)}
-                      className="rounded accent-[#663CF6]"
+                      className="rounded accent-[#7A38E5]"
                     />
                     <span>Fee Payer</span>
                   </label>
                 </div>
               )}
-              <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4D5072] cursor-pointer dark:text-[#9DA6CC]">
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
                 <input
                   type="checkbox"
                   checked={allowSharedPhone}
                   onChange={(e) => setAllowSharedPhone(e.target.checked)}
-                  className="rounded accent-[#663CF6]"
+                  className="rounded accent-[#7A38E5]"
                 />
                 <span>Allow creating separate profile even if another guardian uses this phone</span>
               </label>
@@ -410,18 +410,18 @@ export function AddEditGuardianModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[12px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#4D5072] hover:bg-[#F5F7FD] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+              className="rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#663CF6] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{mode === "create" ? "Save Guardian" : "Save Changes"}</span>
@@ -507,16 +507,16 @@ export function LinkWardModal({
       aria-modal="true"
       aria-labelledby="link-ward-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
-          <h2 id="link-ward-title" className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
+          <h2 id="link-ward-title" className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             {editingWard ? `Edit Relationship — ${editingWard.studentName}` : `Link Ward to ${guardian.fullName}`}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#F5F7FD] dark:text-[#9DA6CC] dark:hover:bg-[#1E2245]"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -561,7 +561,7 @@ export function LinkWardModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 text-xs font-semibold text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#DCE1F9]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-3 text-xs font-semibold text-[#1E293B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#E2E8F0]">
             {[
               { label: "Primary Contact", checked: isPrimary, set: setIsPrimary },
               { label: "Emergency Contact", checked: isEmergencyContact, set: setIsEmergencyContact },
@@ -575,7 +575,7 @@ export function LinkWardModal({
                   type="checkbox"
                   checked={item.checked}
                   onChange={(e) => item.set(e.target.checked)}
-                  className="rounded accent-[#663CF6]"
+                  className="rounded accent-[#7A38E5]"
                 />
                 <span>{item.label}</span>
               </label>
@@ -602,18 +602,18 @@ export function LinkWardModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[12px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#4D5072] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+              className="rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#663CF6] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Save Link</span>
@@ -682,13 +682,13 @@ export function SendGuardianCommModal({
       aria-modal="true"
       aria-labelledby="comm-modal-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#2E345B]">
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div>
-            <h2 id="comm-modal-title" className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 id="comm-modal-title" className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Message {guardians.length === 1 ? guardians[0]!.fullName : `${guardians.length} Guardians`}
             </h2>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Logged in Guardian Communication History for school compliance.
             </p>
           </div>
@@ -696,7 +696,7 @@ export function SendGuardianCommModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#F5F7FD] dark:text-[#9DA6CC] dark:hover:bg-[#1E2245]"
+            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] dark:text-[#94A3B8] dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -748,18 +748,18 @@ export function SendGuardianCommModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[12px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#4D5072] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+              className="rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#663CF6] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Dispatch</span>

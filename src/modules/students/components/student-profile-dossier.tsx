@@ -154,17 +154,17 @@ export function StudentProfileDossier({
       <div className={`${STUDENT_CARD_SURFACE} p-6 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Select a Student Profile
             </h2>
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
               Choose any student below to open their complete 360° profile dossier.
             </p>
           </div>
           <button
             type="button"
             onClick={onBackToList}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Student List</span>
@@ -177,19 +177,19 @@ export function StudentProfileDossier({
               key={s.id}
               type="button"
               onClick={() => onSelectStudent(s.id)}
-              className="flex items-center gap-3 rounded-2xl border border-[#E2E6F6] bg-[#FAF8FE]/80 p-3 text-left transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C]"
+              className="flex items-center gap-3 rounded-2xl border border-[#E2E6F6] bg-[#F6F2FF]/80 p-3 text-left transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7C5CFC] to-[#5B35F5] text-xs font-black text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-xs font-black text-white">
                 {s.studentName.slice(0, 2).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="text-xs font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   {s.studentName}
                 </p>
-                <p className="font-mono text-[10px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                <p className="font-mono text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {s.admissionNumber}
                 </p>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   {s.currentGrade} - {s.currentSection} • {s.guardianName}
                 </p>
               </div>
@@ -239,7 +239,7 @@ export function StudentProfileDossier({
       />
 
       {loading && (
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#663CF6] dark:text-[#C4B5FD]">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#7A38E5] dark:text-[#C4B5FD]">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           <span>Syncing live 360° profile data...</span>
         </div>

@@ -175,8 +175,8 @@ describe("Starter Plan 9: Teacher Portal Core Micro-Structure & Light/Dark UI", 
 
     // Verify dual light/dark mode tokens across surface and text elements
     const html = container.innerHTML;
-    expect(html).toContain("dark:bg-[#141731]/95");
-    expect(html).toContain("dark:text-[#F3F5FF]");
+    expect(html).toContain("dark:bg-[#0F172A]/95");
+    expect(html).toContain("dark:text-[#F8FAFC]");
   });
 
   it("supports personal timetable, class attendance marking, exam marks entry, and leave request submission", async () => {

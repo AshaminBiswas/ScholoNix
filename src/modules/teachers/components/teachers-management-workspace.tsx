@@ -268,10 +268,10 @@ export function TeachersManagementWorkspace({
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
             Faculty &amp; Staff &middot; {snapshot.schoolName}
           </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F3F5FF]">
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
             Teachers Management
           </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
             Manage {analytics.kpis.totalTeachers} faculty profiles, subject specializations, homeroom assignments, and teaching load.
           </p>
         </div>
@@ -281,7 +281,7 @@ export function TeachersManagementWorkspace({
             <button
               type="button"
               onClick={() => window.location.assign("/api/school/teachers/export")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -303,7 +303,7 @@ export function TeachersManagementWorkspace({
               <Link
                 href={buildSchoolRoute(snapshot.schoolSlug, "teachers/new")}
                 title="Open Add New Teacher onboarding page"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7C5CFC] dark:to-[#8B5CF6]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 New Teacher
@@ -326,7 +326,7 @@ export function TeachersManagementWorkspace({
       <div
         role="tablist"
         aria-label="Teachers workspace sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]"
       >
         {tabs.map((tab) => {
           const active = activeSection === tab.id;
@@ -339,8 +339,8 @@ export function TeachersManagementWorkspace({
               onClick={() => switchSection(tab.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#141731] dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#9CA5C7] dark:hover:bg-[#141731]/60 dark:hover:text-[#F3F5FF]"
+                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
+                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
               }`}
             >
               {tab.icon}
@@ -354,7 +354,7 @@ export function TeachersManagementWorkspace({
             type="button"
             role="tab"
             aria-selected={true}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-xs dark:bg-[#141731] dark:text-indigo-300"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
           >
             <GraduationCap className="h-3.5 w-3.5" />
             {selectedTeacher.fullName}
@@ -438,13 +438,13 @@ export function TeachersManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative flex-1 max-w-md">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E96BC]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#64748B]" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, employee code, subject, phone..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF] dark:focus:bg-[#0D0F24]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:focus:bg-[#070C18]"
                 />
               </div>
 
@@ -453,7 +453,7 @@ export function TeachersManagementWorkspace({
                   aria-label="Filter by department"
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Departments</option>
                   {departmentChoices.map((dept) => (
@@ -469,7 +469,7 @@ export function TeachersManagementWorkspace({
                   onChange={(e) =>
                     setStatusFilter(e.target.value as "ALL" | TeacherLifecycleStatus)
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -484,7 +484,7 @@ export function TeachersManagementWorkspace({
                   onChange={(e) =>
                     setPortalFilter(e.target.value as "ALL" | TeacherPortalStatus)
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Portal States</option>
                   <option value="ACTIVE">Portal Active</option>
@@ -493,7 +493,7 @@ export function TeachersManagementWorkspace({
                   <option value="SUSPENDED">Suspended</option>
                 </select>
 
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]">
                   <input
                     type="checkbox"
                     checked={classTeacherOnly}
@@ -506,11 +506,11 @@ export function TeachersManagementWorkspace({
             </div>
 
             {filteredTeachers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center dark:border-[#272B4D]">
-                <p className="text-sm font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center dark:border-[#1E293B]">
+                <p className="text-sm font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   No teachers match your current filters
                 </p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-[#8E96BC]">
+                <p className="mt-1 text-xs text-slate-500 dark:text-[#64748B]">
                   {snapshot.teachers.length === 0
                     ? "Get started by adding your first teacher profile."
                     : "Try clearing search or changing department/status filters."}
@@ -520,7 +520,7 @@ export function TeachersManagementWorkspace({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                       <th className="py-2.5 pr-4">Teacher</th>
                       <th className="py-2.5 pr-4">Emp Code</th>
                       <th className="py-2.5 pr-4">Department</th>
@@ -530,7 +530,7 @@ export function TeachersManagementWorkspace({
                       <th className="py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                     {filteredTeachers.map((t) => {
                       const classTeacherFor = t.allocations
                         .filter((a) => a.isClassTeacher)
@@ -539,29 +539,29 @@ export function TeachersManagementWorkspace({
                       return (
                         <tr
                           key={t.id}
-                          className="transition hover:bg-slate-50/70 dark:hover:bg-[#1B1F3F]/40"
+                          className="transition hover:bg-slate-50/70 dark:hover:bg-[#162036]/40"
                         >
                           <td className="py-3 pr-4">
                             <button
                               type="button"
                               onClick={() => switchSection("profile", t.id)}
-                              className="text-left font-semibold text-slate-900 hover:text-indigo-600 dark:text-[#F3F5FF] dark:hover:text-indigo-400"
+                              className="text-left font-semibold text-slate-900 hover:text-indigo-600 dark:text-[#F8FAFC] dark:hover:text-indigo-400"
                             >
                               {t.fullName}
                             </button>
-                            <div className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                            <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
                               {t.designation} &middot; {t.phone}
                             </div>
                           </td>
-                          <td className="py-3 pr-4 font-mono text-[11px] text-slate-700 dark:text-[#D5DBFA]">
+                          <td className="py-3 pr-4 font-mono text-[11px] text-slate-700 dark:text-[#CBEBFA]">
                             {t.employeeCode}
                           </td>
                           <td className="py-3 pr-4">
-                            <div className="font-medium text-slate-800 dark:text-[#D5DBFA]">
+                            <div className="font-medium text-slate-800 dark:text-[#CBEBFA]">
                               {t.department}
                             </div>
                             {t.qualification && (
-                              <div className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                              <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
                                 {t.qualification}
                               </div>
                             )}
@@ -571,13 +571,13 @@ export function TeachersManagementWorkspace({
                               {t.subjects.slice(0, 3).map((sub) => (
                                 <span
                                   key={sub}
-                                  className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                                  className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-[#070C18] dark:text-[#CBEBFA]"
                                 >
                                   {sub}
                                 </span>
                               ))}
                               {t.subjects.length > 3 && (
-                                <span className="text-[10px] text-slate-500 dark:text-[#8E96BC]">
+                                <span className="text-[10px] text-slate-500 dark:text-[#64748B]">
                                   +{t.subjects.length - 3} more
                                 </span>
                               )}
@@ -588,7 +588,7 @@ export function TeachersManagementWorkspace({
                               </div>
                             )}
                           </td>
-                          <td className="py-3 pr-4 font-mono font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                          <td className="py-3 pr-4 font-mono font-semibold text-slate-700 dark:text-[#CBEBFA]">
                             {t.weeklyLoadPeriods}p/wk
                           </td>
                           <td className="py-3 pr-4">
@@ -611,7 +611,7 @@ export function TeachersManagementWorkspace({
                                 type="button"
                                 onClick={() => switchSection("profile", t.id)}
                                 title="View 360° profile"
-                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F] dark:hover:text-indigo-300"
+                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-indigo-300"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </button>
@@ -620,7 +620,7 @@ export function TeachersManagementWorkspace({
                                   type="button"
                                   onClick={() => setAssignModalTeacher(t)}
                                   title="Assign classes & subjects"
-                                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F] dark:hover:text-indigo-300"
+                                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-indigo-300"
                                 >
                                   <Layers className="h-3.5 w-3.5" />
                                 </button>
@@ -633,7 +633,7 @@ export function TeachersManagementWorkspace({
                                     setAddEditOpen(true);
                                   }}
                                   title="Edit teacher"
-                                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F] dark:hover:text-indigo-300"
+                                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-indigo-300"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" />
                                 </button>
@@ -655,13 +655,13 @@ export function TeachersManagementWorkspace({
       {activeSection === "assignments" && (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
           <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-7`}>
-            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Faculty Class Allocations
             </h2>
-            <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
               Manage homeroom class teachers and subject-period assignments per section.
             </p>
-            <div className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+            <div className="divide-y divide-slate-100 dark:divide-[#1E293B]">
               {snapshot.teachers.map((t) => (
                 <div
                   key={t.id}
@@ -672,17 +672,17 @@ export function TeachersManagementWorkspace({
                       <button
                         type="button"
                         onClick={() => switchSection("profile", t.id)}
-                        className="text-xs font-bold text-slate-900 hover:text-indigo-600 dark:text-[#F3F5FF] dark:hover:text-indigo-400"
+                        className="text-xs font-bold text-slate-900 hover:text-indigo-600 dark:text-[#F8FAFC] dark:hover:text-indigo-400"
                       >
                         {t.fullName}
                       </button>
-                      <span className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                      <span className="text-[11px] text-slate-500 dark:text-[#64748B]">
                         {t.department} &middot; {t.weeklyLoadPeriods} periods/wk
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {t.allocations.length === 0 ? (
-                        <span className="text-[11px] italic text-slate-400 dark:text-[#8E96BC]">
+                        <span className="text-[11px] italic text-slate-400 dark:text-[#64748B]">
                           No classes allocated yet
                         </span>
                       ) : (
@@ -692,7 +692,7 @@ export function TeachersManagementWorkspace({
                             className={`rounded-lg border px-2 py-0.5 text-[11px] font-medium ${
                               a.isClassTeacher
                                 ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
-                                : "border-slate-200 bg-slate-50 text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                                : "border-slate-200 bg-slate-50 text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                             }`}
                           >
                             {a.className}-{a.sectionName}
@@ -719,14 +719,14 @@ export function TeachersManagementWorkspace({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-5`}>
-            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Class Coverage Map
             </h2>
-            <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
               Assigned teachers grouped by class and section (`★` indicates Class Teacher).
             </p>
             {classCoverageGroups.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No class-section allocations exist yet.
               </div>
             ) : (
@@ -734,9 +734,9 @@ export function TeachersManagementWorkspace({
                 {classCoverageGroups.map(([groupName, entries]) => (
                   <div
                     key={groupName}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-[#1E293B] dark:bg-[#070C18]"
                   >
-                    <p className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">
+                    <p className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
                       {groupName}
                     </p>
                     <ul className="mt-1.5 space-y-1 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
@@ -756,7 +756,7 @@ export function TeachersManagementWorkspace({
                             </button>
                             {entry.isClassTeacher ? " ★" : ""}
                           </span>
-                          <span className="font-mono text-slate-500 dark:text-[#8E96BC]">
+                          <span className="font-mono text-slate-500 dark:text-[#64748B]">
                             {entry.periods}p
                           </span>
                         </li>
@@ -774,21 +774,21 @@ export function TeachersManagementWorkspace({
       {activeSection === "workload" && (
         <div className="space-y-5">
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Department Teaching Load
             </h2>
-            <p className="mb-4 text-xs text-slate-500 dark:text-[#9CA5C7]">
+            <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
               Compare faculty capacity and average weekly periods against a 30-period benchmark.
             </p>
             {analytics.departmentWorkload.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+              <p className="text-xs text-slate-500 dark:text-[#64748B]">
                 No department workload data available yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                       <th className="py-2 pr-4">Department</th>
                       <th className="py-2 pr-4">Teachers</th>
                       <th className="py-2 pr-4">Total Periods / Wk</th>
@@ -796,32 +796,32 @@ export function TeachersManagementWorkspace({
                       <th className="py-2">Utilization (vs 30p/wk)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                     {analytics.departmentWorkload.map((row) => {
                       const pct = Math.min(100, Math.round((row.avgPeriods / 30) * 100));
                       return (
                         <tr key={row.department}>
-                          <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                          <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                             {row.department}
                           </td>
-                          <td className="py-3 pr-4 text-slate-700 dark:text-[#D5DBFA]">
+                          <td className="py-3 pr-4 text-slate-700 dark:text-[#CBEBFA]">
                             {row.teacherCount}
                           </td>
-                          <td className="py-3 pr-4 font-mono text-slate-700 dark:text-[#D5DBFA]">
+                          <td className="py-3 pr-4 font-mono text-slate-700 dark:text-[#CBEBFA]">
                             {row.totalPeriods}
                           </td>
-                          <td className="py-3 pr-4 font-mono font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                          <td className="py-3 pr-4 font-mono font-semibold text-slate-900 dark:text-[#F8FAFC]">
                             {row.avgPeriods}p
                           </td>
                           <td className="py-3">
                             <div className="flex items-center gap-2">
-                              <div className="h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-[#0D0F24]">
+                              <div className="h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-[#070C18]">
                                 <div
                                   className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <span className="font-mono text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                              <span className="font-mono text-[11px] text-slate-500 dark:text-[#94A3B8]">
                                 {pct}%
                               </span>
                             </div>

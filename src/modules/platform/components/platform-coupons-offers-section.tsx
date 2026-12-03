@@ -37,13 +37,13 @@ import { exportRowsToCsv, formatDateShort, formatInrFromPaise } from "./platform
 export type CouponInnerView = "coupons" | "campaigns" | "history";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SELECT_CLS =
-  "rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#1B1D45] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]";
+  "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
 
 const CAMPAIGN_TYPE_LABELS: Record<PlatformCampaignType, string> = {
   SEASONAL: "Seasonal",
@@ -117,12 +117,12 @@ function SixMonthTrendChart({
     <section className={`${CARD_SURFACE} p-4 flex flex-col justify-between`}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <BarChart3 className="h-3.5 w-3.5" />
           </span>
-          <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">{title}</h4>
+          <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">{title}</h4>
         </div>
-        <span className="rounded-lg border border-[#E5E8F5] px-2 py-0.5 text-[10px] font-bold text-[#4D5072] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+        <span className="rounded-lg border border-[#F7F9FC] px-2 py-0.5 text-[10px] font-bold text-[#475569] dark:border-[#334155] dark:text-[#94A3B8]">
           Last 6 Months
         </span>
       </div>
@@ -135,14 +135,14 @@ function SixMonthTrendChart({
       >
         <defs>
           <linearGradient id="couponTrendGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#663CF6" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#663CF6" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         <polygon points={area} fill="url(#couponTrendGrad)" />
         <polyline
           fill="none"
-          stroke="#663CF6"
+          stroke="#7A38E5"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -155,13 +155,13 @@ function SixMonthTrendChart({
             cy={pt.y}
             r="3.2"
             fill="#FFFFFF"
-            stroke="#663CF6"
+            stroke="#7A38E5"
             strokeWidth="2"
           />
         ))}
       </svg>
 
-      <div className="mt-1 flex items-center justify-between px-1 text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+      <div className="mt-1 flex items-center justify-between px-1 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
         {labels.map((lbl) => (
           <span key={lbl}>{lbl}</span>
         ))}
@@ -651,7 +651,7 @@ export function PlatformCouponsOffersSection({
         <div
           role="tablist"
           aria-label="Coupons and Offers sections"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#E5E8F5] bg-white/95 p-1.5 dark:border-[#272B4D] dark:bg-[#141731]/95"
+          className="inline-flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#F7F9FC] bg-white/95 p-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]/95"
         >
           <button
             type="button"
@@ -660,8 +660,8 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("coupons")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "coupons"
-                ? "bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] text-white shadow-[0_6px_14px_rgba(102,60,246,0.28)]"
-                : "text-[#4D5072] hover:bg-[#F3EFFF] dark:text-[#9DA6CC] dark:hover:bg-[#1E2346]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
             <Tag className="h-3.5 w-3.5" />
@@ -675,8 +675,8 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("campaigns")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "campaigns"
-                ? "bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] text-white shadow-[0_6px_14px_rgba(102,60,246,0.28)]"
-                : "text-[#4D5072] hover:bg-[#F3EFFF] dark:text-[#9DA6CC] dark:hover:bg-[#1E2346]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
             <Gift className="h-3.5 w-3.5" />
@@ -690,8 +690,8 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("history")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "history"
-                ? "bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] text-white shadow-[0_6px_14px_rgba(102,60,246,0.28)]"
-                : "text-[#4D5072] hover:bg-[#F3EFFF] dark:text-[#9DA6CC] dark:hover:bg-[#1E2346]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
             <History className="h-3.5 w-3.5" />
@@ -704,7 +704,7 @@ export function PlatformCouponsOffersSection({
             <button
               type="button"
               onClick={openCreateCouponModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Create Coupon</span>
@@ -713,7 +713,7 @@ export function PlatformCouponsOffersSection({
             <button
               type="button"
               onClick={openCreateCampaignModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Create Campaign</span>
@@ -752,7 +752,7 @@ export function PlatformCouponsOffersSection({
                   ]),
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Download className="h-4 w-4" />
               <span>Download Report</span>
@@ -767,7 +767,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-5 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   type="search"
                   value={couponSearch}
@@ -834,7 +834,7 @@ export function PlatformCouponsOffersSection({
                       ]),
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D]"
+                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#162036]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export</span>
@@ -842,9 +842,9 @@ export function PlatformCouponsOffersSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="w-full min-w-[940px] text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-3 py-2.5">#</th>
                     <th className="px-3 py-2.5">Coupon Code</th>
@@ -857,10 +857,10 @@ export function PlatformCouponsOffersSection({
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCoupons.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-xs text-[#76799C]">
+                      <td colSpan={9} className="py-8 text-center text-xs text-[#64748B]">
                         No coupons match the active filters. Create a coupon linked with your subscription plans.
                       </td>
                     </tr>
@@ -882,24 +882,24 @@ export function PlatformCouponsOffersSection({
                       return (
                         <tr
                           key={c.id}
-                          className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]/70"
+                          className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70"
                         >
-                          <td className="px-3 py-3 font-semibold text-[#76799C]">{idx + 1}</td>
+                          <td className="px-3 py-3 font-semibold text-[#64748B]">{idx + 1}</td>
                           <td className="px-3 py-3">
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2.5 py-1 font-mono text-[11px] font-black text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 font-mono text-[11px] font-black text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {c.code}
                             </span>
                           </td>
                           <td className="px-3 py-3">
-                            <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{c.title}</p>
+                            <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{c.title}</p>
                             {c.description && (
-                              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC] line-clamp-1">
+                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] line-clamp-1">
                                 {c.description}
                               </p>
                             )}
                           </td>
                           <td className="px-3 py-3">
-                            <span className="inline-flex items-center rounded-full bg-[#F3EEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="inline-flex items-center rounded-full bg-[#F3EEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {c.discountType === "PERCENT"
                                 ? `${c.discountValue}% Off`
                                 : `${formatInrFromPaise(c.discountValue)} Off`}
@@ -910,7 +910,7 @@ export function PlatformCouponsOffersSection({
                               {planNames.map((pname) => (
                                 <span
                                   key={pname}
-                                  className="rounded-md border border-[#E5E8F5] bg-[#FAF9FF] px-2 py-0.5 text-[10px] font-bold text-[#1B1D45] dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#DCE1F9]"
+                                  className="rounded-md border border-[#F7F9FC] bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
                                 >
                                   {pname}
                                 </span>
@@ -924,14 +924,14 @@ export function PlatformCouponsOffersSection({
                               </span>
                               <span>{usagePct}%</span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E8F5] dark:bg-[#272B4D]">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F7F9FC] dark:bg-[#1E293B]">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#663CF6]"
+                                className="h-full rounded-full bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5]"
                                 style={{ width: `${usagePct}%` }}
                               />
                             </div>
                           </td>
-                          <td className="px-3 py-3 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                          <td className="px-3 py-3 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             <span className="inline-flex items-center gap-1">
                               <Calendar className="h-3 w-3 shrink-0" />
                               {c.startsAt || "Now"} – {c.expiresAt || "No Expiry"}
@@ -965,7 +965,7 @@ export function PlatformCouponsOffersSection({
                                   }
                                   onToast("success", `Copied code ${c.code}.`);
                                 }}
-                                className="rounded-lg border border-[#CAD0EB] p-1.5 text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#B4BDD9]"
+                                className="rounded-lg border border-[#CBD5E1] p-1.5 text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                               >
                                 <Copy className="h-3.5 w-3.5" />
                               </button>
@@ -973,7 +973,7 @@ export function PlatformCouponsOffersSection({
                                 type="button"
                                 aria-label={`Edit coupon ${c.code}`}
                                 onClick={() => openEditCouponModal(c)}
-                                className="rounded-lg border border-[#CAD0EB] p-1.5 text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#B4BDD9]"
+                                className="rounded-lg border border-[#CBD5E1] p-1.5 text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                               </button>
@@ -1006,38 +1006,38 @@ export function PlatformCouponsOffersSection({
 
             <section className={`${CARD_SURFACE} p-4 flex flex-col justify-between`}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Percent className="h-3.5 w-3.5" />
                 </span>
-                <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Discount Distribution
                 </h4>
               </div>
               <div className="flex items-center gap-4">
-                <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-8 border-[#663CF6]/80 dark:border-[#8B5CF6]">
+                <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-8 border-[#7A38E5]/80 dark:border-[#1FA2FF]">
                   <div className="text-center">
-                    <p className="text-[11px] font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-[11px] font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatInrFromPaise(couponAnalytics.totalDiscountPaise)}
                     </p>
-                    <p className="text-[9px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="text-[9px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                       Total Discount
                     </p>
                   </div>
                 </div>
                 <div className="flex-1 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                       Percentage Coupons
                     </span>
-                    <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                    <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatInrFromPaise(couponAnalytics.percentDiscount)}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                       Flat / Offer Savings
                     </span>
-                    <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                    <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatInrFromPaise(couponAnalytics.flatDiscount)}
                     </strong>
                   </div>
@@ -1048,37 +1048,37 @@ export function PlatformCouponsOffersSection({
             <section className={`${CARD_SURFACE} p-4`}>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Trophy className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Top Performing Coupons
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => onChangeInnerTab("history")}
-                  className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   View History &rarr;
                 </button>
               </div>
               <div className="space-y-2 text-xs">
                 {couponAnalytics.topCoupons.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#76799C]">No redemptions recorded yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B]">No redemptions recorded yet.</p>
                 ) : (
                   couponAnalytics.topCoupons.map((c) => (
                     <div
                       key={c.id}
-                      className="flex items-center justify-between rounded-xl bg-[#FAF9FF] px-3 py-2 dark:bg-[#191D3D]"
+                      className="flex items-center justify-between rounded-xl bg-[#F6F2FF] px-3 py-2 dark:bg-[#162036]"
                     >
-                      <span className="rounded bg-[#EDE7FF] px-2 py-0.5 font-mono text-[11px] font-black text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded bg-[#F6F2FF] px-2 py-0.5 font-mono text-[11px] font-black text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {c.code}
                       </span>
-                      <span className="text-[#4D5072] dark:text-[#9DA6CC]">
+                      <span className="text-[#475569] dark:text-[#94A3B8]">
                         {c.redemptionsCount} uses
                       </span>
-                      <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                      <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                         {formatInrFromPaise(c.totalDiscountPaise)}
                       </strong>
                     </div>
@@ -1096,7 +1096,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-5 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   type="search"
                   value={campaignSearch}
@@ -1163,7 +1163,7 @@ export function PlatformCouponsOffersSection({
                       ]),
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D]"
+                  className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold cursor-pointer dark:border-[#334155] dark:bg-[#162036]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export</span>
@@ -1171,9 +1171,9 @@ export function PlatformCouponsOffersSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="w-full min-w-[980px] text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-3 py-2.5">#</th>
                     <th className="px-3 py-2.5">Campaign Name</th>
@@ -1187,10 +1187,10 @@ export function PlatformCouponsOffersSection({
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCampaigns.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-8 text-center text-xs text-[#76799C]">
+                      <td colSpan={10} className="py-8 text-center text-xs text-[#64748B]">
                         No promotional campaigns yet. Launch a campaign to show live offer banners on your website pricing page.
                       </td>
                     </tr>
@@ -1207,23 +1207,23 @@ export function PlatformCouponsOffersSection({
                       return (
                         <tr
                           key={cm.id}
-                          className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]/70"
+                          className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70"
                         >
-                          <td className="px-3 py-3 font-semibold text-[#76799C]">{idx + 1}</td>
+                          <td className="px-3 py-3 font-semibold text-[#64748B]">{idx + 1}</td>
                           <td className="px-3 py-3">
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-extrabold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {cm.name}
                             </span>
                           </td>
-                          <td className="px-3 py-3 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          <td className="px-3 py-3 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                             {CAMPAIGN_TYPE_LABELS[cm.campaignType]}
                           </td>
                           <td className="px-3 py-3">
-                            <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                               {cm.offerHeadline}
                             </p>
                             {cm.promoCode && (
-                              <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-[#F3EEFF] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                              <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-[#F3EEFF] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                                 Code: {cm.promoCode}
                               </span>
                             )}
@@ -1233,17 +1233,17 @@ export function PlatformCouponsOffersSection({
                               {planNames.map((pname) => (
                                 <span
                                   key={pname}
-                                  className="rounded-md bg-[#F3EEFF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                                  className="rounded-md bg-[#F3EEFF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                                 >
                                   {pname}
                                 </span>
                               ))}
                             </div>
                           </td>
-                          <td className="px-3 py-3 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                          <td className="px-3 py-3 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {cm.startsAt || "Now"} – {cm.endsAt || "Ongoing"}
                           </td>
-                          <td className="px-3 py-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                          <td className="px-3 py-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                             {cm.participationCount}
                           </td>
                           <td className="px-3 py-3 font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -1278,7 +1278,7 @@ export function PlatformCouponsOffersSection({
                                 className={`rounded-lg border p-1.5 cursor-pointer ${
                                   cm.showBannerOnWebsite
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                                    : "border-[#CAD0EB] text-[#76799C] dark:border-[#343B6B] dark:text-[#9DA6CC]"
+                                    : "border-[#CBD5E1] text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]"
                                 }`}
                               >
                                 <Globe className="h-3.5 w-3.5" />
@@ -1287,7 +1287,7 @@ export function PlatformCouponsOffersSection({
                                 type="button"
                                 aria-label={`Edit campaign ${cm.name}`}
                                 onClick={() => openEditCampaignModal(cm)}
-                                className="rounded-lg border border-[#CAD0EB] p-1.5 text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#B4BDD9]"
+                                className="rounded-lg border border-[#CBD5E1] p-1.5 text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                               </button>
@@ -1320,43 +1320,43 @@ export function PlatformCouponsOffersSection({
 
             <section className={`${CARD_SURFACE} p-4`}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Activity className="h-3.5 w-3.5" />
                 </span>
-                <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Campaign Metrics
                 </h4>
               </div>
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-xl bg-[#FAF9FF] p-3 dark:bg-[#191D3D]">
-                  <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#162036]">
+                  <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {campaignAnalytics.totalParticipation}
                   </p>
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Total Participation
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FAF9FF] p-3 dark:bg-[#191D3D]">
+                <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#162036]">
                   <p className="text-base font-black text-emerald-600 dark:text-emerald-400">
                     {formatInrFromPaise(campaignAnalytics.totalRevenue)}
                   </p>
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Revenue Impact
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FAF9FF] p-3 dark:bg-[#191D3D]">
-                  <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#162036]">
+                  <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatInrFromPaise(campaignAnalytics.avgDiscount)}
                   </p>
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Avg. Discount Saved
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FAF9FF] p-3 dark:bg-[#191D3D]">
-                  <p className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#162036]">
+                  <p className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatInrFromPaise(campaignAnalytics.avgOrder)}
                   </p>
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Avg. Order Value
                   </p>
                 </div>
@@ -1366,30 +1366,30 @@ export function PlatformCouponsOffersSection({
             <section className={`${CARD_SURFACE} p-4`}>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     <Megaphone className="h-3.5 w-3.5" />
                   </span>
-                  <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Top Performing Campaigns
                   </h4>
                 </div>
               </div>
               <div className="space-y-2 text-xs">
                 {campaignAnalytics.topCampaigns.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#76799C]">No campaigns created yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B]">No campaigns created yet.</p>
                 ) : (
                   campaignAnalytics.topCampaigns.map((cm, idx) => (
                     <div
                       key={cm.id}
-                      className="flex items-center justify-between rounded-xl bg-[#FAF9FF] px-3 py-2 dark:bg-[#191D3D]"
+                      className="flex items-center justify-between rounded-xl bg-[#F6F2FF] px-3 py-2 dark:bg-[#162036]"
                     >
-                      <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {idx + 1}. {cm.name}
                       </span>
-                      <span className="text-[#76799C] dark:text-[#9DA6CC]">
+                      <span className="text-[#64748B] dark:text-[#94A3B8]">
                         {cm.participationCount} uses
                       </span>
-                      <strong className="text-[#663CF6] dark:text-[#CBB8FF]">
+                      <strong className="text-[#7A38E5] dark:text-[#D8C8FE]">
                         {formatInrFromPaise(cm.revenueImpactPaise)}
                       </strong>
                     </div>
@@ -1407,7 +1407,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-5 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   type="search"
                   value={histSearch}
@@ -1455,9 +1455,9 @@ export function PlatformCouponsOffersSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[#E5E8F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
               <table className="w-full min-w-[1040px] text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-3 py-2.5">#</th>
                     <th className="px-3 py-2.5">Redemption ID</th>
@@ -1474,10 +1474,10 @@ export function PlatformCouponsOffersSection({
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredRedemptions.length === 0 ? (
                     <tr>
-                      <td colSpan={13} className="py-8 text-center text-xs text-[#76799C]">
+                      <td colSpan={13} className="py-8 text-center text-xs text-[#64748B]">
                         No coupon or campaign redemptions recorded yet. When schools sign up with an offer code, records appear here automatically.
                       </td>
                     </tr>
@@ -1485,41 +1485,41 @@ export function PlatformCouponsOffersSection({
                     filteredRedemptions.map((r, idx) => (
                       <tr
                         key={r.id}
-                        className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]/70"
+                        className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70"
                       >
-                        <td className="px-3 py-3 font-semibold text-[#76799C]">{idx + 1}</td>
-                        <td className="px-3 py-3 font-mono text-[11px] font-extrabold text-[#663CF6] dark:text-[#CBB8FF]">
+                        <td className="px-3 py-3 font-semibold text-[#64748B]">{idx + 1}</td>
+                        <td className="px-3 py-3 font-mono text-[11px] font-extrabold text-[#7A38E5] dark:text-[#D8C8FE]">
                           {r.redemptionCode}
                         </td>
                         <td className="px-3 py-3">
-                          <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                             {r.schoolName}
                           </p>
                           {r.schoolDomain && (
-                            <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               {r.schoolDomain}
                             </p>
                           )}
                         </td>
                         <td className="px-3 py-3">
-                          <span className="rounded bg-[#EDE7FF] px-2 py-0.5 font-mono text-[11px] font-black text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="rounded bg-[#F6F2FF] px-2 py-0.5 font-mono text-[11px] font-black text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             {r.codeApplied}
                           </span>
                         </td>
                         <td className="px-3 py-3">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F3EEFF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F3EEFF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             {r.sourceType === "OFFER" ? "Offer" : "Coupon"}
                           </span>
                         </td>
                         <td className="px-3 py-3 font-bold">{r.planName}</td>
-                        <td className="px-3 py-3 font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                        <td className="px-3 py-3 font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                           {r.discountLabel}
                         </td>
                         <td className="px-3 py-3">{formatInrFromPaise(r.orderAmountPaise)}</td>
                         <td className="px-3 py-3 text-rose-600 dark:text-rose-400">
                           -{formatInrFromPaise(r.discountPaise)}
                         </td>
-                        <td className="px-3 py-3 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="px-3 py-3 font-black text-[#0F172A] dark:text-[#F8FAFC]">
                           {formatInrFromPaise(r.finalAmountPaise)}
                         </td>
                         <td className="px-3 py-3 text-[11px]">{formatDateShort(r.redeemedAt)}</td>
@@ -1542,7 +1542,7 @@ export function PlatformCouponsOffersSection({
                               type="button"
                               aria-label={`Inspect redemption ${r.redemptionCode}`}
                               onClick={() => setInspectRedemption(r)}
-                              className="rounded-lg border border-[#CAD0EB] p-1.5 text-[#4D5072] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#B4BDD9]"
+                              className="rounded-lg border border-[#CBD5E1] p-1.5 text-[#475569] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
@@ -1583,34 +1583,34 @@ export function PlatformCouponsOffersSection({
 
             <section className={`${CARD_SURFACE} p-4 flex flex-col justify-between`}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Layers className="h-3.5 w-3.5" />
                 </span>
-                <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Redemption by Type
                 </h4>
               </div>
               <div className="flex items-center gap-4">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-8 border-[#663CF6] dark:border-[#8B5CF6]">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-8 border-[#7A38E5] dark:border-[#1FA2FF]">
                   <div className="text-center">
-                    <p className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {historyAnalytics.totalCount}
                     </p>
-                    <p className="text-[9px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="text-[9px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                       Redemptions
                     </p>
                   </div>
                 </div>
                 <div className="flex-1 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#4D5072] dark:text-[#B4BDD9]">Offers</span>
-                    <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">Offers</span>
+                    <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                       {historyAnalytics.offersCount}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#4D5072] dark:text-[#B4BDD9]">Coupons</span>
-                    <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">Coupons</span>
+                    <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                       {historyAnalytics.couponsCount}
                     </strong>
                   </div>
@@ -1620,27 +1620,27 @@ export function PlatformCouponsOffersSection({
 
             <section className={`${CARD_SURFACE} p-4`}>
               <div className="flex items-center gap-2 mb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Trophy className="h-3.5 w-3.5" />
                 </span>
-                <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h4 className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Top Redeemed Codes
                 </h4>
               </div>
               <div className="space-y-2 text-xs">
                 {historyAnalytics.topCodes.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#76799C]">No codes redeemed yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B]">No codes redeemed yet.</p>
                 ) : (
                   historyAnalytics.topCodes.map((row, idx) => (
                     <div
                       key={row.code}
-                      className="flex items-center justify-between rounded-xl bg-[#FAF9FF] px-3 py-2 dark:bg-[#191D3D]"
+                      className="flex items-center justify-between rounded-xl bg-[#F6F2FF] px-3 py-2 dark:bg-[#162036]"
                     >
-                      <span className="font-mono text-[11px] font-black text-[#4F27E8] dark:text-[#CBB8FF]">
+                      <span className="font-mono text-[11px] font-black text-[#4666E5] dark:text-[#D8C8FE]">
                         {idx + 1}. {row.code}
                       </span>
-                      <span className="text-[#76799C] dark:text-[#9DA6CC]">{row.count} uses</span>
-                      <strong className="text-[#08093B] dark:text-[#F3F5FF]">{row.sharePct}%</strong>
+                      <span className="text-[#64748B] dark:text-[#94A3B8]">{row.count} uses</span>
+                      <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{row.sharePct}%</strong>
                     </div>
                   ))
                 )}
@@ -1658,13 +1658,13 @@ export function PlatformCouponsOffersSection({
           aria-label={editingCouponId ? "Edit promotional coupon" : "Create promotional coupon"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
-                <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {editingCouponId ? `Edit Coupon ${cCode}` : "Create Promotional Coupon"}
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Link coupon codes directly to subscription plans for live website validation.
                 </p>
               </div>
@@ -1672,7 +1672,7 @@ export function PlatformCouponsOffersSection({
                 type="button"
                 aria-label="Close coupon modal"
                 onClick={() => setCouponModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] cursor-pointer dark:border-[#334155]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1742,15 +1742,15 @@ export function PlatformCouponsOffersSection({
               </div>
 
               {/* Applicable Plans Linked Selector */}
-              <div className="rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Applicable Subscription Plans
                   </span>
                   <button
                     type="button"
                     onClick={() => setCPlanCodes([])}
-                    className="text-[10px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                    className="text-[10px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                   >
                     {cPlanCodes.length === 0 ? "All Plans Selected" : "Reset to All Plans"}
                   </button>
@@ -1763,15 +1763,15 @@ export function PlatformCouponsOffersSection({
                         key={p.id}
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                           checked
-                            ? "border-[#663CF6] bg-[#EDE7FF] text-[#4F27E8] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                            : "border-[#CAD0EB] bg-white text-[#4D5072] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                            ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#1FA2FF] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                            : "border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => togglePlanSelection(p.code, cPlanCodes, setCPlanCodes)}
-                          className="h-3.5 w-3.5 accent-[#663CF6]"
+                          className="h-3.5 w-3.5 accent-[#7A38E5]"
                         />
                         <span>{p.name}</span>
                       </label>
@@ -1835,7 +1835,7 @@ export function PlatformCouponsOffersSection({
                   type="checkbox"
                   checked={cActive}
                   onChange={(e) => setCActive(e.target.checked)}
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
                 <span>Coupon is Active</span>
               </label>
@@ -1844,14 +1844,14 @@ export function PlatformCouponsOffersSection({
                 <button
                   type="button"
                   onClick={() => setCouponModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
+                  className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#334155]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingCoupon}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
                 >
                   {savingCoupon && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingCouponId ? "Save Changes" : "Save Coupon"}</span>
@@ -1870,13 +1870,13 @@ export function PlatformCouponsOffersSection({
           aria-label={editingCampaignId ? "Edit promotional campaign" : "Create promotional campaign"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
-                <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {editingCampaignId ? `Edit Campaign: ${cmName}` : "Create Promotional Campaign"}
                 </h3>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Publish live offer banners synced directly to your website pricing &amp; registration pages.
                 </p>
               </div>
@@ -1884,7 +1884,7 @@ export function PlatformCouponsOffersSection({
                 type="button"
                 aria-label="Close campaign modal"
                 onClick={() => setCampaignModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] cursor-pointer dark:border-[#334155]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1973,15 +1973,15 @@ export function PlatformCouponsOffersSection({
               </div>
 
               {/* Target Plans Selector */}
-              <div className="rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Target Subscription Plans
                   </span>
                   <button
                     type="button"
                     onClick={() => setCmPlanCodes([])}
-                    className="text-[10px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                    className="text-[10px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                   >
                     {cmPlanCodes.length === 0 ? "All Plans Selected" : "Reset to All Plans"}
                   </button>
@@ -1994,15 +1994,15 @@ export function PlatformCouponsOffersSection({
                         key={p.id}
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                           checked
-                            ? "border-[#663CF6] bg-[#EDE7FF] text-[#4F27E8] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                            : "border-[#CAD0EB] bg-white text-[#4D5072] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                            ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#1FA2FF] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                            : "border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => togglePlanSelection(p.code, cmPlanCodes, setCmPlanCodes)}
-                          className="h-3.5 w-3.5 accent-[#663CF6]"
+                          className="h-3.5 w-3.5 accent-[#7A38E5]"
                         />
                         <span>{p.name}</span>
                       </label>
@@ -2038,7 +2038,7 @@ export function PlatformCouponsOffersSection({
                     type="checkbox"
                     checked={cmShowBanner}
                     onChange={(e) => setCmShowBanner(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                   <span>Publish promotional banner live on Website (/pricing &amp; /register)</span>
                 </label>
@@ -2048,7 +2048,7 @@ export function PlatformCouponsOffersSection({
                       type="checkbox"
                       checked={cmAutoCoupon}
                       onChange={(e) => setCmAutoCoupon(e.target.checked)}
-                      className="h-4 w-4 accent-[#663CF6]"
+                      className="h-4 w-4 accent-[#7A38E5]"
                     />
                     <span>Auto-create redeemable coupon {cmPromoCode.trim()} linked to this campaign</span>
                   </label>
@@ -2059,14 +2059,14 @@ export function PlatformCouponsOffersSection({
                 <button
                   type="button"
                   onClick={() => setCampaignModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#343B6B]"
+                  className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold cursor-pointer dark:border-[#334155]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingCampaign}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] to-[#663CF6] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer"
                 >
                   {savingCampaign && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingCampaignId ? "Update Campaign" : "Launch Campaign"}</span>
@@ -2085,50 +2085,50 @@ export function PlatformCouponsOffersSection({
           aria-label="Inspect coupon redemption"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Redemption {inspectRedemption.redemptionCode}
               </h3>
               <button
                 type="button"
                 aria-label="Close redemption details"
                 onClick={() => setInspectRedemption(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] cursor-pointer dark:border-[#2E345B]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] cursor-pointer dark:border-[#334155]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <dl className="mt-4 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <dt className="text-[#76799C]">School / Organization</dt>
-                <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <dt className="text-[#64748B]">School / Organization</dt>
+                <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {inspectRedemption.schoolName}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#76799C]">Applied Code</dt>
-                <dd className="font-mono font-black text-[#663CF6] dark:text-[#CBB8FF]">
+                <dt className="text-[#64748B]">Applied Code</dt>
+                <dd className="font-mono font-black text-[#7A38E5] dark:text-[#D8C8FE]">
                   {inspectRedemption.codeApplied} ({inspectRedemption.sourceType})
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#76799C]">Subscription Plan</dt>
+                <dt className="text-[#64748B]">Subscription Plan</dt>
                 <dd className="font-bold">
                   {inspectRedemption.planName} ({inspectRedemption.billingCycle})
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#76799C]">Order Amount</dt>
+                <dt className="text-[#64748B]">Order Amount</dt>
                 <dd>{formatInrFromPaise(inspectRedemption.orderAmountPaise)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#76799C]">Discount Given ({inspectRedemption.discountLabel})</dt>
+                <dt className="text-[#64748B]">Discount Given ({inspectRedemption.discountLabel})</dt>
                 <dd className="font-bold text-rose-600 dark:text-rose-400">
                   -{formatInrFromPaise(inspectRedemption.discountPaise)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#EEF1FA] pt-2 dark:border-[#232746]">
+              <div className="flex justify-between border-t border-[#F7F9FC] pt-2 dark:border-[#1E293B]">
                 <dt className="font-extrabold">Final Amount</dt>
                 <dd className="font-black text-emerald-600 dark:text-emerald-400">
                   {formatInrFromPaise(inspectRedemption.finalAmountPaise)}

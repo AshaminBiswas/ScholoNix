@@ -521,7 +521,7 @@ export function ForgotPasswordWizard({
   }[step];
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1B1D45] flex flex-col justify-between dark:text-[#DCE1F9]">
+    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] flex flex-col justify-between dark:text-[#E2E8F0]">
       {/* Background Aurora & Wave Effect */}
       <AtmosphericBackground />
 
@@ -543,10 +543,10 @@ export function ForgotPasswordWizard({
 
             {/* Step Heading & Subtitle */}
             <div className="space-y-2.5 max-w-md">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#08093B] sm:text-4xl lg:text-5xl leading-tight dark:text-[#F3F5FF]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl leading-tight dark:text-[#F8FAFC]">
                 {leftContent.headline}
               </h1>
-              <p className="text-sm sm:text-base leading-relaxed text-[#4D5072] font-medium dark:text-[#9DA6CC]">
+              <p className="text-sm sm:text-base leading-relaxed text-[#475569] font-medium dark:text-[#94A3B8]">
                 {leftContent.subtitle}
               </p>
             </div>
@@ -559,31 +559,31 @@ export function ForgotPasswordWizard({
             {/* Three Security & Convenience Value Badges */}
             <div className="grid grid-cols-3 gap-3 w-full max-w-md pt-2">
               {/* Badge 1: Shield */}
-              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#141731]/80 dark:border-[#272B4D]">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE7FF] text-[#5824EE] ring-1 ring-[#D4C4FE] mb-2 shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
+              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#0F172A]/80 dark:border-[#1E293B]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] text-[#4666E5] ring-1 ring-[#E4D8FD] mb-2 shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#4A3B8F]">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
-                <span className="text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                <span className="text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                   {leftContent.badge1}
                 </span>
               </div>
 
               {/* Badge 2: Quick & Easy */}
-              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#141731]/80 dark:border-[#272B4D]">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE7FF] text-[#5824EE] ring-1 ring-[#D4C4FE] mb-2 shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
-                  <Zap className="h-5 w-5 fill-[#5824EE]/20" />
+              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#0F172A]/80 dark:border-[#1E293B]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] text-[#4666E5] ring-1 ring-[#E4D8FD] mb-2 shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#4A3B8F]">
+                  <Zap className="h-5 w-5 fill-[#4666E5]/20" />
                 </div>
-                <span className="text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                <span className="text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                   {leftContent.badge2}
                 </span>
               </div>
 
               {/* Badge 3: Keep Safe */}
-              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#141731]/80 dark:border-[#272B4D]">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE7FF] text-[#5824EE] ring-1 ring-[#D4C4FE] mb-2 shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]">
+              <div className="flex flex-col items-center text-center p-2 rounded-[14px] bg-white/70 border border-[#E2E8F0] shadow-xs backdrop-blur-xs transition-transform hover:-translate-y-1 dark:bg-[#0F172A]/80 dark:border-[#1E293B]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] text-[#4666E5] ring-1 ring-[#E4D8FD] mb-2 shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#4A3B8F]">
                   <Lock className="h-5 w-5" />
                 </div>
-                <span className="text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                <span className="text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                   {leftContent.badge3}
                 </span>
               </div>
@@ -594,7 +594,7 @@ export function ForgotPasswordWizard({
               RIGHT COLUMN: Interactive Step Form Card
               ========================================================================= */}
           <div className="order-1 lg:order-2 lg:col-span-6 w-full flex justify-center">
-            <div className="w-full max-w-lg rounded-[24px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/88 dark:shadow-[0_24px_56px_rgba(3,5,18,0.65)]">
+            <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
               {/* Card Header Branding */}
               <div className="flex items-center justify-center mb-4">
                 <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
@@ -641,10 +641,10 @@ export function ForgotPasswordWizard({
               {step === 1 && (
                 <div>
                   <div className="text-center mb-6">
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Forgot Password
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
                       Reset your account password in a few simple steps.
                     </p>
                   </div>
@@ -661,8 +661,8 @@ export function ForgotPasswordWizard({
                       className={cn(
                         "flex items-center justify-center gap-2 py-2.5 rounded-[10px] text-xs font-bold transition-all",
                         channel === "phone"
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]",
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]",
                       )}
                     >
                       <Smartphone className="h-4 w-4" />
@@ -678,8 +678,8 @@ export function ForgotPasswordWizard({
                       className={cn(
                         "flex items-center justify-center gap-2 py-2.5 rounded-[10px] text-xs font-bold transition-all",
                         channel === "email"
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]",
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]",
                       )}
                     >
                       <Mail className="h-4 w-4" />
@@ -693,7 +693,7 @@ export function ForgotPasswordWizard({
                       <div>
                         <label
                           htmlFor="forgot-password-phone-input"
-                          className="block text-xs font-bold text-[#08093B] mb-1.5 dark:text-[#F3F5FF]"
+                          className="block text-xs font-bold text-[#0F172A] mb-1.5 dark:text-[#F8FAFC]"
                         >
                           Mobile Number <span className="text-red-500">*</span>
                         </label>
@@ -723,7 +723,7 @@ export function ForgotPasswordWizard({
                                 setPhone(formattedPhone);
                               }}
                               placeholder="98765 43210"
-                              className="w-full rounded-[12px] border border-[#D6DBF0] bg-white px-3.5 py-3 text-sm font-semibold text-[#08093B] shadow-xs transition focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+                              className="w-full rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                             />
                           </div>
                         </div>
@@ -732,12 +732,12 @@ export function ForgotPasswordWizard({
                       <div>
                         <label
                           htmlFor="forgot-password-email-input"
-                          className="block text-xs font-bold text-[#08093B] mb-1.5 dark:text-[#F3F5FF]"
+                          className="block text-xs font-bold text-[#0F172A] mb-1.5 dark:text-[#F8FAFC]"
                         >
                           Email Address <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#76799C] dark:text-[#9DA6CC]" />
+                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                           <input
                             id="forgot-password-email-input"
                             type="email"
@@ -745,7 +745,7 @@ export function ForgotPasswordWizard({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="principal@sunriseis.edu.in"
-                            className="w-full rounded-[12px] border border-[#D6DBF0] bg-white pl-10 pr-3.5 py-3 text-sm font-semibold text-[#08093B] shadow-xs transition focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+                            className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                           />
                         </div>
                       </div>
@@ -765,9 +765,9 @@ export function ForgotPasswordWizard({
                     {/* Divider with 'or' */}
                     <div className="relative flex items-center justify-center my-4">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-[#DFE3F5] dark:border-[#262B4D]" />
+                        <div className="w-full border-t border-[#E2E8F0] dark:border-[#262B4D]" />
                       </div>
-                      <span className="relative bg-white px-3 text-xs font-semibold text-[#76799C] dark:bg-[#141731] dark:text-[#9DA6CC]">
+                      <span className="relative bg-white px-3 text-xs font-semibold text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
                         or
                       </span>
                     </div>
@@ -775,7 +775,7 @@ export function ForgotPasswordWizard({
                     {/* Secondary Action: Back to Login */}
                     <Link
                       href="/login"
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3 text-sm font-bold text-[#4F27E8] hover:border-[#4F27E8] hover:bg-[#F7F4FF] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#4666E5] hover:border-[#4666E5] hover:bg-[#F6F2FF] transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back to Login</span>
@@ -783,15 +783,15 @@ export function ForgotPasswordWizard({
                   </form>
 
                   {/* Security Trust Callout */}
-                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#5824EE] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Your data is secure
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
                         We use OTP verification to ensure only you can reset your password.
                       </p>
                     </div>
@@ -805,12 +805,12 @@ export function ForgotPasswordWizard({
               {step === 2 && (
                 <div>
                   <div className="text-center mb-6">
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Verify OTP
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
                       We&apos;ve sent a 6-digit OTP to{" "}
-                      <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{recipientDisplay}</span>.
+                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{recipientDisplay}</span>.
                     </p>
                   </div>
 
@@ -832,20 +832,20 @@ export function ForgotPasswordWizard({
                           onPaste={handleOtpPaste}
                           aria-label={`Digit ${index + 1}`}
                           className={cn(
-                            "h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#08093B] rounded-[12px] border bg-white shadow-xs transition-all outline-none dark:bg-[#10142C] dark:text-[#F3F5FF]",
+                            "h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#0F172A] rounded-[12px] border bg-white shadow-xs transition-all outline-none dark:bg-[#0B1222] dark:text-[#F8FAFC]",
                             digit
-                              ? "border-[#663CF6] ring-2 ring-[#663CF6]/20 dark:border-[#8B5CF6] dark:ring-[#8B5CF6]/30"
-                              : "border-[#D6DBF0] focus:border-[#663CF6] focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#343B6B] dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/30",
+                              ? "border-[#7A38E5] ring-2 ring-[#7A38E5]/20 dark:border-[#1FA2FF] dark:ring-[#1FA2FF]/30"
+                              : "border-[#E2E8F0] focus:border-[#7A38E5] focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/30",
                           )}
                         />
                       ))}
                     </div>
 
                     {/* Resend Countdown Timer */}
-                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
-                      <Clock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      <Clock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                       {isLoading ? (
-                        <span className="inline-flex items-center gap-1 text-[#663CF6] dark:text-[#A78BFA]">
+                        <span className="inline-flex items-center gap-1 text-[#7A38E5] dark:text-[#29D8F5]">
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           <span>Sending code...</span>
                         </span>
@@ -859,7 +859,7 @@ export function ForgotPasswordWizard({
                           type="button"
                           onClick={handleResendOtp}
                           disabled={isLoading}
-                          className="text-[#663CF6] font-bold hover:underline dark:text-[#A78BFA]"
+                          className="text-[#7A38E5] font-bold hover:underline dark:text-[#29D8F5]"
                         >
                           Resend OTP
                         </button>
@@ -871,7 +871,7 @@ export function ForgotPasswordWizard({
                       <button
                         type="button"
                         onClick={() => goToStep(1)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         <span>Change Verification Method</span>
@@ -893,7 +893,7 @@ export function ForgotPasswordWizard({
                     <button
                       type="button"
                       onClick={() => goToStep(1)}
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3 text-sm font-bold text-[#4F27E8] hover:border-[#4F27E8] hover:bg-[#F7F4FF] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#4666E5] hover:border-[#4666E5] hover:bg-[#F6F2FF] transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back</span>
@@ -901,15 +901,15 @@ export function ForgotPasswordWizard({
                   </form>
 
                   {/* Security Trust Callout */}
-                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#5824EE] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Your data is secure
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
                         We use OTP verification to ensure only you can access your account.
                       </p>
                     </div>
@@ -922,8 +922,8 @@ export function ForgotPasswordWizard({
                   ===================================================================== */}
               {step === 3 && !hasHydratedState && (
                 <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
-                  <Loader2 className="h-7 w-7 animate-spin text-[#663CF6] dark:text-[#A78BFA]" />
-                  <p className="text-xs sm:text-sm font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <Loader2 className="h-7 w-7 animate-spin text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <p className="text-xs sm:text-sm font-semibold text-[#475569] dark:text-[#94A3B8]">
                     Checking your verification session...
                   </p>
                 </div>
@@ -932,23 +932,23 @@ export function ForgotPasswordWizard({
               {showUnverifiedStep3Gate && (
                 <div>
                   <div className="text-center mb-6">
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Verification Required
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
                       Verify your mobile number or email address before setting a new password.
                     </p>
                   </div>
 
-                  <div className="mb-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-4 dark:border-[#2E2A5C] dark:bg-[#10142C]">
+                  <div className="mb-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#FDE68A] dark:bg-[#2E2110] dark:text-[#FBBF24] dark:ring-[#78350F]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         No active OTP verification session
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
                         To protect your account, password resets require a verified 6-digit OTP sent
                         to your registered mobile number or email address.
                       </p>
@@ -967,7 +967,7 @@ export function ForgotPasswordWizard({
                           goToStep(1);
                         }
                       }}
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:from-[#6D28D9] hover:to-[#3730A3] hover:shadow-xl transition-all"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-xl transition-all"
                     >
                       <ArrowRight className="h-4 w-4" />
                       <span>Verify Your Account</span>
@@ -975,7 +975,7 @@ export function ForgotPasswordWizard({
 
                     <Link
                       href="/login"
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3 text-sm font-bold text-[#4F27E8] hover:border-[#4F27E8] hover:bg-[#F7F4FF] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#4666E5] hover:border-[#4666E5] hover:bg-[#F6F2FF] transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back to Login</span>
@@ -987,10 +987,10 @@ export function ForgotPasswordWizard({
               {showVerifiedPasswordForm && (
                 <div>
                   <div className="text-center mb-6">
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Create New Password
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1.5 text-xs sm:text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
                       Your account is verified. Now set a new password.
                     </p>
                   </div>
@@ -1011,12 +1011,12 @@ export function ForgotPasswordWizard({
                     <div>
                       <label
                         htmlFor="new-password-input"
-                        className="block text-xs font-bold text-[#08093B] mb-1.5 dark:text-[#F3F5FF]"
+                        className="block text-xs font-bold text-[#0F172A] mb-1.5 dark:text-[#F8FAFC]"
                       >
                         New Password <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#76799C] dark:text-[#9DA6CC]" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                         <input
                           id="new-password-input"
                           name="newPassword"
@@ -1025,12 +1025,12 @@ export function ForgotPasswordWizard({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter new password"
-                          className="w-full rounded-[12px] border border-[#D6DBF0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#08093B] shadow-xs transition focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#76799C] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                           aria-label="Toggle password visibility"
                         >
                           {showPassword ? (
@@ -1046,12 +1046,12 @@ export function ForgotPasswordWizard({
                     <div>
                       <label
                         htmlFor="confirm-new-password-input"
-                        className="block text-xs font-bold text-[#08093B] mb-1.5 dark:text-[#F3F5FF]"
+                        className="block text-xs font-bold text-[#0F172A] mb-1.5 dark:text-[#F8FAFC]"
                       >
                         Confirm New Password <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#76799C] dark:text-[#9DA6CC]" />
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                         <input
                           id="confirm-new-password-input"
                           name="confirmNewPassword"
@@ -1060,12 +1060,12 @@ export function ForgotPasswordWizard({
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Confirm new password"
-                          className="w-full rounded-[12px] border border-[#D6DBF0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#08093B] shadow-xs transition focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#76799C] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                           aria-label="Toggle confirm password visibility"
                         >
                           {showConfirmPassword ? (
@@ -1078,8 +1078,8 @@ export function ForgotPasswordWizard({
                     </div>
 
                     {/* Password Requirements Checklist Card */}
-                    <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 space-y-2 mt-4 text-left dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                      <div className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 space-y-2 mt-4 text-left dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                      <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Password must contain:
                       </div>
                       <ul className="space-y-1.5 text-xs">
@@ -1088,7 +1088,7 @@ export function ForgotPasswordWizard({
                             "flex items-center gap-2 transition-colors",
                             hasMinLength
                               ? "text-[#15803D] font-semibold dark:text-emerald-400"
-                              : "text-[#64748B] dark:text-[#9DA6CC]",
+                              : "text-[#64748B] dark:text-[#94A3B8]",
                           )}
                         >
                           <Check
@@ -1106,7 +1106,7 @@ export function ForgotPasswordWizard({
                             "flex items-center gap-2 transition-colors",
                             hasUppercase
                               ? "text-[#15803D] font-semibold dark:text-emerald-400"
-                              : "text-[#64748B] dark:text-[#9DA6CC]",
+                              : "text-[#64748B] dark:text-[#94A3B8]",
                           )}
                         >
                           <Check
@@ -1124,7 +1124,7 @@ export function ForgotPasswordWizard({
                             "flex items-center gap-2 transition-colors",
                             hasLowercase
                               ? "text-[#15803D] font-semibold dark:text-emerald-400"
-                              : "text-[#64748B] dark:text-[#9DA6CC]",
+                              : "text-[#64748B] dark:text-[#94A3B8]",
                           )}
                         >
                           <Check
@@ -1142,7 +1142,7 @@ export function ForgotPasswordWizard({
                             "flex items-center gap-2 transition-colors",
                             hasNumber
                               ? "text-[#15803D] font-semibold dark:text-emerald-400"
-                              : "text-[#64748B] dark:text-[#9DA6CC]",
+                              : "text-[#64748B] dark:text-[#94A3B8]",
                           )}
                         >
                           <Check
@@ -1160,7 +1160,7 @@ export function ForgotPasswordWizard({
                             "flex items-center gap-2 transition-colors",
                             hasSpecialChar
                               ? "text-[#15803D] font-semibold dark:text-emerald-400"
-                              : "text-[#64748B] dark:text-[#9DA6CC]",
+                              : "text-[#64748B] dark:text-[#94A3B8]",
                           )}
                         >
                           <Check
@@ -1192,7 +1192,7 @@ export function ForgotPasswordWizard({
                     {/* Back to Login Secondary Action */}
                     <Link
                       href="/login"
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3 text-sm font-bold text-[#4F27E8] hover:border-[#4F27E8] hover:bg-[#F7F4FF] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#C4B5FD] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#4666E5] hover:border-[#4666E5] hover:bg-[#F6F2FF] transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back to Login</span>
@@ -1212,7 +1212,7 @@ export function ForgotPasswordWizard({
                     <div className="absolute inset-0 rounded-full bg-emerald-400/20 blur-xl animate-pulse" />
 
                     {/* Confetti Particles */}
-                    <div className="absolute -top-1 -left-2 h-2.5 w-2.5 rounded-xs bg-[#8B5CF6] rotate-12" />
+                    <div className="absolute -top-1 -left-2 h-2.5 w-2.5 rounded-xs bg-[#1FA2FF] rotate-12" />
                     <div className="absolute -top-2 right-1 h-3 w-1.5 rounded-xs bg-[#F59E0B] -rotate-45" />
                     <div className="absolute top-1/2 -left-4 h-2 w-2 rounded-full bg-[#EC4899]" />
                     <div className="absolute top-1/3 -right-3 h-2.5 w-2 rounded-xs bg-[#10B981] rotate-45" />
@@ -1220,15 +1220,15 @@ export function ForgotPasswordWizard({
                     <div className="absolute bottom-2 -left-3 h-2 w-3 rounded-xs bg-[#3B82F6] -rotate-12" />
 
                     {/* Main Green Check Circle */}
-                    <div className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#16A34A] via-[#22C55E] to-[#4ADE80] shadow-[0_10px_25px_rgba(22,163,74,0.35)] ring-4 ring-white dark:ring-[#141731]">
+                    <div className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#16A34A] via-[#22C55E] to-[#4ADE80] shadow-[0_10px_25px_rgba(22,163,74,0.35)] ring-4 ring-white dark:ring-[#0F172A]">
                       <Check className="h-10 w-10 text-white stroke-[3.5]" />
                     </div>
                   </div>
 
-                  <h2 className="text-2xl font-extrabold tracking-tight text-[#08093B] sm:text-3xl dark:text-[#F3F5FF]">
+                  <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                     Password Changed Successfully!
                   </h2>
-                  <p className="mt-2 text-xs sm:text-sm font-medium text-[#4D5072] max-w-sm mx-auto leading-relaxed dark:text-[#9DA6CC]">
+                  <p className="mt-2 text-xs sm:text-sm font-medium text-[#475569] max-w-sm mx-auto leading-relaxed dark:text-[#94A3B8]">
                     Your account password has been updated. Please use your new password
                     to sign in.
                   </p>
@@ -1237,7 +1237,7 @@ export function ForgotPasswordWizard({
                     {/* Primary CTA: Go to Login */}
                     <Link
                       href="/login"
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:from-[#6D28D9] hover:to-[#3730A3] hover:shadow-xl transition-all"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-500/25 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-xl transition-all"
                     >
                       <ArrowRight className="h-4 w-4" />
                       <span>Go to Login</span>
@@ -1246,7 +1246,7 @@ export function ForgotPasswordWizard({
                     {/* Secondary CTA: Go to Home */}
                     <Link
                       href="/"
-                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#D6DBF0] bg-white py-3.5 text-sm font-bold text-[#08093B] hover:border-[#4F27E8] hover:bg-[#F7F4FF] hover:text-[#4F27E8] transition-all dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245]"
+                      className="flex items-center justify-center gap-2 w-full rounded-[14px] border-[1.5px] border-[#E2E8F0] bg-white py-3.5 text-sm font-bold text-[#0F172A] hover:border-[#4666E5] hover:bg-[#F6F2FF] hover:text-[#4666E5] transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036]"
                     >
                       <Home className="h-4 w-4" />
                       <span>Go to Home</span>
@@ -1260,7 +1260,7 @@ export function ForgotPasswordWizard({
       </main>
 
       {/* Footer copyright */}
-      <footer className="relative z-10 py-4 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+      <footer className="relative z-10 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
         © 2026 ScholoNix. All rights reserved. · Secure Password Recovery
       </footer>
     </div>

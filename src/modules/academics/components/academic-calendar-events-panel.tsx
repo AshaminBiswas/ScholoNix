@@ -29,7 +29,7 @@ import type {
 } from "@/modules/attendance/types";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 export function AcademicCalendarEventsPanel({
   snapshot,
@@ -220,16 +220,16 @@ export function AcademicCalendarEventsPanel({
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Academic Calendar, Working Days &amp; Holidays
             </h2>
-            <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               Configure institutional working weekdays, track holidays, and publish role-scoped school events.
             </p>
           </div>
           <Link
             href={`/${encodeURIComponent(snapshot.schoolSlug)}/attendance/calendar`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             <span>Open Attendance Calendar (.ics)</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -237,43 +237,43 @@ export function AcademicCalendarEventsPanel({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Current Month Working Days
             </p>
             <p className="mt-1 text-xl font-black text-emerald-700 dark:text-emerald-300">
               {workingSummary.workingDays}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Scheduled Holidays
             </p>
             <p className="mt-1 text-xl font-black text-rose-700 dark:text-rose-300">
               {workingSummary.holidayDays}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Weekend Offs
             </p>
-            <p className="mt-1 text-xl font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-1 text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
               {workingSummary.weekendOffDays}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E5E9F8] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
-            <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
               Upcoming Events
             </p>
-            <p className="mt-1 text-xl font-black text-[#663CF6] dark:text-[#C4B5FD]">
+            <p className="mt-1 text-xl font-black text-[#7A38E5] dark:text-[#C4B5FD]">
               {events.filter((ev) => ev.endDate >= todayIso).length}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E9F8] bg-white p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               Working Days:
             </span>
             {TIMETABLE_DAYS.map((day) => {
@@ -286,15 +286,15 @@ export function AcademicCalendarEventsPanel({
                   onClick={() => toggleDay(day)}
                   className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                     active
-                      ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                      : "border-[#D6DBF0] bg-white text-[#76799C] dark:border-[#313761] dark:bg-[#141731] dark:text-[#8E96BC]"
+                      ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                      : "border-[#E2E8F0] bg-white text-[#64748B] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#64748B]"
                   }`}
                 >
                   {day}
                 </button>
               );
             })}
-            <label className="ml-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#B4BDD9] cursor-pointer">
+            <label className="ml-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] cursor-pointer">
               <input
                 type="checkbox"
                 disabled={!canManageSettings}
@@ -306,7 +306,7 @@ export function AcademicCalendarEventsPanel({
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Periods/Day:
             </label>
             <input
@@ -316,7 +316,7 @@ export function AcademicCalendarEventsPanel({
               disabled={!canManageSettings}
               value={periodsPerDay}
               onChange={(e) => setPeriodsPerDay(Number(e.target.value) || 7)}
-              className="w-16 rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs font-bold text-[#08093B] dark:border-[#313761] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="w-16 rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             />
             {canManageSettings && (
               <button
@@ -335,7 +335,7 @@ export function AcademicCalendarEventsPanel({
                     "Working days & schedule policy saved.",
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Save Policy</span>
@@ -350,7 +350,7 @@ export function AcademicCalendarEventsPanel({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {canWrite && (
           <div className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 sm:p-5 space-y-3`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Create School Event / Holiday
             </h3>
             {eventErr && (
@@ -407,7 +407,7 @@ export function AcademicCalendarEventsPanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#B4BDD9] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isAllDay}
@@ -444,7 +444,7 @@ export function AcademicCalendarEventsPanel({
               />
 
               <div>
-                <p className="mb-1 text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mb-1 text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Audience &amp; Portal Visibility
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -457,8 +457,8 @@ export function AcademicCalendarEventsPanel({
                         onClick={() => toggleAudience(rKey)}
                         className={`rounded-lg border px-2.5 py-1 text-[10px] font-extrabold cursor-pointer ${
                           active
-                            ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                            : "border-[#D6DBF0] bg-white text-[#4D5072] dark:border-[#313761] dark:bg-[#10142C] dark:text-[#9DA6CC]"
+                            ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                            : "border-[#E2E8F0] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                         }`}
                       >
                         {rKey.replace("_", " ")}
@@ -479,7 +479,7 @@ export function AcademicCalendarEventsPanel({
               <button
                 type="submit"
                 disabled={creatingEvent}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{creatingEvent ? "Publishing Event..." : "Publish School Event"}</span>
@@ -493,17 +493,17 @@ export function AcademicCalendarEventsPanel({
             canWrite ? "xl:col-span-7" : "xl:col-span-12"
           } p-4 sm:p-5 space-y-3`}
         >
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <Calendar className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <Calendar className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>School-Wide Calendar &amp; Upcoming Academic Dates ({events.length})</span>
           </h3>
 
           {loadingEvents ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               Loading school events...
             </p>
           ) : events.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No events or holidays created yet.
             </p>
           ) : (
@@ -511,17 +511,17 @@ export function AcademicCalendarEventsPanel({
               {events.map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {ev.eventType}
                       </span>
                       {(ev.audienceRoles ?? ["ALL"]).map((aud) => (
                         <span
                           key={aud}
-                          className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#4D5072] border border-[#E5E9F8] dark:bg-[#141731] dark:border-[#272B4D] dark:text-[#9DA6CC]"
+                          className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#475569] border border-[#F7F9FC] dark:bg-[#0F172A] dark:border-[#1E293B] dark:text-[#94A3B8]"
                         >
                           <Shield className="h-2.5 w-2.5" />
                           {aud}
@@ -533,10 +533,10 @@ export function AcademicCalendarEventsPanel({
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {ev.title}
                     </p>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       <span>
                         {ev.startDate}
                         {ev.endDate !== ev.startDate ? ` to ${ev.endDate}` : ""}
@@ -556,7 +556,7 @@ export function AcademicCalendarEventsPanel({
                       )}
                     </div>
                     {ev.description && (
-                      <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {ev.description}
                       </p>
                     )}

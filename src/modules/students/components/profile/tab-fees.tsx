@@ -61,15 +61,15 @@ export function TabFees({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <CreditCard className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <CreditCard className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Fees Overview ({dossier.student.currentAcademicYear})</span>
             </h3>
             {canEdit && f.outstandingPaise > 0 && (
               <button
                 type="button"
                 onClick={() => setPaying((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Record Payment</span>
@@ -78,7 +78,7 @@ export function TabFees({
           </div>
 
           {paying && (
-            <form onSubmit={handleRecordPayment} className="space-y-2 rounded-xl bg-[#FAF8FE] p-3 dark:bg-[#10142C]">
+            <form onSubmit={handleRecordPayment} className="space-y-2 rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
               {payErr && <p className="text-xs font-bold text-rose-600">{payErr}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
@@ -88,12 +88,12 @@ export function TabFees({
                   onChange={(e) => setAmountRupees(e.target.value)}
                   placeholder="Amount (INR)"
                   required
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                 />
                 <select
                   value={paymentMode}
                   onChange={(e) => setPaymentMode(e.target.value as typeof paymentMode)}
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                 >
                   <option value="UPI">UPI</option>
                   <option value="CARD">Card</option>
@@ -105,7 +105,7 @@ export function TabFees({
                   value={feeHeadsLabel}
                   onChange={(e) => setFeeHeadsLabel(e.target.value)}
                   placeholder="Fee Head(s)"
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
                 />
                 <button type="submit" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
                   Confirm Payment
@@ -115,28 +115,28 @@ export function TabFees({
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-            <div className="rounded-2xl bg-[#EDE7FF]/70 p-3 dark:bg-[#221A44]">
-              <p className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">{inr(f.totalFeePaise)}</p>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Total Fee</p>
+            <div className="rounded-2xl bg-[#F6F2FF]/70 p-3 dark:bg-[#221A44]">
+              <p className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">{inr(f.totalFeePaise)}</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Total Fee</p>
             </div>
             <div className="rounded-2xl bg-emerald-50 p-3 dark:bg-emerald-950/50">
               <p className="text-lg font-black text-emerald-700 dark:text-emerald-300">{inr(f.paidPaise)}</p>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Paid Amount</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Paid Amount</p>
             </div>
             <div className="rounded-2xl bg-amber-50 p-3 dark:bg-amber-950/50">
               <p className="text-lg font-black text-amber-700 dark:text-amber-300">{inr(f.outstandingPaise)}</p>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Outstanding</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Outstanding</p>
             </div>
             <div className="rounded-2xl bg-sky-50 p-3 dark:bg-sky-950/50">
               <p className="text-lg font-black text-sky-700 dark:text-sky-300">{pctPaid}%</p>
-              <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Paid Ratio</p>
+              <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Paid Ratio</p>
             </div>
           </div>
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Fee Status</h3>
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Fee Status</h3>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
               {f.status.replace("_", " ")}
             </span>
@@ -148,8 +148,8 @@ export function TabFees({
             ["Outstanding", inr(f.outstandingPaise)],
           ].map(([k, v]) => (
             <div key={String(k)} className="flex justify-between">
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">{k}</span>
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{v}</span>
+              <span className="text-[#64748B] dark:text-[#94A3B8]">{k}</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{v}</span>
             </div>
           ))}
         </div>
@@ -158,27 +158,27 @@ export function TabFees({
       {/* Fee Structure + Dues by Installment */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <IndianRupee className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <IndianRupee className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Fee Structure ({dossier.student.currentGrade})</span>
           </h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2">Fee Head</th>
                 <th className="py-2">Frequency</th>
                 <th className="py-2 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
               {f.feeHeads.map((h) => (
                 <tr key={h.head}>
                   <td className="py-2 font-semibold">{h.head}</td>
-                  <td className="py-2 text-[#76799C] dark:text-[#9DA6CC]">{h.frequency}</td>
+                  <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">{h.frequency}</td>
                   <td className="py-2 text-right font-bold">{inr(h.amountPaise)}</td>
                 </tr>
               ))}
-              <tr className="bg-[#EDE7FF]/60 font-black dark:bg-[#221A44]">
+              <tr className="bg-[#F6F2FF]/60 font-black dark:bg-[#221A44]">
                 <td className="py-2 px-2">Total Annual Fee</td>
                 <td />
                 <td className="py-2 px-2 text-right">{inr(f.totalFeePaise)}</td>
@@ -188,21 +188,21 @@ export function TabFees({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Fee Dues by Installment</h3>
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Fee Dues by Installment</h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2">Installment</th>
                 <th className="py-2">Due Date</th>
                 <th className="py-2 text-right">Amount</th>
                 <th className="py-2 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
               {f.installments.map((inst) => (
                 <tr key={inst.installment}>
                   <td className="py-2 font-bold">{inst.installment}</td>
-                  <td className="py-2 text-[#76799C] dark:text-[#9DA6CC]">{inst.dueDate}</td>
+                  <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">{inst.dueDate}</td>
                   <td className="py-2 text-right font-bold">{inr(inst.amountPaise)}</td>
                   <td className="py-2 text-right">
                     <span
@@ -226,26 +226,26 @@ export function TabFees({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Payment History ({f.payments.length})
             </h3>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Fee Statement</span>
             </button>
           </div>
           {f.payments.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No receipts posted yet.
             </p>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2">Receipt No.</th>
                   <th className="py-2">Date</th>
                   <th className="py-2">Fee Head(s)</th>
@@ -254,10 +254,10 @@ export function TabFees({
                   <th className="py-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
                 {f.payments.map((p) => (
                   <tr key={p.id}>
-                    <td className="py-2 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <td className="py-2 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {p.receiptNumber}
                     </td>
                     <td className="py-2">{p.paymentDate}</td>
@@ -291,8 +291,8 @@ export function TabFees({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Fee Reminders &amp; Alerts</span>
             </h3>
             {canEdit && (
@@ -308,13 +308,13 @@ export function TabFees({
                     body: `Reminder: Outstanding fee of ${inr(f.outstandingPaise)} is due for ${dossier.student.studentName}.`,
                   })
                 }
-                className="rounded-xl border border-[#CAD0EB] px-3 py-1 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#C4B5FD]"
+                className="rounded-xl border border-[#CBD5E1] px-3 py-1 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
               >
                 Send Reminder
               </button>
             )}
           </div>
-          <label className="flex items-center justify-between rounded-xl bg-[#FAF8FE] p-3 text-xs font-semibold cursor-pointer dark:bg-[#10142C]">
+          <label className="flex items-center justify-between rounded-xl bg-[#F6F2FF] p-3 text-xs font-semibold cursor-pointer dark:bg-[#0B1222]">
             <span>Enable automated SMS/Email reminders for upcoming dues</span>
             <input
               type="checkbox"

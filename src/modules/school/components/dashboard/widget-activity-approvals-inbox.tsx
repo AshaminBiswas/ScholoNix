@@ -29,7 +29,7 @@ interface WidgetActivityApprovalsInboxProps {
 
 const ACTIVITY_RING_STYLES = [
   "border-[#22C55E]",
-  "border-[#7C3AED]",
+  "border-[#7A38E5]",
   "border-[#94A3B8]",
 ];
 
@@ -47,21 +47,21 @@ export function WidgetUnreadNotifications({
   return (
     <section
       aria-label="Unread notifications"
-      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
     >
       <div className="flex items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Bell className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Unread Notifications
           </h2>
         </div>
         {schoolSlug && (
           <Link
             href={communicationsHref}
-            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
           >
             <span>View All</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function WidgetUnreadNotifications({
       </div>
 
       {unreadNotifications.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+        <p className="rounded-xl border border-dashed border-[#E2E8F0] p-3 text-center text-[11.5px] text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
           You are completely caught up on notifications.
         </p>
       ) : (
@@ -79,17 +79,17 @@ export function WidgetUnreadNotifications({
             <Link
               key={note.id}
               href={note.href || communicationsHref}
-              className="flex items-start gap-2.5 rounded-lg px-1.5 py-1 -mx-1.5 transition hover:bg-[#FAF8FE] dark:hover:bg-[#191D3D]"
+              className="flex items-start gap-2.5 rounded-lg px-1.5 py-1 -mx-1.5 transition hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
             >
               <span
-                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#A78BFA]"
+                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#7A38E5] dark:bg-[#29D8F5]"
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[11.5px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="truncate text-[11.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {note.title}
                 </p>
-                <p className="truncate text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="truncate text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                   {note.timeLabel}
                   {note.message ? ` · ${note.message}` : ""}
                 </p>
@@ -124,7 +124,7 @@ export function WidgetActivityApprovalsInbox({
     if (category === "Admissions") {
       return {
         Icon: Users,
-        cls: "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]",
+        cls: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]",
       };
     }
     if (category === "Documents") {
@@ -135,7 +135,7 @@ export function WidgetActivityApprovalsInbox({
     }
     return {
       Icon: ShieldCheck,
-      cls: "bg-[#E0F2FE] text-[#0284C7] dark:bg-[#122B47] dark:text-[#38BDF8]",
+      cls: "bg-[#EFFAFF] text-[#1FA2FF] dark:bg-[#122B47] dark:text-[#29D8F5]",
     };
   };
 
@@ -146,21 +146,21 @@ export function WidgetActivityApprovalsInbox({
         {/* Card: Recent School Activities */}
         <section
           aria-label="Recent school activities"
-          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 <Activity className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
-              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Recent School Activities
               </h2>
             </div>
             {schoolSlug && (
               <Link
                 href={reportsHref}
-                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
               >
                 <span>View All</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -169,23 +169,23 @@ export function WidgetActivityApprovalsInbox({
           </div>
 
           {recentActivities.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+            <p className="rounded-xl border border-dashed border-[#E2E8F0] p-3 text-center text-[11.5px] text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               No recent operational events recorded today.
             </p>
           ) : (
-            <div className="relative space-y-2.5 pl-5 before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-px before:bg-[#E3E6F4] dark:before:bg-[#2C3159]">
+            <div className="relative space-y-2.5 pl-5 before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-px before:bg-[#E3E6F4] dark:before:bg-[#334155]">
               {recentActivities.slice(0, 4).map((act, index) => (
                 <div key={act.id} className="relative">
                   <span
-                    className={`absolute -left-5 top-1 h-3 w-3 rounded-full border-2 bg-white dark:bg-[#141731] ${
+                    className={`absolute -left-5 top-1 h-3 w-3 rounded-full border-2 bg-white dark:bg-[#0F172A] ${
                       ACTIVITY_RING_STYLES[index % ACTIVITY_RING_STYLES.length]
                     }`}
                     aria-hidden="true"
                   />
-                  <p className="text-[11.5px] font-bold leading-snug text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-[11.5px] font-bold leading-snug text-[#0F172A] dark:text-[#F8FAFC]">
                     {act.description}
                   </p>
-                  <p className="text-[10px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                     {act.timestamp}
                   </p>
                 </div>
@@ -197,21 +197,21 @@ export function WidgetActivityApprovalsInbox({
         {/* Card: Pending Approvals */}
         <section
           aria-label="Pending approvals"
-          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)] flex flex-col justify-between"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
-              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Pending Approvals
               </h2>
             </div>
             {schoolSlug && (
               <Link
                 href={admissionsHref}
-                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
               >
                 <span>View All</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function WidgetActivityApprovalsInbox({
           </div>
 
           {pendingApprovals.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#D6DBF0] p-3 text-center text-[11.5px] text-[#76799C] dark:border-[#2C3159] dark:text-[#9DA6CC]">
+            <p className="rounded-xl border border-dashed border-[#E2E8F0] p-3 text-center text-[11.5px] text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               All approvals are cleared — nothing waiting for review.
             </p>
           ) : (
@@ -239,7 +239,7 @@ export function WidgetActivityApprovalsInbox({
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                      <span className="truncate text-[11.5px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="truncate text-[11.5px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {item.title}
                       </span>
                     </div>
@@ -248,7 +248,7 @@ export function WidgetActivityApprovalsInbox({
                         {item.count}
                       </span>
                       <ChevronRight
-                        className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9DA6CC]"
+                        className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                         aria-hidden="true"
                       />
                     </div>

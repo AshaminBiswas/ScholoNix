@@ -19,24 +19,24 @@ export function WidgetFeeSummary({ schoolSlug, feeCollection }: WidgetFeeSummary
   return (
     <section
       aria-label="Fee collection and pending dues summary"
-      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_6px_22px_rgba(3,5,18,0.45)]"
+      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)]"
     >
       <div className="flex items-center justify-between gap-2 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
             <Coins className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="truncate text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Fee Collection
           </h2>
-          <span className="hidden sm:inline text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="hidden sm:inline text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
             &amp; Pending Dues
           </span>
         </div>
 
         <Link
           href={buildSchoolRoute(schoolSlug, "fees")}
-          className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#663CF6] hover:text-[#4F27E8] dark:text-[#A78BFA] dark:hover:text-[#C4B5FD]"
+          className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#7A38E5] hover:text-[#4666E5] dark:text-[#29D8F5] dark:hover:text-[#C4B5FD]"
         >
           <span>View Details</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function WidgetFeeSummary({ schoolSlug, feeCollection }: WidgetFeeSummary
                 style={{ width: `${collectedPct}%` }}
               />
             </div>
-            <span className="shrink-0 text-xs sm:text-sm font-extrabold text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+            <span className="shrink-0 text-xs sm:text-sm font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
               {collectedPct.toFixed(1)}%
             </span>
           </div>

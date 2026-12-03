@@ -26,7 +26,7 @@ export function PlatformVerticalBarChart({
 
   return (
     <div className="w-full pt-2">
-      <div className="flex h-48 items-end justify-between gap-2.5 sm:gap-4 border-b border-[#E5E8F8] px-1 sm:px-2 pb-2 dark:border-[#232746]">
+      <div className="flex h-48 items-end justify-between gap-2.5 sm:gap-4 border-b border-[#E5E8F8] px-1 sm:px-2 pb-2 dark:border-[#1E293B]">
         {safeBars.map((bar, idx) => {
           const heightPct = maxCount > 0 ? Math.max(bar.count > 0 ? 12 : 4, Math.round((bar.count / maxCount) * 100)) : 4;
           return (
@@ -34,12 +34,12 @@ export function PlatformVerticalBarChart({
               key={`${bar.label}-${idx}`}
               className="group flex-1 flex flex-col items-center justify-end h-full min-w-0"
             >
-              <span className="mb-1.5 text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="mb-1.5 text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {bar.count}
               </span>
               <div
                 style={{ height: `${heightPct}%` }}
-                className="w-full max-w-[42px] rounded-t-[10px] bg-gradient-to-b from-[#9B76FF] via-[#7C3AED] to-[#5B21B6] shadow-[0_6px_14px_rgba(102,60,246,0.22)] transition-all duration-300 group-hover:brightness-110 dark:from-[#A78BFA] dark:via-[#7C3AED] dark:to-[#4F27E8]"
+                className="w-full max-w-[42px] rounded-t-[10px] bg-gradient-to-b from-[#7A38E5] via-[#7A38E5] to-[#5B21B6] shadow-[0_6px_14px_rgba(122, 56, 229,0.22)] transition-all duration-300 group-hover:brightness-110 dark:from-[#29D8F5] dark:via-[#7A38E5] dark:to-[#4666E5]"
                 title={`${bar.label}: ${bar.count}`}
               />
             </div>
@@ -50,7 +50,7 @@ export function PlatformVerticalBarChart({
         {safeBars.map((bar, idx) => (
           <span
             key={`lbl-${bar.label}-${idx}`}
-            className="flex-1 text-center text-[10px] sm:text-[11px] font-bold text-[#4D5072] truncate dark:text-[#9DA6CC]"
+            className="flex-1 text-center text-[10px] sm:text-[11px] font-bold text-[#475569] truncate dark:text-[#94A3B8]"
             title={bar.label}
           >
             {bar.label}
@@ -133,8 +133,8 @@ export function PlatformSignupAreaChart({
       >
         <defs>
           <linearGradient id="snxAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -148,14 +148,14 @@ export function PlatformSignupAreaChart({
                 y1={y}
                 y2={y}
                 stroke="currentColor"
-                className="text-[#E7E9F7] dark:text-[#232746]"
+                className="text-[#E7E9F7] dark:text-[#1E293B]"
                 strokeWidth="1"
               />
               <text
                 x={padLeft - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-[#76799C] dark:fill-[#9DA6CC] text-[10px] font-semibold"
+                className="fill-[#64748B] dark:fill-[#94A3B8] text-[10px] font-semibold"
               >
                 {tick}
               </text>
@@ -172,7 +172,7 @@ export function PlatformSignupAreaChart({
               y1={padTop}
               y2={padTop + plotH}
               stroke="currentColor"
-              className="text-[#F0F1FA] dark:text-[#1B1F3F]"
+              className="text-[#F0F1FA] dark:text-[#162036]"
               strokeWidth="1"
             />
           ) : null,
@@ -182,7 +182,7 @@ export function PlatformSignupAreaChart({
         <path
           d={linePath}
           fill="none"
-          stroke="#663CF6"
+          stroke="#7A38E5"
           strokeWidth="2.75"
           strokeLinecap="round"
         />
@@ -197,7 +197,7 @@ export function PlatformSignupAreaChart({
                   x={pt.x}
                   y={height - 6}
                   textAnchor="middle"
-                  className="fill-[#76799C] dark:fill-[#9DA6CC] text-[10px] font-semibold"
+                  className="fill-[#64748B] dark:fill-[#94A3B8] text-[10px] font-semibold"
                 >
                   {pt.label}
                 </text>
@@ -207,7 +207,7 @@ export function PlatformSignupAreaChart({
                   x={pt.x}
                   y={pt.y - 8}
                   textAnchor="middle"
-                  className="fill-[#08093B] dark:fill-[#F3F5FF] text-[10px] font-extrabold"
+                  className="fill-[#0F172A] dark:fill-[#F8FAFC] text-[10px] font-extrabold"
                 >
                   {pt.count}
                 </text>
@@ -218,8 +218,8 @@ export function PlatformSignupAreaChart({
                 r={isHovered ? 5.5 : coords.length <= 16 ? 3.5 : 2.5}
                 className={
                   isHovered
-                    ? "fill-white stroke-[#663CF6] dark:fill-[#141731] dark:stroke-[#A78BFA]"
-                    : "fill-[#663CF6] stroke-white dark:fill-[#A78BFA] dark:stroke-[#141731]"
+                    ? "fill-white stroke-[#7A38E5] dark:fill-[#0F172A] dark:stroke-[#29D8F5]"
+                    : "fill-[#7A38E5] stroke-white dark:fill-[#29D8F5] dark:stroke-[#0F172A]"
                 }
                 strokeWidth={isHovered ? 2.5 : 1.5}
               />
@@ -242,10 +242,10 @@ export function PlatformSignupAreaChart({
           style={{
             left: `${Math.min(82, Math.max(8, (coords[hoverIdx]!.x / width) * 100))}%`,
           }}
-          className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-xl border border-[#D6DBF0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#08093B] shadow-md dark:border-[#343B6B] dark:bg-[#1B1F3F] dark:text-[#F3F5FF]"
+          className="pointer-events-none absolute top-1 -translate-x-1/2 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0F172A] shadow-md dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
         >
           <span>{coords[hoverIdx]!.label}: </span>
-          <span className="text-[#663CF6] dark:text-[#C4B5FD]">
+          <span className="text-[#7A38E5] dark:text-[#C4B5FD]">
             {coords[hoverIdx]!.count} {coords[hoverIdx]!.count === 1 ? "school" : "schools"}
           </span>
         </div>
@@ -317,10 +317,10 @@ export function PlatformDonutChart({
               })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
-          <span className="text-lg font-black tracking-tight text-[#08093B] truncate max-w-full dark:text-[#F3F5FF]">
+          <span className="text-lg font-black tracking-tight text-[#0F172A] truncate max-w-full dark:text-[#F8FAFC]">
             {centerValue}
           </span>
-          <span className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+          <span className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
             {centerLabel}
           </span>
         </div>
@@ -329,16 +329,16 @@ export function PlatformDonutChart({
       <div className="flex-1 w-full space-y-2.5">
         {segments.map((seg) => (
           <div key={seg.key} className="flex items-center justify-between gap-2 text-xs">
-            <span className="flex items-center gap-2 min-w-0 font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+            <span className="flex items-center gap-2 min-w-0 font-bold text-[#1E293B] dark:text-[#E2E8F0]">
               <span
                 className="h-2.5 w-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: seg.color }}
               />
               <span className="truncate">{seg.label}</span>
             </span>
-            <span className="font-extrabold text-[#08093B] whitespace-nowrap dark:text-[#F3F5FF]">
+            <span className="font-extrabold text-[#0F172A] whitespace-nowrap dark:text-[#F8FAFC]">
               {seg.valueLabel ?? seg.count}{" "}
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 ({seg.percentage}%)
               </span>
             </span>

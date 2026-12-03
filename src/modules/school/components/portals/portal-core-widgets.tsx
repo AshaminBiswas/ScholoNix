@@ -23,11 +23,11 @@ import type {
 } from "@/modules/school/portals";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 function formatInr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
@@ -42,14 +42,14 @@ export function PortalSchoolInfoBanner({
   return (
     <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3.5`}>
       <div className="flex items-center gap-3">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
           <Building2 className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {schoolInfo.name} &middot; {schoolInfo.affiliationBoard}
           </p>
-          <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
             Code: {schoolInfo.code} &middot; {schoolInfo.category}
             {schoolInfo.city ? ` · ${schoolInfo.city}, ${schoolInfo.state}` : ""}
           </p>
@@ -69,12 +69,12 @@ export function PortalExamScheduleCard({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-        <CalendarClock className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <CalendarClock className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
         <span>Published Exam Schedule ({schedules.length})</span>
       </h2>
       {schedules.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No upcoming examination timetable papers scheduled yet.
         </p>
       ) : (
@@ -82,21 +82,21 @@ export function PortalExamScheduleCard({
           {schedules.slice(0, 6).map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {item.subjectName} &middot;{" "}
-                  <span className="font-semibold text-[#4F27E8] dark:text-[#C4B5FD]">
+                  <span className="font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
                     {item.examTitle}
                   </span>
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {item.examDate} &middot; {item.startTime}&ndash;{item.endTime}
                   {item.roomName ? ` · Room ${item.roomName}` : ""}
                 </p>
               </div>
-              <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+              <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 Max {item.maxMarks}
               </span>
             </div>
@@ -117,30 +117,30 @@ export function PortalFeeReceiptsCard({
   return (
     <section className={CARD}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-          <Receipt className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+          <Receipt className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
           <span>{title}</span>
         </h2>
-        <span className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+        <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
           Outstanding: {formatInr(feeSummary.outstandingPaise)}
         </span>
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
         <div className={SUBTLE}>
-          <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">Net Billed</p>
-          <p className="mt-0.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">Net Billed</p>
+          <p className="mt-0.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {formatInr(Math.max(0, feeSummary.totalFeePaise - feeSummary.concessionPaise))}
           </p>
         </div>
         <div className={SUBTLE}>
-          <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">Paid</p>
+          <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">Paid</p>
           <p className="mt-0.5 font-extrabold text-emerald-600 dark:text-emerald-400">
             {formatInr(feeSummary.paidPaise)}
           </p>
         </div>
         <div className={SUBTLE}>
-          <p className="text-[10px] font-bold uppercase text-[#5E638B] dark:text-[#98A0CA]">Due</p>
+          <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">Due</p>
           <p className="mt-0.5 font-extrabold text-amber-600 dark:text-amber-400">
             {formatInr(feeSummary.outstandingPaise)}
           </p>
@@ -148,7 +148,7 @@ export function PortalFeeReceiptsCard({
       </div>
 
       {feeSummary.recentReceipts.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No fee receipts issued yet.
         </p>
       ) : (
@@ -156,13 +156,13 @@ export function PortalFeeReceiptsCard({
           {feeSummary.recentReceipts.slice(0, 6).map((r) => (
             <div
               key={r.id}
-              className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {r.receiptNumber} &middot; {r.feeHead}
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {new Date(r.paymentDate).toLocaleDateString("en-IN")} &middot; {r.paymentMode}
                 </p>
               </div>
@@ -172,7 +172,7 @@ export function PortalFeeReceiptsCard({
                 </span>
                 <a
                   href={`/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(r.receiptNumber)}`}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                  className="inline-flex items-center gap-1 text-[10px] font-bold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
                 >
                   <FileDown className="h-3 w-3" aria-hidden="true" />
                   <span>Receipt PDF</span>
@@ -195,28 +195,28 @@ export function PortalLeaderboardSummaryCard({
   return (
     <section className={CARD}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <CalendarClock className="h-4 w-4 text-amber-500 dark:text-amber-400" aria-hidden="true" />
           <span>Recognition &amp; Leaderboard · {summary.periodLabel}</span>
         </h2>
-        <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+        <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
           {summary.totalPoints} pts
         </span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
         <div className={SUBTLE}>
-          <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             School Rank
           </span>
-          <p className="mt-1 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-1 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {summary.schoolRank ? `#${summary.schoolRank}` : "Class Only"}
           </p>
         </div>
         <div className={SUBTLE}>
-          <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Class Rank
           </span>
-          <p className="mt-1 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-1 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {summary.classRank ? `#${summary.classRank}` : "—"}
           </p>
         </div>
@@ -246,14 +246,14 @@ export function PortalDocumentsAndCertificatesCard({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
         <FileDown className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         <span>
           Documents &amp; Certificates ({certificates.length + documents.length})
         </span>
       </h2>
       {certificates.length === 0 && documents.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           Issued Bonafide/Character/Transfer certificates and verified student documents appear here.
         </p>
       ) : (
@@ -261,22 +261,22 @@ export function PortalDocumentsAndCertificatesCard({
           {certificates.map((cert) => (
             <div
               key={cert.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {cert.title}{" "}
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                     {cert.certificateNumber}
                   </span>
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Issued {cert.issueDate} · {cert.certificateType}
                 </p>
               </div>
               <a
                 href={cert.pdfUrl}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
               >
                 <FileDown className="h-3 w-3" aria-hidden="true" />
                 PDF
@@ -286,19 +286,19 @@ export function PortalDocumentsAndCertificatesCard({
           {documents.map((doc) => (
             <div
               key={doc.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {doc.documentTitle}
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {doc.category} · {doc.verificationStatus}
                 </p>
               </div>
               <a
                 href={doc.downloadUrl}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <FileDown className="h-3 w-3" aria-hidden="true" />
                 Download
@@ -318,12 +318,12 @@ export function PortalLibraryBooksCard({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-        <BookMarked className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <BookMarked className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
         <span>Library Books Issued ({books.length})</span>
       </h2>
       {books.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No library books issued or borrowed under this profile yet.
         </p>
       ) : (
@@ -331,16 +331,16 @@ export function PortalLibraryBooksCard({
           {books.slice(0, 6).map((b) => (
             <div
               key={b.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {b.bookTitle}{" "}
-                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {b.accessionCode}
                   </span>
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Issued {b.issueDate} · Due {b.dueDate}
                   {b.returnDate ? ` · Returned ${b.returnDate}` : ""}
                 </p>
@@ -372,42 +372,42 @@ export function PortalTransportCard({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-        <Bus className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" aria-hidden="true" />
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <Bus className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" aria-hidden="true" />
         <span>School Transport Details</span>
       </h2>
       {!transport ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No school bus or transport route allocated to this student profile yet.
         </p>
       ) : (
         <div className="mt-4 space-y-2.5 text-xs">
           <div className={`${SUBTLE} flex flex-wrap items-center justify-between gap-2`}>
             <div>
-              <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {transport.routeCode} · {transport.routeName}
               </p>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Stop: {transport.stopName} · Pickup {transport.pickupTime} · Drop{" "}
                 {transport.dropTime}
               </p>
             </div>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {transport.tripMode.replace("_", " ")}
             </span>
           </div>
           <div className={`${SUBTLE} grid grid-cols-1 gap-2 sm:grid-cols-2 text-[11px]`}>
             <div>
-              <span className="font-semibold text-[#5E638B] dark:text-[#98A0CA]">Vehicle</span>
-              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">Vehicle</span>
+              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {transport.vehicleCode ?? "—"} ({transport.registrationNumber ?? "TBA"})
               </p>
             </div>
             <div>
-              <span className="font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                 Driver &amp; Emergency
               </span>
-              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {transport.driverName ?? "TBA"}
                 {transport.driverPhone ? ` · ${transport.driverPhone}` : ""}
                 {transport.emergencyContact ? ` (SOS: ${transport.emergencyContact})` : ""}
@@ -427,12 +427,12 @@ export function PortalStudyResourcesCard({
 }) {
   return (
     <section className={CARD}>
-      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-        <FileDown className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+      <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <FileDown className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
         <span>Study Materials &amp; Resources ({resources.length})</span>
       </h2>
       {resources.length === 0 ? (
-        <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
           No study materials assigned to your class yet.
         </p>
       ) : (
@@ -440,16 +440,16 @@ export function PortalStudyResourcesCard({
           {resources.slice(0, 6).map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {item.title}{" "}
-                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {item.resourceType}
                   </span>
                 </p>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {item.subjectName} · {item.className}
                   {item.fileExtension ? ` · .${item.fileExtension}` : ""} ·{" "}
                   {new Date(item.uploadedAt).toLocaleDateString("en-IN")}
@@ -457,7 +457,7 @@ export function PortalStudyResourcesCard({
               </div>
               <a
                 href={item.downloadUrl}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
               >
                 <FileDown className="h-3 w-3" aria-hidden="true" />
                 Download
@@ -545,8 +545,8 @@ export function PortalNotificationsAndHelpdeskPanel({
       {/* In-App Notifications */}
       <section className={CARD}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <span>In-App Notifications ({unreadCount} unread)</span>
           </h2>
           {unreadCount > 0 && (
@@ -554,7 +554,7 @@ export function PortalNotificationsAndHelpdeskPanel({
               type="button"
               disabled={busy}
               onClick={() => void handleMarkAllRead()}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
             >
               <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mark All Read</span>
@@ -563,7 +563,7 @@ export function PortalNotificationsAndHelpdeskPanel({
         </div>
 
         {notifications.length === 0 ? (
-          <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
             No unread portal notifications right now.
           </p>
         ) : (
@@ -573,17 +573,17 @@ export function PortalNotificationsAndHelpdeskPanel({
                 key={n.id}
                 className={`rounded-xl border px-3.5 py-2.5 text-xs ${
                   n.isRead
-                    ? "border-[#E5E8F5] bg-[#F9FAFE] dark:border-[#272B4D] dark:bg-[#10132C]"
-                    : "border-[#C4B5FD] bg-[#F5F2FF] dark:border-[#5B45A8] dark:bg-[#1D1942]"
+                    ? "border-[#F7F9FC] bg-[#F9FAFE] dark:border-[#1E293B] dark:bg-[#0B1222]"
+                    : "border-[#C4B5FD] bg-[#F5F2FF] dark:border-[#5B45A8] dark:bg-[#1D1538]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
-                  <span className="text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                  <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{n.title}</p>
+                  <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {n.category}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">{n.message}</p>
+                <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">{n.message}</p>
               </div>
             ))}
           </div>
@@ -592,13 +592,13 @@ export function PortalNotificationsAndHelpdeskPanel({
 
       {/* Helpdesk & Contact Request Entry */}
       <section className={CARD}>
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-          <HelpCircle className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+          <HelpCircle className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" aria-hidden="true" />
           <span>School Helpdesk &amp; Contact Request</span>
         </h2>
 
         {statusMsg && (
-          <p className="mt-2 text-xs font-bold text-[#4F27E8] dark:text-[#C4B5FD]">{statusMsg}</p>
+          <p className="mt-2 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">{statusMsg}</p>
         )}
 
         <form onSubmit={handleSubmitHelpdesk} className="mt-3 space-y-2.5">
@@ -637,7 +637,7 @@ export function PortalNotificationsAndHelpdeskPanel({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Submit Request</span>
@@ -649,11 +649,11 @@ export function PortalNotificationsAndHelpdeskPanel({
             {requests.slice(0, 5).map((req) => (
               <div
                 key={req.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-[#08093B] dark:text-[#F3F5FF]">{req.subject}</p>
-                  <p className="truncate text-[10px] text-[#5E638B] dark:text-[#98A0CA]">
+                  <p className="truncate font-bold text-[#0F172A] dark:text-[#F8FAFC]">{req.subject}</p>
+                  <p className="truncate text-[10px] text-[#475569] dark:text-[#94A3B8]">
                     {req.category} &middot; {req.replyNote || req.message}
                   </p>
                 </div>

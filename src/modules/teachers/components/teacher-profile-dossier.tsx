@@ -212,7 +212,7 @@ export function TeacherProfileDossier({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Teacher Directory
@@ -251,7 +251,7 @@ export function TeacherProfileDossier({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-[#F3F5FF]">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-[#F8FAFC]">
                   {teacher.fullName}
                 </h2>
                 <span
@@ -268,7 +268,7 @@ export function TeacherProfileDossier({
               <p className="mt-1 text-sm text-slate-600 dark:text-[#B4BCE0]">
                 {teacher.designation} &middot; {teacher.department} Department
               </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#8E96BC]">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#64748B]">
                 ID: {teacher.employeeCode}
                 {classTeacherAssignments.length > 0
                   ? ` · Class Teacher: ${classTeacherAssignments
@@ -319,35 +319,35 @@ export function TeacherProfileDossier({
 
         {/* 4 Summary Metrics */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
               Weekly Teaching Load
             </p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
               {teacher.weeklyLoadPeriods} periods
             </p>
           </div>
-          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
               Class Allocations
             </p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
               {teacher.allocations.length} slots
             </p>
           </div>
-          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
               Subject Specializations
             </p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
               {teacher.subjects.length} subjects
             </p>
           </div>
-          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
               Experience
             </p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
               {teacher.experienceYears} yrs
             </p>
           </div>
@@ -357,34 +357,34 @@ export function TeacherProfileDossier({
       {/* Details + Allocations Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-5 lg:col-span-5`}>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Contact & Credentials
           </h3>
           <dl className="space-y-3 text-xs">
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Phone className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <Phone className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Phone
               </dt>
               <dd>{teacher.phone}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Mail className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <Mail className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Email
               </dt>
               <dd className="truncate">{teacher.email || "Not provided"}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Award className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <Award className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Qualification
               </dt>
               <dd>{teacher.qualification || "Not recorded"}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Calendar className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+              <Calendar className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Joined
               </dt>
               <dd>
@@ -395,8 +395,8 @@ export function TeacherProfileDossier({
             </div>
             {employmentDetails?.employmentType && (
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-                <Layers className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                <Layers className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   Employment
                 </dt>
                 <dd>
@@ -407,8 +407,8 @@ export function TeacherProfileDossier({
             )}
             {employmentDetails?.institution && (
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-                <Award className="h-4 w-4 text-slate-400 dark:text-[#8E96BC]" />
-                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#D5DBFA]">
+                <Award className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+                <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   University
                 </dt>
                 <dd>
@@ -420,13 +420,13 @@ export function TeacherProfileDossier({
             )}
           </dl>
 
-          <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+          <div className="border-t border-slate-100 pt-4 dark:border-[#1E293B]">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
               <BookOpen className="h-3.5 w-3.5 text-indigo-500" />
               Subjects Taught
             </p>
             {teacher.subjects.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+              <p className="text-xs text-slate-500 dark:text-[#64748B]">
                 No subjects assigned yet.
               </p>
             ) : (
@@ -444,8 +444,8 @@ export function TeacherProfileDossier({
           </div>
 
           {teacher.notes && (
-            <div className="border-t border-slate-100 pt-4 dark:border-[#272B4D]">
-              <p className="mb-1 text-xs font-semibold text-slate-700 dark:text-[#D5DBFA]">
+            <div className="border-t border-slate-100 pt-4 dark:border-[#1E293B]">
+              <p className="mb-1 text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Administrative Notes
               </p>
               <p className="text-xs leading-relaxed text-slate-600 dark:text-[#B4BCE0]">
@@ -457,7 +457,7 @@ export function TeacherProfileDossier({
 
         <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Assigned Classes & Timetable Load
             </h3>
             {permissions.canAssign && (
@@ -472,14 +472,14 @@ export function TeacherProfileDossier({
           </div>
 
           {teacher.allocations.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#9CA5C7]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               No class or section timetable allocations recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                     <th scope="col" className="py-2 pr-3">Class & Section</th>
                     <th scope="col" className="py-2 pr-3">Subject</th>
                     <th scope="col" className="py-2 pr-3">Role</th>
@@ -487,13 +487,13 @@ export function TeacherProfileDossier({
                     {schoolSlug && <th scope="col" className="py-2 pl-3 text-right">Attendance</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                   {teacher.allocations.map((alloc, idx) => (
                     <tr
                       key={`${alloc.className}-${alloc.sectionName}-${idx}`}
-                      className="text-slate-700 dark:text-[#D5DBFA]"
+                      className="text-slate-700 dark:text-[#CBEBFA]"
                     >
-                      <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                      <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                         {alloc.className} &middot; Sec {alloc.sectionName}
                       </td>
                       <td className="py-2.5 pr-3">{alloc.subjectName || "Homeroom / General"}</td>
@@ -503,7 +503,7 @@ export function TeacherProfileDossier({
                             Class Teacher
                           </span>
                         ) : (
-                          <span className="text-slate-500 dark:text-[#8E96BC]">Subject Teacher</span>
+                          <span className="text-slate-500 dark:text-[#64748B]">Subject Teacher</span>
                         )}
                       </td>
                       <td className="py-2.5 text-right font-mono font-semibold">
@@ -518,8 +518,8 @@ export function TeacherProfileDossier({
                             )}
                             className={
                               alloc.isClassTeacher
-                                ? "inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition hover:opacity-95"
-                                : "inline-flex items-center gap-1 rounded-lg border border-[#CAD0EB] px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#343B6B] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+                                ? "inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition hover:opacity-95"
+                                : "inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:text-[#C4B5FD]"
                             }
                           >
                             <span>{alloc.isClassTeacher ? "Mark Attendance" : "Class Register"}</span>
@@ -535,13 +535,13 @@ export function TeacherProfileDossier({
           )}
 
           {/* Timetable Allocations Preview */}
-          <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[#272B4D]">
+          <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
             <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#E2E6FA]">
               <CalendarClock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               Scheduled Timetable Periods ({timetableSlots.length})
             </h4>
             {timetableSlots.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No weekday timetable periods mapped to this faculty member yet.
               </p>
             ) : (
@@ -549,12 +549,12 @@ export function TeacherProfileDossier({
                 {timetableSlots.slice(0, 8).map((slot) => (
                   <div
                     key={slot.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                    className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
                   >
-                    <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                    <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                       {slot.dayOfWeek} P{slot.periodNumber} &middot; {slot.subjectName}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                    <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                       {slot.className}-{slot.sectionName} &middot; {slot.startTime}&ndash;{slot.endTime}
                       {slot.roomNumber ? ` · Room ${slot.roomNumber}` : ""}
                     </p>
@@ -571,7 +571,7 @@ export function TeacherProfileDossier({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Teacher Documents &amp; Credentials Vault
             </h3>
           </div>
@@ -587,7 +587,7 @@ export function TeacherProfileDossier({
         {permissions.canWrite && (
           <form
             onSubmit={handleUploadDocument}
-            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+            className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:grid-cols-12 dark:border-[#1E293B] dark:bg-[#070C18]"
           >
             <input
               type="text"
@@ -595,12 +595,12 @@ export function TeacherProfileDossier({
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
               placeholder="Document title (e.g. M.Sc. Degree)"
-              className="sm:col-span-4 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="sm:col-span-4 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             />
             <select
               value={docCategory}
               onChange={(e) => setDocCategory(e.target.value as TeacherDocumentCategory)}
-              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#2F355E] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="sm:col-span-3 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               <option value="QUALIFICATION_CERTIFICATE">Qualification Cert</option>
               <option value="EXPERIENCE_LETTER">Experience Letter</option>
@@ -613,7 +613,7 @@ export function TeacherProfileDossier({
               type="file"
               accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
               onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-              className="sm:col-span-3 text-xs text-slate-700 dark:text-[#D5DBFA]"
+              className="sm:col-span-3 text-xs text-slate-700 dark:text-[#CBEBFA]"
             />
             <button
               type="submit"
@@ -627,7 +627,7 @@ export function TeacherProfileDossier({
         )}
 
         {documents.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
             No documents uploaded yet for this teacher. Upload certificates, ID proof, or appointment letters above.
           </p>
         ) : (
@@ -635,13 +635,13 @@ export function TeacherProfileDossier({
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-slate-900 dark:text-[#F3F5FF]">
+                  <p className="truncate font-bold text-slate-900 dark:text-[#F8FAFC]">
                     {doc.title}
                   </p>
-                  <p className="truncate text-[10px] text-slate-500 dark:text-[#9CA5C7]">
+                  <p className="truncate text-[10px] text-slate-500 dark:text-[#94A3B8]">
                     {doc.category.replace(/_/g, " ")} &middot; {Math.max(1, Math.round(doc.sizeBytes / 1024))} KB
                   </p>
                 </div>
@@ -676,7 +676,7 @@ export function TeacherProfileDossier({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Linked Students &amp; Parents
             </h3>
           </div>
@@ -686,12 +686,12 @@ export function TeacherProfileDossier({
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
               Linked Students ({studentLinks.length})
             </p>
             {studentLinks.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No enrolled students linked yet. Assign classes or link students directly via the Teacher Links API.
               </p>
             ) : (
@@ -699,13 +699,13 @@ export function TeacherProfileDossier({
                 {studentLinks.map((link) => (
                   <li
                     key={link.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#272B4D] dark:bg-[#141731]"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#1E293B] dark:bg-[#0F172A]"
                   >
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                      <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                         {link.studentName}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                      <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                         {[link.className, link.sectionName ? `Sec ${link.sectionName}` : null, link.subjectName]
                           .filter(Boolean)
                           .join(" · ") || link.relationType}
@@ -722,12 +722,12 @@ export function TeacherProfileDossier({
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272B4D] dark:bg-[#0D0F24]">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E96BC]">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#1E293B] dark:bg-[#070C18]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
               Linked Parents / Guardians ({guardianLinks.length})
             </p>
             {guardianLinks.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No parents or guardians linked yet.
               </p>
             ) : (
@@ -735,13 +735,13 @@ export function TeacherProfileDossier({
                 {guardianLinks.map((gLink) => (
                   <li
                     key={gLink.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#272B4D] dark:bg-[#141731]"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-2 dark:border-[#1E293B] dark:bg-[#0F172A]"
                   >
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-[#F3F5FF]">
+                      <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                         {gLink.guardianName}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-[#9CA5C7]">
+                      <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                         {gLink.studentName ? `Ward: ${gLink.studentName}` : gLink.relationType}
                         {gLink.guardianPhone ? ` · ${gLink.guardianPhone}` : ""}
                       </p>

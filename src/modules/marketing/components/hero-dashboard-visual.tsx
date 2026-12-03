@@ -140,7 +140,7 @@ export function HeroDashboardVisual() {
           ========================================================================= */}
       {/* 1. Cap Pill (Top-Left) */}
       <div
-        className="hidden sm:flex absolute -top-5 -left-3 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#DDF0FF] text-[#0E74CE] shadow-lg ring-1 ring-white/90 animate-float-chip-1 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#0E74CE]/40 active:scale-95 dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]"
+        className="hidden sm:flex absolute -top-5 -left-3 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#EFFAFF] text-[#1FA2FF] shadow-lg ring-1 ring-white/90 animate-float-chip-1 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#1FA2FF]/40 active:scale-95 dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]"
         title="Academics"
       >
         <GraduationCap className="h-5 w-5 transition-transform duration-300 hover:rotate-12" />
@@ -148,7 +148,7 @@ export function HeroDashboardVisual() {
 
       {/* 2. Users Pill (Top-Right) */}
       <div
-        className="hidden sm:flex absolute -top-3 right-12 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#EDE7FF] text-[#5824EE] shadow-lg ring-1 ring-white/90 animate-float-chip-2 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#5824EE]/40 active:scale-95 dark:bg-[#2A2056] dark:text-[#CBB8FF] dark:ring-[#4A3B8F]"
+        className="hidden sm:flex absolute -top-3 right-12 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#F6F2FF] text-[#4666E5] shadow-lg ring-1 ring-white/90 animate-float-chip-2 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#4666E5]/40 active:scale-95 dark:bg-[#2A2056] dark:text-[#D8C8FE] dark:ring-[#4A3B8F]"
         title="Students & Staff"
       >
         <Users className="h-5 w-5 transition-transform duration-300 hover:scale-110" />
@@ -181,14 +181,14 @@ export function HeroDashboardVisual() {
       {/* =========================================================================
           2. AMBIENT GLOWING AURORA HALO
           ========================================================================= */}
-      <div className="absolute -inset-2 z-0 rounded-[24px] bg-gradient-to-tr from-[#DBF2FE]/70 via-[#EDE4FF]/60 to-[#F0E6FE]/50 blur-2xl sm:-inset-3 animate-aura-breath pointer-events-none dark:from-[#0EA5E9]/20 dark:via-[#663CF6]/25 dark:to-[#4C1D95]/20" />
+      <div className="absolute -inset-2 z-0 rounded-[24px] bg-gradient-to-tr from-[#DBF2FE]/70 via-[#EDE4FF]/60 to-[#F0E6FE]/50 blur-2xl sm:-inset-3 animate-aura-breath pointer-events-none dark:from-[#0EA5E9]/20 dark:via-[#7A38E5]/25 dark:to-[#4C1D95]/20" />
 
       {/* =========================================================================
           3. DASHBOARD WINDOW CONTAINER
           ========================================================================= */}
-      <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#D0D6F0] bg-white shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] transition-all duration-300 hover:shadow-[0_24px_54px_rgba(79,39,232,0.22)] hover:-translate-y-0.5 dark:border-[#2C325B] dark:bg-[#141731] dark:shadow-[0_24px_56px_rgba(3,5,18,0.65)]">
+      <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#D0D6F0] bg-white shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] transition-all duration-300 hover:shadow-[0_24px_54px_rgba(79,39,232,0.22)] hover:-translate-y-0.5 dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
         {/* Window Header Bar */}
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] bg-[#F5F7FD] px-3.5 py-2.5 sm:px-4 dark:border-[#232746] dark:bg-[#10142C]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F9FC] px-3.5 py-2.5 sm:px-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex items-center gap-2">
             <Image
               src="/images/logo-icon-clean.png"
@@ -198,7 +198,7 @@ export function HeroDashboardVisual() {
               style={{ width: "auto", height: "auto" }}
               className="h-5 w-5 object-contain"
             />
-            <span className="truncate text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <span className="truncate text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               ScholoNix Dashboard
             </span>
           </div>
@@ -210,10 +210,10 @@ export function HeroDashboardVisual() {
               onClick={handleRefresh}
               aria-label="Replay live dashboard animations"
               title="Click to replay live metrics animation"
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[#666987] hover:bg-[#EAEFFD] hover:text-[#4F27E8] transition-all dark:text-[#9DA6CC] dark:hover:bg-[#1F2447] dark:hover:text-[#C4B5FD]"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-[#666987] hover:bg-[#EAEFFD] hover:text-[#4666E5] transition-all dark:text-[#94A3B8] dark:hover:bg-[#1F2447] dark:hover:text-[#C4B5FD]"
             >
               <RotateCw
-                className={`h-3 w-3 ${isRefreshing ? "animate-spin text-[#663CF6] dark:text-[#A78BFA]" : "transition-transform hover:rotate-180"}`}
+                className={`h-3 w-3 ${isRefreshing ? "animate-spin text-[#7A38E5] dark:text-[#29D8F5]" : "transition-transform hover:rotate-180"}`}
               />
             </button>
 
@@ -231,10 +231,10 @@ export function HeroDashboardVisual() {
           {/* Welcome Row with Live Radar Beacon */}
           <div className="mb-3.5 flex items-center justify-between sm:mb-4">
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Good Morning, Principal 👋
               </h3>
-              <p className="text-[10px] sm:text-[11px] text-[#4D5072] font-medium dark:text-[#9DA6CC]">
+              <p className="text-[10px] sm:text-[11px] text-[#475569] font-medium dark:text-[#94A3B8]">
                 Sunrise International School • 2026-27
               </p>
             </div>
@@ -254,52 +254,52 @@ export function HeroDashboardVisual() {
               ===================================================================== */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
             {/* 1. Total Students */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#663CF6]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-[#8B5CF6]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#4D5072] transition-colors group-hover:text-[#663CF6] dark:text-[#9DA6CC] dark:group-hover:text-[#C4B5FD]">
+            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#7A38E5]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#1FA2FF]">
+              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#7A38E5] dark:text-[#94A3B8] dark:group-hover:text-[#C4B5FD]">
                 Total Students
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#663CF6] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#08093B] sm:text-base tabular-nums dark:text-[#F3F5FF]">
+                <span className="h-3.5 w-1 shrink-0 rounded bg-[#7A38E5] transition-transform duration-300 group-hover:scale-y-125" />
+                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
                   {isMounted ? metrics.students.toLocaleString("en-IN") : "1,248"}
                 </span>
               </div>
             </div>
 
             {/* 2. Total Staff */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#0E74CE]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-[#38BDF8]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#4D5072] transition-colors group-hover:text-[#0E74CE] dark:text-[#9DA6CC] dark:group-hover:text-[#7DD3FC]">
+            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#1FA2FF]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#29D8F5]">
+              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#1FA2FF] dark:text-[#94A3B8] dark:group-hover:text-[#7DD3FC]">
                 Total Staff
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#0E74CE] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#08093B] sm:text-base tabular-nums dark:text-[#F3F5FF]">
+                <span className="h-3.5 w-1 shrink-0 rounded bg-[#1FA2FF] transition-transform duration-300 group-hover:scale-y-125" />
+                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
                   {isMounted ? metrics.staff : "86"}
                 </span>
               </div>
             </div>
 
             {/* 3. Pending Admissions */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#DB2777]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-[#F472B6]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#4D5072] transition-colors group-hover:text-[#DB2777] dark:text-[#9DA6CC] dark:group-hover:text-[#F9A8D4]">
+            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#DB2777]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#F472B6]">
+              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#DB2777] dark:text-[#94A3B8] dark:group-hover:text-[#F9A8D4]">
                 Pending Adm.
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="h-3.5 w-1 shrink-0 rounded bg-[#DB2777] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#08093B] sm:text-base tabular-nums dark:text-[#F3F5FF]">
+                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
                   {isMounted ? metrics.admissions : "37"}
                 </span>
               </div>
             </div>
 
             {/* 4. Fees Dues */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#B45309]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-[#FBBF24]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#4D5072] transition-colors group-hover:text-[#B45309] dark:text-[#9DA6CC] dark:group-hover:text-[#FCD34D]">
+            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#B45309]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#FBBF24]">
+              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#B45309] dark:text-[#94A3B8] dark:group-hover:text-[#FCD34D]">
                 Fees Dues
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="h-3.5 w-1 shrink-0 rounded bg-[#B45309] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#08093B] sm:text-base tabular-nums dark:text-[#F3F5FF]">
+                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
                   ₹{isMounted ? metrics.fees.toLocaleString("en-IN") : "5,48,000"}
                 </span>
               </div>
@@ -311,7 +311,7 @@ export function HeroDashboardVisual() {
               ===================================================================== */}
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:mt-3.5 sm:grid-cols-12 sm:gap-3">
             {/* Donut Attendance Chart with Smooth Animated Progress Ring */}
-            <div className="group flex flex-col items-center justify-center rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2.5 text-center sm:col-span-4 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-emerald-300 hover:shadow-md cursor-default dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-emerald-600/60">
+            <div className="group flex flex-col items-center justify-center rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2.5 text-center sm:col-span-4 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-emerald-300 hover:shadow-md cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-emerald-600/60">
               <div className="relative flex h-16 w-16 items-center justify-center sm:h-20 sm:w-20">
                 <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
                   {/* Track Circle */}
@@ -320,7 +320,7 @@ export function HeroDashboardVisual() {
                     cy="18"
                     r="15"
                     fill="none"
-                    className="stroke-[#DFE3F5] dark:stroke-[#272B4D]"
+                    className="stroke-[#E2E8F0] dark:stroke-[#1E293B]"
                     strokeWidth="3.5"
                   />
                   {/* Animated Progress Circle - Fills smoothly via GPU transition, never closing into a full loop */}
@@ -341,7 +341,7 @@ export function HeroDashboardVisual() {
                   />
                 </svg>
                 <div className="absolute text-center flex flex-col items-center justify-center">
-                  <span className="text-[11px] sm:text-xs font-black text-[#08093B] tabular-nums dark:text-[#F3F5FF]">
+                  <span className="text-[11px] sm:text-xs font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
                     {isMounted ? `${metrics.attendance.toFixed(1)}%` : "96.4%"}
                   </span>
                   <span className="block text-[7px] sm:text-[8px] font-bold text-[#15803D] uppercase tracking-wide dark:text-emerald-400">
@@ -349,19 +349,19 @@ export function HeroDashboardVisual() {
                   </span>
                 </div>
               </div>
-              <span className="mt-1.5 text-[9px] sm:text-[10px] font-semibold text-[#4D5072] group-hover:text-[#08093B] transition-colors dark:text-[#9DA6CC] dark:group-hover:text-[#F3F5FF]">
+              <span className="mt-1.5 text-[9px] sm:text-[10px] font-semibold text-[#475569] group-hover:text-[#0F172A] transition-colors dark:text-[#94A3B8] dark:group-hover:text-[#F8FAFC]">
                 Today&apos;s Attendance
               </span>
             </div>
 
             {/* Fee Collection Trend Bars with Staggered Growth & Interactive Tooltips */}
-            <div className="flex flex-col justify-between rounded-[10px] border border-[#DDE2F4] bg-[#F5F7FD] p-2.5 sm:col-span-8 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-purple-300 hover:shadow-md dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:bg-[#191E3F] dark:hover:border-[#8B5CF6]/60">
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="flex flex-col justify-between rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2.5 sm:col-span-8 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-purple-300 hover:shadow-md dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#1FA2FF]/60">
+              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#4F27E8] to-[#8B5CF6]" />
+                  <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#4666E5] to-[#1FA2FF]" />
                   <span>Fee Collection Trend</span>
                 </span>
-                <span className="rounded-md bg-[#EDE7FF] px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="rounded-md bg-[#F6F2FF] px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   Monthly
                 </span>
               </div>
@@ -379,9 +379,9 @@ export function HeroDashboardVisual() {
                     >
                       {/* Floating Micro-Tooltip */}
                       {isHovered && (
-                        <div className="absolute -top-7 z-30 flex items-center gap-0.5 rounded-md bg-[#08093B] px-1.5 py-0.5 text-[8px] font-bold text-white shadow-md animate-in fade-in zoom-in-95 duration-150 whitespace-nowrap dark:bg-[#251D4A]">
+                        <div className="absolute -top-7 z-30 flex items-center gap-0.5 rounded-md bg-[#0F172A] px-1.5 py-0.5 text-[8px] font-bold text-white shadow-md animate-in fade-in zoom-in-95 duration-150 whitespace-nowrap dark:bg-[#1D1538]">
                           <span>{bar.month}:</span>
-                          <span className="text-[#A78BFA]">{bar.amount}</span>
+                          <span className="text-[#29D8F5]">{bar.amount}</span>
                         </div>
                       )}
 
@@ -389,8 +389,8 @@ export function HeroDashboardVisual() {
                       <div
                         className={`w-full rounded-t-sm transition-all ${
                           isHovered
-                            ? "bg-gradient-to-t from-[#663CF6] to-[#A78BFA] shadow-[0_0_8px_rgba(102,60,246,0.5)] scale-x-105"
-                            : "bg-gradient-to-t from-[#4F27E8] to-[#8B5CF6] hover:brightness-110"
+                            ? "bg-gradient-to-t from-[#7A38E5] to-[#29D8F5] shadow-[0_0_8px_rgba(122, 56, 229,0.5)] scale-x-105"
+                            : "bg-gradient-to-t from-[#4666E5] to-[#1FA2FF] hover:brightness-110"
                         }`}
                         style={{
                           height: barsAnimated ? `${bar.height}%` : "0%",
@@ -404,7 +404,7 @@ export function HeroDashboardVisual() {
               </div>
 
               {/* Month Axis Labels */}
-              <div className="flex justify-between pt-1 text-[7px] sm:text-[8px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <div className="flex justify-between pt-1 text-[7px] sm:text-[8px] font-bold text-[#475569] dark:text-[#94A3B8]">
                 <span>Apr</span>
                 <span>Jun</span>
                 <span>Aug</span>

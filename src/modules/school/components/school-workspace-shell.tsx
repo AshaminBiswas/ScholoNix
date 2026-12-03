@@ -102,22 +102,22 @@ interface FlyoutPosition {
 }
 
 const ACTIVE_PILL_CLS =
-  "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]";
+  "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_18px_rgba(70,102,229,0.28)]";
 
 const OPEN_GROUP_CLS =
-  "bg-gradient-to-r from-[#F3ECFF] to-[#EBF3FE] text-[#5B2EDB] dark:from-[#1F1A45] dark:to-[#182246] dark:text-[#C4B5FD]";
+  "bg-gradient-to-r from-[#F6F2FF] to-[#EFFAFF] text-[#7A38E5] dark:from-[#1A1438] dark:to-[#0A2236] dark:text-[#29D8F5]";
 
 const IDLE_PILL_CLS =
-  "text-[#4D5072] hover:bg-gradient-to-r hover:from-[#F4EEFE] hover:to-[#EEF5FE] hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:bg-gradient-to-r dark:hover:from-[#1D1942] dark:hover:to-[#172144] dark:hover:text-[#D9CEFF]";
+  "text-[#475569] hover:bg-gradient-to-r hover:from-[#F6F2FF] hover:to-[#EFFAFF] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-gradient-to-r dark:hover:from-[#1A1438] dark:hover:to-[#0A2236] dark:hover:text-[#29D8F5]";
 
 const SUBMENU_CONTAINER_CLS =
-  "mt-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#DDD5FA]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#4D5072] dark:border-[#2E2A5E] dark:text-[#B4BDD9]";
+  "mt-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#E4D8FD]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]";
 
 const SUBLINK_ACTIVE_CLS =
-  "border-[#7C3AED] bg-white/95 font-bold text-[#5B2EDB] shadow-[0_4px_12px_rgba(102,60,246,0.12)] dark:border-[#8B5CF6] dark:bg-[#221D4C] dark:text-[#E2D9FF]";
+  "border-[#7A38E5] bg-white/95 font-bold text-[#7A38E5] shadow-[0_4px_12px_rgba(122,56,229,0.12)] dark:border-[#29D8F5] dark:bg-[#0F172A] dark:text-[#29D8F5]";
 
 const SUBLINK_IDLE_CLS =
-  "border-transparent text-[#4D5072] hover:border-[#7C3AED]/70 hover:bg-white/85 hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]";
+  "border-transparent text-[#475569] hover:border-[#7A38E5]/70 hover:bg-white/85 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:border-[#29D8F5] dark:hover:bg-[#162036] dark:hover:text-[#29D8F5]";
 
 export function SchoolWorkspaceShell({
   school,
@@ -325,14 +325,14 @@ export function SchoolWorkspaceShell({
   const renderSectionLabel = (title: string) => (
     <div className={`pt-2 pb-0.5 ${isMiniRail ? "lg:px-1.5 lg:pt-2 lg:pb-0.5" : "px-2.5"}`}>
       <p
-        className={`text-[9.5px] font-bold uppercase tracking-wider text-[#76799C] dark:text-[#8E96C0] ${
+        className={`text-[9.5px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#8E96C0] ${
           isMiniRail ? "lg:hidden" : ""
         }`}
       >
         {title}
       </p>
       {isMiniRail && (
-        <div className="hidden lg:block h-px w-full bg-[#DFE3F5]/90 dark:bg-[#252A4D]" />
+        <div className="hidden lg:block h-px w-full bg-[#E2E8F0]/90 dark:bg-[#252A4D]" />
       )}
     </div>
   );
@@ -355,7 +355,7 @@ export function SchoolWorkspaceShell({
           setActiveFlyout(null);
           if (activeNav !== item.navKey) setNavigatingNav(item.navKey);
         }}
-        className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+        className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
           isMiniRail
             ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 px-2.5 py-1.5 justify-between"
             : "justify-between px-2.5 py-1.5"
@@ -378,13 +378,13 @@ export function SchoolWorkspaceShell({
         ) : !isMiniRail ? (
           <ChevronRight
             className={`h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-              active ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"
+              active ? "text-white" : "text-[#CBD5E1] dark:text-[#4C5582]"
             }`}
             aria-hidden="true"
           />
         ) : null}
         {isMiniRail && showNoticeBadge && (
-          <span className="hidden lg:block absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#141731]" />
+          <span className="hidden lg:block absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0F172A]" />
         )}
       </Link>
     );
@@ -422,15 +422,15 @@ export function SchoolWorkspaceShell({
                 onSelectAdmissionsTab(subItem.tab);
               }
             }}
-            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                 isSubActive
-                  ? "bg-[#663CF6] dark:bg-[#A78BFA]"
-                  : "bg-[#CAD0EB] dark:bg-[#4C5582]"
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
               }`}
               aria-hidden="true"
             />
@@ -487,15 +487,15 @@ export function SchoolWorkspaceShell({
                 setNavigatingNav("academics");
               }
             }}
-            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                 isSubActive
-                  ? "bg-[#663CF6] dark:bg-[#A78BFA]"
-                  : "bg-[#CAD0EB] dark:bg-[#4C5582]"
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
               }`}
               aria-hidden="true"
             />
@@ -521,7 +521,7 @@ export function SchoolWorkspaceShell({
               setActiveFlyout(null);
               setNavigatingNav("attendance");
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${SUBLINK_IDLE_CLS}`}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
           >
             {subItem.label}
           </Link>
@@ -549,13 +549,13 @@ export function SchoolWorkspaceShell({
               setMobileSidebarOpen(false);
               setActiveFlyout(null);
             }}
-            className={`flex w-full items-center justify-between rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+            className={`flex w-full items-center justify-between rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
             <span>{subItem.label}</span>
             {"badge" in subItem && subItem.badge && (
-              <span className="rounded-full bg-[#EDE7FF] px-1.5 py-0.5 text-[9px] font-extrabold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="rounded-full bg-[#F6F2FF] px-1.5 py-0.5 text-[9px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 {subItem.badge}
               </span>
             )}
@@ -580,7 +580,7 @@ export function SchoolWorkspaceShell({
               setActiveFlyout(null);
               setNavigatingNav("settings");
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${SUBLINK_IDLE_CLS}`}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
           >
             {subItem.label}
           </Link>
@@ -618,7 +618,7 @@ export function SchoolWorkspaceShell({
             key={p.key}
             href={buildSchoolRoute(school.slug, p.subPath)}
             onClick={() => setActiveFlyout(null)}
-            className="flex w-full items-center justify-between rounded-[8px] border-l-2 border-transparent px-2.5 py-1.5 text-left text-[#4D5072] hover:border-[#7C3AED]/70 hover:bg-white/85 hover:text-[#5B2EDB] dark:text-[#B4BDD9] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E2245] dark:hover:text-[#D9CEFF]"
+            className="flex w-full items-center justify-between rounded-[8px] border-l-2 border-transparent px-2.5 py-1.5 text-left text-[#475569] hover:border-[#7A38E5]/70 hover:bg-white/85 hover:text-[#4666E5] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#162036] dark:hover:text-[#D9CEFF]"
           >
             <span>{p.label}</span>
             <span
@@ -641,17 +641,17 @@ export function SchoolWorkspaceShell({
         role="region"
         aria-label={title}
         style={{ top: `${activeFlyout.topPx}px` }}
-        className="hidden lg:block fixed left-[84px] z-50 w-56 rounded-[16px] border border-[#D6DBF0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(24,18,77,0.18)] dark:border-[#2E345B] dark:shadow-[0_22px_50px_rgba(3,5,18,0.7)]"
+        className="hidden lg:block fixed left-[84px] z-50 w-56 rounded-[16px] border border-[#E2E8F0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.7)]"
       >
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] px-2 pb-1.5 mb-1.5 dark:border-[#232746]">
-          <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-2 pb-1.5 mb-1.5 dark:border-[#1E293B]">
+          <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {title}
           </span>
           <button
             type="button"
             onClick={() => setActiveFlyout(null)}
             aria-label="Close submenu flyout"
-            className="rounded-md p-0.5 text-[#76799C] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+            className="rounded-md p-0.5 text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -662,12 +662,12 @@ export function SchoolWorkspaceShell({
   };
 
   return (
-    <div className="relative min-h-screen bg-transparent text-[#1B1D45] flex flex-col font-sans overflow-x-clip dark:text-[#DCE1F9] transition-colors duration-200">
+    <div className="relative min-h-screen bg-transparent text-[#1E293B] flex flex-col font-sans overflow-x-clip dark:text-[#E2E8F0] transition-colors duration-200">
       <AtmosphericBackground />
       {/* =========================================================================
           1. TOP APP HEADER / BAR (Aurora Glass Enterprise, single-tenant)
           ========================================================================= */}
-      <header className="sticky top-0 z-40 h-12 border-b border-[#E3E6F4]/90 surface-glass-chrome px-2.5 sm:px-4 flex items-center shadow-[0_2px_12px_rgba(24,18,77,0.04)] dark:border-[#272B4D] dark:shadow-[0_4px_18px_rgba(3,5,18,0.45)]">
+      <header className="sticky top-0 z-40 h-12 border-b border-[#E3E6F4]/90 surface-glass-chrome px-2.5 sm:px-4 flex items-center shadow-[0_2px_12px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:shadow-[0_4px_18px_rgba(2, 6, 23,0.45)]">
         <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
           {/* Left: Mobile Drawer Toggle, Desktop Mini-Rail Toggle & ScholoNix Brand Crest */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 lg:w-[210px] shrink-0">
@@ -675,7 +675,7 @@ export function SchoolWorkspaceShell({
               id="mobile-sidebar-toggle-btn"
               type="button"
               onClick={() => setMobileSidebarOpen((prev) => !prev)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D6DBF0]/90 bg-white/85 text-[#08093B] shadow-2xs transition hover:border-[#7C3AED] hover:bg-[#FAF8FE] lg:hidden cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0]/90 bg-white/85 text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] lg:hidden cursor-pointer dark:border-[#334155] dark:bg-[#161A36]/85 dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:bg-[#201D47]"
               aria-label={mobileSidebarOpen ? "Hide menu bar" : "Open menu bar"}
               aria-expanded={mobileSidebarOpen}
               aria-controls="school-sidebar"
@@ -690,7 +690,7 @@ export function SchoolWorkspaceShell({
                 setDesktopSidebarOpen((prev) => !prev);
                 setActiveFlyout(null);
               }}
-              className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E3E6F4] bg-white/80 text-[#4D5072] transition hover:border-[#7C3AED] hover:bg-[#FAF8FE] hover:text-[#663CF6] cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36]/85 dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6] dark:hover:bg-[#201D47] dark:hover:text-[#C4B5FD]"
+              className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E3E6F4] bg-white/80 text-[#475569] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#161A36]/85 dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF] dark:hover:bg-[#201D47] dark:hover:text-[#C4B5FD]"
               aria-label={desktopSidebarOpen ? "Collapse menu bar to icon rail" : "Expand menu bar"}
               aria-expanded={desktopSidebarOpen}
               aria-controls="school-sidebar"
@@ -705,17 +705,17 @@ export function SchoolWorkspaceShell({
 
             <Link
               href={dashboardHref}
-              className="flex items-center gap-2 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-lg"
+              className="flex items-center gap-2 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-lg"
               title={`${school.name} · ScholoNix`}
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_3px_10px_rgba(102,60,246,0.28)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_3px_10px_rgba(122, 56, 229,0.28)]">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 leading-tight">
-                <span className="block text-xs font-extrabold tracking-tight text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <span className="block text-xs font-extrabold tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   ScholoNix
                 </span>
-                <span className="hidden sm:block text-[9px] font-semibold text-[#663CF6] truncate dark:text-[#A78BFA]">
+                <span className="hidden sm:block text-[9px] font-semibold text-[#7A38E5] truncate dark:text-[#29D8F5]">
                   School Management SaaS
                 </span>
               </span>
@@ -728,23 +728,23 @@ export function SchoolWorkspaceShell({
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="flex w-full items-center justify-between rounded-full border border-[#D6DBF0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#76799C] transition hover:border-[#7C3AED] hover:bg-white cursor-pointer dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                  <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                   <span className="truncate">Search students, staff, fees, notices, etc...</span>
                 </div>
-                <kbd className="shrink-0 rounded-md border border-[#D6DBF0] bg-white px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-[#4D5072] dark:border-[#2E345B] dark:bg-[#0E1026] dark:text-[#C5CCF0]">
+                <kbd className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0E1026] dark:text-[#E2E8F0]">
                   Ctrl + K
                 </kbd>
               </button>
             ) : (
               <Link
                 href={dashboardHref}
-                className="flex w-full items-center justify-between rounded-full border border-[#D6DBF0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#76799C] transition hover:border-[#7C3AED] hover:bg-white dark:border-[#30365C] dark:bg-[#141731] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1A1E3E]"
+                className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                   <span className="truncate">Back to {school.name} Dashboard</span>
                 </div>
               </Link>
@@ -758,7 +758,7 @@ export function SchoolWorkspaceShell({
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="Search school workspace"
-                className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white text-[#4D5072] transition hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#C5CCF0]"
+                className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0]"
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -775,7 +775,7 @@ export function SchoolWorkspaceShell({
               href={helpHref}
               aria-label="Help Center"
               title="Help Center"
-              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white/90 text-[#4D5072] transition hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#161A36] dark:text-[#C5CCF0] dark:hover:border-[#8B5CF6] dark:hover:text-[#D9CEFF]"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white/90 text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF] dark:hover:text-[#D9CEFF]"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -786,19 +786,19 @@ export function SchoolWorkspaceShell({
                 id="user-menu-dropdown-btn"
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 rounded-full border border-[#E3E6F4] bg-white/95 p-0.5 pr-2 transition hover:border-[#7C3AED] shadow-2xs cursor-pointer dark:border-[#2E345B] dark:bg-[#161A36] dark:hover:border-[#8B5CF6]"
+                className="flex items-center gap-1.5 rounded-full border border-[#E3E6F4] bg-white/95 p-0.5 pr-2 transition hover:border-[#7A38E5] shadow-2xs cursor-pointer dark:border-[#334155] dark:bg-[#161A36] dark:hover:border-[#1FA2FF]"
                 aria-expanded={userMenuOpen}
                 aria-controls="user-menu-popover"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-[#663CF6] to-[#8B5CF6] text-[11px] font-bold text-white">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#1FA2FF] text-[11px] font-bold text-white">
                   {user.avatarInitials}
                 </div>
                 <div className="hidden text-left sm:block">
-                  <p className="text-[11px] font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">{user.name}</p>
-                  <p className="text-[9.5px] leading-tight text-[#76799C] capitalize dark:text-[#9DA6CC]">{user.displayRole}</p>
+                  <p className="text-[11px] font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">{user.name}</p>
+                  <p className="text-[9.5px] leading-tight text-[#64748B] capitalize dark:text-[#94A3B8]">{user.displayRole}</p>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-[#4D5072] transition-transform duration-200 dark:text-[#9DA6CC] ${
+                  className={`h-3 w-3 text-[#475569] transition-transform duration-200 dark:text-[#94A3B8] ${
                     userMenuOpen ? "rotate-180" : ""
                   }`}
                   aria-hidden="true"
@@ -810,14 +810,14 @@ export function SchoolWorkspaceShell({
                   id="user-menu-popover"
                   role="menu"
                   aria-label="User account menu"
-                  className="absolute right-0 mt-2.5 w-64 rounded-[18px] border border-[#D6DBF0]/95 surface-glass-chrome p-2 shadow-[0_20px_48px_rgba(24,18,77,0.18)] z-50 dark:border-[#2E345B] dark:shadow-[0_22px_50px_rgba(3,5,18,0.65)]"
+                  className="absolute right-0 mt-2.5 w-64 rounded-[18px] border border-[#E2E8F0]/95 surface-glass-chrome p-2 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] z-50 dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.65)]"
                 >
-                  <div className="px-3 py-2.5 border-b border-[#DFE3F5] dark:border-[#232746]">
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{user.name}</p>
-                    <p className="text-[11px] text-[#76799C] truncate dark:text-[#9DA6CC]">
+                  <div className="px-3 py-2.5 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{user.name}</p>
+                    <p className="text-[11px] text-[#64748B] truncate dark:text-[#94A3B8]">
                       {user.email || user.displayRole}
                     </p>
-                    <span className="inline-block mt-1.5 rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#663CF6] max-w-full truncate dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="inline-block mt-1.5 rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#7A38E5] max-w-full truncate dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       {school.name}
                     </span>
                   </div>
@@ -826,7 +826,7 @@ export function SchoolWorkspaceShell({
                       href={profileHref}
                       role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
                       <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>School Profile</span>
@@ -835,7 +835,7 @@ export function SchoolWorkspaceShell({
                       href={buildSchoolRoute(school.slug, "settings?tab=security")}
                       role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
                       <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Security &amp; Password</span>
@@ -844,7 +844,7 @@ export function SchoolWorkspaceShell({
                       href={buildSchoolRoute(school.slug, "settings?tab=roles")}
                       role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Roles &amp; Access Control</span>
@@ -853,7 +853,7 @@ export function SchoolWorkspaceShell({
                       href={helpHref}
                       role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
                       <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Help Center</span>
@@ -862,7 +862,7 @@ export function SchoolWorkspaceShell({
                       type="button"
                       role="menuitem"
                       onClick={() => openSupportModal("support")}
-                      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] cursor-pointer dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
                       <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Contact Support</span>
@@ -871,13 +871,13 @@ export function SchoolWorkspaceShell({
                       type="button"
                       role="menuitem"
                       onClick={() => openSupportModal("feedback")}
-                      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#4D5072] hover:bg-[#F6F5FD] hover:text-[#663CF6] cursor-pointer dark:text-[#C5CCF0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
+                      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#1E2244] dark:hover:text-[#D9CEFF]"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
+                      <Sparkles className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                       <span>Give Feedback</span>
                     </button>
                   </div>
-                  <div className="border-t border-[#DFE3F5] pt-1 dark:border-[#232746]">
+                  <div className="border-t border-[#E2E8F0] pt-1 dark:border-[#1E293B]">
                     <button
                       type="button"
                       role="menuitem"
@@ -903,7 +903,7 @@ export function SchoolWorkspaceShell({
           ref={sidebarRef}
           id="school-sidebar"
           aria-label="School navigation menu"
-          className={`fixed top-12 left-0 bottom-0 z-30 h-[calc(100dvh-3rem)] w-[236px] border-r border-[#E3E6F4]/90 surface-glass-chrome transform transition-[width,transform,visibility] duration-300 ease-in-out dark:border-[#272B4D] lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+          className={`fixed top-12 left-0 bottom-0 z-30 h-[calc(100dvh-3rem)] w-[236px] border-r border-[#E3E6F4]/90 surface-glass-chrome transform transition-[width,transform,visibility] duration-300 ease-in-out dark:border-[#1E293B] lg:translate-x-0 lg:visible lg:pointer-events-auto ${
             mobileSidebarOpen
               ? "translate-x-0 visible pointer-events-auto"
               : "-translate-x-full invisible pointer-events-none"
@@ -922,16 +922,16 @@ export function SchoolWorkspaceShell({
                   href={dashboardHref}
                   onClick={() => setMobileSidebarOpen(false)}
                   title={school.name}
-                  className="flex items-center gap-2 rounded-[10px] border border-[#E3E6F4] bg-gradient-to-r from-[#FAF8FF] to-[#F3F6FF] p-2 transition hover:border-[#9B76FF] dark:border-[#2E345B] dark:from-[#181B38] dark:to-[#131C3A]"
+                  className="flex items-center gap-2 rounded-[10px] border border-[#E3E6F4] bg-gradient-to-r from-[#F6F2FF] to-[#F3F6FF] p-2 transition hover:border-[#7A38E5] dark:border-[#334155] dark:from-[#181B38] dark:to-[#131C3A]"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#EDE7FF] to-[#DBEAFE] text-[#5B35F5] border border-[#DDD6FE] dark:border-[#342F68] dark:from-[#231A4A] dark:to-[#172554] dark:text-[#C4B5FD]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#F6F2FF] to-[#DBEAFE] text-[#4666E5] border border-[#E4D8FD] dark:border-[#342F68] dark:from-[#231A4A] dark:to-[#172554] dark:text-[#C4B5FD]">
                     <Building2 className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11.5px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="truncate text-[11.5px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {school.name}
                     </p>
-                    <p className="truncate text-[9.5px] font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                    <p className="truncate text-[9.5px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                       {academicSessionLabel
                         ? `Session: ${academicSessionLabel}`
                         : `${school.affiliationBoard} · ${school.code}`}
@@ -943,7 +943,7 @@ export function SchoolWorkspaceShell({
                   id="active-school-badge"
                   href={dashboardHref}
                   title={school.name}
-                  className="hidden lg:flex mx-auto h-9 w-9 items-center justify-center rounded-lg border border-[#DDD6FE] bg-[#EDE7FF]/80 text-[#5B35F5] dark:border-[#342F68] dark:bg-[#1D1840] dark:text-[#C4B5FD]"
+                  className="hidden lg:flex mx-auto h-9 w-9 items-center justify-center rounded-lg border border-[#E4D8FD] bg-[#F6F2FF]/80 text-[#4666E5] dark:border-[#342F68] dark:bg-[#1D1840] dark:text-[#C4B5FD]"
                 >
                   <Building2 className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -961,7 +961,7 @@ export function SchoolWorkspaceShell({
                     setActiveFlyout(null);
                     if (activeNav !== "dashboard") setNavigatingNav("dashboard");
                   }}
-                  className={`flex items-center rounded-[10px] text-[11.5px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                  className={`flex items-center rounded-[10px] text-[11.5px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                     isMiniRail
                       ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 gap-2.5 px-2.5 py-1.5"
                       : "gap-2.5 px-2.5 py-1.5"
@@ -991,7 +991,7 @@ export function SchoolWorkspaceShell({
                   }}
                   aria-expanded={isMiniRail ? activeFlyout?.key === "admissions" : admissionsOpen}
                   aria-controls={isMiniRail ? "rail-flyout-admissions" : "admissions-submenu"}
-                  className={`flex items-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                  className={`flex items-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                     isMiniRail
                       ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 w-full justify-between px-2.5 py-1.5"
                       : "w-full justify-between px-2.5 py-1.5"
@@ -1015,8 +1015,8 @@ export function SchoolWorkspaceShell({
                       isMiniRail ? "lg:hidden" : ""
                     } ${
                       admissionsOpen
-                        ? `rotate-180 ${activeNav === "admissions" ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
-                        : `rotate-0 ${activeNav === "admissions" ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                        ? `rotate-180 ${activeNav === "admissions" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                        : `rotate-0 ${activeNav === "admissions" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                     }`}
                     aria-hidden="true"
                   />
@@ -1039,7 +1039,7 @@ export function SchoolWorkspaceShell({
                     onClick={(e) => openOrToggleFlyout("academics", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "academics"}
                     aria-controls="rail-flyout-academics"
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       activeNav === "academics" ? ACTIVE_PILL_CLS : IDLE_PILL_CLS
                     }`}
                   >
@@ -1086,7 +1086,7 @@ export function SchoolWorkspaceShell({
                           setNavigatingNav("academics");
                         }
                       }}
-                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[10px]"
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
                     >
                       {React.createElement(ACCORDION_ICONS.academics, {
                         className: "h-3.5 w-3.5 shrink-0",
@@ -1101,13 +1101,13 @@ export function SchoolWorkspaceShell({
                       aria-expanded={academicsOpen}
                       aria-controls="academics-submenu"
                       aria-label="Toggle Academics menu"
-                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
                           academicsOpen
-                            ? `rotate-180 ${activeNav === "academics" ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
-                            : `rotate-0 ${activeNav === "academics" ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                            ? `rotate-180 ${activeNav === "academics" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "academics" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                         }`}
                         aria-hidden="true"
                       />
@@ -1163,7 +1163,7 @@ export function SchoolWorkspaceShell({
                         setNavigatingNav(item.navKey);
                       }
                     }}
-                    className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                    className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       isMiniRail
                         ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 px-2.5 py-1.5 justify-between"
                         : "justify-between px-2.5 py-1.5"
@@ -1176,7 +1176,7 @@ export function SchoolWorkspaceShell({
                     {!isMiniRail && (
                       <ChevronRight
                         className={`h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                          active ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"
+                          active ? "text-white" : "text-[#CBD5E1] dark:text-[#4C5582]"
                         }`}
                         aria-hidden="true"
                       />
@@ -1195,7 +1195,7 @@ export function SchoolWorkspaceShell({
                     onClick={(e) => openOrToggleFlyout("attendance", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "attendance"}
                     aria-controls="rail-flyout-attendance"
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       activeNav === "attendance" || navigatingNav === "attendance"
                         ? ACTIVE_PILL_CLS
                         : IDLE_PILL_CLS
@@ -1235,7 +1235,7 @@ export function SchoolWorkspaceShell({
                         setAttendanceOpen(true);
                         if (activeNav !== "attendance") setNavigatingNav("attendance");
                       }}
-                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[10px]"
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
                     >
                       {React.createElement(ACCORDION_ICONS.attendance, {
                         className: "h-3.5 w-3.5 shrink-0",
@@ -1250,13 +1250,13 @@ export function SchoolWorkspaceShell({
                       aria-expanded={attendanceOpen}
                       aria-controls="attendance-submenu"
                       aria-label="Toggle Attendance menu"
-                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
                           attendanceOpen
-                            ? `rotate-180 ${activeNav === "attendance" ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
-                            : `rotate-0 ${activeNav === "attendance" ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                            ? `rotate-180 ${activeNav === "attendance" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "attendance" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                         }`}
                         aria-hidden="true"
                       />
@@ -1282,7 +1282,7 @@ export function SchoolWorkspaceShell({
                     onClick={(e) => openOrToggleFlyout("staff", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "staff"}
                     aria-controls="rail-flyout-staff"
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       activeNav === "staff" ||
                       activeSubNav === "add-teacher" ||
                       navigatingNav === "staff"
@@ -1320,7 +1320,7 @@ export function SchoolWorkspaceShell({
                         setStaffOpen(true);
                         if (activeNav !== "staff") setNavigatingNav("staff");
                       }}
-                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[10px]"
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
                     >
                       {React.createElement(ACCORDION_ICONS.staff, {
                         className: "h-3.5 w-3.5 shrink-0",
@@ -1335,7 +1335,7 @@ export function SchoolWorkspaceShell({
                       aria-expanded={staffOpen}
                       aria-controls="staff-submenu"
                       aria-label="Toggle Staff menu"
-                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
@@ -1343,12 +1343,12 @@ export function SchoolWorkspaceShell({
                             ? `rotate-180 ${
                                 activeNav === "staff" || activeSubNav === "add-teacher"
                                   ? "text-white"
-                                  : "text-[#663CF6] dark:text-[#A78BFA]"
+                                  : "text-[#7A38E5] dark:text-[#29D8F5]"
                               }`
                             : `rotate-0 ${
                                 activeNav === "staff" || activeSubNav === "add-teacher"
                                   ? "text-white"
-                                  : "text-[#76799C] dark:text-[#9DA6CC]"
+                                  : "text-[#64748B] dark:text-[#94A3B8]"
                               }`
                         }`}
                         aria-hidden="true"
@@ -1381,7 +1381,7 @@ export function SchoolWorkspaceShell({
                     onClick={(e) => openOrToggleFlyout("settings", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "settings"}
                     aria-controls="rail-flyout-settings"
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       activeNav === "settings" || navigatingNav === "settings"
                         ? ACTIVE_PILL_CLS
                         : IDLE_PILL_CLS
@@ -1421,7 +1421,7 @@ export function SchoolWorkspaceShell({
                         setSettingsOpen(true);
                         if (activeNav !== "settings") setNavigatingNav("settings");
                       }}
-                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[10px]"
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
                     >
                       {React.createElement(ACCORDION_ICONS.settings, {
                         className: "h-3.5 w-3.5 shrink-0",
@@ -1436,13 +1436,13 @@ export function SchoolWorkspaceShell({
                       aria-expanded={settingsOpen}
                       aria-controls="settings-submenu"
                       aria-label="Toggle Settings menu"
-                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
                           settingsOpen
-                            ? `rotate-180 ${activeNav === "settings" ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
-                            : `rotate-0 ${activeNav === "settings" ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                            ? `rotate-180 ${activeNav === "settings" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "settings" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                         }`}
                         aria-hidden="true"
                       />
@@ -1468,7 +1468,7 @@ export function SchoolWorkspaceShell({
                   onClick={(e) => openOrToggleFlyout("portals", e.currentTarget)}
                   aria-expanded={activeFlyout?.key === "portals"}
                   aria-controls="rail-flyout-portals"
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                     activeFlyout?.key === "portals" ? OPEN_GROUP_CLS : IDLE_PILL_CLS
                   }`}
                 >
@@ -1489,7 +1489,7 @@ export function SchoolWorkspaceShell({
                         key={p.key}
                         href={buildSchoolRoute(school.slug, p.subPath)}
                         onClick={() => setMobileSidebarOpen(false)}
-                        className="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1 text-left text-[11px] font-semibold text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#663CF6] transition dark:text-[#B4BDD9] dark:hover:bg-[#191D3D] dark:hover:text-[#D9CEFF]"
+                        className="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1 text-left text-[11px] font-semibold text-[#475569] hover:bg-[#F6F2FF] hover:text-[#7A38E5] transition dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#D9CEFF]"
                       >
                         <span className="flex items-center gap-2.5">
                           <PortalIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1514,12 +1514,12 @@ export function SchoolWorkspaceShell({
 
             {/* Sidebar Bottom Footer Strip */}
             {!isMiniRail ? (
-              <div className="mt-3 rounded-[10px] border border-[#E3E6F4] bg-[#F7F8FD]/90 px-2.5 py-2 text-center dark:border-[#2B3058] dark:bg-[#141731]/80">
-                <p className="text-[9.5px] font-bold text-[#663CF6] dark:text-[#A78BFA]">
+              <div className="mt-3 rounded-[10px] border border-[#E3E6F4] bg-[#F7F8FD]/90 px-2.5 py-2 text-center dark:border-[#2B3058] dark:bg-[#0F172A]/80">
+                <p className="text-[9.5px] font-bold text-[#7A38E5] dark:text-[#29D8F5]">
                   {school.affiliationBoard} · {school.code}
                 </p>
                 {school.uniqueId && (
-                  <p className="mt-0.5 text-[9.5px] font-mono font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:text-[#94A3B8]">
                     ID: {school.uniqueId}
                   </p>
                 )}
@@ -1529,7 +1529,7 @@ export function SchoolWorkspaceShell({
                 className="hidden lg:flex mt-3 flex-col items-center gap-1.5"
                 title={`${school.name} (${school.code})`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD6FE] bg-[#EDE7FF]/80 text-[9px] font-extrabold text-[#5B35F5] dark:border-[#342F68] dark:bg-[#1D1840] dark:text-[#C4B5FD]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4D8FD] bg-[#F6F2FF]/80 text-[9px] font-extrabold text-[#4666E5] dark:border-[#342F68] dark:bg-[#1D1840] dark:text-[#C4B5FD]">
                   {school.affiliationBoard.slice(0, 4)}
                 </span>
               </div>
@@ -1557,7 +1557,7 @@ export function SchoolWorkspaceShell({
 
             {/* Shared In-Portal Footer */}
             <div className="pt-1">
-              <footer className="border-t border-[#DFE3F5] pt-3 pb-2 text-[11px] text-[#76799C] flex flex-col sm:flex-row items-center justify-between gap-2 dark:border-[#232746] dark:text-[#9DA6CC]">
+              <footer className="border-t border-[#E2E8F0] pt-3 pb-2 text-[11px] text-[#64748B] flex flex-col sm:flex-row items-center justify-between gap-2 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <p>
                   &copy; {new Date().getFullYear()} ScholoNix · {school.name} Workspace
                 </p>
@@ -1565,18 +1565,18 @@ export function SchoolWorkspaceShell({
                   <button
                     type="button"
                     onClick={() => openSupportModal("support")}
-                    className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] cursor-pointer"
+                    className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] cursor-pointer"
                   >
                     Support
                   </button>
                   <button
                     type="button"
                     onClick={() => openSupportModal("feedback")}
-                    className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD] cursor-pointer"
+                    className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] cursor-pointer"
                   >
                     Feedback
                   </button>
-                  <Link href={helpHref} className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href={helpHref} className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Help Center
                   </Link>
                 </div>
@@ -1596,13 +1596,13 @@ export function SchoolWorkspaceShell({
           aria-labelledby="portal-support-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 dark:bg-black/65"
         >
-          <div className="w-full max-w-md rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-[0_24px_64px_rgba(24,18,77,0.22)] dark:border-[#2E345B] dark:shadow-[0_24px_64px_rgba(3,5,18,0.65)]">
-            <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 mb-4 dark:border-[#232746]">
+          <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 mb-4 dark:border-[#1E293B]">
               <div>
-                <h3 id="portal-support-modal-title" className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 id="portal-support-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {portalModal === "support" ? "Contact School Support" : "Share Product Feedback"}
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   Submitting as {user.name} · {school.name}
                 </p>
               </div>
@@ -1610,7 +1610,7 @@ export function SchoolWorkspaceShell({
                 type="button"
                 onClick={() => setPortalModal(null)}
                 aria-label="Close dialog"
-                className="rounded-full p-1 text-[#76799C] hover:bg-[#FAF8FE] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1F2447] dark:hover:text-[#F3F5FF]"
+                className="rounded-full p-1 text-[#64748B] hover:bg-[#F6F2FF] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1F2447] dark:hover:text-[#F8FAFC]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1632,7 +1632,7 @@ export function SchoolWorkspaceShell({
             <form onSubmit={handleSubmitPortalForm} className="space-y-3.5">
               {portalModal === "support" ? (
                 <div>
-                  <label className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                  <label className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                     Subject <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -1643,13 +1643,13 @@ export function SchoolWorkspaceShell({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="e.g. Fee receipt setup question"
-                    className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9] dark:placeholder:text-[#7A83AD]"
+                    className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#64748B]"
                   />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">Category</label>
+                    <label className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">Category</label>
                     <select
                       value={feedbackCategory}
                       onChange={(e) =>
@@ -1662,7 +1662,7 @@ export function SchoolWorkspaceShell({
                             | "Administration & Billing",
                         )
                       }
-                      className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                     >
                       <option value="General Experience">General Experience</option>
                       <option value="Feature Request">Feature Request</option>
@@ -1672,11 +1672,11 @@ export function SchoolWorkspaceShell({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">Rating</label>
+                    <label className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">Rating</label>
                     <select
                       value={rating}
                       onChange={(e) => setRating(Number(e.target.value))}
-                      className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-2.5 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                     >
                       {[5, 4, 3, 2, 1].map((n) => (
                         <option key={n} value={n}>
@@ -1689,7 +1689,7 @@ export function SchoolWorkspaceShell({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   {portalModal === "support" ? "How can we help?" : "Your Feedback"}{" "}
                   <span className="text-red-500">*</span>
                 </label>
@@ -1700,7 +1700,7 @@ export function SchoolWorkspaceShell({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your request or feedback..."
-                  className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9] dark:placeholder:text-[#7A83AD]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#64748B]"
                 />
               </div>
 
@@ -1708,14 +1708,14 @@ export function SchoolWorkspaceShell({
                 <button
                   type="button"
                   onClick={() => setPortalModal(null)}
-                  className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold text-[#4D5072] hover:bg-[#F8FAFC] cursor-pointer dark:border-[#30365C] dark:text-[#C5CCF0] dark:hover:bg-[#1D2245]"
+                  className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0] dark:hover:bg-[#1D2245]"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(102,60,246,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(122, 56, 229,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

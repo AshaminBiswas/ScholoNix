@@ -494,22 +494,22 @@ export function StudentManagementWorkspace({
       {!(activeSection === "profile" && selectedProfileStudent) && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
               <span>Students</span>
               <span className="mx-1.5">&gt;</span>
-              <span className="text-[#663CF6] dark:text-[#C4B5FD]">{meta.label}</span>
+              <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{meta.label}</span>
             </p>
-            <h1 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+            <h1 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
               {meta.title}
             </h1>
-            <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">{meta.subtitle}</p>
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{meta.subtitle}</p>
           </div>
 
           {mode === "platform" && activeSection !== "dashboard" && (
             <button
               type="button"
               onClick={() => navigateSection("dashboard", null)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Student Dashboard</span>
@@ -573,8 +573,8 @@ export function StudentManagementWorkspace({
                 onClick={() => navigateSection(tab.id, null)}
                 className={`inline-flex items-center rounded-[14px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
                   isTabActive
-                    ? "bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] text-white shadow-md"
-                    : "border border-[#D6DBF0] bg-white/90 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#B4BDD9]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-md"
+                    : "border border-[#E2E8F0] bg-white/90 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                 }`}
               >
                 {tab.label}
@@ -764,8 +764,8 @@ export function StudentManagementWorkspace({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   listSubTab === key
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#7C5CFC] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                    ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                 }`}
               >
                 {icon}
@@ -776,7 +776,7 @@ export function StudentManagementWorkspace({
 
           {listSubTab === "bulk" && permissions.canEdit && (
             <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-wrap items-center justify-between gap-3`}>
-              <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {selectedRows.length} student(s) selected in the table below.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -820,7 +820,7 @@ export function StudentManagementWorkspace({
                     type="button"
                     disabled={selectedRows.length === 0}
                     onClick={() => handleBulkAction("ASSIGN_SECTION", { section: sec })}
-                    className="rounded-lg border border-[#CAD0EB] px-2.5 py-1.5 text-xs font-bold text-[#08093B] disabled:opacity-40 cursor-pointer dark:border-[#343B6B] dark:text-[#F3F5FF]"
+                    className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs font-bold text-[#0F172A] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
                   >
                     Move to Sec {sec}
                   </button>
@@ -880,8 +880,8 @@ export function StudentManagementWorkspace({
         activeSection === "alumni") && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <Users className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>
                 {activeSection === "dashboard"
                   ? "Recent Students (Latest Enrolments)"
@@ -893,7 +893,7 @@ export function StudentManagementWorkspace({
               </span>
             </h3>
             {selectedRows.length > 0 && (
-              <span className="rounded-full bg-[#EDE7FF] px-3 py-1 text-[11px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 {selectedRows.length} selected
               </span>
             )}
@@ -902,7 +902,7 @@ export function StudentManagementWorkspace({
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E9F8] bg-[#FAF8FE]/80 text-[10px] font-extrabold uppercase tracking-wider text-[#4D5072] dark:border-[#232746] dark:bg-[#10142C] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] bg-[#F6F2FF]/80 text-[10px] font-extrabold uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                   <th className="p-2.5 w-8">
                     <input
                       type="checkbox"
@@ -967,12 +967,12 @@ export function StudentManagementWorkspace({
                   <th className="p-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
                 {tableResult.items.length === 0 ? (
                   <tr>
                     <td
                       colSpan={10}
-                      className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]"
+                      className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No student records match your active filters.
                     </td>
@@ -987,7 +987,7 @@ export function StudentManagementWorkspace({
                       <tr
                         key={student.id}
                         onClick={() => navigateSection("profile", student.id)}
-                        className="hover:bg-[#FAF8FE]/90 cursor-pointer transition dark:hover:bg-[#191E3D]"
+                        className="hover:bg-[#F6F2FF]/90 cursor-pointer transition dark:hover:bg-[#191E3D]"
                       >
                         <td className="p-2.5" onClick={(e) => e.stopPropagation()}>
                           <input
@@ -1003,10 +1003,10 @@ export function StudentManagementWorkspace({
                             }
                           />
                         </td>
-                        <td className="p-2.5 font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                        <td className="p-2.5 font-semibold text-[#64748B] dark:text-[#94A3B8]">
                           {rowNum}
                         </td>
-                        <td className="p-2.5 font-mono font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                        <td className="p-2.5 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1020,7 +1020,7 @@ export function StudentManagementWorkspace({
                         </td>
                         <td className="p-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#5B35F5] text-[10px] font-black text-white">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-[10px] font-black text-white">
                               {student.studentName.slice(0, 2).toUpperCase()}
                             </span>
                             <div className="min-w-0">
@@ -1030,21 +1030,21 @@ export function StudentManagementWorkspace({
                                   e.stopPropagation();
                                   navigateSection("profile", student.id);
                                 }}
-                                className="font-bold text-[#08093B] hover:text-[#663CF6] hover:underline truncate text-left cursor-pointer dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                                className="font-bold text-[#0F172A] hover:text-[#7A38E5] hover:underline truncate text-left cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                               >
                                 {student.studentName}
                               </button>
-                              <p className="text-[10px] text-[#76799C] truncate dark:text-[#9DA6CC]">
+                              <p className="text-[10px] text-[#64748B] truncate dark:text-[#94A3B8]">
                                 {student.guardianName} • {student.guardianPhone}
                                 {student.houseName ? ` • ${student.houseName}` : ""}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="p-2.5 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="p-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                           {student.currentGrade}
                         </td>
-                        <td className="p-2.5 font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="p-2.5 font-semibold text-[#475569] dark:text-[#94A3B8]">
                           {student.currentSection}
                         </td>
                         <td className="p-2.5">
@@ -1060,7 +1060,7 @@ export function StudentManagementWorkspace({
                             {genderLabel}
                           </span>
                         </td>
-                        <td className="p-2.5 text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="p-2.5 text-[#475569] dark:text-[#94A3B8]">
                           {student.admissionDate.slice(0, 10)}
                         </td>
                         <td className="p-2.5">
@@ -1078,7 +1078,7 @@ export function StudentManagementWorkspace({
                               type="button"
                               aria-label={`View ${student.studentName}`}
                               onClick={() => navigateSection("profile", student.id)}
-                              className="rounded-lg p-1.5 text-[#663CF6] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                              className="rounded-lg p-1.5 text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
@@ -1090,7 +1090,7 @@ export function StudentManagementWorkspace({
                                   setEditingStudent(student);
                                   setModalMode("edit");
                                 }}
-                                className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#EEF1FA] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#232746]"
+                                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                               </button>
@@ -1099,7 +1099,7 @@ export function StudentManagementWorkspace({
                               type="button"
                               aria-label={`ID Card for ${student.studentName}`}
                               onClick={() => setIdCardStudents([student])}
-                              className="rounded-lg p-1.5 text-[#4D5072] hover:bg-[#EEF1FA] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#232746]"
+                              className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
                             >
                               <IdCard className="h-3.5 w-3.5" />
                             </button>
@@ -1114,8 +1114,8 @@ export function StudentManagementWorkspace({
           </div>
 
           {/* Pagination Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EEF1FA] text-xs dark:border-[#232746]">
-            <p className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F7F9FC] text-xs dark:border-[#1E293B]">
+            <p className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
               Showing {tableResult.total === 0 ? 0 : (tableResult.page - 1) * tableResult.pageSize + 1}{" "}
               – {Math.min(tableResult.page * tableResult.pageSize, tableResult.total)} of{" "}
               {tableResult.total.toLocaleString("en-IN")} students
@@ -1125,19 +1125,19 @@ export function StudentManagementWorkspace({
                 type="button"
                 disabled={tableResult.page <= 1}
                 onClick={() => updateFilters({ page: tableResult.page - 1 })}
-                className="rounded-lg border border-[#CAD0EB] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#343B6B]"
+                className="rounded-lg border border-[#CBD5E1] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#334155]"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white">
+              <span className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white">
                 {tableResult.page} / {tableResult.totalPages}
               </span>
               <button
                 type="button"
                 disabled={tableResult.page >= tableResult.totalPages}
                 onClick={() => updateFilters({ page: tableResult.page + 1 })}
-                className="rounded-lg border border-[#CAD0EB] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#343B6B]"
+                className="rounded-lg border border-[#CBD5E1] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#334155]"
                 aria-label="Next page"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1148,7 +1148,7 @@ export function StudentManagementWorkspace({
                 onChange={(e) =>
                   updateFilters({ pageSize: Number(e.target.value), page: 1 })
                 }
-                className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-xs font-semibold dark:border-[#343B6B] dark:bg-[#10142C]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -1163,44 +1163,44 @@ export function StudentManagementWorkspace({
       {activeSection === "dashboard" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <TrendingUp className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <TrendingUp className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Key Insights</span>
             </h3>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">Enrolment Growth</span>
+                <span className="text-[#475569] dark:text-[#94A3B8]">Enrolment Growth</span>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                   +{analytics.keyInsights.enrolmentGrowthPct}%
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">New Enrolments</span>
-                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">New Enrolments</span>
+                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {analytics.keyInsights.newEnrolments}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">Transfer In</span>
-                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">Transfer In</span>
+                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {analytics.keyInsights.transferIn}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">Transfer Out</span>
-                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">Transfer Out</span>
+                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {analytics.keyInsights.transferOut}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">Promotion (Pending)</span>
-                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">Promotion (Pending)</span>
+                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {analytics.keyInsights.promotionPending}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#4D5072] dark:text-[#9DA6CC]">Inactive Students</span>
-                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">Inactive Students</span>
+                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {analytics.keyInsights.inactiveStudents}
                 </span>
               </div>
@@ -1214,13 +1214,13 @@ export function StudentManagementWorkspace({
               label: g.grade,
               count: g.count,
               percentage: g.percentage,
-              color: ["#7C5CFC", "#38BDF8", "#F472B6", "#34D399", "#FBBF24", "#FB7185"][idx % 6]!,
+              color: ["#7A38E5", "#29D8F5", "#F472B6", "#34D399", "#FBBF24", "#FB7185"][idx % 6]!,
             }))}
           />
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <ShieldAlert className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <ShieldAlert className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Important Actions</span>
             </h3>
             <div className="space-y-2">
@@ -1258,15 +1258,15 @@ export function StudentManagementWorkspace({
                   key={item.title}
                   type="button"
                   onClick={item.onClick}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#EEF1FA] bg-[#FAF8FE]/80 px-3 py-2 text-left transition hover:border-[#663CF6] cursor-pointer dark:border-[#232746] dark:bg-[#10142C]"
+                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-left transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {item.title}
                     </p>
-                    <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">{item.desc}</p>
+                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{item.desc}</p>
                   </div>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 </button>
               ))}
             </div>
@@ -1278,8 +1278,8 @@ export function StudentManagementWorkspace({
       {activeSection === "list" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <UserCheck className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <UserCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Student Summary</span>
             </h3>
             <div className="space-y-2 text-xs">
@@ -1290,8 +1290,8 @@ export function StudentManagementWorkspace({
                 ...analytics.genderSlices.map((s) => [s.label, s.count] as [string, number]),
               ].map(([label, val]) => (
                 <div key={String(label)} className="flex items-center justify-between">
-                  <span className="text-[#4D5072] dark:text-[#9DA6CC]">{label}</span>
-                  <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <span className="text-[#475569] dark:text-[#94A3B8]">{label}</span>
+                  <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {Number(val).toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -1300,20 +1300,20 @@ export function StudentManagementWorkspace({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-              <Clock className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+              <Clock className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Recent Student Activities</span>
             </h3>
             <div className="space-y-2 text-xs">
               {snapshot.activities.length === 0 ? (
-                <p className="text-[#76799C] dark:text-[#9DA6CC]">No activities recorded yet.</p>
+                <p className="text-[#64748B] dark:text-[#94A3B8]">No activities recorded yet.</p>
               ) : (
                 snapshot.activities.slice(0, 5).map((act) => (
                   <div key={act.id} className="flex items-start justify-between gap-2">
-                    <span className="text-[#08093B] font-semibold line-clamp-1 dark:text-[#DCE1F9]">
+                    <span className="text-[#0F172A] font-semibold line-clamp-1 dark:text-[#E2E8F0]">
                       {act.summary}
                     </span>
-                    <span className="shrink-0 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                       {new Date(act.createdAt).toLocaleDateString("en-IN")}
                     </span>
                   </div>
@@ -1323,7 +1323,7 @@ export function StudentManagementWorkspace({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Quick Actions
             </h3>
             <div className="space-y-2">
@@ -1341,10 +1341,10 @@ export function StudentManagementWorkspace({
                   key={qa.label}
                   type="button"
                   onClick={qa.fn}
-                  className="w-full flex items-center justify-between rounded-xl border border-[#EEF1FA] bg-[#FAF8FE]/80 px-3 py-2 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#232746] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <span>{qa.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 </button>
               ))}
             </div>

@@ -10,7 +10,7 @@ export type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
-      className={cn("animate-pulse rounded-[10px] bg-[#E9EBF8]/75 dark:bg-[#23284D]/80", className)}
+      className={cn("animate-pulse rounded-[10px] bg-[#E2E8F0]/75 dark:bg-[#1E293B]/80", className)}
       aria-hidden="true"
       {...props}
     />

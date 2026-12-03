@@ -52,7 +52,7 @@ import {
 } from "./academic-subjects-assignments-panels";
 
 const CONTROL_INPUT =
-  "rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA] dark:focus:border-[#8B5CF6]";
+  "rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -360,29 +360,29 @@ export function AcademicsManagementWorkspace({
       <div className="space-y-2.5">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1 text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]"
+          className="flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]"
         >
           <Link
             href={`/${encodeURIComponent(snapshot.schoolSlug)}`}
-            className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+            className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
           >
             <Home className="h-3 w-3" aria-hidden="true" />
             <span>Home</span>
           </Link>
           <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
           {section === "overview" ? (
-            <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">Academics</span>
+            <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Academics</span>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => switchSection("overview")}
-                className="hover:text-[#663CF6] cursor-pointer dark:hover:text-[#C4B5FD]"
+                className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#C4B5FD]"
               >
                 Academics
               </button>
               <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {SECTION_BREADCRUMB_LABELS[section]}
               </span>
             </>
@@ -391,7 +391,7 @@ export function AcademicsManagementWorkspace({
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
               {isClassesSection ? (
                 <Layers className="h-5 w-5" aria-hidden="true" />
               ) : (
@@ -399,25 +399,25 @@ export function AcademicsManagementWorkspace({
               )}
             </span>
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 {isClassesSection ? "Classes & Sections" : "Academics"}
               </h1>
               {isClassesSection && (
-                <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   Create and manage classes, sections and class structure for the academic year.
                 </p>
               )}
             </div>
           </div>
 
-          <div className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto rounded-xl border border-[#D6DBF0]/90 bg-white/95 px-3 py-1.5 shadow-2xs dark:border-[#343B6B] dark:bg-[#141731]/95">
+          <div className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto rounded-xl border border-[#E2E8F0]/90 bg-white/95 px-3 py-1.5 shadow-2xs dark:border-[#334155] dark:bg-[#0F172A]/95">
             <Calendar
-              className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA] shrink-0"
+              className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5] shrink-0"
               aria-hidden="true"
             />
             <label
               htmlFor="academic-year-select"
-              className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] whitespace-nowrap"
+              className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] whitespace-nowrap"
             >
               Academic Year:
             </label>
@@ -426,7 +426,7 @@ export function AcademicsManagementWorkspace({
               aria-label="Select academic year"
               value={snapshot.activeAcademicYear}
               onChange={(e) => handleSessionChange(e.target.value)}
-              className="bg-transparent pr-1 text-xs font-extrabold text-[#08093B] focus:outline-none cursor-pointer dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="bg-transparent pr-1 text-xs font-extrabold text-[#0F172A] focus:outline-none cursor-pointer dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               {snapshot.sessions.map((s) => (
                 <option key={s.id} value={s.name}>
@@ -435,7 +435,7 @@ export function AcademicsManagementWorkspace({
                 </option>
               ))}
             </select>
-            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#663CF6] dark:text-[#A78BFA]" />}
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A38E5] dark:text-[#29D8F5]" />}
           </div>
         </div>
       </div>
@@ -466,8 +466,8 @@ export function AcademicsManagementWorkspace({
               onClick={() => switchSection(modeBtn.id)}
               className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 section === modeBtn.id
-                  ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
-                  : "border-[#DFE3F5] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                  ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#1FA2FF] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
+                  : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               }`}
             >
               {modeBtn.label}
@@ -482,16 +482,16 @@ export function AcademicsManagementWorkspace({
           {/* Left Panel: Academic Structure Tree */}
           <div className={`${STUDENT_CARD_SURFACE} xl:col-span-3 p-4 space-y-3`}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Academic Structure
               </h2>
-              <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 {filteredClasses.length}
               </span>
             </div>
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C] dark:text-[#7C83AA]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#64748B]" />
               <input
                 type="search"
                 value={classSearch}
@@ -502,7 +502,7 @@ export function AcademicsManagementWorkspace({
             </div>
 
             {filteredClasses.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 No classes match &ldquo;{classSearch}&rdquo;.
               </p>
             ) : (
@@ -515,8 +515,8 @@ export function AcademicsManagementWorkspace({
                       <div
                         className={`flex items-center justify-between gap-1.5 rounded-[14px] border px-2 py-2 transition ${
                           isSelected
-                            ? "border-[#D5C7FE] bg-[#F4EEFF] shadow-[0_2px_10px_rgba(102,60,246,0.08)] dark:border-[#5D45B8] dark:bg-[#221B4B]"
-                            : "border-transparent bg-transparent hover:border-[#DFE3F5] hover:bg-[#FAF8FE] dark:hover:border-[#272B4D] dark:hover:bg-[#1A1E3D]"
+                            ? "border-[#E4D8FD] bg-[#F6F2FF] shadow-[0_2px_10px_rgba(122, 56, 229,0.08)] dark:border-[#5D45B8] dark:bg-[#1D1538]"
+                            : "border-transparent bg-transparent hover:border-[#E2E8F0] hover:bg-[#F6F2FF] dark:hover:border-[#1E293B] dark:hover:bg-[#1A1E3D]"
                         }`}
                       >
                         <button
@@ -526,7 +526,7 @@ export function AcademicsManagementWorkspace({
                           onClick={() =>
                             setExpandedClassIds((prev) => ({ ...prev, [cls.id]: !prev[cls.id] }))
                           }
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#76799C] hover:bg-white/80 hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:bg-[#2B245C] dark:hover:text-[#C4B5FD] cursor-pointer"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#64748B] hover:bg-white/80 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#2B245C] dark:hover:text-[#C4B5FD] cursor-pointer"
                         >
                           {isExpanded ? (
                             <ChevronDown className="h-3.5 w-3.5" />
@@ -549,15 +549,15 @@ export function AcademicsManagementWorkspace({
                         >
                           <span className="flex min-w-0 items-center gap-2">
                             {isSelected ? (
-                              <FolderOpen className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#C4B5FD]" />
+                              <FolderOpen className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]" />
                             ) : (
-                              <Folder className="h-4 w-4 shrink-0 text-[#76799C] dark:text-[#9DA6CC]" />
+                              <Folder className="h-4 w-4 shrink-0 text-[#64748B] dark:text-[#94A3B8]" />
                             )}
                             <span
                               className={`truncate text-xs font-extrabold ${
                                 isSelected
-                                  ? "text-[#5B2EDB] dark:text-[#E2D9FF]"
-                                  : "text-[#1B1D45] dark:text-[#DCE1F9]"
+                                  ? "text-[#4666E5] dark:text-[#E2D9FF]"
+                                  : "text-[#1E293B] dark:text-[#E2E8F0]"
                               }`}
                             >
                               {cls.name}
@@ -567,8 +567,8 @@ export function AcademicsManagementWorkspace({
                           <span
                             className={`inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
                               isSelected
-                                ? "bg-[#E5DBFF] text-[#5B2EDB] dark:bg-[#35296E] dark:text-[#D9CEFF]"
-                                : "bg-[#F1F3FA] text-[#64688D] dark:bg-[#1F2445] dark:text-[#9DA6CC]"
+                                ? "bg-[#E4D8FD] text-[#4666E5] dark:bg-[#35296E] dark:text-[#D9CEFF]"
+                                : "bg-[#F7F9FC] text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]"
                             }`}
                           >
                             {cls.studentCount}
@@ -577,7 +577,7 @@ export function AcademicsManagementWorkspace({
                       </div>
 
                       {isExpanded && cls.sections.length > 0 && (
-                        <div className="ml-6 space-y-1 border-l border-[#DFE3F5] pl-2.5 dark:border-[#272B4D]">
+                        <div className="ml-6 space-y-1 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                           {cls.sections.map((sec) => {
                             const isSecSel = isSelected && activeSection?.id === sec.id;
                             return (
@@ -591,8 +591,8 @@ export function AcademicsManagementWorkspace({
                                 }}
                                 className={`flex w-full items-center justify-between rounded-[10px] px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                                   isSecSel
-                                    ? "bg-[#EDE7FF] text-[#5B2EDB] dark:bg-[#2B225B] dark:text-[#E2D9FF]"
-                                    : "text-[#4D5072] hover:bg-[#FAF8FE] hover:text-[#5B2EDB] dark:text-[#9DA6CC] dark:hover:bg-[#1A1E3D] dark:hover:text-[#D9CEFF]"
+                                    ? "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#2B225B] dark:text-[#E2D9FF]"
+                                    : "text-[#475569] hover:bg-[#F6F2FF] hover:text-[#4666E5] dark:text-[#94A3B8] dark:hover:bg-[#1A1E3D] dark:hover:text-[#D9CEFF]"
                                 }`}
                               >
                                 <span className="truncate">Section {sec.name}</span>
@@ -614,10 +614,10 @@ export function AcademicsManagementWorkspace({
             {/* Overview Header */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {activeClass ? `${activeClass.name} Overview` : "Class Overview"}
                 </h2>
-                <p className="text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   Manage subjects, sections, students and guardians for{" "}
                   {activeClass?.name ?? "your selected class"}.
                 </p>
@@ -627,7 +627,7 @@ export function AcademicsManagementWorkspace({
                 <button
                   type="button"
                   onClick={() => setShowQuickAddSection((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#C7BDF8] bg-white px-3.5 py-2 text-xs font-bold text-[#4F27E8] shadow-xs transition hover:border-[#663CF6] hover:bg-[#F5F1FE] dark:border-[#4B3F8F] dark:bg-[#191D3D] dark:text-[#CBB8FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#252052] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#E4D8FD] bg-white px-3.5 py-2 text-xs font-bold text-[#4666E5] shadow-xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] dark:border-[#4C2C96] dark:bg-[#162036] dark:text-[#D8C8FE] dark:hover:border-[#1FA2FF] dark:hover:bg-[#252052] cursor-pointer"
                 >
                   {showQuickAddSection ? (
                     <>
@@ -646,7 +646,7 @@ export function AcademicsManagementWorkspace({
 
             {/* Inline Quick Add Section Bar */}
             {showQuickAddSection && permissions.canWrite && activeClass && (
-              <div className="rounded-[16px] border border-[#D8C8FF] bg-[#F7F4FF]/90 p-3.5 dark:border-[#4B3F8F] dark:bg-[#1B183E]/90">
+              <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF]/90 p-3.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/90">
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
@@ -694,7 +694,7 @@ export function AcademicsManagementWorkspace({
                       setQuickSectionTeacher("");
                       setShowQuickAddSection(false);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Create Section</span>
@@ -706,11 +706,11 @@ export function AcademicsManagementWorkspace({
             {/* 2x2 Bento Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Top-Left: Subjects */}
-              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 flex flex-col justify-between gap-3 min-h-[190px] dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 flex flex-col justify-between gap-3 min-h-[190px] dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Subjects ({activeClass?.subjects.length ?? 0})
                     </h3>
                   </div>
@@ -718,7 +718,7 @@ export function AcademicsManagementWorkspace({
                     <button
                       type="button"
                       onClick={() => setShowQuickAddSubject((prev) => !prev)}
-                      className="inline-flex items-center gap-1 rounded-[10px] bg-[#EFEAFF] px-2.5 py-1 text-[11px] font-bold text-[#5B2EDB] hover:bg-[#E4DCFF] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:hover:bg-[#312661] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[10px] bg-[#EFEAFF] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#E4DCFF] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:hover:bg-[#312661] cursor-pointer"
                     >
                       <Plus className="h-3 w-3" />
                       <span>{showQuickAddSubject ? "Close" : "Add Subject"}</span>
@@ -728,14 +728,14 @@ export function AcademicsManagementWorkspace({
 
                 {activeClass && activeClass.subjects.length === 0 && !showQuickAddSubject ? (
                   <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
-                    <p className="text-xs font-medium text-[#64688D] dark:text-[#9DA6CC]">
+                    <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                       No subjects mapped to {activeClass.name} yet.
                     </p>
                     {permissions.canWrite && (
                       <button
                         type="button"
                         onClick={() => setShowQuickAddSubject(true)}
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] bg-[#EFEAFF] px-4 py-2 text-xs font-bold text-[#5B2EDB] transition hover:bg-[#E4DCFF] dark:bg-[#251D4A] dark:text-[#CBB8FF] dark:hover:bg-[#312661] cursor-pointer"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] bg-[#EFEAFF] px-4 py-2 text-xs font-bold text-[#4666E5] transition hover:bg-[#E4DCFF] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:hover:bg-[#312661] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add Subject</span>
@@ -747,16 +747,16 @@ export function AcademicsManagementWorkspace({
                     {activeClass?.subjects.map((sub) => (
                       <div
                         key={sub.id}
-                        className="flex items-center justify-between gap-2 rounded-[14px] border border-[#DFE3F5] bg-white px-3 py-2 text-xs dark:border-[#272B4D] dark:bg-[#141731]"
+                        className="flex items-center justify-between gap-2 rounded-[14px] border border-[#E2E8F0] bg-white px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
                       >
                         <div className="min-w-0">
-                          <p className="font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          <p className="font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                             {sub.subjectName}{" "}
-                            <span className="font-mono text-[10px] text-[#663CF6] dark:text-[#C4B5FD]">
+                            <span className="font-mono text-[10px] text-[#7A38E5] dark:text-[#C4B5FD]">
                               ({sub.subjectCode})
                             </span>
                           </p>
-                          <p className="text-[11px] text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {sub.teacherName || "Teacher TBD"} &middot; {sub.weeklyPeriods}/wk
                           </p>
                         </div>
@@ -781,7 +781,7 @@ export function AcademicsManagementWorkspace({
                 )}
 
                 {showQuickAddSubject && permissions.canWrite && activeClass && (
-                  <div className="pt-2.5 border-t border-[#DFE3F5] dark:border-[#232746] space-y-2">
+                  <div className="pt-2.5 border-t border-[#E2E8F0] dark:border-[#1E293B] space-y-2">
                     {snapshot.subjects.length > 0 && (
                       <div className="flex gap-1.5">
                         <select
@@ -817,7 +817,7 @@ export function AcademicsManagementWorkspace({
                             );
                             setShowQuickAddSubject(false);
                           }}
-                          className="rounded-[12px] bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                          className="rounded-[12px] bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                         >
                           + Map
                         </button>
@@ -864,7 +864,7 @@ export function AcademicsManagementWorkspace({
                           setQuickSubjectName("");
                           setShowQuickAddSubject(false);
                         }}
-                        className="rounded-[12px] bg-[#EFEAFF] px-3 py-2 text-xs font-bold text-[#5B2EDB] hover:bg-[#E4DCFF] disabled:opacity-50 dark:bg-[#251D4A] dark:text-[#CBB8FF] cursor-pointer"
+                        className="rounded-[12px] bg-[#EFEAFF] px-3 py-2 text-xs font-bold text-[#4666E5] hover:bg-[#E4DCFF] disabled:opacity-50 dark:bg-[#1D1538] dark:text-[#D8C8FE] cursor-pointer"
                       >
                         Create &amp; Map
                       </button>
@@ -874,16 +874,16 @@ export function AcademicsManagementWorkspace({
               </div>
 
               {/* Top-Right: Sections */}
-              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[190px] dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[190px] dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-                  <h3 className="text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <h3 className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Sections ({activeClass?.sections.length ?? 0})
                   </h3>
                 </div>
 
                 {!activeClass || activeClass.sections.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                     No sections configured for this class yet.
                   </p>
                 ) : (
@@ -900,25 +900,25 @@ export function AcademicsManagementWorkspace({
                           }}
                           className={`w-full rounded-[14px] border px-3.5 py-2.5 text-left transition flex items-center justify-between gap-3 cursor-pointer ${
                             isSel
-                              ? "border-[#663CF6]/70 bg-white shadow-[0_4px_14px_rgba(102,60,246,0.08)] dark:border-[#8B5CF6] dark:bg-[#191D3E]"
-                              : "border-[#DFE3F5] bg-white/80 hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#141731]"
+                              ? "border-[#7A38E5]/70 bg-white shadow-[0_4px_14px_rgba(122, 56, 229,0.08)] dark:border-[#1FA2FF] dark:bg-[#191D3E]"
+                              : "border-[#E2E8F0] bg-white/80 hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A]"
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                            <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                               Section {sec.name}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-[#64688D] truncate dark:text-[#9DA6CC]">
+                            <p className="mt-0.5 text-[11px] text-[#475569] truncate dark:text-[#94A3B8]">
                               {sec.classTeacherName || "Class Teacher Unassigned"}
                               {sec.roomNumber ? ` · Room ${sec.roomNumber}` : ""}
                             </p>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[11px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {sec.students.length} / {sec.capacity}
                             </span>
-                            <ChevronRight className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9DA6CC]" />
+                            <ChevronRight className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                           </div>
                         </button>
                       );
@@ -928,21 +928,21 @@ export function AcademicsManagementWorkspace({
               </div>
 
               {/* Bottom-Left: Students in Selected Section */}
-              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[220px] dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[220px] dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Users className="h-4 w-4 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
-                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                    <Users className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
+                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                       Students {activeSection ? `(${activeClass?.name} - ${activeSection.name})` : ""}
                     </h3>
                   </div>
-                  <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] px-2 text-[11px] font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] px-2 text-[11px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {visibleStudents.length}
                   </span>
                 </div>
 
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C] dark:text-[#7C83AA]" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#64748B]" />
                   <input
                     type="search"
                     value={studentSearch}
@@ -953,7 +953,7 @@ export function AcademicsManagementWorkspace({
                 </div>
 
                 {visibleStudents.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="py-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                     No students in this section yet.
                   </p>
                 ) : (
@@ -967,31 +967,31 @@ export function AcademicsManagementWorkspace({
                           onClick={() => setSelectedStudentId(stu.id)}
                           className={`w-full rounded-[14px] border px-3 py-2.5 text-left transition flex items-center justify-between gap-3 cursor-pointer ${
                             isSel
-                              ? "border-[#663CF6]/70 bg-white shadow-[0_4px_14px_rgba(102,60,246,0.08)] dark:border-[#8B5CF6] dark:bg-[#191D3E]"
-                              : "border-[#DFE3F5] bg-white/80 hover:border-[#9B76FF] dark:border-[#272B4D] dark:bg-[#141731]"
+                              ? "border-[#7A38E5]/70 bg-white shadow-[0_4px_14px_rgba(122, 56, 229,0.08)] dark:border-[#1FA2FF] dark:bg-[#191D3E]"
+                              : "border-[#E2E8F0] bg-white/80 hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A]"
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <span
                               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                                 isSel
-                                  ? "bg-[#EDE7FF] text-[#5B2EDB] dark:bg-[#2F2566] dark:text-[#D9CEFF]"
-                                  : "bg-[#EEF1FA] text-[#1B1D45] dark:bg-[#1F2445] dark:text-[#DCE1F9]"
+                                  ? "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#2F2566] dark:text-[#D9CEFF]"
+                                  : "bg-[#F7F9FC] text-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]"
                               }`}
                             >
                               {getInitials(stu.studentName)}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                              <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                                 {stu.studentName}
                               </p>
-                              <p className="text-[11px] font-medium text-[#64688D] truncate dark:text-[#9DA6CC]">
+                              <p className="text-[11px] font-medium text-[#475569] truncate dark:text-[#94A3B8]">
                                 {stu.admissionNumber}
                                 {stu.rollNumber ? ` · Roll #${stu.rollNumber}` : ""}
                               </p>
                             </div>
                           </div>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#76799C] dark:text-[#9DA6CC]" />
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" />
                         </button>
                       );
                     })}
@@ -1000,18 +1000,18 @@ export function AcademicsManagementWorkspace({
               </div>
 
               {/* Bottom-Right: Parents & Guardians */}
-              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[220px] dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 space-y-3 min-h-[220px] dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+                    <h3 className="text-xs sm:text-[13px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Parents &amp; Guardians
                     </h3>
                   </div>
                   {activeStudent && (
                     <Link
                       href={`/${encodeURIComponent(snapshot.schoolSlug)}/students/profile/${encodeURIComponent(activeStudent.id)}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4D5072] hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:text-[#C4B5FD]"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#475569] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
                     >
                       <span>Student 360&deg;</span>
                       <ExternalLink className="h-3 w-3" />
@@ -1020,11 +1020,11 @@ export function AcademicsManagementWorkspace({
                 </div>
 
                 {!activeStudent ? (
-                  <p className="py-10 text-center text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                     Select a student to inspect linked parents and guardians.
                   </p>
                 ) : activeStudent.guardians.length === 0 ? (
-                  <p className="py-10 text-center text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                     No parents or guardians linked to {activeStudent.studentName} yet.
                   </p>
                 ) : (
@@ -1032,18 +1032,18 @@ export function AcademicsManagementWorkspace({
                     {activeStudent.guardians.map((g) => (
                       <div
                         key={g.id}
-                        className="rounded-[14px] border border-[#DFE3F5] bg-white p-3.5 space-y-2.5 shadow-2xs dark:border-[#272B4D] dark:bg-[#141731]"
+                        className="rounded-[14px] border border-[#E2E8F0] bg-white p-3.5 space-y-2.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <Link
                               href={`/${encodeURIComponent(snapshot.schoolSlug)}/parents/${encodeURIComponent(g.id)}`}
-                              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-[#08093B] hover:text-[#663CF6] dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-[#0F172A] hover:text-[#7A38E5] dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                             >
                               <span className="truncate">{g.fullName}</span>
                               <ExternalLink className="h-3 w-3 shrink-0" />
                             </Link>
-                            <p className="text-[11px] font-medium text-[#64688D] dark:text-[#9DA6CC]">
+                            <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                               {g.relation} {g.isPrimary ? "· Primary" : ""}
                             </p>
                           </div>
@@ -1052,14 +1052,14 @@ export function AcademicsManagementWorkspace({
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#4D5072] dark:text-[#B4BDD9]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                           <span className="inline-flex items-center gap-1.5">
-                            <Phone className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                            <Phone className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                             {g.phone}
                           </span>
                           {g.email && (
                             <span className="inline-flex items-center gap-1.5 truncate">
-                              <Mail className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                              <Mail className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                               {g.email}
                             </span>
                           )}
@@ -1071,7 +1071,7 @@ export function AcademicsManagementWorkspace({
                               <ShieldAlert className="h-3 w-3" /> Custody Alert
                             </span>
                           ) : g.canPickup ? (
-                            <span className="rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-[#5B2EDB] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                            <span className="rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               Pickup OK
                             </span>
                           ) : null}
@@ -1083,7 +1083,7 @@ export function AcademicsManagementWorkspace({
                         </div>
 
                         {g.siblingNames.length > 0 && (
-                          <p className="text-[11px] font-semibold text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Siblings: {g.siblingNames.join(", ")}
                           </p>
                         )}
@@ -1119,8 +1119,8 @@ export function AcademicsManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#08093B] dark:text-[#F3F5FF]" />
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <Calendar className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Academic Years
                 </h2>
               </div>
@@ -1128,7 +1128,7 @@ export function AcademicsManagementWorkspace({
                 <button
                   type="button"
                   onClick={() => setShowAddSessionForm((prev) => !prev)}
-                  className="inline-flex items-center gap-1 rounded-[12px] border border-[#C7BDF8] bg-white px-3 py-1.5 text-xs font-bold text-[#4F27E8] shadow-xs transition hover:border-[#663CF6] hover:bg-[#F5F1FE] dark:border-[#4B3F8F] dark:bg-[#191D3D] dark:text-[#CBB8FF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#252052] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-[12px] border border-[#E4D8FD] bg-white px-3 py-1.5 text-xs font-bold text-[#4666E5] shadow-xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] dark:border-[#4C2C96] dark:bg-[#162036] dark:text-[#D8C8FE] dark:hover:border-[#1FA2FF] dark:hover:bg-[#252052] cursor-pointer"
                 >
                   {showAddSessionForm ? (
                     <>
@@ -1146,8 +1146,8 @@ export function AcademicsManagementWorkspace({
             </div>
 
             {showAddSessionForm && permissions.canManageSettings && (
-              <div className="rounded-[16px] border border-[#D8C8FF] bg-[#F7F4FF]/90 p-3 space-y-2.5 dark:border-[#4B3F8F] dark:bg-[#1B183E]/90">
-                <p className="text-[11px] font-extrabold text-[#4F27E8] dark:text-[#CBB8FF]">
+              <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF]/90 p-3 space-y-2.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/90">
+                <p className="text-[11px] font-extrabold text-[#4666E5] dark:text-[#D8C8FE]">
                   Create Academic Session
                 </p>
                 <div className="flex gap-2">
@@ -1209,7 +1209,7 @@ export function AcademicsManagementWorkspace({
                     setNewSessionEndDate("");
                     setShowAddSessionForm(false);
                   }}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Create Session</span>
@@ -1218,7 +1218,7 @@ export function AcademicsManagementWorkspace({
             )}
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C] dark:text-[#7C83AA]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#64748B]" />
               <input
                 type="search"
                 value={sessionSearch}
@@ -1229,7 +1229,7 @@ export function AcademicsManagementWorkspace({
             </div>
 
             {filteredSessions.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#64688D] dark:text-[#9DA6CC]">
+              <p className="py-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                 No academic years match &ldquo;{sessionSearch}&rdquo;.
               </p>
             ) : (
@@ -1244,7 +1244,7 @@ export function AcademicsManagementWorkspace({
                         ? "Upcoming"
                         : "Active";
                   const badgeClass = s.isCurrent
-                    ? "bg-[#E5DBFF] text-[#5B2EDB] dark:bg-[#35296E] dark:text-[#D9CEFF]"
+                    ? "bg-[#E4D8FD] text-[#4666E5] dark:bg-[#35296E] dark:text-[#D9CEFF]"
                     : s.status === "ARCHIVED" || s.status === "ACTIVE"
                       ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                       : "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300";
@@ -1254,8 +1254,8 @@ export function AcademicsManagementWorkspace({
                       key={s.id}
                       className={`flex items-center justify-between gap-2 rounded-[14px] border px-3 py-2.5 transition ${
                         isSel
-                          ? "border-[#D5C7FE] bg-[#F4EEFF] shadow-[0_2px_10px_rgba(102,60,246,0.08)] dark:border-[#5D45B8] dark:bg-[#221B4B]"
-                          : "border-[#EEF1FA] bg-white/80 hover:border-[#D5C7FE] hover:bg-[#FAF8FE] dark:border-[#232746] dark:bg-[#10142C] dark:hover:border-[#4B3F8F] dark:hover:bg-[#1A1E3D]"
+                          ? "border-[#E4D8FD] bg-[#F6F2FF] shadow-[0_2px_10px_rgba(122, 56, 229,0.08)] dark:border-[#5D45B8] dark:bg-[#1D1538]"
+                          : "border-[#F7F9FC] bg-white/80 hover:border-[#E4D8FD] hover:bg-[#F6F2FF] dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#4C2C96] dark:hover:bg-[#1A1E3D]"
                       }`}
                     >
                       <button
@@ -1272,15 +1272,15 @@ export function AcademicsManagementWorkspace({
                           <Calendar
                             className={`h-4 w-4 shrink-0 ${
                               isSel
-                                ? "text-[#663CF6] dark:text-[#C4B5FD]"
-                                : "text-[#64688D] dark:text-[#9DA6CC]"
+                                ? "text-[#7A38E5] dark:text-[#C4B5FD]"
+                                : "text-[#475569] dark:text-[#94A3B8]"
                             }`}
                           />
                           <span
                             className={`truncate text-xs font-extrabold ${
                               isSel
-                                ? "text-[#5B2EDB] dark:text-[#E2D9FF]"
-                                : "text-[#1B1D45] dark:text-[#DCE1F9]"
+                                ? "text-[#4666E5] dark:text-[#E2D9FF]"
+                                : "text-[#1E293B] dark:text-[#E2E8F0]"
                             }`}
                           >
                             {s.name}
@@ -1301,7 +1301,7 @@ export function AcademicsManagementWorkspace({
                           setSelectedSessionId(s.id);
                           setYearsSubTab("dates");
                         }}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#76799C] hover:bg-white/80 hover:text-[#663CF6] dark:text-[#9DA6CC] dark:hover:bg-[#2B245C] dark:hover:text-[#C4B5FD] cursor-pointer"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#64748B] hover:bg-white/80 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#2B245C] dark:hover:text-[#C4B5FD] cursor-pointer"
                       >
                         <MoreHorizontal className="h-3.5 w-3.5" />
                       </button>
@@ -1317,25 +1317,25 @@ export function AcademicsManagementWorkspace({
             {/* Top Year Header */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base sm:text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {activeSession?.name ?? snapshot.activeAcademicYear}
                     </h2>
                     {activeSession?.isCurrent ? (
-                      <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B2EDB] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         Current Year
                       </span>
                     ) : activeSession ? (
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-[#4D5072] dark:bg-[#1F2445] dark:text-[#9DA6CC]">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                         {activeSession.status}
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xs font-medium text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                     Academic Year Details &amp; Configuration
                   </p>
                 </div>
@@ -1345,7 +1345,7 @@ export function AcademicsManagementWorkspace({
                 <button
                   type="button"
                   onClick={() => setYearsSubTab("dates")}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] shadow-xs transition hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#313761] dark:bg-[#191D3D] dark:text-[#DCE1F9] dark:hover:border-[#8B5CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] shadow-xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF] dark:hover:text-[#D8C8FE] cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   <span>Edit Year</span>
@@ -1354,7 +1354,7 @@ export function AcademicsManagementWorkspace({
                   type="button"
                   aria-label="View promotion rules"
                   onClick={() => setYearsSubTab("promotion")}
-                  className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6DBF0] bg-white text-[#4D5072] shadow-xs transition hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#313761] dark:bg-[#191D3D] dark:text-[#9DA6CC] dark:hover:border-[#8B5CF6] cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#E2E8F0] bg-white text-[#475569] shadow-xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#162036] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] cursor-pointer"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
@@ -1363,7 +1363,7 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tabs: Overview | Terms | Date Configuration | Promotion Rules */}
             <div
-              className="flex flex-wrap items-center gap-5 border-b border-[#DFE3F5] dark:border-[#232746]"
+              className="flex flex-wrap items-center gap-5 border-b border-[#E2E8F0] dark:border-[#1E293B]"
               role="tablist"
               aria-label="Academic year configuration sections"
             >
@@ -1386,8 +1386,8 @@ export function AcademicsManagementWorkspace({
                     onClick={() => setYearsSubTab(tab.id)}
                     className={`inline-flex items-center gap-2 border-b-2 pb-2.5 -mb-px text-xs font-extrabold transition cursor-pointer ${
                       isActive
-                        ? "border-[#663CF6] text-[#5B2EDB] dark:border-[#8B5CF6] dark:text-[#CBB8FF]"
-                        : "border-transparent text-[#64688D] hover:text-[#1B1D45] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                        ? "border-[#7A38E5] text-[#4666E5] dark:border-[#1FA2FF] dark:text-[#D8C8FE]"
+                        : "border-transparent text-[#475569] hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1401,31 +1401,31 @@ export function AcademicsManagementWorkspace({
             {yearsSubTab === "overview" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* Left Card: Year Information */}
-                <div className="lg:col-span-6 rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                <div className="lg:col-span-6 rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex items-center gap-2">
-                    <Info className="h-4 w-4 text-[#08093B] dark:text-[#F3F5FF]" />
-                    <h3 className="text-xs sm:text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <Info className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Year Information
                     </h3>
                   </div>
 
-                  <dl className="divide-y divide-[#EEF1FA] text-xs dark:divide-[#232746]">
+                  <dl className="divide-y divide-[#F7F9FC] text-xs dark:divide-[#1E293B]">
                     <div className="flex items-center justify-between gap-3 py-2.5">
-                      <dt className="font-medium text-[#64688D] dark:text-[#9DA6CC]">
+                      <dt className="font-medium text-[#475569] dark:text-[#94A3B8]">
                         Academic Year
                       </dt>
-                      <dd className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dd className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {activeSession?.name ?? snapshot.activeAcademicYear}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-3 py-2.5">
-                      <dt className="font-medium text-[#64688D] dark:text-[#9DA6CC]">Status</dt>
+                      <dt className="font-medium text-[#475569] dark:text-[#94A3B8]">Status</dt>
                       <dd>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                             activeSession?.isCurrent
                               ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                              : "bg-[#EDE7FF] text-[#5B2EDB] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                              : "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                           }`}
                         >
                           {activeSession?.isCurrent
@@ -1435,24 +1435,24 @@ export function AcademicsManagementWorkspace({
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-3 py-2.5">
-                      <dt className="font-medium text-[#64688D] dark:text-[#9DA6CC]">Start Date</dt>
-                      <dd className="inline-flex items-center gap-1.5 font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
-                        <Calendar className="h-3.5 w-3.5 text-[#64688D] dark:text-[#9DA6CC]" />
+                      <dt className="font-medium text-[#475569] dark:text-[#94A3B8]">Start Date</dt>
+                      <dd className="inline-flex items-center gap-1.5 font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        <Calendar className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" />
                         <span>{formatSessionDate(activeSession?.startDate)}</span>
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-3 py-2.5">
-                      <dt className="font-medium text-[#64688D] dark:text-[#9DA6CC]">End Date</dt>
-                      <dd className="inline-flex items-center gap-1.5 font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
-                        <Calendar className="h-3.5 w-3.5 text-[#64688D] dark:text-[#9DA6CC]" />
+                      <dt className="font-medium text-[#475569] dark:text-[#94A3B8]">End Date</dt>
+                      <dd className="inline-flex items-center gap-1.5 font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        <Calendar className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" />
                         <span>{formatSessionDate(activeSession?.endDate)}</span>
                       </dd>
                     </div>
                     <div className="flex items-start justify-between gap-4 pt-2.5">
-                      <dt className="font-medium text-[#64688D] dark:text-[#9DA6CC] shrink-0">
+                      <dt className="font-medium text-[#475569] dark:text-[#94A3B8] shrink-0">
                         Description
                       </dt>
-                      <dd className="text-right font-medium text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dd className="text-right font-medium text-[#1E293B] dark:text-[#E2E8F0]">
                         Main academic session for{" "}
                         {activeSession?.name ?? snapshot.activeAcademicYear}.
                       </dd>
@@ -1462,24 +1462,24 @@ export function AcademicsManagementWorkspace({
 
                 {/* Right Column: Year Summary + Year Settings */}
                 <div className="lg:col-span-6 space-y-4">
-                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center gap-2">
-                      <BarChart3 className="h-4 w-4 text-[#08093B] dark:text-[#F3F5FF]" />
-                      <h3 className="text-xs sm:text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <BarChart3 className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
+                      <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Year Summary
                       </h3>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="flex items-center gap-3 rounded-[14px] border border-[#DDD6FE] bg-gradient-to-br from-[#F7F4FF] to-[#EFEAFF] p-3 dark:border-[#372D6B] dark:from-[#1B183E] dark:to-[#221A4A]">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#663CF6] dark:bg-[#2B225B] dark:text-[#CBB8FF]">
+                      <div className="flex items-center gap-3 rounded-[14px] border border-[#E4D8FD] bg-gradient-to-br from-[#F6F2FF] to-[#EFEAFF] p-3 dark:border-[#372D6B] dark:from-[#1D1538] dark:to-[#221A4A]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-[#7A38E5] dark:bg-[#2B225B] dark:text-[#D8C8FE]">
                           <GraduationCap className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="text-base font-black leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="text-base font-black leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                             {snapshot.kpis.totalClasses}
                           </p>
-                          <p className="text-[11px] font-semibold text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Classes
                           </p>
                         </div>
@@ -1490,24 +1490,24 @@ export function AcademicsManagementWorkspace({
                           <Layers className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="text-base font-black leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="text-base font-black leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                             {snapshot.kpis.totalSections}
                           </p>
-                          <p className="text-[11px] font-semibold text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Sections
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 rounded-[14px] border border-[#BAE6FD] bg-gradient-to-br from-[#F2FAFF] to-[#E0F2FE]/80 p-3 dark:border-[#1E476E] dark:from-[#11223E] dark:to-[#122949]">
+                      <div className="flex items-center gap-3 rounded-[14px] border border-[#CBEBFA] bg-gradient-to-br from-[#F2FAFF] to-[#EFFAFF]/80 p-3 dark:border-[#164E63] dark:from-[#11223E] dark:to-[#122949]">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
                           <BookOpen className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="text-base font-black leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="text-base font-black leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                             {snapshot.kpis.totalSubjects}
                           </p>
-                          <p className="text-[11px] font-semibold text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Subjects
                           </p>
                         </div>
@@ -1518,10 +1518,10 @@ export function AcademicsManagementWorkspace({
                           <Users className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="text-base font-black leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                          <p className="text-base font-black leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                             {snapshot.kpis.totalStudents}
                           </p>
-                          <p className="text-[11px] font-semibold text-[#64688D] dark:text-[#9DA6CC]">
+                          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                             Students
                           </p>
                         </div>
@@ -1530,17 +1530,17 @@ export function AcademicsManagementWorkspace({
                   </div>
 
                   {/* Year Settings Card */}
-                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center gap-2">
-                      <Settings className="h-4 w-4 text-[#08093B] dark:text-[#F3F5FF]" />
-                      <h3 className="text-xs sm:text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <Settings className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
+                      <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Year Settings
                       </h3>
                     </div>
 
-                    <div className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                    <div className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                       <div className="flex items-center justify-between gap-3 py-2.5">
-                        <span className="text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                        <span className="text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           Set as Current Academic Year
                         </span>
                         <button
@@ -1564,8 +1564,8 @@ export function AcademicsManagementWorkspace({
                           }}
                           className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition cursor-pointer disabled:cursor-default ${
                             activeSession?.isCurrent
-                              ? "border-[#663CF6] bg-[#663CF6] dark:border-[#7C5CFF] dark:bg-[#7C5CFF]"
-                              : "border-[#CAD0EB] bg-[#E8ECF8] dark:border-[#343B6B] dark:bg-[#1E2244]"
+                              ? "border-[#7A38E5] bg-[#7A38E5] dark:border-[#8D54F0] dark:bg-[#8D54F0]"
+                              : "border-[#CBD5E1] bg-[#E8ECF8] dark:border-[#334155] dark:bg-[#1E2244]"
                           }`}
                         >
                           <span
@@ -1577,7 +1577,7 @@ export function AcademicsManagementWorkspace({
                       </div>
 
                       <div className="flex items-center justify-between gap-3 pt-2.5">
-                        <span className="text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                        <span className="text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           Allow New Admissions in this Year
                         </span>
                         {(() => {
@@ -1607,8 +1607,8 @@ export function AcademicsManagementWorkspace({
                               }}
                               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition cursor-pointer disabled:opacity-60 ${
                                 isAllowed
-                                  ? "border-[#663CF6] bg-[#663CF6] dark:border-[#7C5CFF] dark:bg-[#7C5CFF]"
-                                  : "border-[#CAD0EB] bg-[#E8ECF8] dark:border-[#343B6B] dark:bg-[#1E2244]"
+                                  ? "border-[#7A38E5] bg-[#7A38E5] dark:border-[#8D54F0] dark:bg-[#8D54F0]"
+                                  : "border-[#CBD5E1] bg-[#E8ECF8] dark:border-[#334155] dark:bg-[#1E2244]"
                               }`}
                             >
                               <span
@@ -1643,17 +1643,17 @@ export function AcademicsManagementWorkspace({
                 ].map((term) => (
                   <div
                     key={term.name}
-                    className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF9FF] p-4 space-y-2 dark:border-[#272B4D] dark:bg-[#10142C]"
+                    className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {term.name}
                       </p>
-                      <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B2EDB] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {term.status}
                       </span>
                     </div>
-                    <p className="text-[11px] font-medium text-[#64688D] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                       {term.window}
                     </p>
                   </div>
@@ -1663,13 +1663,13 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tab 3: Date Configuration */}
             {yearsSubTab === "dates" && (
-              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF9FF] p-4 sm:p-5 space-y-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs sm:text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Session Calendar &amp; Boundaries ({activeSession?.name ?? snapshot.activeAcademicYear})
                     </h3>
-                    <p className="text-[11px] text-[#64688D] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       Historical academic years preserve past enrollments, classes, and fee ledgers safely.
                     </p>
                   </div>
@@ -1677,7 +1677,7 @@ export function AcademicsManagementWorkspace({
                     <button
                       type="button"
                       onClick={() => setShowAddSessionForm(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>New Academic Session</span>
@@ -1686,27 +1686,27 @@ export function AcademicsManagementWorkspace({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-[14px] border border-[#DFE3F5] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                    <p className="text-[10px] font-bold uppercase text-[#64688D] dark:text-[#9DA6CC]">
+                  <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                    <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                       Start Date
                     </p>
-                    <p className="mt-1 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatSessionDate(activeSession?.startDate)}
                     </p>
                   </div>
-                  <div className="rounded-[14px] border border-[#DFE3F5] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                    <p className="text-[10px] font-bold uppercase text-[#64688D] dark:text-[#9DA6CC]">
+                  <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                    <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                       End Date
                     </p>
-                    <p className="mt-1 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {formatSessionDate(activeSession?.endDate)}
                     </p>
                   </div>
-                  <div className="rounded-[14px] border border-[#DFE3F5] bg-white p-3.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                    <p className="text-[10px] font-bold uppercase text-[#64688D] dark:text-[#9DA6CC]">
+                  <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                    <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
                       Session Status
                     </p>
-                    <p className="mt-1 text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {activeSession?.isCurrent ? "Current Default" : activeSession?.status ?? "ACTIVE"}
                     </p>
                   </div>
@@ -1716,19 +1716,19 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tab 4: Promotion Rules */}
             {yearsSubTab === "promotion" && (
-              <div className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF9FF] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 dark:border-[#272B4D] dark:bg-[#10142C]">
+              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="space-y-1 max-w-lg">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Student Promotion &amp; Session Rollover Rules
                   </h3>
-                  <p className="text-xs text-[#64688D] dark:text-[#9DA6CC]">
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                     Configure automatic grade advancement, retention rules, and section rollover
                     from {activeSession?.name ?? snapshot.activeAcademicYear} into the next academic year.
                   </p>
                 </div>
                 <Link
                   href={`/${encodeURIComponent(snapshot.schoolSlug)}/students/promotion`}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:brightness-105"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:brightness-105"
                 >
                   <span>Open Promotion Engine</span>
                   <ExternalLink className="h-3.5 w-3.5" />

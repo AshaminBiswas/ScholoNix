@@ -395,11 +395,11 @@ export function AdmissionsWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1 text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]"
+              className="flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]"
             >
               <Link
                 href={buildSchoolRoute(school.slug)}
-                className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 <Home className="h-3 w-3" aria-hidden="true" />
                 <span>Home</span>
@@ -408,12 +408,12 @@ export function AdmissionsWorkspace({
               <button
                 type="button"
                 onClick={() => handleTabSelect("overview")}
-                className="hover:text-[#663CF6] cursor-pointer dark:hover:text-[#C4B5FD]"
+                className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#C4B5FD]"
               >
                 Admissions
               </button>
               <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {TAB_BREADCRUMB_LABELS[activeTab]}
               </span>
             </nav>
@@ -422,10 +422,10 @@ export function AdmissionsWorkspace({
           {activeTab !== "enquiries" && (
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Student Information System
                 </h1>
               </div>
@@ -438,14 +438,14 @@ export function AdmissionsWorkspace({
                         <button
                           type="button"
                           onClick={() => setArchiveDirectAdmitOpen(true)}
-                          className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
+                          className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
                         >
                           + Admit Student
                         </button>
                         <button
                           type="button"
                           onClick={() => setArchiveImportOpen(true)}
-                          className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] transition cursor-pointer dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+                          className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] transition cursor-pointer dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
                         >
                           Import Admitted List
                         </button>
@@ -463,7 +463,7 @@ export function AdmissionsWorkspace({
                             school.slug,
                           )}&academicYear=${encodeURIComponent(academicYearParam)}`;
                         }}
-                        className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] transition cursor-pointer dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+                        className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] transition cursor-pointer dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
                       >
                         Download Report
                       </button>

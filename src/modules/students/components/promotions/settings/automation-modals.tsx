@@ -5,7 +5,7 @@ import { CheckCircle2, Play, Plus, Sparkles, X, Zap } from "lucide-react";
 import type { PromotionAutomationRuleItem } from "@/modules/students/promotion-types";
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 interface AutomationSimulationResult {
   dryRun: boolean;
@@ -92,17 +92,17 @@ export function RunAutomationWorkflowModal({
       aria-modal="true"
       aria-label="Run Promotion Automation Workflow"
     >
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
-        <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-3 dark:border-[#272B4D]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <span className="h-8 w-8 rounded-xl bg-[#EDE7FF] text-[#663CF6] flex items-center justify-center dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+            <span className="h-8 w-8 rounded-xl bg-[#F6F2FF] text-[#7A38E5] flex items-center justify-center dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Zap className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Run Promotion Automation Pipeline
               </h3>
-              <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                 5-step evaluation across all active class rules, marks &amp; attendance thresholds.
               </p>
             </div>
@@ -110,7 +110,7 @@ export function RunAutomationWorkflowModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -118,13 +118,13 @@ export function RunAutomationWorkflowModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Source Academic Year
             </span>
             <input type="text" readOnly value={academicYear} className={`${INPUT_CLS} opacity-80`} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
               Target Academic Year
             </span>
             <input
@@ -146,16 +146,16 @@ export function RunAutomationWorkflowModal({
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
               {[
-                { label: "Evaluated", val: preview.evaluatedCount, cls: "text-[#08093B] dark:text-[#F3F5FF]" },
+                { label: "Evaluated", val: preview.evaluatedCount, cls: "text-[#0F172A] dark:text-[#F8FAFC]" },
                 { label: "Will Promote", val: preview.promotedCount, cls: "text-emerald-600 dark:text-emerald-300" },
                 { label: "Alumni", val: preview.alumniCount, cls: "text-indigo-600 dark:text-indigo-300" },
                 { label: "Held / Retained", val: preview.retainedCount + preview.flaggedCount, cls: "text-amber-600 dark:text-amber-300" },
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10132A]"
+                  className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
-                  <p className="text-[10px] font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     {stat.label}
                   </p>
                   <p className={`text-lg font-black ${stat.cls}`}>{stat.val}</p>
@@ -164,21 +164,21 @@ export function RunAutomationWorkflowModal({
             </div>
 
             {preview.classBreakdown.length > 0 && (
-              <div className="max-h-44 overflow-y-auto rounded-xl border border-[#EAEEFA] dark:border-[#272B4D]">
+              <div className="max-h-44 overflow-y-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#EAEEFA] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:bg-[#10132A]">
+                    <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222]">
                       <th className="py-2 px-3">From Class</th>
                       <th className="py-2 px-3">To Class</th>
                       <th className="py-2 px-3 text-right">Promote</th>
                       <th className="py-2 px-3 text-right">Retain</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                     {preview.classBreakdown.map((c) => (
                       <tr key={c.fromGrade}>
                         <td className="py-1.5 px-3 font-bold">{c.fromGrade}</td>
-                        <td className="py-1.5 px-3 text-[#4F27E8] dark:text-[#C4B5FD]">
+                        <td className="py-1.5 px-3 text-[#4666E5] dark:text-[#C4B5FD]">
                           {c.toGrade}
                         </td>
                         <td className="py-1.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-300">
@@ -196,12 +196,12 @@ export function RunAutomationWorkflowModal({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#EAEEFA] dark:border-[#272B4D]">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B]">
           <button
             type="button"
             disabled={running}
             onClick={() => void invokeAutomation(true)}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3.5 text-xs font-bold text-[#4F27E8] hover:bg-[#EDE7FF] disabled:opacity-50 cursor-pointer dark:border-[#4C3D99] dark:bg-[#10132A] dark:text-[#DDD6FE]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-3.5 text-xs font-bold text-[#4666E5] hover:bg-[#F6F2FF] disabled:opacity-50 cursor-pointer dark:border-[#4C3D99] dark:bg-[#0B1222] dark:text-[#E4D8FD]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{running ? "Simulating..." : "Simulate Dry-Run"}</span>
@@ -210,7 +210,7 @@ export function RunAutomationWorkflowModal({
             type="button"
             disabled={running}
             onClick={() => void invokeAutomation(false)}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             {running ? <CheckCircle2 className="h-3.5 w-3.5 animate-pulse" /> : <Play className="h-3.5 w-3.5" />}
             <span>{running ? "Executing..." : "Execute Automation Workflow"}</span>
@@ -244,16 +244,16 @@ export function AddAutomationRuleModal({
       aria-modal="true"
       aria-label="Add Automation Rule"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#2E345E] dark:bg-[#141731]">
+      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <Plus className="h-4 w-4 text-[#663CF6]" />
+          <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Plus className="h-4 w-4 text-[#7A38E5]" />
             <span>Add Automation Rule</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#76799C] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#9DA6CC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F3F5FD] cursor-pointer dark:text-[#94A3B8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -261,7 +261,7 @@ export function AddAutomationRuleModal({
 
         <div className="space-y-3 text-xs">
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Rule Name</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Rule Name</span>
             <input
               type="text"
               value={name}
@@ -271,7 +271,7 @@ export function AddAutomationRuleModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Condition</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Condition</span>
             <input
               type="text"
               value={condition}
@@ -280,7 +280,7 @@ export function AddAutomationRuleModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Action</span>
+            <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Action</span>
             <select
               value={action}
               onChange={(e) => setAction(e.target.value)}
@@ -296,7 +296,7 @@ export function AddAutomationRuleModal({
               type="checkbox"
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
-              className="h-4 w-4 accent-[#663CF6]"
+              className="h-4 w-4 accent-[#7A38E5]"
             />
             <span>Active</span>
           </label>
@@ -306,7 +306,7 @@ export function AddAutomationRuleModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl border border-[#D9DEF2] px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:text-[#B4BDD9]"
+            className="h-9 rounded-xl border border-[#E2E8F0] px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
           >
             Cancel
           </button>
@@ -317,7 +317,7 @@ export function AddAutomationRuleModal({
               onAdd({ name: name.trim(), condition: condition.trim(), action, active });
               onClose();
             }}
-            className="h-9 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+            className="h-9 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
           >
             Add Rule
           </button>

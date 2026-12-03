@@ -162,7 +162,7 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
     // Initially Professional is selected with thick border class
     const proCard = page.locator('div:has(> div > h3:has-text("Professional"))').first();
     await expect(proCard).toHaveClass(/border-\[3\.5px\]/);
-    await expect(proCard).toHaveClass(/border-\[#663CF6\]/);
+    await expect(proCard).toHaveClass(/border-\[#7A38E5\]/);
 
     // Click Essential card
     const essentialCard = page.locator('div:has(> div > h3:has-text("Essential"))').first();
@@ -170,7 +170,7 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
 
     // Essential now has thick border
     await expect(essentialCard).toHaveClass(/border-\[3\.5px\]/);
-    await expect(essentialCard).toHaveClass(/border-\[#663CF6\]/);
+    await expect(essentialCard).toHaveClass(/border-\[#7A38E5\]/);
 
     // Click Enterprise card
     const enterpriseCard = page.locator('div:has(> div > h3:has-text("Enterprise"))').first();
@@ -178,7 +178,7 @@ test.describe("Pricing Page Visual & Interactive Features", () => {
 
     // Enterprise now has thick border
     await expect(enterpriseCard).toHaveClass(/border-\[3\.5px\]/);
-    await expect(enterpriseCard).toHaveClass(/border-\[#663CF6\]/);
+    await expect(enterpriseCard).toHaveClass(/border-\[#7A38E5\]/);
   });
 
   test("pricing page mobile responsiveness test at 390px viewport", async ({ page }) => {

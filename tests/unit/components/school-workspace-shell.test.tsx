@@ -340,7 +340,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     const dashboardLink = screen.getByRole("link", { name: "Dashboard" });
     expect(dashboardLink.className).toContain("bg-gradient-to-r");
-    expect(dashboardLink.className).toContain("from-[#7C3AED]");
+    expect(dashboardLink.className).toContain("from-[#7A38E5]");
 
     const { container: cardWrap } = render(
       <div>
@@ -357,7 +357,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     const sharedCard = screen.getByTestId("shared-card");
     expect(sharedCard.className).toContain("bg-gradient-to-br");
     expect(sharedCard.className).toContain("backdrop-blur-md");
-    expect(sharedCard.className).toContain("dark:from-[#141731]/95");
+    expect(sharedCard.className).toContain("dark:from-[#0F172A]/95");
 
     const kpiCard = cardWrap.querySelectorAll("div > div")[1] as HTMLElement;
     expect(kpiCard.className).toContain("backdrop-blur-md");

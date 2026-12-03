@@ -562,12 +562,12 @@ export function SchoolAcademicsHubClient({
           (activeModule === "students" && !studentsLoaded) ||
           (activeModule === "parents" && !parentsLoaded)) &&
         (activeError && loadingMod !== activeModule ? (
-          <div className="mx-auto max-w-lg rounded-[20px] border border-rose-200 bg-white p-6 text-center shadow-xs space-y-3 dark:border-rose-800/60 dark:bg-[#141731]">
-            <p className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">{activeError}</p>
+          <div className="mx-auto max-w-lg rounded-[20px] border border-rose-200 bg-white p-6 text-center shadow-xs space-y-3 dark:border-rose-800/60 dark:bg-[#0F172A]">
+            <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeError}</p>
             <button
               type="button"
               onClick={() => void ensureModuleLoaded(activeModule, true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry
@@ -596,15 +596,15 @@ function AcademicsContentSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85"
+            className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
           >
-            <Skeleton className="h-9 w-9 rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A]" />
+            <Skeleton className="h-9 w-9 rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538]" />
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-6 w-16" />
           </div>
         ))}
       </div>
-      <div className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-10 w-full rounded-xl" />
         <Skeleton className="h-10 w-full rounded-xl" />
@@ -624,12 +624,12 @@ function RestrictedModuleCard({
   schoolName: string;
 }) {
   return (
-    <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#141731]">
+    <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
         <ShieldAlert className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">{title}</h1>
-      <p className="text-xs text-[#4D5072] leading-relaxed dark:text-[#9DA6CC]">
+      <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{title}</h1>
+      <p className="text-xs text-[#475569] leading-relaxed dark:text-[#94A3B8]">
         Your current role ({roleLabel}) does not have permission to view this section for {schoolName}.
       </p>
     </div>

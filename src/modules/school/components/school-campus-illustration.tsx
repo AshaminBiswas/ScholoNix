@@ -10,7 +10,7 @@ export function SchoolCampusIllustration({ schoolName, className = "" }: CampusI
 
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-[20px] border border-[#CAD0EB]/70 bg-gradient-to-b from-[#F0F5FE] via-[#E6F0FA] to-[#DFEDF9] p-3 shadow-xs dark:border-[#2C335E] dark:bg-gradient-to-b dark:from-[#121B38] dark:via-[#161B38] dark:to-[#11152D] ${className}`}
+      className={`relative flex items-center justify-center overflow-hidden rounded-[20px] border border-[#CBD5E1]/70 bg-gradient-to-b from-[#F0F5FE] via-[#E6F0FA] to-[#DFEDF9] p-3 shadow-xs dark:border-[#2C335E] dark:bg-gradient-to-b dark:from-[#121B38] dark:via-[#161B38] dark:to-[#11152D] ${className}`}
     >
       {/* Background Soft Sky & Glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/80 via-transparent to-transparent pointer-events-none dark:from-[#3B2A7A]/35" />
@@ -23,7 +23,7 @@ export function SchoolCampusIllustration({ schoolName, className = "" }: CampusI
       >
         <defs>
           <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.6" />
+            <stop offset="0%" stopColor="#EFFAFF" stopOpacity="0.6" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.2" />
           </linearGradient>
           <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
@@ -39,7 +39,7 @@ export function SchoolCampusIllustration({ schoolName, className = "" }: CampusI
             <stop offset="100%" stopColor="#22C55E" />
           </linearGradient>
           <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#BAE6FD" />
+            <stop offset="0%" stopColor="#CBEBFA" />
             <stop offset="100%" stopColor="#7DD3FC" />
           </linearGradient>
         </defs>

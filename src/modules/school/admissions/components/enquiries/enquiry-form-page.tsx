@@ -193,23 +193,23 @@ export function EnquiryFormPage({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {mode === "edit" ? `Edit Enquiry (${initialEnquiry?.enquiryCode})` : "Create Enquiry"}
           </h2>
-          <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Add a new admission enquiry and capture prospect details.
           </p>
         </div>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl border border-[#D6DBF0] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] hover:bg-[#F5F7FD] dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+          className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
         >
           &larr; Back to Enquiry List
         </button>
       </div>
 
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#6366F1] p-5 text-white shadow-sm">
+      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
         <h3 className="text-base font-extrabold">
           {mode === "edit" ? "Update Enquiry Profile" : "New Enquiry"}
         </h3>
@@ -229,30 +229,30 @@ export function EnquiryFormPage({
 
       {/* Row 1: Enquiry Information + Enquiry Status */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-8 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-8 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Information
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Enquiry Date <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
                 value={enquiryDate}
                 onChange={(e) => setEnquiryDate(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Academic Year <span className="text-rose-500">*</span>
               </label>
               <select
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {availableAcademicYears.map((ay) => (
                   <option key={ay} value={ay}>
@@ -262,13 +262,13 @@ export function EnquiryFormPage({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Source <span className="text-rose-500">*</span>
               </label>
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {activeSources.map((s) => (
                   <option key={s.id} value={s.name}>
@@ -278,13 +278,13 @@ export function EnquiryFormPage({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Enquiry Type <span className="text-rose-500">*</span>
               </label>
               <select
                 value={enquiryType}
                 onChange={(e) => setEnquiryType(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {ENQUIRY_TYPE_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -296,18 +296,18 @@ export function EnquiryFormPage({
           </div>
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Status
           </h4>
           <div>
-            <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+            <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
               Status <span className="text-rose-500">*</span>
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as AdmissionEnquiryStatusType)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="NEW">Open</option>
               <option value="CONTACTED">Contacted</option>
@@ -316,20 +316,20 @@ export function EnquiryFormPage({
               <option value="CLOSED">Closed</option>
             </select>
           </div>
-          <div className="rounded-xl border border-[#E5E9F8] bg-[#F5F7FD] p-3 text-[11px] text-[#4D5072] dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#9DA6CC]">
+          <div className="rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] p-3 text-[11px] text-[#475569] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#94A3B8]">
             You can update the status and schedule follow-ups after creating the enquiry.
           </div>
         </section>
       </div>
 
       {/* Row 2: Student Details */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-        <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Student Details
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+            <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
               Student Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -337,29 +337,29 @@ export function EnquiryFormPage({
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               placeholder="Enter student name"
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+            <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
               Date of Birth
             </label>
             <input
               type="date"
               value={studentDob}
               onChange={(e) => setStudentDob(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             />
           </div>
           <div>
-            <span className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1.5">
+            <span className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1.5">
               Gender <span className="text-rose-500">*</span>
             </span>
             <div className="flex items-center gap-5 py-1.5">
               {(["Male", "Female", "Other"] as const).map((g) => (
                 <label
                   key={g}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[#1B1D45] dark:text-[#DCE1F9] cursor-pointer"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-[#1E293B] dark:text-[#E2E8F0] cursor-pointer"
                 >
                   <input
                     type="radio"
@@ -367,7 +367,7 @@ export function EnquiryFormPage({
                     value={g}
                     checked={studentGender === g}
                     onChange={() => setStudentGender(g)}
-                    className="accent-[#7C3AED]"
+                    className="accent-[#7A38E5]"
                   />
                   {g}
                 </label>
@@ -375,13 +375,13 @@ export function EnquiryFormPage({
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+            <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
               Grade Interested <span className="text-rose-500">*</span>
             </label>
             <select
               value={gradeApplied}
               onChange={(e) => setGradeApplied(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="">Select grade</option>
               {availableGrades.map((g) => (
@@ -396,13 +396,13 @@ export function EnquiryFormPage({
 
       {/* Row 3: Parent/Enquirer + Address */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Parent / Enquirer Details
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Parent / Enquirer Name <span className="text-rose-500">*</span>
               </label>
               <input
@@ -410,17 +410,17 @@ export function EnquiryFormPage({
                 value={guardianName}
                 onChange={(e) => setGuardianName(e.target.value)}
                 placeholder="Enter parent / enquirer name"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Relation with Student <span className="text-rose-500">*</span>
               </label>
               <select
                 value={guardianRelation}
                 onChange={(e) => setGuardianRelation(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 {RELATION_OPTIONS.map((r) => (
                   <option key={r} value={r}>
@@ -430,7 +430,7 @@ export function EnquiryFormPage({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Phone Number <span className="text-rose-500">*</span>
               </label>
               <input
@@ -438,11 +438,11 @@ export function EnquiryFormPage({
                 value={guardianPhone}
                 onChange={(e) => setGuardianPhone(e.target.value)}
                 placeholder="Enter phone number"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Email Address
               </label>
               <input
@@ -450,17 +450,17 @@ export function EnquiryFormPage({
                 value={guardianEmail}
                 onChange={(e) => setGuardianEmail(e.target.value)}
                 placeholder="Enter email address"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Address</h4>
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Address</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Address Line 1
               </label>
               <input
@@ -468,11 +468,11 @@ export function EnquiryFormPage({
                 value={addressLine1}
                 onChange={(e) => setAddressLine1(e.target.value)}
                 placeholder="Enter house / street / area"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 Address Line 2
               </label>
               <input
@@ -480,11 +480,11 @@ export function EnquiryFormPage({
                 value={addressLine2}
                 onChange={(e) => setAddressLine2(e.target.value)}
                 placeholder="Enter landmark (optional)"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 City
               </label>
               <input
@@ -492,17 +492,17 @@ export function EnquiryFormPage({
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Enter city"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 State
               </label>
               <select
                 value={state}
                 onChange={(e) => setState(e.target.value)}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               >
                 <option value="">Select state</option>
                 {INDIAN_STATES.map((st) => (
@@ -513,7 +513,7 @@ export function EnquiryFormPage({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                 PIN Code
               </label>
               <input
@@ -521,7 +521,7 @@ export function EnquiryFormPage({
                 value={pinCode}
                 onChange={(e) => setPinCode(e.target.value)}
                 placeholder="Enter PIN code"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
             </div>
           </div>
@@ -530,11 +530,11 @@ export function EnquiryFormPage({
 
       {/* Row 4: Enquiry Details + Follow-up Plan */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-2 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Details
           </h4>
-          <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+          <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
             Enquiry / Requirements
           </label>
           <textarea
@@ -543,24 +543,24 @@ export function EnquiryFormPage({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Enter enquiry details, questions, or specific requirements (e.g., admission process, fees, transport, facilities, etc.)"
-            className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+            className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
           />
-          <div className="text-right text-[10px] text-[#76799C] dark:text-[#8A94B8]">
+          <div className="text-right text-[10px] text-[#64748B] dark:text-[#8A94B8]">
             {notes.length} / 500
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-3 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Follow-up Plan &amp; Assignment
           </h4>
           {mode === "create" && (
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0] cursor-pointer">
               <input
                 type="checkbox"
                 checked={scheduleFollowUp}
                 onChange={(e) => setScheduleFollowUp(e.target.checked)}
-                className="accent-[#7C3AED]"
+                className="accent-[#7A38E5]"
               />
               Schedule a follow-up for this enquiry
             </label>
@@ -568,24 +568,24 @@ export function EnquiryFormPage({
           {scheduleFollowUp && mode === "create" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Follow-up Date
                 </label>
                 <input
                   type="date"
                   value={followUpDate}
                   onChange={(e) => setFollowUpDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
                   Follow-up Time
                 </label>
                 <select
                   value={followUpTime}
                   onChange={(e) => setFollowUpTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
                 >
                   {FOLLOW_UP_TIME_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -597,13 +597,13 @@ export function EnquiryFormPage({
             </div>
           )}
           <div>
-            <label className="block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9] mb-1">
+            <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
               Assign To
             </label>
             <select
               value={assignToId}
               onChange={(e) => setAssignToId(e.target.value)}
-              className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs dark:border-[#313761] dark:bg-[#1A1F3D]"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
             >
               <option value="">Select staff member</option>
               {staffOptions.map((s) => (
@@ -617,9 +617,9 @@ export function EnquiryFormPage({
       </div>
 
       {/* Additional Information (Optional) */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-        <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
-          Additional Information <span className="font-medium text-xs text-[#76799C]">(Optional)</span>
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
+          Additional Information <span className="font-medium text-xs text-[#64748B]">(Optional)</span>
         </h4>
         <div className="flex flex-wrap items-center gap-6">
           {[
@@ -642,13 +642,13 @@ export function EnquiryFormPage({
           ].map((opt) => (
             <label
               key={opt.label}
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#1B1D45] dark:text-[#DCE1F9] cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[#1E293B] dark:text-[#E2E8F0] cursor-pointer"
             >
               <input
                 type="checkbox"
                 checked={opt.checked}
                 onChange={(e) => opt.toggle(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#7C3AED]"
+                className="h-4 w-4 rounded accent-[#7A38E5]"
               />
               {opt.label}
             </label>
@@ -661,7 +661,7 @@ export function EnquiryFormPage({
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-xl border border-[#D6DBF0] bg-white px-5 py-2.5 text-xs font-bold text-[#1B1D45] hover:bg-[#F5F7FD] dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+          className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
         >
           Clear
         </button>
@@ -669,7 +669,7 @@ export function EnquiryFormPage({
           type="button"
           disabled={submitting}
           onClick={() => void submitForm(true)}
-          className="rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-5 py-2.5 text-xs font-bold text-[#1B1D45] hover:bg-[#EAEFF9] disabled:opacity-50 dark:border-[#313761] dark:bg-[#1A1F3D] dark:text-[#DCE1F9]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-5 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#EAEFF9] disabled:opacity-50 dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
         >
           Save as Draft
         </button>
@@ -677,7 +677,7 @@ export function EnquiryFormPage({
           type="button"
           disabled={submitting}
           onClick={() => void submitForm(false)}
-          className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
         >
           {submitting
             ? "Saving..."

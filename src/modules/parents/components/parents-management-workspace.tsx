@@ -42,7 +42,7 @@ import {
 } from "./parent-modals";
 
 const CONTROL_INPUT =
-  "rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA] dark:focus:border-[#8B5CF6]";
+  "rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
 
 export function ParentsManagementWorkspace({
   mode = "school",
@@ -293,9 +293,9 @@ export function ParentsManagementWorkspace({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             Home &gt; Parents &amp; Guardians &gt;{" "}
-            <span className="text-[#663CF6] dark:text-[#C4B5FD]">
+            <span className="text-[#7A38E5] dark:text-[#C4B5FD]">
               {section === "directory"
                 ? "Guardian Directory"
                 : section === "portal"
@@ -303,10 +303,10 @@ export function ParentsManagementWorkspace({
                   : "Communications"}
             </span>
           </p>
-          <h1 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h1 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Parents &amp; Guardians
           </h1>
-          <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
             Manage family contacts, sibling households, pickup authorization, and Parent Portal access.
           </p>
         </div>
@@ -330,8 +330,8 @@ export function ParentsManagementWorkspace({
               onClick={() => switchSection(tab.id)}
               className={`inline-flex items-center gap-2 rounded-[14px] px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] text-white shadow-md"
-                  : "border border-[#D6DBF0] bg-white/90 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#B4BDD9]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-md"
+                  : "border border-[#E2E8F0] bg-white/90 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -394,7 +394,7 @@ export function ParentsManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   type="search"
                   value={filters.search ?? ""}
@@ -457,7 +457,7 @@ export function ParentsManagementWorkspace({
                 <option value="SUSPENDED">Suspended</option>
               </select>
 
-              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] cursor-pointer dark:text-[#B4BDD9]">
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
                 <input
                   type="checkbox"
                   checked={Boolean(filters.multiChildOnly)}
@@ -468,15 +468,15 @@ export function ParentsManagementWorkspace({
                       page: 1,
                     }))
                   }
-                  className="rounded accent-[#663CF6]"
+                  className="rounded accent-[#7A38E5]"
                 />
                 <span>Multi-Child Siblings</span>
               </label>
             </div>
 
             {selectedIds.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDD6FE] bg-[#FAF8FE] px-3.5 py-2 dark:border-[#2C285A] dark:bg-[#191638]">
-                <span className="text-xs font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-2 dark:border-[#2C285A] dark:bg-[#191638]">
+                <span className="text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {selectedIds.length} guardian(s) selected
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -484,7 +484,7 @@ export function ParentsManagementWorkspace({
                     <button
                       type="button"
                       onClick={() => handlePortalAction(selectedIds, "INVITE")}
-                      className="rounded-lg bg-[#663CF6] px-3 py-1 text-[11px] font-bold text-white cursor-pointer"
+                      className="rounded-lg bg-[#7A38E5] px-3 py-1 text-[11px] font-bold text-white cursor-pointer"
                     >
                       Send Portal Invites
                     </button>
@@ -495,7 +495,7 @@ export function ParentsManagementWorkspace({
                       onClick={() =>
                         setCommTargets(snapshot.guardians.filter((g) => selectedIds.includes(g.id)))
                       }
-                      className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1 text-[11px] font-bold text-[#1B1D45] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       Message Selected
                     </button>
@@ -505,9 +505,9 @@ export function ParentsManagementWorkspace({
             )}
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-2xl border border-[#DFE3F5] dark:border-[#272B4D]">
+            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <tr>
                     <th className="px-3 py-2.5 w-8">
                       <input
@@ -524,7 +524,7 @@ export function ParentsManagementWorkspace({
                             setSelectedIds([]);
                           }
                         }}
-                        className="rounded accent-[#663CF6]"
+                        className="rounded accent-[#7A38E5]"
                       />
                     </th>
                     <th className="px-3 py-2.5">Guardian</th>
@@ -535,10 +535,10 @@ export function ParentsManagementWorkspace({
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {pagedGuardians.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-[#76799C] dark:text-[#9DA6CC]">
+                      <td colSpan={7} className="px-4 py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
                         No guardians match the selected filters.
                       </td>
                     </tr>
@@ -551,7 +551,7 @@ export function ParentsManagementWorkspace({
                       return (
                         <tr
                           key={g.id}
-                          className="hover:bg-[#FAF8FE]/70 dark:hover:bg-[#191D3D]/60 transition"
+                          className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#162036]/60 transition"
                         >
                           <td className="px-3 py-2.5">
                             <input
@@ -565,34 +565,34 @@ export function ParentsManagementWorkspace({
                                     : prev.filter((id) => id !== g.id),
                                 );
                               }}
-                              className="rounded accent-[#663CF6]"
+                              className="rounded accent-[#7A38E5]"
                             />
                           </td>
                           <td className="px-3 py-2.5">
                             <button
                               type="button"
                               onClick={() => switchSection("profile", g.id)}
-                              className="text-left font-black text-[#08093B] hover:text-[#663CF6] cursor-pointer dark:text-[#F3F5FF] dark:hover:text-[#C4B5FD]"
+                              className="text-left font-black text-[#0F172A] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
                             >
                               {g.fullName}
                             </button>
                             {g.occupation && (
-                              <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                              <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                 {g.occupation}
                               </p>
                             )}
                           </td>
                           <td className="px-3 py-2.5">
-                            <p className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                            <p className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                               {g.phone}
                             </p>
-                            <p className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               {g.email || "—"}
                             </p>
                           </td>
                           <td className="px-3 py-2.5">
                             {activeWards.length === 0 ? (
-                              <span className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                              <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                                 Unlinked
                               </span>
                             ) : (
@@ -601,7 +601,7 @@ export function ParentsManagementWorkspace({
                                   <Link
                                     key={w.linkId}
                                     href={`/${encodeURIComponent(snapshot.schoolSlug)}/students/profile/${encodeURIComponent(w.studentId)}`}
-                                    className="inline-flex items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#FAF8FE] px-2 py-0.5 text-[10px] font-bold text-[#663CF6] hover:bg-[#EDE7FF] dark:border-[#342B63] dark:bg-[#1D183D] dark:text-[#CBB8FF]"
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#E4D8FD] bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] hover:bg-[#F6F2FF] dark:border-[#342B63] dark:bg-[#1D183D] dark:text-[#D8C8FE]"
                                   >
                                     <span>{w.studentName}</span>
                                     <span className="opacity-75">({w.currentGrade})</span>
@@ -634,10 +634,10 @@ export function ParentsManagementWorkspace({
                                 g.portalStatus === "ACTIVE"
                                   ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                                   : g.portalStatus === "INVITED"
-                                    ? "bg-violet-50 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                                    ? "bg-violet-50 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                                     : g.portalStatus === "SUSPENDED"
                                       ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                      : "bg-slate-100 text-slate-600 dark:bg-[#1B1F3F] dark:text-[#9DA6CC]"
+                                      : "bg-slate-100 text-slate-600 dark:bg-[#162036] dark:text-[#94A3B8]"
                               }`}
                             >
                               {g.portalStatus.replace("_", " ")}
@@ -648,7 +648,7 @@ export function ParentsManagementWorkspace({
                               <button
                                 type="button"
                                 onClick={() => switchSection("profile", g.id)}
-                                className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                                className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                                 title="View Guardian 360°"
                               >
                                 <Eye className="h-3.5 w-3.5" />
@@ -657,7 +657,7 @@ export function ParentsManagementWorkspace({
                                 <button
                                   type="button"
                                   onClick={() => setEditingGuardian(g)}
-                                  className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                                   title="Edit Guardian"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export function ParentsManagementWorkspace({
                                 <button
                                   type="button"
                                   onClick={() => setLinkingGuardian(g)}
-                                  className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                                   title="Link Ward"
                                 >
                                   <Link2 className="h-3.5 w-3.5" />
@@ -677,7 +677,7 @@ export function ParentsManagementWorkspace({
                                 <button
                                   type="button"
                                   onClick={() => setCommTargets([g])}
-                                  className="rounded-lg border border-[#D6DBF0] bg-white p-1.5 text-[#4D5072] hover:text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                                   title="Send Message"
                                 >
                                   <MessageSquare className="h-3.5 w-3.5" />
@@ -694,7 +694,7 @@ export function ParentsManagementWorkspace({
             </div>
 
             {/* Pagination */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
               <span>
                 Showing {pagedGuardians.length} of {filteredGuardians.length} guardians
               </span>
@@ -703,7 +703,7 @@ export function ParentsManagementWorkspace({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setFilters((p) => ({ ...p, page: safePage - 1 }))}
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#313761] dark:bg-[#10142C]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222]"
                 >
                   Prev
                 </button>
@@ -714,7 +714,7 @@ export function ParentsManagementWorkspace({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setFilters((p) => ({ ...p, page: safePage + 1 }))}
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#313761] dark:bg-[#10142C]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222]"
                 >
                   Next
                 </button>
@@ -729,10 +729,10 @@ export function ParentsManagementWorkspace({
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Parent Portal Onboarding &amp; Channel Consents
               </h2>
-              <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Provision school-scoped Parent Portal accounts and audit SMS/WhatsApp/Media consents.
               </p>
             </div>
@@ -750,7 +750,7 @@ export function ParentsManagementWorkspace({
                       "INVITE",
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] cursor-pointer disabled:opacity-60"
                 >
                   <UserCheck className="h-3.5 w-3.5" />
                   <span>Invite All Uninvited Guardians</span>
@@ -759,9 +759,9 @@ export function ParentsManagementWorkspace({
             )}
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-extrabold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th className="px-3 py-2.5">Guardian</th>
                   <th className="px-3 py-2.5">Portal Status</th>
@@ -770,12 +770,12 @@ export function ParentsManagementWorkspace({
                   <th className="px-3 py-2.5 text-right">Portal Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {snapshot.guardians.map((g) => (
                   <tr key={g.id}>
-                    <td className="px-3 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {g.fullName}
-                      <p className="text-[10px] font-normal text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="text-[10px] font-normal text-[#64748B] dark:text-[#94A3B8]">
                         {g.phone}
                       </p>
                     </td>
@@ -783,7 +783,7 @@ export function ParentsManagementWorkspace({
                     <td className="px-3 py-2.5">
                       <div className="flex flex-wrap gap-1 text-[10px] font-bold">
                         {g.communicationPrefs.sms && (
-                          <span className="rounded bg-[#EDE7FF] px-1.5 py-0.5 text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="rounded bg-[#F6F2FF] px-1.5 py-0.5 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             SMS
                           </span>
                         )}
@@ -810,7 +810,7 @@ export function ParentsManagementWorkspace({
                           <CheckCircle2 className="h-3.5 w-3.5" /> Granted
                         </span>
                       ) : (
-                        <span className="text-[#76799C] dark:text-[#9DA6CC]">Opted Out</span>
+                        <span className="text-[#64748B] dark:text-[#94A3B8]">Opted Out</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5 text-right">
@@ -819,7 +819,7 @@ export function ParentsManagementWorkspace({
                           <button
                             type="button"
                             onClick={() => handlePortalAction([g.id], "INVITE")}
-                            className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] cursor-pointer dark:border-[#313761] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
                           >
                             Invite
                           </button>
@@ -846,10 +846,10 @@ export function ParentsManagementWorkspace({
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Guardian Communication Center
               </h2>
-              <p className="text-xs text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Broadcast notices or follow up with guardians across SMS, Email, WhatsApp, and Portal App.
               </p>
             </div>
@@ -857,7 +857,7 @@ export function ParentsManagementWorkspace({
               <button
                 type="button"
                 onClick={() => setCommTargets(snapshot.guardians.slice(0, 50))}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#5B35F5] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Broadcast to Active Guardians</span>
@@ -866,7 +866,7 @@ export function ParentsManagementWorkspace({
           </div>
 
           {snapshot.communications.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CAD0EB] p-8 text-center text-xs text-[#76799C] dark:border-[#313761] dark:text-[#9DA6CC]">
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               No guardian communications logged yet.
             </div>
           ) : (
@@ -874,17 +874,17 @@ export function ParentsManagementWorkspace({
               {snapshot.communications.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE]/70 p-3.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF]/70 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       To: {c.recipientName} · [{c.channel}] {c.subject || "Notice"}
                     </span>
-                    <span className="text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                       {new Date(c.createdAt).toLocaleString()} · {c.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#4D5072] dark:text-[#B4BDD9]">{c.body}</p>
+                  <p className="mt-1 text-[#475569] dark:text-[#94A3B8]">{c.body}</p>
                 </div>
               ))}
             </div>

@@ -44,17 +44,17 @@ function FaqsHeroIllustration() {
   return (
     <div className="relative mx-auto flex w-full max-w-lg items-center justify-center p-4">
       {/* Soft ambient background glow */}
-      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#C4B5FD]/45 dark:from-[#663CF6]/25 to-[#93C5FD]/40 dark:to-[#0284C7]/25 blur-2xl filter" />
+      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#C4B5FD]/45 dark:from-[#7A38E5]/25 to-[#93C5FD]/40 dark:to-[#1FA2FF]/25 blur-2xl filter" />
 
       {/* Floating Sparkle / Status badges */}
-      <div className="absolute -top-3 left-6 z-20 flex animate-bounce items-center gap-1.5 rounded-full border border-[#D4C4FE]/80 dark:border-[#42357D]/90 bg-white/95 dark:bg-[#141731]/95 px-3 py-1 shadow-md shadow-[#663CF6]/10 backdrop-blur-md">
-        <Sparkles className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#B99BFF]" />
-        <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Instant Answers</span>
+      <div className="absolute -top-3 left-6 z-20 flex animate-bounce items-center gap-1.5 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-white/95 dark:bg-[#0F172A]/95 px-3 py-1 shadow-md shadow-[#7A38E5]/10 backdrop-blur-md">
+        <Sparkles className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#B99BFF]" />
+        <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Instant Answers</span>
       </div>
 
-      <div className="absolute -bottom-2 right-4 z-20 flex items-center gap-1.5 rounded-full border border-[#BAE6FD] dark:border-[#1E4670] bg-white/95 dark:bg-[#141731]/95 px-3 py-1 shadow-md shadow-[#0284C7]/10 backdrop-blur-md">
-        <CheckCircle2 className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#56C2FF]" />
-        <span className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Verified Platform Info</span>
+      <div className="absolute -bottom-2 right-4 z-20 flex items-center gap-1.5 rounded-full border border-[#CBEBFA] dark:border-[#164E63] bg-white/95 dark:bg-[#0F172A]/95 px-3 py-1 shadow-md shadow-[#1FA2FF]/10 backdrop-blur-md">
+        <CheckCircle2 className="h-3.5 w-3.5 text-[#1FA2FF] dark:text-[#29D8F5]" />
+        <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Verified Platform Info</span>
       </div>
 
       <svg
@@ -66,30 +66,30 @@ function FaqsHeroIllustration() {
         <defs>
           <linearGradient id="laptopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#4F46E5" />
-            <stop offset="100%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#7A38E5" />
           </linearGradient>
           <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="100%" stopColor="#F8FAFC" />
           </linearGradient>
           <linearGradient id="bubbleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#8B5CF6" />
-            <stop offset="100%" stopColor="#663CF6" />
+            <stop offset="0%" stopColor="#1FA2FF" />
+            <stop offset="100%" stopColor="#7A38E5" />
           </linearGradient>
           <linearGradient id="bookBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#0284C7" />
+            <stop offset="0%" stopColor="#29D8F5" />
+            <stop offset="100%" stopColor="#1FA2FF" />
           </linearGradient>
           <linearGradient id="bookPurple" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#A78BFA" />
-            <stop offset="100%" stopColor="#7C3AED" />
+            <stop offset="0%" stopColor="#29D8F5" />
+            <stop offset="100%" stopColor="#7A38E5" />
           </linearGradient>
           <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#34D399" />
             <stop offset="100%" stopColor="#059669" />
           </linearGradient>
           <filter id="shadowFilter" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="0" dy="8" stdDeviation="12" floodColor="#663CF6" floodOpacity="0.25" />
+            <feDropShadow dx="0" dy="8" stdDeviation="12" floodColor="#7A38E5" floodOpacity="0.25" />
           </filter>
         </defs>
 
@@ -128,12 +128,12 @@ function FaqsHeroIllustration() {
         <g transform="translate(45, 235)">
           {/* Bottom Book (Cyan/Blue) */}
           <rect x="0" y="30" width="120" height="22" rx="4" fill="url(#bookBlue)" filter="url(#shadowFilter)" />
-          <rect x="2" y="33" width="114" height="4" rx="2" fill="#BAE6FD" opacity="0.6" />
-          <path d="M 0 30 Q 12 41 0 52" stroke="#0284C7" strokeWidth="2" fill="none" />
+          <rect x="2" y="33" width="114" height="4" rx="2" fill="#CBEBFA" opacity="0.6" />
+          <path d="M 0 30 Q 12 41 0 52" stroke="#1FA2FF" strokeWidth="2" fill="none" />
 
           {/* Middle Book (Purple) */}
           <rect x="10" y="12" width="110" height="20" rx="4" fill="url(#bookPurple)" />
-          <rect x="12" y="15" width="104" height="3" rx="1.5" fill="#DDD6FE" opacity="0.6" />
+          <rect x="12" y="15" width="104" height="3" rx="1.5" fill="#E4D8FD" opacity="0.6" />
 
           {/* Top Book (Soft Blue) */}
           <rect x="18" y="-4" width="95" height="18" rx="3" fill="#60A5FA" />
@@ -143,7 +143,7 @@ function FaqsHeroIllustration() {
         {/* Main Laptop Body (Center) */}
         <g transform="translate(105, 70)">
           {/* Laptop Base Stand / Shadow */}
-          <ellipse cx="155" cy="245" rx="170" ry="14" fill="#08093B" opacity="0.12" />
+          <ellipse cx="155" cy="245" rx="170" ry="14" fill="#0F172A" opacity="0.12" />
 
           {/* Laptop Lid / Outer Bezel */}
           <rect
@@ -172,12 +172,12 @@ function FaqsHeroIllustration() {
 
             {/* Mock Dashboard UI cards */}
             <rect x="4" y="20" width="90" height="45" rx="6" fill="#F1F5F9" />
-            <rect x="12" y="28" width="50" height="6" rx="3" fill="#663CF6" opacity="0.3" />
+            <rect x="12" y="28" width="50" height="6" rx="3" fill="#7A38E5" opacity="0.3" />
             <rect x="12" y="42" width="70" height="4" rx="2" fill="#CBD5E1" />
             <rect x="12" y="50" width="40" height="4" rx="2" fill="#E2E8F0" />
 
             <rect x="106" y="20" width="92" height="45" rx="6" fill="#F1F5F9" />
-            <rect x="114" y="28" width="50" height="6" rx="3" fill="#0284C7" opacity="0.3" />
+            <rect x="114" y="28" width="50" height="6" rx="3" fill="#1FA2FF" opacity="0.3" />
             <rect x="114" y="42" width="70" height="4" rx="2" fill="#CBD5E1" />
             <rect x="114" y="50" width="45" height="4" rx="2" fill="#E2E8F0" />
 
@@ -235,10 +235,10 @@ function FaqsHeroIllustration() {
 
         {/* Floating Sparkles & Soft Particles */}
         <g opacity="0.8">
-          <circle cx="210" cy="45" r="4" fill="#A78BFA" />
-          <circle cx="430" cy="110" r="3.5" fill="#38BDF8" />
+          <circle cx="210" cy="45" r="4" fill="#29D8F5" />
+          <circle cx="430" cy="110" r="3.5" fill="#29D8F5" />
           <circle cx="110" cy="120" r="3" fill="#FBBF24" />
-          <circle cx="390" cy="40" r="2.5" fill="#663CF6" />
+          <circle cx="390" cy="40" r="2.5" fill="#7A38E5" />
         </g>
       </svg>
     </div>
@@ -357,18 +357,18 @@ export function FaqsPage() {
   }, [filteredCategories]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1B1D45] dark:text-[#F3F5FF]">
+    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
       <AtmosphericBackground />
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-[100] flex animate-fade-in items-center gap-2 rounded-xl border border-[#D4C4FE] dark:border-[#42357D] bg-white dark:bg-[#141731] px-4 py-3 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-2xl shadow-[#663CF6]/20">
+        <div className="fixed top-20 right-6 z-[100] flex animate-fade-in items-center gap-2 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-white dark:bg-[#0F172A] px-4 py-3 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-2xl shadow-[#7A38E5]/20">
           <CheckCircle2 className="h-4 w-4 text-[#10B981] dark:text-[#34D399]" />
           <span>{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="ml-2 text-[#7C829E] dark:text-[#969CC2] hover:text-[#08093B] dark:hover:text-white"
+            className="ml-2 text-[#7C829E] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -378,20 +378,20 @@ export function FaqsPage() {
       {/* =========================================================================
           1. HEADER / NAVBAR
           ========================================================================= */}
-      <header className="sticky top-0 z-50 border-b border-[#E6EAF5]/80 dark:border-[#2A2F56]/90 bg-white/90 dark:bg-[#141731]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#E6EAF5]/80 dark:border-[#2A2F56]/90 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 text-xs font-bold text-[#4D5072] dark:text-[#B4B9DA] md:flex">
-            <Link href="/features" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+          <nav className="hidden items-center gap-7 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] md:flex">
+            <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
-            <Link href="/pricing" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/pricing" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Pricing
             </Link>
-            <Link href="/for-schools" className="transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+            <Link href="/for-schools" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               For Schools
             </Link>
             <ResourcesDropdown active={true} />
@@ -403,13 +403,13 @@ export function FaqsPage() {
             <div className="hidden items-center gap-3 md:flex">
             <Link
               href="/login"
-              className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-4 py-2 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-sm transition-all hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+              className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-sm transition-all hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#663CF6]/25 transition-all hover:opacity-95"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
             >
               Get Started Free
             </Link>
@@ -419,7 +419,7 @@ export function FaqsPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] text-[#08093B] dark:text-[#F3F5FF] md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] md:hidden"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -429,26 +429,26 @@ export function FaqsPage() {
 
         {/* Mobile Dropdown Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#141731] px-4 py-4 md:hidden animate-in slide-in-from-top-2 duration-200">
-            <nav className="flex flex-col gap-3 text-sm font-bold text-[#4D5072] dark:text-[#B4B9DA]">
+          <div className="border-b border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] px-4 py-4 md:hidden animate-in slide-in-from-top-2 duration-200">
+            <nav className="flex flex-col gap-3 text-sm font-bold text-[#475569] dark:text-[#CBD5E1]">
               <Link
                 href="/features"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 Features
               </Link>
               <Link
                 href="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 Pricing
               </Link>
               <Link
                 href="/for-schools"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 transition-colors hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                className="py-1.5 transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
               >
                 For Schools
               </Link>
@@ -462,14 +462,14 @@ export function FaqsPage() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] py-2.5 text-center text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] py-2.5 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] py-2.5 text-center text-xs font-bold text-white shadow-md"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 text-center text-xs font-bold text-white shadow-md"
                 >
                   Get Started Free
                 </Link>
@@ -484,24 +484,24 @@ export function FaqsPage() {
         {/* =========================================================================
             2. HERO SECTION: Title, Subtitle, Search & 3D Laptop Art
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#EDE7FF]/80 dark:to-[#251D4A]/85 p-6 shadow-[0_12px_36px_rgba(24,18,77,0.07)] backdrop-blur-md sm:p-10 lg:p-12">
+        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 shadow-[0_12px_36px_rgba(15, 23, 42,0.07)] backdrop-blur-md sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Badge, Title, Subtitle, Search */}
             <div className="lg:col-span-7">
               {/* Badge: (?) FAQs */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C4FE]/80 dark:border-[#42357D]/90 bg-[#EDE7FF] dark:bg-[#251D4A] px-3.5 py-1 text-xs font-bold text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span>FAQs</span>
               </div>
 
               {/* Main Heading */}
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF] sm:text-4xl lg:text-[44px] lg:leading-[1.15]">
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl lg:text-[44px] lg:leading-[1.15]">
                 Frequently Asked <br className="hidden sm:inline" />
                 Questions
               </h1>
 
               {/* Subtitle */}
-              <p className="mt-3 max-w-xl text-sm font-medium text-[#5A5E7A] dark:text-[#B4B9DA] sm:text-base leading-relaxed">
+              <p className="mt-3 max-w-xl text-sm font-medium text-[#475569] dark:text-[#CBD5E1] sm:text-base leading-relaxed">
                 Find quick answers to common questions about ScholoNix, features, pricing and more.
               </p>
 
@@ -513,19 +513,19 @@ export function FaqsPage() {
                 className="relative mt-6 max-w-lg"
               >
                 <div className="relative flex items-center">
-                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#888EB5]" />
+                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search FAQs..."
-                    className="w-full rounded-full border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] py-3.5 pr-14 pl-11 text-xs sm:text-sm text-[#08093B] dark:text-[#F3F5FF] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(24,18,77,0.05)] transition-all outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE] focus:ring-2 focus:ring-[#7C3AED]/20"
+                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-14 pl-11 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
                   />
                   {searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-slate-500 dark:text-[#A5ACD2] hover:bg-slate-200 dark:hover:bg-[#2C3159] transition-colors"
+                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-slate-500 dark:text-[#A5ACD2] hover:bg-slate-200 dark:hover:bg-[#334155] transition-colors"
                       title="Clear search"
                     >
                       <X className="h-4 w-4" />
@@ -533,7 +533,7 @@ export function FaqsPage() {
                   ) : (
                     <button
                       type="submit"
-                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#663CF6] text-white shadow-sm hover:bg-[#5228E0] transition-colors"
+                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#7A38E5] text-white shadow-sm hover:bg-[#5228E0] transition-colors"
                       title="Search"
                     >
                       <ArrowRight className="h-4 w-4" />
@@ -542,14 +542,14 @@ export function FaqsPage() {
                 </div>
 
                 {searchQuery && (
-                  <div className="mt-2 flex items-center justify-between px-2 text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                  <div className="mt-2 flex items-center justify-between px-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
                     <span>
                       Found <strong>{totalFilteredCount}</strong> matching question{totalFilteredCount !== 1 ? "s" : ""}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="text-[#663CF6] dark:text-[#B59CFF] font-semibold hover:underline"
+                      className="text-[#7A38E5] dark:text-[#C4B5FD] font-semibold hover:underline"
                     >
                       Clear search
                     </button>
@@ -576,8 +576,8 @@ export function FaqsPage() {
               onClick={() => setSelectedCategory("all")}
               className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                 selectedCategory === "all"
-                  ? "bg-[#663CF6] text-white shadow-md shadow-[#663CF6]/25"
-                  : "border border-[#D6DBF0]/80 dark:border-[#2C3159]/90 bg-white dark:bg-[#141731] text-[#5A5E7A] dark:text-[#B4B9DA] hover:border-[#663CF6]/40 dark:hover:border-[#9D7CFE]/60 hover:text-[#08093B] dark:hover:text-white"
+                  ? "bg-[#7A38E5] text-white shadow-md shadow-[#7A38E5]/25"
+                  : "border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white dark:bg-[#0F172A] text-[#475569] dark:text-[#CBD5E1] hover:border-[#7A38E5]/40 dark:hover:border-[#1FA2FF]/60 hover:text-[#0F172A] dark:hover:text-white"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -594,8 +594,8 @@ export function FaqsPage() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                     isActive
-                      ? "bg-[#663CF6] text-white shadow-md shadow-[#663CF6]/25"
-                      : "border border-[#D6DBF0]/80 dark:border-[#2C3159]/90 bg-white dark:bg-[#141731] text-[#5A5E7A] dark:text-[#B4B9DA] hover:border-[#663CF6]/40 dark:hover:border-[#9D7CFE]/60 hover:text-[#08093B] dark:hover:text-white"
+                      ? "bg-[#7A38E5] text-white shadow-md shadow-[#7A38E5]/25"
+                      : "border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white dark:bg-[#0F172A] text-[#475569] dark:text-[#CBD5E1] hover:border-[#7A38E5]/40 dark:hover:border-[#1FA2FF]/60 hover:text-[#0F172A] dark:hover:text-white"
                   }`}
                 >
                   <CategoryIcon type={cat.iconType} className="h-3.5 w-3.5" />
@@ -615,8 +615,8 @@ export function FaqsPage() {
               ========================================== */}
           <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: FAQ Categories List */}
-            <div className="rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(24,18,77,0.07)] backdrop-blur-sm">
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] tracking-tight">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">
                 FAQ Categories
               </h2>
 
@@ -627,8 +627,8 @@ export function FaqsPage() {
                   onClick={() => setSelectedCategory("all")}
                   className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
                     selectedCategory === "all"
-                      ? "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]"
-                      : "text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#08093B] dark:hover:text-white"
+                      ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
+                      : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#0F172A] dark:hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -638,8 +638,8 @@ export function FaqsPage() {
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                       selectedCategory === "all"
-                        ? "bg-[#663CF6] text-white"
-                        : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#969CC2]"
+                        ? "bg-[#7A38E5] text-white"
+                        : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#94A3B8]"
                     }`}
                   >
                     {totalFaqCount}
@@ -656,8 +656,8 @@ export function FaqsPage() {
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
                         isActive
-                          ? "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]"
-                          : "text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#08093B] dark:hover:text-white"
+                          ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
+                          : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#0F172A] dark:hover:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -667,8 +667,8 @@ export function FaqsPage() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                           isActive
-                            ? "bg-[#663CF6] text-white"
-                            : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#969CC2]"
+                            ? "bg-[#7A38E5] text-white"
+                            : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#94A3B8]"
                         }`}
                       >
                         {cat.count}
@@ -680,23 +680,23 @@ export function FaqsPage() {
             </div>
 
             {/* Card 2: Still Have a Question? */}
-            <div className="rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F2ECFE] dark:to-[#221B48] p-6 text-center shadow-[0_8px_24px_rgba(24,18,77,0.07)] backdrop-blur-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] shadow-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-6 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
                 <Headphones className="h-7 w-7" />
               </div>
 
-              <h3 className="mt-4 text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="mt-4 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Still Have a Question?
               </h3>
 
-              <p className="mt-2 text-xs font-medium text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed">
+              <p className="mt-2 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                 Can&apos;t find the answer you&apos;re looking for? Our support team is here to help.
               </p>
 
               <button
                 type="button"
                 onClick={() => setContactModalOpen(true)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#663CF6]/25 transition-all hover:opacity-95"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
               >
                 <span>Contact Support</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -709,26 +709,26 @@ export function FaqsPage() {
               ========================================== */}
           <div className="space-y-8 lg:col-span-8">
             {filteredCategories.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-12 text-center">
-                <HelpCircle className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#888EB5]" />
-                <h3 className="mt-4 text-base font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-12 text-center">
+                <HelpCircle className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#64748B]" />
+                <h3 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   No matching questions found
                 </h3>
-                <p className="mt-1 text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
                   We couldn&apos;t find any FAQs matching &ldquo;{searchQuery}&rdquo;. Try another term or contact support.
                 </p>
                 <div className="mt-5 flex justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-4 py-2 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                    className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                   >
                     Clear Search
                   </button>
                   <button
                     type="button"
                     onClick={() => setContactModalOpen(true)}
-                    className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#5228E0]"
+                    className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#5228E0]"
                   >
                     Contact Support
                   </button>
@@ -739,19 +739,19 @@ export function FaqsPage() {
                 <div key={catGroup.id} id={catGroup.id} className="scroll-mt-24 space-y-3">
                   {/* Category Header */}
                   <div className="flex items-center gap-2.5 px-1">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                       <CategoryIcon type={catGroup.iconType} className="h-4 w-4" />
                     </div>
-                    <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {catGroup.name}
                     </h3>
-                    <span className="text-xs font-medium text-[#7C829E] dark:text-[#969CC2]">
+                    <span className="text-xs font-medium text-[#7C829E] dark:text-[#94A3B8]">
                       ({catGroup.items.length})
                     </span>
                   </div>
 
                   {/* Accordion Card Container */}
-                  <div className="overflow-hidden rounded-2xl border border-[#CDC2F7] dark:border-[#40347A] bg-gradient-to-b from-white/95 dark:from-[#141731]/95 via-[#FAF8FF] dark:via-[#191C3B] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(24,18,77,0.06)] backdrop-blur-sm divide-y divide-[#EDE9FE]/70 dark:divide-[#2A2F56]/80 hover:border-[#663CF6]/60 dark:hover:border-[#9D7CFE]/80 transition-colors">
+                  <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm divide-y divide-[#EDE9FE]/70 dark:divide-[#2A2F56]/80 hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 transition-colors">
                     {catGroup.items.map((item: FAQItem) => {
                       const isOpen = !!openItems[item.id];
                       return (
@@ -763,14 +763,14 @@ export function FaqsPage() {
                             className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248]"
                             aria-expanded={isOpen}
                           >
-                            <span className="text-xs sm:text-sm font-bold text-[#08093B] dark:text-[#F3F5FF] group-hover:text-[#663CF6] dark:group-hover:text-[#C4B5FD] transition-colors leading-snug">
+                            <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors leading-snug">
                               {item.question}
                             </span>
                             <div
                               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 ${
                                 isOpen
-                                  ? "bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF] rotate-0"
-                                  : "text-[#8E92BC] dark:text-[#888EB5] hover:bg-slate-100 dark:hover:bg-[#232748]"
+                                  ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] rotate-0"
+                                  : "text-[#8E92BC] dark:text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#232748]"
                               }`}
                             >
                               {isOpen ? (
@@ -783,13 +783,13 @@ export function FaqsPage() {
 
                           {/* Accordion Answer Content */}
                           {isOpen && (
-                            <div className="border-t border-[#F0F2FA] dark:border-[#23284A] bg-[#FAFBFD]/60 dark:bg-[#10132C]/70 px-4 pt-3 pb-4 sm:px-5 animate-in fade-in duration-200">
-                              <p className="text-xs sm:text-[13px] font-normal leading-relaxed text-[#5A5E7A] dark:text-[#B4B9DA]">
+                            <div className="border-t border-[#F0F2FA] dark:border-[#23284A] bg-[#FAFBFD]/60 dark:bg-[#0B1222]/70 px-4 pt-3 pb-4 sm:px-5 animate-in fade-in duration-200">
+                              <p className="text-xs sm:text-[13px] font-normal leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
                                 {item.answer}
                               </p>
 
                               {/* Action Bar: Was this helpful? & Copy link */}
-                              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEFF8] dark:border-[#252A4E] pt-3 text-[11px] text-[#7C829E] dark:text-[#969CC2]">
+                              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEFF8] dark:border-[#252A4E] pt-3 text-[11px] text-[#7C829E] dark:text-[#94A3B8]">
                                 <div className="flex items-center gap-2">
                                   <span>Was this answer helpful?</span>
                                   <button
@@ -798,7 +798,7 @@ export function FaqsPage() {
                                     className={`flex items-center gap-1 rounded-lg px-2 py-1 font-semibold transition-colors ${
                                       helpfulFeedback[item.id] === "yes"
                                         ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-200 dark:ring-emerald-800/70"
-                                        : "hover:bg-slate-100 dark:hover:bg-[#232748] text-[#5A5E7A] dark:text-[#B4B9DA]"
+                                        : "hover:bg-slate-100 dark:hover:bg-[#232748] text-[#475569] dark:text-[#CBD5E1]"
                                     }`}
                                   >
                                     <ThumbsUp className="h-3 w-3" />
@@ -810,7 +810,7 @@ export function FaqsPage() {
                                     className={`flex items-center gap-1 rounded-lg px-2 py-1 font-semibold transition-colors ${
                                       helpfulFeedback[item.id] === "no"
                                         ? "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 ring-1 ring-rose-200 dark:ring-rose-800/70"
-                                        : "hover:bg-slate-100 dark:hover:bg-[#232748] text-[#5A5E7A] dark:text-[#B4B9DA]"
+                                        : "hover:bg-slate-100 dark:hover:bg-[#232748] text-[#475569] dark:text-[#CBD5E1]"
                                     }`}
                                   >
                                     <ThumbsDown className="h-3 w-3" />
@@ -821,7 +821,7 @@ export function FaqsPage() {
                                 <div className="flex items-center gap-3">
                                   <Link
                                     href={`/faqs/${item.id}`}
-                                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-[#663CF6] dark:text-[#B59CFF] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E] font-bold transition-colors"
+                                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-[#7A38E5] dark:text-[#C4B5FD] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E] font-bold transition-colors"
                                   >
                                     <span>Full Guide</span>
                                     <ArrowRight className="h-3 w-3" />
@@ -830,7 +830,7 @@ export function FaqsPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleCopyLink(item.id)}
-                                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-[#663CF6] dark:text-[#B59CFF] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E] transition-colors"
+                                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-[#7A38E5] dark:text-[#C4B5FD] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E] transition-colors"
                                   >
                                     {copiedId === item.id ? (
                                       <>
@@ -861,7 +861,7 @@ export function FaqsPage() {
         {/* =========================================================================
             5. BOTTOM BANNER: Ready to Get Started?
             ========================================================================= */}
-        <section className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-[#663CF6] via-[#7C3AED] to-[#4F46E5] p-6 text-white shadow-xl shadow-[#663CF6]/20 sm:p-8 lg:p-10">
+        <section className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-6 text-white shadow-xl shadow-[#7A38E5]/20 sm:p-8 lg:p-10">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             {/* Left: Icon & Text */}
             <div className="flex items-center gap-4">
@@ -883,9 +883,9 @@ export function FaqsPage() {
               <button
                 type="button"
                 onClick={() => setDemoModalOpen(true)}
-                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#141731] px-5 py-2.5 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
               >
-                <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#B59CFF]" />
+                <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Book a Demo</span>
               </button>
               <Link
@@ -905,24 +905,24 @@ export function FaqsPage() {
           ========================================================================= */}
       {contactModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 shadow-2xl">
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#888EB5] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Headphones className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Contact Support Team
                 </h3>
-                <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                   We typically respond within 15 minutes during school hours.
                 </p>
               </div>
@@ -940,35 +940,35 @@ export function FaqsPage() {
               className="mt-5 space-y-3.5"
             >
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your Name *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
                 <input
                   type="text"
                   required
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder="e.g. Principal Anita Sharma"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Email Address *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Email Address *</label>
                 <input
                   type="email"
                   required
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder="e.g. principal@greenvalley.edu"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Inquiry Category</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Inquiry Category</label>
                 <select
                   value={contactCategory}
                   onChange={(e) => setContactCategory(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 >
                   <option>General Inquiry</option>
                   <option>Pricing & School Plans</option>
@@ -979,14 +979,14 @@ export function FaqsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your Question / Details *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Question / Details *</label>
                 <textarea
                   required
                   rows={4}
                   value={contactMessage}
                   onChange={(e) => setContactMessage(e.target.value)}
                   placeholder="Please describe what you need assistance with..."
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
@@ -994,13 +994,13 @@ export function FaqsPage() {
                 <button
                   type="button"
                   onClick={() => setContactModalOpen(false)}
-                  className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-4 py-2 text-xs font-bold text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send Ticket</span>
@@ -1016,24 +1016,24 @@ export function FaqsPage() {
           ========================================================================= */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 shadow-2xl">
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#888EB5] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDE7FF] dark:bg-[#251D4A] text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Schedule a Live Demo
                 </h3>
-                <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                   Experience a 20-minute tailored walkthrough of ScholoNix.
                 </p>
               </div>
@@ -1051,47 +1051,47 @@ export function FaqsPage() {
               className="mt-5 space-y-3.5"
             >
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your Name *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
                 <input
                   type="text"
                   required
                   value={demoName}
                   onChange={(e) => setDemoName(e.target.value)}
                   placeholder="e.g. Principal Rajesh Mehta"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">School / Institution Name *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">School / Institution Name *</label>
                 <input
                   type="text"
                   required
                   value={demoSchool}
                   onChange={(e) => setDemoSchool(e.target.value)}
                   placeholder="e.g. Sunrise Public School"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Institutional Email *</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Institutional Email *</label>
                 <input
                   type="email"
                   required
                   value={demoEmail}
                   onChange={(e) => setDemoEmail(e.target.value)}
                   placeholder="e.g. principal@sunriseschool.org"
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Approximate Student Count</label>
+                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Approximate Student Count</label>
                 <select
                   value={demoStudents}
                   onChange={(e) => setDemoStudents(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] px-3 py-2 text-xs text-[#08093B] dark:text-[#F3F5FF] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 >
                   <option>Under 300 Students (Starter)</option>
                   <option>300 - 800 Students</option>
@@ -1104,13 +1104,13 @@ export function FaqsPage() {
                 <button
                   type="button"
                   onClick={() => setDemoModalOpen(false)}
-                  className="rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] px-4 py-2 text-xs font-bold text-[#5A5E7A] dark:text-[#B4B9DA] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#8B5CF6] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Calendar className="h-3.5 w-3.5" />
                   <span>Confirm Demo Slot</span>
@@ -1124,21 +1124,21 @@ export function FaqsPage() {
       {/* =========================================================================
           8. FOOTER (Exact standard marketing footer)
           ========================================================================= */}
-      <footer className="mt-20 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#141731] pt-12 pb-8">
+      <footer className="mt-20 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] pt-12 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-10">
             {/* Brand Column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
-              <p className="max-w-sm text-xs text-[#5A5E7A] dark:text-[#B4B9DA] leading-relaxed">
+              <p className="max-w-sm text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                 A comprehensive, cloud-based school management platform to simplify and streamline your school operations.
               </p>
-              <div className="flex items-center gap-2.5 pt-1 text-[#663CF6] dark:text-[#B59CFF]">
+              <div className="flex items-center gap-2.5 pt-1 text-[#7A38E5] dark:text-[#C4B5FD]">
                 <a
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="LinkedIn"
                 >
                   <Linkedin className="h-4 w-4" />
@@ -1147,7 +1147,7 @@ export function FaqsPage() {
                   href="https://youtube.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="YouTube"
                 >
                   <Youtube className="h-4 w-4" />
@@ -1156,7 +1156,7 @@ export function FaqsPage() {
                   href="https://facebook.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="Facebook"
                 >
                   <Facebook className="h-4 w-4" />
@@ -1165,7 +1165,7 @@ export function FaqsPage() {
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D6DBF0] dark:border-[#2C3159] hover:bg-[#EDE7FF] dark:hover:bg-[#2E245E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E]"
                   aria-label="Instagram"
                 >
                   <Instagram className="h-4 w-4" />
@@ -1175,27 +1175,27 @@ export function FaqsPage() {
 
             {/* Product Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Product
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/features" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Features
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/pricing" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Pricing
                   </Link>
                 </li>
                 <li>
-                  <Link href="/for-schools" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/for-schools" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     For Schools
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#integrations" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#integrations" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Integrations
                   </Link>
                 </li>
@@ -1204,27 +1204,27 @@ export function FaqsPage() {
 
             {/* Resources Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Resources
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/blog" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/blog" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Blog
                   </Link>
                 </li>
                 <li>
-                  <Link href="/help" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/help" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Help Center
                   </Link>
                 </li>
                 <li>
-                  <Link href="/faqs" className="text-[#663CF6] dark:text-[#B59CFF] font-bold">
+                  <Link href="/faqs" className="text-[#7A38E5] dark:text-[#C4B5FD] font-bold">
                     FAQs
                   </Link>
                 </li>
                 <li>
-                  <Link href="/guides" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/guides" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Guides
                   </Link>
                 </li>
@@ -1233,32 +1233,32 @@ export function FaqsPage() {
 
             {/* Company Links */}
             <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Company
               </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#4D5072] dark:text-[#B4B9DA]">
+              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                 <li>
-                  <Link href="/#about" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#about" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/contact" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Contact Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/feedback" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/feedback" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Give Feedback
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#privacy" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#privacy" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#terms" className="hover:text-[#663CF6] dark:hover:text-[#C4B5FD]">
+                  <Link href="/#terms" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
                     Terms of Service
                   </Link>
                 </li>
@@ -1267,10 +1267,10 @@ export function FaqsPage() {
 
             {/* Stay Updated Newsletter */}
             <div className="space-y-3 sm:col-span-2 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 Stay Updated
               </h4>
-              <p className="text-xs text-[#5A5E7A] dark:text-[#B4B9DA]">
+              <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
                 Subscribe to get product updates, tips and school management insights.
               </p>
               <form
@@ -1283,11 +1283,11 @@ export function FaqsPage() {
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#D6DBF0] dark:border-[#2C3159] bg-white dark:bg-[#141731] py-2 pr-10 pl-3 text-xs text-[#08093B] dark:text-[#F3F5FF] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7C3AED] dark:focus:border-[#9D7CFE]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#663CF6] text-white hover:bg-[#4F27E8]"
+                  className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#7A38E5] text-white hover:bg-[#4666E5]"
                   aria-label="Submit newsletter"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1297,7 +1297,7 @@ export function FaqsPage() {
           </div>
 
           {/* Bottom Copyright */}
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#5A5E7A] dark:text-[#B4B9DA] sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

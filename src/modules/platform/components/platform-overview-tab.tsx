@@ -57,7 +57,7 @@ const PERIOD_LABELS: Record<PlatformOverviewPeriodDays, string> = {
 };
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:bg-gradient-to-br dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:bg-gradient-to-br dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 function PriorityPill({ priority }: { priority: string }) {
   const upper = priority.toUpperCase();
@@ -116,7 +116,7 @@ function CommandKpiCard({
   value,
   trendText,
   trendTone = "positive",
-  accentClass = "bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]",
+  accentClass = "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
 }: {
   icon: React.ReactNode;
   label: string;
@@ -132,11 +132,11 @@ function CommandKpiCard({
         ? "text-amber-600 dark:text-amber-400"
         : trendTone === "danger"
           ? "text-rose-600 dark:text-rose-400"
-          : "text-[#4D5072] dark:text-[#9DA6CC]";
+          : "text-[#475569] dark:text-[#94A3B8]";
 
   return (
     <div
-      className={`${CARD_SURFACE} p-4 transition hover:border-[#9B76FF] dark:hover:border-[#663CF6]`}
+      className={`${CARD_SURFACE} p-4 transition hover:border-[#7A38E5] dark:hover:border-[#7A38E5]`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -145,10 +145,10 @@ function CommandKpiCard({
           {icon}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold text-[#4D5072] truncate dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-bold text-[#475569] truncate dark:text-[#94A3B8]">
             {label}
           </p>
-          <p className="mt-0.5 text-lg sm:text-xl font-black tracking-tight text-[#08093B] truncate dark:text-[#F3F5FF]">
+          <p className="mt-0.5 text-lg sm:text-xl font-black tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
             {value}
           </p>
           <p className={`mt-1 inline-flex items-center gap-0.5 text-[11px] font-bold ${toneCls}`}>
@@ -215,7 +215,7 @@ export function PlatformOverviewTab({
           item.plan === "ESSENTIAL"
             ? "#0EA5E9"
             : item.plan === "PROFESSIONAL"
-              ? "#663CF6"
+              ? "#7A38E5"
               : item.plan === "ENTERPRISE"
                 ? "#10B981"
                 : "#F59E0B",
@@ -344,17 +344,17 @@ export function PlatformOverviewTab({
       {/* Header Row with Period Selector & Primary CTA */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Platform Overview
           </h2>
-          <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Overview of ScholoNix tenant operations, schools, SaaS billing, and platform health.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <label className="inline-flex items-center gap-2 rounded-[12px] border border-white/80 bg-white/85 px-3 py-2 text-xs font-bold text-[#08093B] shadow-xs backdrop-blur-md dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#F3F5FF]">
-            <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+          <label className="inline-flex items-center gap-2 rounded-[12px] border border-white/80 bg-white/85 px-3 py-2 text-xs font-bold text-[#0F172A] shadow-xs backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+            <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
             <select
               aria-label="Overview timeframe"
               value={periodDays}
@@ -362,7 +362,7 @@ export function PlatformOverviewTab({
               onChange={(e) =>
                 onChangePeriod(Number(e.target.value) as PlatformOverviewPeriodDays)
               }
-              className="bg-transparent font-bold focus:outline-none cursor-pointer dark:bg-[#141731]"
+              className="bg-transparent font-bold focus:outline-none cursor-pointer dark:bg-[#0F172A]"
             >
               <option value={7}>Last 7 Days</option>
               <option value={30}>Last 30 Days</option>
@@ -374,7 +374,7 @@ export function PlatformOverviewTab({
           <button
             type="button"
             onClick={onOpenProvision}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)] hover:opacity-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Provision New School</span>
@@ -433,12 +433,12 @@ export function PlatformOverviewTab({
             key={tile.tab}
             type="button"
             onClick={() => onNavigateTab(tile.tab)}
-            className={`${CARD_SURFACE} flex flex-col items-center justify-center gap-2 py-3.5 px-2 text-center transition hover:-translate-y-0.5 hover:border-[#663CF6] cursor-pointer dark:hover:border-[#8B5CF6]`}
+            className={`${CARD_SURFACE} flex flex-col items-center justify-center gap-2 py-3.5 px-2 text-center transition hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer dark:hover:border-[#1FA2FF]`}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {tile.icon}
             </span>
-            <span className="text-[11px] font-extrabold text-[#08093B] truncate max-w-full dark:text-[#F3F5FF]">
+            <span className="text-[11px] font-extrabold text-[#0F172A] truncate max-w-full dark:text-[#F8FAFC]">
               {tile.label}
             </span>
           </button>
@@ -450,14 +450,14 @@ export function PlatformOverviewTab({
         <section className={`${CARD_SURFACE} p-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <BarChart3 className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Schools by Board &amp; Segment
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   Registered school distribution by affiliation board
                 </p>
               </div>
@@ -465,7 +465,7 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={() => onNavigateTab("schools")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View Details →
             </button>
@@ -477,20 +477,20 @@ export function PlatformOverviewTab({
         <section className={`${CARD_SURFACE} p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <TrendingUp className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   New School Signups
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   Tenant registrations across {periodLabel.toLowerCase()}
                 </p>
               </div>
             </div>
 
-            <span className="rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-1 text-[11px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#10142C] dark:text-[#B4BDD9]">
+            <span className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-3 py-1 text-[11px] font-bold text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
               {periodLabel}
             </span>
           </div>
@@ -508,14 +508,14 @@ export function PlatformOverviewTab({
         <section className={`${CARD_SURFACE} p-5 space-y-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Layers className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Schools by Plan
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   SaaS billed: {formatInrFromPaise(kpis.saasRevenueCollectedPaise)} · Pending:{" "}
                   {formatInrFromPaise(kpis.saasPendingPaise)}
                 </p>
@@ -524,7 +524,7 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={() => onNavigateTab("billing")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View Details →
             </button>
@@ -540,14 +540,14 @@ export function PlatformOverviewTab({
         <section className={`${CARD_SURFACE} p-5 space-y-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Subscription Status
                 </h3>
-                <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                   {kpis.totalAdmittedStudents.toLocaleString("en-IN")} admitted students ·{" "}
                   {kpis.totalApplications.toLocaleString("en-IN")} applications
                 </p>
@@ -556,7 +556,7 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={() => onNavigateTab("schools")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View Details →
             </button>
@@ -574,8 +574,8 @@ export function PlatformOverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <section className={`lg:col-span-7 ${CARD_SURFACE} p-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-              <Headphones className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+              <Headphones className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>Open Support Tickets &amp; Recent Signups</span>
             </h3>
             <button
@@ -583,7 +583,7 @@ export function PlatformOverviewTab({
               onClick={() =>
                 onNavigateTab(recentOpenTickets && recentOpenTickets.length > 0 ? "support" : "schools")
               }
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View All →
             </button>
@@ -596,23 +596,23 @@ export function PlatformOverviewTab({
                   key={t.id}
                   type="button"
                   onClick={() => onNavigateTab("support")}
-                  className="w-full flex items-center justify-between gap-3 rounded-[12px] border border-[#EEF1FA] bg-[#FAF8FE]/80 px-3 py-2 text-left hover:border-[#663CF6] transition cursor-pointer dark:border-[#232746] dark:bg-[#10142C]"
+                  className="w-full flex items-center justify-between gap-3 rounded-[12px] border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-left hover:border-[#7A38E5] transition cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDE7FF] text-[10px] font-black text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] text-[10px] font-black text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       TK
                     </span>
                     <div className="min-w-0">
-                      <p className="font-mono text-[11px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="font-mono text-[11px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {t.referenceCode}
                       </p>
-                      <p className="text-[11px] text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                      <p className="text-[11px] text-[#475569] truncate dark:text-[#94A3B8]">
                         {t.subject}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="hidden sm:inline text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                    <span className="hidden sm:inline text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       {formatDateShort(t.createdAt)}
                     </span>
                     <PriorityPill priority={t.priority} />
@@ -625,23 +625,23 @@ export function PlatformOverviewTab({
                 key={s.id}
                 type="button"
                 onClick={() => onSelectSchool(s.id)}
-                className="w-full flex items-center justify-between gap-3 rounded-[12px] border border-[#EEF1FA] bg-[#FAF8FE]/80 px-3 py-2 text-left hover:border-[#663CF6] transition cursor-pointer dark:border-[#232746] dark:bg-[#10142C]"
+                className="w-full flex items-center justify-between gap-3 rounded-[12px] border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-left hover:border-[#7A38E5] transition cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E6F4FE] text-[10px] font-black text-[#0284C7] dark:bg-[#10243D] dark:text-[#38BDF8]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFFAFF] text-[10px] font-black text-[#1FA2FF] dark:bg-[#0A2236] dark:text-[#29D8F5]">
                     SC
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                    <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                       {s.name}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#76799C] truncate dark:text-[#9DA6CC]">
+                    <p className="text-[10px] font-semibold text-[#64748B] truncate dark:text-[#94A3B8]">
                       {s.uniqueId || s.slug} · {SAAS_PLAN_CATALOG[s.plan]?.name || s.plan}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="hidden sm:inline text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="hidden sm:inline text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {formatDateShort(s.createdAt)}
                   </span>
                   <StatusDotPill status={s.status} />
@@ -651,7 +651,7 @@ export function PlatformOverviewTab({
 
             {(!recentOpenTickets || recentOpenTickets.length === 0) &&
               displayedRecentSchools.length === 0 && (
-                <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+                <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   No schools or open tickets yet.
                 </p>
               )}
@@ -659,8 +659,8 @@ export function PlatformOverviewTab({
         </section>
 
         <section className={`lg:col-span-5 ${CARD_SURFACE} p-5 space-y-3`}>
-          <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-            <Zap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+            <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             <span>Quick Actions</span>
           </h3>
 
@@ -668,60 +668,60 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={onOpenProvision}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <Plus className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Plus className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add School
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("billing")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <CreditCard className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <CreditCard className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Create Invoice
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("admins")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <UserCog className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <UserCog className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Admin
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("announcements")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <Megaphone className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Megaphone className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Post Notice
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("users")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <Users className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Users className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Global Users
               </span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateTab("settings")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE]/85 p-3.5 text-center transition hover:border-[#663CF6] hover:bg-white cursor-pointer dark:border-[#272B4D] dark:bg-[#10142C] dark:hover:border-[#8B5CF6]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF]/85 p-3.5 text-center transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
             >
-              <ShieldCheck className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-              <span className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <ShieldCheck className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Security &amp; 2FA
               </span>
             </button>
@@ -733,21 +733,21 @@ export function PlatformOverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className={`${CARD_SURFACE} p-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-[#08093B] flex items-center gap-2 dark:text-[#F3F5FF]">
-              <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
+              <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>Recent Activities</span>
             </h3>
             <button
               type="button"
               onClick={() => onNavigateTab("audit")}
-              className="text-[11px] font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View All →
             </button>
           </div>
 
           {!recentAuditLogs || recentAuditLogs.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No audit events recorded yet.
             </p>
           ) : (
@@ -755,20 +755,20 @@ export function PlatformOverviewTab({
               {recentAuditLogs.slice(0, 5).map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#EEF1FA] bg-[#FAF8FE]/70 px-3 py-2 text-xs dark:border-[#232746] dark:bg-[#10142C]"
+                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-2 w-2 rounded-full bg-[#663CF6] shrink-0 dark:bg-[#A78BFA]" />
+                    <span className="h-2 w-2 rounded-full bg-[#7A38E5] shrink-0 dark:bg-[#29D8F5]" />
                     <div className="min-w-0">
-                      <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {log.action.replace(/_/g, " ")}
                       </p>
-                      <p className="text-[10px] text-[#76799C] truncate dark:text-[#9DA6CC]">
+                      <p className="text-[10px] text-[#64748B] truncate dark:text-[#94A3B8]">
                         {log.schoolName || "Platform"} · {log.entityType}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="shrink-0 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {formatDateShort(log.createdAt)}
                   </span>
                 </div>
@@ -780,8 +780,8 @@ export function PlatformOverviewTab({
         <section className={`${CARD_SURFACE} p-5 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
-              <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Megaphone className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 System Health &amp; Trial Notices
               </h3>
               <span
@@ -798,17 +798,17 @@ export function PlatformOverviewTab({
               type="button"
               onClick={onRefreshOverview}
               aria-label="Refresh system health"
-              className="rounded-lg border border-[#CAD0EB] p-1.5 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#B4BDD9]"
+              className="rounded-lg border border-[#CBD5E1] p-1.5 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3 flex items-center gap-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-              <Database className="h-4 w-4 text-[#663CF6] shrink-0 dark:text-[#CBB8FF]" />
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3 flex items-center gap-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <Database className="h-4 w-4 text-[#7A38E5] shrink-0 dark:text-[#D8C8FE]" />
               <div className="min-w-0">
-                <p className="text-[11px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="text-[11px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   Database
                 </p>
                 <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -816,10 +816,10 @@ export function PlatformOverviewTab({
                 </p>
               </div>
             </div>
-            <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3 flex items-center gap-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-              <Layers className="h-4 w-4 text-[#663CF6] shrink-0 dark:text-[#CBB8FF]" />
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3 flex items-center gap-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <Layers className="h-4 w-4 text-[#7A38E5] shrink-0 dark:text-[#D8C8FE]" />
               <div className="min-w-0">
-                <p className="text-[11px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="text-[11px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   Cache (Redis)
                 </p>
                 <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -829,10 +829,10 @@ export function PlatformOverviewTab({
                 </p>
               </div>
             </div>
-            <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3 flex items-center gap-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-              <Server className="h-4 w-4 text-[#663CF6] shrink-0 dark:text-[#CBB8FF]" />
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3 flex items-center gap-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <Server className="h-4 w-4 text-[#7A38E5] shrink-0 dark:text-[#D8C8FE]" />
               <div className="min-w-0">
-                <p className="text-[11px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="text-[11px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   API Services
                 </p>
                 <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -840,10 +840,10 @@ export function PlatformOverviewTab({
                 </p>
               </div>
             </div>
-            <div className="rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE]/80 p-3 flex items-center gap-2.5 dark:border-[#272B4D] dark:bg-[#10142C]">
-              <Activity className="h-4 w-4 text-[#663CF6] shrink-0 dark:text-[#CBB8FF]" />
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF]/80 p-3 flex items-center gap-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <Activity className="h-4 w-4 text-[#7A38E5] shrink-0 dark:text-[#D8C8FE]" />
               <div className="min-w-0">
-                <p className="text-[11px] font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                <p className="text-[11px] font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   Rate Limiting
                 </p>
                 <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -853,7 +853,7 @@ export function PlatformOverviewTab({
             </div>
           </div>
 
-          <p className="text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             Last checked: {formatDateTime(health.lastCheckedIso || health.serverTimeIso)}
           </p>
 
@@ -871,30 +871,30 @@ export function PlatformOverviewTab({
       <section className={`${CARD_SURFACE} p-5 space-y-3.5`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Building2 className="h-4 w-4" />
             </span>
-            <h3 className="text-sm sm:text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Schools ({filteredDirectorySchools.length})
             </h3>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
               <input
                 type="search"
                 value={dirSearch}
                 onChange={(e) => setDirSearch(e.target.value)}
                 placeholder="Search by school name or SNX ID..."
                 aria-label="Quick filter schools"
-                className="w-full rounded-xl border border-[#CAD0EB] bg-[#FAF8FE] pl-8 pr-3 py-1.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:bg-white focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <button
               type="button"
               onClick={() => setFilterOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <Filter className="h-3.5 w-3.5" />
               <span>Filter</span>
@@ -902,7 +902,7 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={handleExportQuickSchools}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export</span>
@@ -911,12 +911,12 @@ export function PlatformOverviewTab({
         </div>
 
         {filterOpen && (
-          <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#DFE3F5] bg-[#FAF8FE] p-3 dark:border-[#272B4D] dark:bg-[#10142C]">
+          <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <select
               aria-label="Filter schools by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#141731]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0F172A]"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -927,7 +927,7 @@ export function PlatformOverviewTab({
               aria-label="Filter schools by plan"
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#343B6B] dark:bg-[#141731]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold dark:border-[#334155] dark:bg-[#0F172A]"
             >
               <option value="ALL">All Plans</option>
               <option value="ESSENTIAL">Essential</option>
@@ -943,7 +943,7 @@ export function PlatformOverviewTab({
                   setPlanFilter("ALL");
                   setDirSearch("");
                 }}
-                className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
               >
                 Reset filters
               </button>
@@ -952,13 +952,13 @@ export function PlatformOverviewTab({
         )}
 
         {filteredDirectorySchools.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No registered schools match the selected filters.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-[14px] border border-[#DFE3F5] dark:border-[#272B4D]">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase text-[#4D5072] border-b border-[#DFE3F5] dark:bg-[#1B1F3F] dark:text-[#B4BDD9] dark:border-[#272B4D]">
+              <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <tr>
                   <th className="px-3 py-2.5">#</th>
                   <th className="px-3 py-2.5">School Name</th>
@@ -971,19 +971,19 @@ export function PlatformOverviewTab({
                   <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {filteredDirectorySchools.slice(0, 8).map((entry, idx) => (
                   <tr
                     key={entry.school.id}
-                    className="hover:bg-[#FAF8FE] dark:hover:bg-[#1B2042]"
+                    className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
                   >
-                    <td className="px-3 py-2.5 font-bold text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="px-3 py-2.5 font-bold text-[#64748B] dark:text-[#94A3B8]">
                       {idx + 1}
                     </td>
-                    <td className="px-3 py-2.5 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="px-3 py-2.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {entry.school.name}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <td className="px-3 py-2.5 font-mono text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {entry.school.uniqueId || entry.school.slug}
                     </td>
                     <td className="px-3 py-2.5">
@@ -998,7 +998,7 @@ export function PlatformOverviewTab({
                     <td className="px-3 py-2.5 text-right font-bold">
                       {(entry.counts.staffCount ?? entry.counts.users).toLocaleString("en-IN")}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-[#76799C] dark:text-[#9DA6CC]">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-[#64748B] dark:text-[#94A3B8]">
                       {entry.school.status === "TRIAL" && entry.school.trialEndsAt
                         ? formatDateShort(entry.school.trialEndsAt)
                         : "—"}
@@ -1009,7 +1009,7 @@ export function PlatformOverviewTab({
                         onClick={() => onSelectSchool(entry.school.id)}
                         title="Inspect school data & settings"
                         aria-label={`Inspect ${entry.school.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </button>
@@ -1018,7 +1018,7 @@ export function PlatformOverviewTab({
                         onClick={() => onSelectSchool(entry.school.id)}
                         title="Manage school"
                         aria-label={`Manage ${entry.school.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#B4BDD9]"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                       >
                         <MoreHorizontal className="h-3.5 w-3.5" />
                       </button>
@@ -1035,7 +1035,7 @@ export function PlatformOverviewTab({
             <button
               type="button"
               onClick={() => onNavigateTab("schools")}
-              className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View all {filteredDirectorySchools.length} schools →
             </button>

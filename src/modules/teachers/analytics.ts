@@ -107,12 +107,12 @@ export function filterAndSortTeachers(
 }
 
 const DEPT_PALETTE = [
-  "#663CF6",
+  "#7A38E5",
   "#10B981",
   "#0EA5E9",
   "#F59E0B",
   "#EC4899",
-  "#6366F1",
+  "#4666E5",
 ];
 
 export function computeTeacherAnalytics(teachers: TeacherRecord[]): TeacherDashboardAnalytics {
@@ -157,7 +157,7 @@ export function computeTeacherAnalytics(teachers: TeacherRecord[]): TeacherDashb
 
   const portalOrder: Array<{ key: TeacherPortalStatus; label: string; color: string }> = [
     { key: "ACTIVE", label: "Active Portal", color: "#10B981" },
-    { key: "INVITED", label: "Invited", color: "#663CF6" },
+    { key: "INVITED", label: "Invited", color: "#7A38E5" },
     { key: "NOT_INVITED", label: "Not Invited", color: "#94A3B8" },
     { key: "SUSPENDED", label: "Suspended", color: "#F43F5E" },
   ];

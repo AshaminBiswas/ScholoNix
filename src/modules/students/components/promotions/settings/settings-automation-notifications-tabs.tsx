@@ -59,7 +59,7 @@ function AutoToggleSwitch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-45 ${
-        checked ? "bg-[#663CF6]" : "bg-[#CBD5E1] dark:bg-[#334155]"
+        checked ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#334155]"
       }`}
     >
       <span
@@ -72,7 +72,7 @@ function AutoToggleSwitch({
 }
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 export function SettingsAutomationTab({
   mode,
@@ -143,9 +143,9 @@ export function SettingsAutomationTab({
       {/* 5-Step Workflow w/ vertical connectors + Automation Settings + Schedule */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <div className="flex items-center justify-between border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-              <Zap className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+              <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Promotion Automation Workflow</span>
             </h4>
             <AutoToggleSwitch
@@ -164,16 +164,16 @@ export function SettingsAutomationTab({
               { title: "Generate & Notify", desc: "Create promotion summary and notify stakeholders." },
             ].map((step, i, arr) => (
               <React.Fragment key={step.title}>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/85 px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#10132A]">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/85 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex items-center gap-2.5">
-                    <span className="h-6 w-6 rounded-full bg-[#EDE7FF] text-[#663CF6] text-[11px] font-black flex items-center justify-center shrink-0 dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                    <span className="h-6 w-6 rounded-full bg-[#F6F2FF] text-[#7A38E5] text-[11px] font-black flex items-center justify-center shrink-0 dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                       {i + 1}
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {step.title}
                       </p>
-                      <p className="text-[10.5px] text-[#76799C] dark:text-[#9DA6CC]">{step.desc}</p>
+                      <p className="text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">{step.desc}</p>
                     </div>
                   </div>
                   <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -182,7 +182,7 @@ export function SettingsAutomationTab({
                 </div>
                 {i < arr.length - 1 && (
                   <div className="flex justify-center">
-                    <ArrowDown className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#C4B5FD]" />
+                    <ArrowDown className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   </div>
                 )}
               </React.Fragment>
@@ -192,7 +192,7 @@ export function SettingsAutomationTab({
 
         <div className="lg:col-span-6 space-y-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
               Automation Settings
             </h4>
             {(
@@ -208,9 +208,9 @@ export function SettingsAutomationTab({
             ).map((row) => (
               <div
                 key={row.key}
-                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#232746]"
+                className="flex items-center justify-between py-1 border-b border-[#F2F4FC] last:border-0 dark:border-[#1E293B]"
               >
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{row.label}</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{row.label}</span>
                 <AutoToggleSwitch
                   checked={automation[row.key]}
                   disabled={!canManageSettings}
@@ -222,12 +222,12 @@ export function SettingsAutomationTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 text-xs`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Schedule
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Run Frequency *</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Run Frequency *</span>
                 <select
                   disabled={!canManageSettings}
                   value={automation.runFrequency}
@@ -244,7 +244,7 @@ export function SettingsAutomationTab({
                 </select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Run Date *</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Run Date *</span>
                 <input
                   type="date"
                   disabled={!canManageSettings}
@@ -254,7 +254,7 @@ export function SettingsAutomationTab({
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Run Time *</span>
+                <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Run Time *</span>
                 <input
                   type="time"
                   disabled={!canManageSettings}
@@ -272,14 +272,14 @@ export function SettingsAutomationTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Rules
             </h4>
             {canManageSettings && (
               <button
                 type="button"
                 onClick={() => setAddRuleOpen(true)}
-                className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#4F27E8] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#C4B5FD]"
+                className="h-8 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#4666E5] hover:bg-[#F3F5FD] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Rule</span>
@@ -288,7 +288,7 @@ export function SettingsAutomationTab({
           </div>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2 pr-2">#</th>
                 <th className="py-2 px-2">Rule Name</th>
                 <th className="py-2 px-2">Condition</th>
@@ -297,14 +297,14 @@ export function SettingsAutomationTab({
                 {canManageSettings && <th className="py-2 pl-2 text-right" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {automation.automationRules.map((r, idx) => (
                 <tr key={`${r.name}-${idx}`}>
-                  <td className="py-2 pr-2 text-[#76799C]">{idx + 1}</td>
-                  <td className="py-2 px-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="py-2 pr-2 text-[#64748B]">{idx + 1}</td>
+                  <td className="py-2 px-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {r.name}
                   </td>
-                  <td className="py-2 px-2 text-[#4D5072] dark:text-[#B4BDD9]">{r.condition}</td>
+                  <td className="py-2 px-2 text-[#475569] dark:text-[#94A3B8]">{r.condition}</td>
                   <td className="py-2 px-2 font-semibold">{r.action}</td>
                   <td className="py-2 px-2 text-right">
                     <button
@@ -349,7 +349,7 @@ export function SettingsAutomationTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2 border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             <span>Exception Handling</span>
           </h4>
@@ -363,9 +363,9 @@ export function SettingsAutomationTab({
           ).map((item) => (
             <div
               key={item.key}
-              className="flex items-center justify-between py-1.5 border-b border-[#F2F4FC] last:border-0 dark:border-[#232746]"
+              className="flex items-center justify-between py-1.5 border-b border-[#F2F4FC] last:border-0 dark:border-[#1E293B]"
             >
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{item.label}</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{item.label}</span>
               <AutoToggleSwitch
                 checked={automation[item.key]}
                 disabled={!canManageSettings}
@@ -381,29 +381,29 @@ export function SettingsAutomationTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Logs{" "}
-              <span className="font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 (Recent Runs)
               </span>
             </h4>
             <button
               type="button"
               onClick={() => onSwitchSuiteTab("history")}
-              className="text-xs font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+              className="text-xs font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
             >
               View All →
             </button>
           </div>
           {data.batches.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No automation runs recorded yet. Click Run Automation Now to preview or execute.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th className="py-2 pr-2">#</th>
                     <th className="py-2 px-2">Run Date &amp; Time</th>
                     <th className="py-2 px-2">Academic Year</th>
@@ -413,11 +413,11 @@ export function SettingsAutomationTab({
                     <th className="py-2 pl-2 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                   {data.batches.slice(0, 4).map((b, idx) => (
                     <tr key={b.id}>
-                      <td className="py-2 pr-2 text-[#76799C]">{idx + 1}</td>
-                      <td className="py-2 px-2 text-[#4D5072] dark:text-[#B4BDD9] whitespace-nowrap">
+                      <td className="py-2 pr-2 text-[#64748B]">{idx + 1}</td>
+                      <td className="py-2 px-2 text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
                         {b.completedAt ? new Date(b.completedAt).toLocaleString("en-IN") : "Recent"}
                       </td>
                       <td className="py-2 px-2 font-bold">{b.academicYear}</td>
@@ -442,7 +442,7 @@ export function SettingsAutomationTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Quick Actions</h4>
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
           <div className="grid grid-cols-2 gap-2.5">
             {[
               {
@@ -474,13 +474,13 @@ export function SettingsAutomationTab({
                 key={act.label}
                 type="button"
                 onClick={act.onClick}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-2.5 py-3 text-center hover:border-[#663CF6] hover:bg-[#F6F5FF] cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E8F8] bg-white/85 px-2.5 py-3 text-center hover:border-[#7A38E5] hover:bg-[#F6F5FF] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
-                <span className="text-[#663CF6] dark:text-[#C4B5FD]">{act.icon}</span>
-                <span className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{act.icon}</span>
+                <span className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {act.label}
                 </span>
-                <span className="text-[9.5px] text-[#76799C] dark:text-[#9DA6CC]">{act.sub}</span>
+                <span className="text-[9.5px] text-[#64748B] dark:text-[#94A3B8]">{act.sub}</span>
               </button>
             ))}
           </div>
@@ -492,7 +492,7 @@ export function SettingsAutomationTab({
           <button
             type="button"
             onClick={onReset}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#C5CCF0]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -501,7 +501,7 @@ export function SettingsAutomationTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Automation Settings"}</span>
@@ -609,7 +609,7 @@ export function SettingsNotificationsTab({
       {/* Preferences + Channels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Preferences
           </h4>
           {(
@@ -623,30 +623,30 @@ export function SettingsNotificationsTab({
           ).map((item) => (
             <label
               key={item.key}
-              className="flex items-center justify-between gap-3 py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#232746]"
+              className="flex items-center justify-between gap-3 py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#1E293B]"
             >
               <div>
-                <p className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{item.label}</p>
-                <p className="text-[10.5px] text-[#76799C] dark:text-[#9DA6CC]">{item.sub}</p>
+                <p className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{item.label}</p>
+                <p className="text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">{item.sub}</p>
               </div>
               <input
                 type="checkbox"
                 disabled={!canManageSettings}
                 checked={notifications[item.key]}
                 onChange={(e) => onNotificationsChange({ [item.key]: e.target.checked })}
-                className="h-4 w-4 accent-[#663CF6]"
+                className="h-4 w-4 accent-[#7A38E5]"
               />
             </label>
           ))}
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Channels
           </h4>
           {(
             [
-              { key: "email", label: "Email", icon: <Mail className="h-4 w-4 text-[#663CF6]" /> },
+              { key: "email", label: "Email", icon: <Mail className="h-4 w-4 text-[#7A38E5]" /> },
               { key: "sms", label: "SMS", icon: <MessageSquare className="h-4 w-4 text-sky-600" /> },
               { key: "inApp", label: "In-App Notification", icon: <Bell className="h-4 w-4 text-amber-500" /> },
               { key: "whatsapp", label: "WhatsApp", icon: <Smartphone className="h-4 w-4 text-emerald-600" /> },
@@ -655,7 +655,7 @@ export function SettingsNotificationsTab({
           ).map((ch) => (
             <div
               key={ch.key}
-              className="flex items-center justify-between rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2.5 dark:border-[#272B4D] dark:bg-[#10132A]"
+              className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
@@ -667,12 +667,12 @@ export function SettingsNotificationsTab({
                       channels: { ...notifications.channels, [ch.key]: e.target.checked },
                     })
                   }
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
                 {ch.icon}
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{ch.label}</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{ch.label}</span>
               </label>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#4D5072] border border-[#D9DEF2] dark:bg-[#0B0D1F] dark:border-[#2E345E] dark:text-[#B4BDD9]">
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#475569] border border-[#E2E8F0] dark:bg-[#0B0D1F] dark:border-[#334155] dark:text-[#94A3B8]">
                 {notifications.channels[ch.key] ? "Enabled" : "Off"}
               </span>
             </div>
@@ -683,12 +683,12 @@ export function SettingsNotificationsTab({
       {/* Templates + Triggers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Notification Templates
           </h4>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2 pr-2">#</th>
                 <th className="py-2 px-2">Template Name</th>
                 <th className="py-2 px-2">Audience</th>
@@ -696,14 +696,14 @@ export function SettingsNotificationsTab({
                 <th className="py-2 pl-2 text-right">Preview</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {notifications.templates.map((tpl, idx) => (
                 <tr key={tpl.id}>
-                  <td className="py-2 pr-2 text-[#76799C]">{idx + 1}</td>
-                  <td className="py-2 px-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                  <td className="py-2 pr-2 text-[#64748B]">{idx + 1}</td>
+                  <td className="py-2 px-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                     {tpl.name}
                   </td>
-                  <td className="py-2 px-2 text-[#4D5072] dark:text-[#B4BDD9]">{tpl.audience}</td>
+                  <td className="py-2 px-2 text-[#475569] dark:text-[#94A3B8]">{tpl.audience}</td>
                   <td className="py-2 px-2">
                     <button
                       type="button"
@@ -728,7 +728,7 @@ export function SettingsNotificationsTab({
                     <button
                       type="button"
                       onClick={() => setSelectedTemplateId(tpl.id)}
-                      className="p-1.5 rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                      className="p-1.5 rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </button>
@@ -769,7 +769,7 @@ export function SettingsNotificationsTab({
                   setSelectedTemplateId(id);
                   setNewTplName("");
                 }}
-                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Template</span>
@@ -779,7 +779,7 @@ export function SettingsNotificationsTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-2.5 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Triggers
           </h4>
           {(
@@ -794,7 +794,7 @@ export function SettingsNotificationsTab({
           ).map((trg) => (
             <label
               key={trg.key}
-              className="flex items-center gap-2.5 py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#232746]"
+              className="flex items-center gap-2.5 py-1.5 border-b border-[#F2F4FC] last:border-0 cursor-pointer dark:border-[#1E293B]"
             >
               <input
                 type="checkbox"
@@ -805,9 +805,9 @@ export function SettingsNotificationsTab({
                     triggers: { ...notifications.triggers, [trg.key]: e.target.checked },
                   })
                 }
-                className="h-4 w-4 accent-[#663CF6]"
+                className="h-4 w-4 accent-[#7A38E5]"
               />
-              <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{trg.label}</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{trg.label}</span>
             </label>
           ))}
         </div>
@@ -817,13 +817,13 @@ export function SettingsNotificationsTab({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Template Preview
             </h4>
             <select
               value={activeTemplate?.id || ""}
               onChange={(e) => setSelectedTemplateId(e.target.value)}
-              className="h-8 rounded-lg border border-[#D9DEF2] bg-white px-2.5 text-xs font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+              className="h-8 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             >
               {notifications.templates.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -841,8 +841,8 @@ export function SettingsNotificationsTab({
                 onClick={() => setPreviewChannel(ch)}
                 className={`h-7 rounded-lg px-3 text-[11px] font-bold cursor-pointer ${
                   previewChannel === ch
-                    ? "bg-[#663CF6] text-white"
-                    : "bg-[#F3F5FD] text-[#4D5072] dark:bg-[#10132A] dark:text-[#B4BDD9]"
+                    ? "bg-[#7A38E5] text-white"
+                    : "bg-[#F3F5FD] text-[#475569] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                 }`}
               >
                 {ch}
@@ -850,22 +850,22 @@ export function SettingsNotificationsTab({
             ))}
           </div>
 
-          <div className="rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] p-3.5 space-y-2 text-xs dark:border-[#272B4D] dark:bg-[#10132A]">
-            <p className="font-black text-[#08093B] dark:text-[#F3F5FF]">{data.schoolName}</p>
-            <p className="font-bold text-[#4F27E8] dark:text-[#C4B5FD]">
+          <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-3.5 space-y-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <p className="font-black text-[#0F172A] dark:text-[#F8FAFC]">{data.schoolName}</p>
+            <p className="font-bold text-[#4666E5] dark:text-[#C4B5FD]">
               [{previewChannel}] Subject: {activeTemplate?.subject}
             </p>
-            <p className="leading-relaxed text-[#4D5072] dark:text-[#B4BDD9]">{renderedBody}</p>
+            <p className="leading-relaxed text-[#475569] dark:text-[#94A3B8]">{renderedBody}</p>
           </div>
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3 text-xs`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Notification Schedule &amp; Test Dispatch
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Send On</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Send On</span>
               <input
                 type="text"
                 disabled={!canManageSettings}
@@ -879,7 +879,7 @@ export function SettingsNotificationsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Time Slot</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Time Slot</span>
               <input
                 type="time"
                 disabled={!canManageSettings}
@@ -893,7 +893,7 @@ export function SettingsNotificationsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Repeat</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Repeat</span>
               <select
                 disabled={!canManageSettings}
                 value={notifications.schedule.repeat}
@@ -924,7 +924,7 @@ export function SettingsNotificationsTab({
                     previewChannel,
                   )
                 }
-                className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-4 text-xs font-bold text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#10132A] dark:text-[#DDD6FE]"
+                className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#C4B5FD] bg-white px-4 text-xs font-bold text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:border-[#4C3D99] dark:bg-[#0B1222] dark:text-[#E4D8FD]"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Send Test {previewChannel} Notification</span>
@@ -939,7 +939,7 @@ export function SettingsNotificationsTab({
           <button
             type="button"
             onClick={onReset}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#C5CCF0]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -948,7 +948,7 @@ export function SettingsNotificationsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Notification Settings"}</span>

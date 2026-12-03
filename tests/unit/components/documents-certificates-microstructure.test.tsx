@@ -183,8 +183,8 @@ describe("Documents & Certificates Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Documents & Certificates – Core")).toBeTruthy();
-    expect(container.querySelector(".dark\\:bg-\\[\\#141731\\]\\/95")).toBeTruthy();
-    expect(container.querySelector(".dark\\:text-\\[\\#F3F5FF\\]")).toBeTruthy();
+    expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
+    expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
 
     expect(screen.getByText("Aarav Birth Certificate")).toBeTruthy();
     expect(screen.getByText("MSc Qualification Degree")).toBeTruthy();

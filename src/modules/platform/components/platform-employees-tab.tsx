@@ -42,13 +42,13 @@ import { PlatformEmployee360View } from "./platform-employee-360-view";
 export type EmployeesSubView = "all" | "add" | "departments" | "designations" | "org-chart";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/90 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/90 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SELECT_CLS =
-  "rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#1B1D45] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]";
+  "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
 
 const DEFAULT_DEPARTMENTS = [
   "Executive",
@@ -652,23 +652,23 @@ export function PlatformEmployeesTab({
         <div>
           <nav
             aria-label="Breadcrumb"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
           >
             <button
               type="button"
               onClick={() => onNavigateTab("overview")}
-              className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#D8C8FE] cursor-pointer"
             >
               <Home className="h-3.5 w-3.5" />
               <span>Home</span>
             </button>
             <span aria-hidden="true">&gt;</span>
-            <span className="font-bold text-[#663CF6] dark:text-[#CBB8FF]">Employees</span>
+            <span className="font-bold text-[#7A38E5] dark:text-[#D8C8FE]">Employees</span>
           </nav>
-          <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Employees
           </h2>
-          <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Manage your company employees, roles, and access.
           </p>
         </div>
@@ -679,12 +679,12 @@ export function PlatformEmployeesTab({
               type="button"
               disabled={syncingAdmins}
               onClick={() => void handleImportAdmins()}
-              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CAD0EB] bg-white px-3.5 py-2.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] disabled:opacity-60 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] disabled:opacity-60 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
             >
               {syncingAdmins ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <UserPlus className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                <UserPlus className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
               )}
               <span>Import Company Admins ({unlinkedAdmins.length})</span>
             </button>
@@ -693,7 +693,7 @@ export function PlatformEmployeesTab({
             type="button"
             onClick={openCreateWizard}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)] hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Employee</span>
@@ -709,16 +709,16 @@ export function PlatformEmployeesTab({
             setStatusFilter("ALL");
             selectSubView("all");
           }}
-          className={`${CARD_SURFACE} flex items-center gap-3.5 p-4 text-left transition hover:border-[#9B76FF] cursor-pointer`}
+          className={`${CARD_SURFACE} flex items-center gap-3.5 p-4 text-left transition hover:border-[#7A38E5] cursor-pointer`}
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <Users className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Total Employees
             </p>
-            <p className="mt-0.5 text-2xl font-black leading-none text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-2xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
               {kpis.total}
             </p>
             <p className="mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -741,10 +741,10 @@ export function PlatformEmployeesTab({
             <UserCheck className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Active Employees
             </p>
-            <p className="mt-0.5 text-2xl font-black leading-none text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-0.5 text-2xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
               {kpis.active}
             </p>
             <p className="mt-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -765,11 +765,11 @@ export function PlatformEmployeesTab({
             <CalendarClock className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">On Leave</p>
-            <p className="mt-0.5 text-2xl font-black leading-none text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">On Leave</p>
+            <p className="mt-0.5 text-2xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
               {kpis.onLeave}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="mt-1 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
               Scheduled time off
             </p>
           </div>
@@ -787,11 +787,11 @@ export function PlatformEmployeesTab({
             <UserX className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">Inactive</p>
-            <p className="mt-0.5 text-2xl font-black leading-none text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">Inactive</p>
+            <p className="mt-0.5 text-2xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
               {kpis.inactive}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="mt-1 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
               Offboarded or paused
             </p>
           </div>
@@ -803,7 +803,7 @@ export function PlatformEmployeesTab({
         <div
           role="tablist"
           aria-label="Employee workspace sections"
-          className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[#DFE3F5] bg-white/80 p-1 dark:border-[#272B4D] dark:bg-[#141731]"
+          className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[#E2E8F0] bg-white/80 p-1 dark:border-[#1E293B] dark:bg-[#0F172A]"
         >
           {(
             [
@@ -823,8 +823,8 @@ export function PlatformEmployeesTab({
                 onClick={() => selectSubView(item.id)}
                 className={`inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-[#663CF6] text-white shadow-2xs"
-                    : "text-[#4D5072] hover:bg-[#F5F7FD] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1B1F3F] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-2xs"
+                    : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 {item.icon}
@@ -838,7 +838,7 @@ export function PlatformEmployeesTab({
           type="button"
           onClick={handleExportCsv}
           disabled={filteredEmployees.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] disabled:opacity-50 cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+          className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] disabled:opacity-50 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
         >
           <Download className="h-3.5 w-3.5" />
           <span>{selectedIds.length > 0 ? `Export Selected (${selectedIds.length})` : "Export CSV"}</span>
@@ -851,7 +851,7 @@ export function PlatformEmployeesTab({
           {/* Filter & Search Bar */}
           <div className={`${CARD_SURFACE} flex flex-col lg:flex-row lg:items-center gap-2.5 p-3`}>
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76799C] dark:text-[#9DA6CC]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 type="search"
                 aria-label="Search employees"
@@ -911,7 +911,7 @@ export function PlatformEmployeesTab({
                 aria-label="Reset filters"
                 onClick={clearFilters}
                 disabled={!hasActiveFilters}
-                className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] disabled:opacity-45 cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C5CCF0]"
+                className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] disabled:opacity-45 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
               >
                 <FilterX className="h-4 w-4" />
               </button>
@@ -921,7 +921,7 @@ export function PlatformEmployeesTab({
                 title={viewMode === "table" ? "Switch to grid view" : "Switch to table view"}
                 aria-label={viewMode === "table" ? "Switch to grid view" : "Switch to table view"}
                 onClick={() => setViewMode((m) => (m === "table" ? "grid" : "table"))}
-                className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-[#CAD0EB] bg-white text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#CBB8FF]"
+                className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-[#CBD5E1] bg-white text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#D8C8FE]"
               >
                 {viewMode === "table" ? (
                   <LayoutGrid className="h-4 w-4" />
@@ -935,21 +935,21 @@ export function PlatformEmployeesTab({
           {/* Directory Table / Grid */}
           <section className={`${CARD_SURFACE} overflow-hidden`}>
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-14 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#663CF6]" />
+              <div className="flex items-center justify-center gap-2 py-14 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#7A38E5]" />
                 <span>Loading employees directory...</span>
               </div>
             ) : filteredEmployees.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Users className="h-6 w-6" />
                 </span>
-                <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {hasActiveFilters
                     ? "No employees match your active filters"
                     : "No employees added yet"}
                 </p>
-                <p className="max-w-md text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="max-w-md text-xs text-[#475569] dark:text-[#94A3B8]">
                   {hasActiveFilters
                     ? "Clear your search or filter selections to view all company team members."
                     : "Create your first employee profile or import registered Company Admins into the directory."}
@@ -959,7 +959,7 @@ export function PlatformEmployeesTab({
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                      className="rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       Clear Filters
                     </button>
@@ -968,7 +968,7 @@ export function PlatformEmployeesTab({
                       <button
                         type="button"
                         onClick={openCreateWizard}
-                        className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4F27E8] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add Employee</span>
@@ -980,7 +980,7 @@ export function PlatformEmployeesTab({
             ) : viewMode === "table" ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[960px] text-left text-xs">
-                  <thead className="border-b border-[#DFE3F5] bg-[#F6F5FD] text-[11px] font-extrabold text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#DCE1F9]">
+                  <thead className="border-b border-[#E2E8F0] bg-[#F6F2FF] text-[11px] font-extrabold text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]">
                     <tr>
                       <th className="w-10 px-4 py-3">
                         <input
@@ -988,7 +988,7 @@ export function PlatformEmployeesTab({
                           aria-label="Select all visible employees"
                           checked={allPageSelected}
                           onChange={toggleSelectAllPage}
-                          className="h-4 w-4 rounded border-[#CAD0EB] accent-[#663CF6] cursor-pointer"
+                          className="h-4 w-4 rounded border-[#CBD5E1] accent-[#7A38E5] cursor-pointer"
                         />
                       </th>
                       <th className="w-12 px-2 py-3">#</th>
@@ -1002,7 +1002,7 @@ export function PlatformEmployeesTab({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {paginatedEmployees.map((emp, idx) => {
                       const rowNum = startIdx + idx + 1;
                       const isSelected = selectedIds.includes(emp.id);
@@ -1010,7 +1010,7 @@ export function PlatformEmployeesTab({
                       return (
                         <tr
                           key={emp.id}
-                          className={`transition-colors hover:bg-[#FAF8FE] dark:hover:bg-[#181C3A] ${
+                          className={`transition-colors hover:bg-[#F6F2FF] dark:hover:bg-[#181C3A] ${
                             isSelected ? "bg-[#F5F2FF] dark:bg-[#1E1A42]" : ""
                           }`}
                         >
@@ -1020,10 +1020,10 @@ export function PlatformEmployeesTab({
                               aria-label={`Select ${emp.fullName}`}
                               checked={isSelected}
                               onChange={() => toggleSelectOne(emp.id)}
-                              className="h-4 w-4 rounded border-[#CAD0EB] accent-[#663CF6] cursor-pointer"
+                              className="h-4 w-4 rounded border-[#CBD5E1] accent-[#7A38E5] cursor-pointer"
                             />
                           </td>
-                          <td className="px-2 py-3 font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                          <td className="px-2 py-3 font-semibold text-[#475569] dark:text-[#94A3B8]">
                             {rowNum}
                           </td>
                           <td className="px-3 py-3">
@@ -1033,7 +1033,7 @@ export function PlatformEmployeesTab({
                                 <img
                                   src={emp.avatarUrl}
                                   alt={emp.fullName}
-                                  className="h-8 w-8 shrink-0 rounded-full object-cover border border-[#DFE3F5] dark:border-[#343B6B]"
+                                  className="h-8 w-8 shrink-0 rounded-full object-cover border border-[#E2E8F0] dark:border-[#334155]"
                                 />
                               ) : (
                                 <span
@@ -1045,30 +1045,30 @@ export function PlatformEmployeesTab({
                               <button
                                 type="button"
                                 onClick={() => setViewEmployee(emp)}
-                                className="font-extrabold text-[#08093B] hover:text-[#663CF6] hover:underline cursor-pointer text-left dark:text-[#F3F5FF] dark:hover:text-[#CBB8FF]"
+                                className="font-extrabold text-[#0F172A] hover:text-[#7A38E5] hover:underline cursor-pointer text-left dark:text-[#F8FAFC] dark:hover:text-[#D8C8FE]"
                               >
                                 {emp.fullName}
                               </button>
                             </div>
                           </td>
-                          <td className="px-3 py-3 font-mono text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          <td className="px-3 py-3 font-mono text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                             {emp.employeeCode}
                           </td>
-                          <td className="px-3 py-3 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          <td className="px-3 py-3 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                             {emp.department}
                           </td>
-                          <td className="px-3 py-3 font-medium text-[#4D5072] dark:text-[#B4BDD9]">
+                          <td className="px-3 py-3 font-medium text-[#475569] dark:text-[#94A3B8]">
                             {emp.designation}
                           </td>
                           <td className="px-3 py-3">
-                            <span className="inline-flex items-center gap-1.5 text-[#4D5072] dark:text-[#B4BDD9]">
-                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
+                            <span className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
                               <span className="truncate max-w-[190px]">{emp.email}</span>
                             </span>
                           </td>
                           <td className="px-3 py-3 whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1.5 text-[#4D5072] dark:text-[#B4BDD9]">
-                              <Phone className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#A78BFA]" />
+                            <span className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
+                              <Phone className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
                               <span>{emp.phone || "—"}</span>
                             </span>
                           </td>
@@ -1082,7 +1082,7 @@ export function PlatformEmployeesTab({
                                 title={`View ${emp.fullName}`}
                                 aria-label={`View ${emp.fullName}`}
                                 onClick={() => setViewEmployee(emp)}
-                                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4F27E8] hover:bg-[#EDE7FF] cursor-pointer dark:text-[#CBB8FF] dark:hover:bg-[#251D4A]"
+                                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4666E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#D8C8FE] dark:hover:bg-[#1D1538]"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </button>
@@ -1092,7 +1092,7 @@ export function PlatformEmployeesTab({
                                   title={`Edit ${emp.fullName}`}
                                   aria-label={`Edit ${emp.fullName}`}
                                   onClick={() => openEditModal(emp)}
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#EEF1FA] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#232746] dark:hover:text-[#F3F5FF]"
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -1106,7 +1106,7 @@ export function PlatformEmployeesTab({
                                     ev.stopPropagation();
                                     setOpenMenuId((cur) => (cur === emp.id ? null : emp.id));
                                   }}
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#4D5072] hover:bg-[#EEF1FA] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#232746]"
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
                                 >
                                   <MoreHorizontal className="h-3.5 w-3.5" />
                                 </button>
@@ -1115,7 +1115,7 @@ export function PlatformEmployeesTab({
                               {openMenuId === emp.id && (
                                 <div
                                   onClick={(ev) => ev.stopPropagation()}
-                                  className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#DFE3F5] bg-white p-1.5 text-left shadow-xl dark:border-[#2E345B] dark:bg-[#141731]"
+                                  className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left shadow-xl dark:border-[#334155] dark:bg-[#0F172A]"
                                 >
                                   {emp.status !== "ACTIVE" && (
                                     <button
@@ -1148,7 +1148,7 @@ export function PlatformEmployeesTab({
                                         setOpenMenuId(null);
                                         void handleStatusUpdate(emp, "INACTIVE");
                                       }}
-                                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#4D5072] hover:bg-[#F5F7FD] cursor-pointer dark:text-[#C5CCF0] dark:hover:bg-[#1E2346]"
+                                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#1E2346]"
                                     >
                                       Mark Inactive
                                     </button>
@@ -1160,7 +1160,7 @@ export function PlatformEmployeesTab({
                                         setOpenMenuId(null);
                                         void handleDeleteEmployee(emp);
                                       }}
-                                      className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-[#EEF1FA] px-2.5 py-1.5 pt-2 text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-[#232746] dark:text-rose-400 dark:hover:bg-rose-950/50"
+                                      className="mt-1 flex w-full items-center gap-2 rounded-lg border-t border-[#F7F9FC] px-2.5 py-1.5 pt-2 text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-[#1E293B] dark:text-rose-400 dark:hover:bg-rose-950/50"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       <span>Remove Employee</span>
@@ -1183,7 +1183,7 @@ export function PlatformEmployeesTab({
                   return (
                     <div
                       key={emp.id}
-                      className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]"
+                      className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -1193,28 +1193,28 @@ export function PlatformEmployeesTab({
                             {getInitials(emp.fullName)}
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                            <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                               {emp.fullName}
                             </p>
-                            <p className="font-mono text-[10px] font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                            <p className="font-mono text-[10px] font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                               {emp.employeeCode}
                             </p>
                           </div>
                         </div>
                         <EmployeeStatusPill status={emp.status} />
                       </div>
-                      <div className="space-y-1 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
-                        <p className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                        <p className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           {emp.designation} · {emp.department}
                         </p>
                         <p className="truncate">{emp.email}</p>
                         <p>{emp.phone || "No phone"}</p>
                       </div>
-                      <div className="flex items-center justify-end gap-1.5 border-t border-[#E5E8F5] pt-2.5 dark:border-[#232746]">
+                      <div className="flex items-center justify-end gap-1.5 border-t border-[#F7F9FC] pt-2.5 dark:border-[#1E293B]">
                         <button
                           type="button"
                           onClick={() => setViewEmployee(emp)}
-                          className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                          className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                         >
                           View
                         </button>
@@ -1222,7 +1222,7 @@ export function PlatformEmployeesTab({
                           <button
                             type="button"
                             onClick={() => openEditModal(emp)}
-                            className="rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                            className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1236,8 +1236,8 @@ export function PlatformEmployeesTab({
 
             {/* Pagination Footer */}
             {filteredEmployees.length > 0 && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#EEF1FA] px-4 py-3 text-xs dark:border-[#232746]">
-                <p className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#F7F9FC] px-4 py-3 text-xs dark:border-[#1E293B]">
+                <p className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                   Showing {startIdx + 1} –{" "}
                   {Math.min(startIdx + rowsPerPage, filteredEmployees.length)} of{" "}
                   {filteredEmployees.length} employees
@@ -1249,7 +1249,7 @@ export function PlatformEmployeesTab({
                     aria-label="Previous page"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#1B1D45] hover:border-[#663CF6] disabled:opacity-45 cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#7A38E5] disabled:opacity-45 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
@@ -1257,7 +1257,7 @@ export function PlatformEmployeesTab({
                     item === "..." ? (
                       <span
                         key={`ellipsis-${idx}`}
-                        className="px-1.5 text-xs font-bold text-[#76799C] dark:text-[#9DA6CC]"
+                        className="px-1.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
                       >
                         ...
                       </span>
@@ -1269,8 +1269,8 @@ export function PlatformEmployeesTab({
                         onClick={() => setPage(item)}
                         className={`flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-extrabold cursor-pointer ${
                           safePage === item
-                            ? "bg-[#663CF6] text-white shadow-xs"
-                            : "border border-[#DFE3F5] bg-white text-[#1B1D45] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                            ? "bg-[#7A38E5] text-white shadow-xs"
+                            : "border border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                         }`}
                       >
                         {item}
@@ -1282,14 +1282,14 @@ export function PlatformEmployeesTab({
                     aria-label="Next page"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] bg-white text-[#1B1D45] hover:border-[#663CF6] disabled:opacity-45 cursor-pointer dark:border-[#2E345B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#7A38E5] disabled:opacity-45 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
                     Rows per page
                   </span>
                   <select
@@ -1315,7 +1315,7 @@ export function PlatformEmployeesTab({
       {subView === "departments" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {departmentBreakdown.length === 0 ? (
-            <div className={`${CARD_SURFACE} col-span-full p-10 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]`}>
+            <div className={`${CARD_SURFACE} col-span-full p-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
               No departments found yet. Add employees to organize departments automatically.
             </div>
           ) : (
@@ -1323,10 +1323,10 @@ export function PlatformEmployeesTab({
               <div key={dept.name} className={`${CARD_SURFACE} p-5 space-y-3`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       {dept.name}
                     </h3>
-                    <p className="text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       {dept.total} member{dept.total === 1 ? "" : "s"}
                     </p>
                   </div>
@@ -1336,7 +1336,7 @@ export function PlatformEmployeesTab({
                       setDepartmentFilter(dept.name);
                       selectSubView("all");
                     }}
-                    className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#CBB8FF]"
+                    className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#D8C8FE]"
                   >
                     View Team
                   </button>
@@ -1363,7 +1363,7 @@ export function PlatformEmployeesTab({
         <section className={`${CARD_SURFACE} overflow-hidden`}>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DFE3F5] bg-[#F6F5FD] text-[11px] font-extrabold text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#DCE1F9]">
+              <thead className="border-b border-[#E2E8F0] bg-[#F6F2FF] text-[11px] font-extrabold text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]">
                 <tr>
                   <th className="px-4 py-3">Designation</th>
                   <th className="px-4 py-3">Department</th>
@@ -1372,23 +1372,23 @@ export function PlatformEmployeesTab({
                   <th className="px-4 py-3 text-right">Directory</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {designationBreakdown.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td colSpan={5} className="px-4 py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                       No designations recorded yet.
                     </td>
                   </tr>
                 ) : (
                   designationBreakdown.map((item) => (
                     <tr key={`${item.designation}-${item.department}`}>
-                      <td className="px-4 py-3 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="px-4 py-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {item.designation}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-[#4D5072] dark:text-[#B4BDD9]">
+                      <td className="px-4 py-3 font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {item.department}
                       </td>
-                      <td className="px-4 py-3 font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <td className="px-4 py-3 font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                         {item.count}
                       </td>
                       <td className="px-4 py-3 font-bold text-emerald-600 dark:text-emerald-400">
@@ -1402,7 +1402,7 @@ export function PlatformEmployeesTab({
                             setDepartmentFilter(item.department);
                             selectSubView("all");
                           }}
-                          className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#CBB8FF]"
+                          className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#D8C8FE]"
                         >
                           Filter Employees
                         </button>
@@ -1421,17 +1421,17 @@ export function PlatformEmployeesTab({
         <section className={`${CARD_SURFACE} p-5 space-y-4`}>
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Organization Reporting Tree
               </h3>
-              <p className="text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Reporting lines configured via each employee&apos;s Reporting Manager field.
               </p>
             </div>
           </div>
 
           {orgRoots.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
               Add employees to view reporting structure.
             </p>
           ) : (
@@ -1441,7 +1441,7 @@ export function PlatformEmployeesTab({
                 return (
                   <div
                     key={leader.id}
-                    className="rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 space-y-3 dark:border-[#272B4D] dark:bg-[#10142C]"
+                    className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -1453,10 +1453,10 @@ export function PlatformEmployeesTab({
                           {getInitials(leader.fullName)}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                             {leader.fullName}
                           </p>
-                          <p className="text-[10px] font-semibold text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                          <p className="text-[10px] font-semibold text-[#475569] truncate dark:text-[#94A3B8]">
                             {leader.designation} · {leader.department}
                           </p>
                         </div>
@@ -1465,18 +1465,18 @@ export function PlatformEmployeesTab({
                     </div>
 
                     {reports.length > 0 && (
-                      <div className="space-y-1.5 border-l-2 border-[#DDD6FE] pl-3 dark:border-[#322960]">
+                      <div className="space-y-1.5 border-l-2 border-[#E4D8FD] pl-3 dark:border-[#322960]">
                         {reports.map((rep) => (
                           <button
                             key={rep.id}
                             type="button"
                             onClick={() => setViewEmployee(rep)}
-                            className="flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left text-[11px] border border-[#E5E8F5] hover:border-[#663CF6] cursor-pointer dark:bg-[#141731] dark:border-[#272B4D]"
+                            className="flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left text-[11px] border border-[#F7F9FC] hover:border-[#7A38E5] cursor-pointer dark:bg-[#0F172A] dark:border-[#1E293B]"
                           >
-                            <span className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                            <span className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                               {rep.fullName}
                             </span>
-                            <span className="text-[10px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                            <span className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                               {rep.designation}
                             </span>
                           </button>
@@ -1501,13 +1501,13 @@ export function PlatformEmployeesTab({
           aria-modal="true"
           aria-label={formState.id ? "Edit Employee" : "Add Employee"}
         >
-          <div className="w-full max-w-xl rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
+          <div className="w-full max-w-xl rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   {formState.id ? "Edit Employee" : "Add Employee"}
                 </h3>
-                <p className="text-xs text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                   {formState.id
                     ? "Update role, department, contact details, or status."
                     : "Create a company employee record. Leave Employee ID blank to auto-assign."}
@@ -1517,7 +1517,7 @@ export function PlatformEmployeesTab({
                 type="button"
                 aria-label="Close employee modal"
                 onClick={() => setFormOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] text-[#4D5072] hover:text-[#08093B] cursor-pointer dark:border-[#2E345B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1526,7 +1526,7 @@ export function PlatformEmployeesTab({
             <form onSubmit={(ev) => void handleSaveEmployee(ev)} className="mt-4 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Full Name *
                   </label>
                   <input
@@ -1539,7 +1539,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Employee ID
                   </label>
                   <input
@@ -1553,7 +1553,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Company Email *
                   </label>
                   <input
@@ -1566,7 +1566,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Phone Number
                   </label>
                   <input
@@ -1578,7 +1578,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Department *
                   </label>
                   <input
@@ -1597,7 +1597,7 @@ export function PlatformEmployeesTab({
                   </datalist>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Designation *
                   </label>
                   <input
@@ -1610,7 +1610,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Status
                   </label>
                   <select
@@ -1629,7 +1629,7 @@ export function PlatformEmployeesTab({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Joining Date
                   </label>
                   <input
@@ -1640,7 +1640,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Work Location
                   </label>
                   <input
@@ -1652,7 +1652,7 @@ export function PlatformEmployeesTab({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Reporting Manager
                   </label>
                   <select
@@ -1673,7 +1673,7 @@ export function PlatformEmployeesTab({
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Notes (Optional)
                 </label>
                 <textarea
@@ -1689,14 +1689,14 @@ export function PlatformEmployeesTab({
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingForm}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-xs disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs disabled:opacity-60 cursor-pointer"
                 >
                   {savingForm && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{formState.id ? "Save Changes" : "Create Employee"}</span>

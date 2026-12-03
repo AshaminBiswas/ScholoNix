@@ -184,7 +184,7 @@ export function AttendanceCalendarPanel({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Free Google Calendar &amp; iCalendar Sync
               </h2>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -216,7 +216,7 @@ export function AttendanceCalendarPanel({
             <button
               type="button"
               onClick={() => window.location.assign(feedPath)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
             >
               <Download className="h-3.5 w-3.5" />
               Download .ics
@@ -229,7 +229,7 @@ export function AttendanceCalendarPanel({
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               <CalendarIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               {monthLabel}
             </h3>
@@ -245,7 +245,7 @@ export function AttendanceCalendarPanel({
                     setViewMonthIdx((m) => m - 1);
                   }
                 }}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 dark:border-[#272B4D] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 dark:border-[#1E293B] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -260,14 +260,14 @@ export function AttendanceCalendarPanel({
                     setViewMonthIdx((m) => m + 1);
                   }
                 }}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 dark:border-[#272B4D] dark:text-[#D5DBFA] dark:hover:bg-[#1B1F3F]"
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 dark:border-[#1E293B] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E96BC]">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="py-1">
                 {d}
@@ -278,7 +278,7 @@ export function AttendanceCalendarPanel({
           <div className="mt-1 grid grid-cols-7 gap-1.5">
             {calendarCells.map((cell, idx) => {
               if (!cell) {
-                return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-slate-50/40 dark:bg-[#0D0F24]/40" />;
+                return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-slate-50/40 dark:bg-[#070C18]/40" />;
               }
               const dayEvents = events.filter(
                 (ev) => ev.startDate <= cell.iso && ev.endDate >= cell.iso,
@@ -297,17 +297,17 @@ export function AttendanceCalendarPanel({
                       ? "border-indigo-500 bg-indigo-50/80 ring-2 ring-indigo-500/30 dark:border-indigo-400 dark:bg-indigo-500/15"
                       : isHoliday
                         ? "border-rose-200 bg-rose-50/50 hover:border-rose-300 dark:border-rose-500/30 dark:bg-rose-500/10"
-                        : "border-slate-100 bg-slate-50/60 hover:border-indigo-300 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                        : "border-slate-100 bg-slate-50/60 hover:border-indigo-300 dark:border-[#1E293B] dark:bg-[#070C18]"
                   }`}
                 >
-                  <span className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">
+                  <span className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
                     {cell.dayNum}
                   </span>
                   <div className="w-full space-y-0.5 overflow-hidden">
                     {dayEvents.slice(0, 1).map((ev) => (
                       <div
                         key={ev.id}
-                        className="truncate rounded px-1 py-0.5 text-[9px] font-bold bg-white/90 text-slate-800 dark:bg-[#141731] dark:text-[#F3F5FF]"
+                        className="truncate rounded px-1 py-0.5 text-[9px] font-bold bg-white/90 text-slate-800 dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       >
                         {ev.title}
                       </div>
@@ -328,7 +328,7 @@ export function AttendanceCalendarPanel({
         <div className="space-y-4 xl:col-span-4">
           {canManageCalendar && (
             <div className={`${STUDENT_CARD_SURFACE} p-4`}>
-              <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Add Holiday or School Event
               </h3>
               {error && (
@@ -341,14 +341,14 @@ export function AttendanceCalendarPanel({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Title (e.g. Winter Break, PTM, Science Fair)"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     aria-label="Event type"
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value as CalendarEventType)}
-                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   >
                     {CALENDAR_EVENT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -361,7 +361,7 @@ export function AttendanceCalendarPanel({
                     value={classScope}
                     onChange={(e) => setClassScope(e.target.value)}
                     placeholder="Class scope (optional)"
-                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -370,14 +370,14 @@ export function AttendanceCalendarPanel({
                     aria-label="Event start date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   />
                   <input
                     type="date"
                     aria-label="Event end date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <input
@@ -385,10 +385,10 @@ export function AttendanceCalendarPanel({
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   placeholder="Venue (e.g. School Auditorium, Room 204)"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-[#C5CCF0]">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-[#E2E8F0]">
                     <input
                       type="checkbox"
                       checked={isAllDay}
@@ -403,14 +403,14 @@ export function AttendanceCalendarPanel({
                         aria-label="Event start time"
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                       />
                       <input
                         type="time"
                         aria-label="Event end time"
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                       />
                     </div>
                   )}
@@ -438,7 +438,7 @@ export function AttendanceCalendarPanel({
                         className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
                           active
                             ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
-                            : "border-slate-200 bg-white text-slate-600 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#9DA6CC]"
+                            : "border-slate-200 bg-white text-slate-600 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#94A3B8]"
                         }`}
                       >
                         {rKey.replace("_", " ")}
@@ -451,7 +451,7 @@ export function AttendanceCalendarPanel({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional description..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
                 <button
                   type="submit"
@@ -466,11 +466,11 @@ export function AttendanceCalendarPanel({
           )}
 
           <div className={`${STUDENT_CARD_SURFACE} p-4`}>
-            <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Scheduled Events &amp; Holidays
             </h3>
             {events.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#8E96BC]">
+              <p className="text-xs text-slate-500 dark:text-[#64748B]">
                 No calendar events added yet.
               </p>
             ) : (
@@ -478,7 +478,7 @@ export function AttendanceCalendarPanel({
                 {events.map((ev) => (
                   <div
                     key={ev.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#1E293B] dark:bg-[#070C18]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -487,10 +487,10 @@ export function AttendanceCalendarPanel({
                         >
                           {ev.eventType}
                         </span>
-                        <p className="mt-1 font-bold text-slate-900 dark:text-[#F3F5FF]">
+                        <p className="mt-1 font-bold text-slate-900 dark:text-[#F8FAFC]">
                           {ev.title}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                        <p className="text-[11px] text-slate-500 dark:text-[#64748B]">
                           {ev.startDate}
                           {ev.endDate !== ev.startDate ? ` to ${ev.endDate}` : ""}
                           {!ev.isAllDay && ev.startTime ? ` · ${ev.startTime}${ev.endTime ? `–${ev.endTime}` : ""}` : ""}

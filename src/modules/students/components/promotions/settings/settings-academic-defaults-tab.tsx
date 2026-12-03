@@ -26,7 +26,7 @@ import {
 } from "@/modules/students/components/student-charts-and-cards";
 
 const INPUT_CLS =
-  "h-9 w-full rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-semibold text-[#08093B] outline-none focus:border-[#663CF6] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]";
+  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
 export function SettingsAcademicDefaultsTab({
   data,
@@ -95,16 +95,16 @@ export function SettingsAcademicDefaultsTab({
       {/* Default Academic Configuration + Default Passing & Promotion */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             Default Academic Configuration
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Academic Year</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Academic Year</span>
               <input type="text" readOnly value={academicYear} className={`${INPUT_CLS} opacity-80`} />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Default Curriculum
               </span>
               <select
@@ -120,7 +120,7 @@ export function SettingsAcademicDefaultsTab({
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Default Grading System
               </span>
               <input
@@ -132,7 +132,7 @@ export function SettingsAcademicDefaultsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Exam Type</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Exam Type</span>
               <select
                 disabled={!canManageSettings}
                 value={academicDefaults.examType}
@@ -145,7 +145,7 @@ export function SettingsAcademicDefaultsTab({
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">Number of Terms</span>
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">Number of Terms</span>
               <input
                 type="number"
                 min={1}
@@ -157,7 +157,7 @@ export function SettingsAcademicDefaultsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Result Calculation
               </span>
               <select
@@ -175,13 +175,13 @@ export function SettingsAcademicDefaultsTab({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <Award className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Default Passing &amp; Promotion</span>
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Min Passing Marks (Subject %)
               </span>
               <input
@@ -195,7 +195,7 @@ export function SettingsAcademicDefaultsTab({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Minimum Attendance (%)
               </span>
               <input
@@ -223,21 +223,21 @@ export function SettingsAcademicDefaultsTab({
             ].map((item) => (
               <label
                 key={item.key}
-                className="flex items-center justify-between rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2 cursor-pointer dark:border-[#272B4D] dark:bg-[#10132A]"
+                className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
-                <span className="font-bold text-[#08093B] dark:text-[#EEF0FF]">{item.label}</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F7F9FC]">{item.label}</span>
                 <input
                   type="checkbox"
                   disabled={!canManageSettings}
                   checked={academicDefaults[item.key]}
                   onChange={(e) => onAcademicChange({ [item.key]: e.target.checked })}
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
               </label>
             ))}
 
             <label className="flex flex-col gap-1 pt-1">
-              <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                 Calculate Attendance From
               </span>
               <select
@@ -265,14 +265,14 @@ export function SettingsAcademicDefaultsTab({
       {/* Default Subjects + Term Structure & Assessments */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAEEFA] pb-2.5 dark:border-[#272B4D]">
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Subjects (Class-wise)
             </h4>
             <select
               value={academicDefaults.selectedSubjectGrade}
               onChange={(e) => onAcademicChange({ selectedSubjectGrade: e.target.value })}
-              className="h-8 rounded-lg border border-[#D9DEF2] bg-white px-2.5 text-xs font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+              className="h-8 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             >
               {data.grades.map((g) => (
                 <option key={g} value={g}>
@@ -285,7 +285,7 @@ export function SettingsAcademicDefaultsTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-2">#</th>
                   <th className="py-2 px-2">Subject Name</th>
                   <th className="py-2 px-2">Type</th>
@@ -293,14 +293,14 @@ export function SettingsAcademicDefaultsTab({
                   <th className="py-2 pl-2 text-center">Included</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {academicDefaults.subjects.map((sub, idx) => (
                   <tr key={`${sub.name}-${idx}`}>
-                    <td className="py-1.5 pr-2 text-[#76799C]">{idx + 1}</td>
-                    <td className="py-1.5 px-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-1.5 pr-2 text-[#64748B]">{idx + 1}</td>
+                    <td className="py-1.5 px-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {sub.name}
                     </td>
-                    <td className="py-1.5 px-2 text-[#4D5072] dark:text-[#B4BDD9]">{sub.type}</td>
+                    <td className="py-1.5 px-2 text-[#475569] dark:text-[#94A3B8]">{sub.type}</td>
                     <td className="py-1.5 px-2 text-right font-semibold">
                       {sub.maxMarks} / {sub.passMarks}
                     </td>
@@ -357,7 +357,7 @@ export function SettingsAcademicDefaultsTab({
                   });
                   setNewSubjectName("");
                 }}
-                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#C4B5FD]"
+                className="h-9 shrink-0 inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -368,21 +368,21 @@ export function SettingsAcademicDefaultsTab({
 
         <div className="lg:col-span-6 space-y-4">
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Term Structure
             </h4>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-1.5 pr-2">Term</th>
                   <th className="py-1.5 px-2 text-right">Weightage %</th>
                   <th className="py-1.5 pl-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {academicDefaults.terms.map((t, idx) => (
                   <tr key={t.term}>
-                    <td className="py-2 pr-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2 pr-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {t.term}
                     </td>
                     <td className="py-2 px-2 text-right">
@@ -399,7 +399,7 @@ export function SettingsAcademicDefaultsTab({
                             ),
                           })
                         }
-                        className="h-7 w-16 rounded-lg border border-[#D9DEF2] bg-white px-2 text-right text-xs font-bold dark:border-[#2E345E] dark:bg-[#10132A]"
+                        className="h-7 w-16 rounded-lg border border-[#E2E8F0] bg-white px-2 text-right text-xs font-bold dark:border-[#334155] dark:bg-[#0B1222]"
                       />
                     </td>
                     <td className="py-2 pl-2 text-right">
@@ -414,25 +414,25 @@ export function SettingsAcademicDefaultsTab({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Assessment Types
             </h4>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#EAEEFA] text-[10px] font-bold uppercase text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-1.5 pr-2">Assessment Type</th>
                   <th className="py-1.5 px-2 text-right">Weightage %</th>
                   <th className="py-1.5 pl-2">Applicable To</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
                 {academicDefaults.assessments.map((a, idx) => (
                   <tr key={`${a.name}-${idx}`}>
-                    <td className="py-1.5 pr-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-1.5 pr-2 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {a.name}
                     </td>
                     <td className="py-1.5 px-2 text-right font-semibold">{a.weightagePct}%</td>
-                    <td className="py-1.5 pl-2 text-[#4D5072] dark:text-[#B4BDD9]">
+                    <td className="py-1.5 pl-2 text-[#475569] dark:text-[#94A3B8]">
                       {a.applicableTo}
                     </td>
                   </tr>
@@ -464,7 +464,7 @@ export function SettingsAcademicDefaultsTab({
                     });
                     setNewAssessmentName("");
                   }}
-                  className="h-9 shrink-0 rounded-xl border border-[#D9DEF2] px-3 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+                  className="h-9 shrink-0 rounded-xl border border-[#E2E8F0] px-3 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
                 >
                   + Add Type
                 </button>
@@ -477,8 +477,8 @@ export function SettingsAcademicDefaultsTab({
       {/* Default Remark Templates */}
       <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Default Remark Templates</span>
           </h4>
         </div>
@@ -486,9 +486,9 @@ export function SettingsAcademicDefaultsTab({
           {academicDefaults.remarkTemplates.map((tpl, idx) => (
             <div
               key={`${tpl.text}-${idx}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#EAEEFA] bg-[#FAF8FE]/80 px-3 py-2 dark:border-[#272B4D] dark:bg-[#10132A]"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
-              <span className="font-semibold text-[#08093B] dark:text-[#EEF0FF]">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F7F9FC]">
                 {idx + 1}. {tpl.text}
               </span>
               <div className="flex items-center gap-2 shrink-0">
@@ -535,7 +535,7 @@ export function SettingsAcademicDefaultsTab({
               onChange={(e) =>
                 setNewRemarkCategory(e.target.value as "Promotion" | "Not Promotion")
               }
-              className="h-9 rounded-xl border border-[#D9DEF2] bg-white px-3 text-xs font-bold text-[#08093B] dark:border-[#2E345E] dark:bg-[#10132A] dark:text-[#EEF0FF]"
+              className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             >
               <option value="Promotion">Promotion</option>
               <option value="Not Promotion">Not Promotion</option>
@@ -552,7 +552,7 @@ export function SettingsAcademicDefaultsTab({
                 });
                 setNewRemarkText("");
               }}
-              className="h-9 rounded-xl border border-[#D9DEF2] px-3.5 text-xs font-bold text-[#4F27E8] cursor-pointer dark:border-[#2E345E] dark:text-[#C4B5FD]"
+              className="h-9 rounded-xl border border-[#E2E8F0] px-3.5 text-xs font-bold text-[#4666E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               + Add Template
             </button>
@@ -562,7 +562,7 @@ export function SettingsAcademicDefaultsTab({
 
       {/* Bottom 7-column Summary Strip */}
       <div className={`${STUDENT_CARD_SURFACE} p-4`}>
-        <h4 className="text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF] mb-3">
+        <h4 className="text-xs font-black uppercase tracking-wide text-[#0F172A] dark:text-[#F8FAFC] mb-3">
           Academic Defaults Summary
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
@@ -577,15 +577,15 @@ export function SettingsAcademicDefaultsTab({
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-[#EAEEFA] bg-[#FAF8FE] p-2.5 dark:border-[#272B4D] dark:bg-[#10132A]"
+              className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
             >
-              <div className="flex justify-center text-[#663CF6] dark:text-[#C4B5FD] mb-1">
+              <div className="flex justify-center text-[#7A38E5] dark:text-[#C4B5FD] mb-1">
                 {stat.icon}
               </div>
-              <p className="text-[10px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 {stat.label}
               </p>
-              <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF] truncate">
+              <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC] truncate">
                 {stat.val}
               </p>
             </div>
@@ -598,7 +598,7 @@ export function SettingsAcademicDefaultsTab({
           <button
             type="button"
             onClick={onReset}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#D9DEF2] bg-white px-4 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#2E345E] dark:bg-[#141731] dark:text-[#C5CCF0]"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -607,7 +607,7 @@ export function SettingsAcademicDefaultsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Changes"}</span>

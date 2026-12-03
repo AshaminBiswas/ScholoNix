@@ -97,11 +97,11 @@ export function PlatformProvisionSchoolModal({
       aria-label="Provision New School"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#D6DBF0]/95 surface-glass-chrome p-6 shadow-2xl dark:border-[#2C3159] space-y-4">
-        <div className="flex items-center justify-between border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-2xl dark:border-[#334155] space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#663CF6]" />
-            <h3 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <ShieldCheck className="h-5 w-5 text-[#7A38E5]" />
+            <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Provision New School Tenant
             </h3>
           </div>
@@ -109,7 +109,7 @@ export function PlatformProvisionSchoolModal({
             type="button"
             onClick={onClose}
             aria-label="Close provision modal"
-            className="rounded-full p-1 text-[#76799C] hover:bg-[#FAF8FE] cursor-pointer dark:hover:bg-[#1B2042]"
+            className="rounded-full p-1 text-[#64748B] hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -118,7 +118,7 @@ export function PlatformProvisionSchoolModal({
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 School Name *
               </label>
               <input
@@ -126,22 +126,22 @@ export function PlatformProvisionSchoolModal({
                 required
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Affiliation Board
               </label>
               <input
                 type="text"
                 value={form.affiliationBoard}
                 onChange={(e) => setForm((p) => ({ ...p, affiliationBoard: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 School Phone *
               </label>
               <input
@@ -149,22 +149,22 @@ export function PlatformProvisionSchoolModal({
                 required
                 value={form.contactPhone}
                 onChange={(e) => setForm((p) => ({ ...p, contactPhone: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 School Email
               </label>
               <input
                 type="email"
                 value={form.contactEmail}
                 onChange={(e) => setForm((p) => ({ ...p, contactEmail: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 City *
               </label>
               <input
@@ -172,11 +172,11 @@ export function PlatformProvisionSchoolModal({
                 required
                 value={form.city}
                 onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 State *
               </label>
               <input
@@ -184,17 +184,17 @@ export function PlatformProvisionSchoolModal({
                 required
                 value={form.state}
                 onChange={(e) => setForm((p) => ({ ...p, state: e.target.value }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 SaaS Plan
               </label>
               <select
                 value={form.plan}
                 onChange={(e) => setForm((p) => ({ ...p, plan: e.target.value as SaaSPlanValue }))}
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <option value="ESSENTIAL">Essential</option>
                 <option value="PROFESSIONAL">Professional</option>
@@ -203,7 +203,7 @@ export function PlatformProvisionSchoolModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+              <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                 Initial Status
               </label>
               <select
@@ -211,7 +211,7 @@ export function PlatformProvisionSchoolModal({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, status: e.target.value as SchoolStatusValue }))
                 }
-                className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <option value="ACTIVE">Active</option>
                 <option value="TRIAL">Trial</option>
@@ -219,13 +219,13 @@ export function PlatformProvisionSchoolModal({
             </div>
           </div>
 
-          <div className="border-t border-[#EEF1FA] pt-3 dark:border-[#232746]">
-            <p className="text-xs font-extrabold text-[#08093B] mb-2 dark:text-[#F3F5FF]">
+          <div className="border-t border-[#F7F9FC] pt-3 dark:border-[#1E293B]">
+            <p className="text-xs font-extrabold text-[#0F172A] mb-2 dark:text-[#F8FAFC]">
               Primary Administrator Account
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   Admin Name *
                 </label>
                 <input
@@ -233,11 +233,11 @@ export function PlatformProvisionSchoolModal({
                   required
                   value={form.adminName}
                   onChange={(e) => setForm((p) => ({ ...p, adminName: e.target.value }))}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   Admin Role
                 </label>
                 <select
@@ -248,14 +248,14 @@ export function PlatformProvisionSchoolModal({
                       adminRole: e.target.value as "PRINCIPAL" | "SCHOOL_ADMIN",
                     }))
                   }
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-bold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <option value="PRINCIPAL">Principal</option>
                   <option value="SCHOOL_ADMIN">School Admin</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   Admin Email *
                 </label>
                 <input
@@ -263,11 +263,11 @@ export function PlatformProvisionSchoolModal({
                   required
                   value={form.adminEmail}
                   onChange={(e) => setForm((p) => ({ ...p, adminEmail: e.target.value }))}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   Admin Phone *
                 </label>
                 <input
@@ -275,11 +275,11 @@ export function PlatformProvisionSchoolModal({
                   required
                   value={form.adminPhone}
                   onChange={(e) => setForm((p) => ({ ...p, adminPhone: e.target.value }))}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
                   Initial Password (8+ chars) *
                 </label>
                 <input
@@ -288,7 +288,7 @@ export function PlatformProvisionSchoolModal({
                   minLength={8}
                   value={form.adminPassword}
                   onChange={(e) => setForm((p) => ({ ...p, adminPassword: e.target.value }))}
-                  className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
             </div>
@@ -298,14 +298,14 @@ export function PlatformProvisionSchoolModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#CAD0EB] px-4 py-2 text-xs font-bold text-[#08093B] cursor-pointer dark:border-[#343B6B] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? "Provisioning..." : "Create School & Admin"}
             </button>

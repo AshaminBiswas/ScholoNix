@@ -17,7 +17,7 @@ export const ADMISSION_TYPE_META: Record<
 > = {
   FRESH: {
     label: "New Admission",
-    color: "#7C3AED",
+    color: "#7A38E5",
     pillClass:
       "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60",
   },
@@ -160,12 +160,12 @@ export function SeatUtilizationGauge({
             fill="none"
             strokeWidth="14"
             strokeLinecap="round"
-            className="stroke-[#E6EAF8] dark:stroke-[#232746]"
+            className="stroke-[#E6EAF8] dark:stroke-[#1E293B]"
           />
           <path
             d="M 14 70 A 56 56 0 0 1 126 70"
             fill="none"
-            stroke="#7C3AED"
+            stroke="#7A38E5"
             strokeWidth="14"
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -173,31 +173,31 @@ export function SeatUtilizationGauge({
           />
         </svg>
         <div className="absolute bottom-2 text-center pointer-events-none">
-          <p className="text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totalSeats > 0 ? `${pct.toFixed(1)}%` : "0.0%"}
           </p>
-          <p className="text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
             Seats Filled
           </p>
         </div>
       </div>
 
       <div className="flex-1 w-full space-y-2 text-xs">
-        <div className="flex items-center justify-between rounded-xl bg-[#FAF8FE] px-3 py-2 dark:bg-[#1A1F3D]">
-          <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">Total Seats</span>
-          <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="flex items-center justify-between rounded-xl bg-[#F6F2FF] px-3 py-2 dark:bg-[#162036]">
+          <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">Total Seats</span>
+          <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {totalSeats}
           </span>
         </div>
         <div className="flex items-center justify-between rounded-xl bg-emerald-50/70 px-3 py-2 dark:bg-emerald-950/30">
           <span className="font-semibold text-emerald-700 dark:text-emerald-300">Admitted</span>
-          <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+          <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {admitted}
           </span>
         </div>
-        <div className="flex items-center justify-between rounded-xl bg-[#F5F7FD] px-3 py-2 dark:bg-[#191D3D]">
-          <span className="font-semibold text-[#4D5072] dark:text-[#9DA6CC]">Available</span>
-          <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+        <div className="flex items-center justify-between rounded-xl bg-[#F7F9FC] px-3 py-2 dark:bg-[#162036]">
+          <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">Available</span>
+          <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {available}
           </span>
         </div>

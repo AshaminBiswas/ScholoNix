@@ -84,7 +84,7 @@ export function EnquiriesReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#6366F1] p-5 text-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
         <div>
           <h3 className="text-base font-extrabold">Enquiry Reports &amp; Conversion Funnel</h3>
           <p className="text-xs text-violet-100 mt-0.5">
@@ -103,8 +103,8 @@ export function EnquiriesReportsTab({
       </div>
 
       {/* Funnel Bar */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-        <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-4">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
           Admission Lead Funnel
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -131,21 +131,21 @@ export function EnquiriesReportsTab({
           ].map((stage) => (
             <div
               key={stage.label}
-              className="rounded-[14px] border border-[#E5E9F8] bg-[#FAF8FE]/70 p-4 dark:border-[#272B4D] dark:bg-[#191D3D]"
+              className="rounded-[14px] border border-[#F7F9FC] bg-[#F6F2FF]/70 p-4 dark:border-[#1E293B] dark:bg-[#162036]"
             >
-              <p className="text-xs font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                 {stage.label}
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF] tabular-nums">
+              <p className="mt-1 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
                 {stage.value}
               </p>
-              <div className="mt-2 h-1.5 w-full rounded-full bg-[#E5E9F8] dark:bg-[#272B4D] overflow-hidden">
+              <div className="mt-2 h-1.5 w-full rounded-full bg-[#F7F9FC] dark:bg-[#1E293B] overflow-hidden">
                 <div
                   className={`h-full rounded-full ${stage.color}`}
                   style={{ width: `${Math.min(100, stage.pct)}%` }}
                 />
               </div>
-              <p className="mt-1 text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="mt-1 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 {stage.pct.toFixed(1)}% of enquiries
               </p>
             </div>
@@ -154,19 +154,19 @@ export function EnquiriesReportsTab({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
             Conversion by Grade
           </h4>
           {byGrade.length === 0 ? (
-            <p className="text-xs text-[#76799C] dark:text-[#9DA6CC] py-6 text-center">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-6 text-center">
               No grade analytics available yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#DFE3F5] text-[11px] uppercase text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+                  <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th className="py-2">Grade</th>
                     <th className="py-2 text-right">Enquiries</th>
                     <th className="py-2 text-right">Active</th>
@@ -174,10 +174,10 @@ export function EnquiriesReportsTab({
                     <th className="py-2 text-right">Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                   {byGrade.map((g) => (
                     <tr key={g.grade}>
-                      <td className="py-2.5 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <td className="py-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {g.grade}
                       </td>
                       <td className="py-2.5 text-right tabular-nums">{g.total}</td>
@@ -196,14 +196,14 @@ export function EnquiriesReportsTab({
           )}
         </section>
 
-        <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-          <h4 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] mb-3">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
             Source Performance Breakdown
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#DFE3F5] text-[11px] uppercase text-[#4D5072] dark:border-[#232746] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2">Source</th>
                   <th className="py-2 text-right">Total</th>
                   <th className="py-2 text-right">Converted</th>
@@ -211,10 +211,10 @@ export function EnquiriesReportsTab({
                   <th className="py-2 text-right">Rate</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {bySource.map((s) => (
                   <tr key={s.source}>
-                    <td className="py-2.5 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {s.source}
                     </td>
                     <td className="py-2.5 text-right tabular-nums">{s.total}</td>
@@ -230,7 +230,7 @@ export function EnquiriesReportsTab({
               </tbody>
             </table>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-[#F1F5F9] dark:border-[#232746]">
+          <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-[#F1F5F9] dark:border-[#1E293B]">
             {Object.entries(ENQUIRY_STATUS_UI_META).map(([key, meta]) => {
               const count = submittedEnquiries.filter((e) => e.status === key).length;
               return (

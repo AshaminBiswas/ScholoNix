@@ -188,18 +188,18 @@ export function NewApplicationModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="new-application-dialog-title"
-      className="m-auto w-[min(95vw,600px)] rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(95vw,600px)] rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="flex items-center justify-between border-b border-[#DFE3F5] px-6 py-4 dark:border-[#232746]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 dark:border-[#1E293B]">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <UserPlus className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h1 id="new-application-dialog-title" className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h1 id="new-application-dialog-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               New Admission Application
             </h1>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Creates a real tenant-scoped admission record and generates an Application ID.
             </p>
           </div>
@@ -208,7 +208,7 @@ export function NewApplicationModal({
           type="button"
           onClick={onClose}
           aria-label="Close application modal"
-          className="rounded-full p-1.5 text-[#76799C] hover:bg-[#FAF8FE] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2245] dark:hover:text-[#F3F5FF]"
+          className="rounded-full p-1.5 text-[#64748B] hover:bg-[#F6F2FF] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -226,7 +226,7 @@ export function NewApplicationModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="app-student-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-student-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Student Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -238,19 +238,19 @@ export function NewApplicationModal({
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               placeholder="Full student name"
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
             />
           </div>
 
           <div>
-            <label htmlFor="app-grade" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-grade" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Admission Grade <span className="text-rose-500">*</span>
             </label>
             <select
               id="app-grade"
               value={gradeApplied}
               onChange={(e) => setGradeApplied(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               {grades.map((g) => (
                 <option key={g} value={g}>
@@ -261,14 +261,14 @@ export function NewApplicationModal({
           </div>
 
           <div>
-            <label htmlFor="app-ay" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-ay" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Academic Year <span className="text-rose-500">*</span>
             </label>
             <select
               id="app-ay"
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               {academicYears.map((ay) => (
                 <option key={ay} value={ay}>
@@ -279,7 +279,7 @@ export function NewApplicationModal({
           </div>
 
           <div>
-            <label htmlFor="app-status" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-status" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Initial Stage
             </label>
             <select
@@ -288,7 +288,7 @@ export function NewApplicationModal({
               onChange={(e) =>
                 setStatus(e.target.value as "UNDER_REVIEW" | "DOCUMENTS_PENDING" | "SHORTLISTED")
               }
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="UNDER_REVIEW">Under Review</option>
               <option value="DOCUMENTS_PENDING">Documents Pending</option>
@@ -297,7 +297,7 @@ export function NewApplicationModal({
           </div>
 
           <div>
-            <label htmlFor="app-guardian-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-guardian-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Guardian Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -308,12 +308,12 @@ export function NewApplicationModal({
               value={guardianName}
               onChange={(e) => setGuardianName(e.target.value)}
               placeholder="Parent or guardian name"
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
             />
           </div>
 
           <div>
-            <label htmlFor="app-guardian-phone" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-guardian-phone" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Guardian Phone <span className="text-rose-500">*</span>
             </label>
             <input
@@ -324,12 +324,12 @@ export function NewApplicationModal({
               value={guardianPhone}
               onChange={(e) => setGuardianPhone(e.target.value)}
               placeholder="+91 98XXXXXXXX"
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
             />
           </div>
 
           <div>
-            <label htmlFor="app-guardian-email" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-guardian-email" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Guardian Email
             </label>
             <input
@@ -338,19 +338,19 @@ export function NewApplicationModal({
               value={guardianEmail}
               onChange={(e) => setGuardianEmail(e.target.value)}
               placeholder="Optional email address"
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
             />
           </div>
 
           <div>
-            <label htmlFor="app-guardian-relation" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-guardian-relation" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Relation
             </label>
             <select
               id="app-guardian-relation"
               value={guardianRelation}
               onChange={(e) => setGuardianRelation(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="Parent">Parent</option>
               <option value="Mother">Mother</option>
@@ -360,14 +360,14 @@ export function NewApplicationModal({
           </div>
 
           <div>
-            <label htmlFor="app-gender" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-gender" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Gender
             </label>
             <select
               id="app-gender"
               value={gender}
               onChange={(e) => setGender(e.target.value as "Male" | "Female" | "Other" | "")}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="">Not specified</option>
               <option value="Male">Male</option>
@@ -377,7 +377,7 @@ export function NewApplicationModal({
           </div>
 
           <div>
-            <label htmlFor="app-dob" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="app-dob" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Date of Birth
             </label>
             <input
@@ -385,13 +385,13 @@ export function NewApplicationModal({
               type="date"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="app-prev-school" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+          <label htmlFor="app-prev-school" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
             Previous School
           </label>
           <input
@@ -400,12 +400,12 @@ export function NewApplicationModal({
             value={previousSchool}
             onChange={(e) => setPreviousSchool(e.target.value)}
             placeholder="Optional previous school name"
-            className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
           />
         </div>
 
         <div>
-          <label htmlFor="app-notes" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+          <label htmlFor="app-notes" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
             Review Notes
           </label>
           <textarea
@@ -414,22 +414,22 @@ export function NewApplicationModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Any initial verification or admission remarks..."
-            className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none resize-y dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none resize-y dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+        <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold text-[#4D5072] hover:bg-[#F8FAFC] cursor-pointer dark:border-[#30365C] dark:text-[#C5CCF0] dark:hover:bg-[#1E2245]"
+            className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
             <span>{submitting ? "Creating..." : "Create Application"}</span>
@@ -516,17 +516,17 @@ export function NewEnquiryModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="new-enquiry-dialog-title"
-      className="m-auto w-[min(95vw,520px)] rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(95vw,520px)] rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="flex items-center justify-between border-b border-[#DFE3F5] px-6 py-4 dark:border-[#232746]">
-        <h1 id="new-enquiry-dialog-title" className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 dark:border-[#1E293B]">
+        <h1 id="new-enquiry-dialog-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Log Admission Enquiry
         </h1>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close enquiry modal"
-          className="rounded-full p-1.5 text-[#76799C] hover:bg-[#FAF8FE] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2245] dark:hover:text-[#F3F5FF]"
+          className="rounded-full p-1.5 text-[#64748B] hover:bg-[#F6F2FF] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -544,7 +544,7 @@ export function NewEnquiryModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="enq-student-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-student-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Student Name *
             </label>
             <input
@@ -555,11 +555,11 @@ export function NewEnquiryModal({
               minLength={2}
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
           <div>
-            <label htmlFor="enq-guardian-name" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-guardian-name" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Guardian Name *
             </label>
             <input
@@ -569,11 +569,11 @@ export function NewEnquiryModal({
               minLength={2}
               value={guardianName}
               onChange={(e) => setGuardianName(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
           <div>
-            <label htmlFor="enq-phone" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-phone" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Phone *
             </label>
             <input
@@ -583,11 +583,11 @@ export function NewEnquiryModal({
               minLength={7}
               value={guardianPhone}
               onChange={(e) => setGuardianPhone(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
           <div>
-            <label htmlFor="enq-email" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-email" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Email
             </label>
             <input
@@ -595,18 +595,18 @@ export function NewEnquiryModal({
               type="email"
               value={guardianEmail}
               onChange={(e) => setGuardianEmail(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
           <div>
-            <label htmlFor="enq-grade" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-grade" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Grade *
             </label>
             <select
               id="enq-grade"
               value={gradeApplied}
               onChange={(e) => setGradeApplied(e.target.value)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               {grades.map((g) => (
                 <option key={g} value={g}>
@@ -616,7 +616,7 @@ export function NewEnquiryModal({
             </select>
           </div>
           <div>
-            <label htmlFor="enq-source" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="enq-source" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Source
             </label>
             <select
@@ -633,7 +633,7 @@ export function NewEnquiryModal({
                     | "Other",
                 )
               }
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="Walk-In">Walk-In</option>
               <option value="Website">Website</option>
@@ -646,14 +646,14 @@ export function NewEnquiryModal({
         </div>
 
         <div>
-          <label htmlFor="enq-ay" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+          <label htmlFor="enq-ay" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
             Academic Year
           </label>
           <select
             id="enq-ay"
             value={academicYear}
             onChange={(e) => setAcademicYear(e.target.value)}
-            className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           >
             {academicYears.map((ay) => (
               <option key={ay} value={ay}>
@@ -664,7 +664,7 @@ export function NewEnquiryModal({
         </div>
 
         <div>
-          <label htmlFor="enq-notes" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+          <label htmlFor="enq-notes" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
             Enquiry Notes
           </label>
           <textarea
@@ -672,22 +672,22 @@ export function NewEnquiryModal({
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] resize-y dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] resize-y dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+        <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#30365C] dark:text-[#C5CCF0] dark:hover:bg-[#1E2245]"
+            className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
             <span>{submitting ? "Saving..." : "Save Enquiry"}</span>
@@ -821,19 +821,19 @@ export function ApplicationDetailModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="app-detail-dialog-title"
-      className="m-auto w-[min(96vw,840px)] max-h-[92vh] overflow-y-auto school-menu-scrollbar rounded-[22px] border border-[#D6DBF0]/95 surface-glass-chrome p-0 text-[#1B1D45] shadow-2xl dark:border-[#2E345B] dark:text-[#DCE1F9]"
+      className="m-auto w-[min(96vw,840px)] max-h-[92vh] overflow-y-auto school-menu-scrollbar rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DFE3F5] bg-white px-6 py-4 dark:border-[#232746] dark:bg-[#141731]">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-6 py-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex items-center gap-3 min-w-0">
           {studentPhotoUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={studentPhotoUrl}
               alt={application.studentName}
-              className="h-11 w-11 shrink-0 rounded-[12px] border border-[#D6DBF0] object-cover dark:border-[#2E345B]"
+              className="h-11 w-11 shrink-0 rounded-[12px] border border-[#E2E8F0] object-cover dark:border-[#334155]"
             />
           ) : (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
             </span>
           )}
@@ -841,17 +841,17 @@ export function ApplicationDetailModal({
             <div className="flex flex-wrap items-center gap-2">
               <h1
                 id="app-detail-dialog-title"
-                className="text-base font-extrabold text-[#08093B] truncate dark:text-[#F3F5FF]"
+                className="text-base font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]"
               >
                 {application.studentName} · {application.applicationCode}
               </h1>
               {application.studentIdNumber && (
-                <span className="rounded-md bg-[#EDE7FF] px-2 py-0.5 text-[11px] font-mono font-bold text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="rounded-md bg-[#F6F2FF] px-2 py-0.5 text-[11px] font-mono font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   Student ID: {application.studentIdNumber}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {application.gradeApplied} · {application.academicYear} ·{" "}
               {application.admissionType === "TRANSFER" ? "Transfer Admission" : "Fresh Admission"}
               {application.admissionNumber ? ` · Admission No: ${application.admissionNumber}` : ""}
@@ -864,7 +864,7 @@ export function ApplicationDetailModal({
             <button
               type="button"
               onClick={() => onEditApplication(application)}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-[#FAF8FE] px-3 py-1.5 text-xs font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Edit Application</span>
@@ -874,7 +874,7 @@ export function ApplicationDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close application details"
-            className="rounded-full p-1.5 text-[#76799C] hover:bg-[#FAF8FE] hover:text-[#08093B] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#1E2245] dark:hover:text-[#F3F5FF]"
+            className="rounded-full p-1.5 text-[#64748B] hover:bg-[#F6F2FF] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -892,68 +892,68 @@ export function ApplicationDetailModal({
         )}
 
         {/* Section 1: Complete Student Details & Residential Address */}
-        <section className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 text-xs dark:border-[#272B4D] dark:bg-[#10142C] space-y-3">
+        <section className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 text-xs dark:border-[#1E293B] dark:bg-[#0B1222] space-y-3">
           <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+            <User className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
               1. Student Details &amp; Residential Address
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5">
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Full Name:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{application.studentName}</strong>
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Full Name:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{application.studentName}</strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Date of Birth:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Date of Birth:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {application.dateOfBirth || "Not provided"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Gender:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Gender:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {application.gender || "Not provided"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Nationality:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Nationality:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {application.nationality || "Not provided"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Grade Applying For:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{application.gradeApplied}</strong>
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Grade Applying For:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{application.gradeApplied}</strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Blood Group:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Blood Group:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {application.bloodGroup || "Not provided"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Student ID:</span>{" "}
-              <strong className="font-mono text-[#663CF6] dark:text-[#C4B5FD]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Student ID:</span>{" "}
+              <strong className="font-mono text-[#7A38E5] dark:text-[#C4B5FD]">
                 {application.studentIdNumber || "Pending"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Student Email:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Student Email:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {sd?.email || "Not provided"}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Student Phone:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Student Phone:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {sd?.phone || "Not provided"}
               </strong>
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Residential Address:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Residential Address:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {formatDetailAddress(sd?.address)}
               </strong>
             </div>
@@ -961,77 +961,77 @@ export function ApplicationDetailModal({
         </section>
 
         {/* Section 2: Complete Parent / Guardian Information */}
-        <section className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 text-xs dark:border-[#272B4D] dark:bg-[#10142C] space-y-3">
+        <section className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 text-xs dark:border-[#1E293B] dark:bg-[#0B1222] space-y-3">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+            <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
               2. Parent / Guardian Information
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-[12px] border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
-              <p className="text-[11px] font-extrabold text-[#663CF6] dark:text-[#CBB8FF]">
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <p className="text-[11px] font-extrabold text-[#7A38E5] dark:text-[#D8C8FE]">
                 Primary Parent / Guardian
               </p>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Name:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Name:</span>{" "}
                 <strong>{gd?.primary?.fullName || application.guardianName}</strong>
               </div>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Relationship:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Relationship:</span>{" "}
                 <strong>{gd?.primary?.relationship || application.guardianRelation}</strong>
               </div>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Occupation:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Occupation:</span>{" "}
                 <strong>{gd?.primary?.occupation || "Not provided"}</strong>
               </div>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Annual Income:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Annual Income:</span>{" "}
                 <strong>{gd?.primary?.annualIncome || "Not provided"}</strong>
               </div>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Email:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Email:</span>{" "}
                 <strong>{gd?.primary?.email || application.guardianEmail || "Not provided"}</strong>
               </div>
               <div>
-                <span className="text-[#76799C] dark:text-[#9DA6CC]">Phone:</span>{" "}
+                <span className="text-[#64748B] dark:text-[#94A3B8]">Phone:</span>{" "}
                 <strong>{gd?.primary?.phone || application.guardianPhone}</strong>
               </div>
             </div>
 
             {gd?.secondary?.fullName ? (
-              <div className="rounded-[12px] border border-[#DFE3F5] bg-white p-3 space-y-1.5 dark:border-[#272B4D] dark:bg-[#141731]">
-                <p className="text-[11px] font-extrabold text-[#663CF6] dark:text-[#CBB8FF]">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-3 space-y-1.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                <p className="text-[11px] font-extrabold text-[#7A38E5] dark:text-[#D8C8FE]">
                   Secondary Parent / Guardian
                 </p>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Name:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Name:</span>{" "}
                   <strong>{gd.secondary.fullName}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Relationship:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Relationship:</span>{" "}
                   <strong>{gd.secondary.relationship || "Mother"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Occupation:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Occupation:</span>{" "}
                   <strong>{gd.secondary.occupation || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Annual Income:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Annual Income:</span>{" "}
                   <strong>{gd.secondary.annualIncome || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Email:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Email:</span>{" "}
                   <strong>{gd.secondary.email || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Phone:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Phone:</span>{" "}
                   <strong>{gd.secondary.phone || "Not provided"}</strong>
                 </div>
               </div>
             ) : (
-              <div className="rounded-[12px] border border-dashed border-[#DFE3F5] bg-white/70 p-3 flex items-center justify-center text-center text-[#76799C] dark:border-[#272B4D] dark:bg-[#141731]/60 dark:text-[#9DA6CC]">
+              <div className="rounded-[12px] border border-dashed border-[#E2E8F0] bg-white/70 p-3 flex items-center justify-center text-center text-[#64748B] dark:border-[#1E293B] dark:bg-[#0F172A]/60 dark:text-[#94A3B8]">
                 No secondary parent/guardian details added.
               </div>
             )}
@@ -1039,20 +1039,20 @@ export function ApplicationDetailModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Emergency Contact:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Emergency Contact:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {gd?.emergencyContactNumber || application.guardianPhone}
               </strong>
             </div>
             <div>
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Preferred Communication:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Preferred Communication:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {gd?.preferredCommunicationMode || "Phone"}
               </strong>
             </div>
             <div className="sm:col-span-2">
-              <span className="text-[#76799C] dark:text-[#9DA6CC]">Guardian Address:</span>{" "}
-              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+              <span className="text-[#64748B] dark:text-[#94A3B8]">Guardian Address:</span>{" "}
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                 {gd?.sameAsStudentAddress
                   ? `${formatDetailAddress(sd?.address)} (Same as Student Address)`
                   : formatDetailAddress(gd?.address)}
@@ -1062,10 +1062,10 @@ export function ApplicationDetailModal({
         </section>
 
         {/* Section 3: Academic Details & Previous Performance */}
-        <section className="rounded-[14px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 text-xs dark:border-[#272B4D] dark:bg-[#10142C] space-y-3">
+        <section className="rounded-[14px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 text-xs dark:border-[#1E293B] dark:bg-[#0B1222] space-y-3">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#08093B] dark:text-[#F3F5FF]">
+            <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
               3. Academic Details (
               {application.admissionType === "TRANSFER" ? "Transfer Admission" : "Fresh Admission"})
             </h2>
@@ -1075,23 +1075,23 @@ export function ApplicationDetailModal({
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5">
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Previous School:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Previous School:</span>{" "}
                   <strong>{ad.previousSchoolName || application.previousSchool || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Board / Curriculum:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Board / Curriculum:</span>{" "}
                   <strong>{ad.boardCurriculum || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Last Standard Studied:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Last Standard Studied:</span>{" "}
                   <strong>{ad.lastStandardStudied || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Year of Completion:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Year of Completion:</span>{" "}
                   <strong>{ad.yearOfCompletion || "Not provided"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Last Standard Marks:</span>{" "}
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Last Standard Marks:</span>{" "}
                   <strong>
                     {ad.marksObtained != null
                       ? `${ad.marksObtained} / ${ad.totalMarks ?? "—"}`
@@ -1099,23 +1099,23 @@ export function ApplicationDetailModal({
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#76799C] dark:text-[#9DA6CC]">Percentage:</span>{" "}
-                  <strong className="text-[#663CF6] dark:text-[#C4B5FD]">
+                  <span className="text-[#64748B] dark:text-[#94A3B8]">Percentage:</span>{" "}
+                  <strong className="text-[#7A38E5] dark:text-[#C4B5FD]">
                     {ad.percentage != null ? `${ad.percentage.toFixed(1)}%` : "Not provided"}
                   </strong>
                 </div>
                 {ad.schoolAddress && (
                   <div className="sm:col-span-2 lg:col-span-3">
-                    <span className="text-[#76799C] dark:text-[#9DA6CC]">Previous School Address:</span>{" "}
+                    <span className="text-[#64748B] dark:text-[#94A3B8]">Previous School Address:</span>{" "}
                     <strong>{ad.schoolAddress}</strong>
                   </div>
                 )}
               </div>
 
               {ad.previousAcademics && ad.previousAcademics.length > 0 && (
-                <div className="overflow-x-auto rounded-[10px] border border-[#DFE3F5] bg-white dark:border-[#272B4D] dark:bg-[#141731]">
+                <div className="overflow-x-auto rounded-[10px] border border-[#E2E8F0] bg-white dark:border-[#1E293B] dark:bg-[#0F172A]">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#F6F5FD] text-[10px] font-bold uppercase tracking-wider text-[#4D5072] dark:bg-[#1B1F3F] dark:text-[#B4BDD9]">
+                    <thead className="bg-[#F6F2FF] text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]">
                       <tr>
                         <th className="px-3 py-2">Academic Year</th>
                         <th className="px-3 py-2">Standard / Class</th>
@@ -1124,14 +1124,14 @@ export function ApplicationDetailModal({
                         <th className="px-3 py-2">Percentage</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                    <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                       {ad.previousAcademics.map((row) => (
                         <tr key={row.id}>
                           <td className="px-3 py-2 font-semibold">{row.academicYear}</td>
                           <td className="px-3 py-2">{row.standard}</td>
                           <td className="px-3 py-2 tabular-nums">{row.marksObtained}</td>
                           <td className="px-3 py-2 tabular-nums">{row.totalMarks}</td>
-                          <td className="px-3 py-2 font-bold text-[#663CF6] tabular-nums dark:text-[#C4B5FD]">
+                          <td className="px-3 py-2 font-bold text-[#7A38E5] tabular-nums dark:text-[#C4B5FD]">
                             {row.percentage.toFixed(1)}%
                           </td>
                         </tr>
@@ -1142,7 +1142,7 @@ export function ApplicationDetailModal({
               )}
             </div>
           ) : (
-            <p className="text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-[#475569] dark:text-[#94A3B8]">
               Fresh Admission — prior academic mark sheets are not required.
               {application.previousSchool ? ` Previous School: ${application.previousSchool}` : ""}
             </p>
@@ -1152,14 +1152,14 @@ export function ApplicationDetailModal({
         {/* Section 4: Uploaded Documents ONLY */}
         <section className="space-y-2">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h2 className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h2 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Uploaded Documents ({uploadedDocs.length})
             </h2>
           </div>
 
           {uploadedDocs.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[#DFE3F5] bg-[#FAF8FE]/70 px-4 py-4 text-xs text-[#76799C] dark:border-[#272B4D] dark:bg-[#10142C]/60 dark:text-[#9DA6CC]">
+            <div className="rounded-[12px] border border-dashed border-[#E2E8F0] bg-[#F6F2FF]/70 px-4 py-4 text-xs text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222]/60 dark:text-[#94A3B8]">
               No documents have been uploaded for this application.
             </div>
           ) : (
@@ -1171,13 +1171,13 @@ export function ApplicationDetailModal({
                 return (
                   <div
                     key={`${doc.key}-${doc.storageKey}`}
-                    className="flex items-center justify-between gap-2 rounded-[12px] border border-[#DFE3F5] bg-[#FAF8FE] px-3 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10142C]"
+                    className="flex items-center justify-between gap-2 rounded-[12px] border border-[#E2E8F0] bg-[#F6F2FF] px-3 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                   >
                     <div className="min-w-0">
-                      <p className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {doc.label}
                       </p>
-                      <p className="text-[11px] text-[#76799C] truncate dark:text-[#9DA6CC]">
+                      <p className="text-[11px] text-[#64748B] truncate dark:text-[#94A3B8]">
                         {doc.fileName}
                         {doc.sizeBytes > 0 ? ` · ${formatDocSize(doc.sizeBytes)}` : ""}
                       </p>
@@ -1188,7 +1188,7 @@ export function ApplicationDetailModal({
                           href={viewHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-[8px] border border-[#CAD0EB] bg-white px-2.5 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 rounded-[8px] border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
                         >
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           <span>View</span>
@@ -1197,7 +1197,7 @@ export function ApplicationDetailModal({
                           href={viewHref}
                           download={doc.fileName}
                           aria-label={`Download ${doc.label}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#C5CCF0]"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
                         >
                           <Download className="h-3 w-3" aria-hidden="true" />
                         </a>
@@ -1211,9 +1211,9 @@ export function ApplicationDetailModal({
         </section>
 
         {/* Status & Verification Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#DFE3F5] dark:border-[#232746]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#E2E8F0] dark:border-[#1E293B]">
           <div>
-            <label htmlFor="detail-status" className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]">
+            <label htmlFor="detail-status" className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]">
               Application Stage
             </label>
             <select
@@ -1221,7 +1221,7 @@ export function ApplicationDetailModal({
               disabled={!canWrite}
               value={status}
               onChange={(e) => setStatus(e.target.value as AdmissionApplicationStatusType)}
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="UNDER_REVIEW">Under Review</option>
               <option value="DOCUMENTS_PENDING">Documents Pending</option>
@@ -1239,7 +1239,7 @@ export function ApplicationDetailModal({
           <div>
             <label
               htmlFor="detail-verification"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Document Verification
             </label>
@@ -1250,7 +1250,7 @@ export function ApplicationDetailModal({
               onChange={(e) =>
                 setVerificationStatus(e.target.value as DocumentVerificationStatusType)
               }
-              className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="PENDING">Pending</option>
               <option value="VERIFIED">Verified</option>
@@ -1267,7 +1267,7 @@ export function ApplicationDetailModal({
         <div>
           <label
             htmlFor="detail-verification-notes"
-            className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+            className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
           >
             Verification / Review Remarks
           </label>
@@ -1277,16 +1277,16 @@ export function ApplicationDetailModal({
             disabled={!canVerify && !canWrite}
             value={verificationNotes}
             onChange={(e) => setVerificationNotes(e.target.value)}
-            className="w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#08093B] resize-y dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] resize-y dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DFE3F5] dark:border-[#232746]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
           <div className="flex flex-wrap items-center gap-2">
             {schoolSlug && !application.isDraft && (
               <a
                 href={`/api/school/admissions/applications/${encodeURIComponent(application.id)}/pdf?schoolSlug=${encodeURIComponent(schoolSlug)}`}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B9C1E8] bg-[#FAF8FE] px-3.5 py-2 text-xs font-bold text-[#4F27E8] hover:border-[#663CF6] dark:border-[#3A4173] dark:bg-[#10142C] dark:text-[#C4B5FD]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B9C1E8] bg-[#F6F2FF] px-3.5 py-2 text-xs font-bold text-[#4666E5] hover:border-[#7A38E5] dark:border-[#3A4173] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download A4 PDF</span>
@@ -1296,7 +1296,7 @@ export function ApplicationDetailModal({
               <button
                 type="button"
                 onClick={() => onEditApplication(application)}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#08093B] hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#30365C] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit Full Form</span>
@@ -1307,7 +1307,7 @@ export function ApplicationDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[10px] border border-[#CAD0EB] px-4 py-2 text-xs font-bold text-[#4D5072] cursor-pointer dark:border-[#30365C] dark:text-[#C5CCF0] dark:hover:bg-[#1E2245]"
+              className="rounded-[10px] border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
             >
               Close
             </button>
@@ -1315,7 +1315,7 @@ export function ApplicationDetailModal({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4F27E8] disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-60 cursor-pointer"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

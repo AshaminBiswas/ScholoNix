@@ -33,11 +33,11 @@ import type {
 } from "@/modules/leaderboard/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type LeaderboardTab = "school" | "class" | "award" | "profiles" | "settings";
 
@@ -69,7 +69,7 @@ function ApprovedAvatarBadge({
   return (
     <span
       title={`${displayName} · ${AVATAR_PRESET_LABELS[preset]}`}
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#C4B5FD]"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]"
     >
       <Icon className={iconClass} aria-hidden="true" />
     </span>
@@ -86,8 +86,8 @@ function RankedTable({
   if (rows.length === 0) {
     return (
       <div className={`${CARD} text-center py-10`}>
-        <Trophy className="mx-auto h-9 w-9 text-[#663CF6] dark:text-[#A78BFA]" />
-        <p className="mt-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <Trophy className="mx-auto h-9 w-9 text-[#7A38E5] dark:text-[#29D8F5]" />
+        <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           {emptyText}
         </p>
       </div>
@@ -101,7 +101,7 @@ function RankedTable({
           key={entry.studentId}
           className={`${CARD} flex flex-wrap items-center justify-between gap-4 py-3.5 ${
             entry.isCurrentViewer
-              ? "border-[#663CF6] ring-2 ring-[#663CF6]/20 dark:border-[#8B5CF6]"
+              ? "border-[#7A38E5] ring-2 ring-[#7A38E5]/20 dark:border-[#1FA2FF]"
               : ""
           }`}
         >
@@ -114,22 +114,22 @@ function RankedTable({
                     ? "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
                     : entry.rank === 3
                       ? "bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300"
-                      : "bg-[#F1F3FC] text-[#4D5072] dark:bg-[#1D2246] dark:text-[#B4BDD9]"
+                      : "bg-[#F1F3FC] text-[#475569] dark:bg-[#1D2246] dark:text-[#94A3B8]"
               }`}
             >
               #{entry.rank}
             </span>
             <ApprovedAvatarBadge preset={entry.avatarPreset} displayName={entry.displayName} />
             <div>
-              <p className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {entry.displayName}
                 {entry.isCurrentViewer && (
-                  <span className="ml-2 rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="ml-2 rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     You
                   </span>
                 )}
               </p>
-              <p className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+              <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 {entry.className} - {entry.sectionName} · {entry.badgeCount} badge(s)
               </p>
             </div>
@@ -141,13 +141,13 @@ function RankedTable({
                 key={`${entry.studentId}-${b.code}-${idx}`}
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                   ACHIEVEMENT_BADGE_CATALOG[b.code]?.colorClass ??
-                  "bg-[#EDE7FF] text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                  "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                 }`}
               >
                 {b.title}
               </span>
             ))}
-            <span className="rounded-xl bg-[#663CF6] px-3 py-1 text-xs font-extrabold text-white">
+            <span className="rounded-xl bg-[#7A38E5] px-3 py-1 text-xs font-extrabold text-white">
               {entry.totalPoints} pts
             </span>
           </div>
@@ -265,11 +265,11 @@ export function LeaderboardWorkspace({
   if (workspace.isHiddenByPolicy) {
     return (
       <div className={`${CARD} text-center py-12`}>
-        <Lock className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
-        <h1 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <Lock className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
+        <h1 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Leaderboard Visibility Restricted
         </h1>
-        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#475569] dark:text-[#94A3B8]">
           {workspace.hiddenReason}
         </p>
       </div>
@@ -286,14 +286,14 @@ export function LeaderboardWorkspace({
         <div>
           <div className="flex items-center gap-2">
             <Trophy className="h-5 w-5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Leaderboard &amp; Student Recognition – Basic
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Period: {workspace.settings.activePeriodLabel} ({workspace.settings.periodType}) ·
             Published display names &amp; approved avatars only
           </p>
@@ -307,29 +307,29 @@ export function LeaderboardWorkspace({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Active Period
           </span>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.settings.activePeriodLabel}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Since {workspace.settings.periodStartDate}
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             {workspace.myStanding ? "Your School Rank" : "School Top Leader"}
           </span>
-          <p className="mt-2 text-lg font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-lg font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.myStanding
               ? workspace.myStanding.schoolRank
                 ? `#${workspace.myStanding.schoolRank}`
                 : "Class View"
               : workspace.schoolLeaderboard[0]?.displayName ?? "No awards yet"}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.myStanding
               ? `${workspace.myStanding.totalPoints} total points`
               : `${workspace.schoolLeaderboard[0]?.totalPoints ?? 0} pts`}
@@ -337,7 +337,7 @@ export function LeaderboardWorkspace({
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             {workspace.myStanding ? "Your Class Rank" : "Class Top Leader"}
           </span>
           <p className="mt-2 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -347,19 +347,19 @@ export function LeaderboardWorkspace({
                 : "—"
               : workspace.classLeaderboard[0]?.displayName ?? "No awards yet"}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.selectedClassName ?? "All Classes"}
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Recognition Entries
           </span>
-          <p className="mt-2 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.recentAchievements.filter((a) => a.status === "ACTIVE").length}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Mode: {workspace.settings.visibilityMode}
           </p>
         </div>
@@ -369,7 +369,7 @@ export function LeaderboardWorkspace({
       <nav
         aria-label="Leaderboard Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           { id: "school" as const, label: "School Leaderboard", icon: Crown, show: showSchoolTab },
@@ -391,8 +391,8 @@ export function LeaderboardWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -429,7 +429,7 @@ export function LeaderboardWorkspace({
             <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
               <label
                 htmlFor="leaderboard-class-select"
-                className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Class Leaderboard:
               </label>
@@ -466,7 +466,7 @@ export function LeaderboardWorkspace({
       {activeTab === "award" && workspace.canAwardRecognition && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className={CARD} aria-label="Award Recognition Entry">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Award Points &amp; Achievement Badge
             </h2>
             <form
@@ -493,7 +493,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="award-student"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Student
                 </label>
@@ -513,7 +513,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="award-title"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Achievement Title
                 </label>
@@ -530,7 +530,7 @@ export function LeaderboardWorkspace({
                 <div>
                   <label
                     htmlFor="award-badge"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Badge Type
                   </label>
@@ -550,7 +550,7 @@ export function LeaderboardWorkspace({
                 <div>
                   <label
                     htmlFor="award-points"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Points (1–500)
                   </label>
@@ -575,7 +575,7 @@ export function LeaderboardWorkspace({
               <button
                 type="submit"
                 disabled={busy || !awardStudentId}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 <Award className="h-3.5 w-3.5" aria-hidden="true" />
                 Award Points
@@ -584,7 +584,7 @@ export function LeaderboardWorkspace({
           </section>
 
           <section className={CARD} aria-label="Recent Recognition History">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Recent Recognition Log ({workspace.recentAchievements.length})
             </h2>
             <div className="mt-4 space-y-2 max-h-96 overflow-y-auto pr-1">
@@ -594,10 +594,10 @@ export function LeaderboardWorkspace({
                   className={`${SUBTLE} flex items-center justify-between gap-2 text-xs`}
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {item.displayName} · +{item.points} pts ({item.badgeTitle})
                     </p>
-                    <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {item.title} · {item.awardDate} by {item.awardedByName}
                     </p>
                   </div>
@@ -634,10 +634,10 @@ export function LeaderboardWorkspace({
       {/* TAB 4: Published Display Names & Approved Avatars */}
       {activeTab === "profiles" && workspace.canModerateProfiles && (
         <section className={CARD} aria-label="Published Display Name and Avatar Moderation">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Manage Published Display Name &amp; Approved Avatar
           </h2>
-          <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+          <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
             Control public display labels and avatar badges without exposing full student records on leaderboards.
           </p>
           <form
@@ -661,7 +661,7 @@ export function LeaderboardWorkspace({
             <div>
               <label
                 htmlFor="profile-student"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Select Student
               </label>
@@ -689,7 +689,7 @@ export function LeaderboardWorkspace({
             <div>
               <label
                 htmlFor="profile-display-name"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Published Display Name (leave blank for safe First + Initial)
               </label>
@@ -704,7 +704,7 @@ export function LeaderboardWorkspace({
             <div>
               <label
                 htmlFor="profile-avatar-preset"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Approved Avatar Preset
               </label>
@@ -721,7 +721,7 @@ export function LeaderboardWorkspace({
                 ))}
               </select>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -743,7 +743,7 @@ export function LeaderboardWorkspace({
               <button
                 type="submit"
                 disabled={busy || !profStudentId}
-                className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Save Public Display Profile
               </button>
@@ -755,7 +755,7 @@ export function LeaderboardWorkspace({
       {/* TAB 5: School Visibility & Period Config (Admin / Principal) */}
       {activeTab === "settings" && workspace.canConfigureSettings && (
         <section className={CARD} aria-label="Leaderboard Visibility and Period Settings">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             School Visibility &amp; Leaderboard Period Configuration
           </h2>
           <form
@@ -782,7 +782,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-visibility"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Student Visibility Mode
                 </label>
@@ -801,7 +801,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-period-type"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Leaderboard Period Cycle
                 </label>
@@ -820,7 +820,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-period-label"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Period Display Label
                 </label>
@@ -838,7 +838,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-start-date"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Period Start Date
                 </label>
@@ -854,7 +854,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-end-date"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Period End Date (Optional)
                 </label>
@@ -869,7 +869,7 @@ export function LeaderboardWorkspace({
               <div>
                 <label
                   htmlFor="settings-max-count"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Max Displayed Ranks
                 </label>
@@ -885,7 +885,7 @@ export function LeaderboardWorkspace({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -908,7 +908,7 @@ export function LeaderboardWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Save Visibility &amp; Period Settings
               </button>

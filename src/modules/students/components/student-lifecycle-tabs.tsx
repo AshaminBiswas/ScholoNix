@@ -19,7 +19,7 @@ import type {
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 export function StudentPromotionPanel({
   students,
@@ -97,10 +97,10 @@ export function StudentPromotionPanel({
       <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Eligible Active Students ({eligible.length})
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Select students to promote to next class, retain in same grade, or graduate to Alumni.
             </p>
           </div>
@@ -112,7 +112,7 @@ export function StudentPromotionPanel({
                 setSourceGrade(e.target.value);
                 setSelectedIds([]);
               }}
-              className="rounded-xl border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="ALL">All Active Grades</option>
               {grades.map((g) => (
@@ -124,7 +124,7 @@ export function StudentPromotionPanel({
             <button
               type="button"
               onClick={toggleAll}
-              className="rounded-xl border border-[#CAD0EB] px-3 py-1.5 text-xs font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:text-[#C4B5FD]"
+              className="rounded-xl border border-[#CBD5E1] px-3 py-1.5 text-xs font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#C4B5FD]"
             >
               {selectedIds.length === eligible.length && eligible.length > 0
                 ? "Clear Selection"
@@ -133,9 +133,9 @@ export function StudentPromotionPanel({
           </div>
         </div>
 
-        <div className="max-h-96 overflow-y-auto divide-y divide-[#EEF1FA] rounded-xl border border-[#EEF1FA] dark:divide-[#232746] dark:border-[#232746]">
+        <div className="max-h-96 overflow-y-auto divide-y divide-[#F7F9FC] rounded-xl border border-[#F7F9FC] dark:divide-[#1E293B] dark:border-[#1E293B]">
           {eligible.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No active students found in this filter.
             </p>
           ) : (
@@ -144,23 +144,23 @@ export function StudentPromotionPanel({
               return (
                 <label
                   key={s.id}
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs hover:bg-[#FAF8FE] cursor-pointer dark:hover:bg-[#1A1E3D]"
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#1A1E3D]"
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleOne(s.id)}
-                      className="rounded border-[#CAD0EB]"
+                      className="rounded border-[#CBD5E1]"
                     />
-                    <span className="font-mono text-[11px] font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                    <span className="font-mono text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {s.admissionNumber}
                     </span>
-                    <span className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                    <span className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                       {s.studentName}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11px] font-semibold text-[#76799C] dark:text-[#9DA6CC]">
+                  <span className="shrink-0 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {s.currentGrade} - {s.currentSection} ({s.currentAcademicYear})
                   </span>
                 </label>
@@ -171,13 +171,13 @@ export function StudentPromotionPanel({
       </div>
 
       <form onSubmit={handleRun} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-          <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+          <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Promotion Rules ({selectedIds.length} selected)</span>
         </h3>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Action Mode
           </label>
           <select
@@ -194,7 +194,7 @@ export function StudentPromotionPanel({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Target Academic Year
           </label>
           <input
@@ -214,7 +214,7 @@ export function StudentPromotionPanel({
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Target Grade
             </label>
             <select
@@ -230,7 +230,7 @@ export function StudentPromotionPanel({
             </select>
           </div>
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Target Section
             </label>
             <select
@@ -248,7 +248,7 @@ export function StudentPromotionPanel({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Remarks
           </label>
           <input
@@ -262,7 +262,7 @@ export function StudentPromotionPanel({
         <button
           type="submit"
           disabled={submitting || selectedIds.length === 0 || !canPromote}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#5B35F5] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50 cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50 cursor-pointer"
         >
           {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
           <span>Apply to {selectedIds.length} Student(s)</span>
@@ -334,13 +334,13 @@ export function StudentTransferPanel({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <form onSubmit={handleSubmit} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-          <ArrowRightLeft className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+          <ArrowRightLeft className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Process Student Transfer</span>
         </h3>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Student
           </label>
           <select
@@ -358,7 +358,7 @@ export function StudentTransferPanel({
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Transfer Direction
             </label>
             <select
@@ -373,7 +373,7 @@ export function StudentTransferPanel({
             </select>
           </div>
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Effective Date
             </label>
             <input
@@ -388,7 +388,7 @@ export function StudentTransferPanel({
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               TC Number
             </label>
             <input
@@ -399,7 +399,7 @@ export function StudentTransferPanel({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
               Clearance Status
             </label>
             <select
@@ -414,7 +414,7 @@ export function StudentTransferPanel({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Destination / Previous School
           </label>
           <input
@@ -426,7 +426,7 @@ export function StudentTransferPanel({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Reason
           </label>
           <input
@@ -440,7 +440,7 @@ export function StudentTransferPanel({
         <button
           type="submit"
           disabled={submitting || !studentId || !canTransfer}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#5B35F5] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50 cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50 cursor-pointer"
         >
           {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRightLeft className="h-3.5 w-3.5" />}
           <span>Record Transfer</span>
@@ -448,18 +448,18 @@ export function StudentTransferPanel({
       </form>
 
       <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
-        <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Transfer Certificate & Registry ({transferLogs.length})
         </h3>
         {transferLogs.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No student transfers recorded yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+                <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-3">Student</th>
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">TC #</th>
@@ -468,29 +468,29 @@ export function StudentTransferPanel({
                   <th className="py-2">Clearance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
                 {transferLogs.map((log) => (
                   <tr key={log.id}>
                     <td className="py-2.5 pr-3">
                       <button
                         type="button"
                         onClick={() => onSelectProfile(log.studentId)}
-                        className="font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                        className="font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                       >
                         {log.studentName}
                       </button>
-                      <p className="font-mono text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+                      <p className="font-mono text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                         {log.admissionNumber}
                       </p>
                     </td>
-                    <td className="py-2.5 pr-3 font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <td className="py-2.5 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {log.transferType === "TRANSFER_IN" ? "Transfer In" : "Transfer Out"}
                     </td>
                     <td className="py-2.5 pr-3 font-mono text-[11px]">{log.tcNumber || "—"}</td>
-                    <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                       {log.counterpartySchool || log.reason || "—"}
                     </td>
-                    <td className="py-2.5 pr-3 text-[#4D5072] dark:text-[#9DA6CC]">
+                    <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                       {log.transferDate.slice(0, 10)}
                     </td>
                     <td className="py-2.5">
@@ -557,12 +557,12 @@ export function StudentGroupsPanel({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <form onSubmit={handleCreate} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-          <Plus className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+          <Plus className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Create Student Group / Cohort</span>
         </h3>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Group Name
           </label>
           <input
@@ -574,7 +574,7 @@ export function StudentGroupsPanel({
           />
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Category
           </label>
           <select
@@ -590,7 +590,7 @@ export function StudentGroupsPanel({
           </select>
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Description
           </label>
           <input
@@ -601,10 +601,10 @@ export function StudentGroupsPanel({
           />
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Initial Members ({selectedStudentIds.length})
           </label>
-          <div className="mt-1 max-h-36 overflow-y-auto rounded-xl border border-[#CAD0EB] p-2 space-y-1 dark:border-[#343B6B]">
+          <div className="mt-1 max-h-36 overflow-y-auto rounded-xl border border-[#CBD5E1] p-2 space-y-1 dark:border-[#334155]">
             {students.slice(0, 25).map((s) => (
               <label key={s.id} className="flex items-center gap-2 text-[11px] cursor-pointer">
                 <input
@@ -618,7 +618,7 @@ export function StudentGroupsPanel({
                     )
                   }
                 />
-                <span className="truncate font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                <span className="truncate font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   {s.studentName} ({s.currentGrade})
                 </span>
               </label>
@@ -628,7 +628,7 @@ export function StudentGroupsPanel({
         <button
           type="submit"
           disabled={creating || !canEdit}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#5B35F5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
         >
           {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Users className="h-3.5 w-3.5" />}
           <span>Create Group</span>
@@ -636,12 +636,12 @@ export function StudentGroupsPanel({
       </form>
 
       <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
-        <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-          <Layers className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+        <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+          <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Active Cohorts & Houses ({groups.length})</span>
         </h3>
         {groups.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#9DA6CC]">
+          <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No student groups configured yet. Create houses, transport cohorts, or clubs on the left.
           </p>
         ) : (
@@ -649,30 +649,30 @@ export function StudentGroupsPanel({
             {groups.map((g) => (
               <div
                 key={g.id}
-                className="rounded-2xl border border-[#E2E6F6] bg-[#FAF8FE]/80 p-3.5 space-y-2 dark:border-[#272B4D] dark:bg-[#10142C]"
+                className="rounded-2xl border border-[#E2E6F6] bg-[#F6F2FF]/80 p-3.5 space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {g.name}
                   </p>
-                  <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                  <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                     {g.category}
                   </span>
                 </div>
                 {g.description && (
-                  <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                     {g.description}
                   </p>
                 )}
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <span className="font-bold text-[#475569] dark:text-[#94A3B8]">
                     {g.memberStudentIds.length} member(s)
                   </span>
                   {canEdit && selectedStudentIds.length > 0 && (
                     <button
                       type="button"
                       onClick={() => onAssignGroupToStudents(g.id, selectedStudentIds)}
-                      className="font-bold text-[#663CF6] hover:underline cursor-pointer dark:text-[#C4B5FD]"
+                      className="font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
                     >
                       + Assign selected ({selectedStudentIds.length})
                     </button>
@@ -748,14 +748,14 @@ export function StudentSettingsPanel({
 
   return (
     <form onSubmit={handleSave} className={`${STUDENT_CARD_SURFACE} p-5 max-w-2xl space-y-4`}>
-      <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-        <Settings className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+      <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+        <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
         <span>Student Lifecycle & ID Card Configuration</span>
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Default Sections (comma separated)
           </label>
           <input
@@ -765,7 +765,7 @@ export function StudentSettingsPanel({
           />
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Roll Number Assignment
           </label>
           <select
@@ -780,7 +780,7 @@ export function StudentSettingsPanel({
           </select>
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             Final Grade Before Alumni
           </label>
           <input
@@ -790,7 +790,7 @@ export function StudentSettingsPanel({
           />
         </div>
         <div>
-          <label className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+          <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
             ID Card Footer Motto
           </label>
           <input
@@ -802,7 +802,7 @@ export function StudentSettingsPanel({
         </div>
       </div>
 
-      <div className="space-y-2 text-xs text-[#08093B] dark:text-[#F3F5FF]">
+      <div className="space-y-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -832,7 +832,7 @@ export function StudentSettingsPanel({
       <button
         type="submit"
         disabled={saving || !canManageSettings}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#5B35F5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
       >
         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
         <span>Save Student Settings</span>

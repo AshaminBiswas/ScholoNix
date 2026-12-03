@@ -29,7 +29,7 @@ import {
 } from "./portal-core-widgets";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 function formatInr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
@@ -45,11 +45,11 @@ export function StudentPortalView({
   if (!data.linked || !data.student) {
     return (
       <div className={`${CARD} text-center py-12`}>
-        <GraduationCap className="mx-auto h-10 w-10 text-[#663CF6] dark:text-[#A78BFA]" />
-        <h2 className="mt-3 text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+        <GraduationCap className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
+        <h2 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           No Student Profile Linked Yet
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+        <p className="mx-auto mt-1.5 max-w-md text-xs text-[#475569] dark:text-[#94A3B8]">
           {data.isPreviewMode
             ? "Enroll or add a student in your School Admin Portal to preview the Student Portal experience."
             : "Your login account is not yet linked to an enrolled student profile. Contact your school administrator."}
@@ -65,7 +65,7 @@ export function StudentPortalView({
       <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
       {data.isPreviewMode && data.studentOptions && data.studentOptions.length > 1 && (
         <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Admin Preview · Viewing Student:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -75,8 +75,8 @@ export function StudentPortalView({
                 href={`/${schoolSlug}/student?studentId=${encodeURIComponent(opt.id)}` as Route}
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                   opt.id === st.id
-                    ? "bg-[#663CF6] text-white"
-                    : "border border-[#CAD0EB] bg-white text-[#1B1D45] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                    ? "bg-[#7A38E5] text-white"
+                    : "border border-[#CBD5E1] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 }`}
               >
                 {opt.studentName} ({opt.grade})
@@ -90,26 +90,26 @@ export function StudentPortalView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Class &amp; Roll</span>
-            <GraduationCap className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Class &amp; Roll</span>
+            <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {st.currentGrade} - {st.currentSection}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Adm: {st.admissionNumber} {st.currentRollNumber ? `· Roll ${st.currentRollNumber}` : ""}
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Attendance Rate</span>
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Attendance Rate</span>
             <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {data.attendanceSummary.attendancePct}%
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {data.attendanceSummary.presentDays} present ·{" "}
             {data.attendanceSummary.lateDays ?? 0} late ·{" "}
             {data.attendanceSummary.leaveDays} leave ·{" "}
@@ -119,26 +119,26 @@ export function StudentPortalView({
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Subjects &amp; Homework</span>
-            <BookOpen className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Subjects &amp; Homework</span>
+            <BookOpen className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {data.subjects.length} Subjects
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {data.homework.filter((h) => h.status !== "SUBMITTED").length} pending homework items
           </p>
         </div>
 
         <div className={CARD}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">Fee Balance</span>
+            <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">Fee Balance</span>
             <CreditCard className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {formatInr(data.feeSummary.outstandingPaise)}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Paid: {formatInr(data.feeSummary.paidPaise)}
           </p>
         </div>
@@ -148,12 +148,12 @@ export function StudentPortalView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Curriculum Subjects */}
         <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <BookOpen className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             Enrolled Subjects ({st.currentAcademicYear})
           </h2>
           {data.subjects.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No subjects mapped to {st.currentGrade} yet.
             </p>
           ) : (
@@ -161,20 +161,20 @@ export function StudentPortalView({
               {data.subjects.map((sub) => (
                 <div
                   key={sub.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                  className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {sub.name}{" "}
-                      <span className="text-[11px] font-semibold text-[#663CF6] dark:text-[#C4B5FD]">
+                      <span className="text-[11px] font-semibold text-[#7A38E5] dark:text-[#C4B5FD]">
                         ({sub.code})
                       </span>
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       Faculty: {sub.teacherName || "Assigned by school"} · {sub.weeklyPeriods} periods/wk
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#251D4A] dark:text-[#C4B5FD]">
+                  <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     {sub.category}
                   </span>
                 </div>
@@ -186,21 +186,21 @@ export function StudentPortalView({
         {/* Exam Results & Homework */}
         <section className={CARD}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Recent Exam Results
             </h2>
             {data.examResults.length > 0 && (
               <a
                 href={`/api/school/exams/report-card/pdf?studentId=${encodeURIComponent(st.id)}&term=${encodeURIComponent(data.examResults[0]!.term)}`}
-                className="text-[11px] font-extrabold text-[#4F27E8] hover:underline dark:text-[#C4B5FD]"
+                className="text-[11px] font-extrabold text-[#4666E5] hover:underline dark:text-[#C4B5FD]"
               >
                 Download Report Card PDF
               </a>
             )}
           </div>
           {data.examResults.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No published exam marks recorded yet.
             </p>
           ) : (
@@ -208,14 +208,14 @@ export function StudentPortalView({
               {data.examResults.slice(0, 6).map((res) => (
                 <div
                   key={res.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                  className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{res.subject}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">{res.term}</p>
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{res.subject}</p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">{res.term}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {res.marksObtained} / {res.maxMarks}
                     </p>
                     <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -230,12 +230,12 @@ export function StudentPortalView({
 
         {/* Homework & Assignments */}
         <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <ClipboardList className="h-4 w-4 text-[#0284C7] dark:text-[#56C2FF]" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <ClipboardList className="h-4 w-4 text-[#1FA2FF] dark:text-[#29D8F5]" />
             Homework &amp; Assignments
           </h2>
           {data.homework.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No homework items assigned currently.
             </p>
           ) : (
@@ -243,11 +243,11 @@ export function StudentPortalView({
               {data.homework.slice(0, 6).map((hw) => (
                 <div
                   key={hw.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                  className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{hw.title}</p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{hw.title}</p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {hw.subject} · Due {new Date(hw.dueDate).toLocaleDateString("en-IN")}
                     </p>
                   </div>
@@ -269,12 +269,12 @@ export function StudentPortalView({
 
         {/* Notices & Upcoming Calendar */}
         <section className={CARD}>
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <Megaphone className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             School Notices &amp; Events
           </h2>
           {data.notices.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No recent announcements or events.
             </p>
           ) : (
@@ -282,16 +282,16 @@ export function StudentPortalView({
               {data.notices.slice(0, 6).map((n) => (
                 <div
                   key={n.id}
-                  className="rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#272B4D] dark:bg-[#10132C]"
+                  className="rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{n.title}</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{n.title}</p>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                       <Calendar className="h-3 w-3" />
                       {new Date(n.date).toLocaleDateString("en-IN")}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8] line-clamp-2">
+                  <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2">
                     {n.body}
                     {n.venue ? ` · Venue: ${n.venue}` : ""}
                     {n.startTime ? ` (${n.startTime}${n.endTime ? `–${n.endTime}` : ""})` : ""}

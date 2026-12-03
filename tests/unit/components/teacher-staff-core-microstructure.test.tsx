@@ -26,7 +26,7 @@ describe("Starter Plan 7: Teacher & Staff Directory Core UI & Micro-Structure", 
     );
 
     expect(screen.getByText(/Teacher & Staff Directory/i)).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:from-[#141731]");
+    expect(container.innerHTML).toContain("dark:from-[#0F172A]");
     const wizardLink = screen.getByRole("link", { name: /\+ Add Teacher Wizard/i });
     expect(wizardLink.getAttribute("href")).toBe("/green-valley/teachers/new");
   });

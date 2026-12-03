@@ -14,9 +14,9 @@ import {
 import type { ReportDomain, ReportsWorkspaceSnapshot } from "@/modules/reports/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const INPUT =
-  "rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]";
+  "rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]";
 
 const DOMAIN_META: Record<ReportDomain, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
   STUDENTS: { label: "Students", icon: GraduationCap },
@@ -67,15 +67,15 @@ export function ReportsWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <BarChart3 className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Reports &amp; Exports – Core
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Role-permitted student, attendance, examination, fee, and staff reports with PDF &amp; Excel exports.
           </p>
         </div>
@@ -83,7 +83,7 @@ export function ReportsWorkspace({
         <div className="flex items-center gap-2">
           <label
             htmlFor="report-month-picker"
-            className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+            className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]"
           >
             Report Month
           </label>
@@ -102,7 +102,7 @@ export function ReportsWorkspace({
       <nav
         aria-label="Report Categories"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {workspace.permittedDomains.map((domain) => {
           const meta = DOMAIN_META[domain];
@@ -117,8 +117,8 @@ export function ReportsWorkspace({
               onClick={() => setActiveDomain(domain)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 selected
-                  ? "bg-[#663CF6] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                  ? "bg-[#7A38E5] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,10 +134,10 @@ export function ReportsWorkspace({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {activeSection.kpis.map((kpi) => (
               <div key={kpi.label} className={CARD}>
-                <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                   {kpi.label}
                 </span>
-                <p className="mt-2 text-xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {kpi.value}
                 </p>
               </div>
@@ -148,24 +148,24 @@ export function ReportsWorkspace({
           <section className={CARD} aria-label={activeSection.title}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {activeSection.title}
                 </h2>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {activeSection.subtitle}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
                   href={`/api/school/reports/export?domain=${encodeURIComponent(activeSection.domain)}&format=pdf&month=${encodeURIComponent(month)}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
                 >
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                   Export PDF
                 </a>
                 <a
                   href={`/api/school/reports/export?domain=${encodeURIComponent(activeSection.domain)}&format=excel&month=${encodeURIComponent(month)}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
                   Export Excel
@@ -174,14 +174,14 @@ export function ReportsWorkspace({
             </div>
 
             {activeSection.rows.length === 0 ? (
-              <p className="mt-6 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                 No records found for this report category yet.
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[11px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:text-[#9EA4C8]">
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-bold text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       {activeSection.columns.map((col) => (
                         <th key={col} className="px-3 py-2">
                           {col}
@@ -193,7 +193,7 @@ export function ReportsWorkspace({
                     {activeSection.rows.map((row, idx) => (
                       <tr
                         key={idx}
-                        className="border-b border-[#F0F2FA] text-[#1B1D45] dark:border-[#1E2244] dark:text-[#DCE1F9]"
+                        className="border-b border-[#F0F2FA] text-[#1E293B] dark:border-[#1E2244] dark:text-[#E2E8F0]"
                       >
                         {row.map((cell, cIdx) => (
                           <td key={cIdx} className="px-3 py-2 font-medium">
@@ -209,7 +209,7 @@ export function ReportsWorkspace({
           </section>
         </>
       ) : (
-        <div className={`${CARD} py-10 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+        <div className={`${CARD} py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
           You do not have permission to view any operational report domain.
         </div>
       )}

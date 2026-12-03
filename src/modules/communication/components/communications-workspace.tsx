@@ -31,11 +31,11 @@ import type {
 } from "@/modules/communication/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type WorkspaceTab = "board" | "composer" | "notifications" | "history";
 
@@ -46,7 +46,7 @@ const STATUS_BADGE: Record<NoticeStatus, string> = {
 };
 
 const PRIORITY_BADGE: Record<NoticePriority, string> = {
-  NORMAL: "bg-[#F1F3FC] text-[#4D5072] dark:bg-[#1D2246] dark:text-[#B4BDD9]",
+  NORMAL: "bg-[#F1F3FC] text-[#475569] dark:bg-[#1D2246] dark:text-[#94A3B8]",
   IMPORTANT: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
   URGENT: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
 };
@@ -277,15 +277,15 @@ export function CommunicationsWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <Megaphone className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Megaphone className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Notice &amp; Communication – Core
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Publish circulars, pin urgent announcements, target classes/sections, and track read acknowledgements.
           </p>
         </div>
@@ -297,7 +297,7 @@ export function CommunicationsWorkspace({
               setFeedback(null);
               setActiveTab("composer");
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             New Circular / Notice
@@ -308,49 +308,49 @@ export function CommunicationsWorkspace({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Published Circulars
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.summary.publishedCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.draftCount} drafts · {workspace.summary.archivedCount} archived
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Pinned &amp; Important
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-2xl font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.summary.pinnedCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Highlighted at top of notice board
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Pending Acknowledgements
           </span>
           <p className="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
             {workspace.summary.acknowledgementRequiredCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Active circulars awaiting your confirmation
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Unread In-App Alerts
           </span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {workspace.summary.unreadInAppCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Real-time announcement alerts
           </p>
         </div>
@@ -360,7 +360,7 @@ export function CommunicationsWorkspace({
       <nav
         aria-label="Communication Workspace Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           { id: "board" as const, label: `Notice Board (${workspace.notices.length})`, icon: Megaphone, show: true },
@@ -396,8 +396,8 @@ export function CommunicationsWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -425,7 +425,7 @@ export function CommunicationsWorkspace({
           <div className={`${CARD} grid grid-cols-1 gap-3 sm:grid-cols-3`}>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -466,11 +466,11 @@ export function CommunicationsWorkspace({
 
           {filteredNotices.length === 0 ? (
             <div className={`${CARD} text-center py-10`}>
-              <Megaphone className="mx-auto h-9 w-9 text-[#663CF6] dark:text-[#A78BFA]" />
-              <p className="mt-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <Megaphone className="mx-auto h-9 w-9 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 No Notices Match Filter
               </p>
-              <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
                 Adjust filters or publish a school circular to notify recipients.
               </p>
             </div>
@@ -482,12 +482,12 @@ export function CommunicationsWorkspace({
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {notice.isPinned && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#663CF6] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#7A38E5] px-2 py-0.5 text-[10px] font-extrabold text-white">
                             <Pin className="h-3 w-3" aria-hidden="true" />
                             Pinned
                           </span>
                         )}
-                        <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                           {notice.circularNumber}
                         </span>
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${STATUS_BADGE[notice.status]}`}>
@@ -496,14 +496,14 @@ export function CommunicationsWorkspace({
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${PRIORITY_BADGE[notice.priority]}`}>
                           {notice.priority}
                         </span>
-                        <span className="rounded-full bg-[#F1F3FC] px-2 py-0.5 text-[10px] font-bold text-[#4D5072] dark:bg-[#1D2246] dark:text-[#B4BDD9]">
+                        <span className="rounded-full bg-[#F1F3FC] px-2 py-0.5 text-[10px] font-bold text-[#475569] dark:bg-[#1D2246] dark:text-[#94A3B8]">
                           {notice.category}
                         </span>
                       </div>
-                      <h2 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {notice.title}
                       </h2>
-                      <p className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         Publish: {notice.publishDate}
                         {notice.expiryDate ? ` · Expires: ${notice.expiryDate}` : ""} · Target:{" "}
                         {notice.targetScope === "WHOLE_SCHOOL"
@@ -525,7 +525,7 @@ export function CommunicationsWorkspace({
                           onClick={() =>
                             runAction({ action: "MARK_NOTICE_READ", noticeId: notice.id })
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF] dark:hover:bg-[#1A1F44]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:bg-[#1A1F44]"
                         >
                           <Eye className="h-3 w-3" aria-hidden="true" />
                           Mark Read
@@ -555,14 +555,14 @@ export function CommunicationsWorkspace({
                             Acknowledge
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#EDE7FF] px-2 py-1 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2 py-1 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                             Acknowledged
                           </span>
                         ))}
                     </div>
                   </div>
 
-                  <p className="mt-3 whitespace-pre-line text-xs leading-relaxed text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <p className="mt-3 whitespace-pre-line text-xs leading-relaxed text-[#1E293B] dark:text-[#E2E8F0]">
                     {notice.body}
                   </p>
 
@@ -571,15 +571,15 @@ export function CommunicationsWorkspace({
                       {notice.attachments.map((att) => (
                         <span
                           key={att.id}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4DAF0] bg-[#F7F8FD] px-2.5 py-1 text-[11px] font-semibold text-[#1B1D45] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#DCE1F9]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F7F8FD] px-2.5 py-1 text-[11px] font-semibold text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                         >
-                          <Paperclip className="h-3 w-3 text-[#663CF6] dark:text-[#A78BFA]" />
+                          <Paperclip className="h-3 w-3 text-[#7A38E5] dark:text-[#29D8F5]" />
                           {att.fileUrl ? (
                             <a
                               href={att.fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="underline hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+                              className="underline hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
                             >
                               {att.name}
                             </a>
@@ -592,8 +592,8 @@ export function CommunicationsWorkspace({
                   )}
 
                   {workspace.canManageNotices && (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E8F5] pt-3 dark:border-[#272B4D]">
-                      <div className="flex items-center gap-3 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F7F9FC] pt-3 dark:border-[#1E293B]">
+                      <div className="flex items-center gap-3 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         <span>Reads: {notice.readCount}</span>
                         <span>Acknowledgements: {notice.acknowledgementCount}</span>
                         <button
@@ -601,7 +601,7 @@ export function CommunicationsWorkspace({
                           onClick={() =>
                             setTrackingNoticeId((cur) => (cur === notice.id ? null : notice.id))
                           }
-                          className="inline-flex items-center gap-1 font-bold text-[#663CF6] hover:underline dark:text-[#C4B5FD]"
+                          className="inline-flex items-center gap-1 font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
                         >
                           <Users className="h-3 w-3" aria-hidden="true" />
                           {trackingNoticeId === notice.id ? "Hide Tracking" : "View Tracking"}
@@ -614,7 +614,7 @@ export function CommunicationsWorkspace({
                             <button
                               type="button"
                               onClick={() => startEditNotice(notice)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1B1D45] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#DCE1F9]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1E293B] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                             >
                               <Edit3 className="h-3 w-3" />
                               Edit
@@ -629,7 +629,7 @@ export function CommunicationsWorkspace({
                                   isPinned: !notice.isPinned,
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1B1D45] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#DCE1F9]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1E293B] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                             >
                               {notice.isPinned ? (
                                 <>
@@ -656,7 +656,7 @@ export function CommunicationsWorkspace({
                                   "Notice published.",
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#663CF6] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#552AE2]"
                             >
                               <Send className="h-3 w-3" />
                               Publish
@@ -687,7 +687,7 @@ export function CommunicationsWorkspace({
                                 "Notice archived.",
                               )
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#4D5072] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#9EA4C8]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#475569] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                           >
                             <Archive className="h-3 w-3" />
                             Archive
@@ -700,15 +700,15 @@ export function CommunicationsWorkspace({
                   {workspace.canManageNotices && trackingNotice?.id === notice.id && (
                     <div className={`${SUBTLE} mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2`}>
                       <div>
-                        <p className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Read Receipts ({notice.readReceipts?.length ?? 0})
                         </p>
                         {(notice.readReceipts?.length ?? 0) === 0 ? (
-                          <p className="mt-1 text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                          <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             No read receipts recorded yet.
                           </p>
                         ) : (
-                          <ul className="mt-1.5 space-y-1 text-[11px] text-[#4D5072] dark:text-[#B4BDD9]">
+                          <ul className="mt-1.5 space-y-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {notice.readReceipts!.slice(0, 12).map((r) => (
                               <li key={r.userId}>
                                 {r.userName} ({r.role})
@@ -718,15 +718,15 @@ export function CommunicationsWorkspace({
                         )}
                       </div>
                       <div>
-                        <p className="text-[11px] font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <p className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Acknowledgements ({notice.acknowledgements?.length ?? 0})
                         </p>
                         {(notice.acknowledgements?.length ?? 0) === 0 ? (
-                          <p className="mt-1 text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                          <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             No acknowledgements yet.
                           </p>
                         ) : (
-                          <ul className="mt-1.5 space-y-1 text-[11px] text-[#4D5072] dark:text-[#B4BDD9]">
+                          <ul className="mt-1.5 space-y-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                             {notice.acknowledgements!.slice(0, 12).map((a) => (
                               <li key={a.userId}>
                                 {a.userName} ({a.role})
@@ -748,7 +748,7 @@ export function CommunicationsWorkspace({
       {/* TAB 2: Create / Edit Composer */}
       {activeTab === "composer" && workspace.canManageNotices && (
         <section className={CARD} aria-label="Circular and Notice Composer">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {form.editingId ? "Edit Notice / Circular" : "Create School Notice or Circular"}
           </h2>
           <form onSubmit={handleComposerSubmit} className="mt-4 space-y-4">
@@ -756,7 +756,7 @@ export function CommunicationsWorkspace({
               <div className="sm:col-span-2">
                 <label
                   htmlFor="notice-title"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Notice Title
                 </label>
@@ -772,7 +772,7 @@ export function CommunicationsWorkspace({
               <div>
                 <label
                   htmlFor="notice-category"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Category
                 </label>
@@ -797,7 +797,7 @@ export function CommunicationsWorkspace({
             <div>
               <label
                 htmlFor="notice-body"
-                className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
                 Circular / Notice Content
               </label>
@@ -816,7 +816,7 @@ export function CommunicationsWorkspace({
               <div>
                 <label
                   htmlFor="notice-priority"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Priority Flag
                 </label>
@@ -836,7 +836,7 @@ export function CommunicationsWorkspace({
               <div>
                 <label
                   htmlFor="notice-publish-date"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Publish Date
                 </label>
@@ -852,7 +852,7 @@ export function CommunicationsWorkspace({
               <div>
                 <label
                   htmlFor="notice-expiry-date"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Expiry Date (Optional)
                 </label>
@@ -867,7 +867,7 @@ export function CommunicationsWorkspace({
               <div>
                 <label
                   htmlFor="notice-target-scope"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Target Scope
                 </label>
@@ -890,7 +890,7 @@ export function CommunicationsWorkspace({
 
             {form.targetScope === "CLASSES" && (
               <div className={SUBTLE}>
-                <p className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   Select Target Classes
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -903,8 +903,8 @@ export function CommunicationsWorkspace({
                         onClick={() => toggleClassTarget(cls.name)}
                         className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                           selected
-                            ? "border-[#663CF6] bg-[#663CF6] text-white"
-                            : "border-[#D4DAF0] bg-white text-[#1B1D45] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#DCE1F9]"
+                            ? "border-[#7A38E5] bg-[#7A38E5] text-white"
+                            : "border-[#E2E8F0] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#E2E8F0]"
                         }`}
                       >
                         {cls.name}
@@ -915,7 +915,7 @@ export function CommunicationsWorkspace({
                 <div className="mt-3">
                   <label
                     htmlFor="notice-target-sections"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Optional Section Filter (comma-separated, e.g. A, B — blank for all sections)
                   </label>
@@ -939,7 +939,7 @@ export function CommunicationsWorkspace({
             )}
 
             <div className={SUBTLE}>
-              <p className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Audience Roles
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -952,8 +952,8 @@ export function CommunicationsWorkspace({
                       onClick={() => toggleAudienceRole(r)}
                       className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                         selected
-                          ? "border-[#663CF6] bg-[#663CF6] text-white"
-                          : "border-[#D4DAF0] bg-white text-[#1B1D45] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#DCE1F9]"
+                          ? "border-[#7A38E5] bg-[#7A38E5] text-white"
+                          : "border-[#E2E8F0] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#E2E8F0]"
                       }`}
                     >
                       {r}
@@ -964,7 +964,7 @@ export function CommunicationsWorkspace({
             </div>
 
             <div className={SUBTLE}>
-              <p className="text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Attachments (Circular PDFs / Links)
               </p>
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -983,7 +983,7 @@ export function CommunicationsWorkspace({
                 <button
                   type="button"
                   onClick={addAttachmentItem}
-                  className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] hover:bg-[#EDEFFE] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#DCE1F9]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#EDEFFE] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#E2E8F0]"
                 >
                   Add Attachment
                 </button>
@@ -993,7 +993,7 @@ export function CommunicationsWorkspace({
                   {form.attachments.map((att) => (
                     <span
                       key={att.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#EDE7FF] px-2.5 py-1 text-[11px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
                     >
                       {att.name}
                       <button
@@ -1015,7 +1015,7 @@ export function CommunicationsWorkspace({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -1056,7 +1056,7 @@ export function CommunicationsWorkspace({
                     setForm(defaultFormState());
                     setActiveTab("board");
                   }}
-                  className="rounded-xl border border-[#D4DAF0] bg-white px-4 py-2 text-xs font-bold text-[#4D5072] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#9EA4C8]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                 >
                   Cancel Edit
                 </button>
@@ -1064,7 +1064,7 @@ export function CommunicationsWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 {form.editingId
@@ -1082,8 +1082,8 @@ export function CommunicationsWorkspace({
       {activeTab === "notifications" && (
         <section className={CARD} aria-label="In-App Notifications Feed">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <Bell className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>In-App Notifications ({workspace.inAppNotifications.length})</span>
             </h2>
             {workspace.summary.unreadInAppCount > 0 && (
@@ -1096,7 +1096,7 @@ export function CommunicationsWorkspace({
                     "All notifications marked as read.",
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-[#D4DAF0] bg-white px-2.5 py-1 text-xs font-bold text-[#08093B] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -1105,7 +1105,7 @@ export function CommunicationsWorkspace({
           </div>
           <div className="mt-4 space-y-2">
             {workspace.inAppNotifications.length === 0 ? (
-              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 No in-app announcement alerts yet.
               </p>
             ) : (
@@ -1113,16 +1113,16 @@ export function CommunicationsWorkspace({
                 <div
                   key={item.id}
                   className={`${SUBTLE} ${
-                    item.isRead ? "opacity-80" : "border-l-4 border-l-[#663CF6]"
+                    item.isRead ? "opacity-80" : "border-l-4 border-l-[#7A38E5]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{item.title}</p>
-                    <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.title}</p>
+                    <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       {item.isRead ? "Read" : "Unread"} · {item.category}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                  <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                     {item.message}
                   </p>
                 </div>
@@ -1135,13 +1135,13 @@ export function CommunicationsWorkspace({
       {/* TAB 4: Announcement History */}
       {activeTab === "history" && (
         <section className={CARD} aria-label="Announcement History Timeline">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-            <History className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <History className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             <span>Announcement History ({workspace.announcementHistory.length})</span>
           </h2>
           <div className="mt-4 space-y-2">
             {workspace.announcementHistory.length === 0 ? (
-              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                 No circular lifecycle events recorded yet.
               </p>
             ) : (
@@ -1151,12 +1151,12 @@ export function CommunicationsWorkspace({
                   className={`${SUBTLE} flex flex-wrap items-center justify-between gap-2 text-xs`}
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ev.summary}</p>
-                    <p className="text-[11px] text-[#5E638B] dark:text-[#98A0CA]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{ev.summary}</p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {ev.circularNumber} · {ev.actorName} ({ev.actorRole})
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#F1F3FC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4D5072] dark:bg-[#1D2246] dark:text-[#B4BDD9]">
+                  <span className="rounded-full bg-[#F1F3FC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#475569] dark:bg-[#1D2246] dark:text-[#94A3B8]">
                     {ev.action}
                   </span>
                 </div>

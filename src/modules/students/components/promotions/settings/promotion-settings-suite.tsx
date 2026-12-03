@@ -123,7 +123,7 @@ export function PromotionSettingsSuite({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-black text-[#08093B] dark:text-[#F3F5FF]">
+        <h3 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Promotion Settings
         </h3>
       </div>
@@ -131,7 +131,7 @@ export function PromotionSettingsSuite({
       {/* 6 Nested Pill Sub-Tabs matching design screenshots */}
       <nav
         aria-label="Promotion settings sub-sections"
-        className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/85 bg-white/75 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/85 bg-white/75 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {SETTINGS_SUB_TABS.map((t) => {
           const active = subTab === t.id;
@@ -142,8 +142,8 @@ export function PromotionSettingsSuite({
               onClick={() => setSubTab(t.id)}
               className={`h-8 inline-flex items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                  : "text-[#4D5072] hover:bg-[#F1EFFD] hover:text-[#4F27E8] dark:text-[#B4BDD9] dark:hover:bg-[#1F244A]"
+                  ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                  : "text-[#475569] hover:bg-[#F1EFFD] hover:text-[#4666E5] dark:text-[#94A3B8] dark:hover:bg-[#1F244A]"
               }`}
             >
               {t.icon}

@@ -70,16 +70,16 @@ export type Employee360TabKey =
   | "activity";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E5E8F5] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#272B4D] dark:bg-[#141731]/95 dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const SUB_CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-[#FAF9FF]/90 p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]";
+  "rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
 
 const SELECT_CLS =
-  "w-full rounded-[10px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] focus:border-[#663CF6] focus:outline-none dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
 
 const DOCUMENT_CATEGORIES = [
   "Identity & KYC",
@@ -505,7 +505,7 @@ export function PlatformEmployee360View({
 <title>${employee.fullName} (${employee.employeeCode}) - Employee Profile</title>
 <style>
   body { font-family: Arial, sans-serif; color: #111827; padding: 32px; line-height: 1.5; }
-  h1 { margin: 0 0 4px; color: #4F27E8; }
+  h1 { margin: 0 0 4px; color: #4666E5; }
   h2 { margin-top: 24px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
@@ -814,12 +814,12 @@ export function PlatformEmployee360View({
         <div>
           <nav
             aria-label="Breadcrumb"
-            className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9DA6CC]"
+            className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]"
           >
             <button
               type="button"
               onClick={() => onNavigateTab("overview")}
-              className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#D8C8FE] cursor-pointer"
             >
               <Home className="h-3.5 w-3.5" />
               <span>Home</span>
@@ -828,17 +828,17 @@ export function PlatformEmployee360View({
             <button
               type="button"
               onClick={onBack}
-              className="hover:text-[#663CF6] dark:hover:text-[#CBB8FF] cursor-pointer"
+              className="hover:text-[#7A38E5] dark:hover:text-[#D8C8FE] cursor-pointer"
             >
               Employees
             </button>
             <span aria-hidden="true">&gt;</span>
-            <span className="font-bold text-[#663CF6] dark:text-[#CBB8FF]">Employee Details</span>
+            <span className="font-bold text-[#7A38E5] dark:text-[#D8C8FE]">Employee Details</span>
           </nav>
-          <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Employee Details
           </h2>
-          <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             View and manage employee information, documents, access, and more.
           </p>
         </div>
@@ -847,7 +847,7 @@ export function PlatformEmployee360View({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+            className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Employees</span>
@@ -857,9 +857,9 @@ export function PlatformEmployee360View({
             <button
               type="button"
               onClick={() => onOpenEditModal(employee)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
             >
-              <Pencil className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+              <Pencil className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
               <span>Edit Employee</span>
             </button>
           )}
@@ -870,7 +870,7 @@ export function PlatformEmployee360View({
               aria-haspopup="menu"
               aria-expanded={moreOpen}
               onClick={() => setMoreOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CAD0EB] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#DCE1F9]"
+              className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
             >
               <MoreHorizontal className="h-3.5 w-3.5" />
               <span>More Actions</span>
@@ -879,7 +879,7 @@ export function PlatformEmployee360View({
             {moreOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-10 z-30 w-52 rounded-xl border border-[#DCE0F4] bg-white p-1.5 shadow-xl dark:border-[#2E345B] dark:bg-[#141731]"
+                className="absolute right-0 top-10 z-30 w-52 rounded-xl border border-[#DCE0F4] bg-white p-1.5 shadow-xl dark:border-[#334155] dark:bg-[#0F172A]"
               >
                 <button
                   type="button"
@@ -888,9 +888,9 @@ export function PlatformEmployee360View({
                     setMoreOpen(false);
                     handleDownloadProfilePdf();
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F3EFFF] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#232746]"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#1E293B] hover:bg-[#F3EFFF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#663CF6]" />
+                  <Download className="h-3.5 w-3.5 text-[#7A38E5]" />
                   <span>Download Profile (PDF)</span>
                 </button>
                 {canWrite && (
@@ -926,7 +926,7 @@ export function PlatformEmployee360View({
                         setMoreOpen(false);
                         void onUpdateStatus(employee, "INACTIVE");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#4D5072] hover:bg-[#F3EFFF] cursor-pointer dark:text-[#9DA6CC] dark:hover:bg-[#232746]"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#475569] hover:bg-[#F3EFFF] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
                     >
                       <Clock className="h-3.5 w-3.5" />
                       <span>Mark Inactive</span>
@@ -962,7 +962,7 @@ export function PlatformEmployee360View({
               <img
                 src={employee.avatarUrl}
                 alt={employee.fullName}
-                className="h-20 w-20 shrink-0 rounded-2xl border border-[#DCE0F4] object-cover dark:border-[#343B6B]"
+                className="h-20 w-20 shrink-0 rounded-2xl border border-[#DCE0F4] object-cover dark:border-[#334155]"
               />
             ) : (
               <div
@@ -976,31 +976,31 @@ export function PlatformEmployee360View({
 
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="text-xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   {employee.fullName}
                 </h3>
                 <StatusBadge status={employee.status} />
               </div>
 
-              <p className="text-xs font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                 {employee.designation} <span aria-hidden="true">•</span> {employee.department}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <Mail className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>{employee.email}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <Phone className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>{employee.phone || "—"}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <MapPin className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>{employee.workLocation || "Unassigned"}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CalendarClock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <CalendarClock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>Joined: {formatReadableDate(employee.joinedAt)}</span>
                 </span>
               </div>
@@ -1008,45 +1008,45 @@ export function PlatformEmployee360View({
           </div>
 
           {/* Right 4-box compact KPI strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-[#E5E8F5] bg-[#F7F6FE] p-3 dark:border-[#272B4D] dark:bg-[#191D3D]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-2xl border border-[#F7F9FC] bg-[#F7F6FE] p-3 dark:border-[#1E293B] dark:bg-[#162036]">
             <div className="px-2 py-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Employee ID
               </p>
-              <p className="mt-1 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-1 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {employee.employeeCode}
               </p>
             </div>
             <div className="border-l border-[#E0E4F6] px-3 py-1 dark:border-[#2D325D]">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Employment Type
               </p>
-              <p className="mt-1 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-1 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.employmentType || "Full-Time"}
               </p>
             </div>
             <div className="border-l border-[#E0E4F6] px-3 py-1 dark:border-[#2D325D]">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Work Location
               </p>
-              <p className="mt-1 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-1 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 {employee.workLocation || "—"}
               </p>
             </div>
             <div className="border-l border-[#E0E4F6] px-3 py-1 dark:border-[#2D325D]">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Reporting To
               </p>
               {reportingManager ? (
                 <button
                   type="button"
                   onClick={() => onSelectEmployee(reportingManager)}
-                  className="mt-1 text-left text-sm font-black text-[#663CF6] hover:underline cursor-pointer dark:text-[#CBB8FF]"
+                  className="mt-1 text-left text-sm font-black text-[#7A38E5] hover:underline cursor-pointer dark:text-[#D8C8FE]"
                 >
                   {reportingManager.fullName}
                 </button>
               ) : (
-                <p className="mt-1 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="mt-1 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Top-level
                 </p>
               )}
@@ -1059,7 +1059,7 @@ export function PlatformEmployee360View({
       <div
         role="tablist"
         aria-label="Employee 360 sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-[#E5E8F5] bg-white/90 p-1.5 shadow-[0_6px_18px_rgba(79,39,232,0.04)] dark:border-[#272B4D] dark:bg-[#141731]/95"
+        className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-[#F7F9FC] bg-white/90 p-1.5 shadow-[0_6px_18px_rgba(79,39,232,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -1073,8 +1073,8 @@ export function PlatformEmployee360View({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_6px_16px_rgba(102,60,246,0.28)]"
-                  : "text-[#4D5072] hover:bg-[#F3EFFF] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1E2346] dark:hover:text-[#F3F5FF]"
+                  ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)]"
+                  : "text-[#475569] hover:bg-[#F3EFFF] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E2346] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -1094,40 +1094,40 @@ export function PlatformEmployee360View({
                 {/* Personal Information Card */}
                 <section className={CARD_SURFACE}>
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <User className="h-4 w-4" />
                     </span>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Personal Information
                     </h3>
                   </div>
 
                   <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-2 text-xs">
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Full Name</dt>
-                    <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{employee.fullName}</dd>
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Full Name</dt>
+                    <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{employee.fullName}</dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Date of Birth</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Date of Birth</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {formatDobWithAge(profile.dateOfBirth)}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Gender</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Gender</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.gender || "—"}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Marital Status</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Marital Status</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.maritalStatus || "—"}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Blood Group</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Blood Group</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.bloodGroup || "—"}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Address</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Address</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {fullAddressText}
                     </dd>
                   </dl>
@@ -1136,43 +1136,43 @@ export function PlatformEmployee360View({
                 {/* Employment Information Card */}
                 <section className={CARD_SURFACE}>
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <Briefcase className="h-4 w-4" />
                     </span>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Employment Information
                     </h3>
                   </div>
 
                   <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-2 text-xs">
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Department</dt>
-                    <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{employee.department}</dd>
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Department</dt>
+                    <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{employee.department}</dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Designation</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{employee.designation}</dd>
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Designation</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{employee.designation}</dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Job Grade / Level</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Job Grade / Level</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.employment?.jobGrade || "—"}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Employment Type</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Employment Type</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.employmentType || "Full-Time"}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Date of Joining</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Date of Joining</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {formatReadableDate(employee.joinedAt)}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Probation Period</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Probation Period</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {probationSummary}
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Reporting Manager</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Reporting Manager</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {reportingManager ? reportingManager.fullName : "Top-level / Unassigned"}
                     </dd>
                   </dl>
@@ -1183,36 +1183,36 @@ export function PlatformEmployee360View({
                 {/* Contact Information Card */}
                 <section className={`${CARD_SURFACE} lg:col-span-5`}>
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <Phone className="h-4 w-4" />
                     </span>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Contact Information
                     </h3>
                   </div>
 
                   <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-2.5 text-xs">
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Work Email</dt>
-                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#08093B] break-all dark:text-[#F3F5FF]">
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Work Email</dt>
+                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] break-all dark:text-[#F8FAFC]">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#D8C8FE]" />
                       <span>{employee.email}</span>
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Personal Email</dt>
-                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1B1D45] break-all dark:text-[#DCE1F9]">
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Personal Email</dt>
+                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1E293B] break-all dark:text-[#E2E8F0]">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#D8C8FE]" />
                       <span>{profile.personalEmail || "—"}</span>
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Phone</dt>
-                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Phone</dt>
+                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#D8C8FE]" />
                       <span>{employee.phone || "—"}</span>
                     </dd>
 
-                    <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Emergency Contact</dt>
-                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Emergency Contact</dt>
+                    <dd className="inline-flex items-center gap-1.5 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#D8C8FE]" />
                       <span>
                         {profile.emergencyContact?.phone || profile.emergencyContact?.name
                           ? `${profile.emergencyContact.phone || profile.emergencyContact.name}${
@@ -1229,55 +1229,55 @@ export function PlatformEmployee360View({
                 {/* Bank & Payroll Details Card */}
                 <section className={`${CARD_SURFACE} lg:col-span-7`}>
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <Landmark className="h-4 w-4" />
                     </span>
-                    <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                       Bank &amp; Payroll Details
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <dl className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-2 text-xs">
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Bank Name</dt>
-                      <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Bank Name</dt>
+                      <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {profile.bankAccount?.bankName || "—"}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Account Number</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Account Number</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {maskedAccountNumber}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">IFSC Code</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">IFSC Code</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {profile.bankAccount?.ifscCode || "—"}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Account Type</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Account Type</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {profile.bankAccount?.accountType || "—"}
                       </dd>
                     </dl>
 
                     <dl className="grid grid-cols-[105px_1fr] gap-x-2 gap-y-2 text-xs">
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Payroll Group</dt>
-                      <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Payroll Group</dt>
+                      <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {profile.employment?.payrollGroup || "—"}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Salary / CTC</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Salary / CTC</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {salaryDisplay}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Pay Frequency</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Pay Frequency</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {profile.employment?.payFrequency || "Monthly"}
                       </dd>
 
-                      <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Currency</dt>
-                      <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                      <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Currency</dt>
+                      <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                         {profile.employment?.currency || "INR (₹)"}
                       </dd>
                     </dl>
@@ -1289,10 +1289,10 @@ export function PlatformEmployee360View({
             {/* Right 3 Columns: Quick Actions */}
             <aside className={`${CARD_SURFACE} xl:col-span-3 space-y-3`}>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Zap className="h-4 w-4" />
                 </span>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Quick Actions
                 </h3>
               </div>
@@ -1302,9 +1302,9 @@ export function PlatformEmployee360View({
                   <button
                     type="button"
                     onClick={() => onOpenEditModal(employee)}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1B1D45] transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1E293B] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                   >
-                    <Pencil className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <Pencil className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
                     <span>Edit Employee</span>
                   </button>
                 )}
@@ -1316,9 +1316,9 @@ export function PlatformEmployee360View({
                       setTempPassword(generateTemporaryPassword());
                       setResetModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1B1D45] transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1E293B] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                   >
-                    <KeyRound className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <KeyRound className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
                     <span>Reset Password</span>
                   </button>
                 )}
@@ -1326,9 +1326,9 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setActiveTab("access")}
-                  className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1B1D45] transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                  className="flex w-full items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1E293B] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                 >
-                  <ShieldCheck className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <ShieldCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>Manage Access</span>
                 </button>
 
@@ -1336,9 +1336,9 @@ export function PlatformEmployee360View({
                   <button
                     type="button"
                     onClick={() => setScheduleModalOpen(true)}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1B1D45] transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1E293B] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                   >
-                    <CalendarClock className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+                    <CalendarClock className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
                     <span>Update Work Schedule</span>
                   </button>
                 )}
@@ -1346,9 +1346,9 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={handleDownloadProfilePdf}
-                  className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E8F5] bg-[#FAF9FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1B1D45] transition hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                  className="flex w-full items-center gap-2.5 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3.5 py-2.5 text-left text-xs font-extrabold text-[#1E293B] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                 >
-                  <Download className="h-4 w-4 text-[#663CF6] dark:text-[#CBB8FF]" />
+                  <Download className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>Download Profile (PDF)</span>
                 </button>
               </div>
@@ -1360,85 +1360,85 @@ export function PlatformEmployee360View({
             <button
               type="button"
               onClick={() => setActiveTab("academic")}
-              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#9B76FF] cursor-pointer`}
+              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#7A38E5] cursor-pointer`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <GraduationCap className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Academic Qualifications
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {qualificationsList.length} {qualificationsList.length === 1 ? "Record" : "Records"}
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#4D5072] dark:text-[#9DA6CC]" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("academic")}
-              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#9B76FF] cursor-pointer`}
+              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#7A38E5] cursor-pointer`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Briefcase className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Work Experience
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {experiencesList.length} {experiencesList.length === 1 ? "Record" : "Records"}
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#4D5072] dark:text-[#9DA6CC]" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("documents")}
-              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#9B76FF] cursor-pointer`}
+              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#7A38E5] cursor-pointer`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <FolderOpen className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Documents
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     {documentsList.length} {documentsList.length === 1 ? "File" : "Files"}
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#4D5072] dark:text-[#9DA6CC]" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("activity")}
-              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#9B76FF] cursor-pointer`}
+              className={`${CARD_SURFACE} flex items-center justify-between gap-3 p-4 text-left transition hover:border-[#7A38E5] cursor-pointer`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <History className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Activity Log
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                     View employee history
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#4D5072] dark:text-[#9DA6CC]" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]" />
             </button>
           </div>
         </div>
@@ -1449,10 +1449,10 @@ export function PlatformEmployee360View({
         <section className={CARD_SURFACE}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Personal, Address &amp; Emergency Details
               </h3>
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 Full biographical information, current residential address, and emergency contact.
               </p>
             </div>
@@ -1460,9 +1460,9 @@ export function PlatformEmployee360View({
               <button
                 type="button"
                 onClick={() => setEditingPersonal((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
               >
-                <Pencil className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                <Pencil className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                 <span>{editingPersonal ? "Cancel Edit" : "Edit Contact & Personal"}</span>
               </button>
             )}
@@ -1471,7 +1471,7 @@ export function PlatformEmployee360View({
           {editingPersonal ? (
             <form onSubmit={handleSavePersonal} className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Personal Email
                 </label>
                 <input
@@ -1483,7 +1483,7 @@ export function PlatformEmployee360View({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Marital Status
                 </label>
                 <select
@@ -1498,7 +1498,7 @@ export function PlatformEmployee360View({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Blood Group
                 </label>
                 <select
@@ -1515,7 +1515,7 @@ export function PlatformEmployee360View({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Emergency Contact Name
                 </label>
                 <input
@@ -1526,7 +1526,7 @@ export function PlatformEmployee360View({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Relationship
                 </label>
                 <input
@@ -1538,7 +1538,7 @@ export function PlatformEmployee360View({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Emergency Phone
                 </label>
                 <input
@@ -1552,14 +1552,14 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setEditingPersonal(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingQuick}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingQuick && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Personal Details</span>
@@ -1569,21 +1569,21 @@ export function PlatformEmployee360View({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className={SUB_CARD}>
-                <p className="text-[11px] font-black uppercase tracking-wider text-[#663CF6] dark:text-[#CBB8FF]">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#7A38E5] dark:text-[#D8C8FE]">
                   Identity
                 </p>
                 <dl className="mt-2.5 space-y-2 text-xs">
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Full Name</dt>
-                    <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{employee.fullName}</dd>
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Full Name</dt>
+                    <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{employee.fullName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Date of Birth</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{formatDobWithAge(profile.dateOfBirth)}</dd>
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Date of Birth</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{formatDobWithAge(profile.dateOfBirth)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Gender · Blood Group · Marital</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Gender · Blood Group · Marital</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {[profile.gender, profile.bloodGroup, profile.maritalStatus].filter(Boolean).join(" · ") || "—"}
                     </dd>
                   </div>
@@ -1591,25 +1591,25 @@ export function PlatformEmployee360View({
               </div>
 
               <div className={SUB_CARD}>
-                <p className="text-[11px] font-black uppercase tracking-wider text-[#663CF6] dark:text-[#CBB8FF]">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#7A38E5] dark:text-[#D8C8FE]">
                   Residential Address
                 </p>
                 <dl className="mt-2.5 space-y-2 text-xs">
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Street Address</dt>
-                    <dd className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Street Address</dt>
+                    <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                       {profile.address?.line1 || "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">City &amp; State</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">City &amp; State</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {[profile.address?.city, profile.address?.state].filter(Boolean).join(", ") || "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">PIN Code</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">PIN Code</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.address?.pinCode || "—"}
                     </dd>
                   </div>
@@ -1617,24 +1617,24 @@ export function PlatformEmployee360View({
               </div>
 
               <div className={SUB_CARD}>
-                <p className="text-[11px] font-black uppercase tracking-wider text-[#663CF6] dark:text-[#CBB8FF]">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#7A38E5] dark:text-[#D8C8FE]">
                   Contact &amp; Emergency
                 </p>
                 <dl className="mt-2.5 space-y-2 text-xs">
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Work / Personal Email</dt>
-                    <dd className="font-semibold text-[#08093B] break-all dark:text-[#F3F5FF]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Work / Personal Email</dt>
+                    <dd className="font-semibold text-[#0F172A] break-all dark:text-[#F8FAFC]">
                       {employee.email}
                       {profile.personalEmail ? ` · ${profile.personalEmail}` : ""}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Primary Phone</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{employee.phone || "—"}</dd>
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Primary Phone</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{employee.phone || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#9DA6CC]">Emergency Contact</dt>
-                    <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                    <dt className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">Emergency Contact</dt>
+                    <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                       {profile.emergencyContact?.name || profile.emergencyContact?.phone
                         ? `${profile.emergencyContact.name || "Contact"}${
                             profile.emergencyContact.relationship
@@ -1657,14 +1657,14 @@ export function PlatformEmployee360View({
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <GraduationCap className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Academic Qualifications ({qualificationsList.length})
                   </h3>
-                  <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     Verified degrees, institutions, and passing credentials.
                   </p>
                 </div>
@@ -1673,9 +1673,9 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setAddQualOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#663CF6]" />
+                  <Plus className="h-3.5 w-3.5 text-[#7A38E5]" />
                   <span>Add Qualification</span>
                 </button>
               )}
@@ -1684,7 +1684,7 @@ export function PlatformEmployee360View({
             {addQualOpen && (
               <form
                 onSubmit={handleAddQualification}
-                className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#DCE0F4] bg-[#FAF9FF] p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]"
+                className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#DCE0F4] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]"
               >
                 <input
                   type="text"
@@ -1725,7 +1725,7 @@ export function PlatformEmployee360View({
                   <button
                     type="submit"
                     disabled={savingQuick}
-                    className="shrink-0 rounded-[10px] bg-[#663CF6] px-3 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    className="shrink-0 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-extrabold text-white cursor-pointer"
                   >
                     Save
                   </button>
@@ -1734,14 +1734,14 @@ export function PlatformEmployee360View({
             )}
 
             {qualificationsList.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D8DCF2] p-4 text-center text-xs font-medium text-[#76799C] dark:border-[#2E345B] dark:text-[#9DA6CC]">
+              <p className="rounded-xl border border-dashed border-[#D8DCF2] p-4 text-center text-xs font-medium text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 No academic qualifications recorded yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E8F5] text-[10px] font-extrabold uppercase tracking-wider text-[#76799C] dark:border-[#272B4D] dark:text-[#9DA6CC]">
+                    <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase tracking-wider text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-3">Qualification</th>
                       <th className="py-2 pr-3">Institution / University</th>
                       <th className="py-2 pr-3">Board / Council</th>
@@ -1750,22 +1750,22 @@ export function PlatformEmployee360View({
                       {canWrite && <th className="py-2 text-right">Action</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF1FA] dark:divide-[#232746]">
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                     {qualificationsList.map((q, idx) => (
                       <tr key={`${q.qualification}-${idx}`}>
-                        <td className="py-2.5 pr-3 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           {q.qualification}
                         </td>
-                        <td className="py-2.5 pr-3 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                        <td className="py-2.5 pr-3 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           {q.institution}
                         </td>
-                        <td className="py-2.5 pr-3 font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                        <td className="py-2.5 pr-3 font-medium text-[#475569] dark:text-[#94A3B8]">
                           {q.boardOrCouncil || "—"}
                         </td>
-                        <td className="py-2.5 pr-3 font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                        <td className="py-2.5 pr-3 font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                           {q.passingYear}
                         </td>
-                        <td className="py-2.5 pr-3 font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                        <td className="py-2.5 pr-3 font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                           {q.percentageOrCgpa}
                         </td>
                         {canWrite && (
@@ -1791,14 +1791,14 @@ export function PlatformEmployee360View({
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Briefcase className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Work Experience ({experiencesList.length})
                   </h3>
-                  <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     Previous employment history and tenure milestones.
                   </p>
                 </div>
@@ -1807,9 +1807,9 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setAddExpOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#663CF6]" />
+                  <Plus className="h-3.5 w-3.5 text-[#7A38E5]" />
                   <span>Add Experience</span>
                 </button>
               )}
@@ -1818,7 +1818,7 @@ export function PlatformEmployee360View({
             {addExpOpen && (
               <form
                 onSubmit={handleAddExperience}
-                className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#DCE0F4] bg-[#FAF9FF] p-3.5 dark:border-[#272B4D] dark:bg-[#181C3B]"
+                className="mb-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-2xl border border-[#DCE0F4] bg-[#F6F2FF] p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]"
               >
                 <input
                   type="text"
@@ -1861,7 +1861,7 @@ export function PlatformEmployee360View({
                   <button
                     type="submit"
                     disabled={savingQuick}
-                    className="shrink-0 rounded-[10px] bg-[#663CF6] px-3 py-2 text-xs font-extrabold text-white cursor-pointer"
+                    className="shrink-0 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-extrabold text-white cursor-pointer"
                   >
                     Save
                   </button>
@@ -1870,7 +1870,7 @@ export function PlatformEmployee360View({
             )}
 
             {experiencesList.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D8DCF2] p-4 text-center text-xs font-medium text-[#76799C] dark:border-[#2E345B] dark:text-[#9DA6CC]">
+              <p className="rounded-xl border border-dashed border-[#D8DCF2] p-4 text-center text-xs font-medium text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 {profile.noWorkExperience
                   ? "Marked as Fresher / No prior work experience."
                   : "No prior work experience recorded yet."}
@@ -1883,13 +1883,13 @@ export function PlatformEmployee360View({
                     className={`${SUB_CARD} flex items-start justify-between gap-3`}
                   >
                     <div className="min-w-0 space-y-1">
-                      <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                         {exp.jobTitle}
                       </p>
-                      <p className="text-xs font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                      <p className="text-xs font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                         {exp.company} · {exp.employmentType || "Full-time"}
                       </p>
-                      <p className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                      <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                         {exp.fromDate} → {exp.toDate}{" "}
                         {exp.durationLabel ? `(${exp.durationLabel})` : ""}
                       </p>
@@ -1917,24 +1917,24 @@ export function PlatformEmployee360View({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Building2 className="h-4 w-4" />
               </span>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Position &amp; Reporting Hierarchy
               </h3>
             </div>
             <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2 text-xs">
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Employee ID</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{employee.employeeCode}</dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Department</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{employee.department}</dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Designation</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{employee.designation}</dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Probation</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">{probationSummary}</dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Contract Employee</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Employee ID</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{employee.employeeCode}</dd>
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Department</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{employee.department}</dd>
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Designation</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{employee.designation}</dd>
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Probation</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{probationSummary}</dd>
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Contract Employee</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.employment?.isContractEmployee
                   ? `Yes (${profile.employment.contractStartDate || "—"} → ${
                       profile.employment.contractEndDate || "—"
@@ -1943,12 +1943,12 @@ export function PlatformEmployee360View({
               </dd>
             </dl>
 
-            <div className="mt-4 pt-4 border-t border-[#EEF1FA] dark:border-[#232746] space-y-2">
-              <p className="text-[11px] font-black uppercase tracking-wider text-[#76799C] dark:text-[#9DA6CC]">
+            <div className="mt-4 pt-4 border-t border-[#F7F9FC] dark:border-[#1E293B] space-y-2">
+              <p className="text-[11px] font-black uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                 Direct Reports ({directReports.length})
               </p>
               {directReports.length === 0 ? (
-                <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   No direct reports assigned.
                 </p>
               ) : (
@@ -1958,9 +1958,9 @@ export function PlatformEmployee360View({
                       key={rep.id}
                       type="button"
                       onClick={() => onSelectEmployee(rep)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#FAF9FF] px-3 py-1.5 text-xs font-bold text-[#08093B] hover:border-[#663CF6] cursor-pointer dark:border-[#272B4D] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#F8FAFC]"
                     >
-                      <Users className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#CBB8FF]" />
+                      <Users className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                       <span>{rep.fullName}</span>
                     </button>
                   ))}
@@ -1972,10 +1972,10 @@ export function PlatformEmployee360View({
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <CalendarClock className="h-4 w-4" />
                 </span>
-                <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Work Schedule &amp; Shift
                 </h3>
               </div>
@@ -1983,7 +1983,7 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setScheduleModalOpen(true)}
-                  className="rounded-lg border border-[#CAD0EB] bg-white px-3 py-1 text-[11px] font-bold text-[#663CF6] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#CBB8FF]"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#D8C8FE]"
                 >
                   Update Schedule
                 </button>
@@ -1991,27 +1991,27 @@ export function PlatformEmployee360View({
             </div>
 
             <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-2.5 text-xs">
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Work Schedule</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Work Schedule</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.workSchedule?.schedule || "Standard 5-Day (Mon–Fri)"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Work Shift</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Work Shift</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.workSchedule?.shift || "Standard Shift"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Working Hours</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Working Hours</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {formatWorkingHoursLabel(
                   profile.workSchedule?.workingHoursStart || "09:00",
                   profile.workSchedule?.workingHoursEnd || "18:00",
                 )}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Weekly Off</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Weekly Off</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.workSchedule?.weeklyOff || "Saturday & Sunday"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Time Zone</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Time Zone</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.workSchedule?.timeZone || "(UTC+05:30) India Standard Time (IST)"}
               </dd>
             </dl>
@@ -2024,32 +2024,32 @@ export function PlatformEmployee360View({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <Landmark className="h-4 w-4" />
               </span>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Bank Account Details
               </h3>
             </div>
             <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2.5 text-xs">
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Account Holder</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Account Holder</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.bankAccount?.accountHolderName || employee.fullName}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Bank Name</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Bank Name</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.bankAccount?.bankName || "—"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Account Number</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Account Number</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {maskedAccountNumber}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">IFSC Code</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">IFSC Code</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.bankAccount?.ifscCode || "—"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Account Type</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Account Type</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.bankAccount?.accountType || "—"}
               </dd>
             </dl>
@@ -2057,34 +2057,34 @@ export function PlatformEmployee360View({
 
           <section className={CARD_SURFACE}>
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 <FileText className="h-4 w-4" />
               </span>
-              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Payroll &amp; Compensation
               </h3>
             </div>
             <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2.5 text-xs">
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Job Grade / Level</dt>
-              <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Job Grade / Level</dt>
+              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 {profile.employment?.jobGrade || "—"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Payroll Group</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Payroll Group</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.employment?.payrollGroup || "—"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Salary Type</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Salary Type</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.employment?.salaryType || "—"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Salary / CTC</dt>
-              <dd className="font-black text-[#663CF6] dark:text-[#CBB8FF]">{salaryDisplay}</dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Pay Frequency</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Salary / CTC</dt>
+              <dd className="font-black text-[#7A38E5] dark:text-[#D8C8FE]">{salaryDisplay}</dd>
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Pay Frequency</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.employment?.payFrequency || "Monthly"}
               </dd>
-              <dt className="font-bold text-[#76799C] dark:text-[#9DA6CC]">Currency</dt>
-              <dd className="font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <dt className="font-bold text-[#64748B] dark:text-[#94A3B8]">Currency</dt>
+              <dd className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 {profile.employment?.currency || "INR (₹)"}
               </dd>
             </dl>
@@ -2097,10 +2097,10 @@ export function PlatformEmployee360View({
         <section className={CARD_SURFACE}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 System Access, Module Permissions &amp; Notifications
               </h3>
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 Manage portal access status, role preset, module permissions, and alert channels.
               </p>
             </div>
@@ -2109,7 +2109,7 @@ export function PlatformEmployee360View({
                 type="button"
                 disabled={savingQuick}
                 onClick={() => void handleSaveAccessAndNotifications()}
-                className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-xs cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs cursor-pointer disabled:opacity-60"
               >
                 {savingQuick ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                 <span>Save Access Changes</span>
@@ -2119,19 +2119,19 @@ export function PlatformEmployee360View({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className={`${SUB_CARD} lg:col-span-4 space-y-3`}>
-              <label className="flex items-center justify-between gap-2 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              <label className="flex items-center justify-between gap-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <span>Grant System Access</span>
                 <input
                   type="checkbox"
                   disabled={!canWrite}
                   checked={grantAccess}
                   onChange={(e) => setGrantAccess(e.target.checked)}
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
               </label>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   User Role
                 </label>
                 <select
@@ -2149,51 +2149,51 @@ export function PlatformEmployee360View({
               </div>
 
               <div>
-                <p className="mb-1.5 text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mb-1.5 text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Login Identity
                 </p>
-                <p className="text-xs font-bold text-[#08093B] break-all dark:text-[#F3F5FF]">
+                <p className="text-xs font-bold text-[#0F172A] break-all dark:text-[#F8FAFC]">
                   {profile.access?.loginEmail || employee.email}
                 </p>
                 {profile.access?.loginUsername && (
-                  <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     @{profile.access.loginUsername}
                   </p>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-[#E5E8F5] dark:border-[#272B4D] space-y-2">
-                <p className="text-[11px] font-black uppercase text-[#76799C] dark:text-[#9DA6CC]">
+              <div className="pt-2 border-t border-[#F7F9FC] dark:border-[#1E293B] space-y-2">
+                <p className="text-[11px] font-black uppercase text-[#64748B] dark:text-[#94A3B8]">
                   Notification Channels
                 </p>
-                <label className="flex items-center justify-between text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="flex items-center justify-between text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   <span>Email Notifications</span>
                   <input
                     type="checkbox"
                     disabled={!canWrite}
                     checked={notifEmail}
                     onChange={(e) => setNotifEmail(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                 </label>
-                <label className="flex items-center justify-between text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="flex items-center justify-between text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   <span>In-App Notifications</span>
                   <input
                     type="checkbox"
                     disabled={!canWrite}
                     checked={notifInApp}
                     onChange={(e) => setNotifInApp(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                 </label>
-                <label className="flex items-center justify-between text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="flex items-center justify-between text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                   <span>SMS Notifications</span>
                   <input
                     type="checkbox"
                     disabled={!canWrite}
                     checked={notifSms}
                     onChange={(e) => setNotifSms(e.target.checked)}
-                    className="h-4 w-4 accent-[#663CF6]"
+                    className="h-4 w-4 accent-[#7A38E5]"
                   />
                 </label>
               </div>
@@ -2201,7 +2201,7 @@ export function PlatformEmployee360View({
 
             <div className={`${SUB_CARD} lg:col-span-8 space-y-3`}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC]">
+                <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                   Role Preset:
                 </span>
                 {ROLE_PRESET_OPTIONS.map((preset) => (
@@ -2217,8 +2217,8 @@ export function PlatformEmployee360View({
                     }}
                     className={`rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                       rolePresetInput === preset
-                        ? "bg-[#663CF6] text-white"
-                        : "border border-[#CAD0EB] bg-white text-[#4D5072] dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                        ? "bg-[#7A38E5] text-white"
+                        : "border border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                     }`}
                   >
                     {preset}
@@ -2234,8 +2234,8 @@ export function PlatformEmployee360View({
                       key={mod.id}
                       className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer ${
                         checked
-                          ? "border-[#663CF6]/50 bg-[#EDE7FF]/70 text-[#08093B] dark:border-[#663CF6]/50 dark:bg-[#251D4A] dark:text-[#F3F5FF]"
-                          : "border-[#E5E8F5] bg-white text-[#4D5072] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9DA6CC]"
+                          ? "border-[#7A38E5]/50 bg-[#F6F2FF]/70 text-[#0F172A] dark:border-[#7A38E5]/50 dark:bg-[#1D1538] dark:text-[#F8FAFC]"
+                          : "border-[#F7F9FC] bg-white text-[#475569] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
                       }`}
                     >
                       <input
@@ -2250,7 +2250,7 @@ export function PlatformEmployee360View({
                               : [...prev, mod.id],
                           );
                         }}
-                        className="h-3.5 w-3.5 accent-[#663CF6]"
+                        className="h-3.5 w-3.5 accent-[#7A38E5]"
                       />
                       <span>{mod.label}</span>
                     </label>
@@ -2267,10 +2267,10 @@ export function PlatformEmployee360View({
         <section className={CARD_SURFACE}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Employee Documents ({documentsList.length})
               </h3>
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 KYC documents, offer letters, academic certificates, and verification records.
               </p>
             </div>
@@ -2278,7 +2278,7 @@ export function PlatformEmployee360View({
               <button
                 type="button"
                 onClick={() => setDocModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Add Document</span>
@@ -2287,12 +2287,12 @@ export function PlatformEmployee360View({
           </div>
 
           {documentsList.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D8DCF2] p-8 text-center dark:border-[#2E345B]">
-              <FolderOpen className="mx-auto h-8 w-8 text-[#9B76FF]" />
-              <p className="mt-2 text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <div className="rounded-2xl border border-dashed border-[#D8DCF2] p-8 text-center dark:border-[#334155]">
+              <FolderOpen className="mx-auto h-8 w-8 text-[#7A38E5]" />
+              <p className="mt-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 No documents attached yet
               </p>
-              <p className="mt-0.5 text-[11px] text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="mt-0.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 Add appointment letters, KYC records, or certificates to keep this employee dossier complete.
               </p>
             </div>
@@ -2302,13 +2302,13 @@ export function PlatformEmployee360View({
                 <div key={doc.id} className={`${SUB_CARD} flex flex-col justify-between gap-3`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="inline-flex rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-bold text-[#4F27E8] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="inline-flex rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {doc.category}
                       </span>
-                      <p className="mt-1.5 text-xs font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                      <p className="mt-1.5 text-xs font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {doc.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] truncate dark:text-[#9DA6CC]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#475569] truncate dark:text-[#94A3B8]">
                         {doc.fileName} {doc.sizeLabel ? `· ${doc.sizeLabel}` : ""}
                       </p>
                     </div>
@@ -2323,8 +2323,8 @@ export function PlatformEmployee360View({
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-[#E5E8F5] pt-2 text-[11px] dark:border-[#272B4D]">
-                    <span className="font-medium text-[#76799C] dark:text-[#9DA6CC]">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#F7F9FC] pt-2 text-[11px] dark:border-[#1E293B]">
+                    <span className="font-medium text-[#64748B] dark:text-[#94A3B8]">
                       Added {formatReadableDate(doc.uploadedAt)}
                     </span>
                     <button
@@ -2353,17 +2353,17 @@ export function PlatformEmployee360View({
         <section className={CARD_SURFACE}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Employee Activity &amp; Audit History
               </h3>
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 Immutable governance audit trail and employee profile lifecycle events.
               </p>
             </div>
             <button
               type="button"
               onClick={() => void loadAuditActivity()}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#F3F5FF]"
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingLogs ? "animate-spin" : ""}`} />
               <span>Refresh Logs</span>
@@ -2377,14 +2377,14 @@ export function PlatformEmployee360View({
                 className={`${SUB_CARD} flex flex-wrap items-center justify-between gap-2`}
               >
                 <div>
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     {log.action.replace(/_/g, " ")}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     Actor: {log.actorName || log.actorId || "System"} · Entity: {log.entityType}
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                <span className="text-[11px] font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                   {formatReadableDate(log.createdAt)}
                 </span>
               </div>
@@ -2393,14 +2393,14 @@ export function PlatformEmployee360View({
             {/* Lifecycle fallback timeline items */}
             <div className={`${SUB_CARD} flex items-center justify-between gap-2`}>
               <div>
-                <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   Profile Created in Company Directory
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                   Assigned Employee ID {employee.employeeCode} · {employee.department}
                 </p>
               </div>
-              <span className="text-[11px] font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+              <span className="text-[11px] font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                 {formatReadableDate(employee.createdAt)}
               </span>
             </div>
@@ -2408,14 +2408,14 @@ export function PlatformEmployee360View({
             {employee.joinedAt && (
               <div className={`${SUB_CARD} flex items-center justify-between gap-2`}>
                 <div>
-                  <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                  <p className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                     Date of Joining Recorded
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                     {employee.designation} ({employee.workLocation || "Company Hub"})
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-[#663CF6] dark:text-[#CBB8FF]">
+                <span className="text-[11px] font-bold text-[#7A38E5] dark:text-[#D8C8FE]">
                   {formatReadableDate(employee.joinedAt)}
                 </span>
               </div>
@@ -2432,16 +2432,16 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Update work schedule"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Update Work Schedule
               </h3>
               <button
                 type="button"
                 aria-label="Close work schedule modal"
                 onClick={() => setScheduleModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] text-[#4D5072] cursor-pointer dark:border-[#2E345B] dark:text-[#9DA6CC]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2449,7 +2449,7 @@ export function PlatformEmployee360View({
             <form onSubmit={handleSaveSchedule} className="mt-4 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Work Schedule
                   </label>
                   <select
@@ -2465,7 +2465,7 @@ export function PlatformEmployee360View({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Work Shift
                   </label>
                   <select
@@ -2481,7 +2481,7 @@ export function PlatformEmployee360View({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Weekly Off
                   </label>
                   <select
@@ -2497,7 +2497,7 @@ export function PlatformEmployee360View({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Time Zone
                   </label>
                   <select
@@ -2513,7 +2513,7 @@ export function PlatformEmployee360View({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Shift Start
                   </label>
                   <input
@@ -2524,7 +2524,7 @@ export function PlatformEmployee360View({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                     Shift End
                   </label>
                   <input
@@ -2539,14 +2539,14 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setScheduleModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingQuick}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingQuick && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Schedule</span>
@@ -2565,30 +2565,30 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Reset employee password"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Reset Login Password
               </h3>
               <button
                 type="button"
                 aria-label="Close reset password modal"
                 onClick={() => setResetModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] text-[#4D5072] cursor-pointer dark:border-[#2E345B] dark:text-[#9DA6CC]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleConfirmResetPassword} className="mt-4 space-y-3">
-              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 Issue a new temporary password for{" "}
-                <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
                   {profile.access?.loginEmail || employee.email}
                 </strong>
                 .
               </p>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Temporary Password
                 </label>
                 <div className="flex gap-2">
@@ -2601,18 +2601,18 @@ export function PlatformEmployee360View({
                   <button
                     type="button"
                     onClick={() => setTempPassword(generateTemporaryPassword())}
-                    className="shrink-0 rounded-[10px] border border-[#CAD0EB] bg-[#FAF9FF] px-3 py-2 text-xs font-bold text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#191D3D] dark:text-[#CBB8FF]"
+                    className="shrink-0 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2 text-xs font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#D8C8FE]"
                   >
                     Regenerate
                   </button>
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <input
                   type="checkbox"
                   checked={sendResetNotice}
                   onChange={(e) => setSendResetNotice(e.target.checked)}
-                  className="h-4 w-4 accent-[#663CF6]"
+                  className="h-4 w-4 accent-[#7A38E5]"
                 />
                 <span>Send login reset notification to employee email</span>
               </label>
@@ -2620,14 +2620,14 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setResetModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingQuick}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingQuick && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Confirm Reset</span>
@@ -2646,23 +2646,23 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Add employee document"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#DFE3F5] bg-white p-6 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
-            <div className="flex items-center justify-between border-b border-[#EEF1FA] pb-3 dark:border-[#232746]">
-              <h3 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
+              <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Employee Document
               </h3>
               <button
                 type="button"
                 aria-label="Close add document modal"
                 onClick={() => setDocModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3F5] text-[#4D5072] cursor-pointer dark:border-[#2E345B] dark:text-[#9DA6CC]"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAddDocument} className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Document Title *
                 </label>
                 <input
@@ -2675,7 +2675,7 @@ export function PlatformEmployee360View({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Category
                 </label>
                 <select
@@ -2691,7 +2691,7 @@ export function PlatformEmployee360View({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Select Local File or Enter File Name *
                 </label>
                 <input
@@ -2717,7 +2717,7 @@ export function PlatformEmployee360View({
                       setDocSizeLabel(kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);
                     }
                   }}
-                  className="mb-2 block w-full text-[11px] text-[#4D5072] dark:text-[#9DA6CC]"
+                  className="mb-2 block w-full text-[11px] text-[#475569] dark:text-[#94A3B8]"
                 />
                 <input
                   type="text"
@@ -2729,7 +2729,7 @@ export function PlatformEmployee360View({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
                   Notes (Optional)
                 </label>
                 <input
@@ -2744,14 +2744,14 @@ export function PlatformEmployee360View({
                 <button
                   type="button"
                   onClick={() => setDocModalOpen(false)}
-                  className="rounded-[10px] border border-[#CAD0EB] bg-white px-4 py-2 text-xs font-bold text-[#1B1D45] cursor-pointer dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#DCE1F9]"
+                  className="rounded-[10px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingQuick}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#8B5CF6] via-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingQuick && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Document</span>

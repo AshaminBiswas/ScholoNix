@@ -88,13 +88,13 @@ export function Step1StudentDetails({
   };
 
   const inputClass =
-    "w-full rounded-[11px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#EDE7FF] dark:border-[#343B6B] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7A83AD] dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/25";
+    "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/25";
 
   return (
     <div className="space-y-4">
       {/* Main Gradient Card: Student Details */}
-      <section className="overflow-hidden rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
-        <div className="bg-gradient-to-r from-[#663CF6] via-[#7C5CFF] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4F27E8] dark:via-[#663CF6] dark:to-[#3B82F6]">
+      <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
               <User className="h-4 w-4" aria-hidden="true" />
@@ -110,7 +110,7 @@ export function Step1StudentDetails({
 
         <div className="p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
           {/* Left Photo Box */}
-          <div className="md:col-span-4 rounded-[16px] border border-[#DFE3F5] bg-[#FAF8FE] p-4 flex flex-col items-center justify-center text-center dark:border-[#2A2F58] dark:bg-[#10142C]">
+          <div className="md:col-span-4 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 flex flex-col items-center justify-center text-center dark:border-[#2A2F58] dark:bg-[#0B1222]">
             <input
               ref={photoInputRef}
               type="file"
@@ -120,7 +120,7 @@ export function Step1StudentDetails({
               aria-label="Upload student photo"
             />
             {photoPreviewUrl ? (
-              <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-white shadow-md dark:border-[#272B4D]">
+              <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-white shadow-md dark:border-[#1E293B]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photoPreviewUrl}
@@ -129,7 +129,7 @@ export function Step1StudentDetails({
                 />
               </div>
             ) : (
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-[#EDE7FF] to-[#DBEAFE] text-[#663CF6] dark:from-[#251D4A] dark:to-[#172554] dark:text-[#C4B5FD]">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-[#F6F2FF] to-[#DBEAFE] text-[#7A38E5] dark:from-[#1D1538] dark:to-[#172554] dark:text-[#C4B5FD]">
                 <GraduationCap className="h-12 w-12" aria-hidden="true" />
               </div>
             )}
@@ -139,12 +139,12 @@ export function Step1StudentDetails({
                 type="button"
                 onClick={() => photoInputRef.current?.click()}
                 disabled={photoUploading}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CAD0EB] bg-white px-3.5 py-1.5 text-xs font-bold text-[#08093B] shadow-2xs transition hover:border-[#663CF6] hover:text-[#663CF6] cursor-pointer dark:border-[#343B6B] dark:bg-[#141731] dark:text-[#F3F5FF]"
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               >
                 {photoUploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Upload className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                  <Upload className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                 )}
                 <span>{photoDoc ? "Change Photo" : "Upload Photo"}</span>
               </button>
@@ -153,13 +153,13 @@ export function Step1StudentDetails({
                   type="button"
                   onClick={handleRemovePhoto}
                   aria-label="Remove student photo"
-                  className="rounded-[10px] border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-rose-800/70 dark:bg-[#141731] dark:text-rose-400"
+                  className="rounded-[10px] border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer dark:border-rose-800/70 dark:bg-[#0F172A] dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <p className="mt-1.5 text-[10px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="mt-1.5 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
               JPG, PNG (Max 2MB)
             </p>
             {photoError && (
@@ -174,7 +174,7 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-name"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Full Name <span className="text-rose-500">*</span>
               </label>
@@ -192,12 +192,12 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-dob"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Date of Birth <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Calendar className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+                <Calendar className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
                 <input
                   id="wiz-student-dob"
                   type="date"
@@ -212,7 +212,7 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-gender"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Gender <span className="text-rose-500">*</span>
               </label>
@@ -234,7 +234,7 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-nationality"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Nationality <span className="text-rose-500">*</span>
               </label>
@@ -256,7 +256,7 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-grade"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Grade Applying For <span className="text-rose-500">*</span>
               </label>
@@ -278,7 +278,7 @@ export function Step1StudentDetails({
             <div>
               <label
                 htmlFor="wiz-student-id"
-                className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
               >
                 Student ID (if any)
               </label>
@@ -296,16 +296,16 @@ export function Step1StudentDetails({
       </section>
 
       {/* Contact Information Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <Phone className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Contact Information
             </h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Enter contact details for the student
             </p>
           </div>
@@ -315,12 +315,12 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-email"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Email Address
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
               <input
                 id="wiz-student-email"
                 type="email"
@@ -335,12 +335,12 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-phone"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Phone Number
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#76799C]" />
+              <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
               <input
                 id="wiz-student-phone"
                 type="tel"
@@ -355,14 +355,14 @@ export function Step1StudentDetails({
       </section>
 
       {/* Address Card */}
-      <section className="rounded-[20px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] space-y-4 dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EDE7FF] text-[#663CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <MapPin className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">Address</h3>
-            <p className="text-[11px] text-[#76799C] dark:text-[#9DA6CC]">
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Address</h3>
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               Enter the student&apos;s residential address
             </p>
           </div>
@@ -372,7 +372,7 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-addr1"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Address Line 1 <span className="text-rose-500">*</span>
             </label>
@@ -389,7 +389,7 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-addr2"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Address Line 2
             </label>
@@ -408,7 +408,7 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-city"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               City <span className="text-rose-500">*</span>
             </label>
@@ -425,7 +425,7 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-state"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               State <span className="text-rose-500">*</span>
             </label>
@@ -446,7 +446,7 @@ export function Step1StudentDetails({
           <div>
             <label
               htmlFor="wiz-student-postal"
-              className="block text-xs font-bold text-[#08093B] mb-1 dark:text-[#F3F5FF]"
+              className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
             >
               Postal Code <span className="text-rose-500">*</span>
             </label>

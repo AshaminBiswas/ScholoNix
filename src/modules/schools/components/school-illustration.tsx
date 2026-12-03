@@ -12,7 +12,7 @@ export function SchoolIllustration() {
         <defs>
           {/* Hill Gradients */}
           <linearGradient id="hillCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+            <stop offset="0%" stopColor="#29D8F5" stopOpacity="0.85" />
             <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.5" />
           </linearGradient>
           <linearGradient id="hillPurple" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -26,12 +26,12 @@ export function SchoolIllustration() {
 
           {/* Roof Gradients */}
           <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#7c3aed" />
+            <stop offset="0%" stopColor="#7A38E5" />
             <stop offset="100%" stopColor="#4f46e5" />
           </linearGradient>
           <linearGradient id="wingRoofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#6366f1" />
+            <stop offset="0%" stopColor="#1FA2FF" />
+            <stop offset="100%" stopColor="#4666E5" />
           </linearGradient>
 
           {/* Wall Gradients */}
@@ -49,7 +49,7 @@ export function SchoolIllustration() {
           {/* Glass Window Gradients */}
           <linearGradient id="windowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#7dd3fc" />
-            <stop offset="100%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#29D8F5" />
           </linearGradient>
 
           {/* Tree Canopy 3D Gradient */}
@@ -319,7 +319,7 @@ export function SchoolIllustration() {
           />
           <path
             d="M210 40 C220 37, 230 46, 242 42 L242 56 C230 60, 220 51, 210 54 Z"
-            fill="#0284c7"
+            fill="#1FA2FF"
           />
 
           {/* Clock / Academy Seal on Pediment Base */}
@@ -328,7 +328,7 @@ export function SchoolIllustration() {
             cy="110"
             r="11"
             fill="#ffffff"
-            stroke="#6366f1"
+            stroke="#4666E5"
             strokeWidth="2"
           />
           <line

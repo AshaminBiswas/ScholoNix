@@ -225,7 +225,7 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
         permissions={{ canWrite: true, canManageSettings: true }}
       />,
     );
-    expect(container.innerHTML).toContain("dark:bg-[#141731]");
-    expect(container.innerHTML).toContain("dark:bg-[#10142C]");
+    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
+    expect(container.innerHTML).toContain("dark:bg-[#0B1222]");
   });
 });

@@ -300,14 +300,14 @@ export function AdmittedWorkspace({
               <button
                 type="button"
                 onClick={() => setDirectAdmitOpen(true)}
-                className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95"
               >
                 + Admit Student
               </button>
               <button
                 type="button"
                 onClick={() => setImportOpen(true)}
-                className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+                className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
               >
                 Import Admitted List
               </button>
@@ -317,7 +317,7 @@ export function AdmittedWorkspace({
             <button
               type="button"
               onClick={() => handleExportCsv("roster")}
-              className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
             >
               Download Report
             </button>
@@ -326,7 +326,7 @@ export function AdmittedWorkspace({
       )}
 
       {/* 5 Sub-tabs Bar */}
-      <div className="flex flex-wrap gap-2 rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-1.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <div className="flex flex-wrap gap-2 rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-1.5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         {[
           { id: "overview" as const, label: "Overview" },
           { id: "list" as const, label: "Admitted List" },
@@ -342,8 +342,8 @@ export function AdmittedWorkspace({
               onClick={() => setSubTab(tab.id)}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
                 active
-                  ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F5F7FD] dark:text-[#9DA6CC] dark:hover:bg-[#1E2246]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F7F9FC] dark:text-[#94A3B8] dark:hover:bg-[#162036]"
               }`}
             >
               {tab.label}
@@ -353,12 +353,12 @@ export function AdmittedWorkspace({
       </div>
 
       {/* Global Filter Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[16px] border border-[#D6DBF0]/90 bg-gradient-to-br from-white/95 via-[#FAF8FF]/90 to-[#F1F5FF]/85 backdrop-blur-md p-3.5 shadow-[0_8px_24px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#141731]/95 dark:via-[#171A38]/90 dark:to-[#121734]/85">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-3.5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <select
           aria-label="Filter admitted students by academic year"
           value={yearFilter}
           onChange={(e) => setYearFilter(e.target.value)}
-          className="rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
         >
           <option value="all">Academic Year: All</option>
           {availableAcademicYears.map((ay) => (
@@ -371,7 +371,7 @@ export function AdmittedWorkspace({
           aria-label="Filter admitted students by grade"
           value={gradeFilter}
           onChange={(e) => setGradeFilter(e.target.value)}
-          className="rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
         >
           <option value="all">Grade: All Grades</option>
           {availableGrades.map((g) => (
@@ -384,7 +384,7 @@ export function AdmittedWorkspace({
           aria-label="Filter admitted students by admission type"
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as "all" | AdmissionTypeValue)}
-          className="rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
         >
           <option value="all">Admission Type: All</option>
           <option value="FRESH">New Admission</option>
@@ -398,7 +398,7 @@ export function AdmittedWorkspace({
           onChange={(e) =>
             setStatusFilter(e.target.value as "all" | AdmittedEnrollmentStatusValue)
           }
-          className="rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 text-xs font-semibold dark:border-[#313761] dark:bg-[#1A1F3D]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold dark:border-[#334155] dark:bg-[#162036]"
         >
           <option value="all">Status: All</option>
           <option value="ACTIVE">Active</option>

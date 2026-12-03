@@ -416,10 +416,10 @@ export function StaffManagementWorkspace({
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
             School Human Resources &middot; {snapshot.schoolName}
           </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F3F5FF]">
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
             Staff Management
           </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#9CA5C7]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
             All teaching, administrative, finance, transport, library, lab, and support staff ({analytics.kpis.totalStaff}/{analytics.kpis.maxStaffLimit} seat quota).
           </p>
         </div>
@@ -429,7 +429,7 @@ export function StaffManagementWorkspace({
             <button
               type="button"
               onClick={() => window.location.assign("/api/school/staff/export")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBEBFA]"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -440,7 +440,7 @@ export function StaffManagementWorkspace({
               <button
                 type="button"
                 onClick={() => setBulkImportOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBEBFA]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Bulk Import
@@ -459,7 +459,7 @@ export function StaffManagementWorkspace({
               <Link
                 href={buildSchoolRoute(snapshot.schoolSlug, "teachers/new")}
                 title="Open 4-step Add Teachers wizard"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#431FD9]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#572EE6] hover:to-[#431FD9]"
               >
                 <GraduationCap className="h-3.5 w-3.5" />
                 Add Teachers
@@ -482,7 +482,7 @@ export function StaffManagementWorkspace({
       <div
         role="tablist"
         aria-label="Staff management sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]"
       >
         {tabs.map((tab) => {
           const active = activeSection === tab.id;
@@ -495,8 +495,8 @@ export function StaffManagementWorkspace({
               onClick={() => switchSection(tab.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#141731] dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#9CA5C7] dark:hover:bg-[#141731]/60 dark:hover:text-[#F3F5FF]"
+                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
+                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
               }`}
             >
               {tab.icon}
@@ -510,7 +510,7 @@ export function StaffManagementWorkspace({
             type="button"
             role="tab"
             aria-selected={true}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-xs dark:bg-[#141731] dark:text-indigo-300"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
           >
             {selectedStaff.fullName}
           </button>
@@ -617,7 +617,7 @@ export function StaffManagementWorkspace({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, emp code, phone, designation..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -627,7 +627,7 @@ export function StaffManagementWorkspace({
                     aria-label="Filter by branch"
                     value={branchFilter}
                     onChange={(e) => setBranchFilter(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                   >
                     <option value="ALL">All Branches</option>
                     {(snapshot.branches ?? []).map((b) => (
@@ -641,7 +641,7 @@ export function StaffManagementWorkspace({
                   aria-label="Filter by category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value as "ALL" | StaffCategory)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Categories</option>
                   {STAFF_CATEGORIES.map((c) => (
@@ -654,7 +654,7 @@ export function StaffManagementWorkspace({
                   aria-label="Filter by department"
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Departments</option>
                   {snapshot.departments.map((d) => (
@@ -669,7 +669,7 @@ export function StaffManagementWorkspace({
                   onChange={(e) =>
                     setStatusFilter(e.target.value as "ALL" | StaffLifecycleStatus)
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -684,7 +684,7 @@ export function StaffManagementWorkspace({
                   aria-label="Filter by portal status"
                   value={portalFilter}
                   onChange={(e) => setPortalFilter(e.target.value as "ALL" | StaffPortalStatus)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#D5DBFA]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
                 >
                   <option value="ALL">All Portal States</option>
                   <option value="ACTIVE">Portal Active</option>
@@ -696,14 +696,14 @@ export function StaffManagementWorkspace({
             </div>
 
             {filteredStaff.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No staff members found. Click &ldquo;Add Staff&rdquo; or adjust your filters.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                       <th className="py-2.5 pr-4">Staff Member</th>
                       <th className="py-2.5 pr-4">Emp Code</th>
                       <th className="py-2.5 pr-4">Category &amp; Dept</th>
@@ -712,25 +712,25 @@ export function StaffManagementWorkspace({
                       <th className="py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                     {filteredStaff.map((s) => (
                       <tr
                         key={s.id}
-                        className="transition hover:bg-slate-50/70 dark:hover:bg-[#1B1F3F]/40"
+                        className="transition hover:bg-slate-50/70 dark:hover:bg-[#162036]/40"
                       >
                         <td className="py-3 pr-4">
                           <button
                             type="button"
                             onClick={() => switchSection("profile", s.id)}
-                            className="text-left font-semibold text-slate-900 hover:text-indigo-600 dark:text-[#F3F5FF] dark:hover:text-indigo-400"
+                            className="text-left font-semibold text-slate-900 hover:text-indigo-600 dark:text-[#F8FAFC] dark:hover:text-indigo-400"
                           >
                             {s.fullName}
                           </button>
-                          <div className="text-[11px] text-slate-500 dark:text-[#8E96BC]">
+                          <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
                             {s.designation} &middot; {s.phone}
                           </div>
                         </td>
-                        <td className="py-3 pr-4 font-mono text-[11px] text-slate-700 dark:text-[#D5DBFA]">
+                        <td className="py-3 pr-4 font-mono text-[11px] text-slate-700 dark:text-[#CBEBFA]">
                           {s.employeeCode}
                         </td>
                         <td className="py-3 pr-4">
@@ -743,7 +743,7 @@ export function StaffManagementWorkspace({
                         </td>
                         <td className="py-3 pr-4 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
                           <div>{s.shiftName || "General Shift"}</div>
-                          <div className="text-slate-400 dark:text-[#8E96BC]">
+                          <div className="text-slate-400 dark:text-[#64748B]">
                             {s.employmentType.replace("_", " ")}
                           </div>
                         </td>
@@ -752,7 +752,7 @@ export function StaffManagementWorkspace({
                             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                               {s.status.replace("_", " ")}
                             </span>
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#0D0F24] dark:text-[#B4BCE0]">
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#070C18] dark:text-[#B4BCE0]">
                               Portal: {s.portalStatus.replace("_", " ")}
                             </span>
                           </div>
@@ -763,7 +763,7 @@ export function StaffManagementWorkspace({
                               type="button"
                               onClick={() => switchSection("profile", s.id)}
                               title="View Staff 360°"
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F]"
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#94A3B8] dark:hover:bg-[#162036]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
@@ -774,7 +774,7 @@ export function StaffManagementWorkspace({
                                   `teachers/${s.teacherProfileId}`,
                                 )}
                                 title="Open Teacher 360° & Assignments"
-                                className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-[#C4B5FD] dark:hover:bg-[#251D4A]"
+                                className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
                               >
                                 <GraduationCap className="h-3.5 w-3.5" />
                               </Link>
@@ -787,7 +787,7 @@ export function StaffManagementWorkspace({
                                   setAddEditOpen(true);
                                 }}
                                 title="Edit staff"
-                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#9CA5C7] dark:hover:bg-[#1B1F3F]"
+                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-[#94A3B8] dark:hover:bg-[#162036]"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                               </button>
@@ -802,7 +802,7 @@ export function StaffManagementWorkspace({
             )}
 
             {snapshot.directoryPagination && snapshot.directoryPagination.totalPages > 1 && (
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-[#272B4D] dark:text-[#9CA5C7]">
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <span>
                   Page {snapshot.directoryPagination.page} of{" "}
                   {snapshot.directoryPagination.totalPages} ({snapshot.directoryPagination.total} total staff)
@@ -814,7 +814,7 @@ export function StaffManagementWorkspace({
                     onClick={() =>
                       refreshFromApi(undefined, Math.max(1, snapshot.directoryPagination!.page - 1))
                     }
-                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#272B4D] dark:hover:bg-[#1B1F3F]"
+                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#1E293B] dark:hover:bg-[#162036]"
                   >
                     Previous
                   </button>
@@ -833,7 +833,7 @@ export function StaffManagementWorkspace({
                         ),
                       )
                     }
-                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#272B4D] dark:hover:bg-[#1B1F3F]"
+                    className="rounded-lg border border-slate-200 px-3 py-1 font-semibold hover:bg-slate-50 disabled:opacity-50 dark:border-[#1E293B] dark:hover:bg-[#162036]"
                   >
                     Next
                   </button>
@@ -900,10 +900,10 @@ export function StaffManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Daily Staff Attendance Register
               </h2>
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 Batch-mark presence, late arrivals, half-days, and check-in timestamps in one transaction.
               </p>
             </div>
@@ -918,7 +918,7 @@ export function StaffManagementWorkspace({
                   setAttendanceDate(d);
                   refreshFromApi(d);
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
               />
               {permissions.canAttendanceWrite && (
                 <>
@@ -933,7 +933,7 @@ export function StaffManagementWorkspace({
                         return next;
                       })
                     }
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#272B4D] dark:bg-[#1B1F3F] dark:text-[#D5DBFA]"
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#CBEBFA]"
                   >
                     Mark All Present
                   </button>
@@ -953,7 +953,7 @@ export function StaffManagementWorkspace({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                   <th className="py-2 pr-4">Staff Member</th>
                   <th className="py-2 pr-4">Category</th>
                   <th className="py-2 pr-4">Attendance Status</th>
@@ -961,7 +961,7 @@ export function StaffManagementWorkspace({
                   <th className="py-2">Remarks</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                 {snapshot.staff
                   .filter((s) => s.status !== "ARCHIVED")
                   .map((s) => {
@@ -972,9 +972,9 @@ export function StaffManagementWorkspace({
                     };
                     return (
                       <tr key={s.id}>
-                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                           {s.fullName}{" "}
-                          <span className="font-mono text-[10px] font-normal text-slate-500 dark:text-[#8E96BC]">
+                          <span className="font-mono text-[10px] font-normal text-slate-500 dark:text-[#64748B]">
                             ({s.employeeCode})
                           </span>
                         </td>
@@ -995,7 +995,7 @@ export function StaffManagementWorkspace({
                                 },
                               }))
                             }
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           >
                             <option value="PRESENT">Present</option>
                             <option value="LATE">Late</option>
@@ -1016,7 +1016,7 @@ export function StaffManagementWorkspace({
                                 [s.id]: { ...row, checkInTime: e.target.value },
                               }))
                             }
-                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           />
                         </td>
                         <td className="py-2.5">
@@ -1031,7 +1031,7 @@ export function StaffManagementWorkspace({
                                 [s.id]: { ...row, remarks: e.target.value },
                               }))
                             }
-                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#272B4D] dark:bg-[#0D0F24] dark:text-[#F3F5FF]"
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                           />
                         </td>
                       </tr>
@@ -1050,10 +1050,10 @@ export function StaffManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Leave Management &amp; Approval Queue
               </h2>
-              <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 Approving a leave request atomically updates leave balance and marks attendance as ON_LEAVE.
               </p>
             </div>
@@ -1068,7 +1068,7 @@ export function StaffManagementWorkspace({
           </div>
 
           {snapshot.leaveRequests.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
               No leave requests submitted yet.
             </div>
           ) : (
@@ -1076,11 +1076,11 @@ export function StaffManagementWorkspace({
               {snapshot.leaveRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                  className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:bg-[#070C18]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-[#F3F5FF]">
+                      <span className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
                         {req.staffName} ({req.employeeCode})
                       </span>
                       <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
@@ -1138,10 +1138,10 @@ export function StaffManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                   Monthly Payroll Runs
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-[#9CA5C7]">
+                <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                   Idempotent batch runs in exact integer paise with Maker-Checker approval locking.
                 </p>
               </div>
@@ -1158,7 +1158,7 @@ export function StaffManagementWorkspace({
             </div>
 
             {snapshot.payrollRuns.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No payroll runs created yet. Configure staff salaries below and generate a monthly run.
               </div>
             ) : (
@@ -1168,12 +1168,12 @@ export function StaffManagementWorkspace({
                   return (
                     <div
                       key={run.id}
-                      className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-[#272B4D] dark:bg-[#0D0F24]"
+                      className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-[#1E293B] dark:bg-[#070C18]"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+                            <span className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
                               Payroll {periodLabel}
                             </span>
                             <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
@@ -1219,7 +1219,7 @@ export function StaffManagementWorkspace({
                               key={slip.id}
                               type="button"
                               onClick={() => setPayslipPreview({ slip, label: periodLabel })}
-                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-400 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#D5DBFA]"
+                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-400 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBEBFA]"
                             >
                               {slip.staffName}: {formatPaiseToInr(slip.netPaise)}
                             </button>
@@ -1234,23 +1234,23 @@ export function StaffManagementWorkspace({
           </div>
 
           <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-            <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F3F5FF]">
+            <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Staff Compensation Templates
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#272B4D] dark:text-[#8E96BC]">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                     <th className="py-2 pr-4">Staff Member</th>
                     <th className="py-2 pr-4">Department</th>
                     <th className="py-2 pr-4">Monthly Net Template</th>
                     <th className="py-2 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#272B4D]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                   {snapshot.staff.map((s) => (
                     <tr key={s.id}>
-                      <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F3F5FF]">
+                      <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                         {s.fullName} ({s.employeeCode})
                       </td>
                       <td className="py-2.5 pr-4 text-slate-600 dark:text-[#B4BCE0]">{s.department}</td>

@@ -371,12 +371,12 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
   };
 
   return (
-    <div className="relative min-h-screen text-[#1B1D45] overflow-x-clip dark:text-[#DCE1F9]">
+    <div className="relative min-h-screen text-[#1E293B] overflow-x-clip dark:text-[#E2E8F0]">
       {/* Background Ambience */}
       <AtmosphericBackground />
 
       {/* Top Navbar */}
-      <header id="login-header" className="sticky top-0 z-40 border-b border-[#D6DBF0] bg-white/95 backdrop-blur-md dark:border-[#272B4D] dark:bg-[#0E1026]/95">
+      <header id="login-header" className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0E1026]/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <BrandLogo className="h-8 sm:h-9" />
 
@@ -401,10 +401,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           {/* LEFT COLUMN: HERO & BRANDING - Placed below the login form on small devices (< lg) */}
           <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col justify-center">
             <div className="space-y-3 text-center lg:text-left">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 School Login
               </h1>
-              <p className="text-sm sm:text-base font-medium leading-relaxed text-[#4D5072] max-w-md mx-auto lg:mx-0 dark:text-[#9DA6CC]">
+              <p className="text-sm sm:text-base font-medium leading-relaxed text-[#475569] max-w-md mx-auto lg:mx-0 dark:text-[#94A3B8]">
                 Sign in to your school&apos;s workspace and manage students, staff, academics, fees
                 and more.
               </p>
@@ -419,37 +419,37 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
             <div className="grid grid-cols-3 gap-2 pt-2 max-w-md mx-auto lg:mx-0 w-full">
               {/* Pillar 1 */}
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE7FF] text-[#663CF6] shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Users className="h-5 w-5" />
                 </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Manage
                   <br />
-                  <span className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">Students & Staff</span>
+                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Students & Staff</span>
                 </div>
               </div>
 
               {/* Pillar 2 */}
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE7FF] text-[#663CF6] shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <BookOpen className="h-5 w-5" />
                 </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Run
                   <br />
-                  <span className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">Academics</span>
+                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Academics</span>
                 </div>
               </div>
 
               {/* Pillar 3 */}
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE7FF] text-[#663CF6] shadow-xs dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <BarChart3 className="h-5 w-5" />
                 </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#08093B] dark:text-[#F3F5FF]">
+                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Track
                   <br />
-                  <span className="text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">Fees & Reports</span>
+                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Fees & Reports</span>
                 </div>
               </div>
             </div>
@@ -457,7 +457,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
 
           {/* RIGHT COLUMN: LOGIN FORM CARD - Placed on top on small devices (< lg) */}
           <div className="order-1 lg:order-2 lg:col-span-6 flex justify-center lg:justify-end">
-            <div className="w-full max-w-[480px] rounded-[28px] border border-[#D6DBF0] bg-white p-6 sm:p-9 shadow-[0_16px_40px_rgba(24,18,77,0.08)] dark:border-[#2C325B] dark:bg-[#141731] dark:shadow-[0_20px_50px_rgba(3,5,18,0.6)]">
+            <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-9 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2, 6, 23,0.6)]">
               {/* Card Brand Header */}
               <div className="flex items-center justify-center">
                 <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
@@ -471,7 +471,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
               )}
 
               {lockedSchoolSlug && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#DDD6FE] bg-[#FAF8FE] px-3 py-2 text-[11px] font-semibold text-[#4F27E8] dark:border-[#372E66] dark:bg-[#191C3B] dark:text-[#CBB8FF]">
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3 py-2 text-[11px] font-semibold text-[#4666E5] dark:border-[#372E66] dark:bg-[#162036] dark:text-[#D8C8FE]">
                   <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Unique School Portal Sign-In — Authorized school members only.</span>
                 </div>
@@ -481,16 +481,16 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
               {mode !== "otp-verify" && (
                 <>
                   <div className="mt-4 text-center">
-                    <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                       Sign In to Your School
                     </h2>
-                    <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                       Access your school&apos;s independent workspace on the platform.
                     </p>
                   </div>
 
                   {/* Top Switcher Tabs: Mobile, Email, Password */}
-                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-[14px] bg-[#F1F3F9] p-1 border border-[#DFE3F5] dark:bg-[#0E1126] dark:border-[#262B4D]">
+                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-[14px] bg-[#F1F3F9] p-1 border border-[#E2E8F0] dark:bg-[#0E1126] dark:border-[#262B4D]">
                     <button
                       id="tab-signin-otp"
                       type="button"
@@ -498,8 +498,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       className={cn(
                         "flex items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11px] sm:text-xs font-bold transition-all",
                         mode === "otp"
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                       )}
                     >
                       <Smartphone className="h-3.5 w-3.5 shrink-0" />
@@ -512,8 +512,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       className={cn(
                         "flex items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11px] sm:text-xs font-bold transition-all",
                         mode === "email"
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                       )}
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -526,8 +526,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       className={cn(
                         "flex items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11px] sm:text-xs font-bold transition-all",
                         mode === "password"
-                          ? "bg-gradient-to-r from-[#663CF6] to-[#4F27E8] text-white shadow-sm"
-                          : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                       )}
                     >
                       <Lock className="h-3.5 w-3.5 shrink-0" />
@@ -545,20 +545,20 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   <form onSubmit={handleSendOtp} className="space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           Mobile Number <span className="text-red-500">*</span>
                         </label>
                         <button
                           id="otp-mode-use-email-link"
                           type="button"
                           onClick={() => updateMode("email")}
-                          className="text-[11px] font-bold text-[#663CF6] hover:underline flex items-center gap-1 dark:text-[#A78BFA]"
+                          className="text-[11px] font-bold text-[#7A38E5] hover:underline flex items-center gap-1 dark:text-[#29D8F5]"
                         >
                           <Mail className="h-3 w-3" />
                           <span>Use Email Address</span>
                         </button>
                       </div>
-                      <div className="flex items-center rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 shadow-xs transition-all focus-within:border-[#663CF6] focus-within:ring-2 focus-within:ring-[#EDE7FF] dark:border-[#343B6B] dark:bg-[#10142C] dark:focus-within:border-[#8B5CF6] dark:focus-within:ring-[#8B5CF6]/30">
+                      <div className="flex items-center rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2 shadow-xs transition-all focus-within:border-[#7A38E5] focus-within:ring-2 focus-within:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:focus-within:border-[#1FA2FF] dark:focus-within:ring-[#1FA2FF]/30">
                         {/* Interactive Country Code Selector */}
                         <div className="border-r border-[#E2E6F5] pr-2.5 dark:border-[#2A3058]">
                           <CountryCodeSelect
@@ -580,14 +580,14 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                             setPhone(`${countryDialCode} ${val}`.trim());
                           }}
                           placeholder="98765 43210"
-                          className="ml-3 w-full bg-transparent text-sm font-semibold text-[#08093B] placeholder-[#9094B0] focus:outline-none dark:text-[#F3F5FF] dark:placeholder-[#7A83AD]"
+                          className="ml-3 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                       </div>
                     </div>
 
                     {/* Helper Callout */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-                      <Info className="h-3.5 w-3.5 text-[#666987] shrink-0 dark:text-[#9DA6CC]" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                      <Info className="h-3.5 w-3.5 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                       <span>We&apos;ll send a one-time password (OTP) to verify your number.</span>
                     </div>
 
@@ -605,22 +605,22 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   </form>
 
                   {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                     Don&apos;t have a school on our platform?{" "}
                     <Link
                       href="/register?step=1"
-                      className="font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                     >
                       Register Now &rarr;
                     </Link>
                   </p>
 
                   {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#FAF9FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <ShieldCheck className="h-5 w-5 text-[#663CF6] shrink-0 mt-0.5 dark:text-[#A78BFA]" />
+                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
                     <div>
-                      <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#4D5072] leading-tight mt-0.5 dark:text-[#9DA6CC]">
+                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
+                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
                         We keep your information safe and use it only to operate your
                         school&apos;s workspace.
                       </p>
@@ -637,35 +637,35 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   <form onSubmit={handleSendEmailOtp} className="space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           Email Address <span className="text-red-500">*</span>
                         </label>
                         <button
                           id="email-mode-use-phone-link"
                           type="button"
                           onClick={() => updateMode("otp")}
-                          className="text-[11px] font-bold text-[#663CF6] hover:underline flex items-center gap-1 dark:text-[#A78BFA]"
+                          className="text-[11px] font-bold text-[#7A38E5] hover:underline flex items-center gap-1 dark:text-[#29D8F5]"
                         >
                           <Smartphone className="h-3 w-3" />
                           <span>Use Mobile Number</span>
                         </button>
                       </div>
-                      <div className="flex items-center rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#663CF6] focus-within:ring-2 focus-within:ring-[#EDE7FF] dark:border-[#343B6B] dark:bg-[#10142C] dark:focus-within:border-[#8B5CF6] dark:focus-within:ring-[#8B5CF6]/30">
-                        <Mail className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#9DA6CC]" />
+                      <div className="flex items-center rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#7A38E5] focus-within:ring-2 focus-within:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:focus-within:border-[#1FA2FF] dark:focus-within:ring-[#1FA2FF]/30">
+                        <Mail className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                         <input
                           id="login-email-input"
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="principal@sunriseis.edu.in"
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#08093B] placeholder-[#9094B0] focus:outline-none dark:text-[#F3F5FF] dark:placeholder-[#7A83AD]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                       </div>
                     </div>
 
                     {/* Helper Callout */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-                      <Info className="h-3.5 w-3.5 text-[#666987] shrink-0 dark:text-[#9DA6CC]" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                      <Info className="h-3.5 w-3.5 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                       <span>We&apos;ll send a 6-digit verification code (OTP) to your email address.</span>
                     </div>
 
@@ -683,22 +683,22 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   </form>
 
                   {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                     Don&apos;t have a school on our platform?{" "}
                     <Link
                       href="/register?step=1"
-                      className="font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                     >
                       Register Now &rarr;
                     </Link>
                   </p>
 
                   {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#FAF9FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <ShieldCheck className="h-5 w-5 text-[#663CF6] shrink-0 mt-0.5 dark:text-[#A78BFA]" />
+                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
                     <div>
-                      <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#4D5072] leading-tight mt-0.5 dark:text-[#9DA6CC]">
+                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
+                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
                         We keep your information safe and use it only to operate your
                         school&apos;s workspace.
                       </p>
@@ -715,11 +715,11 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   <form onSubmit={handlePasswordLogin} className="space-y-4">
                     {/* Identifier */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Email Address or Mobile / Login ID <span className="text-red-500">*</span>
                       </label>
-                      <div className="flex items-center rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#663CF6] focus-within:ring-2 focus-within:ring-[#EDE7FF] dark:border-[#343B6B] dark:bg-[#10142C] dark:focus-within:border-[#8B5CF6] dark:focus-within:ring-[#8B5CF6]/30">
-                        <Mail className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#9DA6CC]" />
+                      <div className="flex items-center rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#7A38E5] focus-within:ring-2 focus-within:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:focus-within:border-[#1FA2FF] dark:focus-within:ring-[#1FA2FF]/30">
+                        <Mail className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                         <input
                           id="login-id-input"
                           name="identifier"
@@ -728,18 +728,18 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={loginId}
                           onChange={(e) => setLoginId(e.target.value)}
                           placeholder="principal@sunriseis.edu.in or 9876543210"
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#08093B] placeholder-[#9094B0] focus:outline-none dark:text-[#F3F5FF] dark:placeholder-[#7A83AD]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                       </div>
                     </div>
 
                     {/* Password */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         Password <span className="text-red-500">*</span>
                       </label>
-                      <div className="flex items-center rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#663CF6] focus-within:ring-2 focus-within:ring-[#EDE7FF] dark:border-[#343B6B] dark:bg-[#10142C] dark:focus-within:border-[#8B5CF6] dark:focus-within:ring-[#8B5CF6]/30">
-                        <Lock className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#9DA6CC]" />
+                      <div className="flex items-center rounded-[12px] border border-[#CBD5E1] bg-white px-3 py-2.5 shadow-xs transition-all focus-within:border-[#7A38E5] focus-within:ring-2 focus-within:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:focus-within:border-[#1FA2FF] dark:focus-within:ring-[#1FA2FF]/30">
+                        <Lock className="h-4 w-4 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                         <input
                           id="login-password-input"
                           name="password"
@@ -748,12 +748,12 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#08093B] placeholder-[#9094B0] focus:outline-none dark:text-[#F3F5FF] dark:placeholder-[#7A83AD]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="text-[#666987] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:text-[#F3F5FF]"
+                          className="text-[#666987] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
                           aria-label="Toggle password visibility"
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -765,7 +765,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                     <div className="flex justify-end pt-0.5">
                       <Link
                         href="/forgot-password"
-                        className="text-xs font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                        className="text-xs font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                       >
                         Forgot Password?
                       </Link>
@@ -785,22 +785,22 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   </form>
 
                   {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                     Don&apos;t have a school on our platform?{" "}
                     <Link
                       href="/register?step=1"
-                      className="font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                     >
                       Register Now &rarr;
                     </Link>
                   </p>
 
                   {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#FAF9FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <ShieldCheck className="h-5 w-5 text-[#663CF6] shrink-0 mt-0.5 dark:text-[#A78BFA]" />
+                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
                     <div>
-                      <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#4D5072] leading-tight mt-0.5 dark:text-[#9DA6CC]">
+                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
+                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
                         We keep your information safe and use it only to operate your
                         school&apos;s workspace.
                       </p>
@@ -815,12 +815,12 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
               {mode === "otp-verify" && (
                 <div className="mt-5 space-y-5">
                   <div className="text-center">
-                    <h2 className="text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                    <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                       OTP Verification
                     </h2>
-                    <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                    <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                       We&apos;ve sent a 6-digit OTP to{" "}
-                      <span className="font-semibold text-[#08093B] dark:text-[#F3F5FF]">
+                      <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                         {otpChannel === "email" ? email : phone}
                       </span>.
                     </p>
@@ -850,21 +850,21 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={digit}
                           onChange={(e) => handleOtpChange(e.target.value, idx)}
                           onKeyDown={(e) => handleOtpKeyDown(e, idx)}
-                          className={`h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#08093B] rounded-[12px] bg-white transition-all focus:outline-none dark:bg-[#10142C] dark:text-[#F3F5FF] ${
+                          className={`h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#0F172A] rounded-[12px] bg-white transition-all focus:outline-none dark:bg-[#0B1222] dark:text-[#F8FAFC] ${
                             idx === 5
-                              ? "border-2 border-[#663CF6] ring-4 ring-[#EDE7FF] dark:border-[#8B5CF6] dark:ring-[#8B5CF6]/30"
-                              : "border border-[#CAD0EB] focus:border-[#663CF6] focus:ring-4 focus:ring-[#EDE7FF] dark:border-[#343B6B] dark:focus:border-[#8B5CF6] dark:focus:ring-[#8B5CF6]/30"
+                              ? "border-2 border-[#7A38E5] ring-4 ring-[#F6F2FF] dark:border-[#1FA2FF] dark:ring-[#1FA2FF]/30"
+                              : "border border-[#CBD5E1] focus:border-[#7A38E5] focus:ring-4 focus:ring-[#F6F2FF] dark:border-[#334155] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/30"
                           }`}
                         />
                       ))}
                     </div>
 
                     {/* Timer & Change Destination Row */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#4D5072] pt-1 dark:text-[#9DA6CC]">
-                      <div className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9DA6CC]">
-                        <Clock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#475569] pt-1 dark:text-[#94A3B8]">
+                      <div className="flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
+                        <Clock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                         {isResendingOtp ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#663CF6] dark:text-[#A78BFA]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#7A38E5] dark:text-[#29D8F5]">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" /> Sending...
                           </span>
                         ) : resendTimer > 0 ? (
@@ -874,7 +874,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                             type="button"
                             onClick={handleResendOtp}
                             disabled={isResendingOtp}
-                            className="font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                            className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                           >
                             Resend OTP Now
                           </button>
@@ -885,7 +885,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                         id="change-mobile-btn"
                         type="button"
                         onClick={() => updateMode(otpChannel === "email" ? "email" : "otp")}
-                        className="flex items-center gap-1 font-bold text-[#663CF6] hover:underline dark:text-[#A78BFA]"
+                        className="flex items-center gap-1 font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
                       >
                         <Pencil className="h-3 w-3" />
                         <span>
@@ -912,7 +912,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                     <div className="absolute inset-0 flex items-center">
                       <div className="w-full border-t border-[#E5E9F5] dark:border-[#262B4D]" />
                     </div>
-                    <span className="relative bg-white px-3 text-xs font-semibold text-[#76799C] dark:bg-[#141731] dark:text-[#9DA6CC]">
+                    <span className="relative bg-white px-3 text-xs font-semibold text-[#64748B] dark:bg-[#0F172A] dark:text-[#94A3B8]">
                       or
                     </span>
                   </div>
@@ -923,18 +923,18 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                     type="button"
                     variant="secondary"
                     onClick={() => updateMode("password")}
-                    className="w-full rounded-[14px] border border-[#D6DBF0] py-3 text-xs font-bold text-[#08093B] hover:bg-[#F7F4FF] hover:border-[#663CF6] flex items-center justify-center gap-2 transition-colors dark:border-[#2E345B] dark:text-[#F3F5FF] dark:hover:bg-[#1E2245] dark:hover:border-[#8B5CF6]"
+                    className="w-full rounded-[14px] border border-[#E2E8F0] py-3 text-xs font-bold text-[#0F172A] hover:bg-[#F6F2FF] hover:border-[#7A38E5] flex items-center justify-center gap-2 transition-colors dark:border-[#334155] dark:text-[#F8FAFC] dark:hover:bg-[#162036] dark:hover:border-[#1FA2FF]"
                   >
-                    <Lock className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" />
+                    <Lock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <span>Sign in with Password</span>
                   </Button>
 
                   {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#FAF9FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#10142C]">
-                    <ShieldCheck className="h-5 w-5 text-[#663CF6] shrink-0 mt-0.5 dark:text-[#A78BFA]" />
+                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
                     <div>
-                      <h4 className="text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#4D5072] leading-tight mt-0.5 dark:text-[#9DA6CC]">
+                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
+                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
                         We keep your information safe and use it only to operate your
                         school&apos;s workspace.
                       </p>
@@ -957,7 +957,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           aria-labelledby="login-success-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200 dark:bg-black/65"
         >
-          <div className="relative w-full max-w-md rounded-[28px] bg-white p-7 shadow-2xl border border-[#EAE6FD] text-center animate-in zoom-in-95 duration-200 dark:bg-[#141731] dark:border-[#2E345B]">
+          <div className="relative w-full max-w-md rounded-[28px] bg-white p-7 shadow-2xl border border-[#EAE6FD] text-center animate-in zoom-in-95 duration-200 dark:bg-[#0F172A] dark:border-[#334155]">
             {/* Close Button */}
             <button
               id="close-login-success-modal"
@@ -969,7 +969,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 }
                 setLoginSuccess(false);
               }}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#666987] hover:bg-[#F1F3F9] hover:text-[#08093B] transition-colors dark:text-[#9DA6CC] dark:hover:bg-[#1E2245] dark:hover:text-[#F3F5FF]"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#666987] hover:bg-[#F1F3F9] hover:text-[#0F172A] transition-colors dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
               aria-label="Close modal"
             >
               <X className="h-4 w-4" />
@@ -983,7 +983,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 className="absolute inset-0 h-full w-full pointer-events-none"
               >
                 {/* Purple rectangle */}
-                <rect x="22" y="16" width="4" height="4" rx="1" fill="#7C3AED" transform="rotate(25 24 18)" />
+                <rect x="22" y="16" width="4" height="4" rx="1" fill="#7A38E5" transform="rotate(25 24 18)" />
                 {/* Yellow rectangle */}
                 <rect x="75" y="24" width="4" height="4" rx="1" fill="#FBBF24" transform="rotate(-30 77 26)" />
                 {/* Cyan circle */}
@@ -991,7 +991,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 {/* Pink circle */}
                 <circle cx="82" cy="42" r="2.5" fill="#F43F5E" />
                 {/* Purple dot */}
-                <circle cx="78" cy="18" r="2" fill="#663CF6" />
+                <circle cx="78" cy="18" r="2" fill="#7A38E5" />
                 {/* Yellow dot */}
                 <circle cx="16" cy="30" r="2" fill="#F59E0B" />
               </svg>
@@ -1005,35 +1005,35 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
             {/* Headings */}
             <h3
               id="login-success-title"
-              className="mt-3 text-2xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]"
+              className="mt-3 text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]"
             >
               Login Successful!
             </h3>
-            <p className="mt-1 text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            <p className="mt-1 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               Welcome back, {loggedInUser?.name || "Administrator"}!
             </p>
-            <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+            <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
               You have been signed in to {loggedInUser?.schoolName || "your school portal"}.
             </p>
 
             {/* 3 Quick-Access Modules */}
-            <div className="mt-6 rounded-2xl border border-[#EAE6FD] bg-[#F7F6FE] p-4 dark:border-[#2E345B] dark:bg-[#10142C]">
+            <div className="mt-6 rounded-2xl border border-[#EAE6FD] bg-[#F7F6FE] p-4 dark:border-[#334155] dark:bg-[#0B1222]">
               <div className="grid grid-cols-3 divide-x divide-[#E5E0FA] dark:divide-[#262B4D]">
                 <div className="flex flex-col items-center px-1 text-center">
-                  <Monitor className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-                  <span className="mt-1 text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                  <Monitor className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <span className="mt-1 text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                     Go to Dashboard
                   </span>
                 </div>
                 <div className="flex flex-col items-center px-1 text-center">
-                  <GraduationCap className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-                  <span className="mt-1 text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                  <GraduationCap className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <span className="mt-1 text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                     Manage Academics
                   </span>
                 </div>
                 <div className="flex flex-col items-center px-1 text-center">
-                  <Users className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" />
-                  <span className="mt-1 text-[11px] font-bold text-[#08093B] leading-tight dark:text-[#F3F5FF]">
+                  <Users className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <span className="mt-1 text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
                     Manage Students & Staff
                   </span>
                 </div>
@@ -1047,7 +1047,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 (callbackUrl ||
                   (loggedInUser?.schoolSlug ? `/${loggedInUser.schoolSlug}` : "/dashboard")) as Route
               }
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#663CF6] to-[#4F27E8] py-3.5 text-sm font-bold text-white shadow-md shadow-purple-500/25 hover:opacity-95 cursor-pointer"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-md shadow-purple-500/25 hover:opacity-95 cursor-pointer"
             >
               <span>Go to Dashboard</span>
               <ArrowRight className="h-4 w-4" />

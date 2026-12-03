@@ -23,11 +23,11 @@ import type {
 } from "@/modules/library/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type LibraryTab = "catalogue" | "circulation" | "members" | "register";
 
@@ -159,15 +159,15 @@ export function LibraryWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <BookMarked className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <BookMarked className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Library – Basic
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             Book catalogue &amp; categories, member cards, issue/return desk, and due-date circulation register.
           </p>
         </div>
@@ -176,46 +176,46 @@ export function LibraryWorkspace({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Book Titles &amp; Copies
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {workspace.summary.totalTitles}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             {workspace.summary.availableCopies} / {workspace.summary.totalCopies} copies available
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Book Categories
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#663CF6] dark:text-[#C4B5FD]">
+          <p className="mt-2 text-2xl font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
             {workspace.summary.totalCategories}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Organized shelves &amp; genres
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Active Members
           </span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {workspace.summary.activeMembers}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+          <p className="mt-0.5 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
             Students, teachers &amp; staff cards
           </p>
         </div>
 
         <div className={CARD}>
-          <span className="text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+          <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
             Active Loans &amp; Overdue
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-[#0284C7] dark:text-[#56C2FF]">
+          <p className="mt-2 text-2xl font-extrabold text-[#1FA2FF] dark:text-[#29D8F5]">
             {workspace.summary.activeIssuedCount}
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
@@ -228,7 +228,7 @@ export function LibraryWorkspace({
       <nav
         aria-label="Library Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           {
@@ -269,8 +269,8 @@ export function LibraryWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   selected
-                    ? "bg-[#663CF6] text-white shadow-xs"
-                    : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -299,8 +299,8 @@ export function LibraryWorkspace({
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Add Category */}
               <section className={CARD} aria-label="Add Book Category">
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                  <FolderPlus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <FolderPlus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                   <span>Add Book Category</span>
                 </h2>
                 <form
@@ -326,7 +326,7 @@ export function LibraryWorkspace({
                   <div>
                     <label
                       htmlFor="cat-code"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Category Code
                     </label>
@@ -342,7 +342,7 @@ export function LibraryWorkspace({
                   <div>
                     <label
                       htmlFor="cat-name"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Category Name
                     </label>
@@ -358,7 +358,7 @@ export function LibraryWorkspace({
                   <div>
                     <label
                       htmlFor="cat-desc"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Description
                     </label>
@@ -373,7 +373,7 @@ export function LibraryWorkspace({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                    className="w-full rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                   >
                     Save Category
                   </button>
@@ -382,8 +382,8 @@ export function LibraryWorkspace({
 
               {/* Add Book to Catalogue */}
               <section className={`${CARD} lg:col-span-2`} aria-label="Add Book to Catalogue">
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                  <Plus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <Plus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                   <span>Add Book to Catalogue</span>
                 </h2>
                 <form
@@ -415,7 +415,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-title"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Book Title
                       </label>
@@ -431,7 +431,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-author"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Author
                       </label>
@@ -450,7 +450,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-category"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Category
                       </label>
@@ -470,7 +470,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-isbn"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         ISBN
                       </label>
@@ -485,7 +485,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-shelf"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Shelf / Rack
                       </label>
@@ -500,7 +500,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="book-copies"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Total Copies
                       </label>
@@ -521,7 +521,7 @@ export function LibraryWorkspace({
                     <button
                       type="submit"
                       disabled={busy}
-                      className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                      className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                     >
                       Add Book
                     </button>
@@ -535,7 +535,7 @@ export function LibraryWorkspace({
           <div className={`${CARD} grid grid-cols-1 gap-3 sm:grid-cols-2`}>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#76799C]"
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
                 aria-hidden="true"
               />
               <input
@@ -565,7 +565,7 @@ export function LibraryWorkspace({
           {/* Book List */}
           <div className="space-y-3">
             {filteredBooks.length === 0 ? (
-              <div className={`${CARD} py-10 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+              <div className={`${CARD} py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No books found in catalogue.
               </div>
             ) : (
@@ -576,22 +576,22 @@ export function LibraryWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {book.accessionCode}
                       </span>
                       <span className="rounded-full bg-[#E8F4FE] px-2 py-0.5 text-[10px] font-extrabold text-[#0369A1] dark:bg-[#112743] dark:text-[#7DD3FC]">
                         {book.categoryName}
                       </span>
                       {book.shelfLocation && (
-                        <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                        <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                           Shelf {book.shelfLocation}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {book.title}
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       By {book.author}
                       {book.isbn ? ` · ISBN ${book.isbn}` : ""}
                     </p>
@@ -618,8 +618,8 @@ export function LibraryWorkspace({
       {activeTab === "circulation" && workspace.canManageLibrary && (
         <div className="space-y-6">
           <section className={CARD} aria-label="Issue Book">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <BookOpenCheck className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <BookOpenCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>Issue Book to Member</span>
             </h2>
             <form
@@ -644,7 +644,7 @@ export function LibraryWorkspace({
                 <div>
                   <label
                     htmlFor="issue-book-select"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Select Book
                   </label>
@@ -664,7 +664,7 @@ export function LibraryWorkspace({
                 <div>
                   <label
                     htmlFor="issue-member-select"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Select Library Member
                   </label>
@@ -687,7 +687,7 @@ export function LibraryWorkspace({
                 <div>
                   <label
                     htmlFor="issue-date"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Issue Date
                   </label>
@@ -703,7 +703,7 @@ export function LibraryWorkspace({
                 <div>
                   <label
                     htmlFor="due-date"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Due Date
                   </label>
@@ -719,7 +719,7 @@ export function LibraryWorkspace({
                 <div>
                   <label
                     htmlFor="issue-remarks"
-                    className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                   >
                     Remarks
                   </label>
@@ -737,7 +737,7 @@ export function LibraryWorkspace({
                 <button
                   type="submit"
                   disabled={busy || !issueBookId || !issueMemberId}
-                  className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                  className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                 >
                   Issue Book
                 </button>
@@ -746,11 +746,11 @@ export function LibraryWorkspace({
           </section>
 
           <section className={CARD} aria-label="Active Loans">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Checked-Out Books Awaiting Return ({activeLoans.length})
             </h2>
             {activeLoans.length === 0 ? (
-              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                 No books currently checked out.
               </p>
             ) : (
@@ -762,7 +762,7 @@ export function LibraryWorkspace({
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                        <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                           {loan.circulationRef}
                         </span>
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${CIRC_BADGE[loan.status]}`}>
@@ -770,17 +770,17 @@ export function LibraryWorkspace({
                           {loan.overdueDays > 0 ? ` (${loan.overdueDays}d)` : ""}
                         </span>
                       </div>
-                      <p className="mt-1 font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                      <p className="mt-1 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         {loan.bookTitle} ({loan.accessionCode})
                       </p>
-                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                         Issued to {loan.memberName} ({loan.memberCardNumber}) · Due {loan.dueDate}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <select
                         aria-label={`Return condition for ${loan.circulationRef}`}
-                        className="rounded-lg border border-[#D4DAF0] bg-white px-2 py-1 text-xs font-semibold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                        className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                         value={returnConditions[loan.id] ?? "GOOD"}
                         onChange={(e) =>
                           setReturnConditions((prev) => ({
@@ -827,8 +827,8 @@ export function LibraryWorkspace({
         <div className="space-y-6">
           {workspace.canManageLibrary && (
             <section className={CARD} aria-label="Register Library Member">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-                <UserPlus className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <UserPlus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                 <span>Register Student / Teacher Library Card</span>
               </h2>
               <form
@@ -852,7 +852,7 @@ export function LibraryWorkspace({
                   <div>
                     <label
                       htmlFor="member-type"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Member Type
                     </label>
@@ -885,7 +885,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="member-profile"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         {memberType === "STUDENT" ? "Student Profile" : "Teacher Profile"}
                       </label>
@@ -912,7 +912,7 @@ export function LibraryWorkspace({
                     <div>
                       <label
                         htmlFor="manual-member-name"
-                        className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                        className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                       >
                         Staff Full Name
                       </label>
@@ -929,7 +929,7 @@ export function LibraryWorkspace({
                   <div>
                     <label
                       htmlFor="member-quota"
-                      className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                      className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                     >
                       Borrowing Limit
                     </label>
@@ -959,7 +959,7 @@ export function LibraryWorkspace({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                    className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                   >
                     Register Member
                   </button>
@@ -970,7 +970,7 @@ export function LibraryWorkspace({
 
           <div className="space-y-3">
             {workspace.members.length === 0 ? (
-              <div className={`${CARD} py-8 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+              <div className={`${CARD} py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No library member records found.
               </div>
             ) : (
@@ -981,7 +981,7 @@ export function LibraryWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {m.cardNumber}
                       </span>
                       <span
@@ -993,14 +993,14 @@ export function LibraryWorkspace({
                       >
                         {m.status}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {m.memberType}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {m.memberName} ({m.memberCode})
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {m.departmentOrClass} · Books Issued: {m.activeIssuedCount} / {m.maxBooksAllowed}
                     </p>
                   </div>
@@ -1018,7 +1018,7 @@ export function LibraryWorkspace({
                           `Member card ${m.status === "ACTIVE" ? "suspended" : "reactivated"}.`,
                         )
                       }
-                      className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                      className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {m.status === "ACTIVE" ? "Suspend Card" : "Activate Card"}
                     </button>
@@ -1034,12 +1034,12 @@ export function LibraryWorkspace({
       {activeTab === "register" && (
         <section className={CARD} aria-label="Circulation Register">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Due Date &amp; Circulation Register ({filteredCirculations.length})
             </h2>
             <select
               aria-label="Filter circulation register by status"
-              className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
               value={registerFilter}
               onChange={(e) => setRegisterFilter(e.target.value as "ALL" | CirculationStatus)}
             >
@@ -1051,7 +1051,7 @@ export function LibraryWorkspace({
           </div>
 
           {filteredCirculations.length === 0 ? (
-            <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
               No circulation records matching the selected filter.
             </p>
           ) : (
@@ -1063,7 +1063,7 @@ export function LibraryWorkspace({
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {c.circulationRef}
                       </span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${CIRC_BADGE[c.status]}`}>
@@ -1071,10 +1071,10 @@ export function LibraryWorkspace({
                         {c.overdueDays > 0 ? ` · ${c.overdueDays}d overdue` : ""}
                       </span>
                     </div>
-                    <p className="mt-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="mt-1 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {c.bookTitle} ({c.accessionCode})
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       Borrower: {c.memberName} ({c.memberCardNumber}) · Issued {c.issueDate} · Due{" "}
                       {c.dueDate}
                       {c.returnDate ? ` · Returned ${c.returnDate} (${c.returnCondition ?? "GOOD"})` : ""}

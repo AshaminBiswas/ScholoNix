@@ -19,11 +19,11 @@ import type { RoundingMode } from "@/modules/exams/types";
 import type { SchoolSettingsWorkspaceSnapshot } from "@/modules/settings/types";
 
 const CARD =
-  "rounded-2xl border border-[#E5E8F5] bg-white/95 p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
-  "rounded-xl border border-[#E5E8F5] bg-[#F9FAFE] p-3.5 dark:border-[#272B4D] dark:bg-[#10132C]";
+  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
-  "w-full rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
 type SettingsTab = "profile" | "academic" | "grading" | "roles" | "security";
 
@@ -181,15 +181,15 @@ export function SchoolSettingsWorkspace({
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <div className="flex items-center gap-2">
-            <Settings className="h-5 w-5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <Settings className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+            <h1 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Settings &amp; Security – Core
             </h1>
-            <span className="rounded-full bg-[#EDE7FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+            <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {planTier}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+          <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
             School profile, logo, contact address, academic year &amp; schedule defaults, grading scales, and tenant security logs.
           </p>
         </div>
@@ -199,7 +199,7 @@ export function SchoolSettingsWorkspace({
       <nav
         aria-label="Settings Sections"
         role="tablist"
-        className="flex flex-wrap gap-2 rounded-2xl border border-[#E5E8F5] bg-white/90 p-2 dark:border-[#272B4D] dark:bg-[#141731]/90"
+        className="flex flex-wrap gap-2 rounded-2xl border border-[#F7F9FC] bg-white/90 p-2 dark:border-[#1E293B] dark:bg-[#0F172A]/90"
       >
         {[
           { id: "profile" as const, label: "School Profile & Logo", icon: Building2, show: true },
@@ -226,8 +226,8 @@ export function SchoolSettingsWorkspace({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 selected
-                  ? "bg-[#663CF6] text-white shadow-xs"
-                  : "text-[#4D5072] hover:bg-[#F3F5FC] hover:text-[#08093B] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F3F5FF]"
+                  ? "bg-[#7A38E5] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F3F5FC] hover:text-[#0F172A] dark:text-[#B5BCEA] dark:hover:bg-[#1C2043] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -252,7 +252,7 @@ export function SchoolSettingsWorkspace({
       {/* TAB 1: School Profile, Logo, Address & Contact */}
       {activeTab === "profile" && (
         <section className={CARD} aria-label="School Profile and Contact Settings">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             School Identity, Logo &amp; Address
           </h2>
           <form
@@ -284,7 +284,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-school-name"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   School Name
                 </label>
@@ -300,7 +300,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-board"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Affiliation Board
                 </label>
@@ -316,7 +316,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-udise"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   UDISE / Reg. Code
                 </label>
@@ -334,7 +334,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-phone"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Official Contact Phone
                 </label>
@@ -350,7 +350,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-email"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Contact Email
                 </label>
@@ -366,7 +366,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-website"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Website URL
                 </label>
@@ -384,7 +384,7 @@ export function SchoolSettingsWorkspace({
               <div className="sm:col-span-2">
                 <label
                   htmlFor="set-address"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Campus Address Line
                 </label>
@@ -400,7 +400,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-city"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   City
                 </label>
@@ -416,7 +416,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-state"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   State
                 </label>
@@ -435,7 +435,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-pincode"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   PIN / Postal Code
                 </label>
@@ -451,7 +451,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-country"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Country
                 </label>
@@ -467,7 +467,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-category"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Category
                 </label>
@@ -486,7 +486,7 @@ export function SchoolSettingsWorkspace({
               <div className="flex-1 min-w-[220px]">
                 <label
                   htmlFor="set-logo-url"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   School Logo URL or Uploaded Asset
                 </label>
@@ -500,7 +500,7 @@ export function SchoolSettingsWorkspace({
                 />
               </div>
               {snapshot.canEditSettings && (
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D4DAF0] bg-white px-3 py-2 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]">
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Upload Logo</span>
                   <input
@@ -519,7 +519,7 @@ export function SchoolSettingsWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                  className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                 >
                   Save Profile Settings
                 </button>
@@ -532,7 +532,7 @@ export function SchoolSettingsWorkspace({
       {/* TAB 2: Academic Defaults */}
       {activeTab === "academic" && (
         <section className={CARD} aria-label="Academic Defaults Configuration">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Academic Session &amp; Schedule Defaults
           </h2>
           <form
@@ -559,7 +559,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-acad-year"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Active Academic Year
                 </label>
@@ -574,7 +574,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-grace-mins"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Late Grace Period (Mins)
                 </label>
@@ -592,7 +592,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-min-att"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Min. Attendance Required (%)
                 </label>
@@ -613,7 +613,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-periods"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Periods Per Day
                 </label>
@@ -630,7 +630,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-period-mins"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Period Duration (Mins)
                 </label>
@@ -647,7 +647,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-start-time"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   School Start Time
                 </label>
@@ -662,7 +662,7 @@ export function SchoolSettingsWorkspace({
             </div>
 
             <div className={SUBTLE}>
-              <span className="block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              <span className="block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                 Working Weekdays
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -683,8 +683,8 @@ export function SchoolSettingsWorkspace({
                       }
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                         checked
-                          ? "bg-[#663CF6] text-white"
-                          : "border border-[#D4DAF0] bg-white text-[#4D5072] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#9EA4C8]"
+                          ? "bg-[#7A38E5] text-white"
+                          : "border border-[#E2E8F0] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#94A3B8]"
                       }`}
                     >
                       {day}
@@ -692,7 +692,7 @@ export function SchoolSettingsWorkspace({
                   );
                 })}
               </div>
-              <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+              <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <input
                   type="checkbox"
                   checked={altSatOff}
@@ -707,7 +707,7 @@ export function SchoolSettingsWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                  className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                 >
                   Save Academic Defaults
                 </button>
@@ -720,7 +720,7 @@ export function SchoolSettingsWorkspace({
       {/* TAB 3: Grading Settings */}
       {activeTab === "grading" && (
         <section className={CARD} aria-label="Grading Scale Configuration">
-          <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Examination Grading Scale &amp; Pass Threshold
           </h2>
           <form
@@ -742,7 +742,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-rounding"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Percentage Rounding Mode
                 </label>
@@ -761,7 +761,7 @@ export function SchoolSettingsWorkspace({
               <div>
                 <label
                   htmlFor="set-pass-pct"
-                  className="mb-1 block text-[11px] font-bold text-[#4D5072] dark:text-[#9EA4C8]"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
                 >
                   Overall Pass Percentage (%)
                 </label>
@@ -850,7 +850,7 @@ export function SchoolSettingsWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                  className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
                 >
                   Save Grading Settings
                 </button>
@@ -866,10 +866,10 @@ export function SchoolSettingsWorkspace({
           <section className={CARD} aria-label="Configurable Role Permissions Matrix">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Role-Based Access Control (Configurable Permissions)
                 </h2>
-                <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Customize school permissions per standard role while preserving core security boundaries.
                 </p>
               </div>
@@ -882,7 +882,7 @@ export function SchoolSettingsWorkspace({
                     "All school roles restored to default permissions.",
                   )
                 }
-                className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] hover:bg-[#F3F5FC] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 Reset Role Defaults
               </button>
@@ -899,8 +899,8 @@ export function SchoolSettingsWorkspace({
                   }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     selectedRbacRole === entry.role
-                      ? "bg-[#663CF6] text-white"
-                      : "border border-[#D4DAF0] bg-white text-[#1B1D45] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#DCE1F9]"
+                      ? "bg-[#7A38E5] text-white"
+                      : "border border-[#E2E8F0] bg-white text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
                   }`}
                 >
                   {entry.role}
@@ -915,7 +915,7 @@ export function SchoolSettingsWorkspace({
                 return (
                   <label
                     key={perm}
-                    className="flex items-center gap-2 text-[11px] font-semibold text-[#1B1D45] dark:text-[#DCE1F9]"
+                    className="flex items-center gap-2 text-[11px] font-semibold text-[#1E293B] dark:text-[#E2E8F0]"
                   >
                     <input
                       type="checkbox"
@@ -946,7 +946,7 @@ export function SchoolSettingsWorkspace({
                     `Updated permissions for ${selectedRbacRole}.`,
                   )
                 }
-                className="rounded-xl bg-[#663CF6] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Save Role Permissions
               </button>
@@ -954,7 +954,7 @@ export function SchoolSettingsWorkspace({
           </section>
 
           <section className={CARD} aria-label="User Account Lifecycle">
-            <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               School User Accounts &amp; Lifecycle ({snapshot.schoolUsers.length})
             </h2>
             <form
@@ -1026,7 +1026,7 @@ export function SchoolSettingsWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Create User
               </button>
@@ -1039,9 +1039,9 @@ export function SchoolSettingsWorkspace({
                   className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 text-xs`}
                 >
                   <div>
-                    <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {u.name}{" "}
-                      <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#5B35F5] dark:bg-[#251D4A] dark:text-[#CBB8FF]">
+                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                         {u.role}
                       </span>{" "}
                       <span
@@ -1054,7 +1054,7 @@ export function SchoolSettingsWorkspace({
                         {u.status}
                       </span>
                     </p>
-                    <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {u.email || u.phone || u.id}
                     </p>
                   </div>
@@ -1073,7 +1073,7 @@ export function SchoolSettingsWorkspace({
                           `Updated status for ${u.name}.`,
                         )
                       }
-                      className="rounded-xl border border-[#D4DAF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                      className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                     >
                       {u.status === "ACTIVE" ? "Suspend" : "Activate"}
                     </button>
@@ -1103,34 +1103,34 @@ export function SchoolSettingsWorkspace({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className={CARD}>
-              <div className="flex items-center gap-2 text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                 <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Tenant Isolation &amp; Auth Posture</span>
               </div>
-              <p className="mt-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {snapshot.securityPosture.tenantIsolation}
               </p>
-              <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 {snapshot.securityPosture.sessionCookiePolicy}
               </p>
             </div>
             <div className={CARD}>
-              <div className="flex items-center gap-2 text-xs font-bold text-[#4D5072] dark:text-[#9EA4C8]">
-                <ShieldCheck className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
+                <ShieldCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
                 <span>RBAC &amp; Audit Logging</span>
               </div>
               <p className="mt-2 text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                 Active (Strict Role &amp; Permission Enforcement)
               </p>
-              <p className="mt-1 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                 All profile, settings, grading, export, and financial operations emit audit entries.
               </p>
             </div>
           </div>
 
           <section className={CARD} aria-label="Change Account Password">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
-              <KeyRound className="h-4 w-4 text-[#663CF6] dark:text-[#A78BFA]" />
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <KeyRound className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <span>Rotate Account Password</span>
             </h2>
             <form
@@ -1189,7 +1189,7 @@ export function SchoolSettingsWorkspace({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-[#663CF6] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                className="rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
               >
                 Update Password
               </button>
@@ -1198,13 +1198,13 @@ export function SchoolSettingsWorkspace({
 
           <section className={CARD} aria-label="Recent School Audit Events">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Recent School Security &amp; Audit Events ({snapshot.securityPosture.recentAuditEvents.length})
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   aria-label="Filter audit events"
-                  className="rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-semibold text-[#08093B] dark:border-[#2F355E] dark:bg-[#0D1025] dark:text-[#F3F5FF]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                   placeholder="Filter by action..."
                   value={auditFilterAction}
                   onChange={(e) => setAuditFilterAction(e.target.value)}
@@ -1217,7 +1217,7 @@ export function SchoolSettingsWorkspace({
                         : ""
                     }`}
                     download="audit-trail.csv"
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#D4DAF0] bg-white px-3 py-1.5 text-xs font-bold text-[#08093B] dark:border-[#2F355E] dark:bg-[#10132C] dark:text-[#F3F5FF]"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   >
                     <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                     Export Audit CSV
@@ -1226,7 +1226,7 @@ export function SchoolSettingsWorkspace({
               </div>
             </div>
             {snapshot.securityPosture.recentAuditEvents.length === 0 ? (
-              <p className="mt-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="mt-4 text-xs text-[#475569] dark:text-[#94A3B8]">
                 No recent school audit events recorded in this session window.
               </p>
             ) : (
@@ -1243,14 +1243,14 @@ export function SchoolSettingsWorkspace({
                       className={`${SUBTLE} flex flex-wrap items-center justify-between gap-2 text-xs`}
                     >
                       <div>
-                        <span className="font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           {ev.action}
                         </span>{" "}
-                        <span className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                           ({ev.entityType} · {ev.entityId})
                         </span>
                       </div>
-                      <span className="text-[11px] font-semibold text-[#5E638B] dark:text-[#98A0CA]">
+                      <span className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                         {ev.createdAt.slice(0, 19).replace("T", " ")} UTC
                       </span>
                     </div>

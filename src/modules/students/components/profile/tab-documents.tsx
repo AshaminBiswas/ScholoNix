@@ -69,14 +69,14 @@ export function TabDocuments({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Documents Overview (Total: {total})
             </h3>
             {canEdit && (
               <button
                 type="button"
                 onClick={() => setUploading((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Upload Document</span>
@@ -84,34 +84,34 @@ export function TabDocuments({
             )}
           </div>
           {uploading && (
-            <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-4 gap-2 rounded-xl bg-[#FAF8FE] p-3 dark:bg-[#10142C]">
+            <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-4 gap-2 rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
               <input
                 value={docName}
                 onChange={(e) => setDocName(e.target.value)}
                 placeholder="Document Name"
                 required
-                className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
               />
               <input
                 value={docType}
                 onChange={(e) => setDocType(e.target.value)}
                 placeholder="Type"
-                className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
               />
               <input
                 value={fileName}
                 onChange={(e) => setFileName(e.target.value)}
                 placeholder="filename.pdf"
                 required
-                className="rounded-lg border border-[#CAD0EB] bg-white px-2.5 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#141731]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0F172A]"
               />
-              <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#663CF6] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
+              <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
                 <Upload className="h-3.5 w-3.5" /> Save
               </button>
             </form>
           )}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-            <div className="rounded-2xl bg-[#EDE7FF]/70 p-3 dark:bg-[#221A44]">
+            <div className="rounded-2xl bg-[#F6F2FF]/70 p-3 dark:bg-[#221A44]">
               <p className="text-xl font-black">{total}</p>
               <p className="text-[11px] font-bold">Total</p>
             </div>
@@ -145,8 +145,8 @@ export function TabDocuments({
       {/* Table + Checklist/Inspector */}
       <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
-            <FileText className="h-4 w-4 text-[#663CF6] dark:text-[#C4B5FD]" />
+          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
+            <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Student Documents</span>
           </h3>
           <input
@@ -154,13 +154,13 @@ export function TabDocuments({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search document by name..."
-            className="rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs dark:border-[#343B6B] dark:bg-[#10142C]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
           />
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5E9F8] text-[10px] font-extrabold uppercase text-[#76799C] dark:border-[#232746] dark:text-[#9DA6CC]">
+              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2 pr-3">Document Name</th>
                 <th className="py-2 pr-3">Type</th>
                 <th className="py-2 pr-3">File</th>
@@ -169,10 +169,10 @@ export function TabDocuments({
                 {canEdit && <th className="py-2 text-right">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#232746]">
+            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-6 text-center text-[#76799C] dark:text-[#9DA6CC]">
+                  <td colSpan={6} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No documents uploaded yet.
                   </td>
                 </tr>
@@ -181,7 +181,7 @@ export function TabDocuments({
                   <tr
                     key={doc.id}
                     onClick={() => setSelectedDocId(doc.id)}
-                    className="hover:bg-[#FAF8FE] cursor-pointer dark:hover:bg-[#1B1F3F]"
+                    className="hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
                   >
                     <td className="py-2 pr-3 font-bold">{doc.documentName}</td>
                     <td className="py-2 pr-3">{doc.documentType}</td>
@@ -241,15 +241,15 @@ export function TabDocuments({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Required Documents</h3>
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Required Documents</h3>
           {REQUIRED_DOCUMENTS.map((req) => {
             const found = dossier.documents.find(
               (d) => d.documentName.toLowerCase() === req.toLowerCase(),
             );
             return (
-              <div key={req} className="flex items-center justify-between border-b border-[#F1F3FB] pb-1.5 dark:border-[#232746]">
+              <div key={req} className="flex items-center justify-between border-b border-[#F1F3FB] pb-1.5 dark:border-[#1E293B]">
                 <span className="font-semibold">{req}</span>
-                <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
+                <span className="font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                   {found ? found.status : "Missing"}
                 </span>
               </div>
@@ -258,16 +258,16 @@ export function TabDocuments({
         </div>
 
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2 text-xs`}>
-          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Document Details</h3>
+          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Document Details</h3>
           {!selectedDoc ? (
-            <p className="text-[#76799C] dark:text-[#9DA6CC]">Select a document row above to inspect.</p>
+            <p className="text-[#64748B] dark:text-[#94A3B8]">Select a document row above to inspect.</p>
           ) : (
             <dl className="space-y-1.5">
-              <div className="flex justify-between"><dt className="text-[#76799C]">File</dt><dd className="font-mono font-bold">{selectedDoc.fileName}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#76799C]">Type</dt><dd className="font-bold">{selectedDoc.documentType}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#76799C]">Uploaded By</dt><dd>{selectedDoc.uploadedByName}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#76799C]">Status</dt><dd className="font-bold">{selectedDoc.status}</dd></div>
-              <div className="flex justify-between"><dt className="text-[#76799C]">Verified By</dt><dd>{selectedDoc.verifiedByName || "—"}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#64748B]">File</dt><dd className="font-mono font-bold">{selectedDoc.fileName}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#64748B]">Type</dt><dd className="font-bold">{selectedDoc.documentType}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#64748B]">Uploaded By</dt><dd>{selectedDoc.uploadedByName}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#64748B]">Status</dt><dd className="font-bold">{selectedDoc.status}</dd></div>
+              <div className="flex justify-between"><dt className="text-[#64748B]">Verified By</dt><dd>{selectedDoc.verifiedByName || "—"}</dd></div>
             </dl>
           )}
         </div>
