@@ -9,18 +9,22 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Download,
-  FolderTree,
+  Eye,
+  Filter,
+  Gauge,
   GraduationCap,
   Layers,
   LayoutGrid,
   MoreHorizontal,
   Pencil,
   Plus,
+  Printer,
   Search,
   Upload,
   UserCheck,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import type {
   AcademicClassNode,
@@ -91,10 +95,19 @@ export function AcademicClassesSectionsPanel({
   const [newClassSectionsCsv, setNewClassSectionsCsv] = useState("A, B");
 
   const [addSectionOpen, setAddSectionOpen] = useState(false);
+  const [addSectionClassId, setAddSectionClassId] = useState<string>(
+    snapshot.classes[0]?.id ?? "",
+  );
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionTeacher, setNewSectionTeacher] = useState("");
   const [newSectionRoom, setNewSectionRoom] = useState("");
   const [newSectionCapacity, setNewSectionCapacity] = useState(40);
+
+  // Global Sections filter controls ("Filter Sections" left panel)
+  const [draftClassFilter, setDraftClassFilter] = useState<string>("ALL");
+  const [appliedClassFilter, setAppliedClassFilter] = useState<string>("ALL");
+  const [draftStatusFilter, setDraftStatusFilter] = useState<"ALL" | "ACTIVE" | "ARCHIVED">("ALL");
+  const [appliedStatusFilter, setAppliedStatusFilter] = useState<"ALL" | "ACTIVE" | "ARCHIVED">("ALL");
 
   const [editClassModalOpen, setEditClassModalOpen] = useState(false);
   const [bulkSectionsInput, setBulkSectionsInput] = useState("C, D");
@@ -110,6 +123,8 @@ export function AcademicClassesSectionsPanel({
   const [editRoom, setEditRoom] = useState("");
   const [editCapacity, setEditCapacity] = useState(40);
   const [openMenuSectionId, setOpenMenuSectionId] = useState<string | null>(null);
+  const [expandedMatrixClassId, setExpandedMatrixClassId] = useState<string | null>(null);
+  const [openMatrixMenuClassId, setOpenMatrixMenuClassId] = useState<string | null>(null);
 
   const filteredClasses = useMemo(() => {
     const q = deferredClassSearch.trim().toLowerCase();
@@ -181,25 +196,53 @@ export function AcademicClassesSectionsPanel({
       sec: AcademicSectionNode;
     }> = [];
     for (const cls of snapshot.classes) {
+      if (appliedClassFilter !== "ALL" && cls.id !== appliedClassFilter) continue;
       for (const sec of cls.sections) {
-        const hay = `${cls.name} ${sec.name} ${sec.classTeacherName ?? ""} ${
-          sec.roomNumber ?? ""
-        }`.toLowerCase();
+        if (appliedStatusFilter !== "ALL" && sec.status !== appliedStatusFilter) continue;
+        const hay = `${cls.name} ${sec.name} section ${sec.name} ${
+          sec.classTeacherName ?? ""
+        } ${sec.roomNumber ?? ""}`.toLowerCase();
         if (q && !hay.includes(q)) continue;
         out.push({ classNode: cls, sec });
       }
     }
     return out;
-  }, [snapshot.classes, deferredSectionSearch]);
+  }, [snapshot.classes, deferredSectionSearch, appliedClassFilter, appliedStatusFilter]);
 
-  const matrixSectionNames = useMemo(() => {
-    const set = new Set<string>();
-    for (const cls of snapshot.classes) {
-      for (const sec of cls.sections) {
-        set.add(sec.name);
-      }
-    }
-    return Array.from(set).sort();
+  const { matrixRows, matrixTotals } = useMemo(() => {
+    let totalStu = 0;
+    let totalCap = 0;
+    let totalSecs = 0;
+
+    const rows = snapshot.classes.map((cls) => {
+      const cap = cls.sections.reduce((acc, s) => acc + Math.max(0, s.capacity), 0);
+      const stu =
+        cls.sections.reduce((acc, s) => acc + s.students.length, 0) || cls.studentCount;
+      const pct = cap > 0 ? Math.min(100, Math.round((stu / cap) * 100)) : 0;
+      totalStu += stu;
+      totalCap += cap;
+      totalSecs += cls.sections.length;
+      return {
+        cls,
+        students: stu,
+        capacity: cap,
+        utilizationPct: pct,
+      };
+    });
+
+    const overallPct =
+      totalCap > 0 ? Math.min(100, Math.round((totalStu / totalCap) * 100)) : 0;
+
+    return {
+      matrixRows: rows,
+      matrixTotals: {
+        totalClasses: snapshot.classes.length,
+        totalSections: totalSecs,
+        totalStudents: totalStu,
+        totalCapacity: totalCap,
+        overallUtilizationPct: overallPct,
+      },
+    };
   }, [snapshot.classes]);
 
   // Pagination for current view
@@ -253,20 +296,24 @@ export function AcademicClassesSectionsPanel({
 
   const handleCreateSection = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeClass || !newSectionName.trim()) return;
+    const targetClass =
+      viewMode === "sections" || viewMode === "matrix"
+        ? snapshot.classes.find((c) => c.id === addSectionClassId) ?? activeClass
+        : activeClass;
+    if (!targetClass || !newSectionName.trim()) return;
     const secName = newSectionName.trim().toUpperCase();
     await onMutate(
       {
         action: "CREATE_SECTION",
-        classId: activeClass.id,
-        className: activeClass.name,
+        classId: targetClass.id,
+        className: targetClass.name,
         academicYear: snapshot.activeAcademicYear,
         name: secName,
         capacity: Math.max(1, Number(newSectionCapacity) || 40),
         roomNumber: newSectionRoom.trim() || null,
         classTeacherName: newSectionTeacher.trim() || null,
       },
-      `Added Section ${secName} to ${activeClass.name}.`,
+      `Added Section ${secName} to ${targetClass.name}.`,
     );
     setNewSectionName("");
     setNewSectionTeacher("");
@@ -458,6 +505,402 @@ export function AcademicClassesSectionsPanel({
   const allVisibleChecked =
     visibleRowIds.length > 0 && visibleRowIds.every((id) => selectedRowIds.includes(id));
 
+  const renderBulkActionPill = () =>
+    selectedRowIds.length > 0 && canWrite ? (
+      <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+        <span>{selectedRowIds.length} selected</span>
+        <button
+          type="button"
+          onClick={() => void handleBulkArchiveSelected("ARCHIVED")}
+          className="underline cursor-pointer"
+        >
+          Archive
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleBulkArchiveSelected("ACTIVE")}
+          className="underline cursor-pointer"
+        >
+          Activate
+        </button>
+        <button
+          type="button"
+          onClick={() => setSelectedRowIds([])}
+          aria-label="Clear section selection"
+          className="cursor-pointer"
+        >
+          ×
+        </button>
+      </div>
+    ) : null;
+
+  const renderSectionRow = ({
+    sec,
+    idx,
+    classNode,
+    showClassColumn = false,
+    capacityBeforeRoom = false,
+  }: {
+    sec: AcademicSectionNode;
+    idx: number;
+    classNode?: AcademicClassNode;
+    showClassColumn?: boolean;
+    capacityBeforeRoom?: boolean;
+  }) => {
+    const rowNum = startIdx + idx + 1;
+    const tone = SECTION_BADGE_TONES[idx % SECTION_BADGE_TONES.length]!;
+    const isEditing = editingSectionId === sec.id;
+    const isAssigning = assigningTeacherId === sec.id;
+    const checked = selectedRowIds.includes(sec.id);
+
+    const roomCell = (
+      <td className="px-2.5 py-2.5 font-semibold text-[#475569] dark:text-[#94A3B8]">
+        {isEditing ? (
+          <input
+            type="text"
+            value={editRoom}
+            onChange={(e) => setEditRoom(e.target.value)}
+            aria-label={`Edit room for Section ${sec.name}`}
+            className={`${INPUT_CLS} w-20 py-1`}
+          />
+        ) : (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <Building2 className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+            <span>{sec.roomNumber || "TBD"}</span>
+          </span>
+        )}
+      </td>
+    );
+
+    const capacityCell = (
+      <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+        {isEditing ? (
+          <input
+            type="number"
+            min={1}
+            max={200}
+            value={editCapacity}
+            onChange={(e) => setEditCapacity(Number(e.target.value) || 40)}
+            aria-label={`Edit capacity for Section ${sec.name}`}
+            className={`${INPUT_CLS} w-16 py-1`}
+          />
+        ) : (
+          sec.capacity
+        )}
+      </td>
+    );
+
+    return (
+      <tr
+        key={sec.id}
+        className={`transition-colors ${
+          checked
+            ? "bg-[#F6F2FF] dark:bg-[#1D1538]"
+            : "hover:bg-[#F6F2FF]/80 dark:hover:bg-[#162036]"
+        }`}
+      >
+        <td className="px-3 py-2.5">
+          <input
+            type="checkbox"
+            aria-label={`Select Section ${sec.name}`}
+            checked={checked}
+            onChange={() => handleToggleRow(sec.id)}
+            className="h-3.5 w-3.5 accent-[#7A38E5] cursor-pointer"
+          />
+        </td>
+        <td className="py-2.5 pr-2 font-semibold text-[#64748B] dark:text-[#94A3B8]">
+          {rowNum}
+        </td>
+        {showClassColumn && (
+          <td className="px-2.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
+            {classNode?.name ?? "—"}
+          </td>
+        )}
+        <td className="px-2.5 py-2.5">
+          <span
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold ${tone}`}
+          >
+            {sec.name}
+          </span>
+        </td>
+        <td className="px-2.5 py-2.5">
+          {isEditing || isAssigning ? (
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={editTeacher}
+                onChange={(e) => setEditTeacher(e.target.value)}
+                placeholder="Teacher name"
+                aria-label={`Edit teacher for Section ${sec.name}`}
+                className={`${INPUT_CLS} min-w-[140px] py-1`}
+              />
+              {isAssigning && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleSaveQuickTeacher(sec.id, sec.name)}
+                  className="rounded-lg bg-[#7A38E5] px-2 py-1 text-[11px] font-bold text-white cursor-pointer"
+                >
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ) : sec.classTeacherName ? (
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#1FA2FF] text-[9.5px] font-extrabold text-white">
+                {getInitials(sec.classTeacherName)}
+              </span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
+                {sec.classTeacherName}
+              </span>
+            </div>
+          ) : (
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              Unassigned
+            </span>
+          )}
+        </td>
+        <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+          <span className="inline-flex items-center gap-1">
+            <Users className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+            <span>{sec.students.length}</span>
+          </span>
+        </td>
+        {capacityBeforeRoom ? (
+          <>
+            {capacityCell}
+            {roomCell}
+          </>
+        ) : (
+          <>
+            {roomCell}
+            {capacityCell}
+          </>
+        )}
+        <td className="px-2.5 py-2.5">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
+              sec.status === "ACTIVE"
+                ? "bg-[#EAFBF0] text-[#15803D] dark:bg-[#0F291B] dark:text-[#4ADE80]"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+            <span>{sec.status === "ACTIVE" ? "Active" : "Archived"}</span>
+          </span>
+        </td>
+        <td className="px-3 py-2.5 text-right">
+          {isEditing ? (
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleSaveSectionUpdate(sec.id, sec.name)}
+                className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingSectionId(null)}
+                className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <div className="relative inline-flex items-center justify-end gap-1">
+              {canWrite && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={`Edit Section ${sec.name}`}
+                    onClick={() => {
+                      setEditingSectionId(sec.id);
+                      setAssigningTeacherId(null);
+                      setEditTeacher(sec.classTeacherName || "");
+                      setEditRoom(sec.roomNumber || "");
+                      setEditCapacity(sec.capacity);
+                    }}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Assign teacher to Section ${sec.name}`}
+                    onClick={() => {
+                      setAssigningTeacherId((prev) => (prev === sec.id ? null : sec.id));
+                      setEditingSectionId(null);
+                      setEditTeacher(sec.classTeacherName || "");
+                    }}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
+                  >
+                    <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                aria-label={`More actions for Section ${sec.name}`}
+                onClick={() =>
+                  setOpenMenuSectionId((prev) => (prev === sec.id ? null : sec.id))
+                }
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
+              >
+                <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {openMenuSectionId === sec.id && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-lg dark:border-[#334155] dark:bg-[#0F172A]"
+                >
+                  {showClassColumn && classNode ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setOpenMenuSectionId(null);
+                        setSelectedClassId(classNode.id);
+                        setViewMode("classes");
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                    >
+                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open {classNode.name}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setOpenMenuSectionId(null);
+                        onNavigateSection("assignments");
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                    >
+                      <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Teacher Assignments</span>
+                    </button>
+                  )}
+                  {canWrite && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleToggleSectionStatus(sec)}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                    >
+                      <span>
+                        {sec.status === "ACTIVE" ? "Archive Section" : "Restore Section"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </td>
+      </tr>
+    );
+  };
+
+  const renderPaginationFooter = (totalCount: number, selectId: string) => {
+    const maxButtons = 5;
+    let startPage = Math.max(1, safePage - Math.floor(maxButtons / 2));
+    const endPage = Math.min(totalPages, startPage + maxButtons - 1);
+    if (endPage - startPage + 1 < maxButtons) {
+      startPage = Math.max(1, endPage - maxButtons + 1);
+    }
+    const pageNumbers: number[] = [];
+    for (let p = startPage; p <= endPage; p += 1) pageNumbers.push(p);
+
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <span>
+          Showing{" "}
+          <strong>
+            {totalCount === 0 ? 0 : startIdx + 1} – {Math.min(startIdx + pageSize, totalCount)}
+          </strong>{" "}
+          of <strong>{totalCount}</strong> sections
+        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor={selectId} className="text-[11px] font-semibold">
+            Rows per page:
+          </label>
+          <select
+            id={selectId}
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+            className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+          >
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+
+          <div className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage(1)}
+              aria-label="First page"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
+            >
+              <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              aria-label="Previous page"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            {pageNumbers.map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => setPage(num)}
+                aria-label={`Page ${num}`}
+                aria-current={num === safePage ? "page" : undefined}
+                className={`flex h-7 min-w-[28px] items-center justify-center rounded-lg px-2 text-xs font-extrabold cursor-pointer transition ${
+                  num === safePage
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
+                }`}
+              >
+                {num}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              aria-label="Next page"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage(totalPages)}
+              aria-label="Last page"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
+            >
+              <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4">
       {/* Row 1: 5 Interactive KPI Stat Cards */}
@@ -536,7 +979,10 @@ export function AcademicClassesSectionsPanel({
 
         <button
           type="button"
-          onClick={() => onNavigateSection("explorer")}
+          onClick={() => {
+            setViewMode("sections");
+            setPage(1);
+          }}
           className={`${CARD_SURFACE} group flex items-center gap-3 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] cursor-pointer`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] transition-transform group-hover:scale-105 dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -553,7 +999,7 @@ export function AcademicClassesSectionsPanel({
         </button>
       </div>
 
-      {/* Row 2: View Switcher + Import / Export / + Add Class */}
+      {/* Row 2: View Switcher + Import / Export / Primary Add Action */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
@@ -578,6 +1024,10 @@ export function AcademicClassesSectionsPanel({
                 onClick={() => {
                   setViewMode(modeTab.id);
                   setPage(1);
+                  setSelectedRowIds([]);
+                  setEditingSectionId(null);
+                  setAssigningTeacherId(null);
+                  setOpenMenuSectionId(null);
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
@@ -590,47 +1040,194 @@ export function AcademicClassesSectionsPanel({
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => onNavigateSection("explorer")}
-            className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] transition cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#C4B5FD]"
-          >
-            <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Academic Structure Tree</span>
-          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {canWrite && (
-            <button
-              type="button"
-              onClick={() => setImportModalOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Import</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Export</span>
-          </button>
-          {canWrite && (
-            <button
-              type="button"
-              onClick={() => setAddClassOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Class</span>
-            </button>
+          {viewMode === "matrix" ? (
+            <>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Export</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined" && typeof window.print === "function") {
+                    window.print();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Print</span>
+              </button>
+            </>
+          ) : (
+            <>
+              {canWrite && (
+                <button
+                  type="button"
+                  onClick={() => setImportModalOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Import</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Export</span>
+              </button>
+              {canWrite && (
+                viewMode === "sections" ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!addSectionClassId && activeClass) {
+                        setAddSectionClassId(activeClass.id);
+                      }
+                      setAddSectionOpen((prev) => !prev);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Section</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAddClassOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Class</span>
+                  </button>
+                )
+              )}
+            </>
           )}
         </div>
       </div>
+
+      {/* Expandable Global Add Section Form (shown from + Add Section in Sections or Matrix tab) */}
+      {(viewMode === "sections" || viewMode === "matrix") && addSectionOpen && canWrite && (
+        <form
+          onSubmit={handleCreateSection}
+          className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF]/95 p-4 shadow-xs dark:border-[#4C2C96] dark:bg-[#1D1538]/95"
+        >
+          <div className="sm:col-span-3">
+            <label
+              htmlFor="sections-target-class"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
+            >
+              Class *
+            </label>
+            <select
+              id="sections-target-class"
+              value={addSectionClassId || activeClass?.id || ""}
+              onChange={(e) => setAddSectionClassId(e.target.value)}
+              className={INPUT_CLS}
+            >
+              {snapshot.classes.map((cls) => (
+                <option key={cls.id} value={cls.id}>
+                  {cls.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="sections-new-name"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
+            >
+              Section *
+            </label>
+            <input
+              id="sections-new-name"
+              type="text"
+              required
+              placeholder="e.g., D"
+              value={newSectionName}
+              onChange={(e) => setNewSectionName(e.target.value.toUpperCase())}
+              className={INPUT_CLS}
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <label
+              htmlFor="sections-new-teacher"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
+            >
+              Class Teacher
+            </label>
+            <input
+              id="sections-new-teacher"
+              type="text"
+              placeholder="Optional"
+              value={newSectionTeacher}
+              onChange={(e) => setNewSectionTeacher(e.target.value)}
+              className={INPUT_CLS}
+            />
+          </div>
+          <div className="sm:col-span-1">
+            <label
+              htmlFor="sections-new-room"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
+            >
+              Room
+            </label>
+            <input
+              id="sections-new-room"
+              type="text"
+              placeholder="R-105"
+              value={newSectionRoom}
+              onChange={(e) => setNewSectionRoom(e.target.value)}
+              className={INPUT_CLS}
+            />
+          </div>
+          <div className="sm:col-span-1">
+            <label
+              htmlFor="sections-new-capacity"
+              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
+            >
+              Cap.
+            </label>
+            <input
+              id="sections-new-capacity"
+              type="number"
+              min={1}
+              max={200}
+              value={newSectionCapacity}
+              onChange={(e) => setNewSectionCapacity(Number(e.target.value) || 40)}
+              className={INPUT_CLS}
+            />
+          </div>
+          <div className="sm:col-span-2 flex items-end gap-1.5">
+            <button
+              type="submit"
+              disabled={busy || !newSectionName.trim()}
+              className="flex-1 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              aria-label="Cancel add section"
+              onClick={() => setAddSectionOpen(false)}
+              className="rounded-[10px] border border-[#CBD5E1] bg-white p-2 text-[#475569] hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Expandable Add Class Form */}
       {addClassOpen && canWrite && (
@@ -1024,33 +1621,7 @@ export function AcademicClassesSectionsPanel({
                     <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       Sections of {activeClass.name} ({filteredSections.length})
                     </h3>
-                    {selectedRowIds.length > 0 && canWrite && (
-                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4D8FD] bg-[#F5F2FF] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-                        <span>{selectedRowIds.length} selected</span>
-                        <button
-                          type="button"
-                          onClick={() => void handleBulkArchiveSelected("ARCHIVED")}
-                          className="underline cursor-pointer"
-                        >
-                          Archive
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleBulkArchiveSelected("ACTIVE")}
-                          className="underline cursor-pointer"
-                        >
-                          Activate
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedRowIds([])}
-                          aria-label="Clear section selection"
-                          className="cursor-pointer"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )}
+                    {renderBulkActionPill()}
                   </div>
 
                   <div className="relative w-full sm:w-56">
@@ -1125,514 +1696,670 @@ export function AcademicClassesSectionsPanel({
                           </td>
                         </tr>
                       ) : (
-                        pagedClassSections.map((sec, idx) => {
-                          const rowNum = startIdx + idx + 1;
-                          const tone = SECTION_BADGE_TONES[idx % SECTION_BADGE_TONES.length]!;
-                          const isEditing = editingSectionId === sec.id;
-                          const isAssigning = assigningTeacherId === sec.id;
-                          const checked = selectedRowIds.includes(sec.id);
-
-                          return (
-                            <tr
-                              key={sec.id}
-                              className={`transition-colors ${
-                                checked
-                                  ? "bg-[#FAF6FF] dark:bg-[#1E1A42]"
-                                  : "hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
-                              }`}
-                            >
-                              <td className="px-3 py-2.5">
-                                <input
-                                  type="checkbox"
-                                  aria-label={`Select Section ${sec.name}`}
-                                  checked={checked}
-                                  onChange={() => handleToggleRow(sec.id)}
-                                  className="h-3.5 w-3.5 accent-[#7A38E5] cursor-pointer"
-                                />
-                              </td>
-                              <td className="py-2.5 pr-2 font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                                {rowNum}
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                <span
-                                  className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold ${tone}`}
-                                >
-                                  {sec.name}
-                                </span>
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                {isEditing || isAssigning ? (
-                                  <div className="flex items-center gap-1.5">
-                                    <input
-                                      type="text"
-                                      value={editTeacher}
-                                      onChange={(e) => setEditTeacher(e.target.value)}
-                                      placeholder="Teacher name"
-                                      aria-label={`Edit teacher for Section ${sec.name}`}
-                                      className={`${INPUT_CLS} min-w-[140px] py-1`}
-                                    />
-                                    {isAssigning && (
-                                      <button
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() =>
-                                          void handleSaveQuickTeacher(sec.id, sec.name)
-                                        }
-                                        className="rounded-lg bg-[#7A38E5] px-2 py-1 text-[11px] font-bold text-white cursor-pointer"
-                                      >
-                                        <Check className="h-3 w-3" aria-hidden="true" />
-                                      </button>
-                                    )}
-                                  </div>
-                                ) : sec.classTeacherName ? (
-                                  <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#1FA2FF] text-[9.5px] font-extrabold text-white">
-                                      {getInitials(sec.classTeacherName)}
-                                    </span>
-                                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
-                                      {sec.classTeacherName}
-                                    </span>
-                                  </div>
-                                ) : (
-                                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                                    Unassigned
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                                <span className="inline-flex items-center gap-1">
-                                  <Users className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                                  <span>{sec.students.length}</span>
-                                </span>
-                              </td>
-                              <td className="px-2.5 py-2.5 font-semibold text-[#475569] dark:text-[#94A3B8]">
-                                {isEditing ? (
-                                  <input
-                                    type="text"
-                                    value={editRoom}
-                                    onChange={(e) => setEditRoom(e.target.value)}
-                                    aria-label={`Edit room for Section ${sec.name}`}
-                                    className={`${INPUT_CLS} w-20 py-1`}
-                                  />
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                    <Building2 className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                                    <span>{sec.roomNumber || "TBD"}</span>
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5 font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                                {isEditing ? (
-                                  <input
-                                    type="number"
-                                    min={1}
-                                    max={200}
-                                    value={editCapacity}
-                                    onChange={(e) =>
-                                      setEditCapacity(Number(e.target.value) || 40)
-                                    }
-                                    aria-label={`Edit capacity for Section ${sec.name}`}
-                                    className={`${INPUT_CLS} w-16 py-1`}
-                                  />
-                                ) : (
-                                  sec.capacity
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
-                                    sec.status === "ACTIVE"
-                                      ? "bg-[#EAFBF0] text-[#15803D] dark:bg-[#0F291B] dark:text-[#4ADE80]"
-                                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                                  }`}
-                                >
-                                  <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                                  <span>{sec.status === "ACTIVE" ? "Active" : "Archived"}</span>
-                                </span>
-                              </td>
-                              <td className="px-3 py-2.5 text-right">
-                                {isEditing ? (
-                                  <div className="inline-flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      disabled={busy}
-                                      onClick={() =>
-                                        void handleSaveSectionUpdate(sec.id, sec.name)
-                                      }
-                                      className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
-                                    >
-                                      Save
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setEditingSectionId(null)}
-                                      className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#475569] cursor-pointer dark:border-[#334155] dark:text-[#94A3B8]"
-                                    >
-                                      Cancel
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <div className="relative inline-flex items-center justify-end gap-1">
-                                    {canWrite && (
-                                      <>
-                                        <button
-                                          type="button"
-                                          aria-label={`Edit Section ${sec.name}`}
-                                          onClick={() => {
-                                            setEditingSectionId(sec.id);
-                                            setAssigningTeacherId(null);
-                                            setEditTeacher(sec.classTeacherName || "");
-                                            setEditRoom(sec.roomNumber || "");
-                                            setEditCapacity(sec.capacity);
-                                          }}
-                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
-                                        >
-                                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          aria-label={`Assign teacher to Section ${sec.name}`}
-                                          onClick={() => {
-                                            setAssigningTeacherId((prev) =>
-                                              prev === sec.id ? null : sec.id,
-                                            );
-                                            setEditingSectionId(null);
-                                            setEditTeacher(sec.classTeacherName || "");
-                                          }}
-                                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
-                                        >
-                                          <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                        </button>
-                                      </>
-                                    )}
-                                    <button
-                                      type="button"
-                                      aria-label={`More actions for Section ${sec.name}`}
-                                      onClick={() =>
-                                        setOpenMenuSectionId((prev) =>
-                                          prev === sec.id ? null : sec.id,
-                                        )
-                                      }
-                                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                                    >
-                                      <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </button>
-                                    {openMenuSectionId === sec.id && (
-                                      <div
-                                        role="menu"
-                                        className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-lg dark:border-[#334155] dark:bg-[#0F172A]"
-                                      >
-                                        <button
-                                          type="button"
-                                          role="menuitem"
-                                          onClick={() => {
-                                            setOpenMenuSectionId(null);
-                                            onNavigateSection("explorer");
-                                          }}
-                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#1E2244]"
-                                        >
-                                          <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
-                                          <span>View Students in Tree</span>
-                                        </button>
-                                        {canWrite && (
-                                          <button
-                                            type="button"
-                                            role="menuitem"
-                                            onClick={() => void handleToggleSectionStatus(sec)}
-                                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#1E2244]"
-                                          >
-                                            <span>
-                                              {sec.status === "ACTIVE"
-                                                ? "Archive Section"
-                                                : "Restore Section"}
-                                            </span>
-                                          </button>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })
+                        pagedClassSections.map((sec, idx) =>
+                          renderSectionRow({ sec, idx }),
+                        )
                       )}
                     </tbody>
                   </table>
                 </div>
 
-                {/* Pagination Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
-                  <span>
-                    Showing{" "}
-                    <strong>
-                      {filteredSections.length === 0 ? 0 : startIdx + 1} –{" "}
-                      {Math.min(startIdx + pageSize, filteredSections.length)}
-                    </strong>{" "}
-                    of <strong>{filteredSections.length}</strong> sections
-                  </span>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label htmlFor="classes-rows-per-page" className="text-[11px] font-semibold">
-                      Rows per page:
-                    </label>
-                    <select
-                      id="classes-rows-per-page"
-                      value={pageSize}
-                      onChange={(e) => {
-                        setPageSize(Number(e.target.value));
-                        setPage(1);
-                      }}
-                      className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-                    >
-                      <option value={10}>10</option>
-                      <option value={25}>25</option>
-                      <option value={50}>50</option>
-                    </select>
-
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={safePage <= 1}
-                        onClick={() => setPage(1)}
-                        aria-label="First page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
-                      >
-                        <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={safePage <= 1}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        aria-label="Previous page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <span className="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-[#7A38E5] px-2 text-xs font-extrabold text-white">
-                        {safePage}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={safePage >= totalPages}
-                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                        aria-label="Next page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
-                      >
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={safePage >= totalPages}
-                        onClick={() => setPage(totalPages)}
-                        aria-label="Last page"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222]"
-                      >
-                        <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                {renderPaginationFooter(filteredSections.length, "classes-rows-per-page")}
               </>
             )}
           </div>
         </div>
       )}
 
-      {/* VIEW MODE 2: ALL SECTIONS DIRECTORY */}
+      {/* VIEW MODE 2: REDESIGNED SECTIONS TAB (Filter Sidebar + Sections Table) */}
       {viewMode === "sections" && (
-        <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3.5`}>
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              All Sections Directory ({allFlattenedSections.length})
-            </h2>
-            <div className="relative w-full sm:w-64">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={sectionSearch}
-                onChange={(e) => {
-                  setSectionSearch(e.target.value);
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* Left Panel: Filter Sections */}
+          <aside
+            aria-label="Filter Sections"
+            className={`${CARD_SURFACE} xl:col-span-3 p-4 space-y-3.5`}
+          >
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4 text-[#4666E5] dark:text-[#29D8F5]" aria-hidden="true" />
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                Filter Sections
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor="sections-filter-class"
+                  className="block text-[11px] font-bold text-[#475569] mb-1 dark:text-[#94A3B8]"
+                >
+                  Class
+                </label>
+                <select
+                  id="sections-filter-class"
+                  value={draftClassFilter}
+                  onChange={(e) => setDraftClassFilter(e.target.value)}
+                  className={INPUT_CLS}
+                >
+                  <option value="ALL">All Classes</option>
+                  {snapshot.classes.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="sections-filter-status"
+                  className="block text-[11px] font-bold text-[#475569] mb-1 dark:text-[#94A3B8]"
+                >
+                  Status
+                </label>
+                <select
+                  id="sections-filter-status"
+                  value={draftStatusFilter}
+                  onChange={(e) =>
+                    setDraftStatusFilter(e.target.value as "ALL" | "ACTIVE" | "ARCHIVED")
+                  }
+                  className={INPUT_CLS}
+                >
+                  <option value="ALL">All Status</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedClassFilter(draftClassFilter);
+                  setAppliedStatusFilter(draftStatusFilter);
                   setPage(1);
                 }}
-                placeholder="Search class, section, teacher, room..."
-                className={`${INPUT_CLS} pl-8`}
-              />
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+              >
+                <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Apply Filter</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftClassFilter("ALL");
+                  setAppliedClassFilter("ALL");
+                  setDraftStatusFilter("ALL");
+                  setAppliedStatusFilter("ALL");
+                  setSectionSearch("");
+                  setSelectedRowIds([]);
+                  setPage(1);
+                }}
+                className="inline-flex w-full items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#29D8F5] dark:hover:text-[#29D8F5]"
+              >
+                Reset
+              </button>
             </div>
-          </div>
+          </aside>
 
-          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
-                <tr>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Class
-                  </th>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Section
-                  </th>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Class Teacher
-                  </th>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Room
-                  </th>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Occupancy
-                  </th>
-                  <th scope="col" className="px-3.5 py-2.5 text-right">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                {pagedGlobalSections.length === 0 ? (
+          {/* Right Panel: Sections Table */}
+          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-5 space-y-3.5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+                  <Layers className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                      Sections ({allFlattenedSections.length})
+                    </h2>
+                    {renderBulkActionPill()}
+                  </div>
+                  <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                    Manage all sections across classes, assign class teachers, set capacity and track student count.
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={sectionSearch}
+                  onChange={(e) => {
+                    setSectionSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search section (e.g., A, B, C...)"
+                  aria-label="Search sections directory"
+                  className={`${INPUT_CLS} pl-8`}
+                />
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <tr>
-                    <td
-                      colSpan={6}
-                      className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
-                    >
-                      No sections match your filter.
-                    </td>
-                  </tr>
-                ) : (
-                  pagedGlobalSections.map(({ classNode, sec }) => {
-                    const pct = Math.min(
-                      100,
-                      Math.round((sec.students.length / Math.max(1, sec.capacity)) * 100),
-                    );
-                    return (
-                      <tr key={sec.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
-                        <td className="px-3.5 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {classNode.name}
-                        </td>
-                        <td className="px-3.5 py-2.5">
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F6F2FF] text-xs font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
-                            {sec.name}
-                          </span>
-                        </td>
-                        <td className="px-3.5 py-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {sec.classTeacherName || "Unassigned"}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-[#475569] dark:text-[#94A3B8]">
-                          {sec.roomNumber || "TBD"}
-                        </td>
-                        <td className="px-3.5 py-2.5">
-                          <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#F7F9FC] dark:bg-[#1E293B]">
-                              <div
-                                className="h-full rounded-full bg-[#7A38E5]"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span className="font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
-                              {sec.students.length}/{sec.capacity}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedClassId(classNode.id);
-                              setViewMode("classes");
-                            }}
-                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
-                          >
-                            Manage
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* VIEW MODE 3: CLASS-SECTION MATRIX */}
-      {viewMode === "matrix" && (
-        <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3.5`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Class–Section Capacity &amp; Teacher Matrix
-              </h2>
-              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                Click any cell to open and edit that class&apos;s section roster, room, and teacher.
-              </p>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
-                <tr>
-                  <th scope="col" className="px-3.5 py-2.5">
-                    Class
-                  </th>
-                  {matrixSectionNames.map((secName) => (
-                    <th key={secName} scope="col" className="px-3 py-2.5 text-center">
-                      Section {secName}
+                    <th scope="col" className="w-9 px-3 py-2.5">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all visible sections"
+                        checked={allVisibleChecked}
+                        onChange={() => handleSelectAllVisible(visibleRowIds)}
+                        className="h-3.5 w-3.5 accent-[#7A38E5] cursor-pointer"
+                      />
                     </th>
-                  ))}
-                  <th scope="col" className="px-3.5 py-2.5 text-right">
-                    Total Students
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                {snapshot.classes.map((cls) => {
-                  const secMap = new Map(cls.sections.map((s) => [s.name, s]));
-                  return (
-                    <tr key={cls.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]">
-                      <td className="px-3.5 py-2.5 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {cls.name}
-                      </td>
-                      {matrixSectionNames.map((secName) => {
-                        const sec = secMap.get(secName);
-                        if (!sec) {
-                          return (
-                            <td key={secName} className="px-3 py-2.5 text-center text-[#64748B]">
-                              —
-                            </td>
-                          );
-                        }
-                        return (
-                          <td key={secName} className="px-2 py-2 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedClassId(cls.id);
-                                setViewMode("classes");
-                              }}
-                              className="inline-flex flex-col items-center rounded-xl border border-[#E2E8F0] bg-[#F6F2FF] px-2.5 py-1.5 text-[10.5px] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#1FA2FF]"
-                            >
-                              <span className="font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
-                                {sec.students.length}/{sec.capacity}
-                              </span>
-                              <span className="text-[9.5px] text-[#475569] dark:text-[#94A3B8] truncate max-w-[90px]">
-                                {sec.roomNumber || "No Room"}
-                              </span>
-                            </button>
-                          </td>
-                        );
-                      })}
-                      <td className="px-3.5 py-2.5 text-right font-extrabold text-[#7A38E5] tabular-nums dark:text-[#C4B5FD]">
-                        {cls.studentCount}
+                    <th scope="col" className="w-8 py-2.5 pr-2">
+                      #
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Class
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Section
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Class Teacher
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Students
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Capacity
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Room
+                    </th>
+                    <th scope="col" className="px-2.5 py-2.5">
+                      Status
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
+                  {pagedGlobalSections.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={10}
+                        className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      >
+                        No sections match your filter.
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                  ) : (
+                    pagedGlobalSections.map(({ classNode, sec }, idx) =>
+                      renderSectionRow({
+                        sec,
+                        idx,
+                        classNode,
+                        showClassColumn: true,
+                        capacityBeforeRoom: true,
+                      }),
+                    )
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {renderPaginationFooter(allFlattenedSections.length, "sections-rows-per-page")}
+          </section>
+        </div>
+      )}
+
+      {/* VIEW MODE 3: REDESIGNED CLASS-SECTION MATRIX */}
+      {viewMode === "matrix" && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* Left Panel: Class-Section Matrix Table + Total Bar */}
+          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-5 space-y-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+                  <LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                    Class-Section Matrix
+                  </h2>
+                  <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                    Overview of all classes and their sections with student count, capacity and status.
+                  </p>
+                </div>
+              </div>
+
+              {canWrite && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!addSectionClassId && activeClass) {
+                      setAddSectionClassId(activeClass.id);
+                    }
+                    setAddSectionOpen((prev) => !prev);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Section</span>
+                </button>
+              )}
+            </div>
+
+            <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
+                  <tr>
+                    <th scope="col" className="w-10 px-3 py-2.5">
+                      #
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">
+                      Class
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">
+                      Sections
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">
+                      Section Details
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-center">
+                      Total Students
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-center">
+                      Capacity
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">
+                      Utilization
+                    </th>
+                    <th scope="col" className="px-3 py-2.5 text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
+                  {matrixRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      >
+                        No classes configured yet. Use Quick Actions &rarr; + Add Class to begin.
+                      </td>
+                    </tr>
+                  ) : (
+                    matrixRows.map(({ cls, students, capacity, utilizationPct }, idx) => {
+                      const isExpanded = expandedMatrixClassId === cls.id;
+                      const isMenuOpen = openMatrixMenuClassId === cls.id;
+                      return (
+                        <React.Fragment key={cls.id}>
+                          <tr className="hover:bg-[#F6F2FF]/80 dark:hover:bg-[#162036] transition-colors">
+                            <td className="px-3 py-2.5 font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                              {idx + 1}
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedClassId(cls.id);
+                                  setViewMode("classes");
+                                }}
+                                className="font-extrabold text-[#0F172A] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#29D8F5]"
+                              >
+                                {cls.name}
+                              </button>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {cls.sections.length === 0 ? (
+                                  <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                    None
+                                  </span>
+                                ) : (
+                                  cls.sections.map((sec, sIdx) => {
+                                    const tone =
+                                      SECTION_BADGE_TONES[sIdx % SECTION_BADGE_TONES.length]!;
+                                    return (
+                                      <button
+                                        key={sec.id}
+                                        type="button"
+                                        title={`Section ${sec.name}: ${sec.students.length}/${sec.capacity} students${
+                                          sec.classTeacherName ? ` · ${sec.classTeacherName}` : ""
+                                        }${sec.roomNumber ? ` · Room ${sec.roomNumber}` : ""}`}
+                                        onClick={() => {
+                                          setSelectedClassId(cls.id);
+                                          setViewMode("classes");
+                                        }}
+                                        className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-extrabold transition hover:scale-110 cursor-pointer ${tone}`}
+                                      >
+                                        {sec.name}
+                                      </button>
+                                    );
+                                  })
+                                )}
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedMatrixClassId((prev) =>
+                                    prev === cls.id ? null : cls.id,
+                                  )
+                                }
+                                className="font-semibold text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#29D8F5]"
+                              >
+                                {cls.sections.length}{" "}
+                                {cls.sections.length === 1 ? "Section" : "Sections"}
+                              </button>
+                            </td>
+                            <td className="px-3 py-2.5 text-center font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+                              {students}
+                            </td>
+                            <td className="px-3 py-2.5 text-center font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+                              {capacity}
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <div className="flex items-center gap-2.5 min-w-[110px]">
+                                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-[#1E293B]">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A]"
+                                    style={{ width: `${utilizationPct}%` }}
+                                  />
+                                </div>
+                                <span className="w-8 text-right text-[11px] font-extrabold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+                                  {utilizationPct}%
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5 text-right">
+                              <div className="relative inline-flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  aria-label={`View ${cls.name} sections`}
+                                  onClick={() => {
+                                    setSelectedClassId(cls.id);
+                                    setViewMode("classes");
+                                  }}
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#29D8F5]"
+                                >
+                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                {canWrite && (
+                                  <button
+                                    type="button"
+                                    aria-label={`Edit ${cls.name}`}
+                                    onClick={() => {
+                                      setSelectedClassId(cls.id);
+                                      setEditClassModalOpen(true);
+                                      setViewMode("classes");
+                                    }}
+                                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8] dark:hover:text-[#29D8F5]"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  aria-label={`More actions for ${cls.name}`}
+                                  onClick={() =>
+                                    setOpenMatrixMenuClassId((prev) =>
+                                      prev === cls.id ? null : cls.id,
+                                    )
+                                  }
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
+                                >
+                                  <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                {isMenuOpen && (
+                                  <div
+                                    role="menu"
+                                    className="absolute right-0 top-8 z-30 w-48 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-lg dark:border-[#334155] dark:bg-[#0F172A]"
+                                  >
+                                    {canWrite && (
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                          setOpenMatrixMenuClassId(null);
+                                          setAddSectionClassId(cls.id);
+                                          setAddSectionOpen(true);
+                                        }}
+                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                                      >
+                                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <span>Add Section to {cls.name}</span>
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMatrixMenuClassId(null);
+                                        setDraftClassFilter(cls.id);
+                                        setAppliedClassFilter(cls.id);
+                                        setViewMode("sections");
+                                      }}
+                                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                                    >
+                                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>Filter in Sections Tab</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMatrixMenuClassId(null);
+                                        onNavigateSection("assignments");
+                                      }}
+                                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:bg-[#162036]"
+                                    >
+                                      <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>Teacher Assignments</span>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="bg-[#F6F2FF]/70 dark:bg-[#1D1538]/60">
+                              <td colSpan={8} className="px-4 py-3">
+                                <div className="flex flex-wrap gap-2">
+                                  {cls.sections.map((sec) => (
+                                    <button
+                                      key={sec.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedClassId(cls.id);
+                                        setViewMode("classes");
+                                      }}
+                                      className="inline-flex items-center gap-2 rounded-xl border border-[#E4D8FD] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#4C2C96] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                                    >
+                                      <span className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
+                                        Section {sec.name}
+                                      </span>
+                                      <span className="text-[#475569] dark:text-[#94A3B8]">
+                                        {sec.students.length}/{sec.capacity} students
+                                      </span>
+                                      {sec.classTeacherName && (
+                                        <span className="text-[#475569] dark:text-[#94A3B8]">
+                                          &middot; {sec.classTeacherName}
+                                        </span>
+                                      )}
+                                      {sec.roomNumber && (
+                                        <span className="text-[#64748B]">
+                                          &middot; {sec.roomNumber}
+                                        </span>
+                                      )}
+                                    </button>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Bottom Matrix Totals Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[#E4D8FD] bg-[#F6F2FF] px-4 py-2.5 text-xs font-extrabold text-[#0F172A] dark:border-[#4C2C96] dark:bg-[#1D1538] dark:text-[#F8FAFC]">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+                <span>Total</span>
+              </div>
+              <span>{matrixTotals.totalClasses} Classes</span>
+              <span>{matrixTotals.totalSections} Sections</span>
+              <span>{matrixTotals.totalStudents.toLocaleString("en-IN")} Students</span>
+              <span>{matrixTotals.totalCapacity.toLocaleString("en-IN")} Capacity</span>
+              <div className="flex items-center gap-2.5 min-w-[130px]">
+                <div className="h-2 w-24 overflow-hidden rounded-full bg-white dark:bg-[#0B1222]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A]"
+                    style={{ width: `${matrixTotals.overallUtilizationPct}%` }}
+                  />
+                </div>
+                <span className="tabular-nums">{matrixTotals.overallUtilizationPct}%</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Right Sidebar: Matrix Summary + Quick Actions */}
+          <aside className="xl:col-span-3 space-y-4">
+            {/* Card 1: Matrix Summary */}
+            <div className={`${CARD_SURFACE} p-4 space-y-3`}>
+              <div className="flex items-center gap-2">
+                <LayoutGrid className="h-4 w-4 text-[#4666E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Matrix Summary
+                </h3>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+                    <Layers className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
+                      {matrixTotals.totalClasses}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      Classes
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFFAFF] text-[#1FA2FF] dark:bg-[#0A2236] dark:text-[#29D8F5]">
+                    <Users className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
+                      {matrixTotals.totalSections}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      Sections
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
+                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
+                      {matrixTotals.totalStudents.toLocaleString("en-IN")}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      Students
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9FC] p-2.5 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAFBF0] text-[#16A34A] dark:bg-[#0F291B] dark:text-[#4ADE80]">
+                    <Gauge className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
+                      {matrixTotals.overallUtilizationPct}%
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      Overall Utilization
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Quick Actions */}
+            <div className={`${CARD_SURFACE} p-4 space-y-2.5`}>
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Quick Actions
+                </h3>
+              </div>
+
+              <div className="space-y-2">
+                {canWrite && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddSectionOpen(false);
+                        setAddClassOpen(true);
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#29D8F5] dark:hover:text-[#29D8F5]"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                      <span>Add Class</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddClassOpen(false);
+                        if (!addSectionClassId && activeClass) {
+                          setAddSectionClassId(activeClass.id);
+                        }
+                        setAddSectionOpen(true);
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#29D8F5] dark:hover:text-[#29D8F5]"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-[#4666E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                      <span>Add Section</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImportModalOpen(true)}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#29D8F5] dark:hover:text-[#29D8F5]"
+                    >
+                      <Upload className="h-3.5 w-3.5 text-[#1FA2FF]" aria-hidden="true" />
+                      <span>Import Sections</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] active:scale-95 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:hover:border-[#29D8F5] dark:hover:text-[#29D8F5]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
+                  <span>Export Matrix</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
       )}
     </div>
   );

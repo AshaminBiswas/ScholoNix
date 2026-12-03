@@ -6,7 +6,6 @@ import {
   Calendar,
   CalendarRange,
   Clock,
-  FolderTree,
   Layers,
   ShieldCheck,
 } from "lucide-react";
@@ -54,7 +53,6 @@ export function AcademicPlanMicroStrip({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { key: "explorer", label: "Explorer", icon: FolderTree },
     { key: "classes", label: "Classes & Subject Groups", icon: BookOpen },
     { key: "sections", label: "Sections & Teachers", icon: Layers },
     { key: "years", label: "Sessions & Terms", icon: CalendarRange },

@@ -174,21 +174,36 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Assign teacher to Section A" }));
     expect(screen.getByLabelText("Edit teacher for Section A")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Class-Section Matrix" }));
-    expect(screen.getByText(/Class–Section Capacity & Teacher Matrix/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Sections" }));
-    expect(screen.getByText(/All Sections Directory/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Class-Section Matrix" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Matrix Summary" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeInTheDocument();
+    expect(screen.getByText("Overall Utilization")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import Sections" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export Matrix" })).toBeInTheDocument();
+    // Confirm Academic Structure Tree tab was removed and test redesigned Sections tab page
+    expect(screen.queryByRole("button", { name: "Academic Structure Tree" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Academic Structure Tree")).not.toBeInTheDocument();
 
-    // Switch to Academic Structure Tree
-    fireEvent.click(screen.getByRole("button", { name: "Academic Structure Tree" }));
-    expect(screen.getByText("Academic Structure")).toBeInTheDocument();
-    expect(screen.getByText("Class V Overview")).toBeInTheDocument();
-    expect(screen.getAllByText("Kabir Demo").length).toBeGreaterThan(0);
-    expect(screen.getByText("Vikram Demo")).toBeInTheDocument();
-    expect(screen.getByText(/Siblings: Ananya Demo \(Class II\)/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Expand Class V" }));
-    expect(screen.getAllByText("Section A").length).toBeGreaterThan(1);
-    fireEvent.click(screen.getByRole("button", { name: /Add Section/i }));
-    expect(screen.getByLabelText("New section name")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Sections" }));
+    expect(screen.getByRole("heading", { name: "Filter Sections" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Class")).toBeInTheDocument();
+    expect(screen.getByLabelText("Status")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apply Filter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sections (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Section" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Class V" })).toBeInTheDocument();
+    expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
+    expect(screen.getByText("40")).toBeInTheDocument();
+    expect(screen.getByText("204")).toBeInTheDocument();
+
+    // Filter Reset interaction
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "ARCHIVED" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply Filter" }));
+    expect(screen.getByText("No sections match your filter.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
 
     // Confirm horizontal workspace tablist is omitted on sub-pages, navigate via breadcrumb -> Overview cards
     expect(screen.queryByRole("tablist", { name: "Academics workspace sections" })).not.toBeInTheDocument();
