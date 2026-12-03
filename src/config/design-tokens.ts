@@ -143,7 +143,7 @@ export const designTokens = {
 
   // 10. Typography Configuration
   typography: {
-    fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif",
     weights: {
       regular: 400,
       medium: 500,

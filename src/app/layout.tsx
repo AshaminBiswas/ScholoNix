@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { siteConfig } from "@/config/site";
 import { ConsoleCleaner } from "@/components/ui/console-cleaner";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -8,11 +8,22 @@ import { THEME_INIT_SCRIPT } from "@/components/theme/theme-config";
 import { AppImageKitProvider } from "@/components/media/imagekit-provider";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
+const montserrat = localFont({
+  src: [
+    {
+      path: "./fonts/Montserrat-Regular.ttf",
+      weight: "100 500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/Montserrat-Bold.ttf",
+      weight: "600 900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-montserrat",
   display: "swap",
+  fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -42,7 +53,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} light`}
+      className={`${montserrat.variable} light`}
       data-theme="light"
       suppressHydrationWarning
     >
@@ -50,7 +61,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <meta name="color-scheme" content="light" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen antialiased bg-[var(--bg-main)] text-[var(--text-body)] transition-colors duration-200">
+      <body className="min-h-screen font-sans antialiased bg-[var(--bg-main)] text-[var(--text-body)] transition-colors duration-200">
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){if(typeof window!=='undefined'){window.console.log=function(){};window.console.info=function(){};window.console.debug=function(){};var w=window.console.warn;window.console.warn=function(){var m=arguments[0];if(typeof m==='string'&&(m.indexOf('Fast Refresh')!==-1||m.indexOf('React DevTools')!==-1||m.indexOf('Image with src')!==-1)){return;}w.apply(window.console,arguments);};}})();`,
