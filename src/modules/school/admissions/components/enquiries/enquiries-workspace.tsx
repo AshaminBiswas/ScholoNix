@@ -405,18 +405,13 @@ export function EnquiriesWorkspace({
     <div className="space-y-3">
       {/* Top Admission Enquiries Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-start gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
             <Headphones className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-              Admission Enquiries
-            </h1>
-            <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-              Manage and track all student admission enquiries from inquiry to admission.
-            </p>
-          </div>
+          <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+            Admission Enquiries
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

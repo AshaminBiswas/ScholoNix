@@ -110,17 +110,21 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
 
     expect(screen.getByRole("heading", { name: "Student Information System", level: 1 })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy();
-    expect(screen.getByText(/Starter \(Essential\) Plan/i)).toBeTruthy();
-    const workflowsGroup = within(
-      screen.getByRole("group", { name: "Student information workflows" }),
-    );
-    expect(workflowsGroup.getByRole("button", { name: "Student List" })).toBeTruthy();
-    expect(workflowsGroup.getByRole("button", { name: "Admission Enquiries" })).toBeTruthy();
-    expect(workflowsGroup.getByRole("button", { name: "New Admission" })).toBeTruthy();
-    expect(workflowsGroup.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
+    expect(screen.queryByText(/Seats/i)).toBeNull();
+    expect(
+      screen.queryByText(
+        /Manage students, admissions, profiles, documents, and related records in one place\./i,
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "Student information workflows" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Student List" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Admission Enquiries" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
-    expect(screen.getByRole("button", { name: "ID Cards" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "History" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "ID Cards" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "History" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Document Repository" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
     expect(screen.getByText(/No matching students or applicants found/i)).toBeTruthy();
     expect(document.querySelector("#school-portal-help-btn")).toBeNull();
 

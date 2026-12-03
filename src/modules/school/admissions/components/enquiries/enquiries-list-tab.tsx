@@ -17,13 +17,11 @@ import {
   Globe,
   Headphones,
   Hourglass,
-  ListChecks,
   Phone,
   RefreshCw,
   RotateCcw,
   Search,
   Share2,
-  Sparkles,
   Users,
   X,
   XCircle,
@@ -387,19 +385,6 @@ export function EnquiriesListTab({
     },
   ];
 
-  const statusPills: Array<{
-    key: EnquiryStatusPillKey;
-    label: string;
-    count: number;
-    Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  }> = [
-    { key: "all", label: "All Enquiries", count: kpis.total, Icon: ListChecks },
-    { key: "NEW", label: "New", count: kpis.newCount, Icon: Sparkles },
-    { key: "IN_PROGRESS", label: "In Progress", count: kpis.inProgressCount, Icon: RefreshCw },
-    { key: "CONVERTED", label: "Converted", count: kpis.convertedCount, Icon: CheckCircle2 },
-    { key: "CLOSED", label: "Not Interested", count: kpis.closedCount, Icon: XCircle },
-  ];
-
   const pageNumbers = useMemo(() => {
     const pages: Array<number | "..."> = [];
     if (totalPages <= 6) {
@@ -465,39 +450,6 @@ export function EnquiriesListTab({
                   )}
                 </div>
               </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Segmented Status Pill Filter Strip */}
-      <div
-        role="group"
-        aria-label="Filter enquiries by status"
-        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:grid lg:grid-cols-5"
-      >
-        {statusPills.map((pill) => {
-          const Icon = pill.Icon;
-          const active = statusFilter === pill.key;
-          return (
-            <button
-              key={pill.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setStatusFilter(pill.key);
-                setPage(1);
-              }}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold transition-all active:scale-[0.98] motion-reduce:transition-none cursor-pointer ${
-                active
-                  ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)]"
-                  : "border border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
-              <span className="whitespace-nowrap">
-                {pill.label} ({pill.count.toLocaleString("en-IN")})
-              </span>
             </button>
           );
         })}

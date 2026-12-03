@@ -167,12 +167,16 @@ describe("EnquiriesWorkspace UI", () => {
       />,
     );
 
-    // Redesigned Admission Enquiries header, KPI cards, 5 status pill buttons, and table
+    // Redesigned Admission Enquiries header (without subtitle/status pill bar), KPI cards, and table
     expect(screen.getByRole("heading", { name: "Admission Enquiries", level: 1 })).toBeTruthy();
+    expect(
+      screen.queryByText(
+        /Manage and track all student admission enquiries from inquiry to admission\./i,
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "Filter enquiries by status" })).toBeNull();
     expect(screen.getByText("Total Enquiries")).toBeTruthy();
     expect(screen.getByText("ENQ2026-0001")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /All Enquiries \(1\)/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /In Progress \(1\)/i })).toBeTruthy();
 
     // Portal 3-dot action menu opens on document.body & closes on Escape
     await actor.click(screen.getByRole("button", { name: "More actions for ENQ2026-0001" }));
@@ -181,8 +185,8 @@ describe("EnquiriesWorkspace UI", () => {
     await actor.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).toBeNull();
 
-    // Interactive status pill filter + Reset
-    await actor.click(screen.getByRole("button", { name: /Converted \(0\)/i }));
+    // Interactive KPI card filter + Reset
+    await actor.click(screen.getByRole("button", { name: /Converted to Admission/i }));
     expect(screen.getByText(/No enquiries match the active filters/i)).toBeTruthy();
     await actor.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByText("ENQ2026-0001")).toBeTruthy();

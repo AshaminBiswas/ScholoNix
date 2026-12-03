@@ -7,13 +7,11 @@ import {
   Calendar,
   Search,
   ArrowRight,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import type { SchoolDashboardData } from "@/modules/school/types";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import {
-  getRoleDashboardProfile,
   resolveVisibleDashboardWidgets,
 } from "@/modules/school/dashboard-registry";
 import { SchoolWorkspaceShell, buildSchoolRoute } from "./school-workspace-shell";
@@ -79,7 +77,6 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
     [data.school, user],
   );
 
-  const roleProfile = useMemo(() => getRoleDashboardProfile(user.role), [user.role]);
   const visibleWidgets = useMemo(
     () => resolveVisibleDashboardWidgets({ role: user.role, entitlements }),
     [user.role, entitlements],
@@ -161,7 +158,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       noticeCount={noticeUnreadCount}
       onOpenSearch={() => setSearchOpen(true)}
     >
-      {/* Compact Header Bar: Greeting + Role & Session Pills */}
+      {/* Compact Header Bar: Greeting + Session Pill */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-0.5">
         <div className="min-w-0">
           <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
@@ -172,16 +169,11 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
             <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
               {data.school.name}
             </span>{" "}
-            today. · {roleProfile.subtitle}
+            today.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 text-[11px]">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 font-semibold text-[#4D5072] shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]/90 dark:text-[#C5CCF0]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-            <span>Role:</span>
-            <strong className="text-[#08093B] dark:text-[#F3F5FF]">{roleProfile.badgeLabel}</strong>
-          </div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white/90 px-2.5 py-1 font-semibold text-[#4D5072] shadow-2xs dark:border-[#2E345B] dark:bg-[#141731]/90 dark:text-[#C5CCF0]">
             <Calendar className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
             <span>Session:</span>

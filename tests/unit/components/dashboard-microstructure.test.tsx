@@ -170,7 +170,9 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
       />,
     );
 
-    expect(screen.getByText("Principal Overview")).toBeTruthy();
+    expect(screen.queryByText("Principal Overview")).toBeNull();
+    expect(screen.queryByText("Role:")).toBeNull();
+    expect(screen.getByText("2026 – 2027")).toBeTruthy();
     expect(screen.getByLabelText(/Parents: 380 \(Linked family accounts\)/i)).toBeTruthy();
     expect(screen.getByText("380")).toBeTruthy();
     expect(screen.getByText("30")).toBeTruthy();
@@ -216,7 +218,8 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
       />,
     );
 
-    expect(screen.getByText("Faculty Overview")).toBeTruthy();
+    expect(screen.queryByText("Faculty Overview")).toBeNull();
+    expect(screen.queryByText("Role:")).toBeNull();
     expect(screen.getByText("Today's Attendance")).toBeTruthy();
     expect(screen.getByText("Upcoming Examinations")).toBeTruthy();
     expect(screen.getByText("Calendar & Events")).toBeTruthy();
@@ -246,7 +249,11 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
       />,
     );
 
-    expect(screen.getByText("School Admin Overview")).toBeTruthy();
+    expect(screen.queryByText("School Admin Overview")).toBeNull();
+    expect(screen.queryByText("Role:")).toBeNull();
+    expect(
+      screen.queryByText(/Central institution health across students, parents, teachers, staff, and finance\./i),
+    ).toBeNull();
     expect(screen.queryByRole("heading", { name: "Fee Collection" })).toBeNull();
   });
 });

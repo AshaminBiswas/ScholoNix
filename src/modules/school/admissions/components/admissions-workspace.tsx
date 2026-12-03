@@ -6,17 +6,8 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronRight,
-  Download,
-  FolderOpen,
   GraduationCap,
-  Headset,
-  History,
   Home,
-  IdCard,
-  Settings,
-  ShieldCheck,
-  UserPlus,
-  Users,
 } from "lucide-react";
 import {
   SchoolWorkspaceShell,
@@ -417,19 +408,6 @@ export function AdmissionsWorkspace({
     }
   };
 
-  const totalUsedSeats =
-    initialStudentSnapshot?.students.length ?? data.admittedStudents.length ?? 0;
-
-  const primaryTabPills: Array<{
-    tab: AdmissionsTab;
-    label: string;
-    Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  }> = [
-    { tab: "overview", label: "Student List", Icon: Users },
-    { tab: "enquiries", label: "Admission Enquiries", Icon: Headset },
-    { tab: "new-admission", label: "New Admission", Icon: UserPlus },
-  ];
-
   return (
     <SchoolWorkspaceShell
       school={school}
@@ -445,7 +423,7 @@ export function AdmissionsWorkspace({
       {/* Unified Breadcrumb & SIS Header (shown on all tabs except Enquiries/Settings which render dedicated headers) */}
       {activeTab !== "settings" && (
         <div className="space-y-2.5">
-          {/* Compact Breadcrumb + Starter Plan Quota Chip */}
+          {/* Compact Breadcrumb */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
@@ -471,135 +449,17 @@ export function AdmissionsWorkspace({
                 {TAB_BREADCRUMB_LABELS[activeTab]}
               </span>
             </nav>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F2FF] px-2.5 py-0.5 text-[10.5px] font-bold text-[#5B21B6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              <span>
-                {effectiveEntitlements.planName === "Essential"
-                  ? "Starter (Essential) Plan"
-                  : `${effectiveEntitlements.planName} Plan`}{" "}
-                · {totalUsedSeats.toLocaleString("en-IN")} /{" "}
-                {effectiveEntitlements.limits.maxStudents.toLocaleString("en-IN")} Seats
-              </span>
-            </span>
           </div>
 
           {activeTab !== "enquiries" && (
-            <>
-              {/* Main SIS Page Title Row */}
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-                    Student Information System
-                  </h1>
-                  <p className="text-[11px] sm:text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-                    Manage students, admissions, profiles, documents, and related records in one place.
-                  </p>
-                </div>
-              </div>
-
-              {/* Pill Tab Navigation Strip + Right Quick Utilities */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              role="group"
-              aria-label="Student information workflows"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5"
-            >
-              {primaryTabPills.map(({ tab, label, Icon }) => {
-                const isActive = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => handleTabSelect(tab)}
-                    aria-pressed={isActive}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition-all active:scale-[0.98] motion-reduce:transition-none cursor-pointer ${
-                      isActive
-                        ? "bg-gradient-to-r from-[#7C3AED] via-[#663CF6] to-[#4F27E8] text-white shadow-[0_4px_12px_rgba(102,60,246,0.28)]"
-                        : "border border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF] dark:hover:border-[#8B5CF6]"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden={true} />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                Student Information System
+              </h1>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleTabSelect("id-cards")}
-                aria-pressed={activeTab === "id-cards"}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
-                  activeTab === "id-cards"
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
-                }`}
-              >
-                <IdCard className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-                <span>ID Cards</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleTabSelect("archive")}
-                aria-pressed={activeTab === "archive" || activeTab === "admitted"}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
-                  activeTab === "archive" || activeTab === "admitted"
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
-                }`}
-              >
-                <History className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-                <span>History</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleTabSelect("documents")}
-                aria-pressed={activeTab === "documents"}
-                title="Document Repository"
-                aria-label="Document Repository"
-                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11.5px] font-bold transition active:scale-[0.98] cursor-pointer ${
-                  activeTab === "documents"
-                    ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B21B6] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#E5DCFF]"
-                    : "border-[#D6DBF0] bg-white/95 text-[#08093B] hover:border-[#663CF6] dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
-                }`}
-              >
-                <FolderOpen className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-                <span className="hidden md:inline">Documents</span>
-              </button>
-
-              {data.permissions.canExport && (
-                <button
-                  id="admissions-download-report-btn"
-                  type="button"
-                  onClick={handleDownloadReport}
-                  title="Download CSV Report"
-                  aria-label="Download Report"
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#D6DBF0] bg-white/95 px-2.5 py-1.5 text-[11.5px] font-bold text-[#08093B] hover:border-[#663CF6] active:scale-[0.98] transition cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#F3F5FF]"
-                >
-                  <Download className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA]" aria-hidden="true" />
-                  <span className="hidden xl:inline">Export</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handleTabSelect("settings")}
-                title="Admission Settings"
-                aria-label="Open Admission Settings"
-                className="inline-flex items-center justify-center rounded-xl border border-[#D6DBF0] bg-white/95 p-1.5 text-[#4D5072] hover:border-[#663CF6] hover:text-[#663CF6] transition cursor-pointer dark:border-[#2E345B] dark:bg-[#141731] dark:text-[#9DA6CC]"
-              >
-                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-            </>
           )}
         </div>
       )}
