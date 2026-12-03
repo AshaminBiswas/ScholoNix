@@ -116,6 +116,9 @@ export function AdmissionsWorkspace({
   const [inspectApp, setInspectApp] = useState<AdmissionApplicationRecord | null>(null);
   const [editingApp, setEditingApp] = useState<AdmissionApplicationRecord | null>(null);
   const [idCardModalStudents, setIdCardModalStudents] = useState<StudentRecord[] | null>(null);
+  const [archiveDirectAdmitOpen, setArchiveDirectAdmitOpen] = useState(false);
+  const [archiveImportOpen, setArchiveImportOpen] = useState(false);
+  const [archiveYearFilter, setArchiveYearFilter] = useState("all");
 
   const clientQueryCacheRef = useRef<Map<string, AdmissionsOverviewData>>(new Map());
   const activeFetchAbortRef = useRef<AbortController | null>(null);
@@ -452,13 +455,56 @@ export function AdmissionsWorkspace({
           </div>
 
           {activeTab !== "enquiries" && (
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-                Student Information System
-              </h1>
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                  Student Information System
+                </h1>
+              </div>
+
+              {(activeTab === "archive" || activeTab === "admitted") &&
+                (data.permissions.canWrite || data.permissions.canExport) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {data.permissions.canWrite && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setArchiveDirectAdmitOpen(true)}
+                          className="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6366F1] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
+                        >
+                          + Admit Student
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setArchiveImportOpen(true)}
+                          className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] transition cursor-pointer dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+                        >
+                          Import Admitted List
+                        </button>
+                      </>
+                    )}
+                    {data.permissions.canExport && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const academicYearParam =
+                            archiveYearFilter !== "all"
+                              ? archiveYearFilter
+                              : data.settings.currentAcademicYear;
+                          window.location.href = `/api/school/admissions/admitted/export?dataset=roster&schoolSlug=${encodeURIComponent(
+                            school.slug,
+                          )}&academicYear=${encodeURIComponent(academicYearParam)}`;
+                        }}
+                        className="rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7C3AED] transition cursor-pointer dark:border-[#313761] dark:bg-[#171B36] dark:text-[#DCE1F9]"
+                      >
+                        Download Report
+                      </button>
+                    )}
+                  </div>
+                )}
             </div>
           )}
         </div>
@@ -580,6 +626,13 @@ export function AdmissionsWorkspace({
           schoolName={school.name}
           schoolSlug={school.slug}
           admissionsData={data}
+          hideActionBar
+          directAdmitOpen={archiveDirectAdmitOpen}
+          onDirectAdmitOpenChange={setArchiveDirectAdmitOpen}
+          importOpen={archiveImportOpen}
+          onImportOpenChange={setArchiveImportOpen}
+          yearFilter={archiveYearFilter}
+          onYearFilterChange={setArchiveYearFilter}
           onRefreshOverview={() => fetchOverview(filters, { bypassClientCache: true })}
           onViewStudent={(stu) => setInspectApp(stu)}
           onEditStudent={handleStartEditApplication}

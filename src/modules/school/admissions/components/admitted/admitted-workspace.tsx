@@ -46,6 +46,13 @@ interface AdmittedWorkspaceProps {
   canWrite: boolean;
   canVerify: boolean;
   canExport: boolean;
+  hideActionBar?: boolean;
+  directAdmitOpen?: boolean;
+  onDirectAdmitOpenChange?: (open: boolean) => void;
+  importOpen?: boolean;
+  onImportOpenChange?: (open: boolean) => void;
+  yearFilter?: string;
+  onYearFilterChange?: (year: string) => void;
   onRefreshOverview: () => Promise<void>;
   onViewStudent: (stu: AdmissionApplicationRecord) => void;
   onEditStudent: (stu: AdmissionApplicationRecord) => void;
@@ -66,19 +73,32 @@ export function AdmittedWorkspace({
   canWrite,
   canVerify,
   canExport,
+  hideActionBar = false,
+  directAdmitOpen: controlledDirectAdmitOpen,
+  onDirectAdmitOpenChange,
+  importOpen: controlledImportOpen,
+  onImportOpenChange,
+  yearFilter: controlledYearFilter,
+  onYearFilterChange,
   onRefreshOverview,
   onViewStudent,
   onEditStudent,
   onShowToast,
 }: AdmittedWorkspaceProps) {
   const [subTab, setSubTab] = useState<AdmittedSubTab>("overview");
-  const [yearFilter, setYearFilter] = useState("all");
+  const [internalYearFilter, setInternalYearFilter] = useState("all");
+  const yearFilter = controlledYearFilter ?? internalYearFilter;
+  const setYearFilter = onYearFilterChange ?? setInternalYearFilter;
   const [gradeFilter, setGradeFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState<"all" | AdmissionTypeValue>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | AdmittedEnrollmentStatusValue>("all");
 
-  const [directAdmitOpen, setDirectAdmitOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
+  const [internalDirectAdmitOpen, setInternalDirectAdmitOpen] = useState(false);
+  const [internalImportOpen, setInternalImportOpen] = useState(false);
+  const directAdmitOpen = controlledDirectAdmitOpen ?? internalDirectAdmitOpen;
+  const setDirectAdmitOpen = onDirectAdmitOpenChange ?? setInternalDirectAdmitOpen;
+  const importOpen = controlledImportOpen ?? internalImportOpen;
+  const setImportOpen = onImportOpenChange ?? setInternalImportOpen;
   const [idCardStudents, setIdCardStudents] = useState<AdmissionApplicationRecord[] | null>(null);
   const [setLedgerStudent, setSetLedgerStudent] = useState<AdmissionApplicationRecord | null>(null);
   const [receiptPayment, setReceiptPayment] = useState<AdmissionFeePaymentRecord | null>(null);
@@ -273,7 +293,7 @@ export function AdmittedWorkspace({
   return (
     <div className="space-y-4">
       {/* Action Bar */}
-      {(canWrite || canExport) && (
+      {!hideActionBar && (canWrite || canExport) && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {canWrite && (
             <>

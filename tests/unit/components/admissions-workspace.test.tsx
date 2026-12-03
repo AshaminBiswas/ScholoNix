@@ -148,6 +148,17 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(
       screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
     ).toBeNull();
+    const sisHeadingRow = screen.getByRole("heading", { name: "Student Information System", level: 1 }).closest("div")?.parentElement;
+    expect(sisHeadingRow).toBeTruthy();
+    if (sisHeadingRow) {
+      const headerScope = within(sisHeadingRow);
+      expect(headerScope.getByRole("button", { name: "+ Admit Student" })).toBeTruthy();
+      expect(headerScope.getByRole("button", { name: "Import Admitted List" })).toBeTruthy();
+      expect(headerScope.getByRole("button", { name: "Download Report" })).toBeTruthy();
+    }
+    expect(screen.getAllByRole("button", { name: "+ Admit Student" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Import Admitted List" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Download Report" })).toHaveLength(1);
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
     expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
@@ -227,6 +238,17 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(
       screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
     ).toBeNull();
+    const sisHeadingRow = screen.getByRole("heading", { name: "Student Information System", level: 1 }).closest("div")?.parentElement;
+    expect(sisHeadingRow).toBeTruthy();
+    if (sisHeadingRow) {
+      const headerScope = within(sisHeadingRow);
+      expect(headerScope.getByRole("button", { name: "+ Admit Student" })).toBeTruthy();
+      expect(headerScope.getByRole("button", { name: "Import Admitted List" })).toBeTruthy();
+      expect(headerScope.getByRole("button", { name: "Download Report" })).toBeTruthy();
+    }
+    expect(screen.getAllByRole("button", { name: "+ Admit Student" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Import Admitted List" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Download Report" })).toHaveLength(1);
     expect(
       primaryNav.getByRole("link", { name: "Student Archive & History" }).getAttribute("aria-current"),
     ).toBe("page");

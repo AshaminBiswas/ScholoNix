@@ -190,6 +190,13 @@ export function SisArchiveAndHistoryTab({
   schoolName,
   schoolSlug,
   admissionsData,
+  hideActionBar = false,
+  directAdmitOpen,
+  onDirectAdmitOpenChange,
+  importOpen,
+  onImportOpenChange,
+  yearFilter,
+  onYearFilterChange,
   onRefreshOverview,
   onViewStudent,
   onEditStudent,
@@ -198,6 +205,13 @@ export function SisArchiveAndHistoryTab({
   schoolName: string;
   schoolSlug: string;
   admissionsData: AdmissionsOverviewData;
+  hideActionBar?: boolean;
+  directAdmitOpen?: boolean;
+  onDirectAdmitOpenChange?: (open: boolean) => void;
+  importOpen?: boolean;
+  onImportOpenChange?: (open: boolean) => void;
+  yearFilter?: string;
+  onYearFilterChange?: (year: string) => void;
   onRefreshOverview: () => Promise<void>;
   onViewStudent: (stu: AdmissionApplicationRecord) => void;
   onEditStudent: (stu: AdmissionApplicationRecord) => void;
@@ -218,6 +232,13 @@ export function SisArchiveAndHistoryTab({
       canWrite={admissionsData.permissions.canWrite}
       canVerify={admissionsData.permissions.canVerify}
       canExport={admissionsData.permissions.canExport}
+      hideActionBar={hideActionBar}
+      directAdmitOpen={directAdmitOpen}
+      onDirectAdmitOpenChange={onDirectAdmitOpenChange}
+      importOpen={importOpen}
+      onImportOpenChange={onImportOpenChange}
+      yearFilter={yearFilter}
+      onYearFilterChange={onYearFilterChange}
       onRefreshOverview={onRefreshOverview}
       onViewStudent={onViewStudent}
       onEditStudent={onEditStudent}
