@@ -309,24 +309,59 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     });
     expect(screen.getByText("18 / 250")).toBeInTheDocument();
 
-    // Step 2: Sections (starts with A & B; clicking Add Section adds C)
+    // Step 2: Sections (4 KPI cards, table, Auto Create, + Add Section, summary strip)
     fireEvent.click(screen.getByRole("button", { name: /Next/i }));
     expect(screen.getByRole("heading", { name: "Sections", level: 2 })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Add Section" }));
-    expect(screen.getByText("Section #3 Name *")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Add Sections" })).toBeInTheDocument();
+    expect(screen.getAllByText("120").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByDisplayValue("VI-A")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("VI-C")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Previous/i })).toBeInTheDocument();
 
-    // Step 3: Class Teacher
+    // Test Auto Create (A, B, C...) preset and + Add Section
+    fireEvent.click(screen.getByRole("button", { name: /Auto Create/i }));
+    fireEvent.click(screen.getByRole("button", { name: /2 \(A–B\)/i }));
+    expect(screen.queryByDisplayValue("VI-C")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add Section" }));
+    expect(screen.getByDisplayValue("VI-C")).toBeInTheDocument();
+    expect(screen.getByLabelText("Section #3 Name *")).toBeInTheDocument();
+
+    // Step 3: Class Teacher (Main Class Teacher + Section Teacher table + View Profile preview)
     fireEvent.click(screen.getByRole("button", { name: /Next/i }));
     expect(screen.getByRole("heading", { name: "Class Teacher", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Class Teacher (Main)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Section Teacher (Optional)" })).toBeInTheDocument();
+    expect(screen.getByText("VI-A")).toBeInTheDocument();
+    expect(screen.getByText("VI-C")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Main class teacher"), {
+      target: { value: "Priya Nair" },
+    });
+    fireEvent.change(screen.getByLabelText("Class teacher for Section A"), {
+      target: { value: "__CUSTOM__" },
+    });
     fireEvent.change(screen.getByLabelText("Class teacher for Section A"), {
       target: { value: "Ananya Das" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "View profile for Section A teacher" }));
+    expect(screen.getByRole("region", { name: "Teacher profile preview" })).toHaveTextContent(
+      "Ananya Das",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close teacher preview" }));
 
-    // Step 4: Review & Create
+    // Step 4: Review & Create (Class Details card, Sections table, Teacher Assignment card, Edit jump)
     fireEvent.click(screen.getByRole("button", { name: /Next/i }));
     expect(screen.getByRole("heading", { name: "Review & Create", level: 2 })).toBeInTheDocument();
-    expect(screen.getByText("Class VI (CL06)")).toBeInTheDocument();
-    expect(screen.getByText(/English · Special/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Class Details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sections (3)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Teacher Assignment" })).toBeInTheDocument();
+    expect(screen.getByText("CL06")).toBeInTheDocument();
+    expect(screen.getByText("Priya Nair")).toBeInTheDocument();
+    expect(screen.getByText("Ananya Das")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit teacher assignment" }));
+    expect(screen.getByRole("heading", { name: "Class Teacher", level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByRole("heading", { name: "Review & Create", level: 2 })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Create Class" }));
     await waitFor(() => {
@@ -354,6 +389,19 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
       name: "A",
       classTeacherName: "Ananya Das",
     });
+
+    // Celebration Confirmation Screen
+    expect(
+      screen.getByRole("heading", { name: "Class Created Successfully!" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/has been created with 3 sections and a total capacity of 120 students\./i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Another Class" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create Timetable" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to Academics" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View Classes" }));
+    expect(screen.queryByRole("heading", { name: "Class Created Successfully!" })).not.toBeInTheDocument();
   });
 
   it("supports dark mode classes across cards and controls", () => {
