@@ -373,7 +373,7 @@ export function AcademicTeacherAssignmentsPanel({
   const handleSaveSectionTeacher = async (sectionId: string, label: string) => {
     await onMutate(
       {
-        action: "ASSIGN_SECTION_TEACHER",
+        action: "UPDATE_SECTION",
         sectionId,
         classTeacherName: teacherInput.trim() || null,
       },
