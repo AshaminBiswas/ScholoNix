@@ -32,6 +32,7 @@ import type {
   AcademicSectionNode,
   AcademicWorkspaceSnapshot,
 } from "@/modules/academics/types";
+import { AddClassWizard } from "./add-class-wizard";
 
 type ClassesViewMode = "classes" | "sections" | "matrix";
 
@@ -41,7 +42,10 @@ interface AcademicClassesSectionsPanelProps {
   busy: boolean;
   initialViewMode?: ClassesViewMode;
   defaultAddClassOpen?: boolean;
-  onMutate: (payload: Record<string, unknown>, okMsg: string) => Promise<void>;
+  onMutate: (
+    payload: Record<string, unknown>,
+    okMsg: string,
+  ) => Promise<AcademicWorkspaceSnapshot | void>;
   onNavigateSection: (sec: AcademicNavSection) => void;
 }
 
@@ -90,9 +94,6 @@ export function AcademicClassesSectionsPanel({
 
   // Forms / Drawers / Modals
   const [addClassOpen, setAddClassOpen] = useState(defaultAddClassOpen);
-  const [newClassName, setNewClassName] = useState("");
-  const [newClassDept, setNewClassDept] = useState("General");
-  const [newClassSectionsCsv, setNewClassSectionsCsv] = useState("A, B");
 
   const [addSectionOpen, setAddSectionOpen] = useState(false);
   const [addSectionClassId, setAddSectionClassId] = useState<string>(
@@ -267,31 +268,6 @@ export function AcademicClassesSectionsPanel({
     } else {
       setSelectedRowIds((prev) => Array.from(new Set([...prev, ...ids])));
     }
-  };
-
-  const handleCreateClass = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanName = newClassName.trim();
-    if (!cleanName) return;
-    const defaultSections = newClassSectionsCsv
-      .split(",")
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean)
-      .slice(0, 15);
-
-    await onMutate(
-      {
-        action: "CREATE_CLASS",
-        academicYear: snapshot.activeAcademicYear,
-        name: cleanName,
-        department: newClassDept.trim() || "General",
-        displayOrder: snapshot.classes.length + 1,
-        defaultSections: defaultSections.length > 0 ? defaultSections : ["A"],
-      },
-      `Class "${cleanName}" created with ${defaultSections.length || 1} section(s).`,
-    );
-    setNewClassName("");
-    setAddClassOpen(false);
   };
 
   const handleCreateSection = async (e: React.FormEvent) => {
@@ -901,6 +877,24 @@ export function AcademicClassesSectionsPanel({
     );
   };
 
+  if (addClassOpen && canWrite) {
+    return (
+      <AddClassWizard
+        embedded
+        snapshot={snapshot}
+        onCancel={() => setAddClassOpen(false)}
+        onNavigateSection={onNavigateSection}
+        onMutate={onMutate}
+        onCreated={(updatedSnap) => {
+          const newest = updatedSnap.classes[updatedSnap.classes.length - 1];
+          if (newest) setSelectedClassId(newest.id);
+          setAddClassOpen(false);
+          setViewMode("classes");
+        }}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       {/* Row 1: 5 Interactive KPI Stat Cards */}
@@ -1221,81 +1215,6 @@ export function AcademicClassesSectionsPanel({
               type="button"
               aria-label="Cancel add section"
               onClick={() => setAddSectionOpen(false)}
-              className="rounded-[10px] border border-[#CBD5E1] bg-white p-2 text-[#475569] hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Expandable Add Class Form */}
-      {addClassOpen && canWrite && (
-        <form
-          onSubmit={handleCreateClass}
-          className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF]/95 p-4 shadow-xs dark:border-[#4C2C96] dark:bg-[#1D1538]/95"
-        >
-          <div className="sm:col-span-4">
-            <label
-              htmlFor="classes-new-name"
-              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
-            >
-              Class Name *
-            </label>
-            <input
-              id="classes-new-name"
-              type="text"
-              required
-              placeholder="e.g., Class XI"
-              value={newClassName}
-              onChange={(e) => setNewClassName(e.target.value)}
-              className={INPUT_CLS}
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <label
-              htmlFor="classes-new-dept"
-              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
-            >
-              Department
-            </label>
-            <input
-              id="classes-new-dept"
-              type="text"
-              placeholder="General / Primary / Senior"
-              value={newClassDept}
-              onChange={(e) => setNewClassDept(e.target.value)}
-              className={INPUT_CLS}
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <label
-              htmlFor="classes-new-sections"
-              className="block text-[11px] font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
-            >
-              Initial Sections (comma separated)
-            </label>
-            <input
-              id="classes-new-sections"
-              type="text"
-              placeholder="A, B, C"
-              value={newClassSectionsCsv}
-              onChange={(e) => setNewClassSectionsCsv(e.target.value)}
-              className={INPUT_CLS}
-            />
-          </div>
-          <div className="sm:col-span-2 flex items-end gap-2">
-            <button
-              type="submit"
-              disabled={busy || !newClassName.trim()}
-              className="flex-1 rounded-[10px] bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
-            >
-              Create
-            </button>
-            <button
-              type="button"
-              aria-label="Cancel add class"
-              onClick={() => setAddClassOpen(false)}
               className="rounded-[10px] border border-[#CBD5E1] bg-white p-2 text-[#475569] hover:text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />

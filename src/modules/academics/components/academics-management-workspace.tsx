@@ -180,7 +180,10 @@ export function AcademicsManagementWorkspace({
     }
   };
 
-  const runMutation = async (payload: Record<string, unknown>, okMsg: string) => {
+  const runMutationWithSnapshot = async (
+    payload: Record<string, unknown>,
+    okMsg: string,
+  ): Promise<AcademicWorkspaceSnapshot | undefined> => {
     setBusy(true);
     try {
       const res = await fetch(apiBase, {
@@ -194,11 +197,17 @@ export function AcademicsManagementWorkspace({
       }
       setSnapshot(json.snapshot);
       notify("ok", okMsg);
+      return json.snapshot as AcademicWorkspaceSnapshot;
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Action failed.");
+      return undefined;
     } finally {
       setBusy(false);
     }
+  };
+
+  const runMutation = async (payload: Record<string, unknown>, okMsg: string) => {
+    await runMutationWithSnapshot(payload, okMsg);
   };
 
   const switchSection = (next: AcademicNavSection) => {
@@ -374,7 +383,7 @@ export function AcademicsManagementWorkspace({
           busy={busy}
           initialViewMode={section === "sections" ? "sections" : "classes"}
           defaultAddClassOpen={showAddClassForm}
-          onMutate={runMutation}
+          onMutate={runMutationWithSnapshot}
           onNavigateSection={switchSection}
         />
       )}

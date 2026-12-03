@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AcademicsManagementWorkspace } from "@/modules/academics/components/academics-management-workspace";
 import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
 
 const mockAcademicSnapshot: AcademicWorkspaceSnapshot = {
   schoolId: "school-1",
@@ -128,6 +135,7 @@ const mockAcademicSnapshot: AcademicWorkspaceSnapshot = {
 describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     document.documentElement.classList.remove("dark");
   });
 
@@ -230,6 +238,122 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     expect(screen.getByRole("switch", { name: "Set as Current Academic Year" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Promotion Rules" }));
     expect(screen.getByText(/Student Promotion & Session Rollover Rules/i)).toBeInTheDocument();
+  });
+
+  it("opens the 4-step Add Class wizard and creates a class with custom sections", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (!init?.method || init.method === "GET") {
+        return {
+          ok: true,
+          json: async () => ({ success: true, events: [], snapshot: mockAcademicSnapshot }),
+        } as unknown as Response;
+      }
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "CREATE_CLASS") {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            snapshot: {
+              ...mockAcademicSnapshot,
+              classes: [
+                ...mockAcademicSnapshot.classes,
+                {
+                  id: "cls-new",
+                  schoolId: "school-1",
+                  academicYear: "2026-2027",
+                  name: "Class VI",
+                  code: "CL06",
+                  department: "English · Special",
+                  displayOrder: 2,
+                  status: "ACTIVE",
+                  sections: [],
+                },
+              ],
+            },
+          }),
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ success: true, snapshot: mockAcademicSnapshot }),
+      } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AcademicsManagementWorkspace
+        initialSnapshot={mockAcademicSnapshot}
+        permissions={{ canWrite: true, canManageSettings: true }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Classes & Sections/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Class" }));
+
+    expect(screen.getByRole("heading", { name: "Add Class", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Back to Classes & Sections/i })).toBeInTheDocument();
+
+    // Validation requires class name & medium before advancing
+    fireEvent.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/select or enter a class name/i);
+
+    fireEvent.change(screen.getByLabelText(/Class Name/i), { target: { value: "Class VI" } });
+    fireEvent.change(screen.getByLabelText(/Class Code/i), { target: { value: "cl06" } });
+    fireEvent.change(screen.getByLabelText(/Medium of Instruction/i), {
+      target: { value: "English" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: /Special/i }));
+    fireEvent.change(screen.getByLabelText(/Description/i), {
+      target: { value: "Science stem group" },
+    });
+    expect(screen.getByText("18 / 250")).toBeInTheDocument();
+
+    // Step 2: Sections (starts with A & B; clicking Add Section adds C)
+    fireEvent.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByRole("heading", { name: "Sections", level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add Section" }));
+    expect(screen.getByText("Section #3 Name *")).toBeInTheDocument();
+
+    // Step 3: Class Teacher
+    fireEvent.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByRole("heading", { name: "Class Teacher", level: 2 })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Class teacher for Section A"), {
+      target: { value: "Ananya Das" },
+    });
+
+    // Step 4: Review & Create
+    fireEvent.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByRole("heading", { name: "Review & Create", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Class VI (CL06)")).toBeInTheDocument();
+    expect(screen.getByText(/English · Special/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Class" }));
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(4);
+    });
+    const postCalls = fetchMock.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+    );
+    const firstBody = JSON.parse(String(postCalls[0]?.[1]?.body));
+    expect(firstBody).toMatchObject({
+      action: "CREATE_CLASS",
+      name: "Class VI",
+      code: "CL06",
+      department: "English · Special",
+      status: "ACTIVE",
+      defaultSections: [],
+    });
+    const secondBody = JSON.parse(String(postCalls[1]?.[1]?.body));
+    expect(secondBody).toMatchObject({
+      action: "CREATE_SECTION",
+      classId: "cls-new",
+      name: "A",
+      classTeacherName: "Ananya Das",
+    });
   });
 
   it("supports dark mode classes across cards and controls", () => {

@@ -24,6 +24,7 @@ export const createAcademicClassSchema = z.object({
   code: OPT_TEXT(30),
   department: z.string().trim().max(60).default("General"),
   displayOrder: z.number().int().min(1).max(200).default(1),
+  status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
   defaultSections: z.array(z.string().trim().min(1).max(20)).max(15).optional(),
 });
 

@@ -643,7 +643,7 @@ class AcademicsRepository extends BaseTenantRepository {
                   code: input.code || null,
                   department: input.department || "General",
                   displayOrder: input.displayOrder,
-                  status: "ACTIVE",
+                  status: input.status ?? "ACTIVE",
                 },
               });
               for (const secName of input.defaultSections ?? ["A", "B"]) {
@@ -942,7 +942,7 @@ class AcademicsRepository extends BaseTenantRepository {
           code: input.code || null,
           department: input.department || "General",
           displayOrder: input.displayOrder,
-          status: "ACTIVE",
+          status: input.status ?? "ACTIVE",
         });
         for (const secName of input.defaultSections ?? ["A", "B"]) {
           mem.sections.push({
