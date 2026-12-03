@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeftRight,
@@ -10,12 +10,12 @@ import {
   CalendarRange,
   ChevronDown,
   ChevronRight,
-  Clock,
   ExternalLink,
   Folder,
   FolderOpen,
   FolderTree,
   GraduationCap,
+  Home,
   Info,
   Layers,
   LayoutGrid,
@@ -33,22 +33,24 @@ import {
   Users,
   X,
 } from "lucide-react";
-import {
-  STUDENT_CARD_SURFACE,
-  StudentKpiCard,
-} from "@/modules/students/components/student-charts-and-cards";
+import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import type {
   AcademicNavSection,
   AcademicWorkspaceSnapshot,
 } from "@/modules/academics/types";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
-import { AcademicPlanMicroStrip } from "./academic-plan-micro-strip";
-import {
-  AcademicSubjectGroupsPanel,
-  AcademicTermsPanel,
-} from "./academic-terms-subject-groups";
+import type { CalendarEventType, SchoolCalendarEventRecord } from "@/modules/attendance/types";
+import { AcademicTermsPanel } from "./academic-terms-subject-groups";
 import { AcademicTimetablePanel } from "./academic-timetable-panel";
 import { AcademicCalendarEventsPanel } from "./academic-calendar-events-panel";
+import {
+  AcademicsOverviewDashboard,
+  type AcademicQuickActionKey,
+} from "./academics-overview-dashboard";
+import {
+  AcademicSubjectsGroupsHub,
+  AcademicTeacherAssignmentsPanel,
+} from "./academic-subjects-assignments-panels";
 
 const CONTROL_INPUT =
   "rounded-[12px] border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#663CF6] focus:outline-none focus:ring-2 focus:ring-[#663CF6]/20 dark:border-[#313761] dark:bg-[#10142C] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA] dark:focus:border-[#8B5CF6]";
@@ -75,9 +77,8 @@ export function AcademicsManagementWorkspace({
   mode = "school",
   schoolId,
   initialSnapshot,
-  initialSection = "explorer",
+  initialSection = "overview",
   permissions,
-  entitlements,
   onNavigateSection,
 }: {
   mode?: "school" | "platform";
@@ -97,6 +98,39 @@ export function AcademicsManagementWorkspace({
       : "/api/school/academics";
   const [snapshot, setSnapshot] = useState<AcademicWorkspaceSnapshot>(initialSnapshot);
   const [section, setSection] = useState<AcademicNavSection>(initialSection);
+  const [calendarEvents, setCalendarEvents] = useState<SchoolCalendarEventRecord[]>([]);
+  const [loadingCalendarEvents, setLoadingCalendarEvents] = useState(mode === "school");
+  const [calendarDefaultEventType, setCalendarDefaultEventType] =
+    useState<CalendarEventType>("ACADEMIC");
+  const [quickOpenSubjectAdd, setQuickOpenSubjectAdd] = useState(false);
+
+  useEffect(() => {
+    setSection(initialSection);
+  }, [initialSection]);
+
+  useEffect(() => {
+    if (mode !== "school") {
+      setLoadingCalendarEvents(false);
+      return;
+    }
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/school/attendance/calendar");
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.events)) {
+          setCalendarEvents(data.events as SchoolCalendarEventRecord[]);
+        }
+      } catch {
+        // Ignore network error when offline/unit tests stub global fetch
+      } finally {
+        if (active) setLoadingCalendarEvents(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [mode]);
 
   // Tree Explorer selection state
   const [selectedClassId, setSelectedClassId] = useState<string>(
@@ -335,6 +369,51 @@ export function AcademicsManagementWorkspace({
     onNavigateSection?.(next);
   };
 
+  const handleQuickAction = (action: AcademicQuickActionKey) => {
+    switch (action) {
+      case "new-year":
+        setShowAddSessionForm(true);
+        switchSection("years");
+        break;
+      case "add-class":
+        setShowAddClassForm(true);
+        switchSection("classes");
+        break;
+      case "add-subject":
+        setQuickOpenSubjectAdd(true);
+        switchSection("subjects");
+        break;
+      case "assign-teacher":
+        switchSection("assignments");
+        break;
+      case "create-timetable":
+        switchSection("timetable");
+        break;
+      case "add-holiday":
+        setCalendarDefaultEventType("HOLIDAY");
+        switchSection("calendar");
+        break;
+      case "create-event":
+      case "manage-visibility":
+        setCalendarDefaultEventType("ACADEMIC");
+        switchSection("events");
+        break;
+    }
+  };
+
+  const SECTION_BREADCRUMB_LABELS: Record<AcademicNavSection, string> = {
+    overview: "Overview",
+    explorer: "Class Tree",
+    years: "Academic Year & Terms",
+    classes: "Classes & Sections",
+    subjects: "Subjects & Groups",
+    assignments: "Teacher Assignments",
+    sections: "Sections & Teachers",
+    timetable: "Timetable",
+    calendar: "Academic Calendar",
+    events: "School Events",
+  };
+
   const renderClassesSidebar = (onInspectClass?: () => void) => (
     <div className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}>
       <div className="flex items-center justify-between gap-2">
@@ -529,7 +608,7 @@ export function AcademicsManagementWorkspace({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {toast && (
         <div
           className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${
@@ -542,190 +621,162 @@ export function AcademicsManagementWorkspace({
         </div>
       )}
 
-      {/* Hero Header Banner + Breadcrumb Tree Path */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(24,18,77,0.06)] dark:border-[#2C3159]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(3,5,18,0.45)]">
-        <div
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#C7B8FF]/30 blur-3xl dark:bg-[#663CF6]/20"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <nav
-              aria-label="Academic hierarchy breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5E6288] dark:text-[#9DA6CC]"
-            >
-              <span>Academics</span>
-              <ChevronRight className="h-3 w-3 shrink-0" />
-              <span className="font-bold text-[#663CF6] dark:text-[#C4B5FD]">
-                {activeClass?.name ?? "Classes & Subjects"}
+      {/* Breadcrumb & Compact Academics Header Row */}
+      <div className="space-y-2.5">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1 text-[11px] font-medium text-[#76799C] dark:text-[#9DA6CC]"
+        >
+          <Link
+            href={`/${encodeURIComponent(snapshot.schoolSlug)}`}
+            className="inline-flex items-center gap-1 hover:text-[#663CF6] dark:hover:text-[#C4B5FD]"
+          >
+            <Home className="h-3 w-3" aria-hidden="true" />
+            <span>Home</span>
+          </Link>
+          <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+          {section === "overview" ? (
+            <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">Academics</span>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => switchSection("overview")}
+                className="hover:text-[#663CF6] cursor-pointer dark:hover:text-[#C4B5FD]"
+              >
+                Academics
+              </button>
+              <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+              <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                {SECTION_BREADCRUMB_LABELS[section]}
               </span>
-              {activeSection && (
-                <>
-                  <ChevronRight className="h-3 w-3 shrink-0" />
-                  <span>Section {activeSection.name}</span>
-                </>
-              )}
-              {activeStudent && (
-                <>
-                  <ChevronRight className="h-3 w-3 shrink-0" />
-                  <span>{activeStudent.studentName}</span>
-                  <ChevronRight className="h-3 w-3 shrink-0" />
-                  <span>Parents ({activeStudent.guardians.length})</span>
-                </>
-              )}
-            </nav>
-            <h1 className="mt-1.5 text-xl sm:text-[26px] font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-              Academics &amp; Curriculum Tree
-            </h1>
-            <p className="mt-1 text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
-              Navigate Classes &amp; Subjects &rarr; Sections &rarr; Students &rarr; Parents &amp; Guardians in one unified hierarchy.
-            </p>
+            </>
+          )}
+        </nav>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DDD6FE] bg-[#EDE7FF] text-[#663CF6] dark:border-[#3B2E73] dark:bg-[#221A46] dark:text-[#C4B5FD]">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                Academics
+              </h1>
+              <p className="text-xs font-medium text-[#4D5072] dark:text-[#9DA6CC]">
+                Manage academic year, classes, subjects, teacher assignments, timetable, calendar and school events.
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            {/* Decorative Academic Cap & Books Illustration */}
-            <svg
-              viewBox="0 0 120 84"
-              className="hidden md:block h-16 w-24 shrink-0 select-none opacity-85 dark:opacity-75"
-              fill="none"
+          <div className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto rounded-xl border border-[#D6DBF0]/90 bg-white/95 px-3 py-1.5 shadow-2xs dark:border-[#343B6B] dark:bg-[#141731]/95">
+            <Calendar
+              className="h-3.5 w-3.5 text-[#663CF6] dark:text-[#A78BFA] shrink-0"
               aria-hidden="true"
+            />
+            <label
+              htmlFor="academic-year-select"
+              className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] whitespace-nowrap"
             >
-              <defs>
-                <linearGradient id="acadCapGrad" x1="18" y1="8" x2="104" y2="48" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#663CF6" stopOpacity="0.32" />
-                </linearGradient>
-                <linearGradient id="acadBookTop" x1="20" y1="42" x2="96" y2="62" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#DDD6FE" stopOpacity="0.85" />
-                </linearGradient>
-                <linearGradient id="acadBookBot" x1="16" y1="56" x2="94" y2="78" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#EDE7FF" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#C4B5FD" stopOpacity="0.65" />
-                </linearGradient>
-              </defs>
-              {/* Bottom Book */}
-              <rect x="20" y="55" width="70" height="16" rx="5" fill="url(#acadBookBot)" stroke="#A78BFA" strokeOpacity="0.35" />
-              <line x1="28" y1="63" x2="78" y2="63" stroke="#7C3AED" strokeOpacity="0.25" strokeWidth="2" strokeLinecap="round" />
-              {/* Top Book */}
-              <rect x="26" y="42" width="66" height="15" rx="5" fill="url(#acadBookTop)" stroke="#A78BFA" strokeOpacity="0.4" />
-              <line x1="34" y1="49" x2="80" y2="49" stroke="#7C3AED" strokeOpacity="0.25" strokeWidth="2" strokeLinecap="round" />
-              {/* Graduation Cap Crown */}
-              <path d="M40 24V34C40 38.4 49 42 60 42C71 42 80 38.4 80 34V24H40Z" fill="#7C5CFC" fillOpacity="0.38" />
-              {/* Graduation Cap Mortarboard */}
-              <path d="M60 8L102 22L60 36L18 22L60 8Z" fill="url(#acadCapGrad)" stroke="#663CF6" strokeOpacity="0.35" />
-              {/* Tassel */}
-              <path d="M90 26V40" stroke="#7C3AED" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="90" cy="42" r="3" fill="#7C3AED" fillOpacity="0.6" />
-            </svg>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D6DBF0]/90 bg-white/95 px-3.5 py-2 shadow-xs dark:border-[#343B6B] dark:bg-[#141731]/95">
-              <label
-                htmlFor="academic-year-select"
-                className="text-[11px] font-bold text-[#4D5072] dark:text-[#9DA6CC] whitespace-nowrap"
-              >
-                Academic Year:
-              </label>
-              <Calendar className="h-3.5 w-3.5 text-[#4D5072] dark:text-[#9DA6CC] shrink-0" aria-hidden="true" />
-              <select
-                id="academic-year-select"
-                aria-label="Select academic year"
-                value={snapshot.activeAcademicYear}
-                onChange={(e) => handleSessionChange(e.target.value)}
-                className="bg-transparent pr-1 text-xs font-extrabold text-[#08093B] focus:outline-none cursor-pointer dark:bg-[#141731] dark:text-[#F3F5FF]"
-              >
-                {snapshot.sessions.map((s) => (
-                  <option key={s.id} value={s.name}>
-                    {s.name} {s.isCurrent ? "(Current)" : ""}
-                  </option>
-                ))}
-              </select>
-              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#663CF6] dark:text-[#A78BFA]" />}
-            </div>
+              Academic Year:
+            </label>
+            <select
+              id="academic-year-select"
+              aria-label="Select academic year"
+              value={snapshot.activeAcademicYear}
+              onChange={(e) => handleSessionChange(e.target.value)}
+              className="bg-transparent pr-1 text-xs font-extrabold text-[#08093B] focus:outline-none cursor-pointer dark:bg-[#141731] dark:text-[#F3F5FF]"
+            >
+              {snapshot.sessions.map((s) => (
+                <option key={s.id} value={s.name}>
+                  {s.name}
+                  {s.isCurrent ? " (Current)" : ""}
+                </option>
+              ))}
+            </select>
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#663CF6] dark:text-[#A78BFA]" />}
           </div>
         </div>
       </div>
 
-      {/* Plan-Aware Academic Structure Micro-Strip */}
-      <AcademicPlanMicroStrip
-        snapshot={snapshot}
-        activeSection={section}
-        entitlements={entitlements}
-        onSelectSection={switchSection}
-      />
+      {/* Section Navigation Pills (shown on sub-sections for 0ms cross-navigation) */}
+      {section !== "overview" && (
+        <div
+          className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#DFE3F5] bg-white/95 p-1.5 shadow-2xs dark:border-[#272B4D] dark:bg-[#141731]/95"
+          role="tablist"
+          aria-label="Academics workspace sections"
+        >
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "years", label: "Academic Year & Terms" },
+              { id: "classes", label: "Classes & Sections" },
+              { id: "subjects", label: "Subjects & Groups" },
+              { id: "assignments", label: "Teacher Assignments" },
+              { id: "timetable", label: "Timetable" },
+              { id: "calendar", label: "Academic Calendar" },
+              { id: "events", label: "School Events" },
+            ] as const
+          ).map((tab) => {
+            const active =
+              section === tab.id ||
+              (tab.id === "classes" && (section === "explorer" || section === "sections"));
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => switchSection(tab.id)}
+                className={`rounded-[10px] px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-xs"
+                    : "text-[#4D5072] hover:bg-[#F5F7FD] hover:text-[#08093B] dark:text-[#9DA6CC] dark:hover:bg-[#1B2042] dark:hover:text-[#F3F5FF]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <StudentKpiCard
-          label="Classes"
-          value={snapshot.kpis.totalClasses}
-          icon={<GraduationCap className="h-5 w-5" />}
-          tone="violet"
-          subtitle={snapshot.activeAcademicYear}
+      {/* TAB 0: ACADEMICS OVERVIEW DASHBOARD */}
+      {section === "overview" && (
+        <AcademicsOverviewDashboard
+          snapshot={snapshot}
+          events={calendarEvents}
+          loadingEvents={loadingCalendarEvents}
+          onNavigateSection={switchSection}
+          onQuickAction={handleQuickAction}
         />
-        <StudentKpiCard
-          label="Subjects"
-          value={snapshot.kpis.totalSubjects}
-          icon={<BookOpen className="h-5 w-5" />}
-          tone="sky"
-          subtitle="Active curriculum"
-        />
-        <StudentKpiCard
-          label="Sections"
-          value={snapshot.kpis.totalSections}
-          icon={<Layers className="h-5 w-5" />}
-          tone="amber"
-          subtitle="Class divisions"
-        />
-        <StudentKpiCard
-          label="Students"
-          value={snapshot.kpis.totalStudents}
-          icon={<Users className="h-5 w-5" />}
-          tone="emerald"
-          subtitle="Enrolled in session"
-        />
-        <StudentKpiCard
-          label="Parents Linked"
-          value={snapshot.kpis.totalLinkedGuardians}
-          icon={<UserCheck className="h-5 w-5" />}
-          tone="pink"
-          subtitle="Canonical guardians"
-        />
-      </div>
+      )}
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Academics workspace sections">
-        {(
-          [
-            { id: "explorer", label: "Academic Explorer (Tree)", icon: FolderTree },
-            { id: "classes", label: "Classes & Subjects", icon: BookOpen },
-            { id: "sections", label: "Sections & Teachers", icon: Layers },
-            { id: "years", label: "Academic Years & Terms", icon: Calendar },
-            { id: "timetable", label: "Timetable", icon: Clock },
-            { id: "calendar", label: "Calendar & Events", icon: CalendarRange },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = section === tab.id;
-          return (
+      {/* Sub-mode switcher for Classes & Sections */}
+      {(section === "classes" || section === "sections" || section === "explorer") && (
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { id: "classes", label: "Classes Overview" },
+              { id: "sections", label: "Sections & Rooms" },
+              { id: "explorer", label: "Academic Structure Tree" },
+            ] as const
+          ).map((modeBtn) => (
             <button
-              key={tab.id}
+              key={modeBtn.id}
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => switchSection(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold transition cursor-pointer ${
-                active
-                  ? "bg-gradient-to-r from-[#663CF6] to-[#7C5CFC] text-white shadow-[0_6px_18px_rgba(102,60,246,0.28)]"
-                  : "border border-[#D6DBF0]/90 bg-white/95 text-[#1B1D45] shadow-xs hover:border-[#7C3AED] hover:text-[#663CF6] dark:border-[#2C3159] dark:bg-[#141731]/95 dark:text-[#DCE1F9] dark:hover:border-[#8B5CF6] dark:hover:text-[#C4B5FD]"
+              onClick={() => switchSection(modeBtn.id)}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                section === modeBtn.id
+                  ? "border-[#663CF6] bg-[#EDE7FF] text-[#5B35F5] dark:border-[#8B5CF6] dark:bg-[#251D4A] dark:text-[#CBB8FF]"
+                  : "border-[#DFE3F5] bg-white text-[#4D5072] hover:border-[#663CF6] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9DA6CC]"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
+              {modeBtn.label}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* TAB 1: INTERACTIVE TREE EXPLORER (2-Panel Master-Detail Bento) */}
       {section === "explorer" && (
@@ -1350,7 +1401,6 @@ export function AcademicsManagementWorkspace({
 
       {/* TAB 2: CLASSES & SUBJECTS MANAGEMENT (2-Panel Master-Detail) */}
       {section === "classes" && (
-        <>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Left Panel: Classes List + Add Class */}
           {renderClassesSidebar(() => setClassesSubTab("details"))}
@@ -1981,18 +2031,6 @@ export function AcademicsManagementWorkspace({
             )}
           </div>
         </div>
-        <div className="mt-5">
-          <AcademicSubjectGroupsPanel
-            academicYear={snapshot.activeAcademicYear}
-            subjects={snapshot.subjects}
-            classes={snapshot.classes}
-            subjectGroups={snapshot.subjectGroups ?? []}
-            canWrite={permissions.canWrite}
-            busy={busy}
-            onMutate={runMutation}
-          />
-        </div>
-      </>
       )}
 
       {/* TAB 3: SECTIONS & TEACHERS (2-Panel Master-Detail) */}
@@ -3241,7 +3279,28 @@ export function AcademicsManagementWorkspace({
         </>
       )}
 
-      {/* TAB 5: BASIC TIMETABLE CREATION & PUBLICATION */}
+      {/* TAB 5: SUBJECTS & GROUPS */}
+      {section === "subjects" && (
+        <AcademicSubjectsGroupsHub
+          snapshot={snapshot}
+          canWrite={permissions.canWrite}
+          busy={busy}
+          defaultAddOpen={quickOpenSubjectAdd}
+          onMutate={runMutation}
+        />
+      )}
+
+      {/* TAB 6: TEACHER ASSIGNMENTS */}
+      {section === "assignments" && (
+        <AcademicTeacherAssignmentsPanel
+          snapshot={snapshot}
+          canWrite={permissions.canWrite}
+          busy={busy}
+          onMutate={runMutation}
+        />
+      )}
+
+      {/* TAB 7: BASIC TIMETABLE CREATION & PUBLICATION */}
       {section === "timetable" && (
         <AcademicTimetablePanel
           snapshot={snapshot}
@@ -3252,13 +3311,34 @@ export function AcademicsManagementWorkspace({
         />
       )}
 
-      {/* TAB 6: ACADEMIC CALENDAR, WORKING DAYS & ROLE-SCOPED EVENTS */}
+      {/* TAB 8: ACADEMIC CALENDAR, WORKING DAYS & HOLIDAYS */}
       {section === "calendar" && (
         <AcademicCalendarEventsPanel
           snapshot={snapshot}
           canManageSettings={permissions.canManageSettings}
           canWrite={permissions.canWrite}
           busy={busy}
+          sharedEvents={calendarEvents}
+          sharedLoadingEvents={loadingCalendarEvents}
+          onSharedEventsChange={setCalendarEvents}
+          defaultEventType={calendarDefaultEventType}
+          focusMode="calendar"
+          onMutateStructure={runMutation}
+        />
+      )}
+
+      {/* TAB 9: SCHOOL EVENTS & AUDIENCE VISIBILITY */}
+      {section === "events" && (
+        <AcademicCalendarEventsPanel
+          snapshot={snapshot}
+          canManageSettings={permissions.canManageSettings}
+          canWrite={permissions.canWrite}
+          busy={busy}
+          sharedEvents={calendarEvents}
+          sharedLoadingEvents={loadingCalendarEvents}
+          onSharedEventsChange={setCalendarEvents}
+          defaultEventType={calendarDefaultEventType}
+          focusMode="events"
           onMutateStructure={runMutation}
         />
       )}

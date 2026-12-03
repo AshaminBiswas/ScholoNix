@@ -8,7 +8,8 @@ export async function renderSchoolAcademicsWorkspacePage({
   schoolSlug: string;
   section: AcademicNavSection;
 }) {
-  const subPath = section === "explorer" ? "academics" : `academics/${section}`;
+  const subPath =
+    section === "overview" || section === "explorer" ? "academics" : `academics/${section}`;
   return renderSchoolAcademicsHubPage({
     schoolSlug,
     initialModule: "academics",

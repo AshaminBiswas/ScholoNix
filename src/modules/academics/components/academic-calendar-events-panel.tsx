@@ -37,12 +37,22 @@ export function AcademicCalendarEventsPanel({
   canWrite,
   busy,
   onMutateStructure,
+  sharedEvents,
+  sharedLoadingEvents,
+  onSharedEventsChange,
+  defaultEventType = "ACADEMIC",
+  focusMode = "calendar",
 }: {
   snapshot: AcademicWorkspaceSnapshot;
   canManageSettings: boolean;
   canWrite: boolean;
   busy: boolean;
   onMutateStructure: (payload: Record<string, unknown>, message: string) => Promise<void>;
+  sharedEvents?: SchoolCalendarEventRecord[];
+  sharedLoadingEvents?: boolean;
+  onSharedEventsChange?: React.Dispatch<React.SetStateAction<SchoolCalendarEventRecord[]>>;
+  defaultEventType?: CalendarEventType;
+  focusMode?: "calendar" | "events";
 }) {
   const initialCfg = snapshot.workingDaysConfig ?? DEFAULT_WORKING_DAYS_CONFIG;
   const [workingWeekdays, setWorkingWeekdays] = useState<AcademicWeekdayKey[]>(
@@ -53,8 +63,12 @@ export function AcademicCalendarEventsPanel({
   );
   const [periodsPerDay, setPeriodsPerDay] = useState(initialCfg.periodsPerDay);
 
-  const [events, setEvents] = useState<SchoolCalendarEventRecord[]>([]);
-  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [internalEvents, setInternalEvents] = useState<SchoolCalendarEventRecord[]>([]);
+  const [internalLoadingEvents, setInternalLoadingEvents] = useState(sharedEvents === undefined);
+  const events = sharedEvents ?? internalEvents;
+  const loadingEvents = sharedLoadingEvents ?? internalLoadingEvents;
+  const setEvents = onSharedEventsChange ?? setInternalEvents;
+
   const [eventErr, setEventErr] = useState<string | null>(null);
   const [creatingEvent, setCreatingEvent] = useState(false);
 
@@ -67,7 +81,7 @@ export function AcademicCalendarEventsPanel({
   }, [monthStartIso]);
 
   const [title, setTitle] = useState("");
-  const [eventType, setEventType] = useState<CalendarEventType>("ACADEMIC");
+  const [eventType, setEventType] = useState<CalendarEventType>(defaultEventType);
   const [startDate, setStartDate] = useState(todayIso);
   const [endDate, setEndDate] = useState(todayIso);
   const [isAllDay, setIsAllDay] = useState(false);
@@ -79,24 +93,29 @@ export function AcademicCalendarEventsPanel({
   const [audienceRoles, setAudienceRoles] = useState<CalendarAudienceRole[]>(["ALL"]);
 
   useEffect(() => {
+    setEventType(defaultEventType);
+  }, [defaultEventType]);
+
+  useEffect(() => {
+    if (sharedEvents !== undefined) return;
     let active = true;
     (async () => {
       try {
         const res = await fetch("/api/school/attendance/calendar");
         const data = await res.json();
         if (active && res.ok && Array.isArray(data.events)) {
-          setEvents(data.events as SchoolCalendarEventRecord[]);
+          setInternalEvents(data.events as SchoolCalendarEventRecord[]);
         }
       } catch {
         // Silent fetch failure fallback
       } finally {
-        if (active) setLoadingEvents(false);
+        if (active) setInternalLoadingEvents(false);
       }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [sharedEvents]);
 
   const workingSummary = useMemo(
     () =>
@@ -196,8 +215,9 @@ export function AcademicCalendarEventsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Working Days & Monthly Holiday Summary */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+      {/* Working Days & Monthly Holiday Summary (shown in Academic Calendar view) */}
+      {focusMode === "calendar" && (
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
@@ -324,6 +344,7 @@ export function AcademicCalendarEventsPanel({
           </div>
         </div>
       </div>
+      )}
 
       {/* Create Event + School-Wide Upcoming Dates & Audience Visibility */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">

@@ -39,6 +39,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import {
   ACCORDION_ICONS,
+  ACADEMICS_PEOPLE_ITEMS,
   ACADEMICS_SUB_ITEMS,
   ADMISSIONS_SUB_ITEMS,
   ATTENDANCE_SUB_ITEMS,
@@ -82,6 +83,7 @@ interface SchoolWorkspaceShellProps {
   onSelectAdmissionsTab?: (tab: AdmissionsTab) => void;
   onSelectAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
   onPrefetchAcademicsNav?: (navKey: "academics" | "teachers" | "students" | "parents") => void;
+  onSelectAcademicSection?: (section: AcademicNavSection) => void;
   activeAcademicSection?: AcademicNavSection;
   activeStudentSection?: StudentNavSection;
   activeParentSection?: ParentNavSection;
@@ -126,6 +128,8 @@ export function SchoolWorkspaceShell({
   onSelectAdmissionsTab,
   onSelectAcademicsNav,
   onPrefetchAcademicsNav,
+  onSelectAcademicSection,
+  activeAcademicSection,
   entitlements,
   academicSessionLabel,
   noticeCount = 0,
@@ -440,25 +444,27 @@ export function SchoolWorkspaceShell({
   const renderAcademicsSubLinks = () => (
     <>
       {ACADEMICS_SUB_ITEMS.map((subItem) => {
-        const isSubActive = activeNav === subItem.navKey;
+        const isSubActive =
+          activeNav === "academics" &&
+          (activeAcademicSection === subItem.section ||
+            (subItem.section === "classes" && activeAcademicSection === "explorer"));
         const href = buildSchoolRoute(school.slug, subItem.subPath);
-        const hubNavKey = subItem.hubNavKey;
         return (
           <Link
-            key={subItem.navKey}
+            key={subItem.section}
             href={href}
             prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => {
-              if (inAcademicsHub && hubNavKey && onPrefetchAcademicsNav) {
-                onPrefetchAcademicsNav(hubNavKey);
+              if (inAcademicsHub && onPrefetchAcademicsNav) {
+                onPrefetchAcademicsNav("academics");
               } else {
                 prefetchIfIdle(href, false);
               }
             }}
             onFocus={() => {
-              if (inAcademicsHub && hubNavKey && onPrefetchAcademicsNav) {
-                onPrefetchAcademicsNav(hubNavKey);
+              if (inAcademicsHub && onPrefetchAcademicsNav) {
+                onPrefetchAcademicsNav("academics");
               } else {
                 prefetchIfIdle(href, false);
               }
@@ -468,8 +474,7 @@ export function SchoolWorkspaceShell({
               setActiveFlyout(null);
               if (
                 inAcademicsHub &&
-                hubNavKey &&
-                onSelectAcademicsNav &&
+                onSelectAcademicSection &&
                 !e.metaKey &&
                 !e.ctrlKey &&
                 !e.shiftKey &&
@@ -477,16 +482,24 @@ export function SchoolWorkspaceShell({
                 e.button === 0
               ) {
                 e.preventDefault();
-                onSelectAcademicsNav(hubNavKey);
-              } else if (!inAcademicsHub || !hubNavKey) {
-                setNavigatingNav(subItem.navKey);
+                onSelectAcademicSection(subItem.section);
+              } else {
+                setNavigatingNav("academics");
               }
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
-            {subItem.label}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#663CF6] dark:bg-[#A78BFA]"
+                  : "bg-[#CAD0EB] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}
@@ -1018,55 +1031,159 @@ export function SchoolWorkspaceShell({
               {/* SECTION 3: ACADEMICS & PEOPLE */}
               {renderSectionLabel("Academics & Recognition")}
               <div>
-                <button
-                  id="academics-dropdown-btn"
-                  type="button"
-                  title={isMiniRail ? "Academics" : undefined}
-                  onClick={(e) => {
-                    if (isMiniRail) {
-                      openOrToggleFlyout("academics", e.currentTarget);
-                    } else {
-                      setAcademicsOpen((prev) => !prev);
-                    }
-                  }}
-                  aria-expanded={isMiniRail ? activeFlyout?.key === "academics" : academicsOpen}
-                  aria-controls={isMiniRail ? "rail-flyout-academics" : "academics-submenu"}
-                  className={`flex items-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
-                    isMiniRail
-                      ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 w-full justify-between px-2.5 py-1.5"
-                      : "w-full justify-between px-2.5 py-1.5"
-                  } ${
-                    inAcademicsHub
-                      ? ACTIVE_PILL_CLS
-                      : academicsOpen && !isMiniRail
-                        ? OPEN_GROUP_CLS
-                        : IDLE_PILL_CLS
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
+                {isMiniRail ? (
+                  <button
+                    id="academics-dropdown-btn"
+                    type="button"
+                    title="Academics"
+                    onClick={(e) => openOrToggleFlyout("academics", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "academics"}
+                    aria-controls="rail-flyout-academics"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                      activeNav === "academics" ? ACTIVE_PILL_CLS : IDLE_PILL_CLS
+                    }`}
+                  >
                     {React.createElement(ACCORDION_ICONS.academics, {
                       className: "h-3.5 w-3.5 shrink-0",
                       "aria-hidden": true,
                     })}
-                    <span className={isMiniRail ? "lg:hidden" : ""}>Academics</span>
-                  </span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
-                      isMiniRail ? "lg:hidden" : ""
-                    } ${
-                      academicsOpen
-                        ? `rotate-180 ${inAcademicsHub ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
-                        : `rotate-0 ${inAcademicsHub ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "academics"
+                        ? ACTIVE_PILL_CLS
+                        : academicsOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
                     }`}
-                    aria-hidden="true"
-                  />
-                </button>
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "academics")}
+                      prefetch={false}
+                      onMouseEnter={() => {
+                        if (inAcademicsHub && onPrefetchAcademicsNav) {
+                          onPrefetchAcademicsNav("academics");
+                        } else {
+                          prefetchIfIdle(buildSchoolRoute(school.slug, "academics"), activeNav === "academics");
+                        }
+                      }}
+                      onClick={(e) => {
+                        setMobileSidebarOpen(false);
+                        setAcademicsOpen(true);
+                        if (
+                          inAcademicsHub &&
+                          onSelectAcademicSection &&
+                          !e.metaKey &&
+                          !e.ctrlKey &&
+                          !e.shiftKey &&
+                          !e.altKey &&
+                          e.button === 0
+                        ) {
+                          e.preventDefault();
+                          onSelectAcademicSection("overview");
+                        } else if (activeNav !== "academics") {
+                          setNavigatingNav("academics");
+                        }
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.academics, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Academics</span>
+                    </Link>
+                    <button
+                      id="academics-dropdown-btn"
+                      type="button"
+                      onClick={() => setAcademicsOpen((prev) => !prev)}
+                      aria-expanded={academicsOpen}
+                      aria-controls="academics-submenu"
+                      aria-label="Toggle Academics menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          academicsOpen
+                            ? `rotate-180 ${activeNav === "academics" ? "text-white" : "text-[#663CF6] dark:text-[#A78BFA]"}`
+                            : `rotate-0 ${activeNav === "academics" ? "text-white" : "text-[#76799C] dark:text-[#9DA6CC]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
                 {!isMiniRail && academicsOpen && (
                   <div id="academics-submenu" className={SUBMENU_CONTAINER_CLS}>
                     {renderAcademicsSubLinks()}
                   </div>
                 )}
               </div>
+
+              {ACADEMICS_PEOPLE_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const href = buildSchoolRoute(school.slug, item.subPath);
+                const active = activeNav === item.navKey || navigatingNav === item.navKey;
+                return (
+                  <Link
+                    key={item.navKey}
+                    href={href}
+                    prefetch={false}
+                    title={isMiniRail ? item.label : undefined}
+                    onMouseEnter={() => {
+                      if (inAcademicsHub && onPrefetchAcademicsNav) {
+                        onPrefetchAcademicsNav(item.navKey);
+                      } else {
+                        prefetchIfIdle(href, active);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (inAcademicsHub && onPrefetchAcademicsNav) {
+                        onPrefetchAcademicsNav(item.navKey);
+                      } else {
+                        prefetchIfIdle(href, active);
+                      }
+                    }}
+                    onClick={(e) => {
+                      setMobileSidebarOpen(false);
+                      setActiveFlyout(null);
+                      if (
+                        inAcademicsHub &&
+                        onSelectAcademicsNav &&
+                        !e.metaKey &&
+                        !e.ctrlKey &&
+                        !e.shiftKey &&
+                        !e.altKey &&
+                        e.button === 0
+                      ) {
+                        e.preventDefault();
+                        onSelectAcademicsNav(item.navKey);
+                      } else if (!inAcademicsHub) {
+                        setNavigatingNav(item.navKey);
+                      }
+                    }}
+                    className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#663CF6] ${
+                      isMiniRail
+                        ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 px-2.5 py-1.5 justify-between"
+                        : "justify-between px-2.5 py-1.5"
+                    } ${active ? ACTIVE_PILL_CLS : IDLE_PILL_CLS}`}
+                  >
+                    <div className={`flex items-center ${isMiniRail ? "lg:justify-center gap-2.5" : "gap-2.5 min-w-0"}`}>
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className={`truncate ${isMiniRail ? "lg:hidden" : ""}`}>{item.label}</span>
+                    </div>
+                    {!isMiniRail && (
+                      <ChevronRight
+                        className={`h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                          active ? "text-white" : "text-[#CAD0EB] dark:text-[#4C5582]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
 
               {/* Attendance Expandable Split Row */}
               <div>

@@ -27,7 +27,7 @@ export async function renderSchoolAcademicsHubPage({
   schoolSlug,
   initialModule,
   routeSubPath,
-  academicSection = "explorer",
+  academicSection = "overview",
   teacherSection = "directory",
   teacherId = null,
   studentSection = "dashboard",

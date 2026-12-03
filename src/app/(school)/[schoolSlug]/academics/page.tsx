@@ -10,6 +10,6 @@ export default async function SchoolAcademicsExplorerPage({
   const { schoolSlug } = await params;
   return renderSchoolAcademicsWorkspacePage({
     schoolSlug: decodeURIComponent(schoolSlug),
-    section: "explorer",
+    section: "overview",
   });
 }

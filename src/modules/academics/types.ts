@@ -4,12 +4,16 @@ import type {
 } from "./calendar-utils";
 
 export type AcademicNavSection =
+  | "overview"
   | "explorer"
-  | "classes"
-  | "sections"
   | "years"
+  | "classes"
+  | "subjects"
+  | "assignments"
+  | "sections"
   | "timetable"
-  | "calendar";
+  | "calendar"
+  | "events";
 
 export interface AcademicTermRecord {
   id: string;

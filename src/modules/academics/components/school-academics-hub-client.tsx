@@ -148,7 +148,7 @@ export function SchoolAcademicsHubClient({
 
   const [activeModule, setActiveModule] = useState<AcademicsHubModule>(initialModule);
   const [academicSection, setAcademicSection] = useState<AcademicNavSection>(
-    initialSections?.academicSection ?? academicsData?.initialSection ?? "explorer",
+    initialSections?.academicSection ?? academicsData?.initialSection ?? "overview",
   );
   const [teacherSection, setTeacherSection] = useState<TeacherNavSection>(
     initialSections?.teacherSection ?? teachersData?.initialSection ?? "directory",
@@ -197,7 +197,7 @@ export function SchoolAcademicsHubClient({
     ): string => {
       if (mod === "academics") {
         const sec = overrides?.academicSec ?? academicSection;
-        return sec === "explorer"
+        return sec === "overview" || sec === "explorer"
           ? `/${encodedSlug}/academics`
           : `/${encodedSlug}/academics/${sec}`;
       }
@@ -372,15 +372,18 @@ export function SchoolAcademicsHubClient({
       if (area === "academics") {
         setActiveModule("academics");
         if (
-          sub === "classes" ||
-          sub === "sections" ||
           sub === "years" ||
+          sub === "classes" ||
+          sub === "subjects" ||
+          sub === "assignments" ||
+          sub === "sections" ||
           sub === "timetable" ||
-          sub === "calendar"
+          sub === "calendar" ||
+          sub === "events"
         ) {
           setAcademicSection(sub);
         } else {
-          setAcademicSection("explorer");
+          setAcademicSection("overview");
         }
         void ensureModuleLoaded("academics", true);
       } else if (area === "teachers") {
@@ -451,6 +454,12 @@ export function SchoolAcademicsHubClient({
       activeParentSection={parentSection}
       onSelectAcademicsNav={handleSelectAcademicsNav}
       onPrefetchAcademicsNav={handlePrefetchAcademicsNav}
+      onSelectAcademicSection={(sec) => {
+        setActiveModule("academics");
+        setAcademicSection(sec);
+        syncBrowserUrl(buildModuleUrl("academics", { academicSec: sec }), "push");
+        void ensureModuleLoaded("academics", true);
+      }}
     >
       {/* Keep already-loaded workspaces mounted (CSS hidden) so switching tabs preserves state & renders in 0ms */}
       {academicsLoaded && (

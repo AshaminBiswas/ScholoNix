@@ -131,7 +131,7 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     document.documentElement.classList.remove("dark");
   });
 
-  it("renders redesigned Academic Structure tree and Class Overview bento (Subjects, Sections, Students, Parents)", () => {
+  it("renders redesigned Academics Overview dashboard and navigates cleanly across all 7 Academic sections", () => {
     render(
       <AcademicsManagementWorkspace
         initialSnapshot={mockAcademicSnapshot}
@@ -139,50 +139,43 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
       />,
     );
 
+    // Default Overview Dashboard matching design
+    expect(screen.getByRole("heading", { name: "Academics", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Academic Management" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "School Calendar" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Upcoming Events" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recent Academic Setup" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeInTheDocument();
+    expect(screen.getByText("1 Classes, 1 Sections")).toBeInTheDocument();
+
+    // Open Classes & Sections -> switch to Academic Structure Tree & Sections
+    fireEvent.click(screen.getByRole("button", { name: /Classes & Sections/i }));
+    expect(screen.getByText("English")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Academic Structure Tree" }));
     expect(screen.getByText("Academic Structure")).toBeInTheDocument();
     expect(screen.getByText("Class V Overview")).toBeInTheDocument();
-    expect(screen.getByText("Subjects (1)")).toBeInTheDocument();
-    expect(screen.getByText("Sections (1)")).toBeInTheDocument();
-    expect(screen.getByText(/Students \(Class V - A\)/i)).toBeInTheDocument();
-    expect(screen.getByText("Parents & Guardians")).toBeInTheDocument();
-
     expect(screen.getAllByText("Kabir Demo").length).toBeGreaterThan(0);
     expect(screen.getByText("Vikram Demo")).toBeInTheDocument();
     expect(screen.getByText(/Siblings: Ananya Demo \(Class II\)/i)).toBeInTheDocument();
-
-    // Expand tree node reveals child section
     fireEvent.click(screen.getByRole("button", { name: "Expand Class V" }));
     expect(screen.getAllByText("Section A").length).toBeGreaterThan(1);
-
-    // Inline Add Section toggle
     fireEvent.click(screen.getByRole("button", { name: /Add Section/i }));
     expect(screen.getByLabelText("New section name")).toBeInTheDocument();
 
-    // Switch across tabs
-    fireEvent.click(screen.getByRole("tab", { name: "Classes & Subjects" }));
-    expect(screen.getByPlaceholderText("Search subject...")).toBeInTheDocument();
-    expect(screen.getByText("English")).toBeInTheDocument();
+    // Subjects & Groups tab
+    fireEvent.click(screen.getByRole("tab", { name: "Subjects & Groups" }));
+    expect(screen.getByText(/Subjects Catalog \(2\)/i)).toBeInTheDocument();
+    expect(screen.getByText("Mathematics")).toBeInTheDocument();
 
-    // Open Add Subject panel inside Classes & Subjects
-    fireEvent.click(screen.getByRole("button", { name: /Add Subject/i }));
-    const classSelect = screen.getByLabelText("Select class for subject") as HTMLSelectElement;
-    expect(classSelect).toBeInTheDocument();
-    expect(Array.from(classSelect.options).map((o) => o.text)).toContain("Class V");
-
-    // Switch to Class Details sub-tab & verify Subject Catalog
-    fireEvent.click(screen.getByRole("tab", { name: "Class Details" }));
-    expect(screen.getByText(/Subject Catalog/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Sections & Teachers" }));
-    expect(screen.getByPlaceholderText("Search section...")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Section A" })).toBeInTheDocument();
+    // Teacher Assignments tab
+    fireEvent.click(screen.getByRole("tab", { name: "Teacher Assignments" }));
+    expect(screen.getByText(/Section Class Teachers \(1\)/i)).toBeInTheDocument();
     expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Edit Section A" }));
-    expect(screen.getByLabelText("Edit teacher for Section A")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Teachers" }));
-    expect(screen.getByText(/Class & Subject Teachers/i)).toBeInTheDocument();
+    expect(screen.getByText("Priya Nair")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Academic Years & Terms" }));
+    // Academic Year & Terms tab
+    fireEvent.click(screen.getByRole("tab", { name: "Academic Year & Terms" }));
     expect(screen.getByPlaceholderText("Search academic year...")).toBeInTheDocument();
     expect(screen.getByText("Year Information")).toBeInTheDocument();
     expect(screen.getByText("Year Summary")).toBeInTheDocument();

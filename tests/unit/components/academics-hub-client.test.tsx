@@ -118,13 +118,22 @@ describe("SchoolAcademicsHubClient zero-reload navigation & URL updates", () => 
   it("updates browser URL with null state, lazy-loads peer module inside the shell, and keeps visited tabs mounted", async () => {
     const pushStateSpy = vi.spyOn(window.history, "pushState");
     const teacherAnalytics = computeTeacherAnalytics(sampleTeachers);
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        success: true,
-        snapshot: sampleTeacherSnapshot,
-        analytics: teacherAnalytics,
-      }),
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/school/attendance/calendar")) {
+        return {
+          ok: true,
+          json: async () => ({ success: true, events: [] }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          snapshot: sampleTeacherSnapshot,
+          analytics: teacherAnalytics,
+        }),
+      };
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -154,13 +163,20 @@ describe("SchoolAcademicsHubClient zero-reload navigation & URL updates", () => 
         }}
         academicsData={{
           snapshot: sampleAcademicSnapshot,
-          initialSection: "explorer",
+          initialSection: "overview",
           permissions: { canWrite: true, canManageSettings: true },
         }}
       />,
     );
 
-    expect(screen.getByText("Academics & Curriculum Tree")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Academics", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Academic Management" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Recent Academic Setup" })).toBeTruthy();
+
+    const teachersCallsBefore = fetchMock.mock.calls.filter(([u]) =>
+      String(u).includes("/api/school/teachers"),
+    ).length;
+    expect(teachersCallsBefore).toBe(0);
 
     const teachersLink = screen.getByRole("link", { name: "Teachers" });
     fireEvent.click(teachersLink);
@@ -171,15 +187,20 @@ describe("SchoolAcademicsHubClient zero-reload navigation & URL updates", () => 
     await waitFor(() => {
       expect(screen.getByText("Prof. Aarav Synthetic")).toBeTruthy();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(
+      fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/school/teachers")).length,
+    ).toBe(1);
 
-    // Switch back to Classes & Subjects — URL updates & Teachers stays mounted (no re-fetch on return!)
-    fireEvent.click(screen.getByRole("link", { name: "Classes & Subjects" }));
-    expect(pushStateSpy).toHaveBeenCalledWith(null, "", "/sunrise-test/academics");
-    expect(window.location.pathname).toBe("/sunrise-test/academics");
+    // Switch via Academics dropdown link without page reload
+    fireEvent.click(screen.getByRole("link", { name: "Classes & Sections" }));
+    expect(pushStateSpy).toHaveBeenCalledWith(null, "", "/sunrise-test/academics/classes");
+    expect(window.location.pathname).toBe("/sunrise-test/academics/classes");
 
+    // Return to Teachers — stays mounted with zero re-fetch
     fireEvent.click(teachersLink);
     expect(window.location.pathname).toBe("/sunrise-test/teachers");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(
+      fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/school/teachers")).length,
+    ).toBe(1);
   });
 });

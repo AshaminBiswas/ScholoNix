@@ -14,10 +14,12 @@ import {
   Megaphone,
   Settings,
   Sparkles,
+  UserCheck,
   UserPlus,
   Users,
   Bus,
 } from "lucide-react";
+import type { AcademicNavSection } from "@/modules/academics/types";
 import type { AdmissionsTab } from "@/modules/school/admissions/types";
 
 export type SchoolShellNavKey =
@@ -72,18 +74,29 @@ export const ADMISSIONS_SUB_ITEMS: readonly AdmissionsSubItemConfig[] = [
 
 export interface AcademicsSubItemConfig {
   label: string;
-  navKey: "academics" | "teachers" | "students" | "parents" | "timetable" | "calendar";
+  section: AcademicNavSection;
   subPath: string;
-  hubNavKey?: "academics" | "teachers" | "students" | "parents";
 }
 
 export const ACADEMICS_SUB_ITEMS: readonly AcademicsSubItemConfig[] = [
-  { label: "Classes & Subjects", navKey: "academics", subPath: "academics", hubNavKey: "academics" },
-  { label: "Teachers", navKey: "teachers", subPath: "teachers", hubNavKey: "teachers" },
-  { label: "Students", navKey: "students", subPath: "students", hubNavKey: "students" },
-  { label: "Parents & Guardians", navKey: "parents", subPath: "parents", hubNavKey: "parents" },
-  { label: "Timetable", navKey: "timetable", subPath: "academics/timetable" },
-  { label: "School Calendar", navKey: "calendar", subPath: "academics/calendar" },
+  { label: "Academic Year & Terms", section: "years", subPath: "academics/years" },
+  { label: "Classes & Sections", section: "classes", subPath: "academics/classes" },
+  { label: "Subjects & Groups", section: "subjects", subPath: "academics/subjects" },
+  { label: "Teacher Assignments", section: "assignments", subPath: "academics/assignments" },
+  { label: "Timetable", section: "timetable", subPath: "academics/timetable" },
+  { label: "Academic Calendar", section: "calendar", subPath: "academics/calendar" },
+  { label: "School Events", section: "events", subPath: "academics/events" },
+];
+
+export const ACADEMICS_PEOPLE_ITEMS: ReadonlyArray<{
+  navKey: "students" | "parents" | "teachers";
+  label: string;
+  subPath: string;
+  icon: LucideIcon;
+}> = [
+  { navKey: "students", label: "Students", subPath: "students", icon: Users },
+  { navKey: "parents", label: "Parents", subPath: "parents", icon: Users },
+  { navKey: "teachers", label: "Teachers", subPath: "teachers", icon: UserCheck },
 ];
 
 export const ATTENDANCE_SUB_ITEMS = [
