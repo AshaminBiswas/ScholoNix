@@ -244,6 +244,7 @@ export const academicStructureStore = {
         subjectIds: Array.from(new Set(input.subjectIds)),
         classNames: Array.from(new Set(input.classNames)),
         description: input.description ?? null,
+        status: input.status ?? "ACTIVE",
       };
       const subjectGroups = [...state.subjectGroups];
       const idx = subjectGroups.findIndex((g) => g.id === id);
@@ -326,6 +327,25 @@ export const academicStructureStore = {
         }
       }
 
+      // Hard Constraint 3: No room double-booking across classes/sections in same day + period
+      const cleanRoom = input.roomNumber?.trim();
+      if (cleanRoom) {
+        const roomConflict = slots.find(
+          (s) =>
+            s.id !== id &&
+            s.academicYear === input.academicYear &&
+            s.dayOfWeek === input.dayOfWeek &&
+            s.periodNumber === input.periodNumber &&
+            s.roomNumber &&
+            s.roomNumber.trim().toLowerCase() === cleanRoom.toLowerCase(),
+        );
+        if (roomConflict) {
+          throw new ConflictError(
+            `Room "${cleanRoom}" is already occupied by ${roomConflict.className}-${roomConflict.sectionName} (${roomConflict.subjectName}) on ${input.dayOfWeek} Period ${input.periodNumber}.`,
+          );
+        }
+      }
+
       const record: TimetableSlotRecord = {
         id,
         academicYear: input.academicYear,
@@ -338,7 +358,7 @@ export const academicStructureStore = {
         subjectName: input.subjectName,
         subjectCode: input.subjectCode,
         teacherName: cleanTeacher || null,
-        roomNumber: input.roomNumber?.trim() || null,
+        roomNumber: cleanRoom || null,
       };
 
       const idx = slots.findIndex((s) => s.id === id);

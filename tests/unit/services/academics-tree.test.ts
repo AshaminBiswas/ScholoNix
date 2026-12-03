@@ -117,6 +117,38 @@ describe("Academics Tree Explorer service, RBAC & tenant isolation", () => {
     const clsVUpdated = afterDirectSubject.classes.find((c) => c.id === clsV.id)!;
     expect(clsVUpdated.subjects.map((s) => s.subjectCode)).toContain("PHY");
 
+    // Link Physics into a Subject Group, update its name & status, then delete and verify group cleanup
+    const phySub = afterDirectSubject.subjects.find((s) => s.code === "PHY")!;
+    const afterGrp = await academicsService.mutate(principalA, {
+      action: "UPSERT_SUBJECT_GROUP",
+      academicYear: "2026-2027",
+      name: "Science Stream",
+      code: "SCI-STR",
+      category: "STREAM",
+      subjectIds: [phySub.id],
+      classNames: [clsV.name],
+      status: "INACTIVE",
+    });
+    expect(afterGrp.subjectGroups?.[0]?.subjectIds).toContain(phySub.id);
+    expect(afterGrp.subjectGroups?.[0]?.status).toBe("INACTIVE");
+
+    const afterUpdateSub = await academicsService.mutate(principalA, {
+      action: "UPDATE_SUBJECT",
+      subjectId: phySub.id,
+      name: "Applied Physics",
+      status: "ARCHIVED",
+    });
+    const updatedPhy = afterUpdateSub.subjects.find((s) => s.id === phySub.id)!;
+    expect(updatedPhy.name).toBe("Applied Physics");
+    expect(updatedPhy.status).toBe("ARCHIVED");
+
+    const afterDeleteSub = await academicsService.mutate(principalA, {
+      action: "DELETE_SUBJECT",
+      subjectId: phySub.id,
+    });
+    expect(afterDeleteSub.subjects.some((s) => s.id === phySub.id)).toBe(false);
+    expect(afterDeleteSub.subjectGroups?.[0]?.subjectIds).not.toContain(phySub.id);
+
     const secA = node.sections.find((s) => s.name === "A")!;
     expect(secA.students.length).toBe(1);
     expect(secA.students[0]?.studentName).toBe("Demo Pupil A");

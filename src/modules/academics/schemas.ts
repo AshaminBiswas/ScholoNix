@@ -56,6 +56,7 @@ export const createAcademicSubjectSchema = z.object({
   defaultMaxMarks: z.number().int().min(1).max(1000).default(100),
   defaultPassMarks: z.number().int().min(0).max(1000).default(33),
   academicYear: OPT_TEXT(30),
+  status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
   classIds: z.array(CLEAN_TEXT(80)).max(50).optional(),
   classNames: z.array(CLEAN_TEXT(60)).max(50).optional(),
 });
@@ -76,6 +77,22 @@ export const assignClassSubjectSchema = z.object({
 export const removeClassSubjectSchema = z.object({
   action: z.literal("REMOVE_CLASS_SUBJECT"),
   assignmentId: z.string().uuid(),
+});
+
+export const updateAcademicSubjectSchema = z.object({
+  action: z.literal("UPDATE_SUBJECT"),
+  subjectId: CLEAN_TEXT(80),
+  code: CLEAN_TEXT(30).optional(),
+  name: CLEAN_TEXT(120).optional(),
+  category: z.enum(["CORE", "ELECTIVE", "LAB", "CO_SCHOLASTIC"]).optional(),
+  defaultMaxMarks: z.number().int().min(1).max(1000).optional(),
+  defaultPassMarks: z.number().int().min(0).max(1000).optional(),
+  status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
+});
+
+export const deleteAcademicSubjectSchema = z.object({
+  action: z.literal("DELETE_SUBJECT"),
+  subjectId: CLEAN_TEXT(80),
 });
 
 export const upsertAcademicTermSchema = z.object({
@@ -105,6 +122,7 @@ export const upsertSubjectGroupSchema = z.object({
   subjectIds: z.array(z.string().trim().min(1)).max(40).default([]),
   classNames: z.array(CLEAN_TEXT(60)).max(40).default([]),
   description: OPT_TEXT(255),
+  status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 });
 
 export const deleteSubjectGroupSchema = z.object({
@@ -157,6 +175,8 @@ export const academicMutationSchema = z.discriminatedUnion("action", [
   createAcademicSectionSchema,
   updateSectionSchema,
   createAcademicSubjectSchema,
+  updateAcademicSubjectSchema,
+  deleteAcademicSubjectSchema,
   assignClassSubjectSchema,
   removeClassSubjectSchema,
   upsertAcademicTermSchema,

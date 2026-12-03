@@ -216,11 +216,54 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     // Confirm horizontal workspace tablist is omitted on sub-pages, navigate via breadcrumb -> Overview cards
     expect(screen.queryByRole("tablist", { name: "Academics workspace sections" })).not.toBeInTheDocument();
 
-    // Subjects & Groups via Overview card
+    // Subjects & Groups via Overview card -> verify redesigned split UI, KPIs, tabs & micro-interactions
     fireEvent.click(screen.getByRole("button", { name: "Academics" }));
     fireEvent.click(screen.getByRole("button", { name: /Subjects & Groups/i }));
-    expect(screen.getByText(/Subjects Catalog \(2\)/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Subjects & Groups", level: 1 })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Create and manage subjects, organize them into groups, and assign to classes.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Total Subjects")).toBeInTheDocument();
+    expect(screen.getAllByText("Subject Groups").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Classes Assigned")).toBeInTheDocument();
+    expect(screen.getByText("Subject Assignments")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Subject Groups (0)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Subjects (2)" })).toBeInTheDocument();
     expect(screen.getByText("Mathematics")).toBeInTheDocument();
+    expect(screen.getByText("ENG")).toBeInTheDocument();
+
+    // Micro-interactions: search filter, Add Subject drawer, Edit Subject, Assign Classes, Bulk select, Groups tab
+    fireEvent.change(screen.getByLabelText("Search subject"), { target: { value: "Math" } });
+    expect(screen.queryByText("English")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search subject"), { target: { value: "" } });
+    expect(screen.getByText("English")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Subject" }));
+    expect(screen.getByRole("heading", { name: "Add Subject", level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Back to Subjects & Groups/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit subject Mathematics" }));
+    expect(screen.getByRole("heading", { name: "Edit Subject Details" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close subject form" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Assign classes for Mathematics" }));
+    expect(
+      screen.getByRole("region", { name: "Assign Mathematics to classes and groups" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close assignment panel" }));
+
+    fireEvent.click(screen.getByLabelText("Select subject Mathematics"));
+    expect(screen.getByText("1 subject(s) selected")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+
+    fireEvent.click(screen.getByRole("tab", { name: "Subject Groups" }));
+    expect(screen.getByText("Total Groups")).toBeInTheDocument();
+    expect(screen.getByText("Active Groups")).toBeInTheDocument();
+    expect(screen.getByText("Inactive Groups")).toBeInTheDocument();
+    expect(screen.getByLabelText("Search groups")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create Starter Groups" })).toBeInTheDocument();
 
     // Teacher Assignments via Overview card
     fireEvent.click(screen.getByRole("button", { name: "Academics" }));
@@ -402,6 +445,454 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     expect(screen.getByRole("button", { name: "Go to Academics" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View Classes" }));
     expect(screen.queryByRole("heading", { name: "Class Created Successfully!" })).not.toBeInTheDocument();
+  });
+
+  it("renders Subject Groups tab with KPIs, filters, status toggle, assign panel & edit modal", () => {
+    const withGroupsSnapshot: AcademicWorkspaceSnapshot = {
+      ...mockAcademicSnapshot,
+      subjectGroups: [
+        {
+          id: "grp-1",
+          schoolId: "school-1",
+          academicYear: "2026-2027",
+          name: "Core Subjects",
+          code: "CORE-GRP",
+          category: "CORE",
+          subjectIds: ["sub-1", "sub-2"],
+          classNames: ["Class V"],
+          description: "Main subjects for all classes",
+          status: "ACTIVE",
+        },
+        {
+          id: "grp-2",
+          schoolId: "school-1",
+          academicYear: "2026-2027",
+          name: "Optional Subjects",
+          code: "OPT-GRP",
+          category: "ELECTIVE",
+          subjectIds: [],
+          classNames: [],
+          description: "Optional subjects group",
+          status: "INACTIVE",
+        },
+      ],
+    };
+
+    render(
+      <AcademicsManagementWorkspace
+        initialSnapshot={withGroupsSnapshot}
+        initialSection="subjects"
+        permissions={{ canWrite: true, canManageSettings: true }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Subject Groups" }));
+    expect(screen.getByText("Total Groups")).toBeInTheDocument();
+    expect(screen.getByText("Active Groups")).toBeInTheDocument();
+    expect(screen.getByText("Inactive Groups")).toBeInTheDocument();
+    expect(screen.getByText("Core Subjects")).toBeInTheDocument();
+    expect(screen.getByText("Main subjects for all classes")).toBeInTheDocument();
+    expect(screen.getByText("Optional Subjects")).toBeInTheDocument();
+
+    // Filter by Status -> Inactive
+    fireEvent.change(screen.getByLabelText("Filter groups by status"), {
+      target: { value: "INACTIVE" },
+    });
+    expect(screen.queryByText("Core Subjects")).not.toBeInTheDocument();
+    expect(screen.getByText("Optional Subjects")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filter groups by status"), {
+      target: { value: "ALL" },
+    });
+
+    // Open Edit Group and Assign Subjects drawers
+    fireEvent.click(screen.getByRole("button", { name: "Edit group Core Subjects" }));
+    expect(screen.getByRole("heading", { name: "Edit Subject Group" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Group status")).toHaveValue("ACTIVE");
+    fireEvent.click(screen.getByRole("button", { name: "Close group form" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Assign subjects for group Core Subjects" }));
+    expect(
+      screen.getByRole("region", { name: "Assign subjects for group Core Subjects" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close assign subjects panel" }));
+  });
+
+  it("opens the Add Subject page, configures icon, classes, teachers & settings, and persists subject + mappings + group", async () => {
+    const withGroupSnapshot: AcademicWorkspaceSnapshot = {
+      ...mockAcademicSnapshot,
+      subjectGroups: [
+        {
+          id: "grp-1",
+          schoolId: "school-1",
+          academicYear: "2026-2027",
+          name: "Science",
+          code: "SCI-GRP",
+          category: "STREAM",
+          subjectIds: [],
+          classNames: ["Class V"],
+          description: "Science stream subjects",
+          status: "ACTIVE",
+        },
+      ],
+    };
+
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (!init?.method || init.method === "GET") {
+        return {
+          ok: true,
+          json: async () => ({ success: true, events: [], snapshot: withGroupSnapshot }),
+        } as unknown as Response;
+      }
+      const payload = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      if (payload.action === "CREATE_SUBJECT") {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            snapshot: {
+              ...withGroupSnapshot,
+              subjects: [
+                ...withGroupSnapshot.subjects,
+                {
+                  id: "sub-new",
+                  schoolId: "school-1",
+                  code: "PHY",
+                  name: "Physics",
+                  category: "CORE",
+                  defaultMaxMarks: 100,
+                  defaultPassMarks: 33,
+                  status: "ARCHIVED",
+                },
+              ],
+            },
+          }),
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ success: true, snapshot: withGroupSnapshot }),
+      } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AcademicsManagementWorkspace
+        initialSnapshot={withGroupSnapshot}
+        initialSection="subjects"
+        permissions={{ canWrite: true, canManageSettings: true }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Subject" }));
+    expect(screen.getByRole("heading", { name: "Add Subject", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Subject Details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Class Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Teacher Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Additional Settings" })).toBeInTheDocument();
+
+    // Validation requires Subject Name
+    fireEvent.click(screen.getByRole("button", { name: "Save Subject" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/Subject Name/i);
+
+    fireEvent.change(screen.getByLabelText(/Subject Name/i), { target: { value: "Physics" } });
+    fireEvent.change(screen.getByLabelText(/Subject Code/i), { target: { value: "phy" } });
+    fireEvent.change(screen.getByLabelText(/Subject Group/i), { target: { value: "grp-1" } });
+    fireEvent.change(screen.getByLabelText(/Department/i), { target: { value: "Science" } });
+    fireEvent.change(screen.getByLabelText(/Medium/i), { target: { value: "English" } });
+
+    // Select All Classes -> Class V checked
+    fireEvent.click(screen.getByLabelText("Select All"));
+    expect(screen.getByLabelText("Assign Class V")).toBeChecked();
+
+    // Test Different Teacher mode & Same Teacher mode
+    fireEvent.click(screen.getByRole("radio", { name: "Different Teacher for Each Class" }));
+    expect(screen.getByLabelText("Teacher for Class V")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Same Teacher for All Selected Classes" }));
+    fireEvent.change(screen.getByLabelText("Assign teacher for all classes"), {
+      target: { value: "Priya Nair" },
+    });
+
+    // Pick Science lab icon, toggle status switch, and add description
+    fireEvent.click(screen.getByRole("button", { name: "Science lab icon" }));
+    expect(screen.getByRole("button", { name: "Science lab icon" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "Subject active status" }));
+    fireEvent.change(screen.getByLabelText(/Description/i), {
+      target: { value: "Core high school physics" },
+    });
+    expect(screen.getByText("24 / 250")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Subject" }));
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(3);
+    });
+    const postCalls = fetchMock.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(JSON.parse(String(postCalls[0]?.[1]?.body))).toMatchObject({
+      action: "CREATE_SUBJECT",
+      code: "PHY",
+      name: "Physics",
+      status: "ARCHIVED",
+    });
+    expect(JSON.parse(String(postCalls[1]?.[1]?.body))).toMatchObject({
+      action: "ASSIGN_CLASS_SUBJECT",
+      subjectId: "sub-new",
+      teacherName: "Priya Nair",
+    });
+    expect(JSON.parse(String(postCalls[2]?.[1]?.body))).toMatchObject({
+      action: "UPSERT_SUBJECT_GROUP",
+      id: "grp-1",
+      subjectIds: ["sub-new"],
+    });
+  });
+
+  it("opens the Add Subject Group page, configures details, icon, color, status & settings, and persists group", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (!init?.method || init.method === "GET") {
+        return {
+          ok: true,
+          json: async () => ({ success: true, events: [], snapshot: mockAcademicSnapshot }),
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          snapshot: {
+            ...mockAcademicSnapshot,
+            subjectGroups: [
+              ...(mockAcademicSnapshot.subjectGroups ?? []),
+              {
+                id: "grp-new",
+                schoolId: "school-1",
+                academicYear: "2026-2027",
+                name: "Humanities",
+                code: "HUM-GRP",
+                category: "STREAM",
+                subjectIds: [],
+                classNames: ["Class V"],
+                description: "History & civics stream",
+                status: "INACTIVE",
+              },
+            ],
+          },
+        }),
+      } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AcademicsManagementWorkspace
+        initialSnapshot={mockAcademicSnapshot}
+        initialSection="subjects"
+        permissions={{ canWrite: true, canManageSettings: true }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Group" }));
+    expect(
+      screen.getByRole("heading", { name: "Add Subject Group", level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Group Details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Applicable Classes" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Default Teacher Assignment (Optional)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Group Icon & Color" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Group Settings" })).toBeInTheDocument();
+
+    // Validation requires Group Name
+    fireEvent.click(screen.getByRole("button", { name: "Save Group" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/Group Name/i);
+
+    fireEvent.change(screen.getByLabelText(/Group Name/i), {
+      target: { value: "Humanities" },
+    });
+    fireEvent.change(screen.getByLabelText(/Group Code/i), {
+      target: { value: "hum-grp" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Social Science" }));
+    fireEvent.change(screen.getByLabelText(/Description/i), {
+      target: { value: "History & civics stream" },
+    });
+    expect(screen.getByText("23 / 250")).toBeInTheDocument();
+
+    // Select All Classes -> Class V checked
+    fireEvent.click(screen.getByLabelText("Select All Classes"));
+    expect(screen.getByLabelText("Assign Class V")).toBeChecked();
+
+    // Icon picker & Color swatches
+    fireEvent.click(screen.getByRole("button", { name: "Change Icon" }));
+    fireEvent.click(screen.getByRole("button", { name: "Compass icon" }));
+    fireEvent.click(screen.getByRole("button", { name: "Select Green color" }));
+    expect(screen.getByRole("button", { name: "Select Green color" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    // Toggle status switch to Inactive
+    fireEvent.click(screen.getByRole("switch", { name: "Group Status Active" }));
+    expect(screen.getByText("Inactive")).toBeInTheDocument();
+
+    // Group Settings micro-interactions
+    fireEvent.click(screen.getByLabelText(/Enable marks & assessment settings/i));
+    expect(screen.getByLabelText("Default Marks")).toBeInTheDocument();
+    expect(screen.getByLabelText("Passing Marks (%)")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Use as default group/i));
+
+    // Default Teacher
+    fireEvent.change(screen.getByLabelText("Default Teacher"), {
+      target: { value: "Priya Nair" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Group" }));
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(1);
+    });
+    const postCalls = fetchMock.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(JSON.parse(String(postCalls[0]?.[1]?.body))).toMatchObject({
+      action: "UPSERT_SUBJECT_GROUP",
+      name: "Humanities",
+      code: "HUM-GRP",
+      category: "STREAM",
+      classNames: ["Class V"],
+      description: "History & civics stream",
+      status: "INACTIVE",
+    });
+  });
+
+  it("renders redesigned 7-tab Timetable menubar, Overview analytics & filters, and persists slot & settings mutations", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (!init?.method || init.method === "GET") {
+        return {
+          ok: true,
+          json: async () => ({ success: true, events: [], snapshot: mockAcademicSnapshot }),
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ success: true, snapshot: mockAcademicSnapshot }),
+      } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <AcademicsManagementWorkspace
+        initialSnapshot={mockAcademicSnapshot}
+        initialSection="timetable"
+        permissions={{ canWrite: true, canManageSettings: true }}
+      />,
+    );
+
+    // Header & 7 Menubar Tabs
+    expect(screen.getByRole("heading", { name: "Timetable", level: 1 })).toBeInTheDocument();
+    expect(
+      screen.getByText("Create, manage and publish class, teacher and school timetables."),
+    ).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Timetable views" });
+    expect(nav).toBeInTheDocument();
+
+    for (const tabLabel of [
+      "Overview",
+      "Create Timetable",
+      "Manage Timetables",
+      "Teacher Timetable",
+      "Class Timetable",
+      "Room/Resource",
+      "Settings",
+    ]) {
+      expect(screen.getByRole("tab", { name: tabLabel })).toBeInTheDocument();
+    }
+
+    // Overview KPIs, Donut Card, Quick Actions, Guidelines & Filters
+    expect(screen.getByText("Total Timetables")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Timetable by Type" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Timetable Guidelines" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Timetable List" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Search timetables")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by timetable type")).toBeInTheDocument();
+    expect(screen.getByLabelText("Filter by status")).toBeInTheDocument();
+
+    // Check Conflicts quick action reveals clean diagnostics
+    fireEvent.click(screen.getByRole("button", { name: "Check Conflicts" }));
+    expect(
+      screen.getByRole("region", { name: "Timetable Conflict Diagnostics" }),
+    ).toHaveTextContent(/0 Conflicts Detected/i);
+
+    // Switch through Manage, Teacher, Class, Room, and Settings tabs
+    fireEvent.click(screen.getByRole("tab", { name: "Manage Timetables" }));
+    expect(
+      screen.getByRole("heading", { name: /Manage Timetables & Section Coverage/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Teacher Timetable" }));
+    expect(screen.getByRole("heading", { name: "Teacher Weekly Timetable" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Class Timetable" }));
+    expect(screen.getByRole("heading", { name: /Class & Section Weekly View/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Room/Resource" }));
+    expect(screen.getByRole("heading", { name: /Room & Resource Occupancy/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(
+      screen.getByRole("heading", { name: /Working Days & Period Settings/i }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save Timetable Settings" }));
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(1);
+    });
+    expect(
+      JSON.parse(
+        String(
+          fetchMock.mock.calls.filter(
+            ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+          )[0]?.[1]?.body,
+        ),
+      ),
+    ).toMatchObject({ action: "SAVE_WORKING_DAYS" });
+
+    // Switch to Create Timetable builder & schedule a slot
+    fireEvent.click(screen.getByRole("tab", { name: "Create Timetable" }));
+    expect(
+      screen.getByRole("heading", { name: /Class & Section Timetable Builder/i }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "Mathematics" } });
+    fireEvent.click(screen.getByRole("button", { name: "Assign Slot" }));
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(2);
+    });
+    expect(
+      JSON.parse(
+        String(
+          fetchMock.mock.calls.filter(
+            ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+          )[1]?.[1]?.body,
+        ),
+      ),
+    ).toMatchObject({
+      action: "UPSERT_TIMETABLE_SLOT",
+      className: "Class V",
+      subjectName: "Mathematics",
+    });
   });
 
   it("supports dark mode classes across cards and controls", () => {

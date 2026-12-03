@@ -264,6 +264,8 @@ export function AcademicsManagementWorkspace({
   };
 
   const isClassesSection = section === "classes" || section === "sections" || section === "explorer";
+  const isSubjectsSection = section === "subjects";
+  const isTimetableSection = section === "timetable";
 
   return (
     <div className="space-y-4">
@@ -315,19 +317,31 @@ export function AcademicsManagementWorkspace({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-              {isClassesSection ? (
+              {isClassesSection || isSubjectsSection ? (
                 <Layers className="h-5 w-5" aria-hidden="true" />
+              ) : isTimetableSection ? (
+                <CalendarRange className="h-5 w-5" aria-hidden="true" />
               ) : (
                 <GraduationCap className="h-5 w-5" aria-hidden="true" />
               )}
             </span>
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                {isClassesSection ? "Classes & Sections" : "Academics"}
+                {isClassesSection
+                  ? "Classes & Sections"
+                  : isSubjectsSection
+                    ? "Subjects & Groups"
+                    : isTimetableSection
+                      ? "Timetable"
+                      : "Academics"}
               </h1>
-              {isClassesSection && (
+              {(isClassesSection || isSubjectsSection || isTimetableSection) && (
                 <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                  Create and manage classes, sections and class structure for the academic year.
+                  {isClassesSection
+                    ? "Create and manage classes, sections and class structure for the academic year."
+                    : isSubjectsSection
+                      ? "Create and manage subjects, organize them into groups, and assign to classes."
+                      : "Create, manage and publish class, teacher and school timetables."}
                 </p>
               )}
             </div>
@@ -1033,7 +1047,8 @@ export function AcademicsManagementWorkspace({
           canWrite={permissions.canWrite}
           busy={busy}
           defaultAddOpen={quickOpenSubjectAdd}
-          onMutate={runMutation}
+          onMutate={runMutationWithSnapshot}
+          onNavigateSection={switchSection}
         />
       )}
 

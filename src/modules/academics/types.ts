@@ -37,6 +37,7 @@ export interface AcademicSubjectGroupRecord {
   subjectIds: string[];
   classNames: string[];
   description: string | null;
+  status?: "ACTIVE" | "INACTIVE";
 }
 
 export interface TimetableSlotRecord {

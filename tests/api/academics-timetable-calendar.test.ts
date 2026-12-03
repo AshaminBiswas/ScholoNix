@@ -156,6 +156,29 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     );
     expect(conflictRes.status).toBe(409);
 
+    // 4b. Reject Room Double-Booking on MON Period 1 across Class II -> 409 Conflict
+    const roomConflictRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class II",
+          sectionName: "A",
+          dayOfWeek: "MON",
+          periodNumber: 1,
+          startTime: "08:30",
+          endTime: "09:15",
+          subjectName: "English",
+          subjectCode: "ENG",
+          teacherName: "Faculty Beta",
+          roomNumber: "101",
+        }),
+      }),
+    );
+    expect(roomConflictRes.status).toBe(409);
+
     // 5. Publish Timetable -> Teacher GET sees published timetable
     const pubRes = await academicsPost(
       new NextRequest("http://localhost/api/school/academics", {

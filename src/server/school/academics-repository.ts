@@ -738,7 +738,7 @@ class AcademicsRepository extends BaseTenantRepository {
                   category: input.category,
                   defaultMaxMarks: input.defaultMaxMarks,
                   defaultPassMarks: input.defaultPassMarks,
-                  status: "ACTIVE",
+                  status: input.status ?? "ACTIVE",
                 },
               });
 
@@ -869,6 +869,46 @@ class AcademicsRepository extends BaseTenantRepository {
               await (tx as any).classSubjectAssignment.update({
                 where: { id: input.assignmentId },
                 data: { isActive: false },
+              });
+              return true;
+            }
+            case "UPDATE_SUBJECT": {
+              const existing = await (tx as any).academicSubject.findFirst({
+                where: { schoolId, id: input.subjectId },
+              });
+              if (!existing) throw new NotFoundError("Subject");
+              const nextMax = input.defaultMaxMarks ?? existing.defaultMaxMarks;
+              const nextPass = input.defaultPassMarks ?? existing.defaultPassMarks;
+              if (nextPass > nextMax) {
+                throw new ValidationError("Pass marks cannot exceed max marks.");
+              }
+              const nextCode = input.code ? input.code.toUpperCase() : existing.code;
+              if (nextCode !== existing.code) {
+                const dup = await (tx as any).academicSubject.findFirst({
+                  where: { schoolId, code: nextCode, id: { not: existing.id } },
+                });
+                if (dup) throw new ConflictError(`Subject code "${nextCode}" already exists.`);
+              }
+              await (tx as any).academicSubject.update({
+                where: { id: existing.id },
+                data: {
+                  code: nextCode,
+                  name: input.name ?? existing.name,
+                  category: input.category ?? existing.category,
+                  defaultMaxMarks: nextMax,
+                  defaultPassMarks: nextPass,
+                  status: input.status ?? existing.status,
+                },
+              });
+              return true;
+            }
+            case "DELETE_SUBJECT": {
+              const existing = await (tx as any).academicSubject.findFirst({
+                where: { schoolId, id: input.subjectId },
+              });
+              if (!existing) throw new NotFoundError("Subject");
+              await (tx as any).academicSubject.delete({
+                where: { id: existing.id },
               });
               return true;
             }
@@ -1020,7 +1060,7 @@ class AcademicsRepository extends BaseTenantRepository {
           category: input.category,
           defaultMaxMarks: input.defaultMaxMarks,
           defaultPassMarks: input.defaultPassMarks,
-          status: "ACTIVE",
+          status: input.status ?? "ACTIVE",
         };
         mem.subjects.push(newSub);
 
@@ -1116,6 +1156,43 @@ class AcademicsRepository extends BaseTenantRepository {
         const target = mem.assignments.find((a) => a.id === input.assignmentId);
         if (!target) throw new NotFoundError("Class subject assignment");
         target.isActive = false;
+        break;
+      }
+      case "UPDATE_SUBJECT": {
+        const sub = mem.subjects.find((s) => s.id === input.subjectId);
+        if (!sub) throw new NotFoundError("Subject");
+        const nextMax = input.defaultMaxMarks ?? sub.defaultMaxMarks;
+        const nextPass = input.defaultPassMarks ?? sub.defaultPassMarks;
+        if (nextPass > nextMax) {
+          throw new ValidationError("Pass marks cannot exceed max marks.");
+        }
+        const nextCode = input.code ? input.code.toUpperCase() : sub.code;
+        if (
+          nextCode !== sub.code &&
+          mem.subjects.some((s) => s.id !== sub.id && s.code === nextCode)
+        ) {
+          throw new ConflictError(`Subject code "${nextCode}" already exists.`);
+        }
+        sub.code = nextCode;
+        if (input.name !== undefined) sub.name = input.name;
+        if (input.category !== undefined) sub.category = input.category;
+        sub.defaultMaxMarks = nextMax;
+        sub.defaultPassMarks = nextPass;
+        if (input.status !== undefined) sub.status = input.status;
+        for (const a of mem.assignments) {
+          if (a.subjectId === sub.id) {
+            a.subjectCode = sub.code;
+            a.subjectName = sub.name;
+            a.subjectCategory = sub.category;
+          }
+        }
+        break;
+      }
+      case "DELETE_SUBJECT": {
+        const idx = mem.subjects.findIndex((s) => s.id === input.subjectId);
+        if (idx === -1) throw new NotFoundError("Subject");
+        mem.subjects.splice(idx, 1);
+        mem.assignments = mem.assignments.filter((a) => a.subjectId !== input.subjectId);
         break;
       }
     }

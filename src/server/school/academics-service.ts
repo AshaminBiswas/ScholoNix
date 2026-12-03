@@ -122,6 +122,7 @@ export const academicsService = {
             subjectIds: input.subjectIds,
             classNames: input.classNames,
             description: input.description ?? null,
+            status: input.status ?? "ACTIVE",
           });
           break;
         case "DELETE_SUBJECT_GROUP":
@@ -184,7 +185,25 @@ export const academicsService = {
         asPlatformAdmin: isPlatformRole(actor.role),
       },
     );
-    const structure = await academicStructureStore.getState(actor.schoolId);
+    let structure = await academicStructureStore.getState(actor.schoolId);
+    if (input.action === "DELETE_SUBJECT") {
+      const affected = structure.subjectGroups.filter((g) =>
+        g.subjectIds.includes(input.subjectId),
+      );
+      for (const grp of affected) {
+        structure = await academicStructureStore.upsertSubjectGroup(actor.schoolId, {
+          id: grp.id,
+          academicYear: grp.academicYear,
+          name: grp.name,
+          code: grp.code,
+          category: grp.category,
+          subjectIds: grp.subjectIds.filter((sid) => sid !== input.subjectId),
+          classNames: grp.classNames,
+          description: grp.description,
+          status: grp.status ?? "ACTIVE",
+        });
+      }
+    }
 
     await logAuditEvent({
       schoolId: actor.schoolId,
