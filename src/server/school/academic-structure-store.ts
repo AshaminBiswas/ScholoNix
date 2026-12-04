@@ -11,7 +11,11 @@ import {
   type AcademicWeekdayKey,
   type AcademicWorkingDaysConfig,
   type CalendarAudienceRole,
+  type TimetableClassWorkingDayRule,
+  type TimetableCustomRuleItem,
   type TimetableExtendedSettings,
+  type TimetableHolidayItem,
+  type TimetablePeriodConfigItem,
 } from "@/modules/academics/calendar-utils";
 import type {
   AcademicSubjectGroupRecord,
@@ -177,6 +181,12 @@ async function loadDbState(
       tx.timetableSetting.findFirst({
         where: { schoolId },
         orderBy: { updatedAt: "desc" },
+        include: {
+          periods: { orderBy: { sortOrder: "asc" } },
+          classWorkingDays: { orderBy: { className: "asc" } },
+          holidays: { orderBy: { holidayDate: "asc" } },
+          customRules: { orderBy: { createdAt: "asc" } },
+        },
       }),
       tx.admissionSetting.findUnique({
         where: { schoolId },
@@ -227,16 +237,66 @@ async function loadDbState(
       status: r.status as SchoolRoomRecord["status"],
     })),
     workingDaysConfig: settingRow
-      ? {
-          workingWeekdays: (settingRow.workingWeekdays.length > 0
-            ? settingRow.workingWeekdays
-            : DEFAULT_WORKING_DAYS_CONFIG.workingWeekdays) as AcademicWeekdayKey[],
-          alternateSaturdaysOff: settingRow.alternateSaturdaysOff,
-          periodsPerDay: settingRow.periodsPerDay,
-          periodDurationMinutes: settingRow.periodDurationMinutes,
-          schoolStartTime: settingRow.schoolStartTime,
-          extended: normalizeExtended(settingRow.extendedSettings),
-        }
+      ? (() => {
+          const baseExt = normalizeExtended(settingRow.extendedSettings);
+          const dbPeriods: TimetablePeriodConfigItem[] =
+            settingRow.periods.length > 0
+              ? settingRow.periods.map((p) => ({
+                  id: p.clientItemId,
+                  name: p.name,
+                  startTime: p.startTime,
+                  endTime: p.endTime,
+                  durationMinutes: p.durationMinutes,
+                  type: p.periodType as TimetablePeriodConfigItem["type"],
+                  appliesTo: p.appliesTo ?? undefined,
+                  enabled: p.isEnabled,
+                }))
+              : baseExt.periodItems ?? [];
+          const dbClassDays: TimetableClassWorkingDayRule[] =
+            settingRow.classWorkingDays.length > 0
+              ? settingRow.classWorkingDays.map((c) => ({
+                  id: c.clientRuleId,
+                  className: c.className,
+                  sectionLabel: c.sectionLabel,
+                  workingDays: c.workingWeekdays as AcademicWeekdayKey[],
+                }))
+              : baseExt.classWorkingDays ?? [];
+          const dbHolidays: TimetableHolidayItem[] =
+            settingRow.holidays.length > 0
+              ? settingRow.holidays.map((h) => ({
+                  id: h.clientHolidayId,
+                  name: h.name,
+                  date: h.holidayDate,
+                  type: h.holidayType as TimetableHolidayItem["type"],
+                  appliesTo: h.appliesTo,
+                }))
+              : baseExt.additionalHolidays ?? [];
+          const dbCustomRules: TimetableCustomRuleItem[] =
+            settingRow.customRules.length > 0
+              ? settingRow.customRules.map((r) => ({
+                  id: r.clientRuleId,
+                  name: r.name,
+                  description: r.description,
+                  enabled: r.isEnabled,
+                }))
+              : baseExt.customRules ?? [];
+          return {
+            workingWeekdays: (settingRow.workingWeekdays.length > 0
+              ? settingRow.workingWeekdays
+              : DEFAULT_WORKING_DAYS_CONFIG.workingWeekdays) as AcademicWeekdayKey[],
+            alternateSaturdaysOff: settingRow.alternateSaturdaysOff,
+            periodsPerDay: settingRow.periodsPerDay,
+            periodDurationMinutes: settingRow.periodDurationMinutes,
+            schoolStartTime: settingRow.schoolStartTime,
+            extended: {
+              ...baseExt,
+              periodItems: dbPeriods,
+              classWorkingDays: dbClassDays,
+              additionalHolidays: dbHolidays,
+              customRules: dbCustomRules,
+            },
+          };
+        })()
       : {
           ...DEFAULT_WORKING_DAYS_CONFIG,
           extended: { ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS },
@@ -637,7 +697,7 @@ export const academicStructureStore = {
             }
           : normalizeExtended(existing?.extendedSettings);
 
-        await tx.timetableSetting.upsert({
+        const savedSetting = await tx.timetableSetting.upsert({
           where: { schoolId_academicYear: { schoolId, academicYear } },
           create: {
             schoolId,
@@ -658,6 +718,98 @@ export const academicStructureStore = {
             extendedSettings: mergedExtended as any,
           },
         });
+
+        // Sync separate relational detail tables atomically inside the same tenant tx
+        if (config.extended?.periodItems) {
+          await tx.timetablePeriod.deleteMany({
+            where: { schoolId, settingId: savedSetting.id },
+          });
+          if (config.extended.periodItems.length > 0) {
+            await tx.timetablePeriod.createMany({
+              data: config.extended.periodItems.map((p, idx) => ({
+                schoolId,
+                settingId: savedSetting.id,
+                academicYear,
+                clientItemId: p.id,
+                name: p.name,
+                startTime: p.startTime,
+                endTime: p.endTime,
+                durationMinutes: p.durationMinutes,
+                periodType: p.type,
+                appliesTo: p.appliesTo ?? null,
+                sortOrder: idx,
+                isEnabled: p.enabled,
+              })),
+            });
+          }
+        }
+
+        if (config.extended?.classWorkingDays) {
+          await tx.timetableClassWorkingDay.deleteMany({
+            where: { schoolId, settingId: savedSetting.id },
+          });
+          if (config.extended.classWorkingDays.length > 0) {
+            const tenantClasses = await tx.academicClass.findMany({
+              where: { schoolId },
+              select: { id: true, name: true },
+            });
+            const classMap = new Map(
+              tenantClasses.map((c) => [c.name.trim().toLowerCase(), c.id]),
+            );
+            await tx.timetableClassWorkingDay.createMany({
+              data: config.extended.classWorkingDays.map((c) => ({
+                schoolId,
+                settingId: savedSetting.id,
+                classId: classMap.get(c.className.trim().toLowerCase()) ?? null,
+                academicYear,
+                clientRuleId: c.id,
+                className: c.className,
+                sectionLabel: c.sectionLabel,
+                workingWeekdays: c.workingDays,
+              })),
+            });
+          }
+        }
+
+        if (config.extended?.additionalHolidays) {
+          await tx.timetableHoliday.deleteMany({
+            where: { schoolId, settingId: savedSetting.id },
+          });
+          if (config.extended.additionalHolidays.length > 0) {
+            await tx.timetableHoliday.createMany({
+              data: config.extended.additionalHolidays.map((h) => ({
+                schoolId,
+                settingId: savedSetting.id,
+                academicYear,
+                clientHolidayId: h.id,
+                name: h.name,
+                holidayDate: h.date,
+                holidayType: h.type,
+                appliesTo: h.appliesTo,
+              })),
+            });
+          }
+        }
+
+        if (config.extended?.customRules) {
+          await tx.timetableCustomRule.deleteMany({
+            where: { schoolId, settingId: savedSetting.id },
+          });
+          if (config.extended.customRules.length > 0) {
+            await tx.timetableCustomRule.createMany({
+              data: config.extended.customRules.map((r) => ({
+                schoolId,
+                settingId: savedSetting.id,
+                academicYear,
+                clientRuleId: r.id,
+                name: r.name,
+                description: r.description,
+                isEnabled: r.enabled,
+              })),
+            });
+          }
+        }
+
         return loadDbState(tx, schoolId);
       });
     }

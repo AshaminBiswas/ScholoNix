@@ -193,6 +193,10 @@ model School {
   timetables                    Timetable[]
   timetableSlots                TimetableSlot[]
   timetableSettings             TimetableSetting[]
+  timetablePeriods              TimetablePeriod[]
+  timetableClassWorkingDays     TimetableClassWorkingDay[]
+  timetableHolidays             TimetableHoliday[]
+  timetableCustomRules          TimetableCustomRule[]
   registrationDocuments         SchoolRegistrationDocument[]
   couponRedemptions             PlatformCouponRedemption[]
   featureEntitlements           SchoolFeatureEntitlement[]
@@ -1339,6 +1343,7 @@ model AcademicClass {
   subjectAssignments ClassSubjectAssignment[]
   subjectGroupLinks  SubjectGroupClass[]
   timetableSlots     TimetableSlot[]
+  classWorkingDays   TimetableClassWorkingDay[]
 
   @@unique([schoolId, academicYear, name])
   @@index([schoolId, academicYear, displayOrder])
@@ -1587,10 +1592,99 @@ model TimetableSetting {
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school           School                     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  periods          TimetablePeriod[]
+  classWorkingDays TimetableClassWorkingDay[]
+  holidays         TimetableHoliday[]
+  customRules      TimetableCustomRule[]
 
   @@unique([schoolId, academicYear])
   @@map("timetable_settings")
+}
+
+model TimetablePeriod {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  settingId       String   @map("setting_id") @db.Uuid
+  academicYear    String   @map("academic_year") @db.VarChar(30)
+  clientItemId    String   @map("client_item_id") @db.VarChar(80)
+  name            String   @db.VarChar(60)
+  startTime       String   @map("start_time") @db.VarChar(10)
+  endTime         String   @map("end_time") @db.VarChar(10)
+  durationMinutes Int      @map("duration_minutes")
+  periodType      String   @default("Academic") @map("period_type") @db.VarChar(20)
+  appliesTo       String?  @map("applies_to") @db.VarChar(80)
+  sortOrder       Int      @default(0) @map("sort_order")
+  isEnabled       Boolean  @default(true) @map("is_enabled")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+
+  @@unique([settingId, sortOrder])
+  @@index([schoolId, academicYear])
+  @@map("timetable_periods")
+}
+
+model TimetableClassWorkingDay {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  settingId       String   @map("setting_id") @db.Uuid
+  classId         String?  @map("class_id") @db.Uuid
+  academicYear    String   @map("academic_year") @db.VarChar(30)
+  clientRuleId    String   @map("client_rule_id") @db.VarChar(80)
+  className       String   @map("class_name") @db.VarChar(80)
+  sectionLabel    String   @map("section_label") @db.VarChar(60)
+  workingWeekdays String[] @map("working_weekdays")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school        School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting       TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  academicClass AcademicClass?   @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, academicYear])
+  @@map("timetable_class_working_days")
+}
+
+model TimetableHoliday {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  settingId       String   @map("setting_id") @db.Uuid
+  academicYear    String   @map("academic_year") @db.VarChar(30)
+  clientHolidayId String   @map("client_holiday_id") @db.VarChar(80)
+  name            String   @db.VarChar(120)
+  holidayDate     String   @map("holiday_date") @db.VarChar(30)
+  holidayType     String   @default("National") @map("holiday_type") @db.VarChar(30)
+  appliesTo       String   @default("All Classes") @map("applies_to") @db.VarChar(80)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, academicYear])
+  @@map("timetable_holidays")
+}
+
+model TimetableCustomRule {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  settingId    String   @map("setting_id") @db.Uuid
+  academicYear String   @map("academic_year") @db.VarChar(30)
+  clientRuleId String   @map("client_rule_id") @db.VarChar(80)
+  name         String   @db.VarChar(120)
+  description  String   @default("") @db.VarChar(240)
+  isEnabled    Boolean  @default(true) @map("is_enabled")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, academicYear])
+  @@map("timetable_custom_rules")
 }
 
 // =============================================================================
