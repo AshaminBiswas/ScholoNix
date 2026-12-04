@@ -3582,6 +3582,7 @@ type RoomCategoryType =
   | "Other Resource";
 
 interface RoomResourceMeta {
+  id?: string;
   name: string;
   type: RoomCategoryType;
   capacity: number;
@@ -3684,6 +3685,21 @@ export function RoomResourceView({
       return map.get(key)!;
     };
 
+    for (const dbRoom of snapshot.rooms ?? []) {
+      const key = dbRoom.name.trim().toLowerCase();
+      map.set(key, {
+        id: dbRoom.id,
+        name: dbRoom.name.trim(),
+        type: dbRoom.type,
+        capacity: dbRoom.capacity,
+        location: dbRoom.location,
+        status: dbRoom.status,
+        isCustom: true,
+        slotCount: 0,
+        conflictCount: 0,
+      });
+    }
+
     for (const custom of Object.values(customResources)) {
       ensure(custom.name);
     }
@@ -3702,7 +3718,7 @@ export function RoomResourceView({
     }
 
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [slots, snapshot.classes, customResources, roomConflictIds]);
+  }, [slots, snapshot.classes, snapshot.rooms, customResources, roomConflictIds]);
 
   const [resourceTypeFilter, setResourceTypeFilter] = useState<
     "ALL" | RoomCategoryType
@@ -3839,21 +3855,25 @@ export function RoomResourceView({
     );
   }, [conflicts, roomSlots]);
 
-  const handleSaveResourceModal = (e: React.FormEvent) => {
+  const handleSaveResourceModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resourceModal || !resourceModal.name.trim()) return;
     const cleanName = resourceModal.name.trim();
     const key = cleanName.toLowerCase();
+    const capacityVal = Math.max(1, resourceModal.capacity || 40);
+    const locationVal = resourceModal.location.trim() || "Main Academic Block";
+
     setCustomResources((prev) => {
       const next = { ...prev };
       if (resourceModal.originalKey && resourceModal.originalKey !== key) {
         delete next[resourceModal.originalKey];
       }
       next[key] = {
+        id: activeRoomProfile?.id,
         name: cleanName,
         type: resourceModal.type,
-        capacity: Math.max(1, resourceModal.capacity || 40),
-        location: resourceModal.location.trim() || "Main Academic Block",
+        capacity: capacityVal,
+        location: locationVal,
         status: resourceModal.status,
         isCustom: true,
       };
@@ -3861,6 +3881,23 @@ export function RoomResourceView({
     });
     setSelectedRoom(cleanName);
     setResourceModal(null);
+
+    if (onMutate && canWrite) {
+      await onMutate(
+        {
+          action: "UPSERT_ROOM_RESOURCE",
+          ...(resourceModal.mode === "edit" && activeRoomProfile?.id
+            ? { id: activeRoomProfile.id }
+            : {}),
+          name: cleanName,
+          type: resourceModal.type,
+          capacity: capacityVal,
+          location: locationVal,
+          status: resourceModal.status,
+        },
+        `Saved room resource "${cleanName}" to database.`,
+      );
+    }
   };
 
   const handleSaveRoomSlot = async (e: React.FormEvent) => {

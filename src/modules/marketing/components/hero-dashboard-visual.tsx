@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { resolveStaticAssetUrl, STATIC_MEDIA_ASSETS } from "@/lib/media/static-assets";
 import {
   GraduationCap,
   Users,
@@ -191,7 +192,7 @@ export function HeroDashboardVisual() {
         <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F9FC] px-3.5 py-2.5 sm:px-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex items-center gap-2">
             <Image
-              src="/images/logo-icon-clean.png"
+              src={resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoIcon)}
               alt="ScholoNix"
               width={20}
               height={20}

@@ -157,6 +157,16 @@ export interface AcademicClassNode {
   guardianCount: number;
 }
 
+export interface SchoolRoomRecord {
+  id: string;
+  schoolId: string;
+  name: string;
+  type: "Classroom" | "Laboratory" | "Computer Lab" | "Other Resource";
+  capacity: number;
+  location: string;
+  status: "Active" | "Inactive";
+}
+
 export interface AcademicWorkspaceSnapshot {
   schoolId: string;
   schoolName: string;
@@ -167,6 +177,7 @@ export interface AcademicWorkspaceSnapshot {
   classes: AcademicClassNode[];
   terms?: AcademicTermRecord[];
   subjectGroups?: AcademicSubjectGroupRecord[];
+  rooms?: SchoolRoomRecord[];
   workingDaysConfig?: AcademicWorkingDaysConfig;
   timetable?: TimetablePublicationState;
   kpis: {

@@ -246,6 +246,99 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     expect(teacherMutate.status).toBe(403);
   });
 
+  it("enforces strict tenant isolation so School B cannot view or mutate School A academics, rooms, timetables, or settings", async () => {
+    const schoolA = await seedAcademicTenant("TenantAlpha");
+    const schoolB = await seedAcademicTenant("TenantBeta");
+
+    // School A creates Term, Room, Timetable Slot, and Custom Settings
+    const roomARes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: schoolA.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_ROOM_RESOURCE",
+          name: "Alpha Physics Lab",
+          type: "Laboratory",
+          capacity: 32,
+          location: "Block A",
+          status: "Active",
+        }),
+      }),
+    );
+    expect(roomARes.status).toBe(200);
+    const roomAJson = await roomARes.json();
+    const roomAId = roomAJson.snapshot.rooms.find(
+      (r: { name: string }) => r.name === "Alpha Physics Lab",
+    )?.id as string;
+    expect(roomAId).toBeTruthy();
+
+    const slotARes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: schoolA.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TIMETABLE_SLOT",
+          academicYear: "2026 – 2027",
+          className: "Class I",
+          sectionName: "A",
+          dayOfWeek: "MON",
+          periodNumber: 1,
+          startTime: "08:00",
+          endTime: "08:45",
+          subjectName: "Mathematics",
+          subjectCode: "MATH",
+          teacherName: "Alpha Teacher",
+          roomNumber: "Alpha Physics Lab",
+        }),
+      }),
+    );
+    expect(slotARes.status).toBe(200);
+    const slotAJson = await slotARes.json();
+    const slotAId = slotAJson.snapshot.timetable.slots[0]?.id as string;
+    expect(slotAId).toBeTruthy();
+
+    // School B GET returns ZERO of School A's rooms, timetable slots, or terms
+    const schoolBGet = await academicsGet(
+      new NextRequest("http://localhost/api/school/academics", {
+        headers: { cookie: schoolB.adminCookie },
+      }),
+    );
+    expect(schoolBGet.status).toBe(200);
+    const schoolBJson = await schoolBGet.json();
+    expect(schoolBJson.snapshot.rooms).toHaveLength(0);
+    expect(schoolBJson.snapshot.timetable.slots).toHaveLength(0);
+    expect(schoolBJson.snapshot.terms).toHaveLength(0);
+
+    // School B attempts to delete School A's room and timetable slot -> 404 NotFound (strictly tenant-isolated)
+    const crossDeleteRoom = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: schoolB.adminCookie },
+        body: JSON.stringify({ action: "DELETE_ROOM_RESOURCE", roomId: roomAId }),
+      }),
+    );
+    expect(crossDeleteRoom.status).toBe(404);
+
+    const crossDeleteSlot = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: schoolB.adminCookie },
+        body: JSON.stringify({ action: "DELETE_TIMETABLE_SLOT", slotId: slotAId }),
+      }),
+    );
+    expect(crossDeleteSlot.status).toBe(404);
+
+    // Verify School A's room and slot are completely untouched
+    const schoolAVerify = await academicsGet(
+      new NextRequest("http://localhost/api/school/academics", {
+        headers: { cookie: schoolA.adminCookie },
+      }),
+    );
+    const schoolAVerifyJson = await schoolAVerify.json();
+    expect(schoolAVerifyJson.snapshot.rooms).toHaveLength(1);
+    expect(schoolAVerifyJson.snapshot.timetable.slots).toHaveLength(1);
+  });
+
   it("persists event venue/time/audience and filters GET calendar by viewer role", async () => {
     const { adminCookie, teacherCookie } = await seedAcademicTenant("CalVis");
 

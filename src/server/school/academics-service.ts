@@ -34,6 +34,8 @@ const STRUCTURE_ACTIONS = new Set<AcademicMutationInput["action"]>([
   "DELETE_TERM",
   "UPSERT_SUBJECT_GROUP",
   "DELETE_SUBJECT_GROUP",
+  "UPSERT_ROOM_RESOURCE",
+  "DELETE_ROOM_RESOURCE",
   "SAVE_WORKING_DAYS",
   "UPSERT_TIMETABLE_SLOT",
   "DELETE_TIMETABLE_SLOT",
@@ -61,6 +63,7 @@ export const academicsService = {
       ...snap,
       terms: structure.terms,
       subjectGroups: structure.subjectGroups,
+      rooms: structure.rooms,
       workingDaysConfig: structure.workingDaysConfig,
       timetable: structure.timetable,
     };
@@ -128,6 +131,19 @@ export const academicsService = {
           break;
         case "DELETE_SUBJECT_GROUP":
           await academicStructureStore.deleteSubjectGroup(actor.schoolId, input.groupId);
+          break;
+        case "UPSERT_ROOM_RESOURCE":
+          await academicStructureStore.upsertRoomResource(actor.schoolId, {
+            id: input.id,
+            name: input.name,
+            type: input.type,
+            capacity: input.capacity,
+            location: input.location,
+            status: input.status,
+          });
+          break;
+        case "DELETE_ROOM_RESOURCE":
+          await academicStructureStore.deleteRoomResource(actor.schoolId, input.roomId);
           break;
         case "SAVE_WORKING_DAYS":
           await academicStructureStore.saveWorkingDaysConfig(actor.schoolId, {
@@ -228,6 +244,7 @@ export const academicsService = {
       ...baseSnap,
       terms: structure.terms,
       subjectGroups: structure.subjectGroups,
+      rooms: structure.rooms,
       workingDaysConfig: structure.workingDaysConfig,
       timetable: structure.timetable,
     };

@@ -1,3 +1,5 @@
+import { resolveStaticAssetUrl, STATIC_MEDIA_ASSETS } from "@/lib/media/static-assets";
+
 export interface RenderOtpEmailOptions {
   code: string;
   purpose: "REGISTRATION" | "LOGIN" | "PASSWORD_RESET";
@@ -54,9 +56,11 @@ export function renderOtpEmailHtml(options: RenderOtpEmailOptions): string {
   const year = new Date().getFullYear();
 
   // Use explicit logo URL, or env EMAIL_LOGO_URL, or hosted URL if HTTPS, or CID inline image for local/offline delivery
-  const defaultLogo = appUrl.startsWith("https://")
-    ? `${appUrl}/images/scholonix-logo.png`
-    : "cid:scholonix-logo";
+  const defaultLogo = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT?.trim()
+    ? resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoEmail)
+    : appUrl.startsWith("https://")
+      ? `${appUrl}/images/scholonix-logo.png`
+      : "cid:scholonix-logo";
   const logoSrc = explicitLogoUrl || process.env.EMAIL_LOGO_URL || defaultLogo;
 
   return `<!DOCTYPE html>

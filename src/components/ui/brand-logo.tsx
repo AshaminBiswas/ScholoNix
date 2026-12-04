@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { resolveStaticAssetUrl, STATIC_MEDIA_ASSETS } from "@/lib/media/static-assets";
 
 export interface BrandLogoProps {
   /**
@@ -26,18 +27,18 @@ export function BrandLogo({
   priority = true,
   alt = "ScholoNix",
 }: BrandLogoProps) {
-  let src = "/images/logo-clean.png";
+  let src = resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoFull);
   let width = 158;
   let height = 36;
   let defaultImgClass = "h-8 sm:h-9 w-auto object-contain";
 
   if (variant === "icon") {
-    src = "/images/logo-icon-clean.png";
+    src = resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoIcon);
     width = 36;
     height = 36;
     defaultImgClass = "h-8 w-8 sm:h-9 sm:w-9 object-contain";
   } else if (variant === "stacked") {
-    src = "/images/logo-stacked-clean.png";
+    src = resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoStacked);
     width = 90;
     height = 90;
     defaultImgClass = "h-16 w-auto object-contain";

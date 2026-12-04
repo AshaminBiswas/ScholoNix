@@ -909,6 +909,12 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save Resource" }));
     expect(screen.getByRole("heading", { name: "Physics Lab" })).toBeInTheDocument();
+    await waitFor(() => {
+      const postCalls = fetchMock.mock.calls.filter(
+        ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      );
+      expect(postCalls).toHaveLength(1);
+    });
 
     fireEvent.click(screen.getByRole("tab", { name: "Utilization" }));
     expect(screen.getByText("Occupancy by Weekday")).toBeInTheDocument();
@@ -939,17 +945,17 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
       const postCalls = fetchMock.mock.calls.filter(
         ([, init]) => (init as RequestInit | undefined)?.method === "POST",
       );
-      expect(postCalls).toHaveLength(1);
+      expect(postCalls).toHaveLength(2);
     });
-    expect(
-      JSON.parse(
-        String(
-          fetchMock.mock.calls.filter(
-            ([, init]) => (init as RequestInit | undefined)?.method === "POST",
-          )[0]?.[1]?.body,
-        ),
-      ),
-    ).toMatchObject({
+    const postPayloads = fetchMock.mock.calls
+      .filter(([, init]) => (init as RequestInit | undefined)?.method === "POST")
+      .map(([, init]) => JSON.parse(String(init?.body)));
+    expect(postPayloads[0]).toMatchObject({
+      action: "UPSERT_ROOM_RESOURCE",
+      name: "Physics Lab",
+      type: "Laboratory",
+    });
+    expect(postPayloads[1]).toMatchObject({
       action: "SAVE_WORKING_DAYS",
       extended: {
         enableRoomAllocation: true,
@@ -1035,19 +1041,19 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
       const postCalls = fetchMock.mock.calls.filter(
         ([, init]) => (init as RequestInit | undefined)?.method === "POST",
       );
-      expect(postCalls).toHaveLength(3);
+      expect(postCalls).toHaveLength(4);
     });
     const postCalls = fetchMock.mock.calls.filter(
       ([, init]) => (init as RequestInit | undefined)?.method === "POST",
     );
-    expect(JSON.parse(String(postCalls[1]?.[1]?.body))).toMatchObject({
+    expect(JSON.parse(String(postCalls[2]?.[1]?.body))).toMatchObject({
       action: "UPSERT_TIMETABLE_SLOT",
       className: "Class V",
       periodNumber: 1,
       subjectName: "Mathematics",
       teacherName: "Priya Nair",
     });
-    expect(JSON.parse(String(postCalls[2]?.[1]?.body))).toMatchObject({
+    expect(JSON.parse(String(postCalls[3]?.[1]?.body))).toMatchObject({
       action: "PUBLISH_TIMETABLE",
       status: "PUBLISHED",
     });

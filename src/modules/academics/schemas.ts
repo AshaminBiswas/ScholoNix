@@ -210,6 +210,23 @@ export const deleteTimetableSlotSchema = z.object({
   slotId: CLEAN_TEXT(80),
 });
 
+export const upsertRoomResourceSchema = z.object({
+  action: z.literal("UPSERT_ROOM_RESOURCE"),
+  id: z.string().trim().max(80).optional(),
+  name: CLEAN_TEXT(60),
+  type: z
+    .enum(["Classroom", "Laboratory", "Computer Lab", "Other Resource"])
+    .default("Classroom"),
+  capacity: z.number().int().min(1).max(500).default(40),
+  location: z.string().trim().max(120).default("Main Academic Block"),
+  status: z.enum(["Active", "Inactive"]).default("Active"),
+});
+
+export const deleteRoomResourceSchema = z.object({
+  action: z.literal("DELETE_ROOM_RESOURCE"),
+  roomId: CLEAN_TEXT(80),
+});
+
 export const publishTimetableSchema = z.object({
   action: z.literal("PUBLISH_TIMETABLE"),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
@@ -230,6 +247,8 @@ export const academicMutationSchema = z.discriminatedUnion("action", [
   deleteAcademicTermSchema,
   upsertSubjectGroupSchema,
   deleteSubjectGroupSchema,
+  upsertRoomResourceSchema,
+  deleteRoomResourceSchema,
   saveWorkingDaysConfigSchema,
   upsertTimetableSlotSchema,
   deleteTimetableSlotSchema,
