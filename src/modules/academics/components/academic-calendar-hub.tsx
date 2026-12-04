@@ -60,32 +60,64 @@ const INPUT_CLS =
 
 const EVENT_TYPE_BADGE: Record<
   CalendarEventType,
-  { label: string; chip: string; pill: string }
+  {
+    label: string;
+    chip: string;
+    pill: string;
+    cellTint: string;
+    dateTile: string;
+    dot: string;
+  }
 > = {
   ACADEMIC: {
     label: "Academic",
-    chip: "bg-[#EFEAFF] text-[#5B21B6] border-[#DDD6FE] dark:bg-[#23194B] dark:text-[#DDD6FE] dark:border-[#4C2C96]",
-    pill: "bg-[#EFEAFF] text-[#5B21B6] dark:bg-[#23194B] dark:text-[#DDD6FE]",
+    chip: "bg-violet-100 text-violet-900 border-violet-300 dark:bg-violet-950/75 dark:text-violet-200 dark:border-violet-700/70",
+    pill: "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white shadow-2xs",
+    cellTint:
+      "bg-violet-50/70 hover:bg-violet-100/70 dark:bg-violet-950/25 dark:hover:bg-violet-950/45",
+    dateTile:
+      "border-violet-200 bg-gradient-to-br from-violet-100 to-indigo-100 text-violet-900 dark:border-violet-800/70 dark:from-violet-950/80 dark:to-indigo-950/70 dark:text-violet-200",
+    dot: "bg-[#7C3AED] dark:bg-[#A78BFA]",
   },
   ACTIVITY: {
     label: "Activity",
-    chip: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
-    pill: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    chip: "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/75 dark:text-emerald-200 dark:border-emerald-700/70",
+    pill: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-2xs",
+    cellTint:
+      "bg-emerald-50/70 hover:bg-emerald-100/70 dark:bg-emerald-950/25 dark:hover:bg-emerald-950/45",
+    dateTile:
+      "border-emerald-200 bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-900 dark:border-emerald-800/70 dark:from-emerald-950/80 dark:to-teal-950/70 dark:text-emerald-200",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
   },
   PTM: {
     label: "PTM",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60",
-    pill: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
+    chip: "bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300 dark:bg-fuchsia-950/75 dark:text-fuchsia-200 dark:border-fuchsia-700/70",
+    pill: "bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-2xs",
+    cellTint:
+      "bg-fuchsia-50/70 hover:bg-fuchsia-100/70 dark:bg-fuchsia-950/25 dark:hover:bg-fuchsia-950/45",
+    dateTile:
+      "border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 to-purple-100 text-fuchsia-900 dark:border-fuchsia-800/70 dark:from-fuchsia-950/80 dark:to-purple-950/70 dark:text-fuchsia-200",
+    dot: "bg-fuchsia-500 dark:bg-fuchsia-400",
   },
   EXAM: {
     label: "Examination",
-    chip: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60",
-    pill: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+    chip: "bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/75 dark:text-sky-200 dark:border-sky-700/70",
+    pill: "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-2xs",
+    cellTint:
+      "bg-sky-50/70 hover:bg-sky-100/70 dark:bg-sky-950/25 dark:hover:bg-sky-950/45",
+    dateTile:
+      "border-sky-200 bg-gradient-to-br from-sky-100 to-blue-100 text-sky-900 dark:border-sky-800/70 dark:from-sky-950/80 dark:to-blue-950/70 dark:text-sky-200",
+    dot: "bg-sky-500 dark:bg-sky-400",
   },
   HOLIDAY: {
     label: "Holiday",
-    chip: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60",
-    pill: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+    chip: "bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/75 dark:text-rose-200 dark:border-rose-700/70",
+    pill: "bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-2xs",
+    cellTint:
+      "bg-rose-50/70 hover:bg-rose-100/70 dark:bg-rose-950/25 dark:hover:bg-rose-950/45",
+    dateTile:
+      "border-rose-200 bg-gradient-to-br from-rose-100 to-amber-100 text-rose-900 dark:border-rose-800/70 dark:from-rose-950/80 dark:to-amber-950/70 dark:text-rose-200",
+    dot: "bg-rose-500 dark:bg-rose-400",
   },
 };
 
@@ -553,71 +585,71 @@ export function AcademicCalendarHub({
       {/* 5 KPI Summary Strip (rendered exclusively on Calendar Overview where overview KPIs belong) */}
       {subTab === "overview" && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFF] text-[#5B21B6] dark:bg-[#23194B] dark:text-[#C4B5FD]">
+        <div className="flex items-center gap-3 rounded-2xl border border-violet-200/90 bg-gradient-to-br from-[#F4EEFF] via-white to-[#EEF2FF] p-3.5 shadow-2xs dark:border-violet-800/60 dark:from-[#1D133B] dark:via-[#0F172A] dark:to-[#131C3A]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6D28D9] to-[#4F46E5] text-white shadow-sm">
             <Calendar className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="text-xl font-black leading-none text-[#4C1D95] dark:text-[#DDD6FE]">
               {yearSummary.totalWorkingDays}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] font-bold text-[#5B21B6]/80 dark:text-[#C4B5FD]">
               Total Working Days
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50 via-white to-teal-50/80 p-3.5 shadow-2xs dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-[#0F172A] dark:to-teal-950/40">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
             <CalendarCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="text-xl font-black leading-none text-emerald-800 dark:text-emerald-200">
               {yearSummary.instructionalDays}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
               Instructional Days
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50 via-white to-rose-50/70 p-3.5 shadow-2xs dark:border-amber-800/60 dark:from-amber-950/50 dark:via-[#0F172A] dark:to-rose-950/35">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 text-white shadow-sm">
             <Sun className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="text-xl font-black leading-none text-amber-900 dark:text-amber-200">
               {yearSummary.holidaysCount}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">
               Holidays
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+        <div className="flex items-center gap-3 rounded-2xl border border-fuchsia-200/90 bg-gradient-to-br from-fuchsia-50 via-white to-violet-50 p-3.5 shadow-2xs dark:border-fuchsia-800/60 dark:from-fuchsia-950/50 dark:via-[#0F172A] dark:to-violet-950/40">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-sm">
             <GraduationCap className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="text-xl font-black leading-none text-purple-900 dark:text-fuchsia-200">
               {yearSummary.examinationDays}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] font-bold text-purple-800 dark:text-fuchsia-300">
               Examination Days
             </p>
           </div>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+        <div className="col-span-2 sm:col-span-1 flex items-center gap-3 rounded-2xl border border-sky-200/90 bg-gradient-to-br from-sky-50 via-white to-cyan-50/80 p-3.5 shadow-2xs dark:border-sky-800/60 dark:from-sky-950/50 dark:via-[#0F172A] dark:to-cyan-950/40">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
             <Star className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xl font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="text-xl font-black leading-none text-sky-900 dark:text-sky-200">
               {yearSummary.schoolEventsCount}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-[11px] font-bold text-sky-800 dark:text-sky-300">
               School Events
             </p>
           </div>
@@ -634,14 +666,30 @@ export function AcademicCalendarHub({
               className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-5 space-y-4`}
               aria-label="Academic Calendar Monthly Grid"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFEAFF] text-[#5B21B6] dark:bg-[#23194B] dark:text-[#C4B5FD]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-gradient-to-r from-[#F6F1FF] via-[#EFF6FF] to-[#ECFEFF] p-3 dark:border-[#23194B] dark:from-[#1B1336] dark:via-[#0F1B33] dark:to-[#0C2430]">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#6D28D9] to-[#2563EB] text-white shadow-sm">
                     <Calendar className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                    Academic Calendar
-                  </h2>
+                  <div>
+                    <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
+                      {extCfg.calName || "Academic Calendar"}
+                    </h2>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                      {(["ACADEMIC", "HOLIDAY", "EXAM", "ACTIVITY", "PTM"] as const).map((tKey) => {
+                        const b = EVENT_TYPE_BADGE[tKey];
+                        return (
+                          <span
+                            key={tKey}
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-[#334155] dark:text-[#CBD5E1]"
+                          >
+                            <span className={`h-2 w-2 rounded-full ${b.dot}`} aria-hidden="true" />
+                            <span>{b.label}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Month Navigation */}
@@ -704,15 +752,17 @@ export function AcademicCalendarHub({
 
               {viewMode === "month" && (
                 <div className="overflow-x-auto">
-                  <div className="min-w-[540px] rounded-2xl border border-[#E2E8F0] overflow-hidden dark:border-[#1E293B]">
-                    <div className="grid grid-cols-7 border-b border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <div className="min-w-[540px] rounded-2xl border border-violet-200/80 overflow-hidden shadow-2xs dark:border-[#23194B]">
+                    <div className="grid grid-cols-7 border-b border-violet-200/80 bg-gradient-to-r from-[#F3E8FF] via-[#E0F2FE] to-[#DCFCE7] dark:border-[#23194B] dark:from-[#1E1638] dark:via-[#0F2438] dark:to-[#0F291E]">
                       {WEEKDAY_HEADER_LABELS.map((w, idx) => (
                         <div
                           key={w}
-                          className={`py-2 text-center text-[11px] font-extrabold ${
+                          className={`py-2.5 text-center text-[11px] font-black tracking-wide ${
                             idx === 0
-                              ? "text-[#7A38E5] dark:text-[#C4B5FD]"
-                              : "text-[#334155] dark:text-[#CBD5E1]"
+                              ? "text-rose-700 dark:text-rose-300"
+                              : idx === 6
+                                ? "text-amber-800 dark:text-amber-300"
+                                : "text-[#3B0764] dark:text-[#E2E8F0]"
                           }`}
                         >
                           {w}
@@ -723,6 +773,17 @@ export function AcademicCalendarHub({
                     <div className="grid grid-cols-7 divide-x divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
                       {monthGridCells.map((cell) => {
                         const isSelected = cell.iso === selectedDateIso;
+                        const primaryEv = cell.dayEvents[0];
+                        const primaryBadge = primaryEv
+                          ? EVENT_TYPE_BADGE[primaryEv.eventType] ?? EVENT_TYPE_BADGE.ACADEMIC
+                          : null;
+                        const cellBg = !cell.inCurrentMonth
+                          ? "bg-[#F8FAFC]/85 dark:bg-[#090E1C]"
+                          : primaryBadge
+                            ? primaryBadge.cellTint
+                            : cell.isSunday
+                              ? "bg-rose-50/40 hover:bg-rose-50/75 dark:bg-rose-950/15 dark:hover:bg-rose-950/30"
+                              : "bg-white hover:bg-[#FAF8FF] dark:bg-[#0F172A] dark:hover:bg-[#171B36]";
                         return (
                           <div
                             key={cell.iso}
@@ -737,13 +798,9 @@ export function AcademicCalendarHub({
                               }
                             }}
                             aria-label={`Calendar day ${cell.iso}`}
-                            className={`min-h-[82px] p-1.5 text-left transition cursor-pointer ${
-                              cell.inCurrentMonth
-                                ? "bg-white hover:bg-[#FAF8FF] dark:bg-[#0F172A] dark:hover:bg-[#171B36]"
-                                : "bg-[#F8FAFC]/80 dark:bg-[#090E1C]"
-                            } ${
+                            className={`min-h-[84px] p-1.5 text-left transition cursor-pointer ${cellBg} ${
                               isSelected
-                                ? "ring-2 ring-inset ring-[#7A38E5] dark:ring-[#29D8F5]"
+                                ? "ring-2 ring-inset ring-[#6D28D9] dark:ring-[#29D8F5]"
                                 : ""
                             }`}
                           >
@@ -751,18 +808,18 @@ export function AcademicCalendarHub({
                               <span
                                 className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-extrabold ${
                                   cell.isToday
-                                    ? "bg-[#5B35F5] text-white"
+                                    ? "bg-gradient-to-br from-[#6D28D9] to-[#2563EB] text-white shadow-xs"
                                     : !cell.inCurrentMonth
                                       ? "text-[#94A3B8] dark:text-[#475569]"
                                       : cell.isSunday
-                                        ? "text-[#7A38E5] dark:text-[#C4B5FD]"
+                                        ? "text-rose-600 dark:text-rose-300"
                                         : "text-[#0F172A] dark:text-[#F8FAFC]"
                                 }`}
                               >
                                 {cell.dayNumber}
                               </span>
-                              {cell.dayEvents.length > 0 && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#7A38E5] dark:bg-[#29D8F5]" />
+                              {primaryBadge && (
+                                <span className={`h-2 w-2 rounded-full ${primaryBadge.dot}`} />
                               )}
                             </div>
 
@@ -773,14 +830,14 @@ export function AcademicCalendarHub({
                                   <div
                                     key={`${cell.iso}-${ev.id}`}
                                     title={`${ev.title} (${badge.label})`}
-                                    className={`truncate rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${badge.chip}`}
+                                    className={`truncate rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold ${badge.chip}`}
                                   >
                                     {ev.title}
                                   </div>
                                 );
                               })}
                               {cell.dayEvents.length > 2 && (
-                                <p className="px-1 text-[9px] font-extrabold text-[#64748B] dark:text-[#94A3B8]">
+                                <p className="px-1 text-[9px] font-extrabold text-[#5B21B6] dark:text-[#C4B5FD]">
                                   +{cell.dayEvents.length - 2} more
                                 </p>
                               )}
@@ -887,9 +944,9 @@ export function AcademicCalendarHub({
               className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3`}
               aria-label="Upcoming Events"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-violet-100 bg-gradient-to-r from-[#F6F1FF] to-[#EFF6FF] p-3 dark:border-[#23194B] dark:from-[#1B1336] dark:to-[#0F1B33]">
                 <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFEAFF] text-[#5B21B6] dark:bg-[#23194B] dark:text-[#C4B5FD]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#6D28D9] to-[#4F46E5] text-white shadow-xs">
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span>Upcoming Events</span>
@@ -931,14 +988,16 @@ export function AcademicCalendarHub({
                     return (
                       <div
                         key={ev.id}
-                        className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#E2E8F0] bg-[#FAF9FE] p-2.5 transition hover:border-[#7A38E5]/40 dark:border-[#1E293B] dark:bg-[#0B1222]"
+                        className={`flex items-center justify-between gap-2.5 rounded-2xl border p-2.5 transition hover:shadow-xs dark:border-[#1E293B] ${badge.cellTint}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-center dark:border-[#334155] dark:bg-[#0F172A]">
-                            <span className="text-xs font-black leading-none text-[#0F172A] dark:text-[#F8FAFC]">
+                          <div
+                            className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border text-center ${badge.dateTile}`}
+                          >
+                            <span className="text-xs font-black leading-none">
                               {dtBadge.day}
                             </span>
-                            <span className="mt-0.5 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="mt-0.5 text-[10px] font-bold uppercase opacity-90">
                               {dtBadge.month}
                             </span>
                           </div>
@@ -979,25 +1038,25 @@ export function AcademicCalendarHub({
                   <button
                     type="button"
                     onClick={() => openQuickModal("HOLIDAY")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-800 hover:bg-rose-100 cursor-pointer dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-950/80"
                   >
-                    <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                    <Sun className="h-3.5 w-3.5 text-rose-600 dark:text-rose-300" aria-hidden="true" />
                     <span>Add Holiday</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => openQuickModal("EXAM")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-extrabold text-sky-800 hover:bg-sky-100 cursor-pointer dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-200 dark:hover:bg-sky-950/80"
                   >
-                    <CalendarCheck className="h-3.5 w-3.5 text-[#5B35F5] dark:text-[#C4B5FD]" aria-hidden="true" />
+                    <CalendarCheck className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" aria-hidden="true" />
                     <span>Add Examination</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => openQuickModal("ACTIVITY")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100 cursor-pointer dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-950/80"
                   >
-                    <Star className="h-3.5 w-3.5 text-sky-500" aria-hidden="true" />
+                    <Star className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
                     <span>Add Activity</span>
                   </button>
                 </>
