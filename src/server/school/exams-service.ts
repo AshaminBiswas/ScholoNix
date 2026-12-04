@@ -282,16 +282,12 @@ function buildClassOptions(params: {
     map.set(st.className, entry);
   }
 
-  const defaultSubjects = ["Mathematics", "English", "Science", "Social Studies", "Hindi"];
   return Array.from(map.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([className, data]) => ({
       className,
-      sections: data.sections.size > 0 ? Array.from(data.sections).sort() : ["A"],
-      subjects:
-        data.subjects.size > 0
-          ? Array.from(data.subjects).sort()
-          : defaultSubjects,
+      sections: data.sections.size > 0 ? Array.from(data.sections).sort() : [],
+      subjects: Array.from(data.subjects).sort(),
     }));
 }
 

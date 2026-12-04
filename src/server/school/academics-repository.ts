@@ -14,7 +14,6 @@ import {
   TenantNotFoundError,
   ValidationError,
 } from "@/lib/errors";
-import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import type {
   AcademicClassNode,
   AcademicSectionNode,
@@ -62,20 +61,6 @@ const globalForAcademics = globalThis as unknown as {
   __scholonixAcademicFlights?: Map<string, Promise<AcademicWorkspaceSnapshot>>;
 };
 
-const DEFAULT_SUBJECTS: Array<{
-  code: string;
-  name: string;
-  category: "CORE" | "ELECTIVE" | "LAB" | "CO_SCHOLASTIC";
-  maxMarks: number;
-  passMarks: number;
-}> = [
-  { code: "ENG", name: "English", category: "CORE", maxMarks: 100, passMarks: 33 },
-  { code: "MATH", name: "Mathematics", category: "CORE", maxMarks: 100, passMarks: 33 },
-  { code: "SCI", name: "Science", category: "CORE", maxMarks: 100, passMarks: 33 },
-  { code: "SST", name: "Social Studies", category: "CORE", maxMarks: 100, passMarks: 33 },
-  { code: "CS", name: "Computer Science", category: "LAB", maxMarks: 100, passMarks: 33 },
-];
-
 function getMemoryStore(schoolId: string): MemoryAcademicState {
   if (!globalForAcademics.__scholonixAcademicMemoryStore) {
     globalForAcademics.__scholonixAcademicMemoryStore = {};
@@ -83,16 +68,7 @@ function getMemoryStore(schoolId: string): MemoryAcademicState {
   if (!globalForAcademics.__scholonixAcademicMemoryStore[schoolId]) {
     globalForAcademics.__scholonixAcademicMemoryStore[schoolId] = {
       sessions: [],
-      subjects: DEFAULT_SUBJECTS.map((s) => ({
-        id: randomUUID(),
-        schoolId,
-        code: s.code,
-        name: s.name,
-        category: s.category,
-        defaultMaxMarks: s.maxMarks,
-        defaultPassMarks: s.passMarks,
-        status: "ACTIVE",
-      })),
+      subjects: [],
       classes: [],
       sections: [],
       assignments: [],
@@ -269,14 +245,13 @@ function buildTreeFromSources({
     (s) => !s.currentAcademicYear || s.currentAcademicYear === activeAcademicYear,
   );
 
-  // Merge stored classes for activeAcademicYear with student grades + default admission grades
+  // Merge stored classes for activeAcademicYear with student grades only (no hardcoded fallback grades)
   const classList = rawClasses.filter((c) => c.academicYear === activeAcademicYear);
   const knownClassNames = new Set(classList.map((c) => c.name));
 
   const candidateGrades = new Set<string>([
     ...studentSnap.grades,
     ...yearStudents.map((s) => s.currentGrade),
-    ...(classList.length === 0 ? DEFAULT_ADMISSION_GRADES.slice(0, 6) : []),
   ]);
 
   let nextOrder = classList.length + 1;

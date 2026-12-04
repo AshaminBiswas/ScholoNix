@@ -15,7 +15,6 @@ import {
   TenantNotFoundError,
   ValidationError,
 } from "@/lib/errors";
-import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import {
   buildHouseholdClusters,
   filterAndSortGuardians,
@@ -416,7 +415,7 @@ class ParentRepository extends BaseTenantRepository {
       communications: [...store.communications].sort((a, b) =>
         b.createdAt.localeCompare(a.createdAt),
       ),
-      grades: studentSnap.grades.length > 0 ? studentSnap.grades : [...DEFAULT_ADMISSION_GRADES],
+      grades: studentSnap.grades,
       sections: studentSnap.sections,
     };
   }
@@ -705,7 +704,7 @@ class ParentRepository extends BaseTenantRepository {
               mapGuardianRow(g, linksByGuardian.get(g.id) ?? [], commCountMap.get(g.id) ?? 0),
             );
 
-            const gradeSet = new Set<string>(DEFAULT_ADMISSION_GRADES);
+            const gradeSet = new Set<string>();
             for (const s of studentRows) {
               if (s.currentGrade) gradeSet.add(s.currentGrade);
             }

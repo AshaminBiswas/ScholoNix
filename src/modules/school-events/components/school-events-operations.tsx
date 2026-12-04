@@ -83,7 +83,7 @@ function createEmptyEventDraft(
     id: "",
     title: "",
     categoryId: firstCat?.id ?? "",
-    categoryName: firstCat?.name ?? "Academic",
+    categoryName: firstCat?.name ?? "General",
     eventType: "SCHOOL_EVENT",
     startDate: today,
     endDate: today,
@@ -587,11 +587,15 @@ export function SchoolEventsCreateTab({
             onChange={(e) => handleCategoryChange(e.target.value)}
             className={EVENTS_INPUT_CLS}
           >
-            {snapshot.categories.map((cat) => (
-              <option key={cat.id} value={cat.name}>
-                {cat.name}
-              </option>
-            ))}
+            {snapshot.categories.length === 0 ? (
+              <option value="General">General (add categories in Categories tab)</option>
+            ) : (
+              snapshot.categories.map((cat) => (
+                <option key={cat.id} value={cat.name}>
+                  {cat.name}
+                </option>
+              ))
+            )}
           </select>
         </div>
 

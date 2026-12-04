@@ -59,7 +59,7 @@ describe("Academics Tree Explorer service, RBAC & tenant isolation", () => {
       status: "ACTIVE",
     });
 
-    const afterClass = await academicsService.mutate(principalA, {
+    await academicsService.mutate(principalA, {
       action: "CREATE_CLASS",
       academicYear: "2026-2027",
       name: "Class V",
@@ -68,8 +68,18 @@ describe("Academics Tree Explorer service, RBAC & tenant isolation", () => {
       defaultSections: ["A", "B"],
     });
 
-    const clsV = afterClass.classes.find((c) => c.name === "Class V")!;
-    const mathSub = afterClass.subjects.find((s) => s.code === "MATH")!;
+    const afterMathSubject = await academicsService.mutate(principalA, {
+      action: "CREATE_SUBJECT",
+      code: "MATH",
+      name: "Mathematics",
+      category: "CORE",
+      defaultMaxMarks: 100,
+      defaultPassMarks: 33,
+      academicYear: "2026-2027",
+    });
+
+    const clsV = afterMathSubject.classes.find((c) => c.name === "Class V")!;
+    const mathSub = afterMathSubject.subjects.find((s) => s.code === "MATH")!;
 
     await academicsService.mutate(principalA, {
       action: "ASSIGN_CLASS_SUBJECT",

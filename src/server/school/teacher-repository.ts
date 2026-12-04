@@ -12,7 +12,6 @@ import {
   NotFoundError,
   TenantNotFoundError,
 } from "@/lib/errors";
-import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import type {
   TeacherClassAllocation,
   TeacherGuardianLinkRecord,
@@ -34,17 +33,6 @@ import type {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TEACHERS_CACHE_KEY = "teachers:snapshot:v1";
 const TX_OPTIONS = { maxWait: 10_000, timeout: 25_000 };
-
-const DEFAULT_DEPARTMENTS = [
-  "Primary",
-  "Middle",
-  "Secondary",
-  "STEM",
-  "Languages",
-  "Arts & Humanities",
-  "Sports & Co-Curricular",
-  "General",
-];
 
 interface MemoryTeacherState {
   teachers: Record<string, TeacherRecord>;
@@ -476,15 +464,15 @@ class TeacherRepository extends BaseTenantRepository {
       const availableClasses =
         academicSnap && academicSnap.classes.length > 0
           ? academicSnap.classes.map((c) => c.name)
-          : [...DEFAULT_ADMISSION_GRADES];
+          : [];
       const availableSections =
         academicSnap && academicSnap.classes.length > 0
           ? Array.from(new Set(academicSnap.classes.flatMap((c) => c.sections.map((s) => s.name))))
-          : ["A", "B", "C"];
+          : [];
       const availableSubjects =
         academicSnap && academicSnap.subjects.length > 0
           ? academicSnap.subjects.map((s) => s.name)
-          : ["English", "Mathematics", "Science", "Social Studies", "Computer Science"];
+          : [];
 
       if (await authRepository.canUsePrismaForPlatform()) {
         const dbData = await runTenantTeacherTx(
@@ -512,7 +500,7 @@ class TeacherRepository extends BaseTenantRepository {
         );
 
         if (dbData) {
-          const deptSet = new Set<string>(DEFAULT_DEPARTMENTS);
+          const deptSet = new Set<string>();
           for (const t of dbData.teachers) {
             if (t.department) deptSet.add(t.department);
           }
@@ -535,7 +523,7 @@ class TeacherRepository extends BaseTenantRepository {
       const teachers = Object.values(mem.teachers).sort((a, b) =>
         a.fullName.localeCompare(b.fullName),
       );
-      const deptSet = new Set<string>(DEFAULT_DEPARTMENTS);
+      const deptSet = new Set<string>();
       for (const t of teachers) {
         if (t.department) deptSet.add(t.department);
       }

@@ -70,18 +70,6 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const STAFF_CACHE_KEY = "staff:snapshot:v2";
 const TX_OPTIONS = { maxWait: 10_000, timeout: 25_000 };
 
-const DEFAULT_DEPARTMENTS = [
-  "Leadership & Admin",
-  "Academics",
-  "Finance & Accounts",
-  "Operations",
-  "Transport",
-  "Library",
-  "Laboratory",
-  "Medical & Wellness",
-  "Support & Security",
-];
-
 const DEFAULT_LEAVE_TYPES = [
   { code: "CL", name: "Casual Leave", annualQuota: 12, isPaid: true, carryForward: false },
   { code: "CCL", name: "Compensatory Casual Leave", annualQuota: 6, isPaid: true, carryForward: false },
@@ -510,7 +498,7 @@ class StaffRepository extends BaseTenantRepository {
           performanceReviews: Object.values(mem.performanceReviews),
           statusHistory: mem.statusHistory,
           departments: Array.from(
-            new Set([...DEFAULT_DEPARTMENTS, ...staffList.map((s) => s.department)]),
+            new Set(staffList.map((s) => s.department).filter(Boolean)),
           ).sort(),
         };
       }
@@ -540,7 +528,7 @@ class StaffRepository extends BaseTenantRepository {
               leaveRequests: [],
               salaryStructures: [],
               payrollRuns: [],
-              departments: [...DEFAULT_DEPARTMENTS].sort(),
+              departments: [],
             };
           }
 
@@ -950,7 +938,7 @@ class StaffRepository extends BaseTenantRepository {
             performanceReviews,
             statusHistory,
             departments: Array.from(
-              new Set([...DEFAULT_DEPARTMENTS, ...staff.map((s) => s.department)]),
+              new Set(staff.map((s) => s.department).filter(Boolean)),
             ).sort(),
           };
         },

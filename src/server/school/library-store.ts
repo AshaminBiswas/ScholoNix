@@ -2,7 +2,6 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
-import { createDefaultBookCategories } from "@/modules/library/library-utils";
 import type {
   BookCategoryRecord,
   CirculationRecord,
@@ -24,12 +23,12 @@ const globalForLibrary = globalThis as unknown as {
   __scholonixLibraryBasicStore?: Record<string, TenantLibraryState>;
 };
 
-function defaultState(schoolId: string): TenantLibraryState {
+function defaultState(): TenantLibraryState {
   return {
     nextAccessionSeq: 1,
     nextMemberSeq: 1,
     nextCirculationSeq: 1,
-    categories: createDefaultBookCategories(schoolId),
+    categories: [],
     books: [],
     members: [],
     circulations: [],
@@ -37,10 +36,9 @@ function defaultState(schoolId: string): TenantLibraryState {
 }
 
 function normalizeState(
-  schoolId: string,
   raw: Partial<TenantLibraryState> | null | undefined,
 ): TenantLibraryState {
-  const base = defaultState(schoolId);
+  const base = defaultState();
   if (!raw || typeof raw !== "object") return base;
   return {
     nextAccessionSeq:
@@ -66,7 +64,7 @@ function getMemoryState(schoolId: string): TenantLibraryState {
     globalForLibrary.__scholonixLibraryBasicStore = {};
   }
   if (!globalForLibrary.__scholonixLibraryBasicStore[schoolId]) {
-    globalForLibrary.__scholonixLibraryBasicStore[schoolId] = defaultState(schoolId);
+    globalForLibrary.__scholonixLibraryBasicStore[schoolId] = defaultState();
   }
   return globalForLibrary.__scholonixLibraryBasicStore[schoolId]!;
 }
@@ -92,7 +90,7 @@ export const libraryStore = {
               : null;
           return ext?.libraryBasicV1 as Partial<TenantLibraryState> | undefined;
         });
-        return normalizeState(schoolId, raw);
+        return normalizeState(raw);
       } catch {
         return getMemoryState(schoolId);
       }
@@ -117,7 +115,6 @@ export const libraryStore = {
               ? { ...(existing.extendedConfig as Record<string, unknown>) }
               : {};
           const current = normalizeState(
-            schoolId,
             existingExt.libraryBasicV1 as Partial<TenantLibraryState> | undefined,
           );
           const next = updater(current);
@@ -133,7 +130,7 @@ export const libraryStore = {
               data: {
                 schoolId,
                 currentAcademicYear: "2026 – 2027",
-                enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
+                enabledGrades: [],
                 extendedConfig: existingExt as any,
               },
             });

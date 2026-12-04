@@ -2,7 +2,6 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
-import { createDefaultCertificateTemplates } from "@/modules/documents/certificate-utils";
 import type {
   CertificateTemplateRecord,
   IssuedCertificateRecord,
@@ -24,7 +23,7 @@ function defaultState(): TenantDocumentsState {
   return {
     nextCertificateSequence: 1,
     documents: [],
-    templates: createDefaultCertificateTemplates(),
+    templates: [],
     certificates: [],
   };
 }
@@ -38,10 +37,7 @@ function normalizeState(raw: Partial<TenantDocumentsState> | null | undefined): 
         ? raw.nextCertificateSequence
         : 1,
     documents: Array.isArray(raw.documents) ? raw.documents : [],
-    templates:
-      Array.isArray(raw.templates) && raw.templates.length >= 3
-        ? raw.templates
-        : base.templates,
+    templates: Array.isArray(raw.templates) ? raw.templates : [],
     certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
   };
 }

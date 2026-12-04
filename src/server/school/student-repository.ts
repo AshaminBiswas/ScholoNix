@@ -15,7 +15,6 @@ import {
   TenantNotFoundError,
   ValidationError,
 } from "@/lib/errors";
-import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
 import { computeStudentAnalytics, filterAndSortStudents } from "@/modules/students/analytics";
 import type {
   PlatformGlobalStudentsAnalytics,
@@ -372,7 +371,7 @@ class StudentRepository extends BaseTenantRepository {
       schoolSlug: schoolRecord?.slug || schoolId,
       grades: snap.settings?.enabledGrades?.length
         ? snap.settings.enabledGrades
-        : [...DEFAULT_ADMISSION_GRADES],
+        : [],
       academicYear: snap.settings?.currentAcademicYear || `${new Date().getFullYear()} – ${new Date().getFullYear() + 1}`,
     };
   }
@@ -706,9 +705,7 @@ class StudentRepository extends BaseTenantRepository {
           }
 
           const gradeSet = new Set<string>(
-            admSetting?.enabledGrades?.length
-              ? admSetting.enabledGrades
-              : [...DEFAULT_ADMISSION_GRADES],
+            admSetting?.enabledGrades?.length ? admSetting.enabledGrades : [],
           );
           students.forEach((s) => gradeSet.add(s.currentGrade));
 

@@ -61,7 +61,7 @@ async function seedEventsTenant(tag: string) {
 }
 
 describe("School Events API (RBAC, Tenant Isolation, Cross-Table Sync & 8 Entities)", () => {
-  it("seeds default categories, enforces teacher read-only access, and performs full 8-entity CRUD", async () => {
+  it("starts empty without auto-seeded data, enforces teacher read-only access, and performs full 8-entity CRUD", async () => {
     const tenantA = await seedEventsTenant("Alpha");
     const tenantB = await seedEventsTenant("Beta");
 
@@ -69,7 +69,7 @@ describe("School Events API (RBAC, Tenant Isolation, Cross-Table Sync & 8 Entiti
     const unauthRes = await eventsGet(new NextRequest("http://localhost/api/school/events"));
     expect(unauthRes.status).toBe(401);
 
-    // 2. Teacher can read workspace with auto-seeded 5 categories
+    // 2. Teacher can read empty workspace cleanly
     const teacherGet = await eventsGet(
       new NextRequest("http://localhost/api/school/events", {
         headers: { cookie: tenantA.teacherCookie },
@@ -77,7 +77,7 @@ describe("School Events API (RBAC, Tenant Isolation, Cross-Table Sync & 8 Entiti
     );
     expect(teacherGet.status).toBe(200);
     const teacherJson = await teacherGet.json();
-    expect(teacherJson.snapshot.categories.length).toBeGreaterThanOrEqual(5);
+    expect(teacherJson.snapshot.categories).toHaveLength(0);
 
     // 3. Teacher is blocked from mutating School Events (admin portal only / academics:write)
     const teacherPost = await eventsPost(

@@ -331,6 +331,40 @@ describe("Starter Plan 13: Documents & Certificates Core API, Upload Security, T
     );
     expect(tplRes.status).toBe(200);
 
+    await docsPost(
+      new NextRequest("http://localhost:3000/api/school/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_TEMPLATE",
+          type: "CHARACTER",
+          title: "Character & Conduct Certificate",
+          headerLine: "OFFICIAL CHARACTER TESTIMONIAL",
+          bodyTemplate:
+            "{{studentName}} ({{admissionNumber}}) at {{schoolName}} in {{className}} ({{academicYear}}). Conduct: {{conductNote}}.",
+          signatoryName: "Dr. R. Sharma",
+          signatoryTitle: "Principal",
+        }),
+      }),
+    );
+
+    await docsPost(
+      new NextRequest("http://localhost:3000/api/school/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_TEMPLATE",
+          type: "TRANSFER",
+          title: "Transfer Certificate (TC)",
+          headerLine: "OFFICIAL SCHOOL TRANSFER CERTIFICATE",
+          bodyTemplate:
+            "{{studentName}} ({{admissionNumber}}) in {{className}} - {{sectionName}} ({{academicYear}}). Leaving: {{leavingDate}}. Reason: {{reason}}.",
+          signatoryName: "Dr. R. Sharma",
+          signatoryTitle: "Principal",
+        }),
+      }),
+    );
+
     // 4. Generate BONAFIDE, CHARACTER, and TRANSFER certificates for Aarav
     const genBon = await docsPost(
       new NextRequest("http://localhost:3000/api/school/documents", {

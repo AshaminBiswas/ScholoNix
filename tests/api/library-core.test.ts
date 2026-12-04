@@ -167,6 +167,20 @@ describe("Starter Plan 14: Library Basic API, RBAC, Catalogue, Members, Issue/Re
     }
 
     // Tenant A adds category & book -> Tenant B sees empty catalog
+    const catA = await libraryPost(
+      new NextRequest("http://localhost:3000/api/school/library", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenantA.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_CATEGORY",
+          code: "SCI",
+          name: "Science & Tech",
+        }),
+      }),
+    );
+    expect(catA.status).toBe(201);
+    const catAId = String((await catA.json()).category.id);
+
     await libraryPost(
       new NextRequest("http://localhost:3000/api/school/library", {
         method: "POST",
@@ -175,7 +189,7 @@ describe("Starter Plan 14: Library Basic API, RBAC, Catalogue, Members, Issue/Re
           action: "UPSERT_BOOK",
           title: "Tenant A Exclusive Title",
           author: "Author A",
-          categoryId: "cat-science",
+          categoryId: catAId,
           totalCopies: 3,
         }),
       }),
@@ -225,6 +239,20 @@ describe("Starter Plan 14: Library Basic API, RBAC, Catalogue, Members, Issue/Re
     );
     expect(dupCatRes.status).toBe(409);
 
+    const addSciCatRes = await libraryPost(
+      new NextRequest("http://localhost:3000/api/school/library", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_CATEGORY",
+          code: "SCI",
+          name: "Science & Technology",
+        }),
+      }),
+    );
+    expect(addSciCatRes.status).toBe(201);
+    const sciCatId = (await addSciCatRes.json()).category.id as string;
+
     // 2. Add two books to catalogue
     const addPhysics = await libraryPost(
       new NextRequest("http://localhost:3000/api/school/library", {
@@ -235,7 +263,7 @@ describe("Starter Plan 14: Library Basic API, RBAC, Catalogue, Members, Issue/Re
           title: "Concepts of Physics",
           author: "H. C. Verma",
           isbn: "978-8177091878",
-          categoryId: "cat-science",
+          categoryId: sciCatId,
           shelfLocation: "Rack S-12",
           totalCopies: 2,
         }),

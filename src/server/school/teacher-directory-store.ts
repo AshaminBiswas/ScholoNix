@@ -28,59 +28,22 @@ interface TenantDirectoryCoreState {
   departmentCatalog: StaffDepartmentDesignationRecord[];
 }
 
-const DEFAULT_DEPARTMENTS: Array<{
-  departmentName: string;
-  designations: string[];
-  description: string;
-}> = [
-  {
-    departmentName: "Academics & Faculty",
-    designations: ["Principal", "Head of Department", "PGT Teacher", "TGT Teacher", "PRT Teacher"],
-    description: "Classroom teaching faculty and academic leadership",
-  },
-  {
-    departmentName: "Administration & Front Desk",
-    designations: ["Office Administrator", "Admissions Coordinator", "Front Desk Executive"],
-    description: "School operations, admissions and reception staff",
-  },
-  {
-    departmentName: "Finance & Accounts",
-    designations: ["Senior Accountant", "Fee Cashier", "Accounts Assistant"],
-    description: "Fee counter collection, ledger reconciliation and payroll",
-  },
-  {
-    departmentName: "Library, Labs & Support",
-    designations: ["Librarian", "Lab Assistant", "IT Support", "Transport Supervisor"],
-    description: "Campus facilities, labs and support operations",
-  },
-];
-
 const globalForDirectoryCore = globalThis as unknown as {
   __scholonixDirectoryCoreStore?: Record<string, TenantDirectoryCoreState>;
 };
 
-function defaultState(schoolId: string): TenantDirectoryCoreState {
-  const nowIso = new Date(0).toISOString();
+function defaultState(): TenantDirectoryCoreState {
   return {
     teacherDocuments: {},
     teacherEmployment: {},
-    departmentCatalog: DEFAULT_DEPARTMENTS.map((d, idx) => ({
-      id: `dept-default-${idx + 1}`,
-      schoolId,
-      departmentName: d.departmentName,
-      designations: [...d.designations],
-      headOfDepartment: null,
-      description: d.description,
-      updatedAt: nowIso,
-    })),
+    departmentCatalog: [],
   };
 }
 
 function normalizeState(
-  schoolId: string,
   raw: Partial<TenantDirectoryCoreState> | null | undefined,
 ): TenantDirectoryCoreState {
-  const base = defaultState(schoolId);
+  const base = defaultState();
   if (!raw || typeof raw !== "object") return base;
   return {
     teacherDocuments:
@@ -103,7 +66,7 @@ function getMemoryState(schoolId: string): TenantDirectoryCoreState {
     globalForDirectoryCore.__scholonixDirectoryCoreStore = {};
   }
   if (!globalForDirectoryCore.__scholonixDirectoryCoreStore[schoolId]) {
-    globalForDirectoryCore.__scholonixDirectoryCoreStore[schoolId] = defaultState(schoolId);
+    globalForDirectoryCore.__scholonixDirectoryCoreStore[schoolId] = defaultState();
   }
   return globalForDirectoryCore.__scholonixDirectoryCoreStore[schoolId]!;
 }
@@ -128,7 +91,7 @@ async function getState(schoolId: string): Promise<TenantDirectoryCoreState> {
             : null;
         return ext?.directoryCoreV1 as Partial<TenantDirectoryCoreState> | undefined;
       });
-      return normalizeState(schoolId, res);
+      return normalizeState(res);
     } catch {
       return getMemoryState(schoolId);
     }
@@ -153,7 +116,6 @@ async function saveState(
             ? { ...(existing.extendedConfig as Record<string, unknown>) }
             : {};
         const current = normalizeState(
-          schoolId,
           existingExt.directoryCoreV1 as Partial<TenantDirectoryCoreState> | undefined,
         );
         const next = updater(current);
@@ -169,7 +131,7 @@ async function saveState(
             data: {
               schoolId,
               currentAcademicYear: "2026 – 2027",
-              enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
+              enabledGrades: [],
               extendedConfig: existingExt as any,
             },
           });

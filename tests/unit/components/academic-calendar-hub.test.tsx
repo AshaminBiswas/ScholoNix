@@ -950,7 +950,7 @@ describe("Academic Calendar Hub UI", () => {
       target: { value: "Annual Sports Day" },
     });
     fireEvent.change(screen.getByLabelText(/Event Category/i), {
-      target: { value: "Sports" },
+      target: { value: "Science" },
     });
     fireEvent.click(screen.getByLabelText("Competition"));
     fireEvent.click(screen.getByRole("button", { name: "Add Event" }));
@@ -962,7 +962,7 @@ describe("Academic Calendar Hub UI", () => {
       calendarRequests.some(
         (r) =>
           r.method === "POST" &&
-          r.body.eventCategory === "Sports" &&
+          r.body.eventCategory === "Science" &&
           r.body.eventSubType === "COMPETITION",
       ),
     ).toBe(true);

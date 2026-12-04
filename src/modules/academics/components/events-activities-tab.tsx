@@ -489,7 +489,6 @@ export function EventsActivitiesTab({
   };
 
   const handleDeleteCategory = async (cat: EventCategoryItem) => {
-    if (categories.length <= 1) return;
     const nextCats = categories.filter((c) => c.id !== cat.id);
     setCategories(nextCats);
     await persistWorkingConfig(nextCats, `Removed category "${cat.name}".`);

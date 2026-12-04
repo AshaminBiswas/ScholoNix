@@ -418,22 +418,24 @@ export const documentsService = {
     }
 
     if (input.action === "UPDATE_TEMPLATE") {
-      await documentsStore.saveState(actor.schoolId, (state) => ({
-        ...state,
-        templates: state.templates.map((tpl) =>
-          tpl.type === input.type
-            ? {
-                type: input.type,
-                title: input.title,
-                headerLine: input.headerLine,
-                bodyTemplate: input.bodyTemplate,
-                signatoryName: input.signatoryName,
-                signatoryTitle: input.signatoryTitle,
-                updatedAt: nowIso,
-              }
-            : tpl,
-        ),
-      }));
+      await documentsStore.saveState(actor.schoolId, (state) => {
+        const nextTpl = {
+          type: input.type,
+          title: input.title,
+          headerLine: input.headerLine,
+          bodyTemplate: input.bodyTemplate,
+          signatoryName: input.signatoryName,
+          signatoryTitle: input.signatoryTitle,
+          updatedAt: nowIso,
+        };
+        const exists = state.templates.some((tpl) => tpl.type === input.type);
+        return {
+          ...state,
+          templates: exists
+            ? state.templates.map((tpl) => (tpl.type === input.type ? nextTpl : tpl))
+            : [...state.templates, nextTpl],
+        };
+      });
 
       await logAuditEvent({
         schoolId: actor.schoolId,
@@ -460,8 +462,12 @@ export const documentsService = {
 
       let cert!: IssuedCertificateRecord;
       await documentsStore.saveState(actor.schoolId, (state) => {
-        const tpl =
-          state.templates.find((t) => t.type === input.certificateType) ?? state.templates[0]!;
+        const tpl = state.templates.find((t) => t.type === input.certificateType);
+        if (!tpl) {
+          throw new ValidationError(
+            `Certificate template for ${input.certificateType} has not been created yet. Save a template in Certificate Templates first.`,
+          );
+        }
         const seq = state.nextCertificateSequence;
         const certificateNumber = formatCertificateSequence(
           input.certificateType,

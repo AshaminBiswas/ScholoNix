@@ -65,43 +65,7 @@ export interface EventCategoryItem {
   status: "ACTIVE" | "INACTIVE";
 }
 
-export const DEFAULT_EVENT_CATEGORIES: EventCategoryItem[] = [
-  {
-    id: "cat-academic",
-    name: "Academic",
-    description: "Exams, assessments, academic programs",
-    color: "violet",
-    status: "ACTIVE",
-  },
-  {
-    id: "cat-celebration",
-    name: "Celebration",
-    description: "National, cultural and special day celebrations",
-    color: "amber",
-    status: "ACTIVE",
-  },
-  {
-    id: "cat-sports",
-    name: "Sports",
-    description: "Sports events and competitions",
-    color: "emerald",
-    status: "ACTIVE",
-  },
-  {
-    id: "cat-cocurricular",
-    name: "Co-curricular",
-    description: "Clubs, arts, literature and skill activities",
-    color: "sky",
-    status: "ACTIVE",
-  },
-  {
-    id: "cat-other",
-    name: "Other",
-    description: "General and custom school events",
-    color: "slate",
-    status: "ACTIVE",
-  },
-];
+export const DEFAULT_EVENT_CATEGORIES: EventCategoryItem[] = [];
 
 export type CalendarAudienceRole =
   | "ALL"

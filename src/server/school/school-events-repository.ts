@@ -26,44 +26,6 @@ import type { SchoolEventMutationInput } from "@/modules/school-events/schemas";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const DEFAULT_CATEGORIES_SEED: Array<{
-  name: string;
-  description: string;
-  color: SchoolEventCategoryColor;
-  icon: string;
-}> = [
-  {
-    name: "Academic",
-    description: "Academic seminars, exhibitions, and workshops",
-    color: "violet",
-    icon: "GraduationCap",
-  },
-  {
-    name: "Celebration",
-    description: "National, cultural, and annual day celebrations",
-    color: "amber",
-    icon: "Sparkles",
-  },
-  {
-    name: "Sports",
-    description: "Athletics, sports days, and inter-house matches",
-    color: "emerald",
-    icon: "Trophy",
-  },
-  {
-    name: "Competition",
-    description: "Quiz, debate, olympiad, and inter-school contests",
-    color: "sky",
-    icon: "Award",
-  },
-  {
-    name: "Other",
-    description: "Community outreach and general school gatherings",
-    color: "slate",
-    icon: "Calendar",
-  },
-];
-
 interface MemorySchoolEventsState {
   categories: SchoolEventCategoryRecord[];
   events: SchoolEventRecord[];
@@ -80,17 +42,9 @@ const globalForEvents = globalThis as unknown as {
   __scholonixSchoolEventsCaps?: { hasTables: boolean; checkedAt: number };
 };
 
-function defaultMemoryState(schoolId: string): MemorySchoolEventsState {
+function defaultMemoryState(): MemorySchoolEventsState {
   return {
-    categories: DEFAULT_CATEGORIES_SEED.map((c) => ({
-      id: randomUUID(),
-      schoolId,
-      name: c.name,
-      description: c.description,
-      color: c.color,
-      icon: c.icon,
-      status: "ACTIVE",
-    })),
+    categories: [],
     events: [],
     schedules: [],
     participants: [],
@@ -106,7 +60,7 @@ function getMemoryStore(schoolId: string): MemorySchoolEventsState {
     globalForEvents.__scholonixSchoolEventsStore = {};
   }
   if (!globalForEvents.__scholonixSchoolEventsStore[schoolId]) {
-    globalForEvents.__scholonixSchoolEventsStore[schoolId] = defaultMemoryState(schoolId);
+    globalForEvents.__scholonixSchoolEventsStore[schoolId] = defaultMemoryState();
   }
   return globalForEvents.__scholonixSchoolEventsStore[schoolId]!;
 }
@@ -273,21 +227,6 @@ async function loadDbSnapshot(
   schoolId: string,
   academicYear: string,
 ): Promise<SchoolEventsWorkspaceSnapshot> {
-  const existingCats = await (tx as any).schoolEventCategory.count({ where: { schoolId } });
-  if (existingCats === 0) {
-    await (tx as any).schoolEventCategory.createMany({
-      data: DEFAULT_CATEGORIES_SEED.map((c) => ({
-        schoolId,
-        name: c.name,
-        description: c.description,
-        color: c.color,
-        icon: c.icon,
-        status: "ACTIVE",
-      })),
-      skipDuplicates: true,
-    });
-  }
-
   const [catRows, eventRows, schedRows, partRows, compRows, venueRows, expRows, settingRow] =
     await Promise.all([
       (tx as any).schoolEventCategory.findMany({
