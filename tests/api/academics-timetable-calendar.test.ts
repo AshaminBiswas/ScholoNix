@@ -204,6 +204,93 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
             breakDurationMinutes: 20,
             lunchDurationMinutes: 35,
             maxTeacherPeriodsPerDay: 5,
+            includeBreaksInPeriodCount: true,
+            applyBreaksToAllClasses: true,
+            lockBreakTiming: true,
+            ruleNoBreakOverlap: true,
+            ruleLunchBetweenPeriods: true,
+            ruleMinBreak5Mins: true,
+            allowPerClassBreakTiming: true,
+            weeklyHolidayDay: "SAT_SUN",
+            enableRotationalHoliday: true,
+            applyWorkingDaysToAllClasses: true,
+            validateTimetableOnWorkingDaysChange: true,
+            allowClassWiseWorkingDays: true,
+            classWorkingDays: [
+              {
+                id: "cwd-1",
+                className: "Grade 10",
+                sectionLabel: "All Sections",
+                workingDays: ["MON", "TUE", "WED", "THU", "FRI"],
+              },
+            ],
+            additionalHolidays: [
+              {
+                id: "hol-1",
+                name: "Independence Day",
+                date: "2026-08-15",
+                type: "National",
+                appliesTo: "All Classes",
+              },
+            ],
+            blockSubjectClash: true,
+            detectConsecutiveViolation: true,
+            conflictCheckMode: "ON_SAVE",
+            preventSaveOnConflict: true,
+            showConflictSuggestions: false,
+            conflictResolutionStrategy: "PREFER_FREE_ROOM",
+            maxPeriodsTeacherPerWeek: 28,
+            maxConsecutivePeriods: 2,
+            minGapBetweenSameSubject: 1,
+            maxPeriodsSubjectPerDay: 2,
+            allowSameSubjectConsecutiveDays: false,
+            autoApplyFor: "All Classes",
+            autoSchedulingMode: "BALANCED",
+            autoBalanceTeacherWorkload: true,
+            autoAvoidConflicts: true,
+            autoIncludeRooms: true,
+            defaultTimetableView: "WEEKLY",
+            displayTemplate: "MODERN_PASTEL",
+            printPaperSize: "A4_LANDSCAPE",
+            printIncludeSignature: true,
+            watermarkOnPrint: true,
+            notifEventGeneralAlert: true,
+            notifChannelSms: true,
+            notifBatchNotifications: true,
+            lockPublishedTimetable: true,
+            scheduledPublishEnabled: true,
+            scheduledPublishTime: "08:30",
+            advIntExams: true,
+            dataRetentionMonths: 24,
+            customRules: [
+              {
+                id: "crule-1",
+                name: "Morning Core Preference",
+                description: "Prefer core math/science before lunch",
+                enabled: true,
+              },
+            ],
+            periodItems: [
+              {
+                id: "per-1",
+                name: "Period 1",
+                startTime: "08:00",
+                endTime: "08:45",
+                durationMinutes: 45,
+                type: "Academic",
+                enabled: true,
+              },
+              {
+                id: "per-b1",
+                name: "Break",
+                startTime: "08:45",
+                endTime: "09:05",
+                durationMinutes: 20,
+                type: "Break",
+                appliesTo: "All Classes",
+                enabled: true,
+              },
+            ],
           },
         }),
       }),
@@ -213,6 +300,41 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     expect(settingsJson.snapshot.workingDaysConfig.periodsPerDay).toBe(8);
     expect(settingsJson.snapshot.workingDaysConfig.extended.enableAutoSaveDraft).toBe(false);
     expect(settingsJson.snapshot.workingDaysConfig.extended.breakDurationMinutes).toBe(20);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.includeBreaksInPeriodCount).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.lockBreakTiming).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.allowPerClassBreakTiming).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.weeklyHolidayDay).toBe("SAT_SUN");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.enableRotationalHoliday).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.allowClassWiseWorkingDays).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.conflictCheckMode).toBe("ON_SAVE");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.showConflictSuggestions).toBe(false);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.conflictResolutionStrategy).toBe(
+      "PREFER_FREE_ROOM",
+    );
+    expect(settingsJson.snapshot.workingDaysConfig.extended.maxPeriodsTeacherPerWeek).toBe(28);
+    expect(
+      settingsJson.snapshot.workingDaysConfig.extended.allowSameSubjectConsecutiveDays,
+    ).toBe(false);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.autoSchedulingMode).toBe("BALANCED");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.autoIncludeRooms).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.displayTemplate).toBe("MODERN_PASTEL");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.printPaperSize).toBe("A4_LANDSCAPE");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.printIncludeSignature).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.watermarkOnPrint).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.notifEventGeneralAlert).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.notifChannelSms).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.notifBatchNotifications).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.scheduledPublishEnabled).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.scheduledPublishTime).toBe("08:30");
+    expect(settingsJson.snapshot.workingDaysConfig.extended.advIntExams).toBe(true);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.dataRetentionMonths).toBe(24);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.customRules).toHaveLength(1);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.classWorkingDays).toHaveLength(1);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.additionalHolidays).toHaveLength(1);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.periodItems).toHaveLength(2);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.periodItems[1].appliesTo).toBe(
+      "All Classes",
+    );
 
     // 5. Publish Timetable -> Teacher GET sees published timetable & persisted settings
     const pubRes = await academicsPost(

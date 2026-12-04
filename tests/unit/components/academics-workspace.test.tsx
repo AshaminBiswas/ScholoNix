@@ -937,10 +937,191 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     expect(
       screen.getByRole("switch", { name: "Enable Room / Resource Allocation" }),
     ).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Period Configuration" }));
+    expect(screen.getByText("School Timing")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy from Term" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Period" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Period Name" })).toBeInTheDocument();
+    expect(screen.getByText("Period 1")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Toggle Period 1 status" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Add Period" }));
+    fireEvent.change(screen.getByLabelText("New period name"), {
+      target: { value: "Robotics Lab" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Add Period" }));
+    expect(screen.getByText("Robotics Lab")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Break & Lunch" }));
-    expect(screen.getByRole("switch", { name: "Include Short Break" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "General Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Save Settings" }));
+    expect(screen.getByText("Break & Lunch Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Total Breaks")).toBeInTheDocument();
+    expect(screen.getByText("Total Break Time (Daily)")).toBeInTheDocument();
+    expect(screen.getByText("Break & Lunch Options")).toBeInTheDocument();
+    expect(screen.getByText("Rules & Validation")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Break / Lunch" })).toBeInTheDocument();
+
+    const includeBreaksSwitch = screen.getByRole("switch", {
+      name: "Include Breaks in Period Count",
+    });
+    const wasIncludeBreaksChecked = includeBreaksSwitch.getAttribute("aria-checked") === "true";
+    fireEvent.click(includeBreaksSwitch);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Break / Lunch" }));
+    fireEvent.change(screen.getByLabelText("Break or lunch name"), {
+      target: { value: "Short Break 2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Add Break" }));
+    expect(screen.getByText("Short Break 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Working Days" }));
+    expect(screen.getByText("Working Days Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Working Days / Week")).toBeInTheDocument();
+    expect(screen.getByText("School Working Days")).toBeInTheDocument();
+    expect(screen.getAllByText("Weekly Holiday").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Additional Holidays")).toBeInTheDocument();
+    expect(screen.getByText("Select Working Days (Weekly)")).toBeInTheDocument();
+    expect(screen.getByText("Class-specific Working Days")).toBeInTheDocument();
+    expect(screen.getByText("Public / Additional Holidays")).toBeInTheDocument();
+    expect(screen.getByText("Working Days Rules")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apply to Classes" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Enable Rotational Holiday" }),
+    ).toHaveAttribute("aria-checked", "false");
+
+    const allowClassWiseSwitch = screen.getByRole("switch", {
+      name: "Allow Class-wise Customization",
+    });
+    const wasAllowClassWiseChecked = allowClassWiseSwitch.getAttribute("aria-checked") === "true";
+    fireEvent.click(allowClassWiseSwitch);
+    fireEvent.click(screen.getByRole("button", { name: "Apply to Classes" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Holiday" }));
+    fireEvent.change(screen.getByLabelText("New holiday name"), {
+      target: { value: "Independence Day" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Add Holiday" }));
+    expect(screen.getByText("Independence Day")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Conflict Settings" }));
+    expect(screen.getByText("Active Conflicts")).toBeInTheDocument();
+    expect(screen.getByText("Conflict Checks Enabled")).toBeInTheDocument();
+    expect(screen.getByText("Conflict Detection Rules")).toBeInTheDocument();
+    expect(screen.getByText("Conflict Check Mode")).toBeInTheDocument();
+    expect(screen.getByText("Conflict Actions")).toBeInTheDocument();
+    expect(screen.getByText("Quick Summary")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Conflict Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Validation Options" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Conflict View" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Resolution Preferences" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: /On Save/i }));
+    const suggestionsSwitch = screen.getByRole("switch", {
+      name: "Show Conflict Suggestions",
+    });
+    const wasSuggestionsChecked = suggestionsSwitch.getAttribute("aria-checked") === "true";
+    fireEvent.click(suggestionsSwitch);
+    fireEvent.click(screen.getByRole("tab", { name: "Conflict View" }));
+    expect(
+      screen.getByRole("region", { name: "Live timetable conflict scan" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Timetable Rules" }));
+    expect(screen.getByText("Active Rules")).toBeInTheDocument();
+    expect(screen.getByText("Rule Conflicts")).toBeInTheDocument();
+    expect(screen.getByText("Rule Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Quick Rules Summary")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Assignment Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Workload Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Subject Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Consecutive Periods" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Room/Resource Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Custom Rules" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "One Teacher – One Class – One Time" }),
+    ).toHaveAttribute("aria-checked", "true");
+    fireEvent.change(screen.getByLabelText(/Max Periods per Teacher per Week/i), {
+      target: { value: "28" },
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Rules" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Custom Rule" }));
+    fireEvent.change(screen.getByLabelText("New custom rule name"), {
+      target: { value: "No Heavy Labs After 2 PM" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save Custom Rule" }));
+    expect(screen.getByText("No Heavy Labs After 2 PM")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Auto Assignment" }));
+    expect(screen.getByText("Generated Timetables")).toBeInTheDocument();
+    expect(screen.getByText("Teachers Available")).toBeInTheDocument();
+    expect(screen.getByText("Periods to Assign")).toBeInTheDocument();
+    expect(screen.getByText("Assignment Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Generation Options")).toBeInTheDocument();
+    expect(screen.getByText("Assignment Scope")).toBeInTheDocument();
+    expect(screen.getByText("Generation Summary (Preview)")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Constraints & Preferences" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Teacher Availability" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Include Rooms / Resources"));
+    fireEvent.click(screen.getByRole("button", { name: "Preview Assignment" }));
+    expect(screen.getByText(/Dry-run preview ready:/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Display & Print" }));
+    expect(screen.getByText("Display & Print Settings")).toBeInTheDocument();
+    expect(screen.getByText("Display Templates")).toBeInTheDocument();
+    expect(screen.getByText("Print Formats")).toBeInTheDocument();
+    expect(screen.getByText("Display Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Print Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Timetable Preview (Class-wise)")).toBeInTheDocument();
+    expect(screen.getByText("Quick Options")).toBeInTheDocument();
+    expect(screen.getByLabelText("Live timetable print preview")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Display Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Print Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Templates" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Headers & Footer" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Layout & Style" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Signature Section"));
+    fireEvent.click(screen.getByRole("switch", { name: "Watermark on Print" }));
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    expect(screen.getByText(/Showing live classic grid preview/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+    expect(screen.getByText("Notification Settings")).toBeInTheDocument();
+    expect(screen.getAllByText("Notification Events").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Channels Enabled")).toBeInTheDocument();
+    expect(screen.getByText("Notification Channels")).toBeInTheDocument();
+    expect(screen.getByText("Recipient Settings")).toBeInTheDocument();
+    expect(screen.getByText("Automation & Preferences")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Notification Rules" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Templates" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Schedule & Automation" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "History & Logs" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Channel SMS (Optional)"));
+    fireEvent.click(screen.getByRole("switch", { name: "Batch Notifications" }));
+    fireEvent.click(screen.getByRole("button", { name: "Test Notification" }));
+    expect(screen.getByText(/Test notification queued via/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Advanced" }));
+    expect(screen.getByText("Advanced Settings")).toBeInTheDocument();
+    expect(screen.getByText("Advanced Rules")).toBeInTheDocument();
+    expect(screen.getByText("System Configuration")).toBeInTheDocument();
+    expect(screen.getByText("Automation Settings")).toBeInTheDocument();
+    expect(screen.getByText("Data & Performance")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "System Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Audit & Logs" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Maintenance" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/Exam \/ Assessment/i));
+    fireEvent.change(screen.getByLabelText("Data Retention"), {
+      target: { value: "24" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Clear Timetable Cache/i }));
+    expect(screen.getByText(/Cleared temporary timetable cache/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
     await waitFor(() => {
       const postCalls = fetchMock.mock.calls.filter(
         ([, init]) => (init as RequestInit | undefined)?.method === "POST",
@@ -962,8 +1143,36 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
         allowConflictsCheck: true,
         enableTeacherWorkload: true,
         enableAutoSaveDraft: true,
+        includeBreaksInPeriodCount: !wasIncludeBreaksChecked,
+        allowClassWiseWorkingDays: !wasAllowClassWiseChecked,
+        conflictCheckMode: "ON_SAVE",
+        showConflictSuggestions: !wasSuggestionsChecked,
+        maxPeriodsTeacherPerWeek: 28,
+        autoIncludeRooms: true,
+        printIncludeSignature: true,
+        watermarkOnPrint: true,
+        notifChannelSms: true,
+        notifBatchNotifications: true,
+        advIntExams: true,
+        dataRetentionMonths: 24,
       },
     });
+    expect(
+      (postPayloads[1] as { extended: { customRules: Array<{ name: string }> } }).extended
+        .customRules.some((r) => r.name === "No Heavy Labs After 2 PM"),
+    ).toBe(true);
+    expect(
+      (postPayloads[1] as { extended: { periodItems: Array<{ name: string }> } }).extended
+        .periodItems.some((p) => p.name === "Robotics Lab"),
+    ).toBe(true);
+    expect(
+      (postPayloads[1] as { extended: { periodItems: Array<{ name: string }> } }).extended
+        .periodItems.some((p) => p.name === "Short Break 2"),
+    ).toBe(true);
+    expect(
+      (postPayloads[1] as { extended: { additionalHolidays: Array<{ name: string }> } }).extended
+        .additionalHolidays.some((h) => h.name === "Independence Day"),
+    ).toBe(true);
 
     // Switch to 4-step Create Timetable Wizard & persist staged slot
     fireEvent.click(screen.getByRole("tab", { name: "Create Timetable" }));
