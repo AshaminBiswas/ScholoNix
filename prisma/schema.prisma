@@ -200,6 +200,14 @@ model School {
   registrationDocuments         SchoolRegistrationDocument[]
   couponRedemptions             PlatformCouponRedemption[]
   featureEntitlements           SchoolFeatureEntitlement[]
+  managedEventCategories        SchoolEventCategory[]
+  managedEvents                 SchoolEvent[]
+  managedEventSchedules         SchoolEventSchedule[]
+  managedEventParticipants      SchoolEventParticipant[]
+  managedEventCompetitions      SchoolEventCompetition[]
+  managedEventVenues            SchoolEventVenue[]
+  managedEventExpenses          SchoolEventExpense[]
+  managedEventSetting           SchoolEventSetting?
 
   @@index([status])
   @@index([plan])
@@ -225,7 +233,7 @@ model SchoolRegistrationDocument {
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, createdAt])
   @@index([schoolId, documentType])
@@ -481,7 +489,7 @@ model AdmissionSetting {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("admission_settings")
 }
@@ -544,7 +552,7 @@ model AdmissionEnquirySource {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@unique([schoolId, name])
   @@index([schoolId, isActive])
@@ -734,7 +742,7 @@ model AdmissionReminder {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, academicYear, isCompleted, createdAt])
   @@map("admission_reminders")
@@ -751,7 +759,7 @@ model AdmissionActivity {
   summary       String   @db.VarChar(500)
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, createdAt])
   @@map("admission_activities")
@@ -838,6 +846,7 @@ model Student {
   guardianCommunications GuardianCommunication[]
   teacherLinks           TeacherStudentLink[]
   teacherGuardianLinks   TeacherGuardianLink[]
+  eventParticipations    SchoolEventParticipant[]
 
   @@unique([schoolId, admissionNumber])
   @@index([schoolId, status, currentGrade, currentSection])
@@ -966,7 +975,7 @@ model StudentSetting {
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("student_settings")
 }
@@ -1146,7 +1155,7 @@ model StudentPromotionRule {
   createdAt                   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@unique([schoolId, academicYear, fromGrade])
   @@index([schoolId, academicYear, isActive])
@@ -1508,9 +1517,11 @@ model SchoolRoom {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school         School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  sections       AcademicSection[]
-  timetableSlots TimetableSlot[]
+  school             School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  sections           AcademicSection[]
+  timetableSlots     TimetableSlot[]
+  schoolEventVenues  SchoolEventVenue[]
+  managedEvents      SchoolEvent[]
 
   @@unique([schoolId, name])
   @@index([schoolId, type, status])
@@ -2047,7 +2058,7 @@ model AttendanceSetting {
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("attendance_settings")
 }
@@ -2151,7 +2162,8 @@ model SchoolCalendarEvent {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  linkedEvents SchoolEvent[]
 
   @@index([schoolId, startDate, endDate])
   @@index([schoolId, eventType])
@@ -2343,7 +2355,7 @@ model PlatformSubscriptionInvoice {
   createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, status, createdAt])
   @@map("platform_subscription_invoices")
@@ -2703,4 +2715,213 @@ model PlatformPlanSettings {
   updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("platform_plan_settings")
+}
+
+// =============================================================================
+// SCHOOL EVENTS & CO-CURRICULAR SUITE (11-TAB NORMALIZED RELATIONAL SCHEMA)
+// =============================================================================
+
+model SchoolEventCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  name        String   @db.VarChar(80)
+  description String   @default("") @db.VarChar(240)
+  color       String   @default("violet") @db.VarChar(24) // violet | amber | emerald | sky | rose | slate
+  icon        String   @default("Calendar") @db.VarChar(40)
+  status      String   @default("ACTIVE") @db.VarChar(20) // ACTIVE | INACTIVE
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  events SchoolEvent[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId, status])
+  @@map("school_event_categories")
+}
+
+model SchoolEvent {
+  id                   String   @id @default(uuid()) @db.Uuid
+  schoolId             String   @map("school_id") @db.Uuid
+  categoryId           String?  @map("category_id") @db.Uuid
+  calendarEventId      String?  @map("calendar_event_id") @db.Uuid
+  roomId               String?  @map("room_id") @db.Uuid
+  academicYear         String   @default("2026 – 2027") @map("academic_year") @db.VarChar(30)
+  title                String   @db.VarChar(160)
+  categoryName         String   @default("Academic") @map("category_name") @db.VarChar(80)
+  eventType            String   @default("SCHOOL_EVENT") @map("event_type") @db.VarChar(30) // SCHOOL_EVENT | ACTIVITY | COMPETITION | WORKSHOP | CELEBRATION
+  startDate            DateTime @map("start_date") @db.Date
+  endDate              DateTime @map("end_date") @db.Date
+  startTime            String?  @map("start_time") @db.VarChar(10)
+  endTime              String?  @map("end_time") @db.VarChar(10)
+  isAllDay             Boolean  @default(false) @map("is_all_day")
+  venueName            String?  @map("venue_name") @db.VarChar(160)
+  classScope           String?  @map("class_scope") @db.VarChar(160)
+  audienceRoles        String[] @default(["ALL"]) @map("audience_roles")
+  organizerName        String?  @map("organizer_name") @db.VarChar(150)
+  maxCapacity          Int?     @map("max_capacity")
+  expectedParticipants Int      @default(0) @map("expected_participants")
+  budgetPaise          Int      @default(0) @map("budget_paise")
+  bannerTheme          String   @default("violet") @map("banner_theme") @db.VarChar(40)
+  isFeatured           Boolean  @default(false) @map("is_featured")
+  syncToCalendar       Boolean  @default(true) @map("sync_to_calendar")
+  status               String   @default("UPCOMING") @db.VarChar(20) // PLANNED | UPCOMING | ONGOING | COMPLETED | CANCELLED
+  description          String?  @db.Text
+  createdById          String?  @map("created_by_id") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school        School                   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  category      SchoolEventCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  calendarEvent SchoolCalendarEvent?     @relation(fields: [calendarEventId], references: [id], onDelete: SetNull)
+  room          SchoolRoom?              @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  schedules     SchoolEventSchedule[]
+  participants  SchoolEventParticipant[]
+  competitions  SchoolEventCompetition[]
+  venues        SchoolEventVenue[]
+  expenses      SchoolEventExpense[]
+
+  @@index([schoolId, academicYear, startDate])
+  @@index([schoolId, status, startDate])
+  @@index([schoolId, categoryName])
+  @@map("school_events")
+}
+
+model SchoolEventSchedule {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  eventId         String   @map("event_id") @db.Uuid
+  sessionTitle    String   @map("session_title") @db.VarChar(160)
+  scheduleDate    DateTime @map("schedule_date") @db.Date
+  startTime       String   @map("start_time") @db.VarChar(10)
+  endTime         String   @map("end_time") @db.VarChar(10)
+  venueName       String?  @map("venue_name") @db.VarChar(160)
+  coordinatorName String?  @map("coordinator_name") @db.VarChar(150)
+  status          String   @default("SCHEDULED") @db.VarChar(20) // SCHEDULED | ONGOING | COMPLETED | CANCELLED
+  notes           String?  @db.VarChar(400)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event  SchoolEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, eventId, scheduleDate])
+  @@map("school_event_schedules")
+}
+
+model SchoolEventParticipant {
+  id               String   @id @default(uuid()) @db.Uuid
+  schoolId         String   @map("school_id") @db.Uuid
+  eventId          String   @map("event_id") @db.Uuid
+  studentId        String?  @map("student_id") @db.Uuid
+  participantName  String   @map("participant_name") @db.VarChar(150)
+  role             String   @default("STUDENT") @db.VarChar(30) // STUDENT | TEACHER | PARENT | STAFF | GUEST
+  className        String?  @map("class_name") @db.VarChar(60)
+  houseOrTeam      String?  @map("house_or_team") @db.VarChar(80)
+  attendanceStatus String   @default("REGISTERED") @map("attendance_status") @db.VarChar(20) // REGISTERED | CONFIRMED | PRESENT | ABSENT
+  remarks          String?  @db.VarChar(255)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event   SchoolEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student Student?    @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, eventId, role])
+  @@index([schoolId, studentId])
+  @@map("school_event_participants")
+}
+
+model SchoolEventCompetition {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  eventId         String?  @map("event_id") @db.Uuid
+  name            String   @db.VarChar(160)
+  competitionType String   @default("INTER_HOUSE") @map("competition_type") @db.VarChar(40) // INDIVIDUAL | TEAM | INTER_HOUSE | INTER_CLASS
+  teamName        String?  @map("team_name") @db.VarChar(100)
+  houseName       String?  @map("house_name") @db.VarChar(80)
+  categoryTier    String?  @map("category_tier") @db.VarChar(60)
+  judgeName       String?  @map("judge_name") @db.VarChar(150)
+  winnerName      String?  @map("winner_name") @db.VarChar(150)
+  scorePoints     Int      @default(0) @map("score_points")
+  status          String   @default("UPCOMING") @db.VarChar(20) // UPCOMING | ONGOING | COMPLETED
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event  SchoolEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, eventId, status])
+  @@index([schoolId, houseName])
+  @@map("school_event_competitions")
+}
+
+model SchoolEventVenue {
+  id               String    @id @default(uuid()) @db.Uuid
+  schoolId         String    @map("school_id") @db.Uuid
+  roomId           String?   @map("room_id") @db.Uuid
+  eventId          String?   @map("event_id") @db.Uuid
+  name             String    @db.VarChar(140)
+  venueType        String    @default("Ground") @map("venue_type") @db.VarChar(40) // Auditorium | Ground | Hall | Lab | Classroom | Outdoor
+  capacity         Int       @default(100)
+  location         String    @default("Main Campus") @db.VarChar(140)
+  resourcesSummary String?   @map("resources_summary") @db.VarChar(300)
+  bookingDate      DateTime? @map("booking_date") @db.Date
+  bookingSlot      String?   @map("booking_slot") @db.VarChar(60)
+  status           String    @default("AVAILABLE") @db.VarChar(20) // AVAILABLE | BOOKED | MAINTENANCE
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room   SchoolRoom?  @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  event  SchoolEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, status, bookingDate])
+  @@map("school_event_venues")
+}
+
+model SchoolEventExpense {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  eventId         String?  @map("event_id") @db.Uuid
+  title           String   @db.VarChar(160)
+  expenseCategory String   @default("Stage & Decor") @map("expense_category") @db.VarChar(60)
+  vendorName      String?  @map("vendor_name") @db.VarChar(140)
+  amountPaise     Int      @map("amount_paise")
+  expenseDate     DateTime @map("expense_date") @db.Date
+  paymentStatus   String   @default("PLANNED") @map("payment_status") @db.VarChar(20) // PLANNED | APPROVED | PAID | REIMBURSED
+  notes           String?  @db.VarChar(255)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event  SchoolEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, eventId, paymentStatus])
+  @@index([schoolId, expenseDate])
+  @@map("school_event_expenses")
+}
+
+model SchoolEventSetting {
+  id                       String   @id @default(uuid()) @db.Uuid
+  schoolId                 String   @unique @map("school_id") @db.Uuid
+  autoSyncCalendar         Boolean  @default(true) @map("auto_sync_calendar")
+  allowClassWiseEvents     Boolean  @default(true) @map("allow_class_wise_events")
+  requireApproval          Boolean  @default(false) @map("require_approval")
+  lockCompletedEvents      Boolean  @default(false) @map("lock_completed_events")
+  enableCompetitions       Boolean  @default(true) @map("enable_competitions")
+  enableBudgetTracking     Boolean  @default(true) @map("enable_budget_tracking")
+  defaultCurrency          String   @default("INR") @map("default_currency") @db.VarChar(8)
+  notifyStudents           Boolean  @default(true) @map("notify_students")
+  notifyParents            Boolean  @default(true) @map("notify_parents")
+  notifyTeachers           Boolean  @default(true) @map("notify_teachers")
+  notifyViaEmail           Boolean  @default(true) @map("notify_via_email")
+  notifyViaInApp           Boolean  @default(true) @map("notify_via_in_app")
+  notifyViaSms             Boolean  @default(false) @map("notify_via_sms")
+  extendedConfig           Json?    @map("extended_config") @db.JsonB
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("school_event_settings")
 }
