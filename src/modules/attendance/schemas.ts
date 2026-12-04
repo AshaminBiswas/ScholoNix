@@ -21,6 +21,29 @@ export const CALENDAR_EVENT_TYPES = [
   "ACTIVITY",
 ] as const;
 
+export const HOLIDAY_CATEGORY_TYPES = [
+  "PUBLIC",
+  "SCHOOL",
+  "REGIONAL",
+  "CUSTOM",
+] as const;
+
+export const EXAM_CATEGORY_TYPES = [
+  "UNIT_TEST",
+  "MID_TERM",
+  "FINAL_EXAM",
+  "PRACTICAL",
+  "PRE_BOARD",
+  "INTERNAL",
+  "OTHER",
+] as const;
+
+export const EVENT_SUB_TYPES_SCHEMA = [
+  "SCHOOL_EVENT",
+  "ACTIVITY",
+  "COMPETITION",
+] as const;
+
 export const saveAttendanceSessionSchema = z.object({
   academicYear: CLEAN_TEXT(30).optional(),
   attendanceDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
@@ -63,11 +86,20 @@ export const createCalendarEventSchema = z.object({
   venue: OPT_TEXT(160),
   description: OPT_TEXT(1500),
   classScope: OPT_TEXT(120),
+  holidayCategory: z.enum(HOLIDAY_CATEGORY_TYPES).optional().nullable(),
+  examCategory: z.enum(EXAM_CATEGORY_TYPES).optional().nullable(),
+  examTermName: OPT_TEXT(80),
+  eventCategory: OPT_TEXT(60),
+  eventSubType: z.enum(EVENT_SUB_TYPES_SCHEMA).optional().nullable(),
   audienceRoles: z
     .array(z.enum(["ALL", "ADMIN_STAFF", "TEACHERS", "STUDENTS", "PARENTS"]))
     .min(1)
     .max(5)
     .default(["ALL"]),
+});
+
+export const updateCalendarEventSchema = createCalendarEventSchema.extend({
+  id: CLEAN_TEXT(80),
 });
 
 export const createCorrectionRequestSchema = z.object({
@@ -87,5 +119,7 @@ export type SaveAttendanceSessionInput = z.infer<typeof saveAttendanceSessionSch
 export type UpdateAttendanceSettingInput = z.infer<typeof updateAttendanceSettingSchema>;
 export type CreateCalendarEventInput = z.infer<typeof createCalendarEventSchema>;
 export type CreateCalendarEventPayload = z.input<typeof createCalendarEventSchema>;
+export type UpdateCalendarEventInput = z.infer<typeof updateCalendarEventSchema>;
+export type UpdateCalendarEventPayload = z.input<typeof updateCalendarEventSchema>;
 export type CreateCorrectionRequestInput = z.infer<typeof createCorrectionRequestSchema>;
 export type ReviewCorrectionRequestInput = z.infer<typeof reviewCorrectionRequestSchema>;

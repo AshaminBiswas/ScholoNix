@@ -11,6 +11,9 @@ import {
   type AcademicWeekdayKey,
   type AcademicWorkingDaysConfig,
   type CalendarAudienceRole,
+  type EventSubType,
+  type ExamCategoryType,
+  type HolidayCategoryType,
   type TimetableClassWorkingDayRule,
   type TimetableCustomRuleItem,
   type TimetableExtendedSettings,
@@ -28,6 +31,11 @@ import type {
 export interface CalendarEventMetadata {
   venue?: string | null;
   audienceRoles: CalendarAudienceRole[];
+  holidayCategory?: HolidayCategoryType | null;
+  examCategory?: ExamCategoryType | null;
+  examTermName?: string | null;
+  eventCategory?: string | null;
+  eventSubType?: EventSubType | null;
 }
 
 export interface TenantAcademicStructureState {
@@ -1293,5 +1301,35 @@ export const academicStructureStore = {
   ): Promise<Record<string, CalendarEventMetadata>> {
     const state = await this.getState(schoolId);
     return state.calendarEventMeta;
+  },
+
+  syncSessionRenameInMemory(
+    schoolId: string,
+    oldName: string,
+    newName: string,
+  ): void {
+    if (!oldName || !newName || oldName === newName) return;
+    const mem = getMemoryStore(schoolId);
+    mem.terms = mem.terms.map((t) =>
+      t.academicYear === oldName ? { ...t, academicYear: newName } : t,
+    );
+    mem.subjectGroups = mem.subjectGroups.map((g) =>
+      g.academicYear === oldName ? { ...g, academicYear: newName } : g,
+    );
+    if (mem.workingDaysConfig.extended?.academicYear === oldName) {
+      mem.workingDaysConfig = {
+        ...mem.workingDaysConfig,
+        extended: {
+          ...mem.workingDaysConfig.extended,
+          academicYear: newName,
+        },
+      };
+    }
+    mem.timetable = {
+      ...mem.timetable,
+      slots: mem.timetable.slots.map((s) =>
+        s.academicYear === oldName ? { ...s, academicYear: newName } : s,
+      ),
+    };
   },
 };

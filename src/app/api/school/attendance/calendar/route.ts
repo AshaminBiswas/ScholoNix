@@ -3,7 +3,10 @@ import { toErrorResponse, ValidationError } from "@/lib/errors";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { attendanceService } from "@/server/school/attendance-service";
 import { academicStructureStore } from "@/server/school/academic-structure-store";
-import { createCalendarEventSchema } from "@/modules/attendance/schemas";
+import {
+  createCalendarEventSchema,
+  updateCalendarEventSchema,
+} from "@/modules/attendance/schemas";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +49,24 @@ export async function POST(req: NextRequest) {
     const parsed = createCalendarEventSchema.parse(body);
     const event = await attendanceService.createCalendarEvent(resolved.ctx, parsed);
     return NextResponse.json({ success: true, event }, { status: 201 });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const resolved = await resolveApiTenantActor(req, {
+      requiredModule: "attendance",
+      requiredPermission: "attendance:calendar:write",
+      allowedPortals: ["admin"],
+    });
+    if ("response" in resolved) return resolved.response;
+
+    const body = await req.json();
+    const parsed = updateCalendarEventSchema.parse(body);
+    const event = await attendanceService.updateCalendarEvent(resolved.ctx, parsed);
+    return NextResponse.json({ success: true, event }, { status: 200 });
   } catch (error) {
     return toErrorResponse(error);
   }

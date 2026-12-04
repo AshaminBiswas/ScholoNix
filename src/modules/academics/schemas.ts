@@ -17,6 +17,17 @@ export const setCurrentSessionSchema = z.object({
   sessionId: z.string().uuid(),
 });
 
+export const updateAcademicSessionSchema = z.object({
+  action: z.literal("UPDATE_SESSION"),
+  sessionId: CLEAN_TEXT(80),
+  previousName: OPT_TEXT(30),
+  name: CLEAN_TEXT(30),
+  startDate: OPT_TEXT(20),
+  endDate: OPT_TEXT(20),
+  isCurrent: z.boolean().default(false),
+  status: z.enum(["UPCOMING", "ACTIVE", "ARCHIVED"]).default("ACTIVE"),
+});
+
 export const createAcademicClassSchema = z.object({
   action: z.literal("CREATE_CLASS"),
   academicYear: CLEAN_TEXT(30),
@@ -338,6 +349,105 @@ export const timetableExtendedSettingsSchema = z.object({
   enableTimetableCache: z.boolean().optional(),
   dataRetentionMonths: z.number().int().min(1).max(120).optional(),
   autoBackupTimetableData: z.boolean().optional(),
+  academicSessionType: z
+    .enum([
+      "Annual",
+      "Annual (Two Terms)",
+      "Semester-based",
+      "Trimester",
+      "Quarter-based",
+    ])
+    .optional(),
+  academicYearDescription: z.string().trim().max(250).optional(),
+  allowClassWiseAcademicYear: z.boolean().optional(),
+  enableTermStructure: z.boolean().optional(),
+  autoCalculateInstructionalDays: z.boolean().optional(),
+  preventChangesAfterPublishing: z.boolean().optional(),
+  allowClassWiseTermSettings: z.boolean().optional(),
+  lockTermAfterCompletion: z.boolean().optional(),
+  carryForwardSessionSettings: z.boolean().optional(),
+  sessionPublished: z.boolean().optional(),
+  holidayAutoExcludeFromTimetable: z.boolean().optional(),
+  holidayExcludeFromInstructionalDays: z.boolean().optional(),
+  holidayApplyToAttendanceAutomatically: z.boolean().optional(),
+  examEnableTermWise: z.boolean().optional(),
+  examAllowClassWiseSchedule: z.boolean().optional(),
+  examLockAfterPublishing: z.boolean().optional(),
+  examIncludeInCalendar: z.boolean().optional(),
+  examNotifyStakeholders: z.boolean().optional(),
+  examGradingSystem: z
+    .enum(["PERCENTAGE", "GPA_4", "CGPA_10", "LETTER_GRADES", "PASS_FAIL"])
+    .optional(),
+  examResultPublication: z
+    .enum(["AFTER_EVALUATION", "MANUAL", "SCHEDULED", "IMMEDIATE"])
+    .optional(),
+  examEvaluationScheme: z
+    .enum(["SUBJECT_WISE", "TERM_AGGREGATE", "CCE", "WEIGHTED"])
+    .optional(),
+  examAllowReExamination: z.boolean().optional(),
+  examIncludeInReportCard: z.boolean().optional(),
+  eventCategories: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(60),
+        name: z.string().trim().min(1).max(60),
+        description: z.string().trim().max(160).default(""),
+        color: z.enum(["violet", "amber", "emerald", "sky", "rose", "slate"]).default("violet"),
+        status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
+      }),
+    )
+    .max(30)
+    .optional(),
+  eventIncludeInCalendar: z.boolean().optional(),
+  eventNotifyStakeholders: z.boolean().optional(),
+  eventAllowClassWise: z.boolean().optional(),
+  eventLockAfterCompletion: z.boolean().optional(),
+  eventSyncWithTimetable: z.boolean().optional(),
+  calName: z.string().trim().max(80).optional(),
+  calDefaultView: z.enum(["month", "week", "list"]).optional(),
+  calFirstDayOfWeek: z.enum(["SUN", "MON", "SAT"]).optional(),
+  calInstructionalCalc: z
+    .enum(["EXCLUDE_HOLIDAYS_BREAKS", "EXCLUDE_HOLIDAYS_ONLY", "ALL_WORKING_DAYS"])
+    .optional(),
+  calDescription: z.string().trim().max(250).optional(),
+  calVisStudents: z.boolean().optional(),
+  calVisParents: z.boolean().optional(),
+  calVisTeachers: z.boolean().optional(),
+  calVisStaff: z.boolean().optional(),
+  calPreventOverlappingEvents: z.boolean().optional(),
+  calCheckExamEventConflicts: z.boolean().optional(),
+  calRequireApprovalForPublicEvents: z.boolean().optional(),
+  calNotifNewEvent: z.boolean().optional(),
+  calNotifEventUpdated: z.boolean().optional(),
+  calNotifReminder: z.boolean().optional(),
+  calNotifHolidayAnnouncement: z.boolean().optional(),
+  calNotifChannelEmail: z.boolean().optional(),
+  calNotifChannelInApp: z.boolean().optional(),
+  calNotifChannelSms: z.boolean().optional(),
+  calColorTheme: z.enum(["PURPLE", "BLUE", "EMERALD", "AMBER", "SLATE"]).optional(),
+  calEventColorCoding: z
+    .enum(["BY_CATEGORY", "BY_TYPE", "BY_STATUS", "UNIFORM"])
+    .optional(),
+  calShowHolidays: z.boolean().optional(),
+  calShowExams: z.boolean().optional(),
+  calShowEvents: z.boolean().optional(),
+  calShowActivities: z.boolean().optional(),
+  calShowTerms: z.boolean().optional(),
+  calShowKeyDates: z.boolean().optional(),
+  calShowInstructionalDays: z.boolean().optional(),
+  calSyncAutoUpdate: z.boolean().optional(),
+  calPermCreate: z
+    .enum(["ADMIN_ONLY", "ADMIN_TEACHERS", "ADMIN_PRINCIPAL", "ALL_STAFF"])
+    .optional(),
+  calPermEdit: z
+    .enum(["ADMIN_ONLY", "ADMIN_TEACHERS", "ADMIN_PRINCIPAL", "ALL_STAFF"])
+    .optional(),
+  calPermDelete: z
+    .enum(["ADMIN_ONLY", "ADMIN_TEACHERS", "ADMIN_PRINCIPAL", "ALL_STAFF"])
+    .optional(),
+  calPermPublish: z
+    .enum(["ADMIN_ONLY", "ADMIN_TEACHERS", "ADMIN_PRINCIPAL", "ALL_STAFF"])
+    .optional(),
 });
 
 export const saveWorkingDaysConfigSchema = z.object({
@@ -399,6 +509,7 @@ export const publishTimetableSchema = z.object({
 export const academicMutationSchema = z.discriminatedUnion("action", [
   createAcademicSessionSchema,
   setCurrentSessionSchema,
+  updateAcademicSessionSchema,
   createAcademicClassSchema,
   createAcademicSectionSchema,
   updateSectionSchema,

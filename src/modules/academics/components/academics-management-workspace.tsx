@@ -274,6 +274,8 @@ export function AcademicsManagementWorkspace({
   const isClassesSection = section === "classes" || section === "sections" || section === "explorer";
   const isSubjectsSection = section === "subjects";
   const isTimetableSection = section === "timetable";
+  const isCalendarSection = section === "calendar";
+  const isEventsSection = section === "events";
 
   return (
     <div className="space-y-4">
@@ -361,6 +363,8 @@ export function AcademicsManagementWorkspace({
                 <Layers className="h-5 w-5" aria-hidden="true" />
               ) : isTimetableSection ? (
                 <CalendarRange className="h-5 w-5" aria-hidden="true" />
+              ) : isCalendarSection || isEventsSection ? (
+                <Calendar className="h-5 w-5" aria-hidden="true" />
               ) : (
                 <GraduationCap className="h-5 w-5" aria-hidden="true" />
               )}
@@ -371,29 +375,37 @@ export function AcademicsManagementWorkspace({
                   ? "Classes & Sections"
                   : isSubjectsSection
                     ? "Subjects & Groups"
-                    : isTimetableSection
-                      ? timetableSubTab === "create"
-                        ? "Create Timetable"
-                        : timetableSubTab === "manage"
-                          ? "Manage Timetable"
-                          : timetableSubTab === "teacher"
-                            ? "Teacher Timetable"
-                            : timetableSubTab === "class"
-                              ? "Class Timetable"
-                              : timetableSubTab === "room"
-                                ? "Room/Resource"
-                                : timetableSubTab === "settings"
-                                  ? "Timetable Settings"
-                                  : "Timetable"
-                      : "Academics"}
+                    : isCalendarSection
+                      ? "Academic Calendar"
+                      : isEventsSection
+                        ? "School Events"
+                        : isTimetableSection
+                          ? timetableSubTab === "create"
+                            ? "Create Timetable"
+                            : timetableSubTab === "manage"
+                              ? "Manage Timetable"
+                              : timetableSubTab === "teacher"
+                                ? "Teacher Timetable"
+                                : timetableSubTab === "class"
+                                  ? "Class Timetable"
+                                  : timetableSubTab === "room"
+                                    ? "Room/Resource"
+                                    : timetableSubTab === "settings"
+                                      ? "Timetable Settings"
+                                      : "Timetable"
+                          : "Academics"}
               </h1>
-              {(isClassesSection || isSubjectsSection || isTimetableSection) && (
+              {(isClassesSection || isSubjectsSection || isTimetableSection || isCalendarSection || isEventsSection) && (
                 <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   {isClassesSection
                     ? "Create and manage classes, sections and class structure for the academic year."
                     : isSubjectsSection
                       ? "Create and manage subjects, organize them into groups, and assign to classes."
-                      : timetableSubTab === "create"
+                      : isCalendarSection
+                        ? "Plan, manage and publish the academic year calendar, terms, holidays, exams and key school events."
+                        : isEventsSection
+                          ? "Schedule, organize and publish role-scoped school events, PTMs and campus activities."
+                          : timetableSubTab === "create"
                         ? "Build a class, teacher or room timetable for the selected academic year."
                         : timetableSubTab === "manage"
                           ? "View, edit, duplicate, publish or archive timetables for classes, teachers and rooms."

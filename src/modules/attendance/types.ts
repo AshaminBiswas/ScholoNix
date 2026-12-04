@@ -1,4 +1,9 @@
-import type { CalendarAudienceRole } from "@/modules/academics/calendar-utils";
+import type {
+  CalendarAudienceRole,
+  EventSubType,
+  ExamCategoryType,
+  HolidayCategoryType,
+} from "@/modules/academics/calendar-utils";
 
 export type AttendanceNavSection =
   | "mark"
@@ -164,6 +169,11 @@ export interface SchoolCalendarEventRecord {
   classScope: string | null;
   venue?: string | null;
   audienceRoles?: CalendarAudienceRole[];
+  holidayCategory?: HolidayCategoryType | null;
+  examCategory?: ExamCategoryType | null;
+  examTermName?: string | null;
+  eventCategory?: string | null;
+  eventSubType?: EventSubType | null;
   googleEventId: string | null;
   syncStatus: string;
   googleTemplateUrl: string;

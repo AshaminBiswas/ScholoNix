@@ -12,7 +12,9 @@ import type {
 } from "@/modules/attendance/types";
 import {
   createCalendarEventSchema,
+  updateCalendarEventSchema,
   type CreateCalendarEventPayload,
+  type UpdateCalendarEventPayload,
   type SaveAttendanceSessionInput,
   type UpdateAttendanceSettingInput,
 } from "@/modules/attendance/schemas";
@@ -79,6 +81,11 @@ export const attendanceService = {
           ...ev,
           venue: meta?.venue ?? ev.venue ?? null,
           audienceRoles: meta?.audienceRoles ?? ev.audienceRoles ?? ["ALL"],
+          holidayCategory: meta?.holidayCategory ?? ev.holidayCategory ?? null,
+          examCategory: meta?.examCategory ?? ev.examCategory ?? null,
+          examTermName: meta?.examTermName ?? ev.examTermName ?? null,
+          eventCategory: meta?.eventCategory ?? ev.eventCategory ?? null,
+          eventSubType: meta?.eventSubType ?? ev.eventSubType ?? null,
         };
       })
       .filter((ev) =>
@@ -202,14 +209,73 @@ export const attendanceService = {
     await academicStructureStore.setCalendarEventMetadata(actor.schoolId, event.id, {
       venue: input.venue ?? null,
       audienceRoles: input.audienceRoles ?? ["ALL"],
+      holidayCategory: input.holidayCategory ?? null,
+      examCategory: input.examCategory ?? null,
+      examTermName: input.examTermName ?? null,
+      eventCategory: input.eventCategory ?? null,
+      eventSubType: input.eventSubType ?? null,
     });
     event.venue = input.venue ?? null;
     event.audienceRoles = input.audienceRoles ?? ["ALL"];
+    event.holidayCategory = input.holidayCategory ?? null;
+    event.examCategory = input.examCategory ?? null;
+    event.examTermName = input.examTermName ?? null;
+    event.eventCategory = input.eventCategory ?? null;
+    event.eventSubType = input.eventSubType ?? null;
 
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
       action: "SCHOOL_CALENDAR_EVENT_CREATED",
+      entityType: "school_calendar_events",
+      entityId: event.id,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { title: event.title, eventType: event.eventType, startDate: event.startDate },
+    });
+
+    return event;
+  },
+
+  async updateCalendarEvent(
+    actor: AttendanceActorContext,
+    rawInput: UpdateCalendarEventPayload,
+  ): Promise<SchoolCalendarEventRecord> {
+    authorize(
+      { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
+      "attendance:calendar:write",
+    );
+
+    const input = updateCalendarEventSchema.parse(rawInput);
+
+    const event = await attendanceRepository.updateCalendarEvent({
+      schoolId: actor.schoolId,
+      schoolName: actor.schoolName,
+      input,
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+
+    await academicStructureStore.setCalendarEventMetadata(actor.schoolId, event.id, {
+      venue: input.venue ?? null,
+      audienceRoles: input.audienceRoles ?? ["ALL"],
+      holidayCategory: input.holidayCategory ?? null,
+      examCategory: input.examCategory ?? null,
+      examTermName: input.examTermName ?? null,
+      eventCategory: input.eventCategory ?? null,
+      eventSubType: input.eventSubType ?? null,
+    });
+    event.venue = input.venue ?? null;
+    event.audienceRoles = input.audienceRoles ?? ["ALL"];
+    event.holidayCategory = input.holidayCategory ?? null;
+    event.examCategory = input.examCategory ?? null;
+    event.examTermName = input.examTermName ?? null;
+    event.eventCategory = input.eventCategory ?? null;
+    event.eventSubType = input.eventSubType ?? null;
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "SCHOOL_CALENDAR_EVENT_UPDATED",
       entityType: "school_calendar_events",
       entityId: event.id,
       ipAddress: actor.ipAddress,

@@ -1,24 +1,18 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Calendar,
-  CheckCircle2,
   Clock,
-  ExternalLink,
   MapPin,
   Plus,
   Shield,
   Trash2,
 } from "lucide-react";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
+import { AcademicCalendarHub } from "./academic-calendar-hub";
 import {
   CALENDAR_AUDIENCE_ROLES,
-  DEFAULT_WORKING_DAYS_CONFIG,
-  TIMETABLE_DAYS,
-  calculateWorkingDaysSummary,
-  type AcademicWeekdayKey,
   type CalendarAudienceRole,
 } from "@/modules/academics/calendar-utils";
 import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
@@ -54,15 +48,6 @@ export function AcademicCalendarEventsPanel({
   defaultEventType?: CalendarEventType;
   focusMode?: "calendar" | "events";
 }) {
-  const initialCfg = snapshot.workingDaysConfig ?? DEFAULT_WORKING_DAYS_CONFIG;
-  const [workingWeekdays, setWorkingWeekdays] = useState<AcademicWeekdayKey[]>(
-    initialCfg.workingWeekdays,
-  );
-  const [alternateSaturdaysOff, setAlternateSaturdaysOff] = useState(
-    initialCfg.alternateSaturdaysOff,
-  );
-  const [periodsPerDay, setPeriodsPerDay] = useState(initialCfg.periodsPerDay);
-
   const [internalEvents, setInternalEvents] = useState<SchoolCalendarEventRecord[]>([]);
   const [internalLoadingEvents, setInternalLoadingEvents] = useState(sharedEvents === undefined);
   const events = sharedEvents ?? internalEvents;
@@ -73,12 +58,6 @@ export function AcademicCalendarEventsPanel({
   const [creatingEvent, setCreatingEvent] = useState(false);
 
   const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const monthStartIso = `${todayIso.slice(0, 7)}-01`;
-  const monthEndIso = useMemo(() => {
-    const d = new Date(`${monthStartIso}T00:00:00Z`);
-    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0));
-    return last.toISOString().slice(0, 10);
-  }, [monthStartIso]);
 
   const [title, setTitle] = useState("");
   const [eventType, setEventType] = useState<CalendarEventType>(defaultEventType);
@@ -116,32 +95,6 @@ export function AcademicCalendarEventsPanel({
       active = false;
     };
   }, [sharedEvents]);
-
-  const workingSummary = useMemo(
-    () =>
-      calculateWorkingDaysSummary({
-        startDateIso: monthStartIso,
-        endDateIso: monthEndIso,
-        config: {
-          ...initialCfg,
-          workingWeekdays,
-          alternateSaturdaysOff,
-          periodsPerDay,
-        },
-        holidayEvents: events,
-      }),
-    [events, initialCfg, monthStartIso, monthEndIso, workingWeekdays, alternateSaturdaysOff, periodsPerDay],
-  );
-
-  const toggleDay = (day: AcademicWeekdayKey) => {
-    setWorkingWeekdays((prev) =>
-      prev.includes(day)
-        ? prev.length > 1
-          ? prev.filter((d) => d !== day)
-          : prev
-        : [...prev, day],
-    );
-  };
 
   const toggleAudience = (roleKey: CalendarAudienceRole) => {
     if (roleKey === "ALL") {
@@ -213,139 +166,24 @@ export function AcademicCalendarEventsPanel({
     }
   };
 
+  if (focusMode === "calendar") {
+    return (
+      <AcademicCalendarHub
+        snapshot={snapshot}
+        canManageSettings={canManageSettings}
+        canWrite={canWrite}
+        busy={busy}
+        events={events}
+        loadingEvents={loadingEvents}
+        onEventsChange={setEvents}
+        onMutateStructure={onMutateStructure}
+        defaultEventType={defaultEventType}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {/* Working Days & Monthly Holiday Summary (shown in Academic Calendar view) */}
-      {focusMode === "calendar" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              Academic Calendar, Working Days &amp; Holidays
-            </h2>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-              Configure institutional working weekdays, track holidays, and publish role-scoped school events.
-            </p>
-          </div>
-          <Link
-            href={`/${encodeURIComponent(snapshot.schoolSlug)}/attendance/calendar`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-          >
-            <span>Open Attendance Calendar (.ics)</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-              Current Month Working Days
-            </p>
-            <p className="mt-1 text-xl font-black text-emerald-700 dark:text-emerald-300">
-              {workingSummary.workingDays}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-              Scheduled Holidays
-            </p>
-            <p className="mt-1 text-xl font-black text-rose-700 dark:text-rose-300">
-              {workingSummary.holidayDays}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-              Weekend Offs
-            </p>
-            <p className="mt-1 text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              {workingSummary.weekendOffDays}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-              Upcoming Events
-            </p>
-            <p className="mt-1 text-xl font-black text-[#7A38E5] dark:text-[#C4B5FD]">
-              {events.filter((ev) => ev.endDate >= todayIso).length}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              Working Days:
-            </span>
-            {TIMETABLE_DAYS.map((day) => {
-              const active = workingWeekdays.includes(day);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  disabled={!canManageSettings}
-                  onClick={() => toggleDay(day)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                    active
-                      ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
-                      : "border-[#E2E8F0] bg-white text-[#64748B] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#64748B]"
-                  }`}
-                >
-                  {day}
-                </button>
-              );
-            })}
-            <label className="ml-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] cursor-pointer">
-              <input
-                type="checkbox"
-                disabled={!canManageSettings}
-                checked={alternateSaturdaysOff}
-                onChange={(e) => setAlternateSaturdaysOff(e.target.checked)}
-              />
-              <span>2nd &amp; 4th Saturdays Off</span>
-            </label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
-              Periods/Day:
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={12}
-              disabled={!canManageSettings}
-              value={periodsPerDay}
-              onChange={(e) => setPeriodsPerDay(Number(e.target.value) || 7)}
-              className="w-16 rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-            />
-            {canManageSettings && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void onMutateStructure(
-                    {
-                      action: "SAVE_WORKING_DAYS",
-                      workingWeekdays,
-                      alternateSaturdaysOff,
-                      periodsPerDay,
-                      periodDurationMinutes: initialCfg.periodDurationMinutes,
-                      schoolStartTime: initialCfg.schoolStartTime,
-                    },
-                    "Working days & schedule policy saved.",
-                  )
-                }
-                className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4666E5] cursor-pointer"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Save Policy</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-      )}
-
       {/* Create Event + School-Wide Upcoming Dates & Audience Visibility */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {canWrite && (

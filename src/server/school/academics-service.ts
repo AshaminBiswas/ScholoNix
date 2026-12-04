@@ -87,6 +87,7 @@ export const academicsService = {
     const requiredPerm =
       input.action === "CREATE_SESSION" ||
       input.action === "SET_CURRENT_SESSION" ||
+      input.action === "UPDATE_SESSION" ||
       input.action === "UPSERT_TERM" ||
       input.action === "DELETE_TERM" ||
       input.action === "SAVE_WORKING_DAYS" ||
@@ -203,6 +204,17 @@ export const academicsService = {
       return this.getWorkspace(actor);
     }
 
+    const prevSession =
+      input.action === "UPDATE_SESSION"
+        ? (await academicsRepository.getSnapshot(actor.schoolId, {
+            asPlatformAdmin: isPlatformRole(actor.role),
+          })).sessions.find((s) => s.id === input.sessionId)
+        : undefined;
+    const oldSessionName =
+      input.action === "UPDATE_SESSION"
+        ? prevSession?.name ?? input.previousName?.trim()
+        : undefined;
+
     const baseSnap = await academicsRepository.mutate(
       actor.schoolId,
       input as Parameters<typeof academicsRepository.mutate>[1],
@@ -210,6 +222,13 @@ export const academicsService = {
         asPlatformAdmin: isPlatformRole(actor.role),
       },
     );
+    if (input.action === "UPDATE_SESSION" && oldSessionName && oldSessionName !== input.name) {
+      academicStructureStore.syncSessionRenameInMemory(
+        actor.schoolId,
+        oldSessionName,
+        input.name,
+      );
+    }
     let structure = await academicStructureStore.getState(actor.schoolId);
     if (input.action === "DELETE_SUBJECT") {
       const affected = structure.subjectGroups.filter((g) =>

@@ -30,7 +30,8 @@ import type {
   StudentMarkStatus,
   TeacherAssignedSlot,
 } from "@/modules/attendance/types";
-import type {
+import {
+  UpdateCalendarEventInput,
   CreateCalendarEventInput,
   SaveAttendanceSessionInput,
   UpdateAttendanceSettingInput,
@@ -1261,6 +1262,85 @@ class AttendanceRepository extends BaseTenantRepository {
 
     await this.invalidateCaches(schoolId);
     return created;
+  }
+
+  async updateCalendarEvent(params: {
+    schoolId: string;
+    schoolName: string;
+    input: UpdateCalendarEventInput;
+    asPlatformAdmin?: boolean;
+  }): Promise<SchoolCalendarEventRecord> {
+    const schoolId = this.requireSchoolId(params.schoolId);
+    const { input } = params;
+    if (input.endDate < input.startDate) {
+      throw new ValidationError("Event endDate must be on or after startDate.");
+    }
+
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryStore(schoolId);
+      const existing = mem.calendarEvents[input.id];
+      if (!existing) throw new NotFoundError("Calendar event not found.");
+      const updated: SchoolCalendarEventRecord = {
+        ...existing,
+        title: input.title.trim(),
+        eventType: input.eventType,
+        startDate: input.startDate,
+        endDate: input.endDate,
+        isAllDay: input.isAllDay,
+        startTime: input.startTime ?? null,
+        endTime: input.endTime ?? null,
+        description: input.description?.trim() || null,
+        classScope: input.classScope?.trim() || null,
+        googleTemplateUrl: buildGoogleCalendarTemplateUrl(input, params.schoolName),
+      };
+      mem.calendarEvents[input.id] = updated;
+      return updated;
+    }
+
+    const updated = await runTenantAttTx(
+      schoolId,
+      async (tx) => {
+        const existing = await tx.schoolCalendarEvent.findFirst({
+          where: { id: input.id, schoolId },
+        });
+        if (!existing) throw new NotFoundError("Calendar event not found.");
+
+        const row = await tx.schoolCalendarEvent.update({
+          where: { id: existing.id },
+          data: {
+            title: input.title.trim(),
+            eventType: input.eventType,
+            startDate: new Date(`${input.startDate}T00:00:00Z`),
+            endDate: new Date(`${input.endDate}T00:00:00Z`),
+            isAllDay: input.isAllDay,
+            startTime: input.startTime ?? null,
+            endTime: input.endTime ?? null,
+            description: input.description?.trim() || null,
+            classScope: input.classScope?.trim() || null,
+          },
+        });
+        return {
+          id: row.id,
+          schoolId: row.schoolId,
+          title: row.title,
+          eventType: row.eventType as CalendarEventType,
+          startDate: input.startDate,
+          endDate: input.endDate,
+          isAllDay: row.isAllDay,
+          startTime: row.startTime ?? null,
+          endTime: row.endTime ?? null,
+          description: row.description ?? null,
+          classScope: row.classScope ?? null,
+          googleEventId: row.googleEventId ?? null,
+          syncStatus: row.syncStatus,
+          googleTemplateUrl: buildGoogleCalendarTemplateUrl(input, params.schoolName),
+        };
+      },
+      { asPlatformAdmin: params.asPlatformAdmin },
+    );
+
+    await this.invalidateCaches(schoolId);
+    return updated;
   }
 
   async deleteCalendarEvent(

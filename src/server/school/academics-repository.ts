@@ -626,6 +626,137 @@ class AcademicsRepository extends BaseTenantRepository {
               });
               return true;
             }
+            case "UPDATE_SESSION": {
+              if (input.startDate && input.endDate && input.endDate < input.startDate) {
+                throw new ValidationError("Session endDate must be on or after startDate.");
+              }
+              const nextName = input.name.trim();
+              let existing = UUID_REGEX.test(input.sessionId)
+                ? await (tx as any).academicSession.findFirst({
+                    where: { schoolId, id: input.sessionId },
+                  })
+                : null;
+              if (!existing && input.previousName) {
+                existing = await (tx as any).academicSession.findFirst({
+                  where: { schoolId, name: input.previousName.trim() },
+                });
+              }
+              const oldName = existing
+                ? String(existing.name)
+                : input.previousName?.trim() || nextName;
+
+              if (existing && nextName !== oldName) {
+                const dup = await (tx as any).academicSession.findFirst({
+                  where: { schoolId, name: nextName, id: { not: existing.id } },
+                });
+                if (dup) throw new ConflictError(`Academic session "${nextName}" already exists.`);
+              }
+
+              if (input.isCurrent) {
+                await (tx as any).academicSession.updateMany({
+                  where: {
+                    schoolId,
+                    isCurrent: true,
+                    ...(existing ? { id: { not: existing.id } } : {}),
+                  },
+                  data: { isCurrent: false },
+                });
+              }
+
+              if (existing) {
+                await (tx as any).academicSession.update({
+                  where: { id: existing.id },
+                  data: {
+                    name: nextName,
+                    startDate: input.startDate ? new Date(input.startDate) : null,
+                    endDate: input.endDate ? new Date(input.endDate) : null,
+                    isCurrent: input.isCurrent,
+                    status: input.status,
+                  },
+                });
+              } else {
+                const dupByName = await (tx as any).academicSession.findFirst({
+                  where: { schoolId, name: nextName },
+                });
+                if (dupByName) {
+                  await (tx as any).academicSession.update({
+                    where: { id: dupByName.id },
+                    data: {
+                      startDate: input.startDate ? new Date(input.startDate) : null,
+                      endDate: input.endDate ? new Date(input.endDate) : null,
+                      isCurrent: input.isCurrent,
+                      status: input.status,
+                    },
+                  });
+                } else {
+                  await (tx as any).academicSession.create({
+                    data: {
+                      schoolId,
+                      name: nextName,
+                      startDate: input.startDate ? new Date(input.startDate) : null,
+                      endDate: input.endDate ? new Date(input.endDate) : null,
+                      isCurrent: input.isCurrent,
+                      status: input.status,
+                    },
+                  });
+                }
+              }
+
+              if (nextName !== oldName) {
+                // Cascade academic year label safely across linked SQL tables
+                await Promise.all([
+                  (tx as any).academicClass?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).academicSection?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).classSubjectAssignment?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).academicTerm?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).subjectGroup?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetableSetting?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetable?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetableSlot?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetablePeriod?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetableClassWorkingDay?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetableHoliday?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                  (tx as any).timetableCustomRule?.updateMany({
+                    where: { schoolId, academicYear: oldName },
+                    data: { academicYear: nextName },
+                  }),
+                ]);
+              }
+              return true;
+            }
             case "CREATE_CLASS": {
               const dup = await (tx as any).academicClass.findFirst({
                 where: { schoolId, academicYear: input.academicYear, name: input.name },
@@ -922,7 +1053,7 @@ class AcademicsRepository extends BaseTenantRepository {
         const returnYear =
           "academicYear" in input && typeof input.academicYear === "string"
             ? input.academicYear
-            : input.action === "CREATE_SESSION"
+            : input.action === "CREATE_SESSION" || input.action === "UPDATE_SESSION"
               ? input.name
               : undefined;
         return this.getSnapshot(schoolId, {
@@ -962,6 +1093,66 @@ class AcademicsRepository extends BaseTenantRepository {
         if (!target) throw new NotFoundError("Academic session");
         for (const s of mem.sessions) s.isCurrent = s.id === target.id;
         target.status = "ACTIVE";
+        break;
+      }
+      case "UPDATE_SESSION": {
+        if (input.startDate && input.endDate && input.endDate < input.startDate) {
+          throw new ValidationError("Session endDate must be on or after startDate.");
+        }
+        const nextName = input.name.trim();
+        let existing =
+          mem.sessions.find((s) => s.id === input.sessionId) ??
+          (input.previousName
+            ? mem.sessions.find((s) => s.name === input.previousName!.trim())
+            : undefined);
+        const oldName = existing?.name ?? input.previousName?.trim() ?? nextName;
+
+        if (existing && nextName !== oldName && mem.sessions.some((s) => s.name === nextName && s.id !== existing!.id)) {
+          throw new ConflictError(`Academic session "${nextName}" already exists.`);
+        }
+        if (input.isCurrent) {
+          for (const s of mem.sessions) s.isCurrent = existing ? s.id === existing.id : false;
+        } else if (existing) {
+          existing.isCurrent = false;
+        }
+        if (existing) {
+          existing.name = nextName;
+          existing.startDate = input.startDate ?? null;
+          existing.endDate = input.endDate ?? null;
+          existing.status = input.status;
+        } else {
+          const dupByName = mem.sessions.find((s) => s.name === nextName);
+          if (dupByName) {
+            dupByName.startDate = input.startDate ?? null;
+            dupByName.endDate = input.endDate ?? null;
+            dupByName.isCurrent = input.isCurrent;
+            dupByName.status = input.status;
+            existing = dupByName;
+          } else {
+            existing = {
+              id: UUID_REGEX.test(input.sessionId) ? input.sessionId : randomUUID(),
+              schoolId,
+              name: nextName,
+              startDate: input.startDate ?? null,
+              endDate: input.endDate ?? null,
+              isCurrent: input.isCurrent,
+              status: input.status,
+              createdAt: nowIso,
+            };
+            mem.sessions.unshift(existing);
+          }
+        }
+        if (nextName !== oldName) {
+          for (const c of mem.classes) {
+            if (c.academicYear === oldName) c.academicYear = nextName;
+          }
+          for (const sec of mem.sections) {
+            if (sec.academicYear === oldName) sec.academicYear = nextName;
+          }
+          for (const a of mem.assignments) {
+            if (a.academicYear === oldName) a.academicYear = nextName;
+          }
+        }
         break;
       }
       case "CREATE_CLASS": {
@@ -1201,7 +1392,7 @@ class AcademicsRepository extends BaseTenantRepository {
     const returnYear =
       "academicYear" in input && typeof input.academicYear === "string"
         ? input.academicYear
-        : input.action === "CREATE_SESSION"
+        : input.action === "CREATE_SESSION" || input.action === "UPDATE_SESSION"
           ? input.name
           : undefined;
     return this.getSnapshot(schoolId, {

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GET as academicsGet, POST as academicsPost } from "@/app/api/school/academics/route";
 import {
   GET as calendarGet,
+  PATCH as calendarPatch,
   POST as calendarPost,
 } from "@/app/api/school/attendance/calendar/route";
 import { authRepository } from "@/server/auth/auth-repository";
@@ -515,5 +516,321 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     const titles = (teacherCalJson.events as Array<{ title: string }>).map((e) => e.title);
     expect(titles).toContain("Faculty Curriculum Workshop");
     expect(titles).not.toContain("Parent Orientation Session");
+  });
+
+  it("updates academic sessions with linked term cascade and patches calendar key dates", async () => {
+    const { adminCookie } = await seedAcademicTenant("YearCascade");
+
+    const initRes = await academicsGet(
+      new NextRequest("http://localhost/api/school/academics", {
+        headers: { cookie: adminCookie },
+      }),
+    );
+    expect(initRes.status).toBe(200);
+    const initJson = await initRes.json();
+    const sessionId = initJson.snapshot.sessions[0].id as string;
+    const oldYear = initJson.snapshot.sessions[0].name as string;
+
+    await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPSERT_TERM",
+          academicYear: oldYear,
+          name: "Term 1",
+          code: "T1",
+          startDate: "2026-07-01",
+          endDate: "2026-11-30",
+          status: "ACTIVE",
+          isCurrent: true,
+        }),
+      }),
+    );
+
+    const updRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_SESSION",
+          sessionId,
+          previousName: oldYear,
+          name: "2026-2027-Updated",
+          startDate: "2026-07-01",
+          endDate: "2027-04-30",
+          isCurrent: true,
+          status: "ACTIVE",
+        }),
+      }),
+    );
+    expect(updRes.status).toBe(200);
+    const updJson = await updRes.json();
+    expect(updJson.snapshot.activeAcademicYear).toBe("2026-2027-Updated");
+    expect(updJson.snapshot.terms[0].academicYear).toBe("2026-2027-Updated");
+
+    // Create and PATCH Key Date event
+    const createEvRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Session Start",
+          eventType: "ACADEMIC",
+          startDate: "2026-07-01",
+          endDate: "2026-07-01",
+          isAllDay: true,
+        }),
+      }),
+    );
+    expect(createEvRes.status).toBe(201);
+    const evId = (await createEvRes.json()).event.id as string;
+
+    const patchEvRes = await calendarPatch(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          id: evId,
+          title: "Updated Orientation Start",
+          eventType: "PTM",
+          startDate: "2026-07-05",
+          endDate: "2026-07-05",
+          isAllDay: true,
+          venue: "Main Auditorium",
+          audienceRoles: ["ALL"],
+        }),
+      }),
+    );
+    expect(patchEvRes.status).toBe(200);
+    const patchJson = await patchEvRes.json();
+    expect(patchJson.event.title).toBe("Updated Orientation Start");
+    expect(patchJson.event.eventType).toBe("PTM");
+    expect(patchJson.event.venue).toBe("Main Auditorium");
+
+    // Persist Terms & Sessions extended configuration + publish flag
+    const saveCfgRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+          alternateSaturdaysOff: false,
+          periodsPerDay: 7,
+          periodDurationMinutes: 45,
+          schoolStartTime: "08:00",
+          extended: {
+            academicYear: "2026-2027-Updated",
+            academicSessionType: "Annual (Two Terms)",
+            enableTermStructure: true,
+            allowClassWiseTermSettings: true,
+            lockTermAfterCompletion: true,
+            carryForwardSessionSettings: true,
+            sessionPublished: true,
+          },
+        }),
+      }),
+    );
+    expect(saveCfgRes.status).toBe(200);
+    const saveCfgJson = await saveCfgRes.json();
+    expect(saveCfgJson.snapshot.workingDaysConfig.extended.academicSessionType).toBe(
+      "Annual (Two Terms)",
+    );
+    expect(saveCfgJson.snapshot.workingDaysConfig.extended.carryForwardSessionSettings).toBe(
+      true,
+    );
+    expect(saveCfgJson.snapshot.workingDaysConfig.extended.sessionPublished).toBe(true);
+
+    // Create & update a categorized Holiday event and verify metadata roundtrip + holiday flags
+    const createHolRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Regional Harvest Break",
+          eventType: "HOLIDAY",
+          startDate: "2026-10-20",
+          endDate: "2026-10-24",
+          isAllDay: true,
+          holidayCategory: "REGIONAL",
+          audienceRoles: ["STUDENTS", "TEACHERS"],
+        }),
+      }),
+    );
+    expect(createHolRes.status).toBe(201);
+    const createHolJson = await createHolRes.json();
+    expect(createHolJson.event.holidayCategory).toBe("REGIONAL");
+
+    const holCfgRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+          alternateSaturdaysOff: false,
+          periodsPerDay: 7,
+          periodDurationMinutes: 45,
+          schoolStartTime: "08:00",
+          extended: {
+            holidayAutoExcludeFromTimetable: true,
+            holidayExcludeFromInstructionalDays: false,
+            holidayApplyToAttendanceAutomatically: true,
+          },
+        }),
+      }),
+    );
+    expect(holCfgRes.status).toBe(200);
+    const holCfgJson = await holCfgRes.json();
+    expect(holCfgJson.snapshot.workingDaysConfig.extended.holidayExcludeFromInstructionalDays).toBe(
+      false,
+    );
+
+    // Create EXAM event with examCategory + examTermName and persist Examination + Assessment Settings
+    const createExamRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Annual Examination",
+          eventType: "EXAM",
+          startDate: "2027-03-01",
+          endDate: "2027-03-15",
+          isAllDay: true,
+          classScope: "All Classes",
+          examCategory: "FINAL_EXAM",
+          examTermName: "Term 2",
+          audienceRoles: ["STUDENTS", "TEACHERS", "PARENTS"],
+        }),
+      }),
+    );
+    expect(createExamRes.status).toBe(201);
+    const createExamJson = await createExamRes.json();
+    expect(createExamJson.event.examCategory).toBe("FINAL_EXAM");
+    expect(createExamJson.event.examTermName).toBe("Term 2");
+
+    const examCfgRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+          alternateSaturdaysOff: false,
+          periodsPerDay: 7,
+          periodDurationMinutes: 45,
+          schoolStartTime: "08:00",
+          extended: {
+            examEnableTermWise: true,
+            examLockAfterPublishing: true,
+            examGradingSystem: "GPA_4",
+            examResultPublication: "MANUAL",
+            examEvaluationScheme: "TERM_AGGREGATE",
+            examAllowReExamination: false,
+            examIncludeInReportCard: true,
+          },
+        }),
+      }),
+    );
+    expect(examCfgRes.status).toBe(200);
+    const examCfgJson = await examCfgRes.json();
+    expect(examCfgJson.snapshot.workingDaysConfig.extended.examGradingSystem).toBe("GPA_4");
+    expect(examCfgJson.snapshot.workingDaysConfig.extended.examResultPublication).toBe("MANUAL");
+
+    // Create ACTIVITY event with eventCategory + eventSubType and save Event Categories & Event Config
+    const createActRes = await calendarPost(
+      new NextRequest("http://localhost/api/school/attendance/calendar", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          title: "Inter-School Robotics Competition",
+          eventType: "ACTIVITY",
+          startDate: "2026-12-18",
+          endDate: "2026-12-18",
+          isAllDay: true,
+          venue: "STEM Innovation Lab",
+          classScope: "All Classes",
+          eventCategory: "Co-curricular",
+          eventSubType: "COMPETITION",
+          audienceRoles: ["STUDENTS", "TEACHERS"],
+        }),
+      }),
+    );
+    expect(createActRes.status).toBe(201);
+    const createActJson = await createActRes.json();
+    expect(createActJson.event.eventCategory).toBe("Co-curricular");
+    expect(createActJson.event.eventSubType).toBe("COMPETITION");
+
+    const evCfgRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+          alternateSaturdaysOff: false,
+          periodsPerDay: 7,
+          periodDurationMinutes: 45,
+          schoolStartTime: "08:00",
+          extended: {
+            eventIncludeInCalendar: true,
+            eventLockAfterCompletion: true,
+            eventCategories: [
+              {
+                id: "cat-stem",
+                name: "STEM Fair",
+                description: "Science & robotics showcases",
+                color: "sky",
+                status: "ACTIVE",
+              },
+            ],
+          },
+        }),
+      }),
+    );
+    expect(evCfgRes.status).toBe(200);
+    const evCfgJson = await evCfgRes.json();
+    expect(evCfgJson.snapshot.workingDaysConfig.extended.eventLockAfterCompletion).toBe(true);
+    expect(evCfgJson.snapshot.workingDaysConfig.extended.eventCategories[0].name).toBe(
+      "STEM Fair",
+    );
+
+    // Persist Calendar Settings fields (view, color theme, visibility, permissions, sync)
+    const calSettingsRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI"],
+          alternateSaturdaysOff: false,
+          periodsPerDay: 8,
+          periodDurationMinutes: 45,
+          schoolStartTime: "08:00",
+          extended: {
+            calName: "Sunrise Master Calendar",
+            calDefaultView: "week",
+            calFirstDayOfWeek: "SUN",
+            calInstructionalCalc: "EXCLUDE_HOLIDAYS_ONLY",
+            calColorTheme: "EMERALD",
+            calNotifChannelSms: true,
+            calVisStaff: true,
+            calPermDelete: "ADMIN_PRINCIPAL",
+            calSyncAutoUpdate: true,
+          },
+        }),
+      }),
+    );
+    expect(calSettingsRes.status).toBe(200);
+    const calSettingsJson = await calSettingsRes.json();
+    expect(calSettingsJson.snapshot.workingDaysConfig.extended.calName).toBe(
+      "Sunrise Master Calendar",
+    );
+    expect(calSettingsJson.snapshot.workingDaysConfig.extended.calDefaultView).toBe("week");
+    expect(calSettingsJson.snapshot.workingDaysConfig.extended.calColorTheme).toBe("EMERALD");
+    expect(calSettingsJson.snapshot.workingDaysConfig.extended.calPermDelete).toBe(
+      "ADMIN_PRINCIPAL",
+    );
   });
 });
