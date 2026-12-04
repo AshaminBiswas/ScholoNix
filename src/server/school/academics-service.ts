@@ -6,6 +6,7 @@ import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 import type { AcademicMutationInput } from "@/modules/academics/schemas";
 import { academicsRepository } from "./academics-repository";
 import { academicStructureStore } from "./academic-structure-store";
+import { DEFAULT_TIMETABLE_EXTENDED_SETTINGS } from "@/modules/academics/calendar-utils";
 
 export interface AcademicActorContext {
   userId: string;
@@ -135,6 +136,14 @@ export const academicsService = {
             periodsPerDay: input.periodsPerDay,
             periodDurationMinutes: input.periodDurationMinutes,
             schoolStartTime: input.schoolStartTime,
+            ...(input.extended
+              ? {
+                  extended: {
+                    ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
+                    ...input.extended,
+                  },
+                }
+              : {}),
           });
           break;
         case "UPSERT_TIMETABLE_SLOT":

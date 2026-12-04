@@ -31,12 +31,115 @@ export const TIMETABLE_DAYS: readonly AcademicWeekdayKey[] = [
   "SAT",
 ] as const;
 
+export interface TimetableExtendedSettings {
+  academicYear: string;
+  defaultTerm: string;
+  defaultTimetableType: "CLASS" | "TEACHER" | "ROOM" | "COMBINED";
+  timetableCycle: "WEEKLY_MON_SAT" | "WEEKLY_MON_FRI" | "BI_WEEKLY";
+  schoolEndTime: string;
+  // Additional options
+  enableRoomAllocation: boolean;
+  allowConflictsCheck: boolean;
+  enableTeacherWorkload: boolean;
+  enableAutoSaveDraft: boolean;
+  // Period Configuration
+  periodLabelStyle: "NUMERIC" | "PREFIXED";
+  includeZeroPeriod: boolean;
+  zeroPeriodMinutes: number;
+  // Break & Lunch
+  includeBreak: boolean;
+  breakAfterPeriod: number;
+  breakDurationMinutes: number;
+  includeLunchBreak: boolean;
+  lunchAfterPeriod: number;
+  lunchDurationMinutes: number;
+  // Working Days extra
+  halfDayWeekday: "NONE" | AcademicWeekdayKey;
+  halfDayMaxPeriods: number;
+  // Timetable Rules
+  maxConsecutiveTeacherPeriods: number;
+  maxConsecutiveSameSubject: number;
+  avoidHeavyEdgePeriods: boolean;
+  lockPublishedEdits: boolean;
+  // Conflict Settings
+  blockTeacherOverlap: boolean;
+  blockRoomOverlap: boolean;
+  blockClassDoubleBooking: boolean;
+  warnDailyTeacherCap: boolean;
+  maxTeacherPeriodsPerDay: number;
+  // Auto Assignment
+  autoAssignStrategy: "BALANCED" | "MORNING_CORE" | "AVAILABILITY_FIRST";
+  respectWeeklyTargets: boolean;
+  preferHomeroom: boolean;
+  preferSubjectDefaultTeacher: boolean;
+  // Display & Print
+  timeFormat: "12H" | "24H";
+  showTeacherInCell: boolean;
+  showRoomInCell: boolean;
+  showSubjectCodeInPrint: boolean;
+  printOrientation: "LANDSCAPE" | "PORTRAIT";
+  // Notifications
+  notifyTeachersOnPublish: boolean;
+  notifyStudentsOnChange: boolean;
+  sendConflictSummaryToAdmin: boolean;
+  reminderLeadMinutes: number;
+  // Advanced
+  defaultPublishStatus: "DRAFT" | "PUBLISHED";
+}
+
+export const DEFAULT_TIMETABLE_EXTENDED_SETTINGS: TimetableExtendedSettings = {
+  academicYear: "2026 – 2027",
+  defaultTerm: "Term 1",
+  defaultTimetableType: "CLASS",
+  timetableCycle: "WEEKLY_MON_SAT",
+  schoolEndTime: "14:30",
+  enableRoomAllocation: true,
+  allowConflictsCheck: true,
+  enableTeacherWorkload: true,
+  enableAutoSaveDraft: true,
+  periodLabelStyle: "NUMERIC",
+  includeZeroPeriod: false,
+  zeroPeriodMinutes: 15,
+  includeBreak: true,
+  breakAfterPeriod: 3,
+  breakDurationMinutes: 15,
+  includeLunchBreak: true,
+  lunchAfterPeriod: 5,
+  lunchDurationMinutes: 30,
+  halfDayWeekday: "NONE",
+  halfDayMaxPeriods: 4,
+  maxConsecutiveTeacherPeriods: 3,
+  maxConsecutiveSameSubject: 2,
+  avoidHeavyEdgePeriods: true,
+  lockPublishedEdits: false,
+  blockTeacherOverlap: true,
+  blockRoomOverlap: true,
+  blockClassDoubleBooking: true,
+  warnDailyTeacherCap: true,
+  maxTeacherPeriodsPerDay: 6,
+  autoAssignStrategy: "BALANCED",
+  respectWeeklyTargets: true,
+  preferHomeroom: true,
+  preferSubjectDefaultTeacher: true,
+  timeFormat: "12H",
+  showTeacherInCell: true,
+  showRoomInCell: true,
+  showSubjectCodeInPrint: false,
+  printOrientation: "LANDSCAPE",
+  notifyTeachersOnPublish: true,
+  notifyStudentsOnChange: false,
+  sendConflictSummaryToAdmin: true,
+  reminderLeadMinutes: 10,
+  defaultPublishStatus: "DRAFT",
+};
+
 export interface AcademicWorkingDaysConfig {
   workingWeekdays: AcademicWeekdayKey[];
   alternateSaturdaysOff: boolean;
   periodsPerDay: number;
   periodDurationMinutes: number;
   schoolStartTime: string;
+  extended?: TimetableExtendedSettings;
 }
 
 export const DEFAULT_WORKING_DAYS_CONFIG: AcademicWorkingDaysConfig = {
@@ -44,7 +147,8 @@ export const DEFAULT_WORKING_DAYS_CONFIG: AcademicWorkingDaysConfig = {
   alternateSaturdaysOff: false,
   periodsPerDay: 7,
   periodDurationMinutes: 45,
-  schoolStartTime: "08:30",
+  schoolStartTime: "08:00",
+  extended: { ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS },
 };
 
 const JS_DAY_TO_WEEKDAY: readonly AcademicWeekdayKey[] = [

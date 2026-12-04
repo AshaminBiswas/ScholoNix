@@ -130,6 +130,52 @@ export const deleteSubjectGroupSchema = z.object({
   groupId: CLEAN_TEXT(80),
 });
 
+export const timetableExtendedSettingsSchema = z.object({
+  academicYear: z.string().trim().max(30).optional(),
+  defaultTerm: z.string().trim().max(80).optional(),
+  defaultTimetableType: z.enum(["CLASS", "TEACHER", "ROOM", "COMBINED"]).optional(),
+  timetableCycle: z.enum(["WEEKLY_MON_SAT", "WEEKLY_MON_FRI", "BI_WEEKLY"]).optional(),
+  schoolEndTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional(),
+  enableRoomAllocation: z.boolean().optional(),
+  allowConflictsCheck: z.boolean().optional(),
+  enableTeacherWorkload: z.boolean().optional(),
+  enableAutoSaveDraft: z.boolean().optional(),
+  periodLabelStyle: z.enum(["NUMERIC", "PREFIXED"]).optional(),
+  includeZeroPeriod: z.boolean().optional(),
+  zeroPeriodMinutes: z.number().int().min(5).max(60).optional(),
+  includeBreak: z.boolean().optional(),
+  breakAfterPeriod: z.number().int().min(1).max(11).optional(),
+  breakDurationMinutes: z.number().int().min(5).max(60).optional(),
+  includeLunchBreak: z.boolean().optional(),
+  lunchAfterPeriod: z.number().int().min(1).max(11).optional(),
+  lunchDurationMinutes: z.number().int().min(10).max(90).optional(),
+  halfDayWeekday: z.enum(["NONE", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]).optional(),
+  halfDayMaxPeriods: z.number().int().min(1).max(8).optional(),
+  maxConsecutiveTeacherPeriods: z.number().int().min(1).max(8).optional(),
+  maxConsecutiveSameSubject: z.number().int().min(1).max(6).optional(),
+  avoidHeavyEdgePeriods: z.boolean().optional(),
+  lockPublishedEdits: z.boolean().optional(),
+  blockTeacherOverlap: z.boolean().optional(),
+  blockRoomOverlap: z.boolean().optional(),
+  blockClassDoubleBooking: z.boolean().optional(),
+  warnDailyTeacherCap: z.boolean().optional(),
+  maxTeacherPeriodsPerDay: z.number().int().min(1).max(12).optional(),
+  autoAssignStrategy: z.enum(["BALANCED", "MORNING_CORE", "AVAILABILITY_FIRST"]).optional(),
+  respectWeeklyTargets: z.boolean().optional(),
+  preferHomeroom: z.boolean().optional(),
+  preferSubjectDefaultTeacher: z.boolean().optional(),
+  timeFormat: z.enum(["12H", "24H"]).optional(),
+  showTeacherInCell: z.boolean().optional(),
+  showRoomInCell: z.boolean().optional(),
+  showSubjectCodeInPrint: z.boolean().optional(),
+  printOrientation: z.enum(["LANDSCAPE", "PORTRAIT"]).optional(),
+  notifyTeachersOnPublish: z.boolean().optional(),
+  notifyStudentsOnChange: z.boolean().optional(),
+  sendConflictSummaryToAdmin: z.boolean().optional(),
+  reminderLeadMinutes: z.number().int().min(0).max(60).optional(),
+  defaultPublishStatus: z.enum(["DRAFT", "PUBLISHED"]).optional(),
+});
+
 export const saveWorkingDaysConfigSchema = z.object({
   action: z.literal("SAVE_WORKING_DAYS"),
   workingWeekdays: z
@@ -139,7 +185,8 @@ export const saveWorkingDaysConfigSchema = z.object({
   alternateSaturdaysOff: z.boolean().default(false),
   periodsPerDay: z.number().int().min(1).max(12).default(7),
   periodDurationMinutes: z.number().int().min(20).max(120).default(45),
-  schoolStartTime: z.string().trim().regex(/^\d{2}:\d{2}$/).default("08:30"),
+  schoolStartTime: z.string().trim().regex(/^\d{2}:\d{2}$/).default("08:00"),
+  extended: timetableExtendedSettingsSchema.optional(),
 });
 
 export const upsertTimetableSlotSchema = z.object({

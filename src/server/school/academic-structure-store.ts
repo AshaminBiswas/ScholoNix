@@ -5,6 +5,7 @@ import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import {
+  DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
   DEFAULT_WORKING_DAYS_CONFIG,
   type AcademicWorkingDaysConfig,
   type CalendarAudienceRole,
@@ -73,8 +74,18 @@ function normalizeState(
               base.workingDaysConfig.periodDurationMinutes,
             schoolStartTime:
               raw.workingDaysConfig.schoolStartTime || base.workingDaysConfig.schoolStartTime,
+            extended: {
+              ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
+              ...(raw.workingDaysConfig.extended &&
+              typeof raw.workingDaysConfig.extended === "object"
+                ? raw.workingDaysConfig.extended
+                : {}),
+            },
           }
-        : base.workingDaysConfig,
+        : {
+            ...base.workingDaysConfig,
+            extended: { ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS },
+          },
     timetable:
       raw.timetable && typeof raw.timetable === "object"
         ? {
@@ -277,7 +288,18 @@ export const academicStructureStore = {
   ): Promise<TenantAcademicStructureState> {
     return this.saveState(schoolId, (state) => ({
       ...state,
-      workingDaysConfig: config,
+      workingDaysConfig: {
+        ...config,
+        extended: config.extended
+          ? {
+              ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
+              ...(state.workingDaysConfig.extended ?? {}),
+              ...config.extended,
+            }
+          : state.workingDaysConfig.extended ?? {
+              ...DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
+            },
+      },
     }));
   },
 

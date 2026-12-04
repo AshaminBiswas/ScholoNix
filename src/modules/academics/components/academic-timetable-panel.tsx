@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Copy,
   Download,
   Eye,
@@ -27,30 +26,24 @@ import {
   Send,
   Settings,
   Sparkles,
-  Trash2,
   User,
   Users,
   type LucideIcon,
 } from "lucide-react";
-import {
-  DEFAULT_WORKING_DAYS_CONFIG,
-  TIMETABLE_DAYS,
-  type AcademicWeekdayKey,
-} from "@/modules/academics/calendar-utils";
+import { DEFAULT_WORKING_DAYS_CONFIG } from "@/modules/academics/calendar-utils";
 import type {
   AcademicClassNode,
-  AcademicSubjectRecord,
   AcademicWorkspaceSnapshot,
 } from "@/modules/academics/types";
 import {
   buildTimetableDirectoryRows,
-  computePeriodTimes,
   detectTimetableConflicts,
   planAutoGenerateTimetableSlots,
   type TimetableDirectoryRow,
   type TimetableEntryStatus,
   type TimetableEntryType,
 } from "@/modules/academics/timetable-utils";
+import { CreateTimetableWizard } from "./create-timetable-wizard";
 import {
   ClassTimetableView,
   ManageTimetablesView,
@@ -91,6 +84,8 @@ export function AcademicTimetablePanel({
   canManageSettings,
   busy,
   initialTab = "overview",
+  activeTab: controlledTab,
+  onTabChange,
   onMutate,
 }: {
   snapshot: AcademicWorkspaceSnapshot;
@@ -98,10 +93,11 @@ export function AcademicTimetablePanel({
   canManageSettings: boolean;
   busy: boolean;
   initialTab?: TimetableMenubarTab;
+  activeTab?: TimetableMenubarTab;
+  onTabChange?: (tab: TimetableMenubarTab) => void;
   onMutate: (payload: Record<string, unknown>, message: string) => Promise<void>;
 }) {
   const classes: AcademicClassNode[] = snapshot.classes;
-  const subjects: AcademicSubjectRecord[] = snapshot.subjects;
   const timetable = useMemo(
     () =>
       snapshot.timetable ?? {
@@ -116,11 +112,21 @@ export function AcademicTimetablePanel({
   const workingCfg = snapshot.workingDaysConfig ?? DEFAULT_WORKING_DAYS_CONFIG;
 
   // Menubar & Sub-view Deep-linking State
-  const [activeTab, setActiveTab] = useState<TimetableMenubarTab>(initialTab);
+  const [internalTab, setInternalTab] = useState<TimetableMenubarTab>(initialTab);
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (next: TimetableMenubarTab) => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
   const [focusedTeacher, setFocusedTeacher] = useState<string | undefined>(undefined);
   const [focusedRoom, setFocusedRoom] = useState<string | undefined>(undefined);
   const [focusedViewClass, setFocusedViewClass] = useState<string | undefined>(undefined);
   const [focusedViewSection, setFocusedViewSection] = useState<string | undefined>(undefined);
+  const [wizardPrefill, setWizardPrefill] = useState<{
+    className?: string;
+    sectionName?: string;
+    initialStep?: 1 | 2 | 3 | 4;
+  }>({});
 
   // Overview Table & Diagnostic Controls
   const [searchQuery, setSearchQuery] = useState("");
@@ -134,27 +140,6 @@ export function AcademicTimetablePanel({
   const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
   const [showConflictPanel, setShowConflictPanel] = useState(false);
   const [overviewNotice, setOverviewNotice] = useState<string | null>(null);
-
-  // Create Timetable Builder State
-  const [selectedClassName, setSelectedClassName] = useState(classes[0]?.name || "Class I");
-  const selectedClassObj = classes.find((c) => c.name === selectedClassName) ?? classes[0];
-  const sectionOptions =
-    selectedClassObj && selectedClassObj.sections.length > 0
-      ? selectedClassObj.sections.map((s) => s.name)
-      : ["A"];
-  const [selectedSectionName, setSelectedSectionName] = useState(sectionOptions[0] || "A");
-  const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
-  const [dayOfWeek, setDayOfWeek] = useState<AcademicWeekdayKey>("MON");
-  const [periodNumber, setPeriodNumber] = useState(1);
-  const [startTime, setStartTime] = useState(
-    computePeriodTimes(workingCfg.schoolStartTime, workingCfg.periodDurationMinutes, 1).startTime,
-  );
-  const [endTime, setEndTime] = useState(
-    computePeriodTimes(workingCfg.schoolStartTime, workingCfg.periodDurationMinutes, 1).endTime,
-  );
-  const [subjectName, setSubjectName] = useState(subjects[0]?.name || "Mathematics");
-  const [teacherName, setTeacherName] = useState("");
-  const [roomNumber, setRoomNumber] = useState("R-101");
 
   const conflicts = useMemo(() => detectTimetableConflicts(timetable.slots), [timetable.slots]);
   const directoryRows = useMemo(
@@ -195,19 +180,6 @@ export function AcademicTimetablePanel({
     [directoryRows],
   );
 
-  const knownBuilderTeachers = useMemo(() => {
-    const set = new Set<string>(teacherOptions);
-    for (const cls of classes) {
-      for (const sec of cls.sections) {
-        if (sec.classTeacherName?.trim()) set.add(sec.classTeacherName.trim());
-      }
-      for (const sub of cls.subjects) {
-        if (sub.teacherName?.trim()) set.add(sub.teacherName.trim());
-      }
-    }
-    return Array.from(set).sort();
-  }, [teacherOptions, classes]);
-
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return directoryRows.filter((row) => {
@@ -242,68 +214,6 @@ export function AcademicTimetablePanel({
     const start = (currentPage - 1) * rowsPerPage;
     return filteredRows.slice(start, start + rowsPerPage);
   }, [filteredRows, currentPage, rowsPerPage]);
-
-  const scopedSlots = useMemo(
-    () =>
-      timetable.slots.filter(
-        (s) =>
-          s.className.toLowerCase() === selectedClassName.toLowerCase() &&
-          s.sectionName.toLowerCase() === selectedSectionName.toLowerCase(),
-      ),
-    [timetable.slots, selectedClassName, selectedSectionName],
-  );
-
-  const periods = useMemo(
-    () => Array.from({ length: workingCfg.periodsPerDay || 7 }, (_, i) => i + 1),
-    [workingCfg.periodsPerDay],
-  );
-
-  const activeDays = useMemo(() => {
-    const allowed = new Set(workingCfg.workingWeekdays);
-    const filtered = TIMETABLE_DAYS.filter((d) => allowed.has(d));
-    return filtered.length > 0 ? filtered : TIMETABLE_DAYS;
-  }, [workingCfg.workingWeekdays]);
-
-  // Pre-flight conflict preview in Create Builder
-  const builderOverlapWarning = useMemo(() => {
-    const cleanT = teacherName.trim().toLowerCase();
-    const cleanR = roomNumber.trim().toLowerCase();
-    if (cleanT) {
-      const tHit = timetable.slots.find(
-        (s) =>
-          s.id !== editingSlotId &&
-          s.academicYear === snapshot.activeAcademicYear &&
-          s.dayOfWeek === dayOfWeek &&
-          s.periodNumber === periodNumber &&
-          s.teacherName?.trim().toLowerCase() === cleanT,
-      );
-      if (tHit) {
-        return `Teacher "${teacherName.trim()}" is already scheduled for ${tHit.className}-${tHit.sectionName} (${tHit.subjectName}) on ${dayOfWeek} P${periodNumber}.`;
-      }
-    }
-    if (cleanR) {
-      const rHit = timetable.slots.find(
-        (s) =>
-          s.id !== editingSlotId &&
-          s.academicYear === snapshot.activeAcademicYear &&
-          s.dayOfWeek === dayOfWeek &&
-          s.periodNumber === periodNumber &&
-          s.roomNumber?.trim().toLowerCase() === cleanR,
-      );
-      if (rHit) {
-        return `Room "${roomNumber.trim()}" is already occupied by ${rHit.className}-${rHit.sectionName} (${rHit.subjectName}) on ${dayOfWeek} P${periodNumber}.`;
-      }
-    }
-    return null;
-  }, [
-    timetable.slots,
-    editingSlotId,
-    snapshot.activeAcademicYear,
-    dayOfWeek,
-    periodNumber,
-    teacherName,
-    roomNumber,
-  ]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -349,33 +259,6 @@ export function AcademicTimetablePanel({
     setOverviewNotice(`Generated ${drafts.length} conflict-free timetable slot(s).`);
   };
 
-  const handleAddSlot = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subjectName.trim()) return;
-    const matchedSub = subjects.find(
-      (s) => s.name.toLowerCase() === subjectName.trim().toLowerCase(),
-    );
-    await onMutate(
-      {
-        action: "UPSERT_TIMETABLE_SLOT",
-        id: editingSlotId ?? undefined,
-        academicYear: snapshot.activeAcademicYear,
-        className: selectedClassName,
-        sectionName: selectedSectionName,
-        dayOfWeek,
-        periodNumber,
-        startTime,
-        endTime,
-        subjectName: subjectName.trim(),
-        subjectCode: matchedSub?.code || subjectName.trim().slice(0, 4).toUpperCase(),
-        teacherName: teacherName.trim() || null,
-        roomNumber: roomNumber.trim() || null,
-      },
-      `${editingSlotId ? "Updated" : "Scheduled"} ${subjectName.trim()} (${dayOfWeek} P${periodNumber}) for ${selectedClassName}-${selectedSectionName}.`,
-    );
-    setEditingSlotId(null);
-  };
-
   const handleViewRow = (row: TimetableDirectoryRow) => {
     setOpenActionMenuId(null);
     if (row.type === "Teacher" && row.teacherName) {
@@ -393,10 +276,11 @@ export function AcademicTimetablePanel({
 
   const handleEditRow = (row: TimetableDirectoryRow) => {
     setOpenActionMenuId(null);
-    if (row.className) {
-      setSelectedClassName(row.className);
-      if (row.sectionName) setSelectedSectionName(row.sectionName);
-    }
+    setWizardPrefill({
+      className: row.className ?? undefined,
+      sectionName: row.sectionName ?? undefined,
+      initialStep: 3,
+    });
     setActiveTab("create");
   };
 
@@ -427,7 +311,10 @@ export function AcademicTimetablePanel({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveTab(id)}
+                onClick={() => {
+                  if (id === "create") setWizardPrefill({});
+                  setActiveTab(id);
+                }}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                   active
                     ? "border-[#5B35F5] text-[#4C1D95] dark:border-[#29D8F5] dark:text-[#29D8F5]"
@@ -701,7 +588,10 @@ export function AcademicTimetablePanel({
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveTab("create")}
+                  onClick={() => {
+                    setWizardPrefill({});
+                    setActiveTab("create");
+                  }}
                   className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-center hover:border-[#7A38E5]/50 hover:bg-[#F6F2FF] cursor-pointer transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:hover:border-[#7A38E5]"
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/75 dark:text-[#C4B5FD]">
@@ -883,7 +773,10 @@ export function AcademicTimetablePanel({
               {canWrite && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab("create")}
+                  onClick={() => {
+                    setWizardPrefill({});
+                    setActiveTab("create");
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1358,325 +1251,29 @@ export function AcademicTimetablePanel({
       )}
 
       {/* ==================================================================== */}
-      {/* TAB 2: CREATE TIMETABLE (Interactive Slot Builder + Weekly Matrix)   */}
+      {/* TAB 2: CREATE TIMETABLE (4-Step Wizard)                              */}
       {/* ==================================================================== */}
       {activeTab === "create" && (
-        <div className={`${TT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Clock className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
-                <h2 className="text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  Class &amp; Section Timetable Builder
-                </h2>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                    timetable.status === "PUBLISHED"
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                  }`}
-                >
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  {timetable.status === "PUBLISHED"
-                    ? `Published v${timetable.version}`
-                    : "Draft (Not yet in Portals)"}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
-                Schedule periods with automatic teacher, class &amp; room conflict detection, or click any grid cell to prefill that slot.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Timetable class"
-                value={selectedClassName}
-                onChange={(e) => {
-                  setSelectedClassName(e.target.value);
-                  const nextCls = classes.find((c) => c.name === e.target.value);
-                  if (nextCls?.sections[0]) setSelectedSectionName(nextCls.sections[0].name);
-                  setEditingSlotId(null);
-                }}
-                className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-              >
-                {classes.map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Timetable section"
-                value={selectedSectionName}
-                onChange={(e) => {
-                  setSelectedSectionName(e.target.value);
-                  setEditingSlotId(null);
-                }}
-                className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-              >
-                {sectionOptions.map((sec) => (
-                  <option key={sec} value={sec}>
-                    Section {sec}
-                  </option>
-                ))}
-              </select>
-
-              {canWrite && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleBulkGenerate(selectedClassName, selectedSectionName)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 disabled:opacity-50 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#6D35F5] dark:text-[#29D8F5]" aria-hidden="true" />
-                  <span>Auto-Fill Section</span>
-                </button>
-              )}
-
-              {canManageSettings && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void onMutate(
-                      {
-                        action: "PUBLISH_TIMETABLE",
-                        status: timetable.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
-                      },
-                      timetable.status === "PUBLISHED"
-                        ? "Timetable reverted to Draft."
-                        : "Timetable published to Student, Parent & Teacher portals.",
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-105 disabled:opacity-50 cursor-pointer"
-                >
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {timetable.status === "PUBLISHED" ? "Revert to Draft" : "Publish Timetable"}
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {canWrite && (
-            <form
-              onSubmit={handleAddSlot}
-              className="space-y-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF]/75 p-3.5 dark:border-[#334155] dark:bg-[#0B1222]"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-                <select
-                  aria-label="Day of week"
-                  value={dayOfWeek}
-                  onChange={(e) => setDayOfWeek(e.target.value as AcademicWeekdayKey)}
-                  className={TT_INPUT_CLS}
-                >
-                  {activeDays.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Period number"
-                  value={periodNumber}
-                  onChange={(e) => {
-                    const p = Number(e.target.value);
-                    setPeriodNumber(p);
-                    const times = computePeriodTimes(
-                      workingCfg.schoolStartTime,
-                      workingCfg.periodDurationMinutes,
-                      p,
-                    );
-                    setStartTime(times.startTime);
-                    setEndTime(times.endTime);
-                  }}
-                  className={TT_INPUT_CLS}
-                >
-                  {periods.map((p) => (
-                    <option key={p} value={p}>
-                      Period {p}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="time"
-                  aria-label="Period start time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className={TT_INPUT_CLS}
-                />
-                <input
-                  type="time"
-                  aria-label="Period end time"
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className={TT_INPUT_CLS}
-                />
-                <select
-                  aria-label="Subject"
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  className={TT_INPUT_CLS}
-                >
-                  {subjects.map((sub) => (
-                    <option key={sub.id} value={sub.name}>
-                      {sub.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  list="tt-builder-teachers"
-                  placeholder="Teacher Name"
-                  value={teacherName}
-                  onChange={(e) => setTeacherName(e.target.value)}
-                  className={TT_INPUT_CLS}
-                />
-                <datalist id="tt-builder-teachers">
-                  {knownBuilderTeachers.map((t) => (
-                    <option key={t} value={t} />
-                  ))}
-                </datalist>
-                <input
-                  type="text"
-                  placeholder="Room (e.g. R-101)"
-                  value={roomNumber}
-                  onChange={(e) => setRoomNumber(e.target.value)}
-                  className={TT_INPUT_CLS}
-                />
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#4666E5] disabled:opacity-50 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{editingSlotId ? "Update Slot" : "Assign Slot"}</span>
-                </button>
-              </div>
-
-              {builderOverlapWarning && (
-                <div
-                  role="alert"
-                  className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
-                >
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{builderOverlapWarning}</span>
-                </div>
-              )}
-            </form>
-          )}
-
-          {/* Weekly Matrix */}
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
-                  <th className="p-2.5">Period</th>
-                  {activeDays.map((day) => (
-                    <th key={day} className="p-2.5">
-                      {day}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
-                {periods.map((p) => (
-                  <tr key={p}>
-                    <td className="p-2.5 font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] whitespace-nowrap">
-                      P{p}
-                    </td>
-                    {activeDays.map((day) => {
-                      const slot = scopedSlots.find(
-                        (s) => s.dayOfWeek === day && s.periodNumber === p,
-                      );
-                      return (
-                        <td key={day} className="p-2 align-top min-w-[130px]">
-                          {slot ? (
-                            <div className="rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] p-2 space-y-1 dark:border-[#4C2C96] dark:bg-[#1D183D]">
-                              <div className="flex items-start justify-between gap-1">
-                                <span className="font-bold text-[#0F172A] text-[11px] dark:text-[#F8FAFC]">
-                                  {slot.subjectName}
-                                </span>
-                                {canWrite && (
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      aria-label={`Edit ${slot.subjectName} ${day} P${p}`}
-                                      onClick={() => {
-                                        setEditingSlotId(slot.id);
-                                        setDayOfWeek(slot.dayOfWeek);
-                                        setPeriodNumber(slot.periodNumber);
-                                        setStartTime(slot.startTime);
-                                        setEndTime(slot.endTime);
-                                        setSubjectName(slot.subjectName);
-                                        setTeacherName(slot.teacherName ?? "");
-                                        setRoomNumber(slot.roomNumber ?? "");
-                                      }}
-                                      className="text-[#4666E5] hover:text-[#7A38E5] cursor-pointer dark:text-[#29D8F5]"
-                                    >
-                                      <Pencil className="h-3 w-3" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={busy}
-                                      aria-label={`Remove ${slot.subjectName} ${day} P${p}`}
-                                      onClick={() =>
-                                        void onMutate(
-                                          { action: "DELETE_TIMETABLE_SLOT", slotId: slot.id },
-                                          `Removed ${slot.subjectName} from ${day} Period ${p}.`,
-                                        )
-                                      }
-                                      className="text-rose-500 hover:text-rose-700 cursor-pointer"
-                                    >
-                                      <Trash2 className="h-3 w-3" aria-hidden="true" />
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
-                                {slot.startTime}–{slot.endTime}
-                                {slot.roomNumber ? ` · ${slot.roomNumber}` : ""}
-                              </p>
-                              {slot.teacherName && (
-                                <p className="text-[10px] font-semibold text-[#4666E5] dark:text-[#D8C8FE]">
-                                  {slot.teacherName}
-                                </p>
-                              )}
-                            </div>
-                          ) : canWrite ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingSlotId(null);
-                                setDayOfWeek(day);
-                                setPeriodNumber(p);
-                                const times = computePeriodTimes(
-                                  workingCfg.schoolStartTime,
-                                  workingCfg.periodDurationMinutes,
-                                  p,
-                                );
-                                setStartTime(times.startTime);
-                                setEndTime(times.endTime);
-                              }}
-                              className="w-full rounded-lg border border-dashed border-[#CBD5E1] px-2 py-2 text-[10px] font-semibold text-[#64748B] hover:border-[#7A38E5] hover:text-[#6D35F5] cursor-pointer transition-colors dark:border-[#334155] dark:text-[#64748B] dark:hover:text-[#29D8F5]"
-                            >
-                              + Assign
-                            </button>
-                          ) : (
-                            <span className="text-[10px] text-[#9AA0C2] dark:text-[#5F668D]">
-                              —
-                            </span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <CreateTimetableWizard
+          key={`${wizardPrefill.className ?? ""}-${wizardPrefill.sectionName ?? ""}-${wizardPrefill.initialStep ?? 1}`}
+          snapshot={snapshot}
+          canWrite={canWrite}
+          canManageSettings={canManageSettings}
+          busy={busy}
+          initialClassName={wizardPrefill.className}
+          initialSectionName={wizardPrefill.sectionName}
+          initialStep={wizardPrefill.initialStep ?? 1}
+          onCancel={() => {
+            setWizardPrefill({});
+            setActiveTab("overview");
+          }}
+          onMutate={onMutate}
+          onCompleted={(nextTab) => {
+            setWizardPrefill({});
+            setOverviewNotice("Timetable saved successfully.");
+            setActiveTab(nextTab);
+          }}
+        />
       )}
 
       {/* ==================================================================== */}
@@ -1692,11 +1289,18 @@ export function AcademicTimetablePanel({
           busy={busy}
           onMutate={onMutate}
           onOpenClassBuilder={(clsName, secName) => {
-            setSelectedClassName(clsName);
-            if (secName) setSelectedSectionName(secName);
+            setWizardPrefill({
+              className: clsName,
+              sectionName: secName,
+              initialStep: 3,
+            });
             setActiveTab("create");
           }}
           onOpenViewForRow={handleViewRow}
+          onCreateNew={() => {
+            setWizardPrefill({});
+            setActiveTab("create");
+          }}
         />
       )}
 
@@ -1722,6 +1326,18 @@ export function AcademicTimetablePanel({
           snapshot={snapshot}
           initialClassName={focusedViewClass}
           initialSectionName={focusedViewSection}
+          conflicts={conflicts}
+          canWrite={canWrite}
+          busy={busy}
+          onMutate={onMutate}
+          onOpenClassBuilder={(clsName, secName) => {
+            setWizardPrefill({
+              className: clsName,
+              sectionName: secName,
+              initialStep: 3,
+            });
+            setActiveTab("create");
+          }}
         />
       )}
 
@@ -1733,6 +1349,9 @@ export function AcademicTimetablePanel({
           snapshot={snapshot}
           initialRoom={focusedRoom}
           conflicts={conflicts}
+          canWrite={canWrite}
+          busy={busy}
+          onMutate={onMutate}
         />
       )}
 
@@ -1741,6 +1360,7 @@ export function AcademicTimetablePanel({
       {/* ==================================================================== */}
       {activeTab === "settings" && (
         <TimetableSettingsView
+          snapshot={snapshot}
           config={workingCfg}
           canManageSettings={canManageSettings}
           busy={busy}

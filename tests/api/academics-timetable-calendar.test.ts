@@ -179,7 +179,42 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     );
     expect(roomConflictRes.status).toBe(409);
 
-    // 5. Publish Timetable -> Teacher GET sees published timetable
+    // 5b. Persist extended timetable settings via SAVE_WORKING_DAYS -> verified on subsequent GET
+    const settingsRes = await academicsPost(
+      new NextRequest("http://localhost/api/school/academics", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SAVE_WORKING_DAYS",
+          workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+          alternateSaturdaysOff: true,
+          periodsPerDay: 8,
+          periodDurationMinutes: 40,
+          schoolStartTime: "08:00",
+          extended: {
+            academicYear: "2026 – 2027",
+            defaultTerm: "Term 1",
+            defaultTimetableType: "CLASS",
+            timetableCycle: "WEEKLY_MON_SAT",
+            schoolEndTime: "14:40",
+            enableRoomAllocation: true,
+            allowConflictsCheck: true,
+            enableTeacherWorkload: true,
+            enableAutoSaveDraft: false,
+            breakDurationMinutes: 20,
+            lunchDurationMinutes: 35,
+            maxTeacherPeriodsPerDay: 5,
+          },
+        }),
+      }),
+    );
+    expect(settingsRes.status).toBe(200);
+    const settingsJson = await settingsRes.json();
+    expect(settingsJson.snapshot.workingDaysConfig.periodsPerDay).toBe(8);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.enableAutoSaveDraft).toBe(false);
+    expect(settingsJson.snapshot.workingDaysConfig.extended.breakDurationMinutes).toBe(20);
+
+    // 5. Publish Timetable -> Teacher GET sees published timetable & persisted settings
     const pubRes = await academicsPost(
       new NextRequest("http://localhost/api/school/academics", {
         method: "POST",
@@ -198,6 +233,7 @@ describe("Academic Terms, Subject Groups, Conflict-Aware Timetable & Audience Ca
     const teacherJson = await teacherGet.json();
     expect(teacherJson.snapshot.timetable.status).toBe("PUBLISHED");
     expect(teacherJson.snapshot.timetable.slots).toHaveLength(1);
+    expect(teacherJson.snapshot.workingDaysConfig.extended.maxTeacherPeriodsPerDay).toBe(5);
 
     // Teacher cannot mutate academics structure -> 403
     const teacherMutate = await academicsPost(

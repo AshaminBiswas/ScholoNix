@@ -32,7 +32,10 @@ import type {
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import type { CalendarEventType, SchoolCalendarEventRecord } from "@/modules/attendance/types";
 import { AcademicTermsPanel } from "./academic-terms-subject-groups";
-import { AcademicTimetablePanel } from "./academic-timetable-panel";
+import {
+  AcademicTimetablePanel,
+  type TimetableMenubarTab,
+} from "./academic-timetable-panel";
 import { AcademicCalendarEventsPanel } from "./academic-calendar-events-panel";
 import { AcademicClassesSectionsPanel } from "./academic-classes-sections-panel";
 import {
@@ -88,6 +91,7 @@ export function AcademicsManagementWorkspace({
   const [calendarDefaultEventType, setCalendarDefaultEventType] =
     useState<CalendarEventType>("ACADEMIC");
   const [quickOpenSubjectAdd, setQuickOpenSubjectAdd] = useState(false);
+  const [timetableSubTab, setTimetableSubTab] = useState<TimetableMenubarTab>("overview");
 
   useEffect(() => {
     setSection(initialSection);
@@ -214,6 +218,9 @@ export function AcademicsManagementWorkspace({
     if (next !== "classes") {
       setShowAddClassForm(false);
     }
+    if (next !== "timetable") {
+      setTimetableSubTab("overview");
+    }
     setSection(next);
     onNavigateSection?.(next);
   };
@@ -236,6 +243,7 @@ export function AcademicsManagementWorkspace({
         switchSection("assignments");
         break;
       case "create-timetable":
+        setTimetableSubTab("create");
         switchSection("timetable");
         break;
       case "add-holiday":
@@ -307,9 +315,41 @@ export function AcademicsManagementWorkspace({
                 Academics
               </button>
               <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {SECTION_BREADCRUMB_LABELS[section]}
-              </span>
+              {isTimetableSection &&
+              (timetableSubTab === "create" ||
+                timetableSubTab === "manage" ||
+                timetableSubTab === "teacher" ||
+                timetableSubTab === "class" ||
+                timetableSubTab === "room" ||
+                timetableSubTab === "settings") ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setTimetableSubTab("overview")}
+                    className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#C4B5FD]"
+                  >
+                    Timetable
+                  </button>
+                  <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+                  <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {timetableSubTab === "create"
+                      ? "Create Timetable"
+                      : timetableSubTab === "manage"
+                        ? "Manage Timetable"
+                        : timetableSubTab === "teacher"
+                          ? "Teacher Timetable"
+                          : timetableSubTab === "class"
+                            ? "Class Timetable"
+                            : timetableSubTab === "room"
+                              ? "Room/Resource"
+                              : "Settings"}
+                  </span>
+                </>
+              ) : (
+                <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  {SECTION_BREADCRUMB_LABELS[section]}
+                </span>
+              )}
             </>
           )}
         </nav>
@@ -332,7 +372,19 @@ export function AcademicsManagementWorkspace({
                   : isSubjectsSection
                     ? "Subjects & Groups"
                     : isTimetableSection
-                      ? "Timetable"
+                      ? timetableSubTab === "create"
+                        ? "Create Timetable"
+                        : timetableSubTab === "manage"
+                          ? "Manage Timetable"
+                          : timetableSubTab === "teacher"
+                            ? "Teacher Timetable"
+                            : timetableSubTab === "class"
+                              ? "Class Timetable"
+                              : timetableSubTab === "room"
+                                ? "Room/Resource"
+                                : timetableSubTab === "settings"
+                                  ? "Timetable Settings"
+                                  : "Timetable"
                       : "Academics"}
               </h1>
               {(isClassesSection || isSubjectsSection || isTimetableSection) && (
@@ -341,7 +393,19 @@ export function AcademicsManagementWorkspace({
                     ? "Create and manage classes, sections and class structure for the academic year."
                     : isSubjectsSection
                       ? "Create and manage subjects, organize them into groups, and assign to classes."
-                      : "Create, manage and publish class, teacher and school timetables."}
+                      : timetableSubTab === "create"
+                        ? "Build a class, teacher or room timetable for the selected academic year."
+                        : timetableSubTab === "manage"
+                          ? "View, edit, duplicate, publish or archive timetables for classes, teachers and rooms."
+                          : timetableSubTab === "teacher"
+                            ? "View and manage timetable for all teachers. Check schedules, assignments and workload."
+                            : timetableSubTab === "class"
+                              ? "View and manage timetable for each class and section. Check subject allocation, teachers and room details."
+                              : timetableSubTab === "room"
+                                ? "Manage classrooms, laboratories and other resources. View allocation and timetable to avoid scheduling conflicts."
+                                : timetableSubTab === "settings"
+                                  ? "Configure school timings, periods, breaks, working days and timetable rules."
+                                  : "Create, manage and publish class, teacher and school timetables."}
                 </p>
               )}
             </div>
@@ -1069,6 +1133,8 @@ export function AcademicsManagementWorkspace({
           canWrite={permissions.canWrite}
           canManageSettings={permissions.canManageSettings}
           busy={busy}
+          activeTab={timetableSubTab}
+          onTabChange={setTimetableSubTab}
           onMutate={runMutation}
         />
       )}
