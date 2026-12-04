@@ -53,6 +53,7 @@ import {
   TeacherTimetableView,
   TimetableSettingsView,
   triggerCsvDownload,
+  triggerTimetablePdfDownload,
 } from "./timetable-views";
 
 export type TimetableMenubarTab =
@@ -656,8 +657,10 @@ export function AcademicTimetablePanel({
                 <button
                   type="button"
                   onClick={() => {
-                    triggerCsvDownload("timetables-export.csv", timetable.slots);
-                    setOverviewNotice("Exported timetable schedule CSV.");
+                    triggerTimetablePdfDownload("master", {
+                      academicYear: snapshot.activeAcademicYear,
+                    });
+                    setOverviewNotice("Downloading Master School Timetable PDF packet.");
                   }}
                   className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-center hover:border-blue-300 hover:bg-blue-50/70 cursor-pointer transition-all dark:border-[#334155] dark:bg-[#0B1222] dark:hover:border-blue-700"
                 >
@@ -665,7 +668,7 @@ export function AcademicTimetablePanel({
                     <Download className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="text-[10px] font-extrabold leading-tight text-[#0F172A] dark:text-[#E2E8F0]">
-                    Export PDF / Excel
+                    Export Master PDF
                   </span>
                 </button>
               </div>

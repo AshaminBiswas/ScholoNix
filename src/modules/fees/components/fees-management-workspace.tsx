@@ -647,7 +647,8 @@ export function FeesManagementWorkspace({
                       <th className="py-2 pr-3">Paid</th>
                       <th className="py-2 pr-3">Outstanding</th>
                       <th className="py-2 pr-3">Due Date</th>
-                      <th className="py-2">Status</th>
+                      <th className="py-2 pr-3">Status</th>
+                      <th className="py-2 text-right">Statement</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
@@ -681,7 +682,7 @@ export function FeesManagementWorkspace({
                         <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                           {l.nextDueDate || "—"}
                         </td>
-                        <td className="py-2.5">
+                        <td className="py-2.5 pr-3">
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                               l.status === "PAID" || l.status === "ADVANCE"
@@ -693,6 +694,17 @@ export function FeesManagementWorkspace({
                           >
                             {l.status}
                           </span>
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <a
+                            href={`/api/school/fees/statement/pdf?studentId=${encodeURIComponent(l.studentId)}&academicYear=${encodeURIComponent(l.academicYear)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[10px] font-bold text-[#7A38E5] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
+                          >
+                            <Download className="h-3 w-3" aria-hidden="true" />
+                            <span>Statement PDF</span>
+                          </a>
                         </td>
                       </tr>
                     ))}

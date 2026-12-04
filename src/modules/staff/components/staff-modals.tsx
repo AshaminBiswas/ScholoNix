@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Printer, X } from "lucide-react";
+import { Download, Printer, X } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { STAFF_CATEGORIES } from "../schemas";
 import { formatPaiseToInr } from "../analytics";
@@ -1176,6 +1176,15 @@ export function PayslipPreviewModal({
             </h2>
           </div>
           <div className="flex items-center gap-2">
+            <a
+              href={`/api/school/staff/payslip/pdf?payslipId=${encodeURIComponent(payslip.id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#552AE2]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download PDF
+            </a>
             <button
               type="button"
               onClick={() => window.print()}

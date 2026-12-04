@@ -7,6 +7,7 @@ import {
   FileCheck2,
   FileDown,
   FilePlus2,
+  FileText,
   FolderArchive,
   History,
   ScrollText,
@@ -31,7 +32,7 @@ const SUBTLE =
 const INPUT =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
-type DocsTab = "repository" | "issue" | "templates" | "history";
+type DocsTab = "repository" | "issue" | "templates" | "history" | "pdf-center";
 
 const VERIFY_BADGE: Record<string, string> = {
   VERIFIED: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
@@ -68,6 +69,14 @@ export function DocumentsCertificatesWorkspace({
   const [certStudentId, setCertStudentId] = useState(
     initialWorkspace.studentOptions?.[0]?.id ?? "",
   );
+  const [pdfStudentId, setPdfStudentId] = useState(
+    initialWorkspace.studentOptions?.[0]?.id ?? "",
+  );
+  const [pdfTeacherName, setPdfTeacherName] = useState(
+    initialWorkspace.teacherOptions?.[0]?.fullName ?? "",
+  );
+  const [pdfClassName, setPdfClassName] = useState("");
+  const [pdfSectionName, setPdfSectionName] = useState("A");
   const [issueDate, setIssueDate] = useState(new Date().toISOString().slice(0, 10));
   const [leavingDate, setLeavingDate] = useState("");
   const [reason, setReason] = useState("");
@@ -295,6 +304,7 @@ export function DocumentsCertificatesWorkspace({
           { id: "issue" as const, label: "Generate Certificate", icon: Award, show: workspace.canIssueCertificates },
           { id: "templates" as const, label: "Certificate Templates", icon: Settings, show: workspace.canIssueCertificates },
           { id: "history" as const, label: `Certificate History (${workspace.certificates.length})`, icon: History, show: true },
+          { id: "pdf-center" as const, label: "Central PDF Hub", icon: FileText, show: true },
         ]
           .filter((t) => t.show)
           .map((tab) => {
@@ -930,6 +940,186 @@ export function DocumentsCertificatesWorkspace({
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {/* TAB 5: Centralized PDF Generation Hub */}
+      {activeTab === "pdf-center" && (
+        <section className={CARD} aria-label="Centralized PDF Generation Hub">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                <span>Centralized Institutional PDF Center</span>
+              </h2>
+              <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+                Generate official branded PDFs for class routines, teacher schedules, fee statements, dossiers, ID cards, and analytics via /api/school/pdf.
+              </p>
+            </div>
+            <span className="rounded-full bg-[#F3EFFF] px-2.5 py-1 text-[10px] font-extrabold text-[#6D28D9] dark:bg-[#1E1638] dark:text-[#C4B5FD]">
+              {planTier} Plan
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Academic & Timetable PDFs */}
+            <div className={`${SUBTLE} space-y-3`}>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
+                Timetables &amp; Academic Schedules
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label htmlFor="pdf-class-name" className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                    Class (Optional)
+                  </label>
+                  <input
+                    id="pdf-class-name"
+                    type="text"
+                    placeholder="e.g. Class V or leave blank"
+                    value={pdfClassName}
+                    onChange={(e) => setPdfClassName(e.target.value)}
+                    className={INPUT}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pdf-section-name" className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                    Section
+                  </label>
+                  <input
+                    id="pdf-section-name"
+                    type="text"
+                    placeholder="A"
+                    value={pdfSectionName}
+                    onChange={(e) => setPdfSectionName(e.target.value)}
+                    className={INPUT}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={`/api/school/pdf?type=CLASS_TIMETABLE${pdfClassName.trim() ? `&className=${encodeURIComponent(pdfClassName.trim())}` : ""}${pdfSectionName.trim() ? `&sectionName=${encodeURIComponent(pdfSectionName.trim())}` : ""}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Class Routine PDF</span>
+                </a>
+                <a
+                  href="/api/school/pdf?type=MASTER_TIMETABLE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Master Timetable PDF</span>
+                </a>
+                <a
+                  href="/api/school/pdf?type=ACADEMIC_CALENDAR"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Academic Calendar PDF</span>
+                </a>
+              </div>
+
+              <div className="pt-1">
+                <label htmlFor="pdf-teacher-name" className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                  Faculty / Teacher Timetable
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="pdf-teacher-name"
+                    className={INPUT}
+                    value={pdfTeacherName}
+                    onChange={(e) => setPdfTeacherName(e.target.value)}
+                  >
+                    <option value="">First Scheduled Teacher</option>
+                    {(workspace.teacherOptions ?? []).map((t) => (
+                      <option key={t.id} value={t.fullName}>
+                        {t.fullName} ({t.employeeCode})
+                      </option>
+                    ))}
+                  </select>
+                  <a
+                    href={`/api/school/pdf?type=TEACHER_TIMETABLE${pdfTeacherName ? `&teacherName=${encodeURIComponent(pdfTeacherName)}` : ""}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#0F172A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1E293B] dark:bg-[#29D8F5] dark:text-[#04101B]"
+                  >
+                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Teacher PDF</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Student, Finance & Operational Reports */}
+            <div className={`${SUBTLE} space-y-3`}>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
+                Student Records, Finance &amp; Bulk Packets
+              </h3>
+              <div>
+                <label htmlFor="pdf-student-id" className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                  Select Student
+                </label>
+                <select
+                  id="pdf-student-id"
+                  className={INPUT}
+                  value={pdfStudentId}
+                  onChange={(e) => setPdfStudentId(e.target.value)}
+                >
+                  {(workspace.studentOptions ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.studentName} ({s.admissionNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={`/api/school/pdf?type=FEE_STATEMENT&studentId=${encodeURIComponent(pdfStudentId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={!pdfStudentId}
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Fee Statement PDF</span>
+                </a>
+                <a
+                  href={`/api/school/pdf?type=STUDENT_DOSSIER&studentId=${encodeURIComponent(pdfStudentId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={!pdfStudentId}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Student 360 PDF</span>
+                </a>
+                <a
+                  href="/api/school/pdf?type=STUDENT_ID_CARD"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Batch ID Cards PDF</span>
+                </a>
+                <a
+                  href="/api/school/pdf?type=ANALYTICS_REPORT&domain=STUDENTS"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Students Report PDF</span>
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
       )}
     </div>

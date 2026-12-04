@@ -108,6 +108,33 @@ export function triggerCsvDownload(filename: string, slots: TimetableSlotRecord[
   URL.revokeObjectURL(url);
 }
 
+export function triggerTimetablePdfDownload(
+  scope: "class" | "teacher" | "room" | "master" | "calendar",
+  params?: {
+    className?: string;
+    sectionName?: string;
+    teacherName?: string;
+    roomNumber?: string;
+    academicYear?: string;
+  },
+) {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const search = new URLSearchParams({ scope });
+  if (params?.className) search.set("className", params.className);
+  if (params?.sectionName) search.set("sectionName", params.sectionName);
+  if (params?.teacherName) search.set("teacherName", params.teacherName);
+  if (params?.roomNumber) search.set("roomNumber", params.roomNumber);
+  if (params?.academicYear) search.set("academicYear", params.academicYear);
+
+  const anchor = document.createElement("a");
+  anchor.href = `/api/school/academics/timetable/pdf?${search.toString()}`;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
 function format12hShort(hhmm: string): string {
   const [hStr, mStr] = hhmm.split(":");
   const h = Number(hStr);
@@ -1945,6 +1972,20 @@ export function TeacherTimetableView({
                 type="button"
                 disabled={teacherSlots.length === 0}
                 onClick={() =>
+                  triggerTimetablePdfDownload("teacher", {
+                    teacherName: activeTeacherName,
+                    academicYear: snapshot.activeAcademicYear,
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#5B35F5] to-[#2B66F6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:brightness-105 disabled:opacity-50 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Export PDF</span>
+              </button>
+              <button
+                type="button"
+                disabled={teacherSlots.length === 0}
+                onClick={() =>
                   triggerCsvDownload(
                     `teacher-${activeTeacherName.toLowerCase().replace(/\s+/g, "-") || "schedule"}.csv`,
                     teacherSlots,
@@ -3174,7 +3215,33 @@ export function ClassTimetableView({
                   <ChevronDown className="h-3 w-3" aria-hidden="true" />
                 </button>
                 {panelExportOpen && (
-                  <div className="absolute right-0 top-9 z-20 w-48 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#334155] dark:bg-[#0F172A]">
+                  <div className="absolute right-0 top-9 z-20 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#334155] dark:bg-[#0F172A]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPanelExportOpen(false);
+                        triggerTimetablePdfDownload("class", {
+                          className: activeClassName,
+                          sectionName: activeSectionName,
+                          academicYear: snapshot.activeAcademicYear,
+                        });
+                      }}
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-extrabold text-[#5B35F5] hover:bg-[#F8FAFC] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1E293B]"
+                    >
+                      Export Section Routine PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPanelExportOpen(false);
+                        triggerTimetablePdfDownload("master", {
+                          academicYear: snapshot.activeAcademicYear,
+                        });
+                      }}
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
+                    >
+                      Export All Classes PDF
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -4638,7 +4705,20 @@ export function RoomResourceView({
                   <ChevronDown className="h-3 w-3" aria-hidden="true" />
                 </button>
                 {exportOpen && (
-                  <div className="absolute right-0 top-9 z-20 w-48 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#334155] dark:bg-[#0F172A]">
+                  <div className="absolute right-0 top-9 z-20 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#334155] dark:bg-[#0F172A]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExportOpen(false);
+                        triggerTimetablePdfDownload("room", {
+                          roomNumber: activeRoomName,
+                          academicYear: snapshot.activeAcademicYear,
+                        });
+                      }}
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[11px] font-extrabold text-[#5B35F5] hover:bg-[#F8FAFC] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1E293B]"
+                    >
+                      Export Room PDF
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -12840,12 +12920,11 @@ export function TimetableSettingsView({
                 type="button"
                 disabled={!ext.enablePrintPdfExport}
                 onClick={() => {
-                  triggerCsvDownload(
-                    `timetable-${ext.academicYear.replace(/\s+/g, "")}.csv`,
-                    snapshot?.timetable?.slots ?? [],
-                  );
+                  triggerTimetablePdfDownload("master", {
+                    academicYear: ext.academicYear,
+                  });
                   setDisplayBannerMsg(
-                    "Exported printable timetable schedule data (CSV / PDF print view ready).",
+                    "Generated centralized Master Timetable PDF with current Display & Print configuration.",
                   );
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5]/50 disabled:opacity-50 cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"

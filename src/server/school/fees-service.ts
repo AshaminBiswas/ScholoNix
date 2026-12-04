@@ -826,6 +826,79 @@ export const feesService = {
     };
   },
 
+  async getStudentStatementForPdf(params: {
+    actor: FeesActorContext;
+    studentId: string;
+    academicYear?: string | null;
+  }): Promise<{
+    schoolName: string;
+    ledger: StudentFeeLedgerSummary;
+    assignments: StudentFeeAssignmentRecord[];
+    concessions: FeeConcessionRecord[];
+    payments: FeeReceiptPaymentRecord[];
+  }> {
+    authorize(
+      { id: params.actor.userId, role: params.actor.role, schoolId: params.actor.schoolId },
+      "fees:read",
+    );
+
+    const [state, studentSnap, ownedIds] = await Promise.all([
+      feesStore.getState(params.actor.schoolId),
+      studentRepository.getSnapshot(params.actor.schoolId, {
+        asPlatformAdmin: isPlatformRole(params.actor.role),
+      }),
+      resolveOwnedStudentIdsForPortalActor({
+        schoolId: params.actor.schoolId,
+        actor: params.actor,
+      }),
+    ]);
+
+    if (ownedIds && !ownedIds.has(params.studentId)) {
+      throw new AuthorizationError(
+        "Forbidden: You may only download fee statements for your linked student profile.",
+      );
+    }
+
+    const student = studentSnap.students.find((s) => s.id === params.studentId);
+    if (!student) {
+      throw new NotFoundError("Student record not found in school tenant.");
+    }
+
+    const targetYear = params.academicYear?.trim() || student.currentAcademicYear;
+    const studentAssignments = state.assignments
+      .filter((a) => a.studentId === student.id && (!targetYear || a.academicYear === targetYear))
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const studentConcessions = state.concessions.filter(
+      (c) => c.studentId === student.id && (!targetYear || c.academicYear === targetYear),
+    );
+    const studentPayments = state.payments
+      .filter((p) => p.studentId === student.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const ledger = computeStudentFeeLedgerSummary({
+      student: {
+        id: student.id,
+        studentName: student.studentName,
+        admissionNumber: student.admissionNumber,
+        className: student.currentGrade,
+        sectionName: student.currentSection,
+        academicYear: targetYear,
+      },
+      assignments: state.assignments,
+      concessions: state.concessions,
+      payments: state.payments,
+      todayIso: new Date().toISOString().slice(0, 10),
+    });
+
+    return {
+      schoolName: params.actor.schoolName,
+      ledger,
+      assignments: studentAssignments,
+      concessions: studentConcessions,
+      payments: studentPayments,
+    };
+  },
+
   async exportDuesAndCollectionCsv(
     actor: FeesActorContext,
     reportDate?: string | null,
