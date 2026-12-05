@@ -114,7 +114,6 @@ model School {
   onboardingStep     Int                    @default(1) @map("onboarding_step")
   onboardingDone     Boolean                @default(false) @map("onboarding_done")
   trialEndsAt        DateTime?              @map("trial_ends_at") @db.Timestamptz(6)
-  gracePeriodEndsAt  DateTime?              @map("grace_period_ends_at") @db.Timestamptz(6)
   parentSchoolId     String?                @map("parent_school_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

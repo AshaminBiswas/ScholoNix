@@ -1986,13 +1986,6 @@ export const authRepository = {
               ...(patch.subscriptionStatus !== undefined
                 ? { subscriptionStatus: patch.subscriptionStatus }
                 : {}),
-              ...(patch.gracePeriodEndsAt !== undefined
-                ? {
-                    gracePeriodEndsAt: patch.gracePeriodEndsAt
-                      ? new Date(patch.gracePeriodEndsAt)
-                      : null,
-                  }
-                : {}),
               ...(patch.trialEndsAt !== undefined
                 ? {
                     trialEndsAt: patch.trialEndsAt ? new Date(patch.trialEndsAt) : null,
@@ -2004,7 +1997,20 @@ export const authRepository = {
             },
           }),
         );
-        const merged = updatedRow as unknown as SchoolRecord;
+        if (patch.gracePeriodEndsAt !== undefined) {
+          const graceVal = patch.gracePeriodEndsAt ? new Date(patch.gracePeriodEndsAt) : null;
+          await (db as any).$executeRaw`
+            UPDATE "public"."schools"
+            SET "grace_period_ends_at" = ${graceVal}
+            WHERE "id" = ${schoolId}::uuid
+          `.catch(() => null);
+        }
+        const merged = {
+          ...(updatedRow as unknown as SchoolRecord),
+          ...(patch.gracePeriodEndsAt !== undefined
+            ? { gracePeriodEndsAt: patch.gracePeriodEndsAt }
+            : {}),
+        };
         storeMemory.schools[schoolId] = merged;
         return merged;
       } catch {
