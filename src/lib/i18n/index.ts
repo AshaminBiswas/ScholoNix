@@ -5,6 +5,8 @@ export const SUPPORTED_LOCALES: readonly SupportedLocale[] = ["en", "hi", "ar"] 
 export const LOCALE_STORAGE_KEY = "scholonix_locale";
 export const LOCALE_COOKIE_NAME = "scholonix_locale";
 
+export const LOCALE_INIT_SCRIPT = `(function(){try{var l=null;try{l=localStorage.getItem('${LOCALE_STORAGE_KEY}');}catch(e){}if(!l){var m=document.cookie.match(/(?:^|; )${LOCALE_COOKIE_NAME}=([^;]+)/);if(m){l=decodeURIComponent(m[1]);}}var norm=(l==='hi'||l==='ar')?l:'en';var dir=norm==='ar'?'rtl':'ltr';document.documentElement.lang=norm;document.documentElement.dir=dir;}catch(e){}})();`;
+
 export const LOCALE_LABELS: Record<SupportedLocale, { nativeName: string; shortCode: string; dir: "ltr" | "rtl" }> = {
   en: { nativeName: "English", shortCode: "EN", dir: "ltr" },
   hi: { nativeName: "हिन्दी", shortCode: "HI", dir: "ltr" },

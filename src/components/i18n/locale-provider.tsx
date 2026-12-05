@@ -11,8 +11,6 @@ import {
   type SupportedLocale,
 } from "@/lib/i18n";
 
-export const LOCALE_INIT_SCRIPT = `(function(){try{var l=null;try{l=localStorage.getItem('${LOCALE_STORAGE_KEY}');}catch(e){}if(!l){var m=document.cookie.match(/(?:^|; )${LOCALE_COOKIE_NAME}=([^;]+)/);if(m){l=decodeURIComponent(m[1]);}}var norm=(l==='hi'||l==='ar')?l:'en';var dir=norm==='ar'?'rtl':'ltr';document.documentElement.lang=norm;document.documentElement.dir=dir;}catch(e){}})();`;
-
 interface LocaleContextValue {
   locale: SupportedLocale;
   dir: "ltr" | "rtl";

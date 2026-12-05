@@ -87,7 +87,19 @@ export async function resolvePortalRouteAccess(params: {
   }
 
   // Layer 2: Feature Entitlement (Portal enablement + Optional module enablement)
-  const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
+  let entitlements: EffectiveTenantEntitlements;
+  try {
+    entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
+  } catch (err: unknown) {
+    return {
+      authorized: false,
+      reason: "SERVICE_UNAVAILABLE",
+      message:
+        err instanceof Error
+          ? err.message
+          : "Entitlement service is temporarily unavailable. Please try again in a moment.",
+    };
+  }
   const portalDef = SCHOOL_PORTAL_DEFINITIONS[params.portal];
   const isSuperAdmin = userRole === "PLATFORM_SUPER_ADMIN";
 

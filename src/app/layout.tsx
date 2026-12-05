@@ -5,7 +5,8 @@ import { siteConfig } from "@/config/site";
 import { ConsoleCleaner } from "@/components/ui/console-cleaner";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/components/theme/theme-config";
-import { LocaleProvider, LOCALE_INIT_SCRIPT } from "@/components/i18n/locale-provider";
+import { LocaleProvider } from "@/components/i18n/locale-provider";
+import { LOCALE_INIT_SCRIPT } from "@/lib/i18n";
 import { AppImageKitProvider } from "@/components/media/imagekit-provider";
 import "./globals.css";
 
