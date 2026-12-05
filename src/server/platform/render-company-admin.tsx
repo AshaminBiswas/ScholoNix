@@ -1,6 +1,6 @@
 import "server-only";
 import React from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getSessionCookieName, sessionService } from "@/server/auth/session-service";
 import { platformService } from "@/server/platform/platform-service";
@@ -28,11 +28,22 @@ export async function renderCompanyAdminPage(
   routeSlug: string,
   subSegments: string[] = [],
 ): Promise<React.ReactElement> {
+  const requestHeaders = await headers();
+  const isDedicatedAdminSurface =
+    requestHeaders.get("x-scholonix-surface") === "admin";
   const configuredSlug = getConfiguredPlatformAdminSlug();
-  if (configuredSlug && routeSlug.toLowerCase() !== configuredSlug) {
+  if (
+    !isDedicatedAdminSurface &&
+    configuredSlug &&
+    routeSlug.toLowerCase() !== configuredSlug
+  ) {
     notFound();
   }
-  if (!configuredSlug && routeSlug.toLowerCase() !== "admin") {
+  if (
+    !isDedicatedAdminSurface &&
+    !configuredSlug &&
+    routeSlug.toLowerCase() !== "admin"
+  ) {
     notFound();
   }
 
@@ -152,6 +163,7 @@ export async function renderCompanyAdminPage(
   // If on configured secret slug (or local dev `/admin`), render dedicated Company Admin Login UI;
   // otherwise keep `/admin` stealth 404 in production.
   const canShowDedicatedLogin =
+    isDedicatedAdminSurface ||
     Boolean(configuredSlug && routeSlug.toLowerCase() === configuredSlug) ||
     process.env.NODE_ENV === "development";
 

@@ -443,12 +443,6 @@ export function GuideDetailPage({
             <ThemeToggle />
             <div className="hidden items-center gap-3 md:flex">
             <Link
-              href="/login"
-              className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2 text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] transition-colors hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F8F6FF] dark:hover:bg-[#221D45]"
-            >
-              Sign In
-            </Link>
-            <Link
               href="/register"
               className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] px-4 py-2 text-sm font-medium text-white shadow-md shadow-[#7A38E5]/20 transition-all hover:opacity-95"
             >
@@ -497,13 +491,6 @@ export function GuideDetailPage({
               <MobileResourcesMenu onItemClick={() => setMobileMenuOpen(false)} />
 
               <div className="mt-2 flex flex-col gap-2 pt-2 border-t border-[#F0EDFF] dark:border-[#342B61]">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] py-2.5 text-center text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]"
-                >
-                  Sign In
-                </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
