@@ -394,7 +394,7 @@ export function LandingPage({
       {/* =========================================================================
           2. HERO SECTION (Fluid Typography & Mobile-Stacked Actions)
           ========================================================================= */}
-      <section className="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+      <section className="relative overflow-hidden pt-4 pb-12 sm:pt-6 sm:pb-20 lg:pt-8 lg:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Headlines & CTAs */}

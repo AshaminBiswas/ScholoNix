@@ -274,16 +274,6 @@ export function ContactPage() {
               For Schools
             </Link>
             <ResourcesDropdown />
-            {/* Active Contact Pill */}
-            <Link
-              href="/contact"
-              className="rounded-full bg-[#1FA2FF] px-4 py-1 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#7A38E5]"
-            >
-              Contact
-            </Link>
-            <Link href="/feedback" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              Feedback
-            </Link>
           </nav>
 
           {/* Action CTAs & Mobile Hamburger */}
@@ -339,21 +329,6 @@ export function ContactPage() {
               <div className="rounded-[10px] bg-[#F6F2FF] dark:bg-[#0B1222] p-2">
                 <MobileResourcesMenu onItemClick={() => setMobileMenuOpen(false)} />
               </div>
-
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-2 font-bold text-[#7A38E5] dark:text-[#C4B5FD]"
-              >
-                Contact Us
-              </Link>
-              <Link
-                href="/feedback"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                Share Feedback
-              </Link>
 
               <div className="flex flex-col gap-2 pt-2">
                 <Link
