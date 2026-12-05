@@ -47,20 +47,22 @@ function parseArgs() {
     const val = arg.slice(eqIdx + 1).trim();
     args[key] = val;
   }
+  const updatePassword = process.argv.includes("--update-password");
   return {
     name: args.name || process.env.ADMIN_NAME || "",
     email: (args.email || process.env.ADMIN_EMAIL || "").toLowerCase(),
     phone: args.phone || process.env.ADMIN_PHONE || null,
     password: args.password || process.env.ADMIN_PASSWORD || "",
     role: (args.role || process.env.ADMIN_ROLE || "SUPER_ADMIN").toUpperCase(),
+    updatePassword,
   };
 }
 
 async function main() {
-  const { name, email, phone, password, role } = parseArgs();
-  if (!name || !email || !password || password.length < 10) {
+  const { name, email, phone, password, role, updatePassword } = parseArgs();
+  if ((!updatePassword && !name) || !email || !password || password.length < 10) {
     console.error(
-      "Usage: node scripts/create-platform-admin.mjs --name=\"Name\" --email=\"admin@company.com\" --password=\"<your-strong-password>\"",
+      "Usage: node scripts/create-platform-admin.mjs --name=\"Name\" --email=\"admin@company.com\" --password=\"<your-strong-password>\" [--update-password]",
     );
     process.exit(1);
   }
@@ -77,7 +79,18 @@ async function main() {
       await tx.$queryRaw`SELECT set_config('app.platform_admin', 'true', true)`;
       const existing = await tx.platformAdmin.findUnique({ where: { email } });
       if (existing) {
-        throw new Error(`A PlatformAdmin with email "${email}" already exists.`);
+        if (!updatePassword) {
+          throw new Error(`A PlatformAdmin with email "${email}" already exists.`);
+        }
+        return tx.platformAdmin.update({
+          where: { email },
+          data: {
+            passwordHash,
+            status: "ACTIVE",
+            mustChangePassword: false,
+          },
+          select: { id: true, name: true, email: true, role: true, status: true, updatedAt: true },
+        });
       }
       return tx.platformAdmin.create({
         data: {

@@ -183,7 +183,10 @@ model School {
   staffPerformanceReviews       StaffPerformanceReview[]
   staffStatusHistory            StaffStatusHistory[]
   attendanceSetting             AttendanceSetting?
+  attendancePolicyRule          AttendancePolicyRule?
+  attendanceRolePermissions     AttendanceRolePermission[]
   attendanceSessions            AttendanceSession[]
+  attendanceSessionNotes        AttendanceSessionNote[]
   attendanceEntries             AttendanceEntry[]
   attendanceCorrections         AttendanceCorrectionLog[]
   schoolCalendarEvents          SchoolCalendarEvent[]
@@ -2067,9 +2070,58 @@ model AttendanceSetting {
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school          School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  policyRule      AttendancePolicyRule?
+  rolePermissions AttendanceRolePermission[]
 
   @@map("attendance_settings")
+}
+
+model AttendancePolicyRule {
+  id                    String   @id @default(uuid()) @db.Uuid
+  schoolId              String   @unique @map("school_id") @db.Uuid
+  settingId             String   @unique @map("setting_id") @db.Uuid
+  attendanceMethod      String   @default("MANUAL") @map("attendance_method") @db.VarChar(30)
+  workingDaysJson       Json     @default("[\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\"]") @map("working_days_json") @db.JsonB
+  workingDaysInMonth    Int      @default(22) @map("working_days_in_month")
+  excludeHolidays       Boolean  @default(true) @map("exclude_holidays")
+  excludeNonWorkingDays Boolean  @default(true) @map("exclude_non_working_days")
+  lateThresholdMinutes  Int      @default(10) @map("late_threshold_minutes")
+  earlyDepartureMinutes Int      @default(10) @map("early_departure_minutes")
+  absentAfterMinutes    Int      @default(30) @map("absent_after_minutes")
+  minimumAttendancePct  Int      @default(75) @map("minimum_attendance_pct")
+  parentVisibilityJson  Json     @default("{}") @map("parent_visibility_json") @db.JsonB
+  notificationsJson     Json     @default("{}") @map("notifications_json") @db.JsonB
+  integrationsJson      Json     @default("{}") @map("integrations_json") @db.JsonB
+  auditEnabled          Boolean  @default(true) @map("audit_enabled")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting AttendanceSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, settingId])
+  @@map("attendance_policy_rules")
+}
+
+model AttendanceRolePermission {
+  id             String   @id @default(uuid()) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  settingId      String   @map("setting_id") @db.Uuid
+  roleName       String   @map("role_name") @db.VarChar(40)
+  canMark        Boolean  @default(false) @map("can_mark")
+  canEdit        Boolean  @default(false) @map("can_edit")
+  canApprove     Boolean  @default(false) @map("can_approve")
+  canViewReports Boolean  @default(true) @map("can_view_reports")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  setting AttendanceSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, roleName])
+  @@index([schoolId, settingId])
+  @@map("attendance_role_permissions")
 }
 
 model AttendanceSession {
@@ -2098,11 +2150,28 @@ model AttendanceSession {
   school      School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   entries     AttendanceEntry[]
   corrections AttendanceCorrectionLog[]
+  sessionNote AttendanceSessionNote?
 
   @@unique([schoolId, academicYear, attendanceDate, className, sectionName, subjectName, periodLabel])
   @@index([schoolId, attendanceDate, className, sectionName])
   @@index([schoolId, teacherProfileId, attendanceDate])
   @@map("attendance_sessions")
+}
+
+model AttendanceSessionNote {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  sessionId   String   @unique @map("session_id") @db.Uuid
+  notes       String   @db.VarChar(250)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, sessionId])
+  @@map("attendance_session_notes")
 }
 
 model AttendanceEntry {

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import {
   BookOpen,
   Users,
@@ -382,17 +381,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           <BrandLogo className="h-8 sm:h-9" />
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <LocaleSwitcher />
             <ThemeToggle />
-            <Link href="/register?step=1">
-              <Button
-                variant="gradient"
-                size="sm"
-                className="rounded-[12px] text-xs font-bold px-4"
-              >
-                Register Now
-              </Button>
-            </Link>
           </div>
         </div>
       </header>
@@ -606,17 +595,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                     </Button>
                   </form>
 
-                  {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                    Don&apos;t have a school on our platform?{" "}
-                    <Link
-                      href="/register?step=1"
-                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
-                    >
-                      Register Now &rarr;
-                    </Link>
-                  </p>
-
                   {/* Security Assurance Card */}
                   <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
                     <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
@@ -683,17 +661,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>{isLoading ? "Sending OTP..." : "Send Email OTP"}</span>
                     </Button>
                   </form>
-
-                  {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                    Don&apos;t have a school on our platform?{" "}
-                    <Link
-                      href="/register?step=1"
-                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
-                    >
-                      Register Now &rarr;
-                    </Link>
-                  </p>
 
                   {/* Security Assurance Card */}
                   <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
@@ -785,17 +752,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>{isLoading ? "Signing in..." : "Sign In"}</span>
                     </Button>
                   </form>
-
-                  {/* Registration Link */}
-                  <p className="text-center text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                    Don&apos;t have a school on our platform?{" "}
-                    <Link
-                      href="/register?step=1"
-                      className="font-bold text-[#7A38E5] hover:underline dark:text-[#29D8F5]"
-                    >
-                      Register Now &rarr;
-                    </Link>
-                  </p>
 
                   {/* Security Assurance Card */}
                   <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">

@@ -6,6 +6,7 @@ import type {
 } from "@/modules/academics/calendar-utils";
 
 export type AttendanceNavSection =
+  | "dashboard"
   | "mark"
   | "sessions"
   | "reports"
@@ -103,6 +104,48 @@ export interface AttendanceSettingRecord {
   allowTeacherAllClasses: boolean;
   lockAfterDays: number;
   calendarFeedToken: string;
+}
+
+export interface AttendanceRolePermissionRecord {
+  role: string;
+  canMark: boolean;
+  canEdit: boolean;
+  canApprove: boolean;
+  canViewReports: boolean;
+}
+
+export interface AttendanceExtendedPolicyConfig {
+  attendanceMethod: string;
+  workingDays: string[];
+  workingDaysInMonth: number;
+  excludeHolidays: boolean;
+  excludeNonWorkingDays: boolean;
+  lateThresholdMinutes: number;
+  earlyDepartureMinutes: number;
+  absentAfterMinutes: number;
+  minimumAttendancePct: number;
+  parentVisibility: {
+    showToParents: boolean;
+    showDaily: boolean;
+    showPercentage: boolean;
+    showLateLeave: boolean;
+    onlyPublished: boolean;
+  };
+  notifications: {
+    dailySummary: boolean;
+    onAbsence: boolean;
+    onLate: boolean;
+    onLeaveApproval: boolean;
+    monthlyReport: boolean;
+  };
+  integrations: {
+    timetable: boolean;
+    calendar: boolean;
+    examinations: boolean;
+    reports: boolean;
+  };
+  auditEnabled: boolean;
+  rolePermissions: AttendanceRolePermissionRecord[];
 }
 
 export interface AttendanceEntryRecord {
@@ -214,4 +257,6 @@ export interface AttendanceWorkspaceSnapshot {
   recentSessions: AttendanceSessionRecord[];
   corrections: AttendanceCorrectionRecord[];
   calendarEvents: SchoolCalendarEventRecord[];
+  extendedPolicy?: AttendanceExtendedPolicyConfig;
+  sessionNotes?: Record<string, string>;
 }

@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   History,
+  LayoutDashboard,
   Settings,
   ShieldCheck,
 } from "lucide-react";
@@ -47,6 +48,7 @@ export function AttendancePlanMicroStrip({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
+    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "mark", label: "Daily Register", icon: ClipboardCheck },
     { key: "sessions", label: "Session Register", icon: BookOpen },
     { key: "reports", label: "Monthly Report & %", icon: BarChart3 },

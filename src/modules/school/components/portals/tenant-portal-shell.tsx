@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import {
   SCHOOL_PORTAL_DEFINITIONS,
@@ -126,8 +125,6 @@ export function TenantPortalShell({
                 })}
               </div>
             )}
-
-            <LocaleSwitcher />
 
             <ThemeToggle />
 

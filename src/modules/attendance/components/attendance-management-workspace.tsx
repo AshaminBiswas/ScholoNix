@@ -1,29 +1,25 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
-  AlertTriangle,
-  ArrowUpRight,
   BarChart3,
   BookOpen,
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
   History,
+  LayoutDashboard,
   Settings,
-  ShieldCheck,
-  UserCheck,
   Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import {
-  STUDENT_CARD_SURFACE,
   StudentKpiCard,
 } from "@/modules/students/components/student-charts-and-cards";
 import { computeAttendanceAnalytics } from "../calendar-utils";
 import type {
   AttendanceAnalytics,
+  AttendanceExtendedPolicyConfig,
   AttendanceNavSection,
   AttendancePolicyMode,
   AttendanceSessionMode,
@@ -37,6 +33,10 @@ import { AttendanceCalendarPanel } from "./attendance-calendar-panel";
 import { AttendancePlanMicroStrip } from "./attendance-plan-micro-strip";
 import { AttendanceMonthlyReportPanel } from "./attendance-monthly-report-panel";
 import { AttendanceCorrectionRequestsPanel } from "./attendance-correction-requests-panel";
+import { AttendanceDashboardPanel } from "./attendance-dashboard-panel";
+import { DailyAttendancePanel } from "./daily-attendance-panel";
+import { AttendanceRegisterPanel } from "./attendance-register-panel";
+import { AttendanceSettingsPanel } from "./attendance-settings-panel";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 interface AttendanceManagementWorkspaceProps {
@@ -54,50 +54,6 @@ interface AttendanceManagementWorkspaceProps {
     canExport?: boolean;
   };
 }
-
-const MARK_OPTIONS: Array<{
-  value: StudentMarkStatus;
-  short: string;
-  label: string;
-  activeClass: string;
-}> = [
-  {
-    value: "PRESENT",
-    short: "P",
-    label: "Present",
-    activeClass: "bg-emerald-600 text-white border-emerald-600",
-  },
-  {
-    value: "ABSENT",
-    short: "A",
-    label: "Absent",
-    activeClass: "bg-rose-600 text-white border-rose-600",
-  },
-  {
-    value: "LATE",
-    short: "L",
-    label: "Late",
-    activeClass: "bg-amber-500 text-white border-amber-500",
-  },
-  {
-    value: "HALF_DAY",
-    short: "HD",
-    label: "Half Day",
-    activeClass: "bg-sky-600 text-white border-sky-600",
-  },
-  {
-    value: "LEAVE",
-    short: "LV",
-    label: "Leave",
-    activeClass: "bg-indigo-600 text-white border-indigo-600",
-  },
-  {
-    value: "EXCUSED",
-    short: "EX",
-    label: "Excused",
-    activeClass: "bg-slate-600 text-white border-slate-600",
-  },
-];
 
 export function AttendanceManagementWorkspace({
   initialSnapshot,
@@ -141,6 +97,7 @@ export function AttendanceManagementWorkspace({
   const [periodLabel, setPeriodLabel] = useState("P1");
   const [overrideHoliday, setOverrideHoliday] = useState(false);
   const [correctionReason, setCorrectionReason] = useState("");
+  const [sessionNotes, setSessionNotes] = useState("");
   const [marksDraft, setMarksDraft] = useState<
     Record<string, { status: StudentMarkStatus; remarks: string }>
   >({});
@@ -266,8 +223,9 @@ export function AttendanceManagementWorkspace({
       };
     }
     setMarksDraft(next);
+    setSessionNotes(existingSession ? snapshot.sessionNotes?.[existingSession.id] ?? "" : "");
     setSaveError(null);
-  }, [existingSession, classStudents]);
+  }, [existingSession, classStudents, snapshot.sessionNotes]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -324,6 +282,7 @@ export function AttendanceManagementWorkspace({
           periodLabel: sessionMode === "DAILY_START" ? "DAY" : periodLabel,
           overrideHoliday,
           correctionReason: correctionReason.trim() || null,
+          notes: sessionNotes.trim() || null,
           entries: classStudents.map((st) => ({
             studentId: st.id,
             status: marksDraft[st.id]?.status ?? "PRESENT",
@@ -340,11 +299,20 @@ export function AttendanceManagementWorkspace({
       const saved = data.session as AttendanceSessionRecord;
       const otherSessions = snapshot.sessionsOnDate.filter((s) => s.id !== saved.id);
       const otherRecent = snapshot.recentSessions.filter((s) => s.id !== saved.id);
+      const nextSessionNotes = { ...(snapshot.sessionNotes ?? {}) };
+      if (typeof data.note === "string" && data.note.trim().length > 0) {
+        nextSessionNotes[saved.id] = data.note;
+      } else if (sessionNotes.trim().length > 0) {
+        nextSessionNotes[saved.id] = sessionNotes.trim();
+      } else {
+        delete nextSessionNotes[saved.id];
+      }
 
       recompute({
         ...snapshot,
         sessionsOnDate: [saved, ...otherSessions],
         recentSessions: [saved, ...otherRecent],
+        sessionNotes: nextSessionNotes,
       });
       setCorrectionReason("");
       showToast(
@@ -359,7 +327,11 @@ export function AttendanceManagementWorkspace({
     }
   };
 
-  const handleSaveSettings = async (e: React.FormEvent, rotateToken = false) => {
+  const handleSaveSettings = async (
+    e: React.FormEvent,
+    rotateToken = false,
+    extendedPolicy?: AttendanceExtendedPolicyConfig,
+  ) => {
     e.preventDefault();
     setSavingSettings(true);
     try {
@@ -373,6 +345,7 @@ export function AttendanceManagementWorkspace({
           allowTeacherAllClasses,
           lockAfterDays,
           rotateCalendarToken: rotateToken,
+          ...(extendedPolicy ? { extendedPolicy } : {}),
         }),
       });
       const data = await res.json();
@@ -380,8 +353,14 @@ export function AttendanceManagementWorkspace({
         showToast(data?.error || "Failed to update settings.");
         return;
       }
-      const nextSetting = data.setting as AttendanceSettingRecord;
-      recompute({ ...snapshot, setting: nextSetting });
+      const nextSetting = data.setting as AttendanceSettingRecord & {
+        extendedPolicy?: AttendanceExtendedPolicyConfig;
+      };
+      recompute({
+        ...snapshot,
+        setting: nextSetting,
+        ...(nextSetting.extendedPolicy ? { extendedPolicy: nextSetting.extendedPolicy } : {}),
+      });
       showToast(rotateToken ? "Rotated calendar feed URL token" : "Attendance policy saved");
     } catch {
       showToast("Network error while saving settings.");
@@ -390,18 +369,29 @@ export function AttendanceManagementWorkspace({
     }
   };
 
+  const handleSelectClassSectionFromDashboard = (
+    className: string,
+    sectionName: string,
+    targetSection: "mark" | "sessions",
+  ) => {
+    setSelectedClass(className);
+    setSelectedSection(sectionName);
+    switchSection(targetSection);
+  };
+
   const tabs: Array<{ id: AttendanceNavSection; label: string; icon: React.ReactNode }> = [
-    { id: "mark", label: "Mark Attendance", icon: <ClipboardCheck className="h-3.5 w-3.5" /> },
-    { id: "sessions", label: "Session Register", icon: <BookOpen className="h-3.5 w-3.5" /> },
-    { id: "reports", label: "Monthly Report & %", icon: <BarChart3 className="h-3.5 w-3.5" /> },
+    { id: "dashboard", label: "Attendance Dashboard", icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
+    { id: "mark", label: "Daily Attendance", icon: <ClipboardCheck className="h-3.5 w-3.5" /> },
+    { id: "sessions", label: "Attendance Register", icon: <BookOpen className="h-3.5 w-3.5" /> },
+    { id: "corrections", label: "Correction Requests", icon: <History className="h-3.5 w-3.5" /> },
+    { id: "reports", label: "Attendance Reports", icon: <BarChart3 className="h-3.5 w-3.5" /> },
     {
       id: "calendar",
       label: "Calendar & Google Sync",
       icon: <CalendarDays className="h-3.5 w-3.5" />,
     },
-    { id: "corrections", label: "Corrections & Requests", icon: <History className="h-3.5 w-3.5" /> },
     ...(permissions.canManageSettings
-      ? [{ id: "settings" as const, label: "Attendance Policy", icon: <Settings className="h-3.5 w-3.5" /> }]
+      ? [{ id: "settings" as const, label: "Attendance Settings", icon: <Settings className="h-3.5 w-3.5" /> }]
       : []),
   ];
 
@@ -525,396 +515,60 @@ export function AttendanceManagementWorkspace({
         })}
       </div>
 
+      {/* TAB 0: ATTENDANCE DASHBOARD */}
+      {activeSection === "dashboard" && (
+        <AttendanceDashboardPanel
+          snapshot={snapshot}
+          analytics={analytics}
+          onNavigate={switchSection}
+          onSelectClassSection={handleSelectClassSectionFromDashboard}
+        />
+      )}
+
       {/* TAB 1: MARK ATTENDANCE */}
       {activeSection === "mark" && (
-        <form onSubmit={handleSubmitAttendance} className={`${STUDENT_CARD_SURFACE} space-y-5 p-5`}>
-          {/* Mode + Class + Section + Subject Toolbar */}
-          <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 dark:border-[#1E293B]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {snapshot.setting.attendanceMode === "BOTH" ? (
-                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-[#1E293B] dark:bg-[#070C18]">
-                  <button
-                    type="button"
-                    onClick={() => setSessionMode("DAILY_START")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      sessionMode === "DAILY_START"
-                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#94A3B8]"
-                    }`}
-                  >
-                    Day-Start Class Only
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSessionMode("EVERY_CLASS")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      sessionMode === "EVERY_CLASS"
-                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#94A3B8]"
-                    }`}
-                  >
-                    Every Class &amp; Subject
-                  </button>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  School Policy:{" "}
-                  {snapshot.setting.attendanceMode === "DAILY_START"
-                    ? "Day-Start Roll Call Only"
-                    : "Every Class & Subject Period"}
-                </div>
-              )}
-
-              {permissions.canWrite && classStudents.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setMarksDraft((prev) => {
-                      const next = { ...prev };
-                      for (const st of classStudents) {
-                        next[st.id] = {
-                          status: "PRESENT",
-                          remarks: next[st.id]?.remarks ?? "",
-                        };
-                      }
-                      return next;
-                    })
-                  }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
-                >
-                  Mark All Present
-                </button>
-              )}
-            </div>
-
-            {snapshot.availableClasses.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50/70 p-4 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-                No classes or subjects are currently assigned to your teacher profile. Ask your
-                Principal or Admin to assign your classes under{" "}
-                <strong>Academics &rarr; Teachers</strong>.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
-                    Class / Grade
-                  </label>
-                  <select
-                    aria-label="Select class"
-                    value={activeClassObj?.name ?? selectedClass}
-                    onChange={(e) => {
-                      const nextCls = snapshot.availableClasses.find(
-                        (c) => c.name === e.target.value,
-                      );
-                      setSelectedClass(e.target.value);
-                      if (nextCls?.sections[0]) setSelectedSection(nextCls.sections[0]);
-                      if (nextCls?.subjects[0]) setSelectedSubject(nextCls.subjects[0]);
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                  >
-                    {snapshot.availableClasses.map((cls) => (
-                      <option key={cls.name} value={cls.name}>
-                        {cls.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
-                    Section
-                  </label>
-                  <select
-                    aria-label="Select section"
-                    value={selectedSection}
-                    onChange={(e) => setSelectedSection(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                  >
-                    {(activeClassObj?.sections ?? ["A"]).map((sec) => (
-                      <option key={sec} value={sec}>
-                        Section {sec}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {sessionMode === "EVERY_CLASS" && (
-                  <>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
-                        Subject
-                      </label>
-                      <select
-                        aria-label="Select subject"
-                        value={selectedSubject}
-                        onChange={(e) => setSelectedSubject(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                      >
-                        {(activeClassObj?.subjects.length
-                          ? activeClassObj.subjects
-                          : ["General"]
-                        ).map((sub) => (
-                          <option key={sub} value={sub}>
-                            {sub}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-[#94A3B8]">
-                        Period / Slot
-                      </label>
-                      <select
-                        aria-label="Select period"
-                        value={periodLabel}
-                        onChange={(e) => setPeriodLabel(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                      >
-                        {["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"].map((p) => (
-                          <option key={p} value={p}>
-                            Period {p.slice(1)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {activeClassObj && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D8DEFA]/80 bg-[#F6F2FF]/80 px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]/80">
-                <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-[#E2E8F0]">
-                  <UserCheck
-                    className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]"
-                    aria-hidden="true"
-                  />
-                  <span className="font-semibold text-slate-500 dark:text-[#94A3B8]">
-                    Class Teacher:
-                  </span>
-                  <strong className="font-black text-slate-900 dark:text-[#F8FAFC]">
-                    {activeClassTeacher || "Unassigned"}
-                  </strong>
-                </span>
-                {isCurrentUserClassTeacher && (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
-                    Your Assigned Class Section
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {analytics.isSelectedDateHoliday && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-              <span className="flex items-center gap-2 font-semibold">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                {selectedDate} is marked as a Holiday ({analytics.selectedDateHolidayTitle}).
-              </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 font-bold">
-                <input
-                  type="checkbox"
-                  checked={overrideHoliday}
-                  onChange={(e) => setOverrideHoliday(e.target.checked)}
-                />
-                Override Holiday &amp; Mark Anyway
-              </label>
-            </div>
-          )}
-
-          {saveError && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-              {saveError}
-            </div>
-          )}
-
-          {/* Student Roster Grid */}
-          {classStudents.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
-              No active students found in {activeClassObj?.name ?? selectedClass} Section{" "}
-              {selectedSection}.
-            </div>
-          ) : (
-            <div
-              tabIndex={0}
-              role="region"
-              aria-label="Class attendance student roster"
-              className="overflow-x-auto max-h-[34rem] rounded-xl"
-            >
-              <table className="w-full border-separate border-spacing-0 text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
-                    <th scope="col" className="py-2.5 pr-4">Roll / Adm No</th>
-                    <th scope="col" className="py-2.5 pr-4">Student Name</th>
-                    <th scope="col" className="py-2.5 pr-4">Status</th>
-                    <th scope="col" className="py-2.5">Remarks</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
-                  {classStudents.map((st) => {
-                    const current = marksDraft[st.id] ?? { status: "PRESENT", remarks: "" };
-                    return (
-                      <tr key={st.id}>
-                        <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-600 dark:text-[#B4BCE0]">
-                          {st.rollNumber || st.admissionNumber}
-                        </td>
-                        <th scope="row" className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
-                          <Link
-                            href={buildSchoolRoute(
-                              snapshot.schoolSlug,
-                              `students/profile/${encodeURIComponent(st.id)}?tab=attendance`,
-                            )}
-                            className="inline-flex items-center gap-1 text-slate-900 underline-offset-4 transition hover:text-[#7A38E5] hover:underline dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
-                          >
-                            <span>{st.studentName}</span>
-                            <ArrowUpRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
-                          </Link>
-                        </th>
-                        <td className="py-2.5 pr-4">
-                          <div className="flex flex-wrap gap-1">
-                            {MARK_OPTIONS.map((opt) => {
-                              const isSelected = current.status === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  disabled={!permissions.canWrite}
-                                  title={opt.label}
-                                  onClick={() =>
-                                    setMarksDraft((prev) => ({
-                                      ...prev,
-                                      [st.id]: { ...current, status: opt.value },
-                                    }))
-                                  }
-                                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                                    isSelected
-                                      ? opt.activeClass
-                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#B4BCE0]"
-                                  }`}
-                                >
-                                  {opt.short}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </td>
-                        <td className="py-2.5">
-                          <input
-                            type="text"
-                            disabled={!permissions.canWrite}
-                            value={current.remarks}
-                            onChange={(e) =>
-                              setMarksDraft((prev) => ({
-                                ...prev,
-                                [st.id]: { ...current, remarks: e.target.value },
-                              }))
-                            }
-                            placeholder="Optional note..."
-                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {permissions.canWrite && classStudents.length > 0 && (
-            <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B]">
-              {existingSession ? (
-                <input
-                  type="text"
-                  value={correctionReason}
-                  onChange={(e) => setCorrectionReason(e.target.value)}
-                  placeholder={
-                    snapshot.setting.requireReasonOnEdit
-                      ? "Correction reason required if changing any student status..."
-                      : "Optional correction note..."
-                  }
-                  className="flex-1 rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2 text-xs text-slate-900 dark:border-amber-500/30 dark:bg-[#070C18] dark:text-[#F8FAFC]"
-                />
-              ) : (
-                <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-                  Ready to submit {classStudents.length} student attendance records for{" "}
-                  {selectedDate}.
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={savingMarks}
-                className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
-              >
-                {savingMarks
-                  ? "Saving..."
-                  : existingSession
-                    ? "Update Submitted Session"
-                    : "Submit Attendance"}
-              </button>
-            </div>
-          )}
-        </form>
+        <DailyAttendancePanel
+          snapshot={snapshot}
+          analytics={analytics}
+          selectedDate={selectedDate}
+          onChangeDate={loadDateFromApi}
+          sessionMode={sessionMode}
+          onChangeSessionMode={setSessionMode}
+          selectedClass={activeClassObj?.name ?? selectedClass}
+          onChangeClass={setSelectedClass}
+          selectedSection={selectedSection}
+          onChangeSection={setSelectedSection}
+          selectedSubject={selectedSubject}
+          onChangeSubject={setSelectedSubject}
+          periodLabel={periodLabel}
+          onChangePeriodLabel={setPeriodLabel}
+          activeClassTeacher={activeClassTeacher}
+          isCurrentUserClassTeacher={isCurrentUserClassTeacher}
+          classStudents={classStudents}
+          marksDraft={marksDraft}
+          onChangeMarksDraft={setMarksDraft}
+          existingSession={existingSession}
+          correctionReason={correctionReason}
+          onChangeCorrectionReason={setCorrectionReason}
+          sessionNotes={sessionNotes}
+          onChangeSessionNotes={setSessionNotes}
+          overrideHoliday={overrideHoliday}
+          onChangeOverrideHoliday={setOverrideHoliday}
+          saveError={saveError}
+          savingMarks={savingMarks}
+          canWrite={permissions.canWrite}
+          onSubmit={handleSubmitAttendance}
+        />
       )}
 
       {/* TAB 2: SESSION REGISTER */}
       {activeSection === "sessions" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-5`}>
-          <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
-            Recent Attendance Sessions
-          </h2>
-          <p className="mb-4 text-xs text-slate-500 dark:text-[#94A3B8]">
-            Every Day-Start and Class/Subject attendance register marked across the school.
-          </p>
-          {snapshot.recentSessions.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-[#64748B]">
-              No attendance sessions recorded yet.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
-                    <th className="py-2 pr-4">Date</th>
-                    <th className="py-2 pr-4">Mode</th>
-                    <th className="py-2 pr-4">Class &amp; Subject</th>
-                    <th className="py-2 pr-4">Marked By</th>
-                    <th className="py-2 text-right">P / A / L / LV</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
-                  {snapshot.recentSessions.map((sess) => (
-                    <tr key={sess.id}>
-                      <td className="py-2.5 pr-4 font-mono text-slate-700 dark:text-[#CBEBFA]">
-                        {sess.attendanceDate}
-                      </td>
-                      <td className="py-2.5 pr-4">
-                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                          {sess.mode === "DAILY_START" ? "Day-Start" : `Class (${sess.periodLabel})`}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
-                        {sess.className}-{sess.sectionName}{" "}
-                        <span className="font-normal text-slate-500 dark:text-[#94A3B8]">
-                          &middot; {sess.subjectName}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-4 text-slate-600 dark:text-[#B4BCE0]">
-                        {sess.markedByName}
-                      </td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-slate-800 dark:text-[#F8FAFC]">
-                        {sess.presentCount} / {sess.absentCount} / {sess.lateCount} /{" "}
-                        {sess.leaveCount}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <AttendanceRegisterPanel
+          snapshot={snapshot}
+          initialClassName={activeClassObj?.name ?? selectedClass}
+          initialSectionName={selectedSection}
+          canExport={permissions.canExport ?? true}
+        />
       )}
 
       {/* TAB 2B: MONTHLY REPORT & CSV EXPORT */}
@@ -922,6 +576,7 @@ export function AttendanceManagementWorkspace({
         <AttendanceMonthlyReportPanel
           availableClasses={snapshot.availableClasses}
           canExport={permissions.canExport ?? true}
+          snapshot={snapshot}
         />
       )}
 
@@ -972,123 +627,23 @@ export function AttendanceManagementWorkspace({
 
       {/* TAB 5: ATTENDANCE POLICY SETTINGS */}
       {activeSection === "settings" && permissions.canManageSettings && (
-        <form
-          onSubmit={(e) => handleSaveSettings(e, false)}
-          className={`${STUDENT_CARD_SURFACE} space-y-5 p-5`}
-        >
-          <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
-              School Attendance Mode &amp; Policy
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
-              Configure whether teachers mark attendance for every class/subject, only Day-Start roll call, or both.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {(
-              [
-                {
-                  id: "DAILY_START",
-                  title: "Only Day-Start Class",
-                  desc: "Single morning roll call per class & section. Syncs directly to Student 360° daily attendance.",
-                },
-                {
-                  id: "EVERY_CLASS",
-                  title: "Every Class & Subject",
-                  desc: "Period-by-period attendance for every scheduled class and assigned subject.",
-                },
-                {
-                  id: "BOTH",
-                  title: "Allow Both Modes",
-                  desc: "Class teachers take Day-Start roll call while subject teachers mark period attendance.",
-                },
-              ] as Array<{ id: AttendancePolicyMode; title: string; desc: string }>
-            ).map((opt) => {
-              const selected = policyMode === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setPolicyMode(opt.id)}
-                  className={`rounded-2xl border p-4 text-left transition ${
-                    selected
-                      ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15"
-                      : "border-slate-200 bg-white hover:border-indigo-300 dark:border-[#1E293B] dark:bg-[#070C18]"
-                  }`}
-                >
-                  <p className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">{opt.title}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-[#B4BCE0]">
-                    {opt.desc}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
-                School Timezone
-              </label>
-              <input
-                type="text"
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]">
-                Lock Window (Days)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={90}
-                value={lockAfterDays}
-                onChange={(e) => setLockAfterDays(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2.5 text-xs">
-            <label className="flex items-center gap-2 text-slate-700 dark:text-[#CBEBFA]">
-              <input
-                type="checkbox"
-                checked={requireReasonOnEdit}
-                onChange={(e) => setRequireReasonOnEdit(e.target.checked)}
-              />
-              Require correction reason when modifying already submitted attendance
-            </label>
-            <label className="flex items-center gap-2 text-slate-700 dark:text-[#CBEBFA]">
-              <input
-                type="checkbox"
-                checked={allowTeacherAllClasses}
-                onChange={(e) => setAllowTeacherAllClasses(e.target.checked)}
-              />
-              Allow teachers to mark substitute/all classes (when unchecked, teachers only mark their assigned classes &amp; subjects)
-            </label>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
-            <button
-              type="button"
-              onClick={(e) => handleSaveSettings(e, true)}
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#CBEBFA]"
-            >
-              Rotate Google Calendar Feed Token
-            </button>
-            <button
-              type="submit"
-              disabled={savingSettings}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {savingSettings ? "Saving..." : "Save Attendance Policy"}
-            </button>
-          </div>
-        </form>
+        <AttendanceSettingsPanel
+          policyMode={policyMode}
+          onChangePolicyMode={setPolicyMode}
+          timezone={timezone}
+          onChangeTimezone={setTimezone}
+          lockAfterDays={lockAfterDays}
+          onChangeLockAfterDays={setLockAfterDays}
+          requireReasonOnEdit={requireReasonOnEdit}
+          onChangeRequireReasonOnEdit={setRequireReasonOnEdit}
+          allowTeacherAllClasses={allowTeacherAllClasses}
+          onChangeAllowTeacherAllClasses={setAllowTeacherAllClasses}
+          extendedPolicy={snapshot.extendedPolicy}
+          savingSettings={savingSettings}
+          onSubmit={(e, ext) => handleSaveSettings(e, false, ext)}
+          onRotateToken={(e) => handleSaveSettings(e, true)}
+          onViewAuditLog={() => switchSection("corrections")}
+        />
       )}
     </div>
   );

@@ -19,6 +19,7 @@ import {
   type UpdateAttendanceSettingInput,
 } from "@/modules/attendance/schemas";
 import { attendanceRepository } from "./attendance-repository";
+import { attendanceExtendedRepository } from "./attendance-extended-repository";
 import { academicStructureStore } from "./academic-structure-store";
 import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 
@@ -59,7 +60,7 @@ export const attendanceService = {
       "attendance:read",
     );
 
-    const [snapshot, structure] = await Promise.all([
+    const [snapshot, structure, extendedPolicy] = await Promise.all([
       attendanceRepository.getSnapshot({
         schoolId: actor.schoolId,
         actorUserId: actor.userId,
@@ -72,7 +73,21 @@ export const attendanceService = {
         asPlatformAdmin: isPlatformRole(actor.role),
       }),
       academicStructureStore.getState(actor.schoolId),
+      attendanceExtendedRepository.getExtendedPolicy(actor.schoolId),
     ]);
+
+    const sessionIds = Array.from(
+      new Set([
+        ...snapshot.sessionsOnDate.map((s) => s.id),
+        ...snapshot.recentSessions.map((s) => s.id),
+      ]),
+    );
+    const sessionNotes = await attendanceExtendedRepository.getSessionNotesMap(
+      actor.schoolId,
+      sessionIds,
+    );
+    snapshot.extendedPolicy = extendedPolicy;
+    snapshot.sessionNotes = sessionNotes;
 
     snapshot.calendarEvents = snapshot.calendarEvents
       .map((ev) => {
@@ -114,7 +129,7 @@ export const attendanceService = {
   async saveSession(
     actor: AttendanceActorContext,
     input: SaveAttendanceSessionInput,
-  ): Promise<{ session: AttendanceSessionRecord; correctionsLogged: number }> {
+  ): Promise<{ session: AttendanceSessionRecord; correctionsLogged: number; note?: string | null }> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "attendance:write",
@@ -130,6 +145,16 @@ export const attendanceService = {
       input,
       asPlatformAdmin: isPlatformRole(actor.role),
     });
+
+    const note =
+      input.notes !== undefined
+        ? await attendanceExtendedRepository.upsertSessionNote({
+            schoolId: actor.schoolId,
+            sessionId: result.session.id,
+            notes: input.notes,
+            updatedById: actor.userId,
+          })
+        : undefined;
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -153,13 +178,13 @@ export const attendanceService = {
       },
     });
 
-    return result;
+    return note !== undefined ? { ...result, note } : result;
   },
 
   async updateSettings(
     actor: AttendanceActorContext,
     input: UpdateAttendanceSettingInput,
-  ): Promise<AttendanceSettingRecord> {
+  ): Promise<AttendanceSettingRecord & { extendedPolicy?: Awaited<ReturnType<typeof attendanceExtendedRepository.getExtendedPolicy>> }> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "attendance:settings",
@@ -168,6 +193,14 @@ export const attendanceService = {
     const setting = await attendanceRepository.updateSettings(actor.schoolId, input, {
       asPlatformAdmin: isPlatformRole(actor.role),
     });
+
+    const extendedPolicy = input.extendedPolicy
+      ? await attendanceExtendedRepository.upsertExtendedPolicy({
+          schoolId: actor.schoolId,
+          settingId: setting.id,
+          policy: input.extendedPolicy,
+        })
+      : undefined;
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -184,7 +217,7 @@ export const attendanceService = {
       },
     });
 
-    return setting;
+    return extendedPolicy ? { ...setting, extendedPolicy } : setting;
   },
 
   async createCalendarEvent(

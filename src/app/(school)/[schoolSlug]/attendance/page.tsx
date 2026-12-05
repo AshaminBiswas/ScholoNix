@@ -21,7 +21,7 @@ export default async function SchoolAttendancePage({
   ]);
   return renderSchoolAttendanceWorkspacePage({
     schoolSlug,
-    section: "mark",
+    section: query?.className ? "mark" : "dashboard",
     initialDate: query?.date,
     initialClassName: query?.className,
     initialSectionName: query?.sectionName,

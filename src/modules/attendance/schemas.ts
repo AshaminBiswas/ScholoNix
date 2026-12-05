@@ -54,6 +54,7 @@ export const saveAttendanceSessionSchema = z.object({
   periodLabel: z.string().trim().min(1).max(30).default("DAY"),
   overrideHoliday: z.boolean().default(false),
   correctionReason: OPT_TEXT(400),
+  notes: OPT_TEXT(250),
   entries: z
     .array(
       z.object({
@@ -66,6 +67,71 @@ export const saveAttendanceSessionSchema = z.object({
     .max(300),
 });
 
+export const attendanceRolePermissionSchema = z.object({
+  role: CLEAN_TEXT(60),
+  canMark: z.boolean(),
+  canEdit: z.boolean(),
+  canApprove: z.boolean(),
+  canViewReports: z.boolean(),
+});
+
+export const attendanceExtendedPolicySchema = z.object({
+  attendanceMethod: CLEAN_TEXT(60).default("manual"),
+  workingDays: z.array(CLEAN_TEXT(10)).min(1).max(7).default(["Mon", "Tue", "Wed", "Thu", "Fri"]),
+  workingDaysInMonth: z.number().int().min(1).max(31).default(22),
+  excludeHolidays: z.boolean().default(true),
+  excludeNonWorkingDays: z.boolean().default(true),
+  lateThresholdMinutes: z.number().int().min(0).max(180).default(10),
+  earlyDepartureMinutes: z.number().int().min(0).max(180).default(10),
+  absentAfterMinutes: z.number().int().min(0).max(240).default(30),
+  minimumAttendancePct: z.number().int().min(0).max(100).default(75),
+  parentVisibility: z
+    .object({
+      showToParents: z.boolean().default(true),
+      showDaily: z.boolean().default(true),
+      showPercentage: z.boolean().default(true),
+      showLateLeave: z.boolean().default(true),
+      onlyPublished: z.boolean().default(true),
+    })
+    .default({
+      showToParents: true,
+      showDaily: true,
+      showPercentage: true,
+      showLateLeave: true,
+      onlyPublished: true,
+    }),
+  notifications: z
+    .object({
+      dailySummary: z.boolean().default(true),
+      onAbsence: z.boolean().default(true),
+      onLate: z.boolean().default(true),
+      onLeaveApproval: z.boolean().default(true),
+      monthlyReport: z.boolean().default(true),
+    })
+    .default({
+      dailySummary: true,
+      onAbsence: true,
+      onLate: true,
+      onLeaveApproval: true,
+      monthlyReport: true,
+    }),
+  integrations: z
+    .object({
+      timetable: z.boolean().default(true),
+      calendar: z.boolean().default(true),
+      examinations: z.boolean().default(true),
+      reports: z.boolean().default(true),
+    })
+    .default({
+      timetable: true,
+      calendar: true,
+      examinations: true,
+      reports: true,
+    }),
+  auditEnabled: z.boolean().default(true),
+  rolePermissions: z.array(attendanceRolePermissionSchema).max(20).default([]),
+});
+
 export const updateAttendanceSettingSchema = z.object({
   attendanceMode: z.enum(["DAILY_START", "EVERY_CLASS", "BOTH"]),
   schoolTimezone: CLEAN_TEXT(60).default("Asia/Kolkata"),
@@ -73,6 +139,7 @@ export const updateAttendanceSettingSchema = z.object({
   allowTeacherAllClasses: z.boolean().default(false),
   lockAfterDays: z.number().int().min(0).max(90).default(7),
   rotateCalendarToken: z.boolean().optional(),
+  extendedPolicy: attendanceExtendedPolicySchema.optional(),
 });
 
 export const createCalendarEventSchema = z.object({

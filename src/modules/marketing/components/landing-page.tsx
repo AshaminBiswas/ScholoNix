@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import {
   GraduationCap,
   Check,
@@ -330,7 +329,6 @@ export function LandingPage({
 
           {/* Right Action CTAs & Mobile Hamburger */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <LocaleSwitcher />
             <ThemeToggle />
             <Link
               href="/register?step=1"
