@@ -1,13 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { resolveHostSurface } from "@/lib/routing/host-surface";
+import {
+  isPotentialCustomDomain,
+  resolveCustomDomainSlugEdge,
+} from "@/lib/routing/custom-domain-lookup";
 
 /**
- * Edge-compatible request boundary middleware.
+ * Edge-compatible request boundary & host-surface router middleware.
  *
  * Architectural rules:
  * - Never import Prisma, Node-only libraries, or src/server/database here.
- * - Middleware provides lightweight request correlation only; authoritative
- *   authentication, tenant membership resolution, and RBAC enforcement MUST
- *   happen inside server-side services and route handlers.
+ * - Separates public marketing (`scholonix.com`), tenant portals (`*.scholonix.com`),
+ *   and company super admin (`admin.scholonix.com`).
+ * - Authoritative authentication, tenant membership resolution, and RBAC enforcement
+ *   still happen inside server-side services and route handlers.
  */
 export async function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
@@ -16,13 +22,63 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set("x-request-id", crypto.randomUUID());
   }
 
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
+  const rawHost =
+    request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const rootDomain =
+    process.env.NEXT_PUBLIC_ROOT_DOMAIN || process.env.ROOT_DOMAIN;
+
+  let customDomainSlug: string | null = null;
+  if (isPotentialCustomDomain(rawHost, rootDomain)) {
+    customDomainSlug = await resolveCustomDomainSlugEdge(rawHost);
+  }
+
+  const resolved = resolveHostSurface({
+    rawHost,
+    pathname: request.nextUrl.pathname,
+    rootDomain,
+    appUrl: process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL,
+    adminUrl: process.env.ADMIN_URL,
+    apiUrl: process.env.API_URL,
+    strictSurfaceIsolation: process.env.STRICT_SURFACE_ISOLATION === "true",
+    customDomainSlug,
   });
 
+  if (resolved.blockReason) {
+    return new NextResponse(resolved.blockReason, {
+      status: 404,
+      headers: {
+        "x-request-id": requestHeaders.get("x-request-id")!,
+        "x-scholonix-surface": resolved.surface,
+      },
+    });
+  }
+
+  requestHeaders.set("x-scholonix-surface", resolved.surface);
+  if (resolved.schoolSlug) {
+    requestHeaders.set("x-scholonix-tenant-slug", resolved.schoolSlug);
+  }
+  if (customDomainSlug) {
+    requestHeaders.set("x-scholonix-custom-domain", rawHost || "");
+  }
+
+  let response: NextResponse;
+  if (resolved.rewritePath) {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = resolved.rewritePath;
+    response = NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    });
+  } else {
+    response = NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
   response.headers.set("x-request-id", requestHeaders.get("x-request-id")!);
+  response.headers.set("x-scholonix-surface", resolved.surface);
+  if (resolved.schoolSlug) {
+    response.headers.set("x-scholonix-tenant-slug", resolved.schoolSlug);
+  }
 
   return response;
 }

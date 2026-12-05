@@ -2,7 +2,7 @@ import "server-only";
 import { createImageKitStorageAdapter, getImageKitConfig } from "./imagekit-adapter";
 import { createLocalStorageAdapter } from "./local-adapter";
 import { createMemoryStorageAdapter } from "./memory-adapter";
-import { createR2StorageAdapter } from "./r2-adapter";
+import { createR2StorageAdapter, getR2StorageConfig } from "./r2-adapter";
 import type { ObjectStorageAdapter, StorageProviderName } from "./types";
 
 /**
@@ -22,6 +22,9 @@ export function resolveStorageProviderName(): StorageProviderName {
 
   if (getImageKitConfig()) {
     return "imagekit";
+  }
+  if (getR2StorageConfig()) {
+    return "r2";
   }
   return "local";
 }
@@ -43,4 +46,5 @@ export function getObjectStorageAdapter(): ObjectStorageAdapter {
 }
 
 export { createImageKitStorageAdapter, getImageKitConfig } from "./imagekit-adapter";
+export { createR2StorageAdapter, getR2StorageConfig, generateR2PresignedUrl } from "./r2-adapter";
 export type * from "./types";

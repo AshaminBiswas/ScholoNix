@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
+import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import {
   BookOpen,
   Users,
@@ -381,6 +382,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           <BrandLogo className="h-8 sm:h-9" />
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <LocaleSwitcher />
             <ThemeToggle />
             <Link href="/register?step=1">
               <Button

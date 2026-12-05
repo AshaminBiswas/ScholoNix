@@ -120,11 +120,18 @@ export const sessionService = {
   },
 
   /**
-   * Retrieves and verifies the session from the incoming NextRequest.
+   * Retrieves and verifies the session from the incoming NextRequest
+   * (supports HTTP-only web cookies and mobile Authorization Bearer tokens).
    */
   async getSessionFromRequest(req: NextRequest): Promise<SessionContext | null> {
     const cookieName = getSessionCookieName();
-    const token = req.cookies.get(cookieName)?.value;
+    const cookieToken = req.cookies.get(cookieName)?.value;
+    const authHeader = req.headers.get("authorization");
+    const bearerToken =
+      authHeader && authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : null;
+    const token = cookieToken || bearerToken;
     if (!token) return null;
 
     return this.verifyToken(token);

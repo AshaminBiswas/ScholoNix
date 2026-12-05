@@ -23,6 +23,7 @@ const eslintConfig = [
       "prisma/migrations/**",
       "next-env.d.ts",
       "scripts/**",
+      "apps/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),

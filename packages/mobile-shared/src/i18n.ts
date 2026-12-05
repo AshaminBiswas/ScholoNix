@@ -1,0 +1,81 @@
+import type { MobileLocale } from "./types";
+
+const MOBILE_MESSAGES: Record<MobileLocale, Record<string, string>> = {
+  en: {
+    "app.campusTitle": "ScholoNix Campus",
+    "app.driverTitle": "ScholoNix Driver",
+    "auth.signIn": "Sign In to School",
+    "auth.schoolSlug": "School Code / Slug",
+    "auth.identifier": "Email, Mobile, or Login ID",
+    "auth.password": "Password",
+    "tabs.home": "Home",
+    "tabs.attendance": "Attendance",
+    "tabs.fees": "Fees",
+    "tabs.bus": "Live Bus",
+    "tabs.notices": "Notices",
+    "tabs.marks": "Marks",
+    "tabs.timetable": "Timetable",
+    "tabs.homework": "Homework",
+    "tabs.results": "Results",
+    "tabs.chat": "Chat",
+    "driver.route": "Route",
+    "driver.passengers": "Pickup / Drop",
+    "driver.trip": "Live GPS",
+    "driver.sos": "Emergency SOS",
+    "entitlement.locked": "Not enabled on your school's current plan",
+  },
+  hi: {
+    "app.campusTitle": "ScholoNix कैंपस",
+    "app.driverTitle": "ScholoNix ड्राइवर",
+    "auth.signIn": "स्कूल में साइन इन करें",
+    "auth.schoolSlug": "स्कूल कोड / स्लग",
+    "auth.identifier": "ईमेल, मोबाइल या लॉगिन आईडी",
+    "auth.password": "पासवर्ड",
+    "tabs.home": "होम",
+    "tabs.attendance": "उपस्थिति",
+    "tabs.fees": "शुल्क",
+    "tabs.bus": "लाइव बस",
+    "tabs.notices": "सूचनाएं",
+    "tabs.marks": "अंक",
+    "tabs.timetable": "समय सारणी",
+    "tabs.homework": "गृहकार्य",
+    "tabs.results": "परिणाम",
+    "tabs.chat": "चैट",
+    "driver.route": "रूट",
+    "driver.passengers": "पिकअप / ड्रॉप",
+    "driver.trip": "लाइव जीपीएस",
+    "driver.sos": "आपातकालीन SOS",
+    "entitlement.locked": "आपके स्कूल प्लान में सक्रिय नहीं है",
+  },
+  ar: {
+    "app.campusTitle": "بوابة ScholoNix",
+    "app.driverTitle": "سائق ScholoNix",
+    "auth.signIn": "تسجيل الدخول للمدرسة",
+    "auth.schoolSlug": "رمز المدرسة",
+    "auth.identifier": "البريد أو الجوال أو المعرف",
+    "auth.password": "كلمة المرور",
+    "tabs.home": "الرئيسية",
+    "tabs.attendance": "الحضور",
+    "tabs.fees": "الرسوم",
+    "tabs.bus": "الحافلة المباشرة",
+    "tabs.notices": "الإشعارات",
+    "tabs.marks": "الدرجات",
+    "tabs.timetable": "الجدول",
+    "tabs.homework": "الواجبات",
+    "tabs.results": "النتائج",
+    "tabs.chat": "المحادثة",
+    "driver.route": "المسار",
+    "driver.passengers": "الصعود والنزول",
+    "driver.trip": "تتبع مباشر",
+    "driver.sos": "طوارئ SOS",
+    "entitlement.locked": "غير مفعل في خطة المدرسة الحالية",
+  },
+};
+
+export function isMobileRtl(locale: MobileLocale): boolean {
+  return locale === "ar";
+}
+
+export function tMobile(locale: MobileLocale, key: string): string {
+  return MOBILE_MESSAGES[locale]?.[key] ?? MOBILE_MESSAGES.en[key] ?? key;
+}

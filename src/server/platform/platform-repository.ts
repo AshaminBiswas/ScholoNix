@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
-import { checkRedisHealth } from "@/server/integrations/redis";
+import { checkRedisHealth, tenantCache } from "@/server/integrations/redis";
 import { admissionsRepository } from "@/server/school/admissions-repository";
 import { getRecentInMemoryAuditEntries } from "@/server/security/audit-logger";
 import {
@@ -959,6 +959,7 @@ export const platformRepository = {
         return mapSchoolItem(updated);
       }).then(async (item) => {
         await platformCache.invalidateSchool(schoolId);
+        await tenantCache.del(schoolId, "entitlements:snapshot:v1");
         return item;
       });
     }
@@ -1011,6 +1012,7 @@ export const platformRepository = {
 
     authRepository.commitPlatformAuthStore();
     await platformCache.invalidateSchool(schoolId);
+    await tenantCache.del(schoolId, "entitlements:snapshot:v1");
     return mapSchoolItem(s);
   },
 

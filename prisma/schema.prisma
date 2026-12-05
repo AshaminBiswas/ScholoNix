@@ -39,6 +39,8 @@ enum SaaSSubscriptionStatus {
   TRIALING
   ACTIVE
   PAST_DUE
+  GRACE_PERIOD
+  SUSPENDED
   CANCELED
 }
 
@@ -112,6 +114,7 @@ model School {
   onboardingStep     Int                    @default(1) @map("onboarding_step")
   onboardingDone     Boolean                @default(false) @map("onboarding_done")
   trialEndsAt        DateTime?              @map("trial_ends_at") @db.Timestamptz(6)
+  gracePeriodEndsAt  DateTime?              @map("grace_period_ends_at") @db.Timestamptz(6)
   parentSchoolId     String?                @map("parent_school_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -208,6 +211,12 @@ model School {
   managedEventVenues            SchoolEventVenue[]
   managedEventExpenses          SchoolEventExpense[]
   managedEventSetting           SchoolEventSetting?
+  busTrips                      BusTrip[]
+  tripCheckpoints               TripCheckpoint[]
+  gpsBreadcrumbs                GpsBreadcrumb[]
+  schoolAddons                  SchoolAddon[]
+  usageCounters                 TenantUsageCounter[]
+  billingWebhookEvents          BillingWebhookEvent[]
 
   @@index([status])
   @@index([plan])
@@ -847,6 +856,7 @@ model Student {
   teacherLinks           TeacherStudentLink[]
   teacherGuardianLinks   TeacherGuardianLink[]
   eventParticipations    SchoolEventParticipant[]
+  tripCheckpoints        TripCheckpoint[]
 
   @@unique([schoolId, admissionNumber])
   @@index([schoolId, status, currentGrade, currentSection])
@@ -2924,4 +2934,156 @@ model SchoolEventSetting {
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("school_event_settings")
+}
+
+model BusTrip {
+  id           String    @id @default(uuid()) @db.Uuid
+  schoolId     String    @map("school_id") @db.Uuid
+  routeId      String    @map("route_id") @db.VarChar(80)
+  routeName    String    @map("route_name") @db.VarChar(160)
+  vehicleId    String    @map("vehicle_id") @db.VarChar(80)
+  vehicleCode  String?   @map("vehicle_code") @db.VarChar(40)
+  driverUserId String?   @map("driver_user_id") @db.Uuid
+  driverName   String?   @map("driver_name") @db.VarChar(150)
+  tripMode     String    @default("PICKUP") @map("trip_mode") @db.VarChar(20) // PICKUP | DROP
+  status       String    @default("IN_PROGRESS") @db.VarChar(20) // IN_PROGRESS | COMPLETED | SOS_ALERT
+  lastLat      Float?    @map("last_lat")
+  lastLng      Float?    @map("last_lng")
+  lastSpeedKmh Float?    @map("last_speed_kmh")
+  lastHeading  Float?    @map("last_heading")
+  lastPingAt   DateTime? @map("last_ping_at") @db.Timestamptz(6)
+  sosReason    String?   @map("sos_reason") @db.VarChar(400)
+  startedAt    DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school      School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  checkpoints TripCheckpoint[]
+  breadcrumbs GpsBreadcrumb[]
+
+  @@index([schoolId, status])
+  @@index([schoolId, routeId, startedAt])
+  @@map("bus_trips")
+}
+
+model TripCheckpoint {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  tripId      String   @map("trip_id") @db.Uuid
+  studentId   String?  @map("student_id") @db.Uuid
+  studentName String   @map("student_name") @db.VarChar(160)
+  stopName    String   @map("stop_name") @db.VarChar(160)
+  action      String   @db.VarChar(20) // BOARDED | DROPPED | ABSENT
+  recordedAt  DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  notes       String?  @db.VarChar(255)
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  trip    BusTrip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  student Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, tripId, recordedAt])
+  @@index([schoolId, studentId])
+  @@map("trip_checkpoints")
+}
+
+model GpsBreadcrumb {
+  id         String   @id @default(uuid()) @db.Uuid
+  schoolId   String   @map("school_id") @db.Uuid
+  tripId     String   @map("trip_id") @db.Uuid
+  lat        Float
+  lng        Float
+  speedKmh   Float?   @map("speed_kmh")
+  heading    Float?
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  trip   BusTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, tripId, recordedAt])
+  @@map("gps_breadcrumbs")
+}
+
+model Addon {
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(60)
+  name              String   @db.VarChar(120)
+  description       String?  @db.Text
+  addonType         String   @map("addon_type") @db.VarChar(30) // QUOTA | FEATURE
+  targetKey         String   @map("target_key") @db.VarChar(60)
+  quotaDelta        Int      @default(0) @map("quota_delta")
+  monthlyPricePaise Int      @default(0) @map("monthly_price_paise")
+  annualPricePaise  Int      @default(0) @map("annual_price_paise")
+  currency          String   @default("INR") @db.VarChar(10)
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  schoolAddons SchoolAddon[]
+
+  @@index([isActive, addonType])
+  @@map("addons")
+}
+
+model SchoolAddon {
+  id          String    @id @default(uuid()) @db.Uuid
+  schoolId    String    @map("school_id") @db.Uuid
+  addonId     String    @map("addon_id") @db.Uuid
+  quantity    Int       @default(1)
+  status      String    @default("ACTIVE") @db.VarChar(30) // ACTIVE | CANCELLED | EXPIRED
+  activatedAt DateTime  @default(now()) @map("activated_at") @db.Timestamptz(6)
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(6)
+  invoiceId   String?   @map("invoice_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  addon  Addon  @relation(fields: [addonId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, addonId])
+  @@index([schoolId, status])
+  @@map("school_addons")
+}
+
+model TenantUsageCounter {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  metricKey    String   @map("metric_key") @db.VarChar(60)
+  periodKey    String   @default("LIFETIME") @map("period_key") @db.VarChar(24)
+  currentValue Int      @default(0) @map("current_value")
+  softLimit    Int?     @map("soft_limit")
+  hardLimit    Int?     @map("hard_limit")
+  lastSyncedAt DateTime @default(now()) @map("last_synced_at") @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, metricKey, periodKey])
+  @@index([schoolId, metricKey])
+  @@map("tenant_usage_counters")
+}
+
+model BillingWebhookEvent {
+  id               String   @id @default(uuid()) @db.Uuid
+  provider         String   @db.VarChar(30) // RAZORPAY | STRIPE
+  providerEventId  String   @map("provider_event_id") @db.VarChar(160)
+  eventType        String   @map("event_type") @db.VarChar(120)
+  schoolId         String?  @map("school_id") @db.Uuid
+  invoiceId        String?  @map("invoice_id") @db.Uuid
+  signatureValid   Boolean  @default(false) @map("signature_valid")
+  processingStatus String   @default("PROCESSED") @map("processing_status") @db.VarChar(30)
+  amountPaise      Int?     @map("amount_paise")
+  currency         String?  @db.VarChar(10)
+  payloadJson      Json?    @map("payload_json") @db.JsonB
+  errorMessage     String?  @map("error_message") @db.Text
+  processedAt      DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId])
+  @@index([schoolId, processedAt])
+  @@map("billing_webhook_events")
 }

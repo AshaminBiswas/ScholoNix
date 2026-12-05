@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 export { buildSchoolRoute };
 import {
@@ -763,6 +764,8 @@ export function SchoolWorkspaceShell({
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
+
+            <LocaleSwitcher />
 
             <ThemeToggle />
 

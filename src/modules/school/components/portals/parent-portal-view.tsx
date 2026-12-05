@@ -26,6 +26,7 @@ import {
   PortalStudyResourcesCard,
   PortalTransportCard,
 } from "./portal-core-widgets";
+import { ParentLiveBusMap } from "@/modules/transport/components/parent-live-bus-map";
 
 const CARD =
   "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
@@ -293,6 +294,14 @@ export function ParentPortalView({
             <PortalLibraryBooksCard books={data.libraryBooks ?? []} />
 
             <PortalTransportCard transport={data.transportAssignment} />
+
+            {data.transportAssignment && (
+              <ParentLiveBusMap
+                routeName={data.transportAssignment.routeName}
+                stopName={data.transportAssignment.stopName}
+                studentName={child.studentName}
+              />
+            )}
 
             <section className={`${CARD} lg:col-span-2`}>
               <div className="flex flex-wrap items-center justify-between gap-2">

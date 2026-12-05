@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { ConsoleCleaner } from "@/components/ui/console-cleaner";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/components/theme/theme-config";
+import { LocaleProvider, LOCALE_INIT_SCRIPT } from "@/components/i18n/locale-provider";
 import { AppImageKitProvider } from "@/components/media/imagekit-provider";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <head>
         <meta name="color-scheme" content="light" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen font-sans antialiased bg-[var(--bg-main)] text-[var(--text-body)] transition-colors duration-200">
         <script
@@ -69,7 +71,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
         <ConsoleCleaner />
         <ThemeProvider>
-          <AppImageKitProvider>{children}</AppImageKitProvider>
+          <LocaleProvider>
+            <AppImageKitProvider>{children}</AppImageKitProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

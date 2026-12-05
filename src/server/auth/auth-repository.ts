@@ -98,6 +98,7 @@ export interface SchoolRecord {
   onboardingStep?: number;
   onboardingDone?: boolean;
   trialEndsAt?: Date | string | null;
+  gracePeriodEndsAt?: Date | string | null;
   registrationDocuments?: SchoolRegistrationDocumentRecord[];
   createdAt: Date;
   updatedAt?: Date | null;
@@ -1927,6 +1928,91 @@ export const authRepository = {
 
     const existing = storeMemory.schools[schoolId];
     if (!existing) {
+      storeMemory = loadStore();
+    }
+    const target = storeMemory.schools[schoolId];
+    if (!target) return null;
+    const updated: SchoolRecord = {
+      ...target,
+      ...patch,
+      updatedAt: new Date(),
+    };
+    storeMemory.schools[schoolId] = updated;
+    for (const u of Object.values(storeMemory.users)) {
+      if (u.schoolId === schoolId) {
+        u.school = updated;
+      }
+    }
+    saveStore(storeMemory);
+    return updated;
+  },
+
+  async listSchoolsForLifecycle(): Promise<SchoolRecord[]> {
+    if (await isPrismaWorking()) {
+      try {
+        const rows = await runPrismaOp("listSchoolsForLifecycle", () =>
+          (db as any).school.findMany({
+            orderBy: { createdAt: "asc" },
+          }),
+        );
+        return rows as unknown as SchoolRecord[];
+      } catch {
+        // Fall through to memory store
+      }
+    }
+    if (Object.keys(storeMemory.schools).length === 0) {
+      storeMemory = loadStore();
+    }
+    return Object.values(storeMemory.schools);
+  },
+
+  async updateSchoolLifecycle(
+    schoolId: string,
+    patch: {
+      status?: string;
+      subscriptionStatus?: string;
+      gracePeriodEndsAt?: Date | string | null;
+      trialEndsAt?: Date | string | null;
+      suspendedReason?: string | null;
+    },
+  ): Promise<SchoolRecord | null> {
+    if (await isPrismaWorking()) {
+      try {
+        const updatedRow = await runPrismaOp("updateSchoolLifecycle", () =>
+          (db as any).school.update({
+            where: { id: schoolId },
+            data: {
+              ...(patch.status !== undefined ? { status: patch.status } : {}),
+              ...(patch.subscriptionStatus !== undefined
+                ? { subscriptionStatus: patch.subscriptionStatus }
+                : {}),
+              ...(patch.gracePeriodEndsAt !== undefined
+                ? {
+                    gracePeriodEndsAt: patch.gracePeriodEndsAt
+                      ? new Date(patch.gracePeriodEndsAt)
+                      : null,
+                  }
+                : {}),
+              ...(patch.trialEndsAt !== undefined
+                ? {
+                    trialEndsAt: patch.trialEndsAt ? new Date(patch.trialEndsAt) : null,
+                  }
+                : {}),
+              ...(patch.suspendedReason !== undefined
+                ? { suspendedReason: patch.suspendedReason }
+                : {}),
+            },
+          }),
+        );
+        const merged = updatedRow as unknown as SchoolRecord;
+        storeMemory.schools[schoolId] = merged;
+        return merged;
+      } catch {
+        // Fall through to memory store
+      }
+    }
+
+    if (!storeMemory.schools[schoolId]) {
       storeMemory = loadStore();
     }
     const target = storeMemory.schools[schoolId];

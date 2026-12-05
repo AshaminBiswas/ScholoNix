@@ -38,6 +38,7 @@ export type FeatureModuleKey =
   | "portalTeacher"
   | "portalParent"
   | "portalStudent"
+  | "transportLiveGps"
   | "multiBranch"
   | "apiAccess";
 
@@ -228,6 +229,14 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     isCore: false,
     sortOrder: 20,
   },
+  {
+    key: "transportLiveGps",
+    name: "Live Bus GPS & Parent Tracking",
+    category: "OPERATIONS",
+    description: "Real-time driver GPS streaming, Redis Geo tracking, pickup/drop checkpoints, SOS alerts, and live parent bus map.",
+    isCore: false,
+    sortOrder: 21,
+  },
   // ENTERPRISE
   {
     key: "multiBranch",
@@ -343,6 +352,7 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "portalTeacher",
       "portalParent",
       "portalStudent",
+      "transportLiveGps",
     ]),
   },
   ENTERPRISE: {

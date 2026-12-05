@@ -27,6 +27,7 @@ export interface ResolveApiTenantOptions {
   requiredModule?: FeatureModuleKey;
   requiredPermission?: Permission;
   allowedPortals?: SchoolPortalId[];
+  allowWhenSuspended?: boolean;
 }
 
 function inferRateLimitPolicy(
@@ -124,21 +125,39 @@ export async function resolveApiTenantActor(
       };
     }
 
-    if (
+    const subUpper = (school.subscriptionStatus || "").trim().toUpperCase();
+    const isSuspended =
       school.status === "SUSPENDED" ||
-      school.status === "INACTIVE"
-    ) {
-      return {
-        response: NextResponse.json(
-          {
-            error: {
-              code: "SCHOOL_SUSPENDED",
-              message: "School workspace is currently suspended or inactive.",
+      school.status === "INACTIVE" ||
+      subUpper === "SUSPENDED" ||
+      subUpper === "CANCELLED" ||
+      subUpper === "CANCELED";
+
+    if (isSuspended) {
+      const isExportRead =
+        (req.method === "GET" || req.method === "HEAD") &&
+        (url.pathname.endsWith("/export") || url.pathname.includes("/export/"));
+      const isBillingOrEntitlementBypass =
+        options?.allowWhenSuspended === true ||
+        url.pathname === "/api/school/billing" ||
+        url.pathname === "/api/school/entitlements";
+
+      if (!isExportRead && !isBillingOrEntitlementBypass) {
+        return {
+          response: NextResponse.json(
+            {
+              error: {
+                code: "SCHOOL_SUSPENDED",
+                exportAllowed: true,
+                billingPath: "/api/school/billing",
+                message:
+                  "School workspace is currently suspended. Read-only data exports and subscription invoice settlement remain available.",
+              },
             },
-          },
-          { status: 403 },
-        ),
-      };
+            { status: 403 },
+          ),
+        };
+      }
     }
 
     // Layer 3: Role Permission & Portal Scope

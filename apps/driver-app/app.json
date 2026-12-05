@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "ScholoNix Driver",
+    "slug": "scholonix-driver",
+    "version": "1.0.0",
+    "scheme": "scholonix-driver",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.scholonix.driver",
+      "infoPlist": {
+        "UIBackgroundModes": ["location"],
+        "NSLocationWhenInUseUsageDescription": "Used to share live school bus route progress during active trips.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Used to continue broadcasting live bus GPS coordinates while driving."
+      }
+    },
+    "android": {
+      "package": "com.scholonix.driver",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-location"
+    ]
+  }
+}

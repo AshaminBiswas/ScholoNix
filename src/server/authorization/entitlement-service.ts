@@ -2,6 +2,7 @@ import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository, type SchoolRecord } from "@/server/auth/auth-repository";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
+import { billingLifecycleRepository } from "@/server/platform/billing-lifecycle-repository";
 import {
   FEATURE_MODULE_DEFINITIONS,
   resolveEffectiveTenantEntitlements,
@@ -15,6 +16,67 @@ import {
   TenantNotFoundError,
 } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import { tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
+
+const ENTITLEMENT_CACHE_KEY = "entitlements:snapshot:v1";
+const ENTITLEMENT_CACHE_TTL_SECONDS = 300;
+
+export type SubscriptionLifecycleState =
+  | "TRIALING"
+  | "ACTIVE"
+  | "GRACE_PERIOD"
+  | "PAST_DUE"
+  | "SUSPENDED"
+  | "CANCELLED";
+
+export interface SubscriptionLifecycleSummary {
+  state: SubscriptionLifecycleState;
+  isOperationalAllowed: boolean;
+  isExportAllowed: boolean;
+  isGracePeriod: boolean;
+  isSuspended: boolean;
+  trialEndsAt: string | null;
+  gracePeriodEndsAt: string | null;
+}
+
+export function resolveSubscriptionLifecycle(
+  school: Pick<
+    SchoolRecord,
+    "status" | "subscriptionStatus" | "trialEndsAt" | "gracePeriodEndsAt"
+  >,
+): SubscriptionLifecycleSummary {
+  const rawSub = (school.subscriptionStatus || "").trim().toUpperCase();
+  const rawStatus = (school.status || "").trim().toUpperCase();
+  const trialIso = school.trialEndsAt
+    ? new Date(school.trialEndsAt).toISOString()
+    : null;
+  const graceIso = school.gracePeriodEndsAt
+    ? new Date(school.gracePeriodEndsAt).toISOString()
+    : null;
+
+  let state: SubscriptionLifecycleState = "ACTIVE";
+  if (rawStatus === "SUSPENDED" || rawSub === "SUSPENDED") {
+    state = "SUSPENDED";
+  } else if (rawSub === "CANCELLED" || rawSub === "CANCELED" || rawStatus === "INACTIVE") {
+    state = "CANCELLED";
+  } else if (rawSub === "GRACE_PERIOD") {
+    state = "GRACE_PERIOD";
+  } else if (rawSub === "PAST_DUE") {
+    state = "PAST_DUE";
+  } else if (rawSub === "TRIALING" || rawSub === "TRIAL") {
+    state = "TRIALING";
+  }
+
+  return {
+    state,
+    isOperationalAllowed: state !== "SUSPENDED" && state !== "CANCELLED",
+    isExportAllowed: true,
+    isGracePeriod: state === "GRACE_PERIOD",
+    isSuspended: state === "SUSPENDED" || state === "CANCELLED",
+    trialEndsAt: trialIso,
+    gracePeriodEndsAt: graceIso,
+  };
+}
 
 async function loadSchoolEntitlementRowsFromDb(schoolId: string): Promise<
   Array<{
@@ -70,6 +132,14 @@ export const entitlementService = {
       throw new TenantNotFoundError("School tenant not found");
     }
 
+    const cached = await tenantCache.get<EffectiveTenantEntitlements>(
+      school.id,
+      ENTITLEMENT_CACHE_KEY,
+    );
+    if (cached && cached.modules && cached.limits) {
+      return cached;
+    }
+
     const plans = await platformPlansService.listPlans({ includeInactive: true });
     const cleanPlanCode = (school.planCode || "").trim().toLowerCase();
     const matchedPlan =
@@ -79,7 +149,7 @@ export const entitlementService = {
 
     const entitlementRows = await loadSchoolEntitlementRowsFromDb(school.id);
 
-    return resolveEffectiveTenantEntitlements({
+    const resolved = resolveEffectiveTenantEntitlements({
       planTier: school.plan || matchedPlan?.basePlanTier || "ESSENTIAL",
       planCode: school.planCode || matchedPlan?.code,
       planName: matchedPlan?.name,
@@ -105,6 +175,45 @@ export const entitlementService = {
       schoolFeatureOverrides: school.featureOverrides ?? null,
       schoolEntitlementRows: entitlementRows,
     });
+
+    // Merge active SchoolAddons (FEATURE unlocks + QUOTA capacity deltas)
+    const activeAddons = await billingLifecycleRepository
+      .listSchoolAddons(school.id)
+      .catch(() => []);
+    const nowMs = Date.now();
+    for (const addon of activeAddons) {
+      if (addon.status !== "ACTIVE") continue;
+      if (addon.expiresAt && new Date(addon.expiresAt).getTime() <= nowMs) continue;
+      if (addon.addonType === "FEATURE") {
+        const key = addon.targetKey as FeatureModuleKey;
+        if (key in resolved.modules) {
+          resolved.modules[key] = true;
+        }
+      } else if (addon.addonType === "QUOTA") {
+        const qKey = addon.targetKey as TenantQuotaKey;
+        if (typeof resolved.limits[qKey] === "number") {
+          resolved.limits[qKey] += addon.quotaDelta * addon.quantity;
+        }
+      }
+    }
+
+    await tenantCache.set(
+      school.id,
+      ENTITLEMENT_CACHE_KEY,
+      resolved,
+      withCacheTtlJitter(ENTITLEMENT_CACHE_TTL_SECONDS),
+    );
+    return resolved;
+  },
+
+  async invalidateSchoolEntitlements(schoolId: string): Promise<void> {
+    await tenantCache.del(schoolId, ENTITLEMENT_CACHE_KEY);
+  },
+
+  getSubscriptionLifecycle(
+    school: Pick<SchoolRecord, "status" | "subscriptionStatus" | "trialEndsAt">,
+  ): SubscriptionLifecycleSummary {
+    return resolveSubscriptionLifecycle(school);
   },
 
   /**

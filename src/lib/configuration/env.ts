@@ -7,6 +7,12 @@ import { z } from "zod";
  */
 export const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  ROOT_DOMAIN: z.string().trim().default("scholonix.com"),
+  NEXT_PUBLIC_ROOT_DOMAIN: z.string().trim().optional(),
+  APP_URL: z.string().url().optional().or(z.literal("")),
+  NEXT_PUBLIC_APP_URL: z.string().url().optional().or(z.literal("")),
+  ADMIN_URL: z.string().url().optional().or(z.literal("")),
+  API_URL: z.string().url().optional().or(z.literal("")),
 
   // Database & Multi-Shard Topology
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
