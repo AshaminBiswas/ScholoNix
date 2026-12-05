@@ -2,9 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Award,
   CalendarClock,
-  CheckCircle2,
   ClipboardEdit,
   FileDown,
   GraduationCap,
@@ -22,16 +20,17 @@ import {
 } from "lucide-react";
 import type {
   ExamRecord,
-  ExamSettingsConfig,
   ExamsWorkspaceSnapshot,
-  GradingScaleBand,
-  RoundingMode,
 } from "@/modules/exams/types";
 import { ExamsPlanMicroStrip } from "./exams-plan-micro-strip";
 import { ExamsDashboardPanel, type ExamsWorkspaceTab } from "./exams-dashboard-panel";
 import { ManageExamsPanel } from "./manage-exams-panel";
 import { ExamTimetablePanel } from "./exam-timetable-panel";
 import { MarksEntryPanel } from "./marks-entry-panel";
+import { GradingScalePanel } from "./grading-scale-panel";
+import { ReportCardsPanel } from "./report-cards-panel";
+import { ResultHistoryPanel } from "./result-history-panel";
+import { ExamSettingsPanel } from "./exam-settings-panel";
 
 const VALID_EXAM_TABS: ReadonlySet<ExamsWorkspaceTab> = new Set([
   "dashboard",
@@ -109,29 +108,6 @@ export function ExamsManagementWorkspace({
   // Create Exam form trigger for Manage Exams
   const [showCreateExam, setShowCreateExam] = useState(initialWorkspace.exams.length === 0);
 
-  // Editable grading scale state
-  const [scaleRounding, setScaleRounding] = useState<RoundingMode>(
-    initialWorkspace.gradingScale.roundingMode,
-  );
-  const [scalePassPct, setScalePassPct] = useState<string>(
-    String(initialWorkspace.gradingScale.overallPassPercentage),
-  );
-  const [scaleBands, setScaleBands] = useState<GradingScaleBand[]>(
-    initialWorkspace.gradingScale.bands,
-  );
-
-  // Exam Settings state (persisted in exam_settings table)
-  const [examSettings, setExamSettings] = useState<ExamSettingsConfig>(
-    initialWorkspace.examSettings ?? {
-      allowTeacherMarksEntry: true,
-      requireApprovalBeforePublish: true,
-      lockMarksAfterPublish: true,
-      showRankOnReportCard: true,
-      showClassAverage: true,
-      notifyParentsOnPublish: true,
-    },
-  );
-
   const selectedExam = useMemo(
     () => workspace.exams.find((e) => e.id === selectedExamId) ?? workspace.exams[0] ?? null,
     [workspace.exams, selectedExamId],
@@ -141,10 +117,6 @@ export function ExamsManagementWorkspace({
     if (!selectedExam) return [];
     return workspace.calculatedResultsByExam[selectedExam.id] ?? [];
   }, [workspace.calculatedResultsByExam, selectedExam]);
-
-  const selectedReportResult = useMemo(() => {
-    return examResults.find((r) => r.studentId === selectedStudentId) ?? examResults[0] ?? null;
-  }, [examResults, selectedStudentId]);
 
   async function refreshWorkspace(nextStudentId?: string, focusExamId?: string) {
     const studentParam = nextStudentId ?? selectedStudentId;
@@ -156,9 +128,6 @@ export function ExamsManagementWorkspace({
     }
     const snap = json.workspace as ExamsWorkspaceSnapshot;
     setWorkspace(snap);
-    setScaleRounding(snap.gradingScale.roundingMode);
-    setScalePassPct(String(snap.gradingScale.overallPassPercentage));
-    setScaleBands(snap.gradingScale.bands);
     if (focusExamId) setSelectedExamId(focusExamId);
     else if (!snap.exams.some((e) => e.id === selectedExamId)) {
       setSelectedExamId(snap.exams[0]?.id ?? "");
@@ -190,30 +159,6 @@ export function ExamsManagementWorkspace({
     } finally {
       setBusy(false);
     }
-  }
-
-  async function handleSaveGradingScale(e: React.FormEvent) {
-    e.preventDefault();
-    await postAction(
-      {
-        action: "UPDATE_GRADING_SCALE",
-        roundingMode: scaleRounding,
-        overallPassPercentage: Number(scalePassPct),
-        bands: scaleBands,
-      },
-      "Grading scale configuration updated.",
-    );
-  }
-
-  async function handleSaveExamSettings(e: React.FormEvent) {
-    e.preventDefault();
-    await postAction(
-      {
-        action: "UPDATE_EXAM_SETTINGS",
-        ...examSettings,
-      },
-      "Examination settings saved.",
-    );
   }
 
   async function handleStudentHistoryChange(nextId: string) {
@@ -720,435 +665,68 @@ export function ExamsManagementWorkspace({
 
       {/* TAB 4: GRADING SCALE */}
       {activeTab === "grading" && (
-        <form onSubmit={handleSaveGradingScale} className={SURFACE_CARD}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Grading Scale Configuration
-              </h2>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                Configure school-wide percentage bands, rounding rules, and minimum overall pass threshold.
-              </p>
-            </div>
-            {canManageStructure && (
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-              >
-                Save Grading Scale
-              </button>
-            )}
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 max-w-xl">
-            <div>
-              <label htmlFor="scale-rounding" className={LABEL_CLASS}>Percentage Rounding</label>
-              <select
-                id="scale-rounding"
-                disabled={!canManageStructure}
-                value={scaleRounding}
-                onChange={(e) => setScaleRounding(e.target.value as RoundingMode)}
-                className={INPUT_CLASS}
-              >
-                <option value="NONE">Exact (2 Decimal Places)</option>
-                <option value="NEAREST">Nearest Whole %</option>
-                <option value="FLOOR">Floor Whole %</option>
-                <option value="CEIL">Ceiling Whole %</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="scale-pass-pct" className={LABEL_CLASS}>Minimum Pass %</label>
-              <input
-                id="scale-pass-pct"
-                type="number"
-                min={1}
-                max={100}
-                disabled={!canManageStructure}
-                value={scalePassPct}
-                onChange={(e) => setScalePassPct(e.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-          </div>
-
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                  <th className="py-2 pr-3">Grade</th>
-                  <th className="py-2 pr-3">Min %</th>
-                  <th className="py-2 pr-3">Max %</th>
-                  <th className="py-2 pr-3">Points</th>
-                  <th className="py-2 pr-3">Remark</th>
-                  <th className="py-2">Passing Band</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                {scaleBands.map((band, index) => (
-                  <tr key={band.id}>
-                    <td className="py-2.5 pr-3 w-24">
-                      <input
-                        disabled={!canManageStructure}
-                        value={band.grade}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, grade: e.target.value };
-                          setScaleBands(next);
-                        }}
-                        className={INPUT_CLASS}
-                      />
-                    </td>
-                    <td className="py-2.5 pr-3 w-28">
-                      <input
-                        type="number"
-                        step="0.01"
-                        disabled={!canManageStructure}
-                        value={band.minPercentage}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, minPercentage: Number(e.target.value) };
-                          setScaleBands(next);
-                        }}
-                        className={INPUT_CLASS}
-                      />
-                    </td>
-                    <td className="py-2.5 pr-3 w-28">
-                      <input
-                        type="number"
-                        step="0.01"
-                        disabled={!canManageStructure}
-                        value={band.maxPercentage}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, maxPercentage: Number(e.target.value) };
-                          setScaleBands(next);
-                        }}
-                        className={INPUT_CLASS}
-                      />
-                    </td>
-                    <td className="py-2.5 pr-3 w-24">
-                      <input
-                        type="number"
-                        step="0.5"
-                        disabled={!canManageStructure}
-                        value={band.gradePoint}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, gradePoint: Number(e.target.value) };
-                          setScaleBands(next);
-                        }}
-                        className={INPUT_CLASS}
-                      />
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      <input
-                        disabled={!canManageStructure}
-                        value={band.remark}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, remark: e.target.value };
-                          setScaleBands(next);
-                        }}
-                        className={INPUT_CLASS}
-                      />
-                    </td>
-                    <td className="py-2.5">
-                      <input
-                        type="checkbox"
-                        disabled={!canManageStructure}
-                        checked={band.isPassing}
-                        onChange={(e) => {
-                          const next = [...scaleBands];
-                          next[index] = { ...band, isPassing: e.target.checked };
-                          setScaleBands(next);
-                        }}
-                        className="h-4 w-4 rounded border-[#CBD2EB] text-[#7A38E5]"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </form>
+        <GradingScalePanel
+          gradingScale={workspace.gradingScale}
+          canManageStructure={canManageStructure}
+          busy={busy}
+          onSaveGradingScale={async (input) => {
+            const res = await postAction(
+              { action: "UPDATE_GRADING_SCALE", ...input },
+              "Grading scale configuration updated.",
+            );
+            return Boolean(res);
+          }}
+          onErrorBanner={(text) => setBanner({ kind: "error", text })}
+        />
       )}
-
-      {/* TAB 5: REPORT CARDS & DOWNLOAD */}
+      {/* TAB 5: REPORT CARDS */}
       {activeTab === "report-cards" && (
-        <section className={SURFACE_CARD}>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F7F9FC] pb-4 dark:border-[#242848]">
-            <div>
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Student Report Card Preview &amp; Download
-              </h2>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                Generate official PDF report cards per student and examination.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-[220px]">
-                <label htmlFor="rc-student-select" className={LABEL_CLASS}>Student</label>
-                <select
-                  id="rc-student-select"
-                  value={selectedReportResult?.studentId ?? selectedStudentId}
-                  onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className={INPUT_CLASS}
-                >
-                  {workspace.students.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.studentName} ({st.className}-{st.sectionName})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {selectedExam && selectedReportResult && (
-                <a
-                  href={`/api/school/exams/report-card/pdf?examId=${encodeURIComponent(selectedExam.id)}&studentId=${encodeURIComponent(selectedReportResult.studentId)}${selectedExam.status !== "PUBLISHED" ? "&preview=draft" : ""}`}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5]"
-                >
-                  <FileDown className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {selectedExam.status === "PUBLISHED"
-                      ? "Download Report Card PDF"
-                      : "Download Draft PDF"}
-                  </span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          {!selectedExam || !selectedReportResult ? (
-            <div className={`mt-4 ${SUBTLE_BOX}`}>
-              <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                Schedule exam papers and record marks to preview a student report card.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-5 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-5 dark:border-[#2E3460] dark:bg-[#0D1025]">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F7F9FC] pb-4 dark:border-[#242848]">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
-                    {workspace.schoolName}
-                  </p>
-                  <h3 className="mt-0.5 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {selectedReportResult.studentName}
-                  </h3>
-                  <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                    Adm No: {selectedReportResult.admissionNumber} &middot; Class{" "}
-                    {selectedReportResult.className}-{selectedReportResult.sectionName} &middot;{" "}
-                    {selectedExam.title} ({selectedExam.term})
-                  </p>
-                </div>
-                <div className="text-right">
-                  <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#0F172A] shadow-xs dark:bg-[#171B3A] dark:text-[#F8FAFC]">
-                    <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
-                    <span>
-                      {selectedReportResult.totalObtainedMarks}/{selectedReportResult.totalMaxMarks} ({selectedReportResult.percentage}%) &middot; Grade {selectedReportResult.grade}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
-                    Result: {selectedReportResult.overallStatus}
-                    {selectedReportResult.classRank ? ` · Class Rank #${selectedReportResult.classRank}` : ""}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                      <th className="py-2 pr-3">Subject</th>
-                      <th className="py-2 pr-3">Max</th>
-                      <th className="py-2 pr-3">Pass</th>
-                      <th className="py-2 pr-3">Obtained</th>
-                      <th className="py-2 pr-3">Grade</th>
-                      <th className="py-2">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                    {selectedReportResult.subjects.map((sub) => (
-                      <tr key={sub.paperId}>
-                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {sub.subjectName}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                          {sub.maxMarks}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                          {sub.passingMarks}
-                        </td>
-                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {sub.isAbsent ? "AB" : (sub.marksObtained ?? "—")}
-                        </td>
-                        <td className="py-2.5 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
-                          {sub.grade}
-                        </td>
-                        <td className="py-2.5 font-bold">
-                          <span
-                            className={
-                              sub.status === "PASS"
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : sub.status === "FAIL" || sub.status === "ABSENT"
-                                  ? "text-rose-600 dark:text-rose-400"
-                                  : "text-[#475569] dark:text-[#94A3B8]"
-                            }
-                          >
-                            {sub.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </section>
+        <ReportCardsPanel
+          workspace={workspace}
+          selectedExamId={selectedExam?.id ?? ""}
+          onSelectExamId={(id) => setSelectedExamId(id)}
+          selectedStudentId={selectedStudentId}
+          onSelectStudentId={(id) => setSelectedStudentId(id)}
+          onGenerateFeedback={(text) => setBanner({ kind: "success", text })}
+        />
       )}
-
-      {/* TAB 7: RESULT HISTORY & AUDIT LOG */}
+      {/* TAB 7: RESULT HISTORY */}
       {activeTab === "history" && (
-        <section className={SURFACE_CARD}>
-          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Result History &amp; Marks Audit Trail
-          </h2>
-          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-            Chronological log of marks updates and exam publication changes stored in <code>exam_audit_logs</code>.
-          </p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#DCE0F4] text-[11px] font-bold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                  <th className="py-2 pr-3">When</th>
-                  <th className="py-2 pr-3">Student / Target</th>
-                  <th className="py-2 pr-3">Subject</th>
-                  <th className="py-2 pr-3">Change</th>
-                  <th className="py-2 pr-3">Changed By</th>
-                  <th className="py-2">Reason</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                {workspace.recentChanges.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
-                      No marks or publication changes logged yet.
-                    </td>
-                  </tr>
-                ) : (
-                  workspace.recentChanges.map((ch) => (
-                    <tr key={ch.id}>
-                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                        {new Date(ch.changedAt).toLocaleString()}
-                      </td>
-                      <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {ch.studentName}
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                        {ch.subjectName}
-                      </td>
-                      <td className="py-2.5 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {ch.previousAbsent ? "AB" : ch.previousMarks ?? "—"} &rarr;{" "}
-                        {ch.nextAbsent ? "AB" : ch.nextMarks ?? "—"}
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                        {ch.changedByName}
-                      </td>
-                      <td className="py-2.5 text-[#475569] dark:text-[#94A3B8]">
-                        {ch.reason || "—"}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ResultHistoryPanel
+          workspace={workspace}
+          selectedStudentId={selectedStudentId}
+          onSelectStudentId={(id) => setSelectedStudentId(id)}
+          onNavigateTab={(tab, examId) => {
+            if (examId) setSelectedExamId(examId);
+            setActiveTab(tab);
+          }}
+        />
       )}
-
       {/* TAB 8: EXAM SETTINGS */}
       {activeTab === "settings" && (
-        <form onSubmit={handleSaveExamSettings} className={SURFACE_CARD}>
-          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Examinations &amp; Results Settings
-          </h2>
-          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-            Configure marks entry permissions, locking, report card display, and parent notifications.
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(
-              [
-                {
-                  key: "allowTeacherMarksEntry",
-                  label: "Allow Teachers to Enter Marks",
-                  desc: "Assigned subject teachers can enter and update draft marks.",
-                },
-                {
-                  key: "requireApprovalBeforePublish",
-                  label: "Require Admin Approval Before Publish",
-                  desc: "Only School Admins or Principals can publish final results.",
-                },
-                {
-                  key: "lockMarksAfterPublish",
-                  label: "Lock Marks After Result Publication",
-                  desc: "Prevent edits once results are published unless reopened with a reason.",
-                },
-                {
-                  key: "showRankOnReportCard",
-                  label: "Show Class Rank on Report Card",
-                  desc: "Display student class rank on generated PDF report cards.",
-                },
-                {
-                  key: "showClassAverage",
-                  label: "Show Class Average on Analytics",
-                  desc: "Include class average comparisons on result dashboards.",
-                },
-                {
-                  key: "notifyParentsOnPublish",
-                  label: "Notify Parents on Result Publish",
-                  desc: "Send notifications to parents when exam results are published.",
-                },
-              ] as const
-            ).map((item) => (
-              <label
-                key={item.key}
-                className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-[#DCE0F4] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
-              >
-                <div>
-                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {item.label}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                    {item.desc}
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  disabled={!canManageStructure}
-                  checked={examSettings[item.key]}
-                  onChange={(e) =>
-                    setExamSettings((prev) => ({ ...prev, [item.key]: e.target.checked }))
-                  }
-                  className="mt-1 h-4 w-4 accent-[#7A38E5]"
-                />
-              </label>
-            ))}
-          </div>
-
-          {canManageStructure && (
-            <div className="mt-4 flex justify-end">
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-60"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{busy ? "Saving..." : "Save Exam Settings"}</span>
-              </button>
-            </div>
-          )}
-        </form>
+        <ExamSettingsPanel
+          examSettings={
+            workspace.examSettings ?? {
+              allowTeacherMarksEntry: true,
+              requireApprovalBeforePublish: true,
+              lockMarksAfterPublish: true,
+              showRankOnReportCard: true,
+              showClassAverage: true,
+              notifyParentsOnPublish: true,
+            }
+          }
+          examTypes={workspace.examTypes ?? []}
+          gradingScale={workspace.gradingScale}
+          canManageStructure={canManageStructure}
+          busy={busy}
+          onSaveSettings={async (input) => {
+            const res = await postAction(
+              { action: "UPDATE_EXAM_SETTINGS", ...input },
+              "Examination settings saved.",
+            );
+            return Boolean(res);
+          }}
+        />
       )}
     </div>
   );

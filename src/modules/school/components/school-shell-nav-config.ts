@@ -100,7 +100,9 @@ export const ACADEMICS_PEOPLE_ITEMS: ReadonlyArray<{
 ];
 
 export const ATTENDANCE_SUB_ITEMS = [
+  { label: "Attendance Dashboard", subPath: "attendance/dashboard" },
   { label: "Daily Attendance", subPath: "attendance" },
+  { label: "Attendance Register", subPath: "attendance/sessions" },
   { label: "Correction Requests", subPath: "attendance/corrections" },
   { label: "Monthly Reports", subPath: "attendance/reports" },
   { label: "Attendance Calendar", subPath: "attendance/calendar" },

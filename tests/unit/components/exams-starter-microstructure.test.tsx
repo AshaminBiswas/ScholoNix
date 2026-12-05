@@ -230,7 +230,7 @@ describe("Starter Plan 5: Examinations & Results Micro-Structure UI & Calculator
 
     // Switch to Grading Scale tab
     fireEvent.click(screen.getByRole("tab", { name: /Grading Scale/i }));
-    expect(screen.getByText("Grading Scale Configuration")).toBeTruthy();
+    expect(screen.getByText(/Grade Configuration/i)).toBeTruthy();
 
     // Switch to Report Cards tab
     fireEvent.click(screen.getByRole("tab", { name: /Report Cards/i }));

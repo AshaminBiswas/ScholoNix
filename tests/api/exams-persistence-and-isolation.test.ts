@@ -200,6 +200,20 @@ describe("Examinations Persistence & Cross-Tenant Isolation", () => {
           showRankOnReportCard: false,
           showClassAverage: true,
           notifyParentsOnPublish: false,
+          extended: {
+            defaultMaxMarks: 50,
+            defaultPassingMarks: 20,
+          },
+          examTypes: [
+            {
+              id: "et-custom",
+              name: "Practical Assessment",
+              description: "Lab practical",
+              weightage: 25,
+              isActive: true,
+              sortOrder: 1,
+            },
+          ],
         }),
       }),
     );
@@ -216,7 +230,12 @@ describe("Examinations Persistence & Cross-Tenant Isolation", () => {
       workspace: {
         exams: Array<{ id: string; title: string; examType?: string }>;
         papers: Array<{ id: string; examId: string; invigilatorName?: string | null }>;
-        examSettings?: { allowTeacherMarksEntry: boolean; showRankOnReportCard: boolean };
+        examSettings?: {
+          allowTeacherMarksEntry: boolean;
+          showRankOnReportCard: boolean;
+          extended?: { defaultMaxMarks?: number };
+        };
+        examTypes?: Array<{ name: string }>;
       };
     };
     expect(bodyA1.workspace.exams).toHaveLength(1);
@@ -225,6 +244,8 @@ describe("Examinations Persistence & Cross-Tenant Isolation", () => {
     expect(bodyA1.workspace.papers[0]?.invigilatorName).toBe("Mr. S. Roy");
     expect(bodyA1.workspace.examSettings?.allowTeacherMarksEntry).toBe(false);
     expect(bodyA1.workspace.examSettings?.showRankOnReportCard).toBe(false);
+    expect(bodyA1.workspace.examSettings?.extended?.defaultMaxMarks).toBe(50);
+    expect(bodyA1.workspace.examTypes?.[0]?.name).toBe("Practical Assessment");
 
     const publishTtRes = await examsPost(
       new NextRequest("http://localhost:3000/api/school/exams", {
@@ -237,6 +258,35 @@ describe("Examinations Persistence & Cross-Tenant Isolation", () => {
       }),
     );
     expect(publishTtRes.status).toBe(200);
+
+    // School A updates grading scale + settings
+    const gsRes = await examsPost(
+      new NextRequest("http://localhost:3000/api/school/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenantA.adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_GRADING_SCALE",
+          roundingMode: "CEIL",
+          overallPassPercentage: 40,
+          bands: [
+            { id: "b1", grade: "A", minPercentage: 70, maxPercentage: 100, gradePoint: 9, remark: "Excellent", isPassing: true },
+            { id: "b2", grade: "B", minPercentage: 40, maxPercentage: 69.99, gradePoint: 6, remark: "Pass", isPassing: true },
+            { id: "b3", grade: "F", minPercentage: 0, maxPercentage: 39.99, gradePoint: 0, remark: "Fail", isPassing: false },
+          ],
+          settings: {
+            gradingMethod: "GPA",
+            defaultTotalMarks: 100,
+            passGrade: "B",
+            failGrade: "F",
+            autoCalculatePercentage: true,
+            autoAssignGrade: true,
+            calculateGpa: true,
+            includeInOverallResult: true,
+          },
+        }),
+      }),
+    );
+    expect(gsRes.status).toBe(200);
 
     const paperAId = bodyA1.workspace.papers[0]!.id;
     const marksARes = await examsPost(

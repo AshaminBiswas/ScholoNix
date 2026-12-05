@@ -92,11 +92,23 @@ export const gradingScaleBandSchema = z
     path: ["maxPercentage"],
   });
 
+export const gradingScaleSettingsSchema = z.object({
+  gradingMethod: z.enum(["PERCENTAGE", "GPA", "LETTER"]).default("PERCENTAGE"),
+  defaultTotalMarks: z.number().finite().positive().max(1000).default(100),
+  passGrade: z.string().trim().min(1).max(20).default("D+"),
+  failGrade: z.string().trim().min(1).max(20).default("F"),
+  autoCalculatePercentage: z.boolean().default(true),
+  autoAssignGrade: z.boolean().default(true),
+  calculateGpa: z.boolean().default(true),
+  includeInOverallResult: z.boolean().default(true),
+});
+
 export const updateGradingScaleSchema = z.object({
   action: z.literal("UPDATE_GRADING_SCALE"),
   roundingMode: z.enum(["NONE", "NEAREST", "FLOOR", "CEIL"]),
   overallPassPercentage: z.number().finite().min(1).max(100),
   bands: z.array(gradingScaleBandSchema).min(2, "Provide at least 2 grade bands.").max(12),
+  settings: gradingScaleSettingsSchema.optional(),
 });
 
 export const publishExamSchema = z.object({
@@ -110,6 +122,15 @@ export const reopenExamSchema = z.object({
   reason: z.string().trim().min(3, "Reason is required to reopen published exam marks.").max(240),
 });
 
+export const examTypeDefinitionSchema = z.object({
+  id: z.string().trim().min(1),
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(240).optional().nullable().default(null),
+  weightage: z.number().finite().min(0).max(100).optional().nullable().default(null),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().min(1).max(100).default(1),
+});
+
 export const updateExamSettingsSchema = z.object({
   action: z.literal("UPDATE_EXAM_SETTINGS"),
   allowTeacherMarksEntry: z.boolean().default(true),
@@ -118,6 +139,8 @@ export const updateExamSettingsSchema = z.object({
   showRankOnReportCard: z.boolean().default(true),
   showClassAverage: z.boolean().default(true),
   notifyParentsOnPublish: z.boolean().default(true),
+  extended: z.record(z.unknown()).optional(),
+  examTypes: z.array(examTypeDefinitionSchema).max(20).optional(),
 });
 
 export const updateExamBaseSchema = z.object({

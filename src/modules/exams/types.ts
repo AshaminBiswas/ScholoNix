@@ -2,6 +2,52 @@ export type ExamStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
 
 export type ExamType = "UNIT_TEST" | "TERM_EXAM" | "FINAL_EXAM" | "PRACTICAL";
 
+export interface ExamTypeDefinitionRecord {
+  id: string;
+  name: string;
+  description: string | null;
+  weightage: number | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface ExamSettingsExtendedConfig {
+  defaultExamType: string;
+  defaultMaxMarks: number;
+  defaultPassingMarks: number;
+  resultCalculation: "PERCENTAGE" | "GPA" | "MANUAL";
+  decimalPlaces: number;
+  useGradingScale: boolean;
+  gradingScaleLabel: string;
+  calculateGpa: boolean;
+  includeGradeInResult: boolean;
+  includeOverallPercentage: boolean;
+  passGradeLabel: string;
+  failGradeLabel: string;
+  preventMarksAboveMax: boolean;
+  preventNegativeMarks: boolean;
+  allowZeroMarks: boolean;
+  markAbsentWhenNotAttended: boolean;
+  allowMarksCorrectionAfterSubmission: boolean;
+  requireReasonForCorrection: boolean;
+  autoCalculateAfterMarksEntry: boolean;
+  allowResultRepublication: boolean;
+  showResultsToStudents: boolean;
+  showResultsToParents: boolean;
+  showSubjectWiseMarks: boolean;
+  reportCardTemplate: string;
+  includeAttendanceOnReportCard: boolean;
+  includeGradeAndGpOnReportCard: boolean;
+  includeRemarksOnReportCard: boolean;
+  signatureClassTeacher: boolean;
+  signaturePrincipal: boolean;
+  signatureAcademicHead: boolean;
+  notifyOnResultPublication: boolean;
+  notifyOnMarksCorrection: boolean;
+  sendReportCardToParents: boolean;
+  examTimetableReminders: boolean;
+}
+
 export interface ExamSettingsConfig {
   allowTeacherMarksEntry: boolean;
   requireApprovalBeforePublish: boolean;
@@ -9,6 +55,7 @@ export interface ExamSettingsConfig {
   showRankOnReportCard: boolean;
   showClassAverage: boolean;
   notifyParentsOnPublish: boolean;
+  extended?: ExamSettingsExtendedConfig;
 }
 
 export type RoundingMode = "NONE" | "NEAREST" | "FLOOR" | "CEIL";
@@ -23,10 +70,22 @@ export interface GradingScaleBand {
   isPassing: boolean;
 }
 
+export interface GradingScaleExtraSettings {
+  gradingMethod: "PERCENTAGE" | "GPA" | "LETTER";
+  defaultTotalMarks: number;
+  passGrade: string;
+  failGrade: string;
+  autoCalculatePercentage: boolean;
+  autoAssignGrade: boolean;
+  calculateGpa: boolean;
+  includeInOverallResult: boolean;
+}
+
 export interface GradingScaleConfig {
   roundingMode: RoundingMode;
   overallPassPercentage: number;
   bands: GradingScaleBand[];
+  settings?: GradingScaleExtraSettings;
   updatedAt: string;
   updatedByName: string;
 }
@@ -184,6 +243,7 @@ export interface ExamsWorkspaceSnapshot {
   marks: ExamMarkEntryRecord[];
   gradingScale: GradingScaleConfig;
   examSettings?: ExamSettingsConfig;
+  examTypes?: ExamTypeDefinitionRecord[];
   recentChanges: ExamAuditChangeRecord[];
   calculatedResultsByExam: Record<string, CalculatedStudentExamResult[]>;
   studentHistory: StudentPublishedHistoryItem[];

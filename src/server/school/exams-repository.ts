@@ -11,6 +11,7 @@ import type {
   ExamStatus,
   ExamTimetablePaperRecord,
   ExamType,
+  ExamTypeDefinitionRecord,
   GradingScaleBand,
   GradingScaleConfig,
   RoundingMode,
@@ -22,9 +23,37 @@ export interface TenantExamsModuleState {
   marks: ExamMarkEntryRecord[];
   gradingScale: GradingScaleConfig;
   examSettings: ExamSettingsConfig;
+  examTypes: ExamTypeDefinitionRecord[];
   recentChanges: ExamAuditChangeRecord[];
   publishedSnapshots: Record<string, CalculatedStudentExamResult[]>;
 }
+
+export const DEFAULT_EXAM_TYPES: ExamTypeDefinitionRecord[] = [
+  {
+    id: "type-unit-test",
+    name: "Unit Test",
+    description: "Short assessment for a topic or unit",
+    weightage: null,
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    id: "type-term-exam",
+    name: "Term Examination",
+    description: "Mid-term or term-wise examination",
+    weightage: null,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: "type-annual-exam",
+    name: "Annual Examination",
+    description: "Final examination of the academic year",
+    weightage: null,
+    isActive: true,
+    sortOrder: 3,
+  },
+];
 
 export const DEFAULT_EXAM_SETTINGS: ExamSettingsConfig = {
   allowTeacherMarksEntry: true,
@@ -42,6 +71,7 @@ export function defaultExamsState(): TenantExamsModuleState {
     marks: [],
     gradingScale: createDefaultGradingScale(),
     examSettings: { ...DEFAULT_EXAM_SETTINGS },
+    examTypes: DEFAULT_EXAM_TYPES.map((t) => ({ ...t })),
     recentChanges: [],
     publishedSnapshots: {},
   };
@@ -67,6 +97,10 @@ export function normalizeExamsState(
       raw.examSettings && typeof raw.examSettings === "object"
         ? { ...DEFAULT_EXAM_SETTINGS, ...raw.examSettings }
         : base.examSettings,
+    examTypes:
+      Array.isArray(raw.examTypes) && raw.examTypes.length > 0
+        ? raw.examTypes
+        : base.examTypes,
     recentChanges: Array.isArray(raw.recentChanges) ? raw.recentChanges.slice(0, 120) : [],
     publishedSnapshots:
       raw.publishedSnapshots && typeof raw.publishedSnapshots === "object"
@@ -100,6 +134,7 @@ async function canUseNormalizedExamTables(): Promise<boolean> {
         marks_tbl: string | null;
         scale_tbl: string | null;
         settings_tbl: string | null;
+        types_tbl: string | null;
         logs_tbl: string | null;
       }>
     >`
@@ -109,11 +144,18 @@ async function canUseNormalizedExamTables(): Promise<boolean> {
         to_regclass('public.exam_mark_entries')::text AS marks_tbl,
         to_regclass('public.exam_grading_scales')::text AS scale_tbl,
         to_regclass('public.exam_settings')::text AS settings_tbl,
+        to_regclass('public.exam_type_definitions')::text AS types_tbl,
         to_regclass('public.exam_audit_logs')::text AS logs_tbl
     `;
     const r = rows[0];
     return Boolean(
-      r?.exams_tbl && r?.papers_tbl && r?.marks_tbl && r?.scale_tbl && r?.settings_tbl && r?.logs_tbl,
+      r?.exams_tbl &&
+        r?.papers_tbl &&
+        r?.marks_tbl &&
+        r?.scale_tbl &&
+        r?.settings_tbl &&
+        r?.types_tbl &&
+        r?.logs_tbl,
     );
   } catch {
     return false;
@@ -124,7 +166,7 @@ async function readStateInTx(
   tx: Prisma.TransactionClient,
   schoolId: string,
 ): Promise<TenantExamsModuleState> {
-  const [examRows, paperRows, markRows, scaleRow, settingRow, logRows] = await Promise.all([
+  const [examRows, paperRows, markRows, scaleRow, settingRow, typeRows, logRows] = await Promise.all([
     tx.exam.findMany({ where: { schoolId }, orderBy: { startDate: "desc" } }),
     tx.examTimetablePaper.findMany({
       where: { schoolId },
@@ -133,6 +175,10 @@ async function readStateInTx(
     tx.examMarkEntry.findMany({ where: { schoolId } }),
     tx.examGradingScale.findUnique({ where: { schoolId } }),
     tx.examSetting.findUnique({ where: { schoolId } }),
+    tx.examTypeDefinition.findMany({
+      where: { schoolId },
+      orderBy: { sortOrder: "asc" },
+    }),
     tx.examAuditLog.findMany({
       where: { schoolId },
       orderBy: { changedAt: "desc" },
@@ -213,6 +259,12 @@ async function readStateInTx(
           roundingMode: scaleRow.roundingMode as RoundingMode,
           overallPassPercentage: scaleRow.overallPassPercentage,
           bands: parsedBands.length >= 2 ? parsedBands : baseScale.bands,
+          ...(scaleRow.configJson &&
+          typeof scaleRow.configJson === "object" &&
+          !Array.isArray(scaleRow.configJson) &&
+          Object.keys(scaleRow.configJson as Record<string, unknown>).length > 0
+            ? { settings: scaleRow.configJson as unknown as GradingScaleConfig["settings"] }
+            : {}),
           updatedAt: scaleRow.updatedAt.toISOString(),
           updatedByName: scaleRow.updatedByName,
         }
@@ -225,8 +277,27 @@ async function readStateInTx(
           showRankOnReportCard: settingRow.showRankOnReportCard,
           showClassAverage: settingRow.showClassAverage,
           notifyParentsOnPublish: settingRow.notifyParentsOnPublish,
+          ...(settingRow.extendedConfig &&
+          typeof settingRow.extendedConfig === "object" &&
+          !Array.isArray(settingRow.extendedConfig) &&
+          Object.keys(settingRow.extendedConfig as Record<string, unknown>).length > 0
+            ? {
+                extended: settingRow.extendedConfig as unknown as ExamSettingsConfig["extended"],
+              }
+            : {}),
         }
       : { ...DEFAULT_EXAM_SETTINGS },
+    examTypes:
+      typeRows.length > 0
+        ? typeRows.map((t) => ({
+            id: t.id,
+            name: t.name,
+            description: t.description,
+            weightage: t.weightage,
+            isActive: t.isActive,
+            sortOrder: t.sortOrder,
+          }))
+        : DEFAULT_EXAM_TYPES.map((t) => ({ ...t })),
     recentChanges: logRows.map((l) => ({
       id: l.id,
       examId: l.examId,
@@ -408,12 +479,14 @@ export const examsRepository = {
             roundingMode: next.gradingScale.roundingMode,
             overallPassPercentage: next.gradingScale.overallPassPercentage,
             bandsJson: next.gradingScale.bands as unknown as Prisma.InputJsonValue,
+            configJson: (next.gradingScale.settings ?? {}) as unknown as Prisma.InputJsonValue,
             updatedByName: next.gradingScale.updatedByName,
           },
           update: {
             roundingMode: next.gradingScale.roundingMode,
             overallPassPercentage: next.gradingScale.overallPassPercentage,
             bandsJson: next.gradingScale.bands as unknown as Prisma.InputJsonValue,
+            configJson: (next.gradingScale.settings ?? {}) as unknown as Prisma.InputJsonValue,
             updatedByName: next.gradingScale.updatedByName,
           },
         });
@@ -423,12 +496,39 @@ export const examsRepository = {
           where: { schoolId },
           create: {
             schoolId,
-            ...next.examSettings,
+            allowTeacherMarksEntry: next.examSettings.allowTeacherMarksEntry,
+            requireApprovalBeforePublish: next.examSettings.requireApprovalBeforePublish,
+            lockMarksAfterPublish: next.examSettings.lockMarksAfterPublish,
+            showRankOnReportCard: next.examSettings.showRankOnReportCard,
+            showClassAverage: next.examSettings.showClassAverage,
+            notifyParentsOnPublish: next.examSettings.notifyParentsOnPublish,
+            extendedConfig: (next.examSettings.extended ?? {}) as unknown as Prisma.InputJsonValue,
           },
           update: {
-            ...next.examSettings,
+            allowTeacherMarksEntry: next.examSettings.allowTeacherMarksEntry,
+            requireApprovalBeforePublish: next.examSettings.requireApprovalBeforePublish,
+            lockMarksAfterPublish: next.examSettings.lockMarksAfterPublish,
+            showRankOnReportCard: next.examSettings.showRankOnReportCard,
+            showClassAverage: next.examSettings.showClassAverage,
+            notifyParentsOnPublish: next.examSettings.notifyParentsOnPublish,
+            extendedConfig: (next.examSettings.extended ?? {}) as unknown as Prisma.InputJsonValue,
           },
         });
+
+        // 5b. Sync Exam Type Definitions
+        await tx.examTypeDefinition.deleteMany({ where: { schoolId } });
+        if (next.examTypes.length > 0) {
+          await tx.examTypeDefinition.createMany({
+            data: next.examTypes.map((t, idx) => ({
+              schoolId,
+              name: t.name,
+              description: t.description,
+              weightage: t.weightage,
+              isActive: t.isActive,
+              sortOrder: t.sortOrder ?? idx + 1,
+            })),
+          });
+        }
 
         // 6. Insert any new Audit Log entries
         const existingLogIds = new Set(current.recentChanges.map((l) => l.id));

@@ -198,6 +198,7 @@ model School {
   examMarkEntries               ExamMarkEntry[]
   examGradingScale              ExamGradingScale?
   examSetting                   ExamSetting?
+  examTypeDefinitions           ExamTypeDefinition[]
   examAuditLogs                 ExamAuditLog[]
   subjectGroupClasses           SubjectGroupClass[]
   schoolRooms                   SchoolRoom[]
@@ -3253,6 +3254,7 @@ model ExamGradingScale {
   roundingMode          String   @default("NEAREST") @map("rounding_mode") @db.VarChar(20)
   overallPassPercentage Float    @default(33) @map("overall_pass_percentage")
   bandsJson             Json     @default("[]") @map("bands_json") @db.JsonB
+  configJson            Json     @default("{}") @map("config_json") @db.JsonB
   updatedByName         String   @default("System") @map("updated_by_name") @db.VarChar(150)
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -3271,6 +3273,7 @@ model ExamSetting {
   showRankOnReportCard         Boolean  @default(true) @map("show_rank_on_report_card")
   showClassAverage             Boolean  @default(true) @map("show_class_average")
   notifyParentsOnPublish       Boolean  @default(true) @map("notify_parents_on_publish")
+  extendedConfig               Json     @default("{}") @map("extended_config") @db.JsonB
   updatedByName                String   @default("System") @map("updated_by_name") @db.VarChar(150)
   createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -3278,6 +3281,24 @@ model ExamSetting {
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("exam_settings")
+}
+
+model ExamTypeDefinition {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  name        String   @db.VarChar(80)
+  description String?  @db.VarChar(240)
+  weightage   Float?
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(1) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, name])
+  @@index([schoolId, sortOrder])
+  @@map("exam_type_definitions")
 }
 
 model ExamAuditLog {

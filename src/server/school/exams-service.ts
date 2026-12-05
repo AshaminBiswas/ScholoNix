@@ -277,6 +277,7 @@ export const examsService = {
       marks: visibleMarks,
       gradingScale: state.gradingScale,
       examSettings: state.examSettings,
+      examTypes: state.examTypes,
       recentChanges: ownedIds ? [] : state.recentChanges.slice(0, 30),
       calculatedResultsByExam,
       studentHistory: buildStudentHistory({ state, studentId: selectedStudentId }),
@@ -589,6 +590,11 @@ export const examsService = {
           roundingMode: input.roundingMode,
           overallPassPercentage: input.overallPassPercentage,
           bands: sortedBands,
+          ...(input.settings
+            ? { settings: input.settings }
+            : state.gradingScale.settings
+              ? { settings: state.gradingScale.settings }
+              : {}),
           updatedAt: nowIso,
           updatedByName: actor.userName,
         },
@@ -905,7 +911,18 @@ export const examsService = {
           showRankOnReportCard: input.showRankOnReportCard,
           showClassAverage: input.showClassAverage,
           notifyParentsOnPublish: input.notifyParentsOnPublish,
+          ...(input.extended
+            ? {
+                extended:
+                  input.extended as unknown as NonNullable<
+                    typeof state.examSettings.extended
+                  >,
+              }
+            : state.examSettings.extended
+              ? { extended: state.examSettings.extended }
+              : {}),
         },
+        ...(input.examTypes ? { examTypes: input.examTypes } : {}),
       }));
 
       await logAuditEvent({
