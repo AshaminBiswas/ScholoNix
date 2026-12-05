@@ -7,30 +7,56 @@ import {
   CheckCircle2,
   ClipboardEdit,
   FileDown,
+  GraduationCap,
   History,
+  LayoutGrid,
+  ListChecks,
   Lock,
+  Megaphone,
   Plus,
   RefreshCw,
+  Settings,
   ShieldCheck,
   SlidersHorizontal,
-  Trash2,
   Unlock,
 } from "lucide-react";
 import type {
   ExamRecord,
-  ExamTimetablePaperRecord,
+  ExamSettingsConfig,
   ExamsWorkspaceSnapshot,
   GradingScaleBand,
   RoundingMode,
 } from "@/modules/exams/types";
 import { ExamsPlanMicroStrip } from "./exams-plan-micro-strip";
+import { ExamsDashboardPanel, type ExamsWorkspaceTab } from "./exams-dashboard-panel";
+import { ManageExamsPanel } from "./manage-exams-panel";
+import { ExamTimetablePanel } from "./exam-timetable-panel";
+import { MarksEntryPanel } from "./marks-entry-panel";
 
-type ExamsWorkspaceTab = "timetable" | "marks" | "results" | "grading" | "report-cards";
+const VALID_EXAM_TABS: ReadonlySet<ExamsWorkspaceTab> = new Set([
+  "dashboard",
+  "manage",
+  "timetable",
+  "marks",
+  "grading",
+  "results",
+  "report-cards",
+  "history",
+  "settings",
+]);
+
+function resolveInitialExamTab(tab?: string): ExamsWorkspaceTab {
+  if (tab && VALID_EXAM_TABS.has(tab as ExamsWorkspaceTab)) {
+    return tab as ExamsWorkspaceTab;
+  }
+  return "dashboard";
+}
 
 interface ExamsManagementWorkspaceProps {
   initialWorkspace: ExamsWorkspaceSnapshot;
   actorRole: string;
   planTier: string;
+  initialTab?: string;
 }
 
 const SURFACE_CARD =
@@ -61,16 +87,18 @@ export function ExamsManagementWorkspace({
   initialWorkspace,
   actorRole,
   planTier,
+  initialTab,
 }: ExamsManagementWorkspaceProps) {
   const canManageStructure = isLeadershipRole(actorRole);
   const canWriteMarks = canManageStructure || actorRole.toUpperCase() === "TEACHER";
 
   const [workspace, setWorkspace] = useState<ExamsWorkspaceSnapshot>(initialWorkspace);
-  const [activeTab, setActiveTab] = useState<ExamsWorkspaceTab>("timetable");
+  const [activeTab, setActiveTab] = useState<ExamsWorkspaceTab>(() =>
+    resolveInitialExamTab(initialTab),
+  );
   const [selectedExamId, setSelectedExamId] = useState<string>(
     initialWorkspace.exams[0]?.id ?? "",
   );
-  const [selectedPaperId, setSelectedPaperId] = useState<string>("");
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
     initialWorkspace.selectedStudentId ?? initialWorkspace.students[0]?.id ?? "",
   );
@@ -78,32 +106,8 @@ export function ExamsManagementWorkspace({
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
-  // Create Exam form state
+  // Create Exam form trigger for Manage Exams
   const [showCreateExam, setShowCreateExam] = useState(initialWorkspace.exams.length === 0);
-  const [examTitle, setExamTitle] = useState("");
-  const [examYear, setExamYear] = useState(initialWorkspace.currentAcademicYear || "2026 – 2027");
-  const [examTerm, setExamTerm] = useState(initialWorkspace.terms[0] ?? "Term 1");
-  const [examClassScope, setExamClassScope] = useState("ALL");
-  const [examStartDate, setExamStartDate] = useState("2026-09-14");
-  const [examEndDate, setExamEndDate] = useState("2026-09-25");
-  const [examDesc, setExamDesc] = useState("");
-
-  // Add Timetable Paper form state
-  const firstClass = workspace.classes[0];
-  const [paperClass, setPaperClass] = useState(firstClass?.className ?? "Class V");
-  const [paperSection, setPaperSection] = useState("ALL");
-  const [paperSubject, setPaperSubject] = useState(firstClass?.subjects[0] ?? "Mathematics");
-  const [paperDate, setPaperDate] = useState("2026-09-15");
-  const [paperStartTime, setPaperStartTime] = useState("09:00");
-  const [paperEndTime, setPaperEndTime] = useState("12:00");
-  const [paperRoom, setPaperRoom] = useState("Hall A");
-  const [paperMaxMarks, setPaperMaxMarks] = useState("100");
-  const [paperPassMarks, setPaperPassMarks] = useState("33");
-
-  // Local editable marks map for selected paper: studentId -> { marks: string; isAbsent: boolean; remarks: string }
-  const [marksDraft, setMarksDraft] = useState<
-    Record<string, { marks: string; isAbsent: boolean; remarks: string }>
-  >({});
 
   // Editable grading scale state
   const [scaleRounding, setScaleRounding] = useState<RoundingMode>(
@@ -116,31 +120,22 @@ export function ExamsManagementWorkspace({
     initialWorkspace.gradingScale.bands,
   );
 
+  // Exam Settings state (persisted in exam_settings table)
+  const [examSettings, setExamSettings] = useState<ExamSettingsConfig>(
+    initialWorkspace.examSettings ?? {
+      allowTeacherMarksEntry: true,
+      requireApprovalBeforePublish: true,
+      lockMarksAfterPublish: true,
+      showRankOnReportCard: true,
+      showClassAverage: true,
+      notifyParentsOnPublish: true,
+    },
+  );
+
   const selectedExam = useMemo(
     () => workspace.exams.find((e) => e.id === selectedExamId) ?? workspace.exams[0] ?? null,
     [workspace.exams, selectedExamId],
   );
-
-  const examPapers = useMemo(() => {
-    if (!selectedExam) return [];
-    return workspace.papers
-      .filter((p) => p.examId === selectedExam.id)
-      .sort((a, b) => a.examDate.localeCompare(b.examDate) || a.startTime.localeCompare(b.startTime));
-  }, [workspace.papers, selectedExam]);
-
-  const activePaper: ExamTimetablePaperRecord | null = useMemo(() => {
-    if (examPapers.length === 0) return null;
-    return examPapers.find((p) => p.id === selectedPaperId) ?? examPapers[0] ?? null;
-  }, [examPapers, selectedPaperId]);
-
-  const paperRosterStudents = useMemo(() => {
-    if (!activePaper) return [];
-    return workspace.students.filter((st) => {
-      if (st.className.toLowerCase() !== activePaper.className.toLowerCase()) return false;
-      if (activePaper.sectionName.toUpperCase() === "ALL") return true;
-      return st.sectionName.toLowerCase() === activePaper.sectionName.toLowerCase();
-    });
-  }, [workspace.students, activePaper]);
 
   const examResults = useMemo(() => {
     if (!selectedExam) return [];
@@ -197,133 +192,6 @@ export function ExamsManagementWorkspace({
     }
   }
 
-  async function handleCreateExam(e: React.FormEvent) {
-    e.preventDefault();
-    const res = await postAction(
-      {
-        action: "CREATE_EXAM",
-        title: examTitle,
-        academicYear: examYear,
-        term: examTerm,
-        classScope: examClassScope,
-        startDate: examStartDate,
-        endDate: examEndDate,
-        description: examDesc || null,
-      },
-      `Created exam "${examTitle}". Now add subject timetable papers.`,
-    );
-    if (res) {
-      setExamTitle("");
-      setExamDesc("");
-      setShowCreateExam(false);
-    }
-  }
-
-  async function handleAddPaper(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedExam) return;
-    await postAction(
-      {
-        action: "UPSERT_TIMETABLE_PAPER",
-        examId: selectedExam.id,
-        className: paperClass,
-        sectionName: paperSection,
-        subjectName: paperSubject,
-        examDate: paperDate,
-        startTime: paperStartTime,
-        endTime: paperEndTime,
-        roomName: paperRoom || null,
-        maxMarks: Number(paperMaxMarks),
-        passingMarks: Number(paperPassMarks),
-      },
-      `Scheduled ${paperSubject} for ${paperClass}.`,
-      selectedExam.id,
-    );
-  }
-
-  function getMarkDraftValue(studentId: string) {
-    if (marksDraft[studentId]) return marksDraft[studentId]!;
-    if (!activePaper || !selectedExam) {
-      return { marks: "", isAbsent: false, remarks: "" };
-    }
-    const existing = workspace.marks.find(
-      (m) =>
-        m.examId === selectedExam.id &&
-        m.paperId === activePaper.id &&
-        m.studentId === studentId,
-    );
-    return {
-      marks: existing && existing.marksObtained !== null ? String(existing.marksObtained) : "",
-      isAbsent: existing?.isAbsent ?? false,
-      remarks: existing?.remarks ?? "",
-    };
-  }
-
-  function updateMarkDraft(
-    studentId: string,
-    patch: Partial<{ marks: string; isAbsent: boolean; remarks: string }>,
-  ) {
-    const current = getMarkDraftValue(studentId);
-    setMarksDraft((prev) => ({
-      ...prev,
-      [studentId]: { ...current, ...patch },
-    }));
-  }
-
-  async function handleSaveMarks() {
-    if (!selectedExam || !activePaper || paperRosterStudents.length === 0) return;
-    const entries: Array<{
-      studentId: string;
-      marksObtained: number | null;
-      isAbsent: boolean;
-      remarks: string | null;
-    }> = [];
-
-    for (const st of paperRosterStudents) {
-      const draft = getMarkDraftValue(st.id);
-      if (!draft.isAbsent && draft.marks.trim() === "") continue;
-      const numeric = draft.isAbsent ? null : Number(draft.marks);
-      if (!draft.isAbsent) {
-        if (!Number.isFinite(numeric) || Number(numeric) < 0) {
-          setBanner({ kind: "error", text: `Invalid marks for ${st.studentName}: must be >= 0.` });
-          return;
-        }
-        if (Number(numeric) > activePaper.maxMarks) {
-          setBanner({
-            kind: "error",
-            text: `Marks for ${st.studentName} exceed max marks (${activePaper.maxMarks}).`,
-          });
-          return;
-        }
-      }
-      entries.push({
-        studentId: st.id,
-        marksObtained: numeric,
-        isAbsent: draft.isAbsent,
-        remarks: draft.remarks.trim() || null,
-      });
-    }
-
-    if (entries.length === 0) {
-      setBanner({ kind: "error", text: "Enter marks or mark absent for at least one student." });
-      return;
-    }
-
-    const res = await postAction(
-      {
-        action: "SAVE_SUBJECT_MARKS",
-        examId: selectedExam.id,
-        paperId: activePaper.id,
-        entries,
-      },
-      `Saved ${entries.length} marks entries for ${activePaper.subjectName}.`,
-      selectedExam.id,
-    );
-    if (res) {
-      setMarksDraft({});
-    }
-  }
-
   async function handleSaveGradingScale(e: React.FormEvent) {
     e.preventDefault();
     await postAction(
@@ -334,6 +202,17 @@ export function ExamsManagementWorkspace({
         bands: scaleBands,
       },
       "Grading scale configuration updated.",
+    );
+  }
+
+  async function handleSaveExamSettings(e: React.FormEvent) {
+    e.preventDefault();
+    await postAction(
+      {
+        action: "UPDATE_EXAM_SETTINGS",
+        ...examSettings,
+      },
+      "Examination settings saved.",
     );
   }
 
@@ -348,14 +227,80 @@ export function ExamsManagementWorkspace({
 
   const publishedCount = workspace.exams.filter((e) => e.status === "PUBLISHED").length;
 
+  const EXAM_TABS: Array<{ id: ExamsWorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { id: "dashboard", label: "Exams Dashboard", icon: LayoutGrid },
+    { id: "manage", label: "Manage Exams", icon: ListChecks },
+    { id: "timetable", label: "Exam Timetable", icon: CalendarClock },
+    { id: "marks", label: "Marks Entry", icon: ClipboardEdit },
+    { id: "grading", label: "Grading Scale", icon: SlidersHorizontal },
+    { id: "results", label: "Results & Publishing", icon: Megaphone },
+    { id: "report-cards", label: "Report Cards", icon: FileDown },
+    { id: "history", label: "Result History", icon: History },
+    { id: "settings", label: "Settings", icon: Settings },
+  ];
+
+  const activeTabLabel = EXAM_TABS.find((t) => t.id === activeTab)?.label ?? "Exams Dashboard";
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header & Breadcrumb */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+            Home &rsaquo; Examinations &amp; Results &rsaquo;{" "}
+            <span className="text-[#0F172A] dark:text-[#F8FAFC]">{activeTabLabel}</span>
+          </p>
+          <div className="mt-1.5 flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-[#7A38E5] dark:bg-violet-950/60 dark:text-[#29D8F5]">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                Examinations &amp; Results
+              </h1>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                Create and manage exams, timetables, marks, grading, results and report cards.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 9-Tab Navigation Strip */}
+      <div
+        role="tablist"
+        aria-label="Examinations Workspace Sections"
+        className="flex flex-wrap gap-1.5 rounded-2xl border border-[#DCE0F4] bg-white p-1.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
+      >
+        {EXAM_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                active
+                  ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#0B1222] dark:hover:text-[#F8FAFC]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <ExamsPlanMicroStrip
         planTier={planTier}
         examsCount={workspace.exams.length}
         papersCount={workspace.papers.length}
         publishedCount={publishedCount}
-        onSelectTab={setActiveTab}
+        onSelectTab={(t) => setActiveTab(t)}
       />
 
       {banner && (
@@ -371,7 +316,8 @@ export function ExamsManagementWorkspace({
         </div>
       )}
 
-      {/* Top Exam Control Bar */}
+      {/* Top Exam Control Bar (hidden on Dashboard to match clean dashboard view) */}
+      {activeTab !== "dashboard" && (
       <section className={SURFACE_CARD}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
@@ -384,8 +330,6 @@ export function ExamsManagementWorkspace({
                 value={selectedExam?.id ?? ""}
                 onChange={(e) => {
                   setSelectedExamId(e.target.value);
-                  setSelectedPaperId("");
-                  setMarksDraft({});
                 }}
                 className={INPUT_CLASS}
               >
@@ -423,13 +367,13 @@ export function ExamsManagementWorkspace({
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab("timetable");
-                  setShowCreateExam((v) => !v);
+                  setShowCreateExam(true);
+                  setActiveTab("manage");
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{showCreateExam ? "Hide Exam Form" : "New Exam"}</span>
+                <span>New Exam</span>
               </button>
             )}
 
@@ -485,571 +429,129 @@ export function ExamsManagementWorkspace({
           </div>
         </div>
 
-        {/* Navigation Micro-Tabs */}
-        <div
-          role="tablist"
-          aria-label="Examinations Workspace Sections"
-          className="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] p-1 dark:border-[#1E293B] dark:bg-[#0B1222]"
-        >
-          {[
-            { id: "timetable" as const, label: "Exams & Timetable", icon: CalendarClock },
-            { id: "marks" as const, label: "Marks Entry", icon: ClipboardEdit },
-            { id: "results" as const, label: "Results & History", icon: History },
-            { id: "grading" as const, label: "Grading Scale", icon: SlidersHorizontal },
-            { id: "report-cards" as const, label: "Report Cards", icon: FileDown },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                  active
-                    ? "bg-white text-[#4666E5] shadow-xs dark:bg-[#162036] dark:text-[#E2D9FF]"
-                    : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Navigation Micro-Tabs removed from control bar since top 9-tab strip handles navigation */}
       </section>
-
-      {/* TAB 1: EXAMS & TIMETABLE */}
-      {activeTab === "timetable" && (
-        <div className="space-y-6">
-          {showCreateExam && canManageStructure && (
-            <form onSubmit={handleCreateExam} className={SURFACE_CARD}>
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Create New Examination
-              </h2>
-              <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-                Define an exam term, date range, and target class scope for timetable scheduling.
-              </p>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label htmlFor="exam-title" className={LABEL_CLASS}>Exam Title</label>
-                  <input
-                    id="exam-title"
-                    required
-                    value={examTitle}
-                    onChange={(e) => setExamTitle(e.target.value)}
-                    placeholder="e.g. Mid-Term Examination 2026"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-term" className={LABEL_CLASS}>Term / Assessment</label>
-                  <input
-                    id="exam-term"
-                    required
-                    value={examTerm}
-                    onChange={(e) => setExamTerm(e.target.value)}
-                    placeholder="Term 1"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-year" className={LABEL_CLASS}>Academic Year</label>
-                  <input
-                    id="exam-year"
-                    required
-                    value={examYear}
-                    onChange={(e) => setExamYear(e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-scope" className={LABEL_CLASS}>Class Scope</label>
-                  <select
-                    id="exam-scope"
-                    value={examClassScope}
-                    onChange={(e) => setExamClassScope(e.target.value)}
-                    className={INPUT_CLASS}
-                  >
-                    <option value="ALL">All Classes</option>
-                    {workspace.classes.map((cls) => (
-                      <option key={cls.className} value={cls.className}>{cls.className}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="exam-start" className={LABEL_CLASS}>Start Date</label>
-                  <input
-                    id="exam-start"
-                    type="date"
-                    required
-                    value={examStartDate}
-                    onChange={(e) => setExamStartDate(e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exam-end" className={LABEL_CLASS}>End Date</label>
-                  <input
-                    id="exam-end"
-                    type="date"
-                    required
-                    value={examEndDate}
-                    onChange={(e) => setExamEndDate(e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="exam-desc" className={LABEL_CLASS}>Notes (Optional)</label>
-                  <input
-                    id="exam-desc"
-                    value={examDesc}
-                    onChange={(e) => setExamDesc(e.target.value)}
-                    placeholder="Instructions for teachers and invigilators"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-              </div>
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Create Examination</span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Schedule Paper Form */}
-            {canManageStructure && selectedExam && selectedExam.status !== "PUBLISHED" && (
-              <form onSubmit={handleAddPaper} className={`${SURFACE_CARD} lg:col-span-4 space-y-3`}>
-                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Add Exam Timetable Paper
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="paper-class" className={LABEL_CLASS}>Class</label>
-                    <select
-                      id="paper-class"
-                      value={paperClass}
-                      onChange={(e) => {
-                        const clsName = e.target.value;
-                        setPaperClass(clsName);
-                        const match = workspace.classes.find((c) => c.className === clsName);
-                        if (match?.subjects[0]) setPaperSubject(match.subjects[0]);
-                      }}
-                      className={INPUT_CLASS}
-                    >
-                      {(workspace.classes.length > 0
-                        ? workspace.classes
-                        : [{ className: "Class V", sections: ["A"], subjects: ["Mathematics", "English", "Science"] }]
-                      ).map((c) => (
-                        <option key={c.className} value={c.className}>{c.className}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="paper-section" className={LABEL_CLASS}>Section</label>
-                    <select
-                      id="paper-section"
-                      value={paperSection}
-                      onChange={(e) => setPaperSection(e.target.value)}
-                      className={INPUT_CLASS}
-                    >
-                      <option value="ALL">All Sections</option>
-                      {(workspace.classes.find((c) => c.className === paperClass)?.sections ?? ["A", "B"]).map((sec) => (
-                        <option key={sec} value={sec}>Section {sec}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="paper-subject" className={LABEL_CLASS}>Subject</label>
-                  <input
-                    id="paper-subject"
-                    required
-                    value={paperSubject}
-                    onChange={(e) => setPaperSubject(e.target.value)}
-                    placeholder="Mathematics"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="paper-date" className={LABEL_CLASS}>Exam Date</label>
-                    <input
-                      id="paper-date"
-                      type="date"
-                      required
-                      value={paperDate}
-                      onChange={(e) => setPaperDate(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="paper-room" className={LABEL_CLASS}>Room / Hall</label>
-                    <input
-                      id="paper-room"
-                      value={paperRoom}
-                      onChange={(e) => setPaperRoom(e.target.value)}
-                      placeholder="Room 101"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="paper-start" className={LABEL_CLASS}>Start Time</label>
-                    <input
-                      id="paper-start"
-                      type="time"
-                      required
-                      value={paperStartTime}
-                      onChange={(e) => setPaperStartTime(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="paper-end" className={LABEL_CLASS}>End Time</label>
-                    <input
-                      id="paper-end"
-                      type="time"
-                      required
-                      value={paperEndTime}
-                      onChange={(e) => setPaperEndTime(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="paper-max" className={LABEL_CLASS}>Max Marks</label>
-                    <input
-                      id="paper-max"
-                      type="number"
-                      min={1}
-                      max={1000}
-                      required
-                      value={paperMaxMarks}
-                      onChange={(e) => setPaperMaxMarks(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="paper-pass" className={LABEL_CLASS}>Pass Marks</label>
-                    <input
-                      id="paper-pass"
-                      type="number"
-                      min={0}
-                      max={1000}
-                      required
-                      value={paperPassMarks}
-                      onChange={(e) => setPaperPassMarks(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-                >
-                  Schedule Subject Paper
-                </button>
-              </form>
-            )}
-
-            {/* Scheduled Papers List */}
-            <section
-              className={`${SURFACE_CARD} ${
-                canManageStructure && selectedExam && selectedExam.status !== "PUBLISHED"
-                  ? "lg:col-span-8"
-                  : "lg:col-span-12"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <div>
-                  <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Exam Timetable Schedule
-                  </h3>
-                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                    {selectedExam ? `${selectedExam.title} · ${examPapers.length} scheduled papers` : "Create or select an exam"}
-                  </p>
-                </div>
-              </div>
-
-              {examPapers.length === 0 ? (
-                <div className={SUBTLE_BOX}>
-                  <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                    No timetable papers scheduled yet. Add class subjects and dates to unlock marks entry.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                        <th className="py-2.5 pr-3">Date &amp; Time</th>
-                        <th className="py-2.5 pr-3">Class</th>
-                        <th className="py-2.5 pr-3">Subject</th>
-                        <th className="py-2.5 pr-3">Max / Pass</th>
-                        <th className="py-2.5 pr-3">Room</th>
-                        <th className="py-2.5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                      {examPapers.map((paper) => (
-                        <tr key={paper.id}>
-                          <td className="py-3 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                            <div>{paper.examDate}</div>
-                            <div className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                              {paper.startTime} &ndash; {paper.endTime}
-                            </div>
-                          </td>
-                          <td className="py-3 pr-3 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
-                            {paper.className} ({paper.sectionName})
-                          </td>
-                          <td className="py-3 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
-                            {paper.subjectName}
-                          </td>
-                          <td className="py-3 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {paper.maxMarks} / {paper.passingMarks}
-                          </td>
-                          <td className="py-3 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                            {paper.roomName || "—"}
-                          </td>
-                          <td className="py-3 text-right space-x-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedPaperId(paper.id);
-                                setActiveTab("marks");
-                              }}
-                              className="rounded-lg border border-[#DCE0F4] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
-                            >
-                              Enter Marks
-                            </button>
-                            {canManageStructure && selectedExam?.status !== "PUBLISHED" && (
-                              <button
-                                type="button"
-                                aria-label={`Delete ${paper.subjectName}`}
-                                onClick={() =>
-                                  void postAction(
-                                    {
-                                      action: "DELETE_TIMETABLE_PAPER",
-                                      examId: selectedExam!.id,
-                                      paperId: paper.id,
-                                    },
-                                    `Removed ${paper.subjectName} from timetable.`,
-                                    selectedExam!.id,
-                                  )
-                                }
-                                className="inline-flex items-center rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-800/70 dark:text-rose-400 dark:hover:bg-rose-950/50"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </div>
-        </div>
       )}
 
+      {/* TAB 0: EXAMS DASHBOARD */}
+      {activeTab === "dashboard" && (
+        <ExamsDashboardPanel
+          workspace={workspace}
+          canManageStructure={canManageStructure}
+          canWriteMarks={canWriteMarks}
+          onNavigateTab={(tab, opts) => {
+            if (opts?.examId) setSelectedExamId(opts.examId);
+            if (opts?.openCreate) setShowCreateExam(true);
+            setActiveTab(tab);
+          }}
+        />
+      )}
+
+      {/* TAB 1: MANAGE EXAMS */}
+      {activeTab === "manage" && (
+        <ManageExamsPanel
+          workspace={workspace}
+          canManageStructure={canManageStructure}
+          canWriteMarks={canWriteMarks}
+          busy={busy}
+          initialShowCreate={showCreateExam}
+          onCreateExam={async (input) => {
+            const res = await postAction(
+              { action: "CREATE_EXAM", ...input },
+              `Created exam "${input.title}".`,
+            );
+            return Boolean(res);
+          }}
+          onUpdateExam={async (input) => {
+            const res = await postAction(
+              { action: "UPDATE_EXAM", ...input },
+              `Updated exam "${input.title}".`,
+              input.examId,
+            );
+            return Boolean(res);
+          }}
+          onDeleteExams={async (examIds) => {
+            for (const id of examIds) {
+              await postAction(
+                { action: "DELETE_EXAM", examId: id },
+                "Deleted examination.",
+              );
+            }
+          }}
+          onNavigateTab={(tab, examId) => {
+            setSelectedExamId(examId);
+            setActiveTab(tab);
+          }}
+        />
+      )}
+
+      {/* TAB 1: EXAM TIMETABLE */}
+      {activeTab === "timetable" && (
+        <ExamTimetablePanel
+          workspace={workspace}
+          selectedExamId={selectedExam?.id ?? ""}
+          onSelectExamId={(id) => {
+            setSelectedExamId(id);
+          }}
+          canManageStructure={canManageStructure}
+          busy={busy}
+          onUpsertPaper={async (input) => {
+            const res = await postAction(
+              { action: "UPSERT_TIMETABLE_PAPER", ...input },
+              `Scheduled ${input.subjectName} for ${input.className}.`,
+              input.examId,
+            );
+            return Boolean(res);
+          }}
+          onDeletePaper={async (examId, paperId) => {
+            await postAction(
+              { action: "DELETE_TIMETABLE_PAPER", examId, paperId },
+              "Removed timetable paper.",
+              examId,
+            );
+          }}
+          onPublishTimetable={async (examId) => {
+            await postAction(
+              { action: "PUBLISH_TIMETABLE", examId },
+              "Timetable published.",
+              examId,
+            );
+          }}
+          onCopyTimetable={async (input) => {
+            const res = await postAction(
+              { action: "COPY_TIMETABLE", ...input },
+              "Copied timetable papers.",
+              input.targetExamId,
+            );
+            return Boolean(res);
+          }}
+        />
+      )}
       {/* TAB 2: MARKS ENTRY */}
       {activeTab === "marks" && (
-        <div className="space-y-6">
-          <section className={SURFACE_CARD}>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-[260px] flex-1 max-w-md">
-                <label htmlFor="marks-paper-select" className={LABEL_CLASS}>
-                  Select Scheduled Subject Paper
-                </label>
-                <select
-                  id="marks-paper-select"
-                  value={activePaper?.id ?? ""}
-                  onChange={(e) => {
-                    setSelectedPaperId(e.target.value);
-                    setMarksDraft({});
-                  }}
-                  className={INPUT_CLASS}
-                >
-                  {examPapers.length === 0 ? (
-                    <option value="">No scheduled papers in this exam</option>
-                  ) : (
-                    examPapers.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.className} ({p.sectionName}) &middot; {p.subjectName} (Max {p.maxMarks})
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-
-              {activePaper && selectedExam && canWriteMarks && selectedExam.status !== "PUBLISHED" && (
-                <button
-                  type="button"
-                  disabled={busy || paperRosterStudents.length === 0}
-                  onClick={() => void handleSaveMarks()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Save Subject Marks</span>
-                </button>
-              )}
-            </div>
-
-            {selectedExam?.status === "PUBLISHED" && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
-                <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  This exam is published and marks are locked. Reopen the exam from the header bar to amend marks.
-                </span>
-              </div>
-            )}
-
-            {!activePaper ? (
-              <div className={`mt-4 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  Schedule at least one subject paper under Exams &amp; Timetable first.
-                </p>
-              </div>
-            ) : paperRosterStudents.length === 0 ? (
-              <div className={`mt-4 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  No enrolled students matched {activePaper.className} ({activePaper.sectionName}).
-                </p>
-              </div>
-            ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                      <th className="py-2.5 pr-3">Student</th>
-                      <th className="py-2.5 pr-3">Admission No</th>
-                      <th className="py-2.5 pr-3">Marks (/{activePaper.maxMarks})</th>
-                      <th className="py-2.5 pr-3">Absent</th>
-                      <th className="py-2.5">Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                    {paperRosterStudents.map((st) => {
-                      const draft = getMarkDraftValue(st.id);
-                      const disabled = !canWriteMarks || selectedExam?.status === "PUBLISHED";
-                      return (
-                        <tr key={st.id}>
-                          <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {st.studentName}
-                          </td>
-                          <td className="py-2.5 pr-3 font-semibold text-[#475569] dark:text-[#94A3B8]">
-                            {st.admissionNumber} &middot; {st.className}-{st.sectionName}
-                          </td>
-                          <td className="py-2.5 pr-3 w-36">
-                            <input
-                              type="number"
-                              min={0}
-                              max={activePaper.maxMarks}
-                              step="0.5"
-                              aria-label={`Marks for ${st.studentName}`}
-                              disabled={disabled || draft.isAbsent}
-                              value={draft.isAbsent ? "" : draft.marks}
-                              onChange={(e) =>
-                                updateMarkDraft(st.id, { marks: e.target.value })
-                              }
-                              placeholder={draft.isAbsent ? "Absent" : `0 - ${activePaper.maxMarks}`}
-                              className={INPUT_CLASS}
-                            />
-                          </td>
-                          <td className="py-2.5 pr-3">
-                            <label className="inline-flex items-center gap-1.5 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
-                              <input
-                                type="checkbox"
-                                disabled={disabled}
-                                checked={draft.isAbsent}
-                                onChange={(e) =>
-                                  updateMarkDraft(st.id, {
-                                    isAbsent: e.target.checked,
-                                    marks: e.target.checked ? "" : draft.marks,
-                                  })
-                                }
-                                className="h-4 w-4 rounded border-[#CBD2EB] text-[#7A38E5] focus:ring-[#7A38E5]"
-                              />
-                              <span>Absent</span>
-                            </label>
-                          </td>
-                          <td className="py-2.5">
-                            <input
-                              type="text"
-                              disabled={disabled}
-                              value={draft.remarks}
-                              onChange={(e) =>
-                                updateMarkDraft(st.id, { remarks: e.target.value })
-                              }
-                              placeholder="Optional remark"
-                              className={INPUT_CLASS}
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          {/* Change History Audit Log */}
-          {workspace.recentChanges.length > 0 && (
-            <section className={SURFACE_CARD}>
-              <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Marks Change Audit Trail
-              </h3>
-              <div className="mt-3 space-y-2 max-h-56 overflow-y-auto">
-                {workspace.recentChanges.slice(0, 10).map((ch) => (
-                  <div
-                    key={ch.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
-                  >
-                    <div>
-                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {ch.studentName}
-                      </span>{" "}
-                      &middot;{" "}
-                      <span className="font-semibold text-[#4666E5] dark:text-[#C4B5FD]">
-                        {ch.subjectName}
-                      </span>
-                    </div>
-                    <div className="font-semibold text-[#475569] dark:text-[#94A3B8]">
-                      {ch.previousAbsent ? "AB" : (ch.previousMarks ?? "—")} &rarr;{" "}
-                      <span className="text-[#0F172A] dark:text-[#F8FAFC]">
-                        {ch.nextAbsent ? "AB" : (ch.nextMarks ?? "Updated")}
-                      </span>{" "}
-                      by {ch.changedByName}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <MarksEntryPanel
+          workspace={workspace}
+          selectedExamId={selectedExam?.id ?? ""}
+          onSelectExamId={(id) => {
+            setSelectedExamId(id);
+          }}
+          canWriteMarks={canWriteMarks}
+          busy={busy}
+          onSaveMarks={async (input) => {
+            const res = await postAction(
+              { action: "SAVE_SUBJECT_MARKS", ...input },
+              `Saved ${input.entries.length} marks entries.`,
+              input.examId,
+            );
+            return Boolean(res);
+          }}
+          onNavigateTab={(tab, examId) => {
+            setSelectedExamId(examId);
+            setActiveTab(tab);
+          }}
+          onErrorBanner={(text) => setBanner({ kind: "error", text })}
+        />
       )}
-
       {/* TAB 3: RESULTS & STUDENT HISTORY */}
       {activeTab === "results" && (
         <div className="space-y-6">
@@ -1503,6 +1005,150 @@ export function ExamsManagementWorkspace({
             </div>
           )}
         </section>
+      )}
+
+      {/* TAB 7: RESULT HISTORY & AUDIT LOG */}
+      {activeTab === "history" && (
+        <section className={SURFACE_CARD}>
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            Result History &amp; Marks Audit Trail
+          </h2>
+          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+            Chronological log of marks updates and exam publication changes stored in <code>exam_audit_logs</code>.
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#DCE0F4] text-[11px] font-bold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
+                  <th className="py-2 pr-3">When</th>
+                  <th className="py-2 pr-3">Student / Target</th>
+                  <th className="py-2 pr-3">Subject</th>
+                  <th className="py-2 pr-3">Change</th>
+                  <th className="py-2 pr-3">Changed By</th>
+                  <th className="py-2">Reason</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
+                {workspace.recentChanges.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      No marks or publication changes logged yet.
+                    </td>
+                  </tr>
+                ) : (
+                  workspace.recentChanges.map((ch) => (
+                    <tr key={ch.id}>
+                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
+                        {new Date(ch.changedAt).toLocaleString()}
+                      </td>
+                      <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {ch.studentName}
+                      </td>
+                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
+                        {ch.subjectName}
+                      </td>
+                      <td className="py-2.5 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {ch.previousAbsent ? "AB" : ch.previousMarks ?? "—"} &rarr;{" "}
+                        {ch.nextAbsent ? "AB" : ch.nextMarks ?? "—"}
+                      </td>
+                      <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
+                        {ch.changedByName}
+                      </td>
+                      <td className="py-2.5 text-[#475569] dark:text-[#94A3B8]">
+                        {ch.reason || "—"}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* TAB 8: EXAM SETTINGS */}
+      {activeTab === "settings" && (
+        <form onSubmit={handleSaveExamSettings} className={SURFACE_CARD}>
+          <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            Examinations &amp; Results Settings
+          </h2>
+          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+            Configure marks entry permissions, locking, report card display, and parent notifications.
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {(
+              [
+                {
+                  key: "allowTeacherMarksEntry",
+                  label: "Allow Teachers to Enter Marks",
+                  desc: "Assigned subject teachers can enter and update draft marks.",
+                },
+                {
+                  key: "requireApprovalBeforePublish",
+                  label: "Require Admin Approval Before Publish",
+                  desc: "Only School Admins or Principals can publish final results.",
+                },
+                {
+                  key: "lockMarksAfterPublish",
+                  label: "Lock Marks After Result Publication",
+                  desc: "Prevent edits once results are published unless reopened with a reason.",
+                },
+                {
+                  key: "showRankOnReportCard",
+                  label: "Show Class Rank on Report Card",
+                  desc: "Display student class rank on generated PDF report cards.",
+                },
+                {
+                  key: "showClassAverage",
+                  label: "Show Class Average on Analytics",
+                  desc: "Include class average comparisons on result dashboards.",
+                },
+                {
+                  key: "notifyParentsOnPublish",
+                  label: "Notify Parents on Result Publish",
+                  desc: "Send notifications to parents when exam results are published.",
+                },
+              ] as const
+            ).map((item) => (
+              <label
+                key={item.key}
+                className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-[#DCE0F4] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]"
+              >
+                <div>
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    {item.desc}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  disabled={!canManageStructure}
+                  checked={examSettings[item.key]}
+                  onChange={(e) =>
+                    setExamSettings((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                  }
+                  className="mt-1 h-4 w-4 accent-[#7A38E5]"
+                />
+              </label>
+            ))}
+          </div>
+
+          {canManageStructure && (
+            <div className="mt-4 flex justify-end">
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{busy ? "Saving..." : "Save Exam Settings"}</span>
+              </button>
+            </div>
+          )}
+        </form>
       )}
     </div>
   );

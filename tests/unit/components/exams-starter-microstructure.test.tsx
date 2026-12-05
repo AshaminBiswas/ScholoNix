@@ -216,14 +216,15 @@ describe("Starter Plan 5: Examinations & Results Micro-Structure UI & Calculator
         initialWorkspace={snap}
         actorRole="SCHOOL_ADMIN"
         planTier="Starter"
+        initialTab="timetable"
       />,
     );
 
-    expect(screen.getByText("Exam Timetable Schedule")).toBeTruthy();
-    expect(screen.getByText("Mathematics")).toBeTruthy();
+    expect(screen.getAllByText(/Exam Timetable/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Mathematics").length).toBeGreaterThanOrEqual(1);
 
-    // Switch to Results & History tab
-    fireEvent.click(screen.getByRole("tab", { name: /Results & History/i }));
+    // Switch to Results & Publishing tab
+    fireEvent.click(screen.getByRole("tab", { name: /Results & Publishing/i }));
     expect(screen.getByText("Calculated Results & Class Rankings")).toBeTruthy();
     expect(screen.getByText("Student Published Result History")).toBeTruthy();
 

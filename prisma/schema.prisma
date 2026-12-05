@@ -193,6 +193,12 @@ model School {
   academicTerms                 AcademicTerm[]
   subjectGroups                 SubjectGroup[]
   subjectGroupSubjects          SubjectGroupSubject[]
+  exams                         Exam[]
+  examTimetablePapers           ExamTimetablePaper[]
+  examMarkEntries               ExamMarkEntry[]
+  examGradingScale              ExamGradingScale?
+  examSetting                   ExamSetting?
+  examAuditLogs                 ExamAuditLog[]
   subjectGroupClasses           SubjectGroupClass[]
   schoolRooms                   SchoolRoom[]
   timetables                    Timetable[]
@@ -3154,4 +3160,146 @@ model BillingWebhookEvent {
   @@unique([provider, providerEventId])
   @@index([schoolId, processedAt])
   @@map("billing_webhook_events")
+}
+
+model Exam {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  title           String    @db.VarChar(120)
+  examType        String    @default("TERM_EXAM") @map("exam_type") @db.VarChar(30) // UNIT_TEST | TERM_EXAM | FINAL_EXAM | PRACTICAL
+  academicYear    String    @map("academic_year") @db.VarChar(32)
+  term            String    @db.VarChar(64)
+  classScope      String    @default("ALL") @map("class_scope") @db.VarChar(64)
+  startDate       String    @map("start_date") @db.VarChar(10)
+  endDate         String    @map("end_date") @db.VarChar(10)
+  description     String?   @db.VarChar(400)
+  status          String    @default("DRAFT") @db.VarChar(20) // DRAFT | SCHEDULED | PUBLISHED
+  publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
+  publishedByName String?   @map("published_by_name") @db.VarChar(150)
+  createdByName   String    @map("created_by_name") @db.VarChar(150)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school    School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  papers    ExamTimetablePaper[]
+  marks     ExamMarkEntry[]
+  auditLogs ExamAuditLog[]
+
+  @@index([schoolId, academicYear, startDate])
+  @@index([schoolId, status])
+  @@map("exams")
+}
+
+model ExamTimetablePaper {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  examId       String   @map("exam_id") @db.Uuid
+  className    String   @map("class_name") @db.VarChar(64)
+  sectionName  String   @default("ALL") @map("section_name") @db.VarChar(32)
+  subjectName  String   @map("subject_name") @db.VarChar(80)
+  examDate     String   @map("exam_date") @db.VarChar(10)
+  startTime    String   @map("start_time") @db.VarChar(10)
+  endTime      String   @map("end_time") @db.VarChar(10)
+  roomName        String?  @map("room_name") @db.VarChar(64)
+  invigilatorName String?  @map("invigilator_name") @db.VarChar(150)
+  maxMarks        Float    @map("max_marks")
+  passingMarks Float    @map("passing_marks")
+  sortOrder    Int      @default(1) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  exam   Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  marks  ExamMarkEntry[]
+
+  @@index([schoolId, examId, examDate])
+  @@index([schoolId, className, sectionName])
+  @@map("exam_timetable_papers")
+}
+
+model ExamMarkEntry {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  examId          String   @map("exam_id") @db.Uuid
+  paperId         String   @map("paper_id") @db.Uuid
+  studentId       String   @map("student_id") @db.Uuid
+  studentName     String   @map("student_name") @db.VarChar(200)
+  admissionNumber String   @map("admission_number") @db.VarChar(40)
+  className       String   @map("class_name") @db.VarChar(64)
+  sectionName     String   @map("section_name") @db.VarChar(32)
+  subjectName     String   @map("subject_name") @db.VarChar(80)
+  maxMarks        Float    @map("max_marks")
+  passingMarks    Float    @map("passing_marks")
+  marksObtained   Float?   @map("marks_obtained")
+  isAbsent        Boolean  @default(false) @map("is_absent")
+  remarks         String?  @db.VarChar(240)
+  updatedByName   String   @map("updated_by_name") @db.VarChar(150)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  exam   Exam               @relation(fields: [examId], references: [id], onDelete: Cascade)
+  paper  ExamTimetablePaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, paperId, studentId])
+  @@index([schoolId, examId, studentId])
+  @@index([schoolId, studentId])
+  @@map("exam_mark_entries")
+}
+
+model ExamGradingScale {
+  id                    String   @id @default(uuid()) @db.Uuid
+  schoolId              String   @unique @map("school_id") @db.Uuid
+  roundingMode          String   @default("NEAREST") @map("rounding_mode") @db.VarChar(20)
+  overallPassPercentage Float    @default(33) @map("overall_pass_percentage")
+  bandsJson             Json     @default("[]") @map("bands_json") @db.JsonB
+  updatedByName         String   @default("System") @map("updated_by_name") @db.VarChar(150)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("exam_grading_scales")
+}
+
+model ExamSetting {
+  id                           String   @id @default(uuid()) @db.Uuid
+  schoolId                     String   @unique @map("school_id") @db.Uuid
+  allowTeacherMarksEntry       Boolean  @default(true) @map("allow_teacher_marks_entry")
+  requireApprovalBeforePublish Boolean  @default(true) @map("require_approval_before_publish")
+  lockMarksAfterPublish        Boolean  @default(true) @map("lock_marks_after_publish")
+  showRankOnReportCard         Boolean  @default(true) @map("show_rank_on_report_card")
+  showClassAverage             Boolean  @default(true) @map("show_class_average")
+  notifyParentsOnPublish       Boolean  @default(true) @map("notify_parents_on_publish")
+  updatedByName                String   @default("System") @map("updated_by_name") @db.VarChar(150)
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("exam_settings")
+}
+
+model ExamAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  schoolId       String   @map("school_id") @db.Uuid
+  examId         String   @map("exam_id") @db.Uuid
+  paperId        String   @map("paper_id") @db.Uuid
+  subjectName    String   @map("subject_name") @db.VarChar(80)
+  studentId      String   @map("student_id") @db.Uuid
+  studentName    String   @map("student_name") @db.VarChar(200)
+  previousMarks  Float?   @map("previous_marks")
+  nextMarks      Float?   @map("next_marks")
+  previousAbsent Boolean  @default(false) @map("previous_absent")
+  nextAbsent     Boolean  @default(false) @map("next_absent")
+  changedByName  String   @map("changed_by_name") @db.VarChar(150)
+  reason         String?  @db.VarChar(240)
+  changedAt      DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  exam   Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, examId, changedAt])
+  @@index([schoolId, changedAt])
+  @@map("exam_audit_logs")
 }

@@ -1,5 +1,16 @@
 export type ExamStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
 
+export type ExamType = "UNIT_TEST" | "TERM_EXAM" | "FINAL_EXAM" | "PRACTICAL";
+
+export interface ExamSettingsConfig {
+  allowTeacherMarksEntry: boolean;
+  requireApprovalBeforePublish: boolean;
+  lockMarksAfterPublish: boolean;
+  showRankOnReportCard: boolean;
+  showClassAverage: boolean;
+  notifyParentsOnPublish: boolean;
+}
+
 export type RoundingMode = "NONE" | "NEAREST" | "FLOOR" | "CEIL";
 
 export interface GradingScaleBand {
@@ -24,6 +35,7 @@ export interface ExamRecord {
   id: string;
   schoolId: string;
   title: string;
+  examType?: ExamType;
   academicYear: string;
   term: string;
   classScope: string; // e.g. "ALL" or "Class V"
@@ -48,6 +60,7 @@ export interface ExamTimetablePaperRecord {
   startTime: string; // HH:mm
   endTime: string; // HH:mm
   roomName: string | null;
+  invigilatorName?: string | null;
   maxMarks: number;
   passingMarks: number;
   sortOrder: number;
@@ -170,6 +183,7 @@ export interface ExamsWorkspaceSnapshot {
   papers: ExamTimetablePaperRecord[];
   marks: ExamMarkEntryRecord[];
   gradingScale: GradingScaleConfig;
+  examSettings?: ExamSettingsConfig;
   recentChanges: ExamAuditChangeRecord[];
   calculatedResultsByExam: Record<string, CalculatedStudentExamResult[]>;
   studentHistory: StudentPublishedHistoryItem[];

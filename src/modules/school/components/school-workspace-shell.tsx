@@ -43,6 +43,7 @@ import {
   ACADEMICS_SUB_ITEMS,
   ADMISSIONS_SUB_ITEMS,
   ATTENDANCE_SUB_ITEMS,
+  EXAMS_SUB_ITEMS,
   PORTAL_LINKS,
   SETTINGS_SUB_ITEMS,
   SHELL_DIRECT_GROUPS,
@@ -149,6 +150,7 @@ export function SchoolWorkspaceShell({
   const [admissionsOpen, setAdmissionsOpen] = useState(activeNav === "admissions");
   const [academicsOpen, setAcademicsOpen] = useState(inAcademicsHub);
   const [attendanceOpen, setAttendanceOpen] = useState(activeNav === "attendance");
+  const [examsOpen, setExamsOpen] = useState(activeNav === "exams");
   const [staffOpen, setStaffOpen] = useState(
     activeNav === "staff" || activeSubNav === "add-teacher",
   );
@@ -530,6 +532,30 @@ export function SchoolWorkspaceShell({
     </>
   );
 
+  const renderExamsSubLinks = () => (
+    <>
+      {EXAMS_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={() => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              setNavigatingNav("exams");
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
   const renderStaffSubLinks = () => (
     <>
       {STAFF_SUB_ITEMS.map((subItem) => {
@@ -603,6 +629,9 @@ export function SchoolWorkspaceShell({
     } else if (activeFlyout.key === "attendance") {
       title = "Attendance & Calendar";
       content = renderAttendanceSubLinks();
+    } else if (activeFlyout.key === "exams") {
+      title = "Examinations & Results";
+      content = renderExamsSubLinks();
     } else if (activeFlyout.key === "staff") {
       title = "Staff & HR Directory";
       content = renderStaffSubLinks();
@@ -1266,6 +1295,81 @@ export function SchoolWorkspaceShell({
                 {!isMiniRail && attendanceOpen && (
                   <div id="attendance-submenu" className={SUBMENU_CONTAINER_CLS}>
                     {renderAttendanceSubLinks()}
+                  </div>
+                )}
+              </div>
+
+              {/* Examinations & Results Expandable Split Row */}
+              <div>
+                {isMiniRail ? (
+                  <button
+                    id="exams-dropdown-btn"
+                    type="button"
+                    title="Examinations & Results"
+                    onClick={(e) => openOrToggleFlyout("exams", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "exams"}
+                    aria-controls="rail-flyout-exams"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "exams" || navigatingNav === "exams"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.exams, {
+                      className: "h-4 w-4 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "exams" || navigatingNav === "exams"
+                        ? ACTIVE_PILL_CLS
+                        : examsOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "exams")}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "exams"), false)}
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setExamsOpen(true);
+                        if (activeNav !== "exams") setNavigatingNav("exams");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.exams, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span className="truncate">Examinations &amp; Results</span>
+                    </Link>
+                    <button
+                      id="exams-dropdown-btn"
+                      type="button"
+                      onClick={() => setExamsOpen((prev) => !prev)}
+                      aria-expanded={examsOpen}
+                      aria-controls="exams-submenu"
+                      aria-label="Toggle Examinations menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          examsOpen
+                            ? `rotate-180 ${activeNav === "exams" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "exams" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+                {!isMiniRail && examsOpen && (
+                  <div id="exams-submenu" className={SUBMENU_CONTAINER_CLS}>
+                    {renderExamsSubLinks()}
                   </div>
                 )}
               </div>

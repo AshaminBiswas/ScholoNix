@@ -1,13 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
 import { randomUUID } from "crypto";
-import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import { academicsRepository } from "@/server/school/academics-repository";
 import { academicStructureStore } from "@/server/school/academic-structure-store";
 import { studentRepository } from "@/server/school/student-repository";
 import { studentDossierRepository } from "@/server/school/student-dossier-repository";
 import { parentRepository } from "@/server/school/parent-repository";
+import { examsRepository, type TenantExamsModuleState } from "@/server/school/exams-repository";
 import { authorize } from "@/server/authorization/permissions";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
@@ -19,7 +18,6 @@ import {
 } from "@/lib/errors";
 import {
   calculateExamResultsForExam,
-  createDefaultGradingScale,
   validateGradingBands,
 } from "@/modules/exams/calculator";
 import type {
@@ -48,141 +46,7 @@ export interface ExamsActorContext {
   userAgent?: string;
 }
 
-interface TenantExamsModuleState {
-  exams: ExamRecord[];
-  papers: ExamTimetablePaperRecord[];
-  marks: ExamMarkEntryRecord[];
-  gradingScale: GradingScaleConfig;
-  recentChanges: ExamAuditChangeRecord[];
-  publishedSnapshots: Record<string, CalculatedStudentExamResult[]>;
-}
-
-const globalForExams = globalThis as unknown as {
-  __scholonixExamsStore?: Record<string, TenantExamsModuleState>;
-};
-
-function defaultState(): TenantExamsModuleState {
-  return {
-    exams: [],
-    papers: [],
-    marks: [],
-    gradingScale: createDefaultGradingScale(),
-    recentChanges: [],
-    publishedSnapshots: {},
-  };
-}
-
-function normalizeState(raw: Partial<TenantExamsModuleState> | null | undefined): TenantExamsModuleState {
-  const base = defaultState();
-  if (!raw || typeof raw !== "object") return base;
-  return {
-    exams: Array.isArray(raw.exams) ? raw.exams : [],
-    papers: Array.isArray(raw.papers) ? raw.papers : [],
-    marks: Array.isArray(raw.marks) ? raw.marks : [],
-    gradingScale:
-      raw.gradingScale &&
-      typeof raw.gradingScale === "object" &&
-      Array.isArray(raw.gradingScale.bands) &&
-      raw.gradingScale.bands.length >= 2
-        ? raw.gradingScale
-        : base.gradingScale,
-    recentChanges: Array.isArray(raw.recentChanges) ? raw.recentChanges.slice(0, 120) : [],
-    publishedSnapshots:
-      raw.publishedSnapshots && typeof raw.publishedSnapshots === "object"
-        ? raw.publishedSnapshots
-        : {},
-  };
-}
-
-function getMemoryState(schoolId: string): TenantExamsModuleState {
-  if (!globalForExams.__scholonixExamsStore) {
-    globalForExams.__scholonixExamsStore = {};
-  }
-  if (!globalForExams.__scholonixExamsStore[schoolId]) {
-    globalForExams.__scholonixExamsStore[schoolId] = defaultState();
-  }
-  return globalForExams.__scholonixExamsStore[schoolId]!;
-}
-
-async function canUseDb(): Promise<boolean> {
-  if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
-  return authRepository.canUsePrismaForPlatform();
-}
-
-const examsStore = {
-  async getState(schoolId: string): Promise<TenantExamsModuleState> {
-    if (await canUseDb()) {
-      try {
-        const res = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.examsModuleV1 as Partial<TenantExamsModuleState> | undefined;
-        });
-        return normalizeState(res);
-      } catch {
-        return getMemoryState(schoolId);
-      }
-    }
-    return getMemoryState(schoolId);
-  },
-
-  async saveState(
-    schoolId: string,
-    updater: (current: TenantExamsModuleState) => TenantExamsModuleState,
-  ): Promise<TenantExamsModuleState> {
-    if (await canUseDb()) {
-      try {
-        return await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const existing = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { id: true, extendedConfig: true },
-          });
-          const existingExt =
-            existing?.extendedConfig && typeof existing.extendedConfig === "object"
-              ? { ...(existing.extendedConfig as Record<string, unknown>) }
-              : {};
-          const current = normalizeState(
-            existingExt.examsModuleV1 as Partial<TenantExamsModuleState> | undefined,
-          );
-          const next = updater(current);
-          existingExt.examsModuleV1 = next;
-
-          if (existing) {
-            await (tx as any).admissionSetting.update({
-              where: { schoolId },
-              data: { extendedConfig: existingExt as any },
-            });
-          } else {
-            await (tx as any).admissionSetting.create({
-              data: {
-                schoolId,
-                currentAcademicYear: "2026 – 2027",
-                enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
-                extendedConfig: existingExt as any,
-              },
-            });
-          }
-          return next;
-        });
-      } catch {
-        // Fallback to ephemeral test/memory store if DB table unavailable
-      }
-    }
-
-    const mem = getMemoryState(schoolId);
-    const next = updater(mem);
-    globalForExams.__scholonixExamsStore![schoolId] = next;
-    return next;
-  },
-};
+// Persistence is delegated to examsRepository (normalized, RLS-protected PostgreSQL tables + test memory store).
 
 function isLeadershipRole(role: string): boolean {
   const upper = String(role || "").toUpperCase();
@@ -332,7 +196,7 @@ export const examsService = {
 
     const asPlatformAdmin = isPlatformRole(actor.role);
     const [state, studentSnap, academicSnap, structure, ownedIds] = await Promise.all([
-      examsStore.getState(actor.schoolId),
+      examsRepository.getState(actor.schoolId),
       studentRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       academicsRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       academicStructureStore.getState(actor.schoolId),
@@ -412,6 +276,7 @@ export const examsService = {
       papers: visiblePapers,
       marks: visibleMarks,
       gradingScale: state.gradingScale,
+      examSettings: state.examSettings,
       recentChanges: ownedIds ? [] : state.recentChanges.slice(0, 30),
       calculatedResultsByExam,
       studentHistory: buildStudentHistory({ state, studentId: selectedStudentId }),
@@ -435,7 +300,7 @@ export const examsService = {
 
     if (input.action === "CREATE_EXAM") {
       const id = randomUUID();
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const duplicate = state.exams.some(
           (ex) =>
             ex.title.toLowerCase() === input.title.toLowerCase() &&
@@ -448,6 +313,7 @@ export const examsService = {
           id,
           schoolId: actor.schoolId,
           title: input.title,
+          examType: input.examType,
           academicYear: input.academicYear,
           term: input.term,
           classScope: input.classScope || "ALL",
@@ -478,7 +344,7 @@ export const examsService = {
     }
 
     if (input.action === "DELETE_EXAM") {
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const target = state.exams.find((e) => e.id === input.examId);
         if (!target) throw new NotFoundError("Exam not found.");
         if (target.status === "PUBLISHED") {
@@ -497,8 +363,57 @@ export const examsService = {
       return { examId: input.examId };
     }
 
+    if (input.action === "UPDATE_EXAM") {
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        const target = state.exams.find((e) => e.id === input.examId);
+        if (!target) throw new NotFoundError("Exam not found.");
+        const duplicate = state.exams.some(
+          (ex) =>
+            ex.id !== input.examId &&
+            ex.title.toLowerCase() === input.title.toLowerCase() &&
+            ex.academicYear === input.academicYear,
+        );
+        if (duplicate) {
+          throw new ConflictError(
+            `An exam titled "${input.title}" already exists for ${input.academicYear}.`,
+          );
+        }
+        return {
+          ...state,
+          exams: state.exams.map((ex) =>
+            ex.id === input.examId
+              ? {
+                  ...ex,
+                  title: input.title,
+                  examType: input.examType,
+                  academicYear: input.academicYear,
+                  term: input.term,
+                  classScope: input.classScope || "ALL",
+                  startDate: input.startDate,
+                  endDate: input.endDate,
+                  description: input.description ?? null,
+                  updatedAt: nowIso,
+                }
+              : ex,
+          ),
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.exams.updated",
+        entityType: "exam",
+        entityId: input.examId,
+        details: { actorRole: actor.role, title: input.title, examType: input.examType },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { examId: input.examId };
+    }
+
     if (input.action === "UPSERT_TIMETABLE_PAPER") {
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
         if (exam.status === "PUBLISHED") {
@@ -532,6 +447,7 @@ export const examsService = {
           startTime: input.startTime,
           endTime: input.endTime,
           roomName: input.roomName ?? null,
+          invigilatorName: input.invigilatorName ?? null,
           maxMarks: input.maxMarks,
           passingMarks: input.passingMarks,
           sortOrder: existingIdx >= 0 ? state.papers[existingIdx]!.sortOrder : state.papers.length + 1,
@@ -557,7 +473,7 @@ export const examsService = {
     }
 
     if (input.action === "DELETE_TIMETABLE_PAPER") {
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
         if (exam.status === "PUBLISHED") {
@@ -572,12 +488,102 @@ export const examsService = {
       return { examId: input.examId };
     }
 
+    if (input.action === "PUBLISH_TIMETABLE") {
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        const exam = state.exams.find((e) => e.id === input.examId);
+        if (!exam) throw new NotFoundError("Exam not found.");
+        const examPapers = state.papers.filter((p) => p.examId === input.examId);
+        if (examPapers.length === 0) {
+          throw new ValidationError("Add at least one subject paper before publishing the timetable.");
+        }
+        return {
+          ...state,
+          exams: state.exams.map((ex) =>
+            ex.id === input.examId
+              ? {
+                  ...ex,
+                  status: ex.status === "DRAFT" ? ("SCHEDULED" as const) : ex.status,
+                  updatedAt: nowIso,
+                }
+              : ex,
+          ),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.exams.timetable_published",
+        entityType: "exam",
+        entityId: input.examId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { examId: input.examId };
+    }
+
+    if (input.action === "COPY_TIMETABLE") {
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        const targetExam = state.exams.find((e) => e.id === input.targetExamId);
+        if (!targetExam) throw new NotFoundError("Target exam not found.");
+        if (targetExam.status === "PUBLISHED") {
+          throw new ConflictError("Cannot copy timetable into a published exam.");
+        }
+        const sourcePapers = state.papers.filter(
+          (p) =>
+            p.examId === input.sourceExamId &&
+            p.className.toLowerCase() === input.sourceClassName.toLowerCase(),
+        );
+        if (sourcePapers.length === 0) {
+          throw new ValidationError("No papers found in the selected source timetable to copy.");
+        }
+        const sectionNormalized = input.targetSectionName.trim() || "ALL";
+        const newPapers: ExamTimetablePaperRecord[] = [];
+        for (const src of sourcePapers) {
+          const exists = state.papers.some(
+            (p) =>
+              p.examId === input.targetExamId &&
+              p.className.toLowerCase() === input.targetClassName.toLowerCase() &&
+              p.sectionName.toLowerCase() === sectionNormalized.toLowerCase() &&
+              p.subjectName.toLowerCase() === src.subjectName.toLowerCase(),
+          );
+          if (!exists) {
+            newPapers.push({
+              id: randomUUID(),
+              examId: input.targetExamId,
+              className: input.targetClassName,
+              sectionName: sectionNormalized,
+              subjectName: src.subjectName,
+              examDate: src.examDate,
+              startTime: src.startTime,
+              endTime: src.endTime,
+              roomName: src.roomName,
+              invigilatorName: src.invigilatorName ?? null,
+              maxMarks: src.maxMarks,
+              passingMarks: src.passingMarks,
+              sortOrder: state.papers.length + newPapers.length + 1,
+            });
+          }
+        }
+        return {
+          ...state,
+          papers: [...state.papers, ...newPapers],
+          exams: state.exams.map((ex) =>
+            ex.id === input.targetExamId && ex.status === "DRAFT"
+              ? { ...ex, status: "SCHEDULED" as const, updatedAt: nowIso }
+              : ex,
+          ),
+        };
+      });
+      return { examId: input.targetExamId };
+    }
+
     if (input.action === "UPDATE_GRADING_SCALE") {
       const bandErr = validateGradingBands(input.bands);
       if (bandErr) throw new ValidationError(bandErr);
 
       const sortedBands = [...input.bands].sort((a, b) => b.minPercentage - a.minPercentage);
-      await examsStore.saveState(actor.schoolId, (state) => ({
+      await examsRepository.saveState(actor.schoolId, (state) => ({
         ...state,
         gradingScale: {
           roundingMode: input.roundingMode,
@@ -607,7 +613,7 @@ export const examsService = {
       const studentMap = new Map(studentSnap.students.map((s) => [s.id, s]));
 
       let savedMarksCount = 0;
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
         if (exam.status === "PUBLISHED") {
@@ -742,7 +748,7 @@ export const examsService = {
       let publishedTerm = "";
       let snapshotRows: CalculatedStudentExamResult[] = [];
 
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
 
@@ -835,7 +841,7 @@ export const examsService = {
     }
 
     if (input.action === "REOPEN_EXAM") {
-      await examsStore.saveState(actor.schoolId, (state) => {
+      await examsRepository.saveState(actor.schoolId, (state) => {
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
         if (exam.status !== "PUBLISHED") {
@@ -889,6 +895,32 @@ export const examsService = {
       return { examId: input.examId };
     }
 
+    if (input.action === "UPDATE_EXAM_SETTINGS") {
+      await examsRepository.saveState(actor.schoolId, (state) => ({
+        ...state,
+        examSettings: {
+          allowTeacherMarksEntry: input.allowTeacherMarksEntry,
+          requireApprovalBeforePublish: input.requireApprovalBeforePublish,
+          lockMarksAfterPublish: input.lockMarksAfterPublish,
+          showRankOnReportCard: input.showRankOnReportCard,
+          showClassAverage: input.showClassAverage,
+          notifyParentsOnPublish: input.notifyParentsOnPublish,
+        },
+      }));
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.exams.settings_updated",
+        entityType: "exam_settings",
+        entityId: actor.schoolId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
     return {};
   },
 
@@ -918,7 +950,7 @@ export const examsService = {
     }
 
     const [state, studentSnap] = await Promise.all([
-      examsStore.getState(params.actor.schoolId),
+      examsRepository.getState(params.actor.schoolId),
       studentRepository.getSnapshot(params.actor.schoolId, {
         asPlatformAdmin: isPlatformRole(params.actor.role),
       }),

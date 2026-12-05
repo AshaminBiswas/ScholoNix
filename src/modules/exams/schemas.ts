@@ -6,6 +6,7 @@ const timeRegex = /^\d{2}:\d{2}$/;
 const createExamBaseSchema = z.object({
   action: z.literal("CREATE_EXAM"),
   title: z.string().trim().min(2, "Exam title must be at least 2 characters.").max(120),
+  examType: z.enum(["UNIT_TEST", "TERM_EXAM", "FINAL_EXAM", "PRACTICAL"]).default("TERM_EXAM"),
   academicYear: z.string().trim().min(4).max(32),
   term: z.string().trim().min(1, "Term is required.").max(64),
   classScope: z.string().trim().min(1).max(64).default("ALL"),
@@ -35,6 +36,7 @@ const upsertTimetablePaperBaseSchema = z.object({
   startTime: z.string().regex(timeRegex, "Start time must be HH:mm."),
   endTime: z.string().regex(timeRegex, "End time must be HH:mm."),
   roomName: z.string().trim().max(64).optional().nullable(),
+  invigilatorName: z.string().trim().max(150).optional().nullable(),
   maxMarks: z.number().finite().positive("Max marks must be positive.").max(1000),
   passingMarks: z.number().finite().min(0, "Passing marks cannot be negative."),
 });
@@ -108,19 +110,60 @@ export const reopenExamSchema = z.object({
   reason: z.string().trim().min(3, "Reason is required to reopen published exam marks.").max(240),
 });
 
+export const updateExamSettingsSchema = z.object({
+  action: z.literal("UPDATE_EXAM_SETTINGS"),
+  allowTeacherMarksEntry: z.boolean().default(true),
+  requireApprovalBeforePublish: z.boolean().default(true),
+  lockMarksAfterPublish: z.boolean().default(true),
+  showRankOnReportCard: z.boolean().default(true),
+  showClassAverage: z.boolean().default(true),
+  notifyParentsOnPublish: z.boolean().default(true),
+});
+
+export const updateExamBaseSchema = z.object({
+  action: z.literal("UPDATE_EXAM"),
+  examId: z.string().trim().min(1),
+  title: z.string().trim().min(2, "Exam title must be at least 2 characters.").max(120),
+  examType: z.enum(["UNIT_TEST", "TERM_EXAM", "FINAL_EXAM", "PRACTICAL"]).default("TERM_EXAM"),
+  academicYear: z.string().trim().min(4).max(32),
+  term: z.string().trim().min(1, "Term is required.").max(64),
+  classScope: z.string().trim().min(1).max(64).default("ALL"),
+  startDate: z.string().regex(dateRegex, "Start date must be YYYY-MM-DD."),
+  endDate: z.string().regex(dateRegex, "End date must be YYYY-MM-DD."),
+  description: z.string().trim().max(400).optional().nullable(),
+});
+
+export const publishTimetableSchema = z.object({
+  action: z.literal("PUBLISH_TIMETABLE"),
+  examId: z.string().trim().min(1),
+});
+
+export const copyTimetableSchema = z.object({
+  action: z.literal("COPY_TIMETABLE"),
+  sourceExamId: z.string().trim().min(1),
+  sourceClassName: z.string().trim().min(1).max(64),
+  targetExamId: z.string().trim().min(1),
+  targetClassName: z.string().trim().min(1).max(64),
+  targetSectionName: z.string().trim().min(1).max(32).default("ALL"),
+});
+
 const examActionUnion = z.discriminatedUnion("action", [
   createExamBaseSchema,
+  updateExamBaseSchema,
   deleteExamSchema,
   upsertTimetablePaperBaseSchema,
   deleteTimetablePaperSchema,
+  publishTimetableSchema,
+  copyTimetableSchema,
   saveSubjectMarksSchema,
   updateGradingScaleSchema,
   publishExamSchema,
   reopenExamSchema,
+  updateExamSettingsSchema,
 ]);
 
 export const examActionSchema = examActionUnion.superRefine((val, ctx) => {
-  if (val.action === "CREATE_EXAM" && val.endDate < val.startDate) {
+  if ((val.action === "CREATE_EXAM" || val.action === "UPDATE_EXAM") && val.endDate < val.startDate) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message: "End date must be on or after start date.",

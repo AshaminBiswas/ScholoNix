@@ -56,7 +56,7 @@ export type SchoolShellSubNavKey =
   | "staff-growth"
   | "staff-profile";
 
-export type AccordionGroupId = "admissions" | "academics" | "attendance" | "staff" | "settings";
+export type AccordionGroupId = "admissions" | "academics" | "attendance" | "exams" | "staff" | "settings";
 
 export interface AdmissionsSubItemConfig {
   label: string;
@@ -107,6 +107,18 @@ export const ATTENDANCE_SUB_ITEMS = [
   { label: "Attendance Settings", subPath: "attendance/settings" },
 ] as const;
 
+export const EXAMS_SUB_ITEMS = [
+  { label: "Exams Dashboard", subPath: "exams" },
+  { label: "Manage Exams", subPath: "exams?tab=manage" },
+  { label: "Exam Timetable", subPath: "exams?tab=timetable" },
+  { label: "Marks Entry", subPath: "exams?tab=marks" },
+  { label: "Grading Scale", subPath: "exams?tab=grading" },
+  { label: "Results & Publishing", subPath: "exams?tab=results" },
+  { label: "Report Cards", subPath: "exams?tab=report-cards" },
+  { label: "Result History", subPath: "exams?tab=history" },
+  { label: "Settings", subPath: "exams?tab=settings" },
+] as const;
+
 export const STAFF_SUB_ITEMS: ReadonlyArray<{
   label: string;
   key: SchoolShellSubNavKey;
@@ -140,7 +152,6 @@ export interface DirectNavItemConfig {
 
 export const SHELL_DIRECT_GROUPS = {
   academicsExtras: [
-    { navKey: "exams", label: "Examinations", subPath: "exams", icon: Award, tone: "violet" },
     { navKey: "resources", label: "Study Resources", subPath: "resources", icon: BookOpen, tone: "sky" },
     { navKey: "leaderboard", label: "Leaderboard", subPath: "leaderboard", icon: Sparkles, tone: "amber" },
   ] satisfies readonly DirectNavItemConfig[],
@@ -165,6 +176,7 @@ export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon>
   admissions: UserPlus,
   academics: GraduationCap,
   attendance: Clock,
+  exams: Award,
   staff: Users,
   settings: Settings,
 };

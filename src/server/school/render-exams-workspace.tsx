@@ -16,8 +16,10 @@ import { ExamsManagementWorkspace } from "@/modules/exams/components/exams-manag
 
 export async function renderSchoolExamsWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/exams`);
 
@@ -98,6 +100,7 @@ export async function renderSchoolExamsWorkspacePage({
           initialWorkspace={snapshot}
           actorRole={access.session.user.role}
           planTier={entitlements.planName}
+          initialTab={initialTab}
         />
       </SchoolWorkspaceShell>
     );

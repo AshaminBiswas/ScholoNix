@@ -4,9 +4,11 @@ export const dynamic = "force-dynamic";
 
 export default async function SchoolExamsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ schoolSlug: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const { schoolSlug } = await params;
-  return renderSchoolExamsWorkspacePage({ schoolSlug });
+  const [{ schoolSlug }, { tab }] = await Promise.all([params, searchParams]);
+  return renderSchoolExamsWorkspacePage({ schoolSlug, initialTab: tab });
 }
