@@ -69,6 +69,10 @@ export function AttendanceManagementWorkspace({
   const [analytics, setAnalytics] = useState<AttendanceAnalytics>(initialAnalytics);
   const [activeSection, setActiveSection] = useState<AttendanceNavSection>(initialSection);
 
+  useEffect(() => {
+    setActiveSection(initialSection);
+  }, [initialSection]);
+
   const initialMatchedClass = initialClassName
     ? initialSnapshot.availableClasses.find(
         (c) => c.name.trim().toLowerCase() === initialClassName.trim().toLowerCase(),

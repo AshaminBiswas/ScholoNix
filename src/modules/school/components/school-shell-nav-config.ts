@@ -132,6 +132,7 @@ export const FEES_SUB_ITEMS = [
   { label: "Due & Outstanding", subPath: "fees?tab=dues" },
   { label: "Fee Concessions", subPath: "fees?tab=concessions" },
   { label: "Student Fee Ledger", subPath: "fees?tab=ledgers" },
+  { label: "Activity Fee", subPath: "fees?tab=activity" },
   { label: "Fee Reports", subPath: "fees?tab=reports" },
   { label: "Settings", subPath: "fees?tab=settings" },
 ] as const;

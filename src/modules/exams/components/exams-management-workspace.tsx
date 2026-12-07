@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarClock,
   ClipboardEdit,
@@ -95,6 +95,10 @@ export function ExamsManagementWorkspace({
   const [activeTab, setActiveTab] = useState<ExamsWorkspaceTab>(() =>
     resolveInitialExamTab(initialTab),
   );
+
+  useEffect(() => {
+    setActiveTab(resolveInitialExamTab(initialTab));
+  }, [initialTab]);
   const [selectedExamId, setSelectedExamId] = useState<string>(
     initialWorkspace.exams[0]?.id ?? "",
   );

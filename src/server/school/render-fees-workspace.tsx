@@ -27,6 +27,7 @@ const VALID_FEES_TABS = new Set<FeesWorkspaceTab>([
   "dues",
   "concessions",
   "ledgers",
+  "activity",
   "reports",
   "settings",
 ]);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   Clock,
@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
 import type { FeesWorkspaceSnapshot } from "@/modules/fees/types";
-import { FeesPlanMicroStrip, type FeesWorkspaceTab } from "./fees-plan-micro-strip";
+import type { FeesWorkspaceTab } from "./fees-plan-micro-strip";
 import { FeesDashboardPanel } from "./fees-dashboard-panel";
 import { FeeHeadsPanel } from "./fee-heads-panel";
 import { FeeCategoriesPanel } from "./fee-categories-panel";
@@ -55,13 +55,18 @@ const LABEL_CLASS =
 export function FeesManagementWorkspace({
   initialWorkspace,
   canWrite,
-  planTier,
   initialTab,
 }: FeesManagementWorkspaceProps) {
   const [workspace, setWorkspace] = useState<FeesWorkspaceSnapshot>(initialWorkspace);
   const [activeTab, setActiveTab] = useState<FeesWorkspaceTab>(
     initialTab ?? (canWrite ? "collect" : "ledgers"),
   );
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -245,17 +250,6 @@ export function FeesManagementWorkspace({
           );
         })}
       </div>
-
-      {activeTab !== "dashboard" && (
-        <FeesPlanMicroStrip
-          planTier={planTier}
-          todayCollectedPaise={workspace.dailySummary.totalCollectedPaise}
-          outstandingPaise={workspace.totals.outstandingPaise}
-          receiptsCount={workspace.payments.filter((p) => !p.isReversed).length}
-          nextReceiptPreview={workspace.nextReceiptPreview}
-          onSelectTab={setActiveTab}
-        />
-      )}
 
       {banner && (
         <div
