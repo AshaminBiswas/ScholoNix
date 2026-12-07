@@ -12,11 +12,20 @@ import {
 import { formatInrFromPaise } from "@/modules/fees/calculator";
 
 export type FeesWorkspaceTab =
-  | "collect"
-  | "ledgers"
-  | "assign"
+  | "dashboard"
+  | "heads"
+  | "categories"
   | "structures"
-  | "reports";
+  | "assignment"
+  | "assign"
+  | "collect"
+  | "receipts"
+  | "dues"
+  | "concessions"
+  | "ledgers"
+  | "activity"
+  | "reports"
+  | "settings";
 
 interface FeesPlanMicroStripProps {
   planTier: string;

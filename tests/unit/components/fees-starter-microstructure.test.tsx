@@ -251,13 +251,13 @@ describe("Starter Plan 6: Fee Management Micro-Structure UI & Integer Ledger Cal
     expect(screen.getByText("Manual Counter Fee Collection")).toBeTruthy();
     expect(screen.getAllByText("Next: REC-2026-0002").length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole("tab", { name: /Ledgers & Receipts/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Fee Receipts/i }));
     const receiptPdf = screen.getByRole("link", { name: /Receipt PDF/i });
     expect(receiptPdf.getAttribute("href")).toBe(
       "/api/school/fees/receipt/pdf?receiptNumber=REC-2026-0001",
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: /Daily & Reports/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Fee Reports/i }));
     const csvLink = screen.getByRole("link", { name: /Export Dues CSV/i });
     expect(csvLink.getAttribute("href")).toContain("/api/school/fees/reports/csv?reportDate=2026-12-02");
   });

@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
 import { randomUUID } from "crypto";
-import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import { academicsRepository } from "@/server/school/academics-repository";
 import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
+import { feesRepository } from "@/server/school/fees-repository";
 import { authorize } from "@/server/authorization/permissions";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import {
@@ -46,136 +45,6 @@ export interface FeesActorContext {
   ipAddress?: string;
   userAgent?: string;
 }
-
-interface TenantFeesModuleState {
-  nextReceiptSequence: number;
-  feeHeads: FeeHeadRecord[];
-  feeStructures: FeeStructureRecord[];
-  assignments: StudentFeeAssignmentRecord[];
-  concessions: FeeConcessionRecord[];
-  payments: FeeReceiptPaymentRecord[];
-}
-
-const globalForFees = globalThis as unknown as {
-  __scholonixFeesStore?: Record<string, TenantFeesModuleState>;
-};
-
-function defaultState(): TenantFeesModuleState {
-  return {
-    nextReceiptSequence: 1,
-    feeHeads: [],
-    feeStructures: [],
-    assignments: [],
-    concessions: [],
-    payments: [],
-  };
-}
-
-function normalizeState(raw: Partial<TenantFeesModuleState> | null | undefined): TenantFeesModuleState {
-  const base = defaultState();
-  if (!raw || typeof raw !== "object") return base;
-  return {
-    nextReceiptSequence:
-      typeof raw.nextReceiptSequence === "number" && raw.nextReceiptSequence >= 1
-        ? Math.floor(raw.nextReceiptSequence)
-        : 1,
-    feeHeads: Array.isArray(raw.feeHeads) ? raw.feeHeads : [],
-    feeStructures: Array.isArray(raw.feeStructures) ? raw.feeStructures : [],
-    assignments: Array.isArray(raw.assignments) ? raw.assignments : [],
-    concessions: Array.isArray(raw.concessions) ? raw.concessions : [],
-    payments: Array.isArray(raw.payments) ? raw.payments : [],
-  };
-}
-
-function getMemoryState(schoolId: string): TenantFeesModuleState {
-  if (!globalForFees.__scholonixFeesStore) {
-    globalForFees.__scholonixFeesStore = {};
-  }
-  if (!globalForFees.__scholonixFeesStore[schoolId]) {
-    globalForFees.__scholonixFeesStore[schoolId] = defaultState();
-  }
-  return globalForFees.__scholonixFeesStore[schoolId]!;
-}
-
-async function canUseDb(): Promise<boolean> {
-  if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
-  return authRepository.canUsePrismaForPlatform();
-}
-
-const feesStore = {
-  async getState(schoolId: string): Promise<TenantFeesModuleState> {
-    if (await canUseDb()) {
-      try {
-        const res = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.feesModuleV1 as Partial<TenantFeesModuleState> | undefined;
-        });
-        return normalizeState(res);
-      } catch {
-        return getMemoryState(schoolId);
-      }
-    }
-    return getMemoryState(schoolId);
-  },
-
-  async saveState(
-    schoolId: string,
-    updater: (current: TenantFeesModuleState) => TenantFeesModuleState,
-  ): Promise<TenantFeesModuleState> {
-    if (await canUseDb()) {
-      try {
-        return await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const existing = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { id: true, extendedConfig: true },
-          });
-          const existingExt =
-            existing?.extendedConfig && typeof existing.extendedConfig === "object"
-              ? { ...(existing.extendedConfig as Record<string, unknown>) }
-              : {};
-          const current = normalizeState(
-            existingExt.feesModuleV1 as Partial<TenantFeesModuleState> | undefined,
-          );
-          const next = updater(current);
-          existingExt.feesModuleV1 = next;
-
-          if (existing) {
-            await (tx as any).admissionSetting.update({
-              where: { schoolId },
-              data: { extendedConfig: existingExt as any },
-            });
-          } else {
-            await (tx as any).admissionSetting.create({
-              data: {
-                schoolId,
-                currentAcademicYear: "2026 – 2027",
-                enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
-                extendedConfig: existingExt as any,
-              },
-            });
-          }
-          return next;
-        });
-      } catch {
-        // Fallback to ephemeral store when DB table is unavailable
-      }
-    }
-
-    const mem = getMemoryState(schoolId);
-    const next = updater(mem);
-    globalForFees.__scholonixFeesStore![schoolId] = next;
-    return next;
-  },
-};
 
 function isPlatformRole(role: string): boolean {
   const upper = String(role || "").toUpperCase();
@@ -266,7 +135,7 @@ export const feesService = {
     const reportDate = options?.reportDate?.trim() || todayIso;
 
     const [state, studentSnap, academicSnap, ownedIds] = await Promise.all([
-      feesStore.getState(actor.schoolId),
+      feesRepository.read(actor.schoolId),
       studentRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       academicsRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       resolveOwnedStudentIdsForPortalActor({ schoolId: actor.schoolId, actor }),
@@ -337,6 +206,10 @@ export const feesService = {
       nextReceiptPreview: formatReceiptNumber(fiscalYear, state.nextReceiptSequence),
       classes,
       students,
+      feeCategories: [...state.feeCategories].sort((a, b) => a.sortOrder - b.sortOrder),
+      feeSettings: state.feeSettings,
+      concessionRules: state.concessionRules ?? [],
+      activityFees: state.activityFees ?? [],
       feeHeads: [...state.feeHeads].sort((a, b) => a.name.localeCompare(b.name)),
       feeStructures: [...state.feeStructures].sort((a, b) => a.className.localeCompare(b.className)),
       assignments,
@@ -382,21 +255,44 @@ export const feesService = {
 
     if (input.action === "CREATE_FEE_HEAD") {
       const id = randomUUID();
-      const normalizedCode = input.code.trim().toUpperCase();
-      await feesStore.saveState(actor.schoolId, (state) => {
-        if (state.feeHeads.some((h) => h.code.toUpperCase() === normalizedCode)) {
-          throw new ConflictError(`Fee head code "${normalizedCode}" already exists.`);
+      const rawCode = (input.code ?? "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      let generatedCode = rawCode;
+      if (generatedCode.length < 2) {
+        const initials = input.name
+          .trim()
+          .split(/\s+/)
+          .map((w) => w[0] ?? "")
+          .join("")
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "");
+        generatedCode = (initials.length >= 2 ? initials : input.name.trim().slice(0, 4).toUpperCase().replace(/[^A-Z0-9]/g, "")) || "FH";
+      }
+      let finalCode = generatedCode;
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        if (rawCode.length >= 2 && state.feeHeads.some((h) => h.code.toUpperCase() === rawCode)) {
+          throw new ConflictError(`Fee head code "${rawCode}" already exists.`);
+        }
+        let suffix = 1;
+        while (state.feeHeads.some((h) => h.code.toUpperCase() === finalCode)) {
+          finalCode = `${generatedCode.slice(0, 18)}${suffix}`;
+          suffix += 1;
         }
         const head: FeeHeadRecord = {
           id,
           schoolId: actor.schoolId,
-          code: normalizedCode,
+          code: finalCode,
           name: input.name,
           category: input.category,
           frequency: input.frequency,
           defaultAmountPaise: input.defaultAmountPaise,
           description: input.description ?? null,
-          isActive: true,
+          isActive: input.isActive ?? true,
+          applicableFor: input.applicableFor ?? "ALL_CLASSES",
+          billingType: input.billingType ?? "FIXED_AMOUNT",
+          includeInStructure: input.includeInStructure ?? true,
+          allowConcession: input.allowConcession ?? true,
+          allowPartialPayment: input.allowPartialPayment ?? false,
+          recurringAutoGenerate: input.recurringAutoGenerate ?? false,
           createdAt: nowIso,
         };
         return { ...state, feeHeads: [...state.feeHeads, head] };
@@ -408,16 +304,97 @@ export const feesService = {
         action: "school.fees.head_created",
         entityType: "fee_head",
         entityId: id,
-        details: { actorRole: actor.role, code: normalizedCode, category: input.category },
+        details: { actorRole: actor.role, code: finalCode, category: input.category },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
       });
       return { feeHeadId: id };
     }
 
+    if (input.action === "UPDATE_FEE_HEAD") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const idx = state.feeHeads.findIndex((h) => h.id === input.headId);
+        if (idx < 0) throw new NotFoundError("Fee head not found.");
+        const current = state.feeHeads[idx]!;
+        const nextHeads = [...state.feeHeads];
+        nextHeads[idx] = {
+          ...current,
+          code: input.code && input.code.trim().length >= 2 ? input.code.trim().toUpperCase() : current.code,
+          name: input.name !== undefined ? input.name : current.name,
+          category: input.category !== undefined ? input.category : current.category,
+          frequency: input.frequency !== undefined ? input.frequency : current.frequency,
+          defaultAmountPaise:
+            input.defaultAmountPaise !== undefined
+              ? input.defaultAmountPaise
+              : current.defaultAmountPaise,
+          description: input.description !== undefined ? input.description : current.description,
+          isActive: input.isActive !== undefined ? input.isActive : current.isActive,
+          applicableFor: input.applicableFor !== undefined ? input.applicableFor : current.applicableFor,
+          billingType: input.billingType !== undefined ? input.billingType : current.billingType,
+          includeInStructure:
+            input.includeInStructure !== undefined
+              ? input.includeInStructure
+              : current.includeInStructure,
+          allowConcession:
+            input.allowConcession !== undefined ? input.allowConcession : current.allowConcession,
+          allowPartialPayment:
+            input.allowPartialPayment !== undefined
+              ? input.allowPartialPayment
+              : current.allowPartialPayment,
+          recurringAutoGenerate:
+            input.recurringAutoGenerate !== undefined
+              ? input.recurringAutoGenerate
+              : current.recurringAutoGenerate,
+        };
+        return { ...state, feeHeads: nextHeads };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.head_updated",
+        entityType: "fee_head",
+        entityId: input.headId,
+        details: { actorRole: actor.role, isActive: input.isActive },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { feeHeadId: input.headId };
+    }
+
+    if (input.action === "DELETE_FEE_HEAD") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const exists = state.feeHeads.some((h) => h.id === input.headId);
+        if (!exists) throw new NotFoundError("Fee head not found.");
+        const usedInStructure = state.feeStructures.some((s) =>
+          s.lines.some((l) => l.feeHeadId === input.headId),
+        );
+        const usedInAssignment = state.assignments.some((a) => a.feeHeadId === input.headId);
+        if (usedInStructure || usedInAssignment) {
+          throw new ConflictError(
+            "Cannot delete a fee head that is used in a fee structure or student assignment. Deactivate it instead.",
+          );
+        }
+        return {
+          ...state,
+          feeHeads: state.feeHeads.filter((h) => h.id !== input.headId),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.head_deleted",
+        entityType: "fee_head",
+        entityId: input.headId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
     if (input.action === "CREATE_FEE_STRUCTURE") {
       const id = randomUUID();
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         const headById = new Map(state.feeHeads.map((h) => [h.id, h]));
         const lines: FeeStructureLineRecord[] = input.lines.map((line) => {
           const head = headById.get(line.feeHeadId);
@@ -429,10 +406,10 @@ export const feesService = {
             feeHeadId: head.id,
             feeHeadName: head.name,
             category: head.category,
-            amountPaise: line.amountPaise,
-            dueDate: line.dueDate,
-          };
-        });
+              amountPaise: line.amountPaise,
+              dueDate: line.dueDate ?? todayIso,
+            };
+          });
         const totalAmountPaise = lines.reduce((sum, l) => sum + l.amountPaise, 0);
         const structure: FeeStructureRecord = {
           id,
@@ -440,6 +417,12 @@ export const feesService = {
           name: input.name,
           academicYear: input.academicYear,
           className: input.className,
+          frequency: input.frequency ?? "MONTHLY",
+          isActive: input.isActive ?? true,
+          description: input.description ?? null,
+          allowPartialPayment: input.allowPartialPayment ?? true,
+          allowConcession: input.allowConcession ?? true,
+          enableInstallments: input.enableInstallments ?? false,
           lines,
           totalAmountPaise,
           createdByName: actor.userName,
@@ -462,22 +445,121 @@ export const feesService = {
       return { structureId: id };
     }
 
+    if (input.action === "UPDATE_FEE_STRUCTURE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const idx = state.feeStructures.findIndex((s) => s.id === input.structureId);
+        if (idx < 0) throw new NotFoundError("Fee structure not found.");
+        const current = state.feeStructures[idx]!;
+        let nextLines = current.lines;
+        if (input.lines) {
+          const headById = new Map(state.feeHeads.map((h) => [h.id, h]));
+          nextLines = input.lines.map((line) => {
+            const head = headById.get(line.feeHeadId);
+            if (!head) throw new NotFoundError(`Fee head ${line.feeHeadId} not found.`);
+            return {
+              id: randomUUID(),
+              feeHeadId: head.id,
+              feeHeadName: head.name,
+              category: head.category,
+              amountPaise: line.amountPaise,
+              dueDate: line.dueDate ?? todayIso,
+            };
+          });
+        }
+        const updated: FeeStructureRecord = {
+          ...current,
+          name: input.name !== undefined ? input.name : current.name,
+          academicYear: input.academicYear !== undefined ? input.academicYear : current.academicYear,
+          className: input.className !== undefined ? input.className : current.className,
+          frequency: input.frequency !== undefined ? input.frequency : current.frequency,
+          isActive: input.isActive !== undefined ? input.isActive : current.isActive,
+          description: input.description !== undefined ? input.description : current.description,
+          allowPartialPayment:
+            input.allowPartialPayment !== undefined
+              ? input.allowPartialPayment
+              : current.allowPartialPayment,
+          allowConcession:
+            input.allowConcession !== undefined
+              ? input.allowConcession
+              : current.allowConcession,
+          enableInstallments:
+            input.enableInstallments !== undefined
+              ? input.enableInstallments
+              : current.enableInstallments,
+          lines: nextLines,
+          totalAmountPaise: nextLines.reduce((sum, l) => sum + l.amountPaise, 0),
+          updatedAt: nowIso,
+        };
+        const nextStructures = [...state.feeStructures];
+        nextStructures[idx] = updated;
+        return { ...state, feeStructures: nextStructures };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.structure_updated",
+        entityType: "fee_structure",
+        entityId: input.structureId,
+        details: { actorRole: actor.role, name: input.name, isActive: input.isActive },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { structureId: input.structureId };
+    }
+
+    if (input.action === "DELETE_FEE_STRUCTURE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const exists = state.feeStructures.some((s) => s.id === input.structureId);
+        if (!exists) throw new NotFoundError("Fee structure not found.");
+        const usedInAssignment = state.assignments.some(
+          (a) => a.sourceStructureId === input.structureId,
+        );
+        if (usedInAssignment) {
+          throw new ConflictError(
+            "Cannot delete a fee structure that has already been assigned to students. Mark it Inactive instead.",
+          );
+        }
+        return {
+          ...state,
+          feeStructures: state.feeStructures.filter((s) => s.id !== input.structureId),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.structure_deleted",
+        entityType: "fee_structure",
+        entityId: input.structureId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
     if (input.action === "ASSIGN_CLASS_FEE_STRUCTURE") {
       const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
         asPlatformAdmin: isPlatformRole(actor.role),
       });
 
       let assignedStudentsCount = 0;
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         const structure = state.feeStructures.find((s) => s.id === input.structureId);
         if (!structure) throw new NotFoundError("Fee structure not found.");
 
+        const targetClasses =
+          input.classNames && input.classNames.length > 0
+            ? new Set(input.classNames.map((c) => c.trim().toLowerCase()))
+            : null;
         const targetClass = (input.className?.trim() || structure.className).toLowerCase();
         const targetSection = input.sectionName?.trim().toLowerCase() || null;
 
         const matchingStudents = studentSnap.students.filter((st) => {
           if (st.status !== "ACTIVE") return false;
-          if (targetClass !== "all" && st.currentGrade.trim().toLowerCase() !== targetClass) {
+          const gradeLower = st.currentGrade.trim().toLowerCase();
+          if (targetClasses) {
+            if (!targetClasses.has("all") && !targetClasses.has(gradeLower)) return false;
+          } else if (targetClass !== "all" && gradeLower !== targetClass) {
             return false;
           }
           if (targetSection && (st.currentSection || "").trim().toLowerCase() !== targetSection) {
@@ -490,7 +572,13 @@ export const feesService = {
           throw new ValidationError("No active students matched this class/section assignment filter.");
         }
 
-        const nextAssignments = [...state.assignments];
+        const matchingStudentIds = new Set(matchingStudents.map((s) => s.id));
+        const nextAssignments = input.replaceExisting
+          ? state.assignments.filter(
+              (a) => !(a.sourceStructureId === structure.id && matchingStudentIds.has(a.studentId)),
+            )
+          : [...state.assignments];
+
         for (const st of matchingStudents) {
           const alreadyAssigned = nextAssignments.some(
             (a) => a.studentId === st.id && a.sourceStructureId === structure.id,
@@ -508,7 +596,7 @@ export const feesService = {
               category: line.category,
               sourceStructureId: structure.id,
               amountPaise: line.amountPaise,
-              dueDate: line.dueDate,
+              dueDate: input.firstDueDate ?? line.dueDate,
               assignedByName: actor.userName,
               assignedAt: nowIso,
             });
@@ -539,7 +627,7 @@ export const feesService = {
       const student = studentSnap.students.find((s) => s.id === input.studentId);
       if (!student) throw new NotFoundError("Student not found in school tenant.");
 
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         const head = state.feeHeads.find((h) => h.id === input.feeHeadId);
         if (!head) throw new NotFoundError("Fee head not found.");
 
@@ -563,6 +651,67 @@ export const feesService = {
       return { assignedStudentsCount: 1 };
     }
 
+    if (input.action === "UPDATE_FEE_ASSIGNMENT") {
+      const idSet = new Set(input.assignmentIds);
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        let updatedCount = 0;
+        const nextAssignments = state.assignments.map((a) => {
+          if (!idSet.has(a.id)) return a;
+          updatedCount += 1;
+          return {
+            ...a,
+            dueDate: input.dueDate !== undefined ? input.dueDate : a.dueDate,
+            amountPaise: input.amountPaise !== undefined ? input.amountPaise : a.amountPaise,
+          };
+        });
+        if (updatedCount === 0) throw new NotFoundError("Fee assignment not found.");
+        return { ...state, assignments: nextAssignments };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.assignment_updated",
+        entityType: "student_fee_assignment",
+        entityId: input.assignmentIds[0]!,
+        details: { actorRole: actor.role, count: input.assignmentIds.length, dueDate: input.dueDate },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { assignedStudentsCount: input.assignmentIds.length };
+    }
+
+    if (input.action === "DELETE_FEE_ASSIGNMENT") {
+      const idSet = new Set(input.assignmentIds);
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const targets = state.assignments.filter((a) => idSet.has(a.id));
+        if (targets.length === 0) throw new NotFoundError("Fee assignment not found.");
+        const targetStudentIds = new Set(targets.map((t) => t.studentId));
+        const hasPostedPayment = state.payments.some(
+          (p) => !p.isReversed && targetStudentIds.has(p.studentId),
+        );
+        if (hasPostedPayment) {
+          throw new ConflictError(
+            "Cannot delete fee assignments for students who already have posted payments. Reverse payments first.",
+          );
+        }
+        return {
+          ...state,
+          assignments: state.assignments.filter((a) => !idSet.has(a.id)),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.assignment_deleted",
+        entityType: "student_fee_assignment",
+        entityId: input.assignmentIds[0]!,
+        details: { actorRole: actor.role, count: input.assignmentIds.length },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
     if (input.action === "APPLY_CONCESSION") {
       const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
         asPlatformAdmin: isPlatformRole(actor.role),
@@ -571,7 +720,7 @@ export const feesService = {
       if (!student) throw new NotFoundError("Student not found in school tenant.");
 
       const concessionId = randomUUID();
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         const stAssignments = state.assignments.filter((a) => a.studentId === student.id);
         const grossFeePaise = stAssignments.reduce((s, a) => s + a.amountPaise, 0);
         if (grossFeePaise === 0) {
@@ -619,6 +768,268 @@ export const feesService = {
       return { concessionId };
     }
 
+    if (input.action === "CREATE_CONCESSION_RULE") {
+      const id = randomUUID();
+      if (input.valueType === "PERCENTAGE" && input.value > 100) {
+        throw new ValidationError("Percentage concession rule cannot exceed 100%.");
+      }
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        if (
+          state.concessionRules.some(
+            (r) => r.name.trim().toLowerCase() === input.name.trim().toLowerCase(),
+          )
+        ) {
+          throw new ConflictError(`Concession rule "${input.name}" already exists.`);
+        }
+        return {
+          ...state,
+          concessionRules: [
+            ...state.concessionRules,
+            {
+              id,
+              name: input.name.trim(),
+              concessionCategory: input.concessionCategory,
+              valueType: input.valueType,
+              value: input.value,
+              applicableFor: input.applicableFor.trim(),
+              validFrom: input.validFrom,
+              validTo: input.validTo,
+              isActive: input.isActive ?? true,
+              createdAt: nowIso,
+            },
+          ],
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.concession_rule_created",
+        entityType: "fee_concession_rule",
+        entityId: id,
+        details: { actorRole: actor.role, name: input.name, category: input.concessionCategory },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { concessionId: id };
+    }
+
+    if (input.action === "UPDATE_CONCESSION_RULE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const idx = state.concessionRules.findIndex((r) => r.id === input.ruleId);
+        if (idx < 0) throw new NotFoundError("Concession rule not found.");
+        const current = state.concessionRules[idx]!;
+        const nextRules = [...state.concessionRules];
+        nextRules[idx] = {
+          ...current,
+          name: input.name !== undefined ? input.name.trim() : current.name,
+          concessionCategory:
+            input.concessionCategory !== undefined
+              ? input.concessionCategory
+              : current.concessionCategory,
+          valueType: input.valueType !== undefined ? input.valueType : current.valueType,
+          value: input.value !== undefined ? input.value : current.value,
+          applicableFor:
+            input.applicableFor !== undefined ? input.applicableFor.trim() : current.applicableFor,
+          validFrom: input.validFrom !== undefined ? input.validFrom : current.validFrom,
+          validTo: input.validTo !== undefined ? input.validTo : current.validTo,
+          isActive: input.isActive !== undefined ? input.isActive : current.isActive,
+        };
+        return { ...state, concessionRules: nextRules };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.concession_rule_updated",
+        entityType: "fee_concession_rule",
+        entityId: input.ruleId,
+        details: { actorRole: actor.role, isActive: input.isActive },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { concessionId: input.ruleId };
+    }
+
+    if (input.action === "DELETE_CONCESSION_RULE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const exists = state.concessionRules.some((r) => r.id === input.ruleId);
+        if (!exists) throw new NotFoundError("Concession rule not found.");
+        return {
+          ...state,
+          concessionRules: state.concessionRules.filter((r) => r.id !== input.ruleId),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.concession_rule_deleted",
+        entityType: "fee_concession_rule",
+        entityId: input.ruleId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
+    if (input.action === "CREATE_ACTIVITY_FEE") {
+      const id = randomUUID();
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const dup = (state.activityFees ?? []).some(
+          (a) =>
+            a.name.toLowerCase() === input.name.toLowerCase() &&
+            a.academicYear === input.academicYear,
+        );
+        if (dup) throw new ConflictError("An activity fee with this name already exists.");
+        return {
+          ...state,
+          activityFees: [
+            ...(state.activityFees ?? []),
+            {
+              id,
+              name: input.name,
+              activityType: input.activityType,
+              applicableFor: input.applicableFor,
+              academicYear: input.academicYear,
+              amountPaise: input.amountPaise,
+              dueDate: input.dueDate,
+              isActive: input.isActive ?? true,
+              assignedStudentIds: [],
+              description: input.description,
+              createdAt: nowIso,
+            },
+          ],
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.activity_fee_created",
+        entityType: "fee_activity",
+        entityId: id,
+        details: { actorRole: actor.role, name: input.name, type: input.activityType },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { feeHeadId: id };
+    }
+
+    if (input.action === "UPDATE_ACTIVITY_FEE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const list = state.activityFees ?? [];
+        const idx = list.findIndex((a) => a.id === input.activityId);
+        if (idx < 0) throw new NotFoundError("Activity fee not found.");
+        const current = list[idx]!;
+        const nextList = [...list];
+        nextList[idx] = {
+          ...current,
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.activityType !== undefined ? { activityType: input.activityType } : {}),
+          ...(input.applicableFor !== undefined ? { applicableFor: input.applicableFor } : {}),
+          ...(input.academicYear !== undefined ? { academicYear: input.academicYear } : {}),
+          ...(input.amountPaise !== undefined ? { amountPaise: input.amountPaise } : {}),
+          ...(input.dueDate !== undefined ? { dueDate: input.dueDate } : {}),
+          ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+          ...(input.description !== undefined ? { description: input.description } : {}),
+        };
+        return { ...state, activityFees: nextList };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.activity_fee_updated",
+        entityType: "fee_activity",
+        entityId: input.activityId,
+        details: { actorRole: actor.role, isActive: input.isActive },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { feeHeadId: input.activityId };
+    }
+
+    if (input.action === "DELETE_ACTIVITY_FEE") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const list = state.activityFees ?? [];
+        const exists = list.some((a) => a.id === input.activityId);
+        if (!exists) throw new NotFoundError("Activity fee not found.");
+        return {
+          ...state,
+          activityFees: list.filter((a) => a.id !== input.activityId),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.activity_fee_deleted",
+        entityType: "fee_activity",
+        entityId: input.activityId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
+    if (input.action === "ASSIGN_ACTIVITY_FEE") {
+      const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+        asPlatformAdmin: isPlatformRole(actor.role),
+      });
+      const validIds = new Set(studentSnap.students.map((s) => s.id));
+      const targetIds = input.studentIds.filter((id) => validIds.has(id));
+      if (targetIds.length === 0) {
+        throw new NotFoundError("No valid students found in school tenant.");
+      }
+
+      let assignedCount = 0;
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const list = state.activityFees ?? [];
+        const idx = list.findIndex((a) => a.id === input.activityId);
+        if (idx < 0) throw new NotFoundError("Activity fee not found.");
+        const activity = list[idx]!;
+        const existingSet = new Set(activity.assignedStudentIds);
+        const newAssignments: StudentFeeAssignmentRecord[] = [];
+        for (const sid of targetIds) {
+          if (existingSet.has(sid)) continue;
+          existingSet.add(sid);
+          assignedCount += 1;
+          newAssignments.push({
+            id: randomUUID(),
+            schoolId: actor.schoolId,
+            studentId: sid,
+            academicYear: activity.academicYear,
+            feeHeadId: `activity-${activity.id}`,
+            feeHeadName: activity.name,
+            category: "SPORTS",
+            sourceStructureId: `activity:${activity.id}`,
+            amountPaise: activity.amountPaise,
+            dueDate: activity.dueDate,
+            assignedByName: actor.userName,
+            assignedAt: nowIso,
+          });
+        }
+        const nextList = [...list];
+        nextList[idx] = {
+          ...activity,
+          assignedStudentIds: Array.from(existingSet),
+        };
+        return {
+          ...state,
+          activityFees: nextList,
+          assignments: [...state.assignments, ...newAssignments],
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.activity_fee_assigned",
+        entityType: "fee_activity",
+        entityId: input.activityId,
+        details: { actorRole: actor.role, assignedCount },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { assignedStudentsCount: assignedCount };
+    }
+
     if (input.action === "RECORD_COUNTER_PAYMENT") {
       const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
         asPlatformAdmin: isPlatformRole(actor.role),
@@ -636,7 +1047,7 @@ export const feesService = {
         academicYear: student.currentAcademicYear,
       };
 
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         if (state.payments.some((p) => p.idempotencyKey === input.idempotencyKey)) {
           throw new ConflictError("Duplicate fee payment idempotency key.");
         }
@@ -730,7 +1141,7 @@ export const feesService = {
 
     if (input.action === "REVERSE_PAYMENT") {
       let reversedReceipt = "";
-      await feesStore.saveState(actor.schoolId, (state) => {
+      await feesRepository.mutate(actor.schoolId, (state) => {
         const idx = state.payments.findIndex((p) => p.id === input.paymentId);
         if (idx < 0) throw new NotFoundError("Payment receipt not found.");
         const target = state.payments[idx]!;
@@ -761,6 +1172,283 @@ export const feesService = {
       return { receiptNumber: reversedReceipt };
     }
 
+    if (input.action === "CREATE_FEE_CATEGORY") {
+      const id = randomUUID();
+      const rawCode = (input.code ?? "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      let baseCode = rawCode;
+      if (baseCode.length < 2) {
+        const initials = input.name
+          .trim()
+          .split(/\s+/)
+          .map((w) => w[0] ?? "")
+          .join("")
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "");
+        baseCode =
+          (initials.length >= 2
+            ? initials
+            : input.name.trim().slice(0, 4).toUpperCase().replace(/[^A-Z0-9]/g, "")) || "CAT";
+      }
+      let finalCode = baseCode;
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        if (
+          state.feeCategories.some(
+            (c) =>
+              c.name.trim().toLowerCase() === input.name.trim().toLowerCase() ||
+              (rawCode.length >= 2 && c.code.toUpperCase() === rawCode),
+          )
+        ) {
+          throw new ConflictError(`Fee category "${input.name}" or code "${rawCode}" already exists.`);
+        }
+        let suffix = 1;
+        while (state.feeCategories.some((c) => c.code.toUpperCase() === finalCode)) {
+          finalCode = `${baseCode.slice(0, 24)}${suffix}`;
+          suffix += 1;
+        }
+        return {
+          ...state,
+          feeCategories: [
+            ...state.feeCategories,
+            {
+              id,
+              name: input.name.trim(),
+              code: finalCode,
+              description: input.description?.trim() || undefined,
+              isActive: input.isActive ?? true,
+              sortOrder: input.sortOrder ?? state.feeCategories.length + 1,
+              createdAt: nowIso,
+            },
+          ],
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.category_created",
+        entityType: "fee_category",
+        entityId: id,
+        details: { actorRole: actor.role, name: input.name, code: finalCode },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return { feeHeadId: id };
+    }
+
+    if (input.action === "UPDATE_FEE_CATEGORY") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const idx = state.feeCategories.findIndex((c) => c.id === input.categoryId);
+        if (idx < 0) throw new NotFoundError("Fee category not found.");
+        const current = state.feeCategories[idx]!;
+        const updated = [...state.feeCategories];
+        updated[idx] = {
+          ...current,
+          name: input.name.trim(),
+          code: input.code && input.code.length >= 2 ? input.code : current.code,
+          description: input.description?.trim() || undefined,
+          isActive: input.isActive,
+          sortOrder: input.sortOrder ?? current.sortOrder,
+        };
+        return { ...state, feeCategories: updated };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.category_updated",
+        entityType: "fee_category",
+        entityId: input.categoryId,
+        details: { actorRole: actor.role, name: input.name, isActive: input.isActive },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
+    if (input.action === "DELETE_FEE_CATEGORY") {
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const target = state.feeCategories.find((c) => c.id === input.categoryId);
+        if (!target) throw new NotFoundError("Fee category not found.");
+        if (state.feeCategories.length <= 1) {
+          throw new ValidationError("At least one fee category must remain.");
+        }
+        return {
+          ...state,
+          feeCategories: state.feeCategories.filter((c) => c.id !== input.categoryId),
+        };
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.category_deleted",
+        entityType: "fee_category",
+        entityId: input.categoryId,
+        details: { actorRole: actor.role },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
+    if (input.action === "UPDATE_FEE_SETTINGS") {
+      await feesRepository.mutate(actor.schoolId, (state) => ({
+        ...state,
+        feeSettings: {
+          ...state.feeSettings,
+          receiptPrefix: input.receiptPrefix,
+          defaultDueDays: input.defaultDueDays,
+          allowPartialPayments: input.allowPartialPayments,
+          allowAdvancePayments: input.allowAdvancePayments,
+          autoGenerateReceipts: input.autoGenerateReceipts,
+          lateFeeEnabled: input.lateFeeEnabled,
+          lateFeeAmountPaise: input.lateFeeAmountPaise,
+          ...(input.feeModuleEnabled !== undefined ? { feeModuleEnabled: input.feeModuleEnabled } : {}),
+          ...(input.defaultAcademicYear !== undefined ? { defaultAcademicYear: input.defaultAcademicYear } : {}),
+          ...(input.feeCalculationBasis !== undefined ? { feeCalculationBasis: input.feeCalculationBasis } : {}),
+          ...(input.showOutstandingOnParentLogin !== undefined
+            ? { showOutstandingOnParentLogin: input.showOutstandingOnParentLogin }
+            : {}),
+          ...(input.enabledPaymentMethods !== undefined
+            ? { enabledPaymentMethods: input.enabledPaymentMethods }
+            : {}),
+          ...(input.paymentMethodConfigs !== undefined
+            ? { paymentMethodConfigs: input.paymentMethodConfigs }
+            : {}),
+          ...(input.receiptStartingNumber !== undefined
+            ? { receiptStartingNumber: input.receiptStartingNumber }
+            : {}),
+          ...(input.receiptNumberFormat !== undefined ? { receiptNumberFormat: input.receiptNumberFormat } : {}),
+          ...(input.receiptNumberLength !== undefined ? { receiptNumberLength: input.receiptNumberLength } : {}),
+          ...(input.receiptResetRule !== undefined ? { receiptResetRule: input.receiptResetRule } : {}),
+          ...(input.allowReceiptReprint !== undefined ? { allowReceiptReprint: input.allowReceiptReprint } : {}),
+          ...(input.showQrOnReceipt !== undefined ? { showQrOnReceipt: input.showQrOnReceipt } : {}),
+          ...(input.includeSchoolSeal !== undefined ? { includeSchoolSeal: input.includeSchoolSeal } : {}),
+          ...(input.receiptTemplateId !== undefined ? { receiptTemplateId: input.receiptTemplateId } : {}),
+          ...(input.receiptSchoolAddress !== undefined
+            ? { receiptSchoolAddress: input.receiptSchoolAddress }
+            : {}),
+          ...(input.receiptSchoolPhone !== undefined ? { receiptSchoolPhone: input.receiptSchoolPhone } : {}),
+          ...(input.receiptSchoolEmail !== undefined ? { receiptSchoolEmail: input.receiptSchoolEmail } : {}),
+          ...(input.receiptSchoolWebsite !== undefined
+            ? { receiptSchoolWebsite: input.receiptSchoolWebsite }
+            : {}),
+          ...(input.displayOutstandingOnReceipt !== undefined
+            ? { displayOutstandingOnReceipt: input.displayOutstandingOnReceipt }
+            : {}),
+          ...(input.displayConcessionOnReceipt !== undefined
+            ? { displayConcessionOnReceipt: input.displayConcessionOnReceipt }
+            : {}),
+          ...(input.displayPreviousDuesOnReceipt !== undefined
+            ? { displayPreviousDuesOnReceipt: input.displayPreviousDuesOnReceipt }
+            : {}),
+          ...(input.showPaymentReferenceOnReceipt !== undefined
+            ? { showPaymentReferenceOnReceipt: input.showPaymentReferenceOnReceipt }
+            : {}),
+          ...(input.sendReceiptToParent !== undefined ? { sendReceiptToParent: input.sendReceiptToParent } : {}),
+          ...(input.paymentReminderEnabled !== undefined
+            ? { paymentReminderEnabled: input.paymentReminderEnabled }
+            : {}),
+          ...(input.dueDateReminderEnabled !== undefined
+            ? { dueDateReminderEnabled: input.dueDateReminderEnabled }
+            : {}),
+          ...(input.overdueReminderEnabled !== undefined
+            ? { overdueReminderEnabled: input.overdueReminderEnabled }
+            : {}),
+          ...(input.reminderChannels !== undefined ? { reminderChannels: input.reminderChannels } : {}),
+          ...(input.reminderSchedule !== undefined ? { reminderSchedule: input.reminderSchedule } : {}),
+          ...(input.reminderRules !== undefined ? { reminderRules: input.reminderRules } : {}),
+          ...(input.reminderDefaultTime !== undefined ? { reminderDefaultTime: input.reminderDefaultTime } : {}),
+          ...(input.reminderRetryFrequency !== undefined
+            ? { reminderRetryFrequency: input.reminderRetryFrequency }
+            : {}),
+          ...(input.reminderMaxRetries !== undefined ? { reminderMaxRetries: input.reminderMaxRetries } : {}),
+          ...(input.reminderAllowedDays !== undefined ? { reminderAllowedDays: input.reminderAllowedDays } : {}),
+          ...(input.reminderTemplates !== undefined ? { reminderTemplates: input.reminderTemplates } : {}),
+          ...(input.lateFeeType !== undefined ? { lateFeeType: input.lateFeeType } : {}),
+          ...(input.lateFeePercent !== undefined ? { lateFeePercent: input.lateFeePercent } : {}),
+          ...(input.lateFeeGraceDays !== undefined ? { lateFeeGraceDays: input.lateFeeGraceDays } : {}),
+          ...(input.lateFeeApplyOn !== undefined ? { lateFeeApplyOn: input.lateFeeApplyOn } : {}),
+          ...(input.lateFeeCompounding !== undefined ? { lateFeeCompounding: input.lateFeeCompounding } : {}),
+          ...(input.lateFeeMaxPaise !== undefined ? { lateFeeMaxPaise: input.lateFeeMaxPaise } : {}),
+          ...(input.lateFeeRules !== undefined ? { lateFeeRules: input.lateFeeRules } : {}),
+          ...(input.lateFeeWaiverAllowed !== undefined
+            ? { lateFeeWaiverAllowed: input.lateFeeWaiverAllowed }
+            : {}),
+          ...(input.lateFeeWaiverRequiresApproval !== undefined
+            ? { lateFeeWaiverRequiresApproval: input.lateFeeWaiverRequiresApproval }
+            : {}),
+          ...(input.lateFeeWaiverLimitPaise !== undefined
+            ? { lateFeeWaiverLimitPaise: input.lateFeeWaiverLimitPaise }
+            : {}),
+          ...(input.lateFeeWaiverApprovalRole !== undefined
+            ? { lateFeeWaiverApprovalRole: input.lateFeeWaiverApprovalRole }
+            : {}),
+          ...(input.lateFeeAutoApply !== undefined ? { lateFeeAutoApply: input.lateFeeAutoApply } : {}),
+          ...(input.lateFeeShowInLedger !== undefined ? { lateFeeShowInLedger: input.lateFeeShowInLedger } : {}),
+          ...(input.lateFeeAllowPartialWaiver !== undefined
+            ? { lateFeeAllowPartialWaiver: input.lateFeeAllowPartialWaiver }
+            : {}),
+          ...(input.lateFeeApplyToInstallments !== undefined
+            ? { lateFeeApplyToInstallments: input.lateFeeApplyToInstallments }
+            : {}),
+          ...(input.lateFeeApplyToActivities !== undefined
+            ? { lateFeeApplyToActivities: input.lateFeeApplyToActivities }
+            : {}),
+          ...(input.roleDefinitions !== undefined ? { roleDefinitions: input.roleDefinitions } : {}),
+          ...(input.permissionMatrix !== undefined ? { permissionMatrix: input.permissionMatrix } : {}),
+          ...(input.customPermissions !== undefined ? { customPermissions: input.customPermissions } : {}),
+          ...(input.installmentsEnabled !== undefined ? { installmentsEnabled: input.installmentsEnabled } : {}),
+          ...(input.defaultInstallmentPlan !== undefined
+            ? { defaultInstallmentPlan: input.defaultInstallmentPlan }
+            : {}),
+          ...(input.allowCustomInstallments !== undefined
+            ? { allowCustomInstallments: input.allowCustomInstallments }
+            : {}),
+          ...(input.minInstallmentAmountPaise !== undefined
+            ? { minInstallmentAmountPaise: input.minInstallmentAmountPaise }
+            : {}),
+          ...(input.dueDateGeneration !== undefined ? { dueDateGeneration: input.dueDateGeneration } : {}),
+          ...(input.installmentCalculation !== undefined
+            ? { installmentCalculation: input.installmentCalculation }
+            : {}),
+          ...(input.installmentApplyLateFee !== undefined
+            ? { installmentApplyLateFee: input.installmentApplyLateFee }
+            : {}),
+          ...(input.installmentIncludeInDemand !== undefined
+            ? { installmentIncludeInDemand: input.installmentIncludeInDemand }
+            : {}),
+          ...(input.installmentShowBreakdown !== undefined
+            ? { installmentShowBreakdown: input.installmentShowBreakdown }
+            : {}),
+          ...(input.installmentAllowPartial !== undefined
+            ? { installmentAllowPartial: input.installmentAllowPartial }
+            : {}),
+          ...(input.installmentAutoUpdateOutstanding !== undefined
+            ? { installmentAutoUpdateOutstanding: input.installmentAutoUpdateOutstanding }
+            : {}),
+          ...(input.installmentSendReminders !== undefined
+            ? { installmentSendReminders: input.installmentSendReminders }
+            : {}),
+          ...(input.installmentIncludeInLedger !== undefined
+            ? { installmentIncludeInLedger: input.installmentIncludeInLedger }
+            : {}),
+          ...(input.installmentAllowReschedule !== undefined
+            ? { installmentAllowReschedule: input.installmentAllowReschedule }
+            : {}),
+          ...(input.installmentPlans !== undefined ? { installmentPlans: input.installmentPlans } : {}),
+        },
+      }));
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.settings_updated",
+        entityType: "fee_settings",
+        entityId: actor.schoolId,
+        details: { actorRole: actor.role, receiptPrefix: input.receiptPrefix },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+      return {};
+    }
+
     return {};
   },
 
@@ -779,7 +1467,7 @@ export const feesService = {
     );
 
     const [state, studentSnap, ownedIds] = await Promise.all([
-      feesStore.getState(params.actor.schoolId),
+      feesRepository.read(params.actor.schoolId),
       studentRepository.getSnapshot(params.actor.schoolId, {
         asPlatformAdmin: isPlatformRole(params.actor.role),
       }),
@@ -843,7 +1531,7 @@ export const feesService = {
     );
 
     const [state, studentSnap, ownedIds] = await Promise.all([
-      feesStore.getState(params.actor.schoolId),
+      feesRepository.read(params.actor.schoolId),
       studentRepository.getSnapshot(params.actor.schoolId, {
         asPlatformAdmin: isPlatformRole(params.actor.role),
       }),

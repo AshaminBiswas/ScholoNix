@@ -1,0 +1,595 @@
+import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { authRepository } from "@/server/auth/auth-repository";
+import type {
+  FeeActivityRecord,
+  FeeCategoryRecord,
+  FeeConcessionRecord,
+  FeeConcessionRuleRecord,
+  FeeHeadCategory,
+  FeeHeadFrequency,
+  FeeHeadRecord,
+  FeePaymentAllocationType,
+  FeePaymentMode,
+  FeeReceiptPaymentRecord,
+  FeeSettingsConfig,
+  FeeStructureRecord,
+  StudentFeeAssignmentRecord,
+} from "@/modules/fees/types";
+
+export interface TenantFeesModuleState {
+  nextReceiptSequence: number;
+  feeCategories: FeeCategoryRecord[];
+  feeSettings: FeeSettingsConfig;
+  feeHeads: FeeHeadRecord[];
+  feeStructures: FeeStructureRecord[];
+  assignments: StudentFeeAssignmentRecord[];
+  concessions: FeeConcessionRecord[];
+  concessionRules: FeeConcessionRuleRecord[];
+  activityFees: FeeActivityRecord[];
+  payments: FeeReceiptPaymentRecord[];
+}
+
+export const DEFAULT_FEE_SETTINGS: FeeSettingsConfig = {
+  receiptPrefix: "FEE",
+  defaultDueDays: 15,
+  allowPartialPayments: true,
+  allowAdvancePayments: true,
+  autoGenerateReceipts: true,
+  lateFeeEnabled: false,
+  lateFeeAmountPaise: 0,
+  feeModuleEnabled: true,
+  defaultAcademicYear: "2025 – 2026",
+  feeCalculationBasis: "CLASS_WISE",
+  showOutstandingOnParentLogin: true,
+  enabledPaymentMethods: ["UPI", "CARD", "NETBANKING", "CASH"],
+  receiptStartingNumber: 1001,
+  receiptNumberFormat: "SNX/RC/YYYY/#####",
+  allowReceiptReprint: true,
+  paymentReminderEnabled: true,
+  dueDateReminderEnabled: true,
+  overdueReminderEnabled: true,
+  reminderChannels: ["EMAIL", "SMS", "PARENT_APP"],
+  reminderSchedule: "3 days before due date",
+  lateFeeType: "PERCENTAGE",
+  lateFeePercent: 2,
+  lateFeeGraceDays: 3,
+  lateFeeApplyOn: "OUTSTANDING",
+  installmentsEnabled: true,
+  defaultInstallmentPlan: "QUARTERLY",
+  allowCustomInstallments: true,
+  minInstallmentAmountPaise: 50_000,
+  dueDateGeneration: "FROM_ASSIGNMENT",
+};
+
+export function createDefaultFeeCategories(): FeeCategoryRecord[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: "10000000-0000-4000-8000-000000000001",
+      name: "Tuition Fee",
+      code: "TUITION",
+      description: "Regular academic tuition charges",
+      isActive: true,
+      sortOrder: 1,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000002",
+      name: "Admission Fee",
+      code: "ADMISSION",
+      description: "One-time admission and enrollment fees",
+      isActive: true,
+      sortOrder: 2,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000003",
+      name: "Transport Fee",
+      code: "TRANSPORT",
+      description: "School bus and route transport charges",
+      isActive: true,
+      sortOrder: 3,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000004",
+      name: "Library Fee",
+      code: "LIBRARY",
+      description: "Library access and book maintenance",
+      isActive: true,
+      sortOrder: 4,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000005",
+      name: "Laboratory Fee",
+      code: "LABORATORY",
+      description: "Science and computer laboratory usage",
+      isActive: true,
+      sortOrder: 5,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000006",
+      name: "Examination Fee",
+      code: "EXAM",
+      description: "Term and annual assessment fees",
+      isActive: true,
+      sortOrder: 6,
+      createdAt: now,
+    },
+    {
+      id: "10000000-0000-4000-8000-000000000007",
+      name: "Miscellaneous",
+      code: "MISCELLANEOUS",
+      description: "Other school activity and incidental fees",
+      isActive: true,
+      sortOrder: 7,
+      createdAt: now,
+    },
+  ];
+}
+
+export function defaultFeesState(): TenantFeesModuleState {
+  return {
+    nextReceiptSequence: 1,
+    feeCategories: createDefaultFeeCategories(),
+    feeSettings: { ...DEFAULT_FEE_SETTINGS },
+    feeHeads: [],
+    feeStructures: [],
+    assignments: [],
+    concessions: [],
+    concessionRules: [],
+    activityFees: [],
+    payments: [],
+  };
+}
+
+export function normalizeFeesState(
+  raw: Partial<TenantFeesModuleState> | null | undefined,
+): TenantFeesModuleState {
+  const base = defaultFeesState();
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    nextReceiptSequence:
+      typeof raw.nextReceiptSequence === "number" && raw.nextReceiptSequence >= 1
+        ? Math.floor(raw.nextReceiptSequence)
+        : 1,
+    feeCategories:
+      Array.isArray(raw.feeCategories) && raw.feeCategories.length > 0
+        ? raw.feeCategories
+        : base.feeCategories,
+    feeSettings:
+      raw.feeSettings && typeof raw.feeSettings === "object"
+        ? { ...DEFAULT_FEE_SETTINGS, ...raw.feeSettings }
+        : base.feeSettings,
+    feeHeads: Array.isArray(raw.feeHeads) ? raw.feeHeads : [],
+    feeStructures: Array.isArray(raw.feeStructures) ? raw.feeStructures : [],
+    assignments: Array.isArray(raw.assignments) ? raw.assignments : [],
+    concessions: Array.isArray(raw.concessions) ? raw.concessions : [],
+    concessionRules: Array.isArray(raw.concessionRules) ? raw.concessionRules : [],
+    activityFees: Array.isArray(raw.activityFees) ? raw.activityFees : [],
+    payments: Array.isArray(raw.payments) ? raw.payments : [],
+  };
+}
+
+const globalForFees = globalThis as unknown as {
+  __scholonixFeesStore?: Record<string, TenantFeesModuleState>;
+};
+
+function getMemoryState(schoolId: string): TenantFeesModuleState {
+  if (!globalForFees.__scholonixFeesStore) {
+    globalForFees.__scholonixFeesStore = {};
+  }
+  if (!globalForFees.__scholonixFeesStore[schoolId]) {
+    globalForFees.__scholonixFeesStore[schoolId] = defaultFeesState();
+  }
+  return globalForFees.__scholonixFeesStore[schoolId]!;
+}
+
+async function canUseNormalizedFeeTables(): Promise<boolean> {
+  if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
+  if (!(await authRepository.canUsePrismaForPlatform())) return false;
+  try {
+    const rows = await db.$queryRaw<
+      Array<{
+        categories_tbl: string | null;
+        heads_tbl: string | null;
+        structures_tbl: string | null;
+        lines_tbl: string | null;
+        assignments_tbl: string | null;
+        concessions_tbl: string | null;
+        payments_tbl: string | null;
+        settings_tbl: string | null;
+      }>
+    >`
+      SELECT
+        to_regclass('public.fee_categories')::text AS categories_tbl,
+        to_regclass('public.fee_heads')::text AS heads_tbl,
+        to_regclass('public.fee_structures')::text AS structures_tbl,
+        to_regclass('public.fee_structure_lines')::text AS lines_tbl,
+        to_regclass('public.student_fee_assignments')::text AS assignments_tbl,
+        to_regclass('public.fee_concessions')::text AS concessions_tbl,
+        to_regclass('public.fee_receipt_payments')::text AS payments_tbl,
+        to_regclass('public.fee_settings')::text AS settings_tbl
+    `;
+    const r = rows[0];
+    return Boolean(
+      r?.categories_tbl &&
+        r?.heads_tbl &&
+        r?.structures_tbl &&
+        r?.lines_tbl &&
+        r?.assignments_tbl &&
+        r?.concessions_tbl &&
+        r?.payments_tbl &&
+        r?.settings_tbl,
+    );
+  } catch {
+    return false;
+  }
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function ensureUuid(id: string | undefined): string {
+  if (id && UUID_REGEX.test(id)) return id;
+  return randomUUID();
+}
+
+async function readStateInTx(
+  tx: Prisma.TransactionClient,
+  schoolId: string,
+): Promise<TenantFeesModuleState> {
+  const [
+    categoryRows,
+    headRows,
+    structureRows,
+    assignmentRows,
+    concessionRows,
+    paymentRows,
+    settingRow,
+  ] = await Promise.all([
+    tx.feeCategory.findMany({ where: { schoolId }, orderBy: { sortOrder: "asc" } }),
+    tx.feeHead.findMany({ where: { schoolId }, orderBy: { createdAt: "asc" } }),
+    tx.feeStructure.findMany({
+      where: { schoolId },
+      include: { lines: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    tx.studentFeeAssignment.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" } }),
+    tx.feeConcession.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" } }),
+    tx.feeReceiptPayment.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" } }),
+    tx.feeSetting.findUnique({ where: { schoolId } }),
+  ]);
+
+  const feeCategories: FeeCategoryRecord[] =
+    categoryRows.length > 0
+      ? categoryRows.map((c) => ({
+          id: c.id,
+          name: c.name,
+          code: c.code,
+          description: c.description ?? undefined,
+          isActive: c.isActive,
+          sortOrder: c.sortOrder,
+          createdAt: c.createdAt.toISOString(),
+        }))
+      : createDefaultFeeCategories();
+
+  const feeHeads: FeeHeadRecord[] = headRows.map((h) => ({
+    id: h.id,
+    schoolId: h.schoolId,
+    code: h.code,
+    name: h.name,
+    category: h.category as FeeHeadCategory,
+    frequency: h.frequency as FeeHeadFrequency,
+    defaultAmountPaise: h.defaultAmountPaise,
+    description: null,
+    isActive: h.isActive,
+    createdAt: h.createdAt.toISOString(),
+  }));
+
+  const feeStructures: FeeStructureRecord[] = structureRows.map((s) => {
+    const lines = s.lines.map((l) => ({
+      id: l.id,
+      feeHeadId: l.feeHeadId,
+      feeHeadName: l.feeHeadName,
+      category: l.category as FeeHeadCategory,
+      amountPaise: l.amountPaise,
+      dueDate: l.dueDate ?? new Date().toISOString().slice(0, 10),
+    }));
+    return {
+      id: s.id,
+      schoolId: s.schoolId,
+      name: s.name,
+      academicYear: s.academicYear,
+      className: s.className,
+      lines,
+      totalAmountPaise: lines.reduce((sum, l) => sum + l.amountPaise, 0),
+      createdByName: "School Admin",
+      createdAt: s.createdAt.toISOString(),
+      updatedAt: s.updatedAt.toISOString(),
+    };
+  });
+
+  const assignments: StudentFeeAssignmentRecord[] = assignmentRows.map((a) => ({
+    id: a.id,
+    schoolId: a.schoolId,
+    studentId: a.studentId,
+    academicYear: a.academicYear,
+    feeHeadId: a.feeHeadId,
+    feeHeadName: a.feeHeadName,
+    category: a.category as FeeHeadCategory,
+    sourceStructureId: a.structureId ?? null,
+    amountPaise: a.amountPaise,
+    dueDate: a.dueDate ?? new Date().toISOString().slice(0, 10),
+    assignedByName: "School Admin",
+    assignedAt: a.createdAt.toISOString(),
+  }));
+
+  const concessions: FeeConcessionRecord[] = concessionRows.map((c) => ({
+    id: c.id,
+    schoolId: c.schoolId,
+    studentId: c.studentId,
+    academicYear: c.assignmentId,
+    concessionType: c.type as "FLAT_PAISE" | "PERCENTAGE",
+    inputValue: c.value,
+    amountPaise: c.amountPaise,
+    reason: c.reason,
+    appliedByName: c.approvedBy,
+    appliedAt: c.createdAt.toISOString(),
+  }));
+
+  const payments: FeeReceiptPaymentRecord[] = paymentRows.map((p) => ({
+    id: p.id,
+    schoolId: p.schoolId,
+    studentId: p.studentId,
+    studentName: p.studentName,
+    admissionNumber: p.admissionNumber,
+    className: p.className,
+    sectionName: p.sectionName,
+    academicYear: "2026 – 2027",
+    receiptNumber: p.receiptNumber,
+    idempotencyKey: p.idempotencyKey,
+    feeHeadLabel: "Fee Payment",
+    paymentType: p.allocationType as FeePaymentAllocationType,
+    amountPaise: p.amountPaise,
+    paymentDate: p.paymentDate,
+    paymentMode: p.mode as FeePaymentMode,
+    referenceNo: p.referenceNumber ?? null,
+    remarks: p.notes ?? null,
+    isReversed: p.status === "REVERSED",
+    reversedReason: p.reversalReason ?? null,
+    reversedAt: p.reversedAt ? p.reversedAt.toISOString() : null,
+    recordedByName: p.collectedBy,
+    createdAt: p.createdAt.toISOString(),
+  }));
+
+  const feeSettings: FeeSettingsConfig = settingRow
+    ? {
+        receiptPrefix: settingRow.receiptPrefix,
+        defaultDueDays: settingRow.defaultDueDays,
+        allowPartialPayments: settingRow.allowPartialPayments,
+        allowAdvancePayments: settingRow.allowAdvancePayments,
+        autoGenerateReceipts: settingRow.autoGenerateReceipts,
+        lateFeeEnabled: settingRow.lateFeeEnabled,
+        lateFeeAmountPaise: settingRow.lateFeeAmountPaise,
+      }
+    : { ...DEFAULT_FEE_SETTINGS };
+
+  return {
+    nextReceiptSequence: settingRow?.nextReceiptSequence ?? 1,
+    feeCategories,
+    feeSettings,
+    feeHeads,
+    feeStructures,
+    assignments,
+    concessions,
+    concessionRules: [],
+    activityFees: [],
+    payments,
+  };
+}
+
+async function writeStateInTx(
+  tx: Prisma.TransactionClient,
+  schoolId: string,
+  next: TenantFeesModuleState,
+): Promise<void> {
+  await tx.feeSetting.upsert({
+    where: { schoolId },
+    update: {
+      nextReceiptSequence: next.nextReceiptSequence,
+      receiptPrefix: next.feeSettings.receiptPrefix,
+      defaultDueDays: next.feeSettings.defaultDueDays,
+      allowPartialPayments: next.feeSettings.allowPartialPayments,
+      allowAdvancePayments: next.feeSettings.allowAdvancePayments,
+      autoGenerateReceipts: next.feeSettings.autoGenerateReceipts,
+      lateFeeEnabled: next.feeSettings.lateFeeEnabled,
+      lateFeeAmountPaise: next.feeSettings.lateFeeAmountPaise,
+    },
+    create: {
+      schoolId,
+      nextReceiptSequence: next.nextReceiptSequence,
+      receiptPrefix: next.feeSettings.receiptPrefix,
+      defaultDueDays: next.feeSettings.defaultDueDays,
+      allowPartialPayments: next.feeSettings.allowPartialPayments,
+      allowAdvancePayments: next.feeSettings.allowAdvancePayments,
+      autoGenerateReceipts: next.feeSettings.autoGenerateReceipts,
+      lateFeeEnabled: next.feeSettings.lateFeeEnabled,
+      lateFeeAmountPaise: next.feeSettings.lateFeeAmountPaise,
+    },
+  });
+
+  await tx.feeCategory.deleteMany({ where: { schoolId } });
+  if (next.feeCategories.length > 0) {
+    await tx.feeCategory.createMany({
+      data: next.feeCategories.map((c, idx) => ({
+        id: ensureUuid(c.id),
+        schoolId,
+        name: c.name,
+        code: c.code,
+        description: c.description ?? null,
+        isActive: c.isActive,
+        sortOrder: c.sortOrder ?? idx + 1,
+      })),
+    });
+  }
+
+  await tx.feeHead.deleteMany({ where: { schoolId } });
+  if (next.feeHeads.length > 0) {
+    await tx.feeHead.createMany({
+      data: next.feeHeads.map((h) => ({
+        id: ensureUuid(h.id),
+        schoolId,
+        code: h.code,
+        name: h.name,
+        category: h.category,
+        frequency: h.frequency,
+        defaultAmountPaise: h.defaultAmountPaise,
+        isMandatory: true,
+        isActive: h.isActive,
+      })),
+    });
+  }
+
+  await tx.feeStructureLine.deleteMany({ where: { schoolId } });
+  await tx.feeStructure.deleteMany({ where: { schoolId } });
+  for (const s of next.feeStructures) {
+    const structId = ensureUuid(s.id);
+    await tx.feeStructure.create({
+      data: {
+        id: structId,
+        schoolId,
+        name: s.name,
+        academicYear: s.academicYear,
+        className: s.className,
+        isActive: true,
+      },
+    });
+    if (s.lines.length > 0) {
+      await tx.feeStructureLine.createMany({
+        data: s.lines.map((l) => ({
+          id: ensureUuid(l.id),
+          schoolId,
+          structureId: structId,
+          feeHeadId: l.feeHeadId,
+          feeHeadCode: l.feeHeadId.slice(0, 12).toUpperCase(),
+          feeHeadName: l.feeHeadName,
+          category: l.category,
+          frequency: "TERM",
+          amountPaise: l.amountPaise,
+          dueDate: l.dueDate ?? null,
+        })),
+      });
+    }
+  }
+
+  await tx.studentFeeAssignment.deleteMany({ where: { schoolId } });
+  if (next.assignments.length > 0) {
+    await tx.studentFeeAssignment.createMany({
+      data: next.assignments.map((a) => ({
+        id: ensureUuid(a.id),
+        schoolId,
+        studentId: a.studentId,
+        studentName: a.studentId,
+        admissionNumber: a.studentId,
+        className: "General",
+        sectionName: "A",
+        academicYear: a.academicYear,
+        structureId: a.sourceStructureId ?? null,
+        feeHeadId: a.feeHeadId,
+        feeHeadName: a.feeHeadName,
+        category: a.category,
+        amountPaise: a.amountPaise,
+        dueDate: a.dueDate ?? null,
+        status: "ACTIVE",
+      })),
+    });
+  }
+
+  await tx.feeConcession.deleteMany({ where: { schoolId } });
+  if (next.concessions.length > 0) {
+    await tx.feeConcession.createMany({
+      data: next.concessions.map((c) => ({
+        id: ensureUuid(c.id),
+        schoolId,
+        studentId: c.studentId,
+        assignmentId: c.academicYear,
+        label: c.reason.slice(0, 60),
+        type: c.concessionType,
+        value: c.inputValue,
+        amountPaise: c.amountPaise,
+        reason: c.reason,
+        approvedBy: c.appliedByName,
+      })),
+    });
+  }
+
+  await tx.feeReceiptPayment.deleteMany({ where: { schoolId } });
+  if (next.payments.length > 0) {
+    await tx.feeReceiptPayment.createMany({
+      data: next.payments.map((p) => ({
+        id: ensureUuid(p.id),
+        schoolId,
+        receiptNumber: p.receiptNumber,
+        studentId: p.studentId,
+        studentName: p.studentName,
+        admissionNumber: p.admissionNumber,
+        className: p.className,
+        sectionName: p.sectionName,
+        paymentDate: p.paymentDate,
+        mode: p.paymentMode,
+        referenceNumber: p.referenceNo ?? null,
+        idempotencyKey: p.idempotencyKey,
+        amountPaise: p.amountPaise,
+        allocationType: p.paymentType,
+        status: p.isReversed ? "REVERSED" : "POSTED",
+        notes: p.remarks ?? null,
+        collectedBy: p.recordedByName,
+        reversedAt: p.reversedAt ? new Date(p.reversedAt) : null,
+        reversedBy: p.isReversed ? p.recordedByName : null,
+        reversalReason: p.reversedReason ?? null,
+      })),
+    });
+  }
+}
+
+export const feesRepository = {
+  async read(schoolId: string): Promise<TenantFeesModuleState> {
+    if (await canUseNormalizedFeeTables()) {
+      try {
+        return await db.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          return readStateInTx(tx, schoolId);
+        });
+      } catch {
+        // Fallback to ephemeral store if DB query fails
+      }
+    }
+    return normalizeFeesState(getMemoryState(schoolId));
+  },
+
+  async mutate(
+    schoolId: string,
+    updater: (state: TenantFeesModuleState) => TenantFeesModuleState,
+  ): Promise<TenantFeesModuleState> {
+    if (await canUseNormalizedFeeTables()) {
+      try {
+        return await db.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          const current = await readStateInTx(tx, schoolId);
+          const next = normalizeFeesState(updater(current));
+          await writeStateInTx(tx, schoolId, next);
+          return next;
+        });
+      } catch {
+        // Fallback to ephemeral store if DB write fails
+      }
+    }
+    const mem = getMemoryState(schoolId);
+    const next = normalizeFeesState(updater(mem));
+    globalForFees.__scholonixFeesStore![schoolId] = next;
+    return next;
+  },
+};

@@ -44,6 +44,7 @@ import {
   ADMISSIONS_SUB_ITEMS,
   ATTENDANCE_SUB_ITEMS,
   EXAMS_SUB_ITEMS,
+  FEES_SUB_ITEMS,
   PORTAL_LINKS,
   SETTINGS_SUB_ITEMS,
   SHELL_DIRECT_GROUPS,
@@ -151,6 +152,7 @@ export function SchoolWorkspaceShell({
   const [academicsOpen, setAcademicsOpen] = useState(inAcademicsHub);
   const [attendanceOpen, setAttendanceOpen] = useState(activeNav === "attendance");
   const [examsOpen, setExamsOpen] = useState(activeNav === "exams");
+  const [feesOpen, setFeesOpen] = useState(activeNav === "fees");
   const [staffOpen, setStaffOpen] = useState(
     activeNav === "staff" || activeSubNav === "add-teacher",
   );
@@ -556,6 +558,30 @@ export function SchoolWorkspaceShell({
     </>
   );
 
+  const renderFeesSubLinks = () => (
+    <>
+      {FEES_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={() => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              setNavigatingNav("fees");
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
   const renderStaffSubLinks = () => (
     <>
       {STAFF_SUB_ITEMS.map((subItem) => {
@@ -632,6 +658,9 @@ export function SchoolWorkspaceShell({
     } else if (activeFlyout.key === "exams") {
       title = "Examinations & Results";
       content = renderExamsSubLinks();
+    } else if (activeFlyout.key === "fees") {
+      title = "Fees & Payments";
+      content = renderFeesSubLinks();
     } else if (activeFlyout.key === "staff") {
       title = "Staff & HR Directory";
       content = renderStaffSubLinks();
@@ -1370,6 +1399,81 @@ export function SchoolWorkspaceShell({
                 {!isMiniRail && examsOpen && (
                   <div id="exams-submenu" className={SUBMENU_CONTAINER_CLS}>
                     {renderExamsSubLinks()}
+                  </div>
+                )}
+              </div>
+
+              {/* Fees & Payments Expandable Split Row */}
+              <div>
+                {isMiniRail ? (
+                  <button
+                    id="fees-dropdown-btn"
+                    type="button"
+                    title="Fees & Payments"
+                    onClick={(e) => openOrToggleFlyout("fees", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "fees"}
+                    aria-controls="rail-flyout-fees"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "fees" || navigatingNav === "fees"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.fees, {
+                      className: "h-4 w-4 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "fees" || navigatingNav === "fees"
+                        ? ACTIVE_PILL_CLS
+                        : feesOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "fees")}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "fees"), false)}
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setFeesOpen(true);
+                        if (activeNav !== "fees") setNavigatingNav("fees");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.fees, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span className="truncate">Fees &amp; Payments</span>
+                    </Link>
+                    <button
+                      id="fees-dropdown-btn"
+                      type="button"
+                      onClick={() => setFeesOpen((prev) => !prev)}
+                      aria-expanded={feesOpen}
+                      aria-controls="fees-submenu"
+                      aria-label="Toggle Fees & Payments menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          feesOpen
+                            ? `rotate-180 ${activeNav === "fees" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "fees" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+                {!isMiniRail && feesOpen && (
+                  <div id="fees-submenu" className={SUBMENU_CONTAINER_CLS}>
+                    {renderFeesSubLinks()}
                   </div>
                 )}
               </div>

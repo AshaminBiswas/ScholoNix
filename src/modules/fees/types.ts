@@ -43,6 +43,12 @@ export interface FeeHeadRecord {
   defaultAmountPaise: number;
   description: string | null;
   isActive: boolean;
+  applicableFor?: string;
+  billingType?: string;
+  includeInStructure?: boolean;
+  allowConcession?: boolean;
+  allowPartialPayment?: boolean;
+  recurringAutoGenerate?: boolean;
   createdAt: string;
 }
 
@@ -61,6 +67,12 @@ export interface FeeStructureRecord {
   name: string;
   academicYear: string;
   className: string; // "ALL" or specific class
+  frequency?: FeeHeadFrequency;
+  isActive?: boolean;
+  description?: string | null;
+  allowPartialPayment?: boolean;
+  allowConcession?: boolean;
+  enableInstallments?: boolean;
   lines: FeeStructureLineRecord[];
   totalAmountPaise: number;
   createdByName: string;
@@ -175,6 +187,188 @@ export interface FeesRosterStudentOption {
   academicYear: string;
 }
 
+export interface FeeCategoryRecord {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface FeeConcessionRuleRecord {
+  id: string;
+  name: string;
+  concessionCategory: "SCHOLARSHIP" | "DISCOUNT" | "WAIVER";
+  valueType: "PERCENTAGE" | "FLAT_PAISE";
+  value: number;
+  applicableFor: string;
+  validFrom: string;
+  validTo: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface FeeActivityRecord {
+  id: string;
+  name: string;
+  activityType: "SPORTS" | "EVENT" | "TRIP" | "COMPETITION" | "CLUB" | "OTHER";
+  applicableFor: string;
+  academicYear: string;
+  amountPaise: number;
+  dueDate: string;
+  isActive: boolean;
+  assignedStudentIds: string[];
+  description?: string;
+  createdAt: string;
+}
+
+export interface FeePaymentMethodConfig {
+  id: string;
+  name: string;
+  type: "ONLINE" | "OFFLINE";
+  providerDetails: string;
+  description?: string;
+  isActive: boolean;
+  isDefault: boolean;
+  upiId?: string;
+  qrFileName?: string;
+}
+
+export interface FeeReminderRuleConfig {
+  id: string;
+  label: string;
+  triggerText: string;
+  channels: string[];
+  isActive: boolean;
+}
+
+export interface FeeLateFeeRuleConfig {
+  id: string;
+  name: string;
+  applicability: string;
+  chargeType: "PERCENTAGE" | "FLAT";
+  value: number;
+  graceDays: number;
+  isActive: boolean;
+}
+
+export interface FeeRoleDefinition {
+  id: string;
+  name: string;
+  usersCount: number;
+  description: string;
+  isCustom: boolean;
+  isActive: boolean;
+}
+
+export interface FeeCustomPermission {
+  id: string;
+  name: string;
+  module: string;
+  description: string;
+  isActive: boolean;
+}
+
+export interface FeeInstallmentScheduleItem {
+  id: string;
+  name: string;
+  dueDate: string;
+  percentage: number;
+  lateFeeRule: string;
+  isActive: boolean;
+}
+
+export interface FeeInstallmentPlanConfig {
+  id: string;
+  name: string;
+  installmentsCount: number;
+  frequency: string;
+  applicableFor: string;
+  isActive: boolean;
+  assignedClassOrStudent?: string;
+  schedule: FeeInstallmentScheduleItem[];
+}
+
+export interface FeeSettingsConfig {
+  receiptPrefix: string;
+  defaultDueDays: number;
+  allowPartialPayments: boolean;
+  allowAdvancePayments: boolean;
+  autoGenerateReceipts: boolean;
+  lateFeeEnabled: boolean;
+  lateFeeAmountPaise: number;
+  feeModuleEnabled?: boolean;
+  defaultAcademicYear?: string;
+  feeCalculationBasis?: "CLASS_WISE" | "STUDENT_WISE" | "HYBRID";
+  showOutstandingOnParentLogin?: boolean;
+  enabledPaymentMethods?: string[];
+  paymentMethodConfigs?: FeePaymentMethodConfig[];
+  receiptStartingNumber?: number;
+  receiptNumberFormat?: string;
+  receiptNumberLength?: number;
+  receiptResetRule?: "ACADEMIC_YEAR" | "FINANCIAL_YEAR" | "NEVER";
+  allowReceiptReprint?: boolean;
+  showQrOnReceipt?: boolean;
+  includeSchoolSeal?: boolean;
+  receiptTemplateId?: "TEMPLATE_1" | "TEMPLATE_2" | "TEMPLATE_3";
+  receiptSchoolAddress?: string;
+  receiptSchoolPhone?: string;
+  receiptSchoolEmail?: string;
+  receiptSchoolWebsite?: string;
+  displayOutstandingOnReceipt?: boolean;
+  displayConcessionOnReceipt?: boolean;
+  displayPreviousDuesOnReceipt?: boolean;
+  showPaymentReferenceOnReceipt?: boolean;
+  sendReceiptToParent?: boolean;
+  paymentReminderEnabled?: boolean;
+  dueDateReminderEnabled?: boolean;
+  overdueReminderEnabled?: boolean;
+  reminderChannels?: string[];
+  reminderSchedule?: string;
+  reminderRules?: FeeReminderRuleConfig[];
+  reminderDefaultTime?: string;
+  reminderRetryFrequency?: string;
+  reminderMaxRetries?: number;
+  reminderAllowedDays?: string[];
+  reminderTemplates?: Record<string, string>;
+  lateFeeType?: "PERCENTAGE" | "FLAT";
+  lateFeePercent?: number;
+  lateFeeGraceDays?: number;
+  lateFeeApplyOn?: "OUTSTANDING" | "TOTAL_DEMAND" | "TUITION_ONLY";
+  lateFeeCompounding?: "NON_COMPOUNDING" | "DAILY" | "MONTHLY";
+  lateFeeMaxPaise?: number;
+  lateFeeRules?: FeeLateFeeRuleConfig[];
+  lateFeeWaiverAllowed?: boolean;
+  lateFeeWaiverRequiresApproval?: boolean;
+  lateFeeWaiverLimitPaise?: number;
+  lateFeeWaiverApprovalRole?: string;
+  lateFeeAutoApply?: boolean;
+  lateFeeShowInLedger?: boolean;
+  lateFeeAllowPartialWaiver?: boolean;
+  lateFeeApplyToInstallments?: boolean;
+  lateFeeApplyToActivities?: boolean;
+  installmentsEnabled?: boolean;
+  defaultInstallmentPlan?: "QUARTERLY" | "MONTHLY" | "HALF_YEARLY";
+  allowCustomInstallments?: boolean;
+  minInstallmentAmountPaise?: number;
+  dueDateGeneration?: "FROM_ASSIGNMENT" | "FIXED_DAY";
+  installmentCalculation?: "EQUAL" | "CUSTOM";
+  installmentApplyLateFee?: boolean;
+  installmentIncludeInDemand?: boolean;
+  installmentShowBreakdown?: boolean;
+  installmentAllowPartial?: boolean;
+  installmentAutoUpdateOutstanding?: boolean;
+  installmentSendReminders?: boolean;
+  installmentIncludeInLedger?: boolean;
+  installmentAllowReschedule?: boolean;
+  installmentPlans?: FeeInstallmentPlanConfig[];
+  roleDefinitions?: FeeRoleDefinition[];
+  permissionMatrix?: Record<string, string[]>;
+  customPermissions?: FeeCustomPermission[];
+}
+
 export interface FeesWorkspaceSnapshot {
   schoolId: string;
   schoolName: string;
@@ -185,6 +379,10 @@ export interface FeesWorkspaceSnapshot {
   nextReceiptPreview: string;
   classes: string[];
   students: FeesRosterStudentOption[];
+  feeCategories?: FeeCategoryRecord[];
+  feeSettings?: FeeSettingsConfig;
+  concessionRules?: FeeConcessionRuleRecord[];
+  activityFees?: FeeActivityRecord[];
   feeHeads: FeeHeadRecord[];
   feeStructures: FeeStructureRecord[];
   assignments: StudentFeeAssignmentRecord[];

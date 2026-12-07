@@ -3,30 +3,44 @@
 import React, { useMemo, useState } from "react";
 import {
   BarChart3,
+  Clock,
   Download,
   FileDown,
   FileSpreadsheet,
+  FolderKanban,
   HandCoins,
+  Home,
   Layers,
-  Plus,
+  LayoutDashboard,
+  Percent,
   Receipt,
   RefreshCw,
   RotateCcw,
+  Settings,
+  Trophy,
+  UserPlus,
+  Wallet,
 } from "lucide-react";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
-import type {
-  FeeHeadCategory,
-  FeeHeadFrequency,
-  FeePaymentAllocationType,
-  FeePaymentMode,
-  FeesWorkspaceSnapshot,
-} from "@/modules/fees/types";
+import type { FeesWorkspaceSnapshot } from "@/modules/fees/types";
 import { FeesPlanMicroStrip, type FeesWorkspaceTab } from "./fees-plan-micro-strip";
+import { FeesDashboardPanel } from "./fees-dashboard-panel";
+import { FeeHeadsPanel } from "./fee-heads-panel";
+import { FeeCategoriesPanel } from "./fee-categories-panel";
+import { FeeStructuresPanel } from "./fee-structures-panel";
+import { FeeAssignmentsPanel } from "./fee-assignments-panel";
+import { FeeCollectionPanel } from "./fee-collection-panel";
+import { FeeReceiptsPanel } from "./fee-receipts-panel";
+import { FeeConcessionsPanel } from "./fee-concessions-panel";
+import { StudentFeeLedgerPanel } from "./student-fee-ledger-panel";
+import { ActivityFeePanel } from "./activity-fee-panel";
+import { FeeSettingsPanel } from "./fee-settings-panel";
 
 interface FeesManagementWorkspaceProps {
   initialWorkspace: FeesWorkspaceSnapshot;
   canWrite: boolean;
   planTier: string;
+  initialTab?: FeesWorkspaceTab;
 }
 
 const SURFACE_CARD =
@@ -38,74 +52,25 @@ const INPUT_CLASS =
 const LABEL_CLASS =
   "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
 
-function rupeesInputToPaise(rupeesStr: string): number {
-  const numeric = Number(rupeesStr);
-  if (!Number.isFinite(numeric)) return -1;
-  return Math.round(numeric * 100);
-}
-
 export function FeesManagementWorkspace({
   initialWorkspace,
   canWrite,
   planTier,
+  initialTab,
 }: FeesManagementWorkspaceProps) {
   const [workspace, setWorkspace] = useState<FeesWorkspaceSnapshot>(initialWorkspace);
   const [activeTab, setActiveTab] = useState<FeesWorkspaceTab>(
-    canWrite ? "collect" : "ledgers",
+    initialTab ?? (canWrite ? "collect" : "ledgers"),
   );
+
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [reportDate, setReportDate] = useState(initialWorkspace.reportDate);
-
-  // Setup: Create Fee Head
-  const [headCode, setHeadCode] = useState("TUI");
-  const [headName, setHeadName] = useState("Tuition Fee");
-  const [headCategory, setHeadCategory] = useState<FeeHeadCategory>("TUITION");
-  const [headFrequency, setHeadFrequency] = useState<FeeHeadFrequency>("TERM");
-  const [headAmountRupees, setHeadAmountRupees] = useState("15000");
-
-  // Setup: Create Fee Structure
-  const [structName, setStructName] = useState("Term 1 Standard Fee Plan");
-  const [structClass, setStructClass] = useState(initialWorkspace.classes[0] ?? "Class V");
-  const [structYear, setStructYear] = useState(initialWorkspace.currentAcademicYear);
-  const [structHeadId, setStructHeadId] = useState(initialWorkspace.feeHeads[0]?.id ?? "");
-  const [structLineRupees, setStructLineRupees] = useState("15000");
-  const [structDueDate, setStructDueDate] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
-
-  // Assign & Concessions
-  const [assignStructId, setAssignStructId] = useState(initialWorkspace.feeStructures[0]?.id ?? "");
-  const [assignClassOverride, setAssignClassOverride] = useState("");
-  const [singleStudentId, setSingleStudentId] = useState(initialWorkspace.students[0]?.id ?? "");
-  const [singleHeadId, setSingleHeadId] = useState(initialWorkspace.feeHeads[0]?.id ?? "");
-  const [singleAmountRupees, setSingleAmountRupees] = useState("2500");
-  const [singleDueDate, setSingleDueDate] = useState(new Date().toISOString().slice(0, 10));
-
-  const [concessionStudentId, setConcessionStudentId] = useState(initialWorkspace.students[0]?.id ?? "");
-  const [concessionType, setConcessionType] = useState<"FLAT_PAISE" | "PERCENTAGE">("FLAT_PAISE");
-  const [concessionValue, setConcessionValue] = useState("1000");
-  const [concessionReason, setConcessionReason] = useState("");
-
-  // Counter Collection
-  const [payStudentId, setPayStudentId] = useState(initialWorkspace.students[0]?.id ?? "");
-  const [payType, setPayType] = useState<FeePaymentAllocationType>("PARTIAL");
-  const [payAmountRupees, setPayAmountRupees] = useState("5000");
-  const [payMode, setPayMode] = useState<FeePaymentMode>("CASH");
-  const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
-  const [payHeadLabel, setPayHeadLabel] = useState("Tuition & Academic Fee");
-  const [payRefNo, setPayRefNo] = useState("");
-  const [payRemarks, setPayRemarks] = useState("");
 
   // Ledger Search & Reversal
   const [ledgerSearch, setLedgerSearch] = useState("");
   const [reversingId, setReversingId] = useState<string | null>(null);
   const [reversalReason, setReversalReason] = useState("");
-
-  const selectedPayLedger = useMemo(
-    () => workspace.studentLedgers.find((l) => l.studentId === payStudentId) ?? null,
-    [workspace.studentLedgers, payStudentId],
-  );
 
   const filteredLedgers = useMemo(() => {
     const q = ledgerSearch.trim().toLowerCase();
@@ -129,9 +94,6 @@ export function FeesManagementWorkspace({
     }
     const snap = json.workspace as FeesWorkspaceSnapshot;
     setWorkspace(snap);
-    if (!structHeadId && snap.feeHeads[0]?.id) setStructHeadId(snap.feeHeads[0].id);
-    if (!singleHeadId && snap.feeHeads[0]?.id) setSingleHeadId(snap.feeHeads[0].id);
-    if (!assignStructId && snap.feeStructures[0]?.id) setAssignStructId(snap.feeStructures[0].id);
   }
 
   async function postAction(payload: Record<string, unknown>, successText: string) {
@@ -161,155 +123,139 @@ export function FeesManagementWorkspace({
     }
   }
 
-  async function handleCreateHead(e: React.FormEvent) {
-    e.preventDefault();
-    const defaultAmountPaise = rupeesInputToPaise(headAmountRupees);
-    if (defaultAmountPaise < 0) {
-      setBanner({ kind: "error", text: "Enter a valid non-negative default fee amount." });
-      return;
-    }
-    await postAction(
-      {
-        action: "CREATE_FEE_HEAD",
-        code: headCode,
-        name: headName,
-        category: headCategory,
-        frequency: headFrequency,
-        defaultAmountPaise,
-      },
-      `Created fee head "${headName}".`,
-    );
-  }
-
-  async function handleCreateStructure(e: React.FormEvent) {
-    e.preventDefault();
-    const targetHead = structHeadId || workspace.feeHeads[0]?.id;
-    if (!targetHead) {
-      setBanner({ kind: "error", text: "Create at least one Fee Head before building a structure." });
-      return;
-    }
-    const amountPaise = rupeesInputToPaise(structLineRupees);
-    if (amountPaise <= 0) {
-      setBanner({ kind: "error", text: "Fee line amount must be greater than Rs 0." });
-      return;
-    }
-    await postAction(
-      {
-        action: "CREATE_FEE_STRUCTURE",
-        name: structName,
-        academicYear: structYear,
-        className: structClass,
-        lines: [{ feeHeadId: targetHead, amountPaise, dueDate: structDueDate }],
-      },
-      `Saved fee structure "${structName}" for ${structClass}.`,
-    );
-  }
-
-  async function handleAssignClassStructure(e: React.FormEvent) {
-    e.preventDefault();
-    const targetStruct = assignStructId || workspace.feeStructures[0]?.id;
-    if (!targetStruct) {
-      setBanner({ kind: "error", text: "Create a Fee Structure first." });
-      return;
-    }
-    await postAction(
-      {
-        action: "ASSIGN_CLASS_FEE_STRUCTURE",
-        structureId: targetStruct,
-        className: assignClassOverride || undefined,
-      },
-      "Assigned fee structure to matching active students.",
-    );
-  }
-
-  async function handleAssignStudentFee(e: React.FormEvent) {
-    e.preventDefault();
-    const targetHead = singleHeadId || workspace.feeHeads[0]?.id;
-    if (!targetHead || !singleStudentId) return;
-    const amountPaise = rupeesInputToPaise(singleAmountRupees);
-    if (amountPaise <= 0) {
-      setBanner({ kind: "error", text: "Amount must be greater than Rs 0." });
-      return;
-    }
-    await postAction(
-      {
-        action: "ASSIGN_STUDENT_FEE",
-        studentId: singleStudentId,
-        academicYear: workspace.currentAcademicYear,
-        feeHeadId: targetHead,
-        amountPaise,
-        dueDate: singleDueDate,
-      },
-      "Assigned fee head to selected student ledger.",
-    );
-  }
-
-  async function handleApplyConcession(e: React.FormEvent) {
-    e.preventDefault();
-    const rawVal = Number(concessionValue);
-    if (!Number.isFinite(rawVal) || rawVal <= 0) {
-      setBanner({ kind: "error", text: "Concession value must be positive." });
-      return;
-    }
-    const value =
-      concessionType === "FLAT_PAISE" ? Math.round(rawVal * 100) : rawVal;
-    const res = await postAction(
-      {
-        action: "APPLY_CONCESSION",
-        studentId: concessionStudentId,
-        academicYear: workspace.currentAcademicYear,
-        concessionType,
-        value,
-        reason: concessionReason,
-      },
-      "Applied fee concession and updated outstanding ledger balance.",
-    );
-    if (res) setConcessionReason("");
-  }
-
-  async function handleCounterPayment(e: React.FormEvent) {
-    e.preventDefault();
-    const amountPaise =
-      payType === "FULL" && selectedPayLedger
-        ? selectedPayLedger.outstandingPaise
-        : rupeesInputToPaise(payAmountRupees);
-
-    if (amountPaise < 100) {
-      setBanner({ kind: "error", text: "Payment amount must be at least Rs 1." });
-      return;
-    }
-
-    const res = await postAction(
-      {
-        action: "RECORD_COUNTER_PAYMENT",
-        studentId: payStudentId,
-        idempotencyKey: `cnt-${payStudentId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        paymentType: payType,
-        amountPaise,
-        paymentDate: payDate,
-        paymentMode: payMode,
-        feeHeadLabel: payHeadLabel,
-        referenceNo: payRefNo || null,
-        remarks: payRemarks || null,
-      },
-      "Payment recorded and sequential fee receipt generated.",
-    );
-    if (res) {
-      setPayRefNo("");
-      setPayRemarks("");
-    }
-  }
-
   return (
-    <div className="space-y-6">
-      <FeesPlanMicroStrip
-        planTier={planTier}
-        todayCollectedPaise={workspace.dailySummary.totalCollectedPaise}
-        outstandingPaise={workspace.totals.outstandingPaise}
-        receiptsCount={workspace.payments.filter((p) => !p.isReversed).length}
-        nextReceiptPreview={workspace.nextReceiptPreview}
-        onSelectTab={setActiveTab}
-      />
+    <div className="space-y-5">
+      {/* Breadcrumb & Page Header matching Fees & Payments UI */}
+      <div className="space-y-3">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]"
+        >
+          <Home className="h-3.5 w-3.5 text-[#7A38E5]" aria-hidden="true" />
+          <span>Home</span>
+          <span>&rsaquo;</span>
+          <span className="text-[#7A38E5] dark:text-[#C4B5FD]">Fees &amp; Payments</span>
+          <span>&rsaquo;</span>
+          <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            {activeTab === "dashboard"
+              ? "Fees Dashboard"
+              : activeTab === "heads"
+                ? "Fee Heads"
+                : activeTab === "categories"
+                  ? "Fee Categories"
+                  : activeTab === "structures"
+                    ? "Fee Structure"
+                    : activeTab === "assignment" || activeTab === "assign"
+                      ? "Fee Assignment"
+                      : activeTab === "collect"
+                        ? "Fee Collection"
+                        : activeTab === "receipts"
+                          ? "Fee Receipts"
+                          : activeTab === "dues"
+                            ? "Due & Outstanding"
+                            : activeTab === "concessions"
+                              ? "Fee Concessions"
+                              : activeTab === "ledgers"
+                                ? "Student Fee Ledger"
+                                : activeTab === "activity"
+                                  ? "Activity Fee"
+                                  : activeTab === "reports"
+                                    ? "Fee Reports"
+                                    : "Settings"}
+          </span>
+        </nav>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#F3EEFF] text-[#7A38E5] shadow-2xs dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+              <Wallet className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                Fees &amp; Payments
+              </h1>
+              <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                Manage fee structure, collection, dues, concessions and fee reports.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void refreshWorkspace()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-white px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#F7F9FC] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#C5CCE8]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 11-Tab Horizontal Navigation Strip */}
+      <div
+        role="tablist"
+        aria-label="Fees & Payments Sections"
+        className="flex items-center gap-1 overflow-x-auto rounded-[16px] border border-[#E2E8F0] bg-white px-2 py-1.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
+      >
+        {[
+          { id: "dashboard" as const, label: "Fees Dashboard", icon: LayoutDashboard },
+          ...(canWrite
+            ? [
+                { id: "heads" as const, label: "Fee Heads", icon: Layers },
+                { id: "categories" as const, label: "Fee Categories", icon: FolderKanban },
+                { id: "structures" as const, label: "Fee Structure", icon: FileSpreadsheet },
+                { id: "assignment" as const, label: "Fee Assignment", icon: UserPlus },
+                { id: "collect" as const, label: "Fee Collection", icon: HandCoins },
+              ]
+            : []),
+          { id: "receipts" as const, label: "Fee Receipts", icon: Receipt },
+          { id: "dues" as const, label: "Due & Outstanding", icon: Clock },
+          { id: "ledgers" as const, label: "Student Fee Ledger", icon: FileSpreadsheet },
+          { id: "activity" as const, label: "Activity Fee", icon: Trophy },
+          ...(canWrite
+            ? [
+                { id: "concessions" as const, label: "Fee Concessions", icon: Percent },
+                { id: "reports" as const, label: "Fee Reports", icon: BarChart3 },
+                { id: "settings" as const, label: "Settings", icon: Settings },
+              ]
+            : []),
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active =
+            activeTab === tab.id ||
+            (tab.id === "assignment" && activeTab === "assign") ||
+            (tab.id === "receipts" && activeTab === "ledgers");
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-bold transition ${
+                active
+                  ? "bg-[#7A38E5] text-white shadow-xs"
+                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab !== "dashboard" && (
+        <FeesPlanMicroStrip
+          planTier={planTier}
+          todayCollectedPaise={workspace.dailySummary.totalCollectedPaise}
+          outstandingPaise={workspace.totals.outstandingPaise}
+          receiptsCount={workspace.payments.filter((p) => !p.isReversed).length}
+          nextReceiptPreview={workspace.nextReceiptPreview}
+          onSelectTab={setActiveTab}
+        />
+      )}
 
       {banner && (
         <div
@@ -324,292 +270,54 @@ export function FeesManagementWorkspace({
         </div>
       )}
 
-      {/* Top KPI & Tab Control Bar */}
-      <section className={SURFACE_CARD}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
-              Net Billed
-            </p>
-            <p className="mt-1 text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              {formatInrFromPaise(workspace.totals.netPayablePaise)}
-            </p>
-          </div>
-          <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
-              Collected ({workspace.totals.collectionRatePct}%)
-            </p>
-            <p className="mt-1 text-base font-black text-emerald-600 dark:text-emerald-400">
-              {formatInrFromPaise(workspace.totals.collectedPaise)}
-            </p>
-          </div>
-          <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
-              Outstanding Dues
-            </p>
-            <p className="mt-1 text-base font-black text-amber-600 dark:text-amber-400">
-              {formatInrFromPaise(workspace.totals.outstandingPaise)}
-            </p>
-          </div>
-          <div className={SUBTLE_BOX}>
-            <p className="text-[10px] font-bold uppercase text-[#475569] dark:text-[#94A3B8]">
-              Overdue / Advance
-            </p>
-            <p className="mt-1 text-base font-black text-rose-600 dark:text-rose-400">
-              {formatInrFromPaise(workspace.totals.overduePaise)}
-              <span className="ml-1.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
-                / {formatInrFromPaise(workspace.totals.advanceBalancePaise)}
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div
-            role="tablist"
-            aria-label="Fee Management Sections"
-            className="flex flex-wrap gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] p-1 dark:border-[#1E293B] dark:bg-[#0B1222]"
-          >
-            {[
-              ...(canWrite
-                ? [{ id: "collect" as const, label: "Counter Collection", icon: HandCoins }]
-                : []),
-              { id: "ledgers" as const, label: "Ledgers & Receipts", icon: Receipt },
-              ...(canWrite
-                ? [
-                    { id: "assign" as const, label: "Assign & Concessions", icon: FileSpreadsheet },
-                    { id: "structures" as const, label: "Heads & Structures", icon: Layers },
-                    { id: "reports" as const, label: "Daily & Reports", icon: BarChart3 },
-                  ]
-                : []),
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                    active
-                      ? "bg-white text-[#4666E5] shadow-xs dark:bg-[#162036] dark:text-[#E2D9FF]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void refreshWorkspace()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#C5CCE8]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </section>
-
-      {/* TAB 1: COUNTER COLLECTION */}
-      {activeTab === "collect" && canWrite && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <form onSubmit={handleCounterPayment} className={`${SURFACE_CARD} lg:col-span-7 space-y-4`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Manual Counter Fee Collection
-                </h2>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                  Record Full, Partial, or Advance payments with sequential receipt numbering.
-                </p>
-              </div>
-              <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
-                Next: {workspace.nextReceiptPreview}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="pay-student" className={LABEL_CLASS}>Student</label>
-                <select
-                  id="pay-student"
-                  value={payStudentId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setPayStudentId(id);
-                    const led = workspace.studentLedgers.find((l) => l.studentId === id);
-                    if (payType === "FULL" && led) {
-                      setPayAmountRupees(String(Math.round(led.outstandingPaise / 100)));
-                    }
-                  }}
-                  className={INPUT_CLASS}
-                >
-                  {workspace.students.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.studentName} ({st.className}-{st.sectionName})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="pay-type" className={LABEL_CLASS}>Payment Type</label>
-                <select
-                  id="pay-type"
-                  value={payType}
-                  onChange={(e) => {
-                    const nextType = e.target.value as FeePaymentAllocationType;
-                    setPayType(nextType);
-                    if (nextType === "FULL" && selectedPayLedger) {
-                      setPayAmountRupees(
-                        String(selectedPayLedger.outstandingPaise / 100),
-                      );
-                    }
-                  }}
-                  className={INPUT_CLASS}
-                >
-                  <option value="PARTIAL">Partial Payment</option>
-                  <option value="FULL">Full Balance Settlement</option>
-                  <option value="ADVANCE">Advance Fee Deposit</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="pay-amount" className={LABEL_CLASS}>Amount (INR)</label>
-                <input
-                  id="pay-amount"
-                  type="number"
-                  min={1}
-                  step="1"
-                  required
-                  readOnly={payType === "FULL"}
-                  value={
-                    payType === "FULL" && selectedPayLedger
-                      ? String(selectedPayLedger.outstandingPaise / 100)
-                      : payAmountRupees
-                  }
-                  onChange={(e) => setPayAmountRupees(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="pay-mode" className={LABEL_CLASS}>Payment Mode</label>
-                <select
-                  id="pay-mode"
-                  value={payMode}
-                  onChange={(e) => setPayMode(e.target.value as FeePaymentMode)}
-                  className={INPUT_CLASS}
-                >
-                  <option value="CASH">Cash</option>
-                  <option value="UPI">UPI</option>
-                  <option value="CARD">Card</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="CHEQUE">Cheque</option>
-                  <option value="NETBANKING">Net Banking</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="pay-date" className={LABEL_CLASS}>Receipt Date</label>
-                <input
-                  id="pay-date"
-                  type="date"
-                  required
-                  value={payDate}
-                  onChange={(e) => setPayDate(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="pay-head" className={LABEL_CLASS}>Fee Head / Particulars</label>
-                <input
-                  id="pay-head"
-                  required
-                  value={payHeadLabel}
-                  onChange={(e) => setPayHeadLabel(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="pay-ref" className={LABEL_CLASS}>UTR / Cheque Ref (Optional)</label>
-                <input
-                  id="pay-ref"
-                  value={payRefNo}
-                  onChange={(e) => setPayRefNo(e.target.value)}
-                  placeholder="Optional reference number"
-                  className={INPUT_CLASS}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="pay-remarks" className={LABEL_CLASS}>Remarks (Optional)</label>
-                <input
-                  id="pay-remarks"
-                  value={payRemarks}
-                  onChange={(e) => setPayRemarks(e.target.value)}
-                  placeholder="Counter note"
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={busy || !payStudentId}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white hover:opacity-95 disabled:opacity-50"
-            >
-              <HandCoins className="h-4 w-4" aria-hidden="true" />
-              <span>Record Payment &amp; Issue Receipt</span>
-            </button>
-          </form>
-
-          <aside className={`${SURFACE_CARD} lg:col-span-5 space-y-3`}>
-            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Selected Student Live Ledger
-            </h3>
-            {!selectedPayLedger ? (
-              <div className={SUBTLE_BOX}>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">Select a student to inspect dues.</p>
-              </div>
-            ) : (
-              <div className="space-y-2 text-xs">
-                {[
-                  ["Student", `${selectedPayLedger.studentName} (${selectedPayLedger.admissionNumber})`],
-                  ["Class", `${selectedPayLedger.className}-${selectedPayLedger.sectionName}`],
-                  ["Gross Billed", formatInrFromPaise(selectedPayLedger.grossFeePaise)],
-                  ["Concession", formatInrFromPaise(selectedPayLedger.concessionPaise)],
-                  ["Paid So Far", formatInrFromPaise(selectedPayLedger.paidPaise)],
-                  ["Outstanding Dues", formatInrFromPaise(selectedPayLedger.outstandingPaise)],
-                  ["Overdue Balance", formatInrFromPaise(selectedPayLedger.overduePaise)],
-                  ["Advance Credit", formatInrFromPaise(selectedPayLedger.advanceBalancePaise)],
-                  ["Next Due Date", selectedPayLedger.nextDueDate || "Settled"],
-                ].map(([label, value]) => (
-                  <div
-                    key={String(label)}
-                    className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3 py-2 dark:border-[#1E293B] dark:bg-[#0B1222]"
-                  >
-                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">{label}</span>
-                    <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{value}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </aside>
-        </div>
+      {activeTab === "dashboard" && (
+        <FeesDashboardPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          onSelectTab={setActiveTab}
+        />
       )}
 
-      {/* TAB 2: LEDGERS & SEQUENTIAL RECEIPTS */}
+      {activeTab === "collect" && (
+        <FeeCollectionPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
+      )}
+
+      {activeTab === "receipts" && (
+        <FeeReceiptsPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+          onSelectTab={setActiveTab}
+        />
+      )}
+
       {activeTab === "ledgers" && (
+        <StudentFeeLedgerPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+          onSelectTab={setActiveTab}
+        />
+      )}
+
+      {activeTab === "activity" && (
+        <ActivityFeePanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
+      )}
+
+      {/* TAB 2: DUES & SEQUENTIAL RECEIPTS */}
+      {activeTab === "dues" && (
         <div className="space-y-6">
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -827,318 +535,41 @@ export function FeesManagementWorkspace({
         </div>
       )}
 
-      {/* TAB 3: ASSIGN & CONCESSIONS */}
-      {activeTab === "assign" && canWrite && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <form onSubmit={handleAssignClassStructure} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Class-Wise Structure Assignment
-            </h2>
-            <div>
-              <label htmlFor="assign-struct" className={LABEL_CLASS}>Fee Structure</label>
-              <select
-                id="assign-struct"
-                value={assignStructId}
-                onChange={(e) => setAssignStructId(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                {workspace.feeStructures.length === 0 ? (
-                  <option value="">No fee structures created yet</option>
-                ) : (
-                  workspace.feeStructures.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.className} &middot; {formatInrFromPaise(s.totalAmountPaise)})
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="assign-class-override" className={LABEL_CLASS}>Target Class (Optional)</label>
-              <select
-                id="assign-class-override"
-                value={assignClassOverride}
-                onChange={(e) => setAssignClassOverride(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                <option value="">Use Structure Default Class</option>
-                {workspace.classes.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <button
-              type="submit"
-              disabled={busy || workspace.feeStructures.length === 0}
-              className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-            >
-              Assign to Class Students
-            </button>
-          </form>
+      {(activeTab === "assign" || activeTab === "assignment") && (
+        <FeeAssignmentsPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
+      )}
 
-          <form onSubmit={handleAssignStudentFee} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Student-Wise Fee Assignment
-            </h2>
-            <div>
-              <label htmlFor="single-student" className={LABEL_CLASS}>Student</label>
-              <select
-                id="single-student"
-                value={singleStudentId}
-                onChange={(e) => setSingleStudentId(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                {workspace.students.map((st) => (
-                  <option key={st.id} value={st.id}>{st.studentName} ({st.className})</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="single-head" className={LABEL_CLASS}>Fee Head</label>
-              <select
-                id="single-head"
-                value={singleHeadId}
-                onChange={(e) => setSingleHeadId(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                {workspace.feeHeads.length === 0 ? (
-                  <option value="">Create fee head first</option>
-                ) : (
-                  workspace.feeHeads.map((h) => (
-                    <option key={h.id} value={h.id}>{h.name} ({h.category})</option>
-                  ))
-                )}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="single-amt" className={LABEL_CLASS}>Amount (INR)</label>
-                <input
-                  id="single-amt"
-                  type="number"
-                  min={1}
-                  value={singleAmountRupees}
-                  onChange={(e) => setSingleAmountRupees(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label htmlFor="single-due" className={LABEL_CLASS}>Due Date</label>
-                <input
-                  id="single-due"
-                  type="date"
-                  value={singleDueDate}
-                  onChange={(e) => setSingleDueDate(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
-            <button
-              type="submit"
-              disabled={busy || workspace.feeHeads.length === 0}
-              className="w-full rounded-xl bg-[#7A38E5] py-2.5 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-            >
-              Assign Fee Item
-            </button>
-          </form>
-
-          <form onSubmit={handleApplyConcession} className={`${SURFACE_CARD} space-y-3`}>
-            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Basic Fee Concession Entry
-            </h2>
-            <div>
-              <label htmlFor="conc-student" className={LABEL_CLASS}>Student</label>
-              <select
-                id="conc-student"
-                value={concessionStudentId}
-                onChange={(e) => setConcessionStudentId(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                {workspace.students.map((st) => (
-                  <option key={st.id} value={st.id}>{st.studentName} ({st.className})</option>
-                ))}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="conc-type" className={LABEL_CLASS}>Type</label>
-                <select
-                  id="conc-type"
-                  value={concessionType}
-                  onChange={(e) => setConcessionType(e.target.value as "FLAT_PAISE" | "PERCENTAGE")}
-                  className={INPUT_CLASS}
-                >
-                  <option value="FLAT_PAISE">Flat INR</option>
-                  <option value="PERCENTAGE">Percentage (%)</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="conc-val" className={LABEL_CLASS}>Value</label>
-                <input
-                  id="conc-val"
-                  type="number"
-                  min={1}
-                  value={concessionValue}
-                  onChange={(e) => setConcessionValue(e.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="conc-reason" className={LABEL_CLASS}>Reason</label>
-              <input
-                id="conc-reason"
-                required
-                value={concessionReason}
-                onChange={(e) => setConcessionReason(e.target.value)}
-                placeholder="e.g. Sibling concession / Merit scholarship"
-                className={INPUT_CLASS}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-              Apply Fee Concession
-            </button>
-          </form>
-        </div>
+      {activeTab === "concessions" && (
+        <FeeConcessionsPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
       )}
 
       {/* TAB 4: FEE HEADS & STRUCTURES */}
-      {activeTab === "structures" && canWrite && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <form onSubmit={handleCreateHead} className={`${SURFACE_CARD} space-y-3`}>
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Create Fee Head &amp; Category
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="head-code" className={LABEL_CLASS}>Code</label>
-                  <input id="head-code" required value={headCode} onChange={(e) => setHeadCode(e.target.value)} className={INPUT_CLASS} />
-                </div>
-                <div>
-                  <label htmlFor="head-name" className={LABEL_CLASS}>Fee Head Name</label>
-                  <input id="head-name" required value={headName} onChange={(e) => setHeadName(e.target.value)} className={INPUT_CLASS} />
-                </div>
-                <div>
-                  <label htmlFor="head-cat" className={LABEL_CLASS}>Category</label>
-                  <select
-                    id="head-cat"
-                    value={headCategory}
-                    onChange={(e) => setHeadCategory(e.target.value as FeeHeadCategory)}
-                    className={INPUT_CLASS}
-                  >
-                    {["TUITION", "ADMISSION", "TRANSPORT", "EXAM", "LIBRARY", "LABORATORY", "SPORTS", "MISCELLANEOUS"].map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="head-freq" className={LABEL_CLASS}>Frequency</label>
-                  <select
-                    id="head-freq"
-                    value={headFrequency}
-                    onChange={(e) => setHeadFrequency(e.target.value as FeeHeadFrequency)}
-                    className={INPUT_CLASS}
-                  >
-                    {["MONTHLY", "QUARTERLY", "TERM", "ANNUAL", "ONE_TIME"].map((f) => (
-                      <option key={f} value={f}>{f}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label htmlFor="head-amt" className={LABEL_CLASS}>Default Amount (INR)</label>
-                <input id="head-amt" type="number" min={0} required value={headAmountRupees} onChange={(e) => setHeadAmountRupees(e.target.value)} className={INPUT_CLASS} />
-              </div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5]"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add Fee Head</span>
-              </button>
-            </form>
+      {activeTab === "heads" && canWrite && (
+        <FeeHeadsPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
+      )}
 
-            <form onSubmit={handleCreateStructure} className={`${SURFACE_CARD} space-y-3`}>
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Create Class Fee Structure
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="struct-name" className={LABEL_CLASS}>Structure Name</label>
-                  <input id="struct-name" required value={structName} onChange={(e) => setStructName(e.target.value)} className={INPUT_CLASS} />
-                </div>
-                <div>
-                  <label htmlFor="struct-class" className={LABEL_CLASS}>Class</label>
-                  <select id="struct-class" value={structClass} onChange={(e) => setStructClass(e.target.value)} className={INPUT_CLASS}>
-                    <option value="ALL">All Classes</option>
-                    {workspace.classes.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="struct-head" className={LABEL_CLASS}>Fee Head</label>
-                  <select id="struct-head" value={structHeadId} onChange={(e) => setStructHeadId(e.target.value)} className={INPUT_CLASS}>
-                    {workspace.feeHeads.length === 0 ? (
-                      <option value="">Add a Fee Head first</option>
-                    ) : (
-                      workspace.feeHeads.map((h) => (
-                        <option key={h.id} value={h.id}>{h.name}</option>
-                      ))
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="struct-amt" className={LABEL_CLASS}>Amount (INR)</label>
-                  <input id="struct-amt" type="number" min={1} required value={structLineRupees} onChange={(e) => setStructLineRupees(e.target.value)} className={INPUT_CLASS} />
-                </div>
-                <div>
-                  <label htmlFor="struct-due" className={LABEL_CLASS}>Due Date</label>
-                  <input id="struct-due" type="date" required value={structDueDate} onChange={(e) => setStructDueDate(e.target.value)} className={INPUT_CLASS} />
-                </div>
-                <div>
-                  <label htmlFor="struct-ay" className={LABEL_CLASS}>Academic Year</label>
-                  <input id="struct-ay" required value={structYear} onChange={(e) => setStructYear(e.target.value)} className={INPUT_CLASS} />
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={busy || workspace.feeHeads.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#4666E5] disabled:opacity-50"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Save Fee Structure</span>
-              </button>
-            </form>
-          </div>
-
-          <section className={SURFACE_CARD}>
-            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Configured Fee Heads ({workspace.feeHeads.length}) &amp; Structures ({workspace.feeStructures.length})
-            </h3>
-            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-              {workspace.feeStructures.map((st) => (
-                <div key={st.id} className={SUBTLE_BOX}>
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{st.name}</p>
-                    <span className="text-xs font-black text-[#4666E5] dark:text-[#C4B5FD]">
-                      {formatInrFromPaise(st.totalAmountPaise)}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                    {st.className} &middot; {st.academicYear} &middot; {st.lines.length} fee line(s)
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
+      {activeTab === "structures" && (
+        <FeeStructuresPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
       )}
 
       {/* TAB 5: DAILY SUMMARY & BASIC FEE REPORTS */}
@@ -1245,6 +676,23 @@ export function FeesManagementWorkspace({
             </div>
           </section>
         </div>
+      )}
+      {activeTab === "categories" && (
+        <FeeCategoriesPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
+      )}
+
+      {activeTab === "settings" && (
+        <FeeSettingsPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+        />
       )}
     </div>
   );

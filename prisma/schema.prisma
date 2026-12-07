@@ -208,6 +208,14 @@ model School {
   timetablePeriods              TimetablePeriod[]
   timetableClassWorkingDays     TimetableClassWorkingDay[]
   timetableHolidays             TimetableHoliday[]
+  feeCategories                 FeeCategory[]
+  feeHeads                      FeeHead[]
+  feeStructures                 FeeStructure[]
+  feeStructureLines             FeeStructureLine[]
+  studentFeeAssignments         StudentFeeAssignment[]
+  feeConcessions                FeeConcession[]
+  feeReceiptPayments            FeeReceiptPayment[]
+  feeSetting                    FeeSetting?
   timetableCustomRules          TimetableCustomRule[]
   registrationDocuments         SchoolRegistrationDocument[]
   couponRedemptions             PlatformCouponRedemption[]
@@ -3323,4 +3331,179 @@ model ExamAuditLog {
   @@index([schoolId, examId, changedAt])
   @@index([schoolId, changedAt])
   @@map("exam_audit_logs")
+}
+
+model FeeCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  schoolId    String   @map("school_id") @db.Uuid
+  name        String   @db.VarChar(80)
+  code        String   @db.VarChar(32)
+  description String?  @db.VarChar(240)
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(1) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, name])
+  @@index([schoolId, sortOrder])
+  @@map("fee_categories")
+}
+
+model FeeHead {
+  id                 String   @id @default(uuid()) @db.Uuid
+  schoolId           String   @map("school_id") @db.Uuid
+  code               String   @db.VarChar(32)
+  name               String   @db.VarChar(80)
+  category           String   @db.VarChar(40)
+  frequency          String   @db.VarChar(30)
+  defaultAmountPaise Int      @map("default_amount_paise")
+  isMandatory        Boolean  @default(true) @map("is_mandatory")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, code])
+  @@index([schoolId, isActive])
+  @@index([schoolId, category])
+  @@map("fee_heads")
+}
+
+model FeeStructure {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  name         String   @db.VarChar(120)
+  academicYear String   @map("academic_year") @db.VarChar(30)
+  className    String   @map("class_name") @db.VarChar(60)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  lines  FeeStructureLine[]
+
+  @@index([schoolId, academicYear, className])
+  @@index([schoolId, isActive])
+  @@map("fee_structures")
+}
+
+model FeeStructureLine {
+  id          String  @id @default(uuid()) @db.Uuid
+  schoolId    String  @map("school_id") @db.Uuid
+  structureId String  @map("structure_id") @db.Uuid
+  feeHeadId   String  @map("fee_head_id") @db.VarChar(64)
+  feeHeadCode String  @map("fee_head_code") @db.VarChar(32)
+  feeHeadName String  @map("fee_head_name") @db.VarChar(80)
+  category    String  @db.VarChar(40)
+  frequency   String  @db.VarChar(30)
+  amountPaise Int     @map("amount_paise")
+  dueDate     String? @map("due_date") @db.VarChar(20)
+
+  school    School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  structure FeeStructure @relation(fields: [structureId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, structureId])
+  @@index([schoolId, feeHeadId])
+  @@map("fee_structure_lines")
+}
+
+model StudentFeeAssignment {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  studentId       String   @map("student_id") @db.VarChar(64)
+  studentName     String   @map("student_name") @db.VarChar(200)
+  admissionNumber String   @map("admission_number") @db.VarChar(60)
+  className       String   @map("class_name") @db.VarChar(60)
+  sectionName     String   @map("section_name") @db.VarChar(30)
+  academicYear    String   @map("academic_year") @db.VarChar(30)
+  structureId     String?  @map("structure_id") @db.VarChar(64)
+  feeHeadId       String   @map("fee_head_id") @db.VarChar(64)
+  feeHeadName     String   @map("fee_head_name") @db.VarChar(80)
+  category        String   @db.VarChar(40)
+  amountPaise     Int      @map("amount_paise")
+  dueDate         String?  @map("due_date") @db.VarChar(20)
+  status          String   @default("ACTIVE") @db.VarChar(20)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, studentId])
+  @@index([schoolId, academicYear, className])
+  @@index([schoolId, status])
+  @@map("student_fee_assignments")
+}
+
+model FeeConcession {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @map("school_id") @db.Uuid
+  studentId    String   @map("student_id") @db.VarChar(64)
+  assignmentId String   @map("assignment_id") @db.VarChar(64)
+  label        String   @db.VarChar(80)
+  type         String   @db.VarChar(20)
+  value        Int
+  amountPaise  Int      @map("amount_paise")
+  reason       String   @db.VarChar(200)
+  approvedBy   String   @map("approved_by") @db.VarChar(150)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, studentId])
+  @@index([schoolId, assignmentId])
+  @@map("fee_concessions")
+}
+
+model FeeReceiptPayment {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  receiptNumber   String    @map("receipt_number") @db.VarChar(40)
+  studentId       String    @map("student_id") @db.VarChar(64)
+  studentName     String    @map("student_name") @db.VarChar(200)
+  admissionNumber String    @map("admission_number") @db.VarChar(60)
+  className       String    @map("class_name") @db.VarChar(60)
+  sectionName     String    @map("section_name") @db.VarChar(30)
+  paymentDate     String    @map("payment_date") @db.VarChar(20)
+  mode            String    @db.VarChar(20)
+  referenceNumber String?   @map("reference_number") @db.VarChar(80)
+  idempotencyKey  String    @map("idempotency_key") @db.VarChar(80)
+  amountPaise     Int       @map("amount_paise")
+  allocationType  String    @map("allocation_type") @db.VarChar(20)
+  status          String    @default("POSTED") @db.VarChar(20)
+  notes           String?   @db.VarChar(240)
+  collectedBy     String    @map("collected_by") @db.VarChar(150)
+  reversedAt      DateTime? @map("reversed_at") @db.Timestamptz(6)
+  reversedBy      String?   @map("reversed_by") @db.VarChar(150)
+  reversalReason  String?   @map("reversal_reason") @db.VarChar(240)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, receiptNumber])
+  @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, studentId])
+  @@index([schoolId, paymentDate])
+  @@index([schoolId, status])
+  @@map("fee_receipt_payments")
+}
+
+model FeeSetting {
+  id                   String   @id @default(uuid()) @db.Uuid
+  schoolId             String   @unique @map("school_id") @db.Uuid
+  nextReceiptSequence  Int      @default(1) @map("next_receipt_sequence")
+  receiptPrefix        String   @default("FEE") @map("receipt_prefix") @db.VarChar(20)
+  defaultDueDays       Int      @default(15) @map("default_due_days")
+  allowPartialPayments Boolean  @default(true) @map("allow_partial_payments")
+  allowAdvancePayments Boolean  @default(true) @map("allow_advance_payments")
+  autoGenerateReceipts Boolean  @default(true) @map("auto_generate_receipts")
+  lateFeeEnabled       Boolean  @default(false) @map("late_fee_enabled")
+  lateFeeAmountPaise   Int      @default(0) @map("late_fee_amount_paise")
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("fee_settings")
 }

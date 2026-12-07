@@ -13,11 +13,36 @@ import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unaut
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
 import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { FeesManagementWorkspace } from "@/modules/fees/components/fees-management-workspace";
+import type { FeesWorkspaceTab } from "@/modules/fees/components/fees-plan-micro-strip";
+
+const VALID_FEES_TABS = new Set<FeesWorkspaceTab>([
+  "dashboard",
+  "heads",
+  "categories",
+  "structures",
+  "assignment",
+  "assign",
+  "collect",
+  "receipts",
+  "dues",
+  "concessions",
+  "ledgers",
+  "reports",
+  "settings",
+]);
+
+function normalizeFeesTab(raw?: string | null): FeesWorkspaceTab {
+  if (!raw) return "dashboard";
+  const lower = raw.trim().toLowerCase() as FeesWorkspaceTab;
+  return VALID_FEES_TABS.has(lower) ? lower : "dashboard";
+}
 
 export async function renderSchoolFeesWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/fees`);
 
@@ -102,6 +127,7 @@ export async function renderSchoolFeesWorkspacePage({
           initialWorkspace={snapshot}
           canWrite={canWrite}
           planTier={entitlements.planName}
+          initialTab={normalizeFeesTab(initialTab)}
         />
       </SchoolWorkspaceShell>
     );

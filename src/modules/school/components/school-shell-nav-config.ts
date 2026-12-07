@@ -56,7 +56,7 @@ export type SchoolShellSubNavKey =
   | "staff-growth"
   | "staff-profile";
 
-export type AccordionGroupId = "admissions" | "academics" | "attendance" | "exams" | "staff" | "settings";
+export type AccordionGroupId = "admissions" | "academics" | "attendance" | "exams" | "fees" | "staff" | "settings";
 
 export interface AdmissionsSubItemConfig {
   label: string;
@@ -121,6 +121,21 @@ export const EXAMS_SUB_ITEMS = [
   { label: "Settings", subPath: "exams?tab=settings" },
 ] as const;
 
+export const FEES_SUB_ITEMS = [
+  { label: "Fees Dashboard", subPath: "fees" },
+  { label: "Fee Heads", subPath: "fees?tab=heads" },
+  { label: "Fee Categories", subPath: "fees?tab=categories" },
+  { label: "Fee Structure", subPath: "fees?tab=structures" },
+  { label: "Fee Assignment", subPath: "fees?tab=assignment" },
+  { label: "Fee Collection", subPath: "fees?tab=collect" },
+  { label: "Fee Receipts", subPath: "fees?tab=receipts" },
+  { label: "Due & Outstanding", subPath: "fees?tab=dues" },
+  { label: "Fee Concessions", subPath: "fees?tab=concessions" },
+  { label: "Student Fee Ledger", subPath: "fees?tab=ledgers" },
+  { label: "Fee Reports", subPath: "fees?tab=reports" },
+  { label: "Settings", subPath: "fees?tab=settings" },
+] as const;
+
 export const STAFF_SUB_ITEMS: ReadonlyArray<{
   label: string;
   key: SchoolShellSubNavKey;
@@ -158,7 +173,6 @@ export const SHELL_DIRECT_GROUPS = {
     { navKey: "leaderboard", label: "Leaderboard", subPath: "leaderboard", icon: Sparkles, tone: "amber" },
   ] satisfies readonly DirectNavItemConfig[],
   operations: [
-    { navKey: "fees", label: "Finance & Fees", subPath: "fees", icon: CreditCard, tone: "emerald" },
     { navKey: "communications", label: "Notices & Circulars", subPath: "communications", icon: Megaphone, tone: "violet" },
     { navKey: "documents", label: "Documents & Certs", subPath: "documents", icon: FileCheck2, tone: "sky" },
     { navKey: "library", label: "Library", subPath: "library", icon: BookMarked, tone: "amber" },
@@ -179,6 +193,7 @@ export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon>
   academics: GraduationCap,
   attendance: Clock,
   exams: Award,
+  fees: CreditCard,
   staff: Users,
   settings: Settings,
 };
