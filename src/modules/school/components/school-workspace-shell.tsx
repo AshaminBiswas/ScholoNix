@@ -163,7 +163,6 @@ export function SchoolWorkspaceShell({
 
   const inAcademicsHub =
     activeNav === "academics" ||
-    activeNav === "teachers" ||
     activeNav === "students" ||
     activeNav === "parents";
 
@@ -173,7 +172,7 @@ export function SchoolWorkspaceShell({
   const [examsOpen, setExamsOpen] = useState(activeNav === "exams");
   const [feesOpen, setFeesOpen] = useState(activeNav === "fees");
   const [staffOpen, setStaffOpen] = useState(
-    activeNav === "staff" || activeSubNav === "add-teacher",
+    activeNav === "staff" || activeNav === "teachers" || activeSubNav === "add-teacher",
   );
   const [settingsOpen, setSettingsOpen] = useState(activeNav === "settings");
 
@@ -707,10 +706,13 @@ export function SchoolWorkspaceShell({
   const renderStaffSubLinks = () => (
     <>
       {STAFF_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const isTabItem = Boolean(subItem.tab);
+        const activeStaffTab = clientTab ?? "overview";
         const isSubActive =
           activeSubNav === subItem.key ||
-          (activeNav === "staff" && !activeSubNav && subItem.key === "staff-directory");
-        const href = buildSchoolRoute(school.slug, subItem.subPath);
+          (activeNav === "staff" && !activeSubNav && isTabItem && activeStaffTab === subItem.tab) ||
+          (activeNav === "teachers" && !activeSubNav && subItem.key === "staff-directory");
         return (
           <Link
             key={subItem.key}
@@ -719,20 +721,44 @@ export function SchoolWorkspaceShell({
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onFocus={() => prefetchIfIdle(href, false)}
-            onClick={() => {
+            onClick={(e) => {
               setMobileSidebarOpen(false);
               setActiveFlyout(null);
+              if (
+                activeNav === "staff" &&
+                !activeSubNav &&
+                subItem.tab &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(subItem.tab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "staff", value: subItem.tab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("staff");
+              }
             }}
-            className={`flex w-full items-center justify-between rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
               isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
             }`}
           >
-            <span>{subItem.label}</span>
-            {"badge" in subItem && subItem.badge && (
-              <span className="rounded-full bg-[#F6F2FF] px-1.5 py-0.5 text-[9px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                {subItem.badge}
-              </span>
-            )}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}
@@ -784,7 +810,7 @@ export function SchoolWorkspaceShell({
       title = "Fees & Payments";
       content = renderFeesSubLinks();
     } else if (activeFlyout.key === "staff") {
-      title = "Staff & HR Directory";
+      title = "Teachers & Staff";
       content = renderStaffSubLinks();
     } else if (activeFlyout.key === "settings") {
       title = "Settings, RBAC & Security";
@@ -1602,18 +1628,19 @@ export function SchoolWorkspaceShell({
 
               {SHELL_DIRECT_GROUPS.academicsExtras.map(renderDirectNavItem)}
 
-              {/* Staff Expandable Split Row */}
+              {/* Teachers & Staff Expandable Split Row */}
               <div>
                 {isMiniRail ? (
                   <button
                     id="staff-dropdown-btn"
                     type="button"
-                    title="Staff & HR"
+                    title="Teachers & Staff"
                     onClick={(e) => openOrToggleFlyout("staff", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "staff"}
                     aria-controls="rail-flyout-staff"
                     className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
                       activeNav === "staff" ||
+                      activeNav === "teachers" ||
                       activeSubNav === "add-teacher" ||
                       navigatingNav === "staff"
                         ? ACTIVE_PILL_CLS
@@ -1629,6 +1656,7 @@ export function SchoolWorkspaceShell({
                   <div
                     className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
                       activeNav === "staff" ||
+                      activeNav === "teachers" ||
                       activeSubNav === "add-teacher" ||
                       navigatingNav === "staff"
                         ? ACTIVE_PILL_CLS
@@ -1656,7 +1684,7 @@ export function SchoolWorkspaceShell({
                         className: "h-3.5 w-3.5 shrink-0",
                         "aria-hidden": true,
                       })}
-                      <span>Staff</span>
+                      <span>Teachers &amp; Staff</span>
                     </Link>
                     <button
                       id="staff-dropdown-btn"
@@ -1664,19 +1692,23 @@ export function SchoolWorkspaceShell({
                       onClick={() => setStaffOpen((prev) => !prev)}
                       aria-expanded={staffOpen}
                       aria-controls="staff-submenu"
-                      aria-label="Toggle Staff menu"
+                      aria-label="Toggle Teachers & Staff menu"
                       className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
                           staffOpen
                             ? `rotate-180 ${
-                                activeNav === "staff" || activeSubNav === "add-teacher"
+                                activeNav === "staff" ||
+                                activeNav === "teachers" ||
+                                activeSubNav === "add-teacher"
                                   ? "text-white"
                                   : "text-[#7A38E5] dark:text-[#29D8F5]"
                               }`
                             : `rotate-0 ${
-                                activeNav === "staff" || activeSubNav === "add-teacher"
+                                activeNav === "staff" ||
+                                activeNav === "teachers" ||
+                                activeSubNav === "add-teacher"
                                   ? "text-white"
                                   : "text-[#64748B] dark:text-[#94A3B8]"
                               }`

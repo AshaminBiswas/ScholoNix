@@ -231,6 +231,7 @@ export const teacherService = {
     actor: TeacherActorContext,
     teacherId: string,
     action: TeacherPortalActionInput["action"],
+    password?: string,
   ): Promise<TeacherRecord> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
@@ -238,6 +239,7 @@ export const teacherService = {
     );
     const teacher = await teacherRepository.updatePortalAccess(actor.schoolId, teacherId, action, {
       asPlatformAdmin: isPlatformRole(actor.role),
+      password,
     });
 
     await logAuditEvent({

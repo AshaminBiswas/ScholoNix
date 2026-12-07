@@ -999,7 +999,10 @@ export function AddTeacherWizard({
         const portalRes = await fetch(`/api/school/teachers/${created.id}/portal`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: resolvedPortalAction }),
+          body: JSON.stringify({
+            action: resolvedPortalAction,
+            password: form.password.trim() || undefined,
+          }),
         });
         if (portalRes.ok) {
           const portalJson = await portalRes.json();
@@ -1132,10 +1135,10 @@ export function AddTeacherWizard({
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <Link
-                  href={buildSchoolRoute(schoolSlug, "teachers")}
+                  href={buildSchoolRoute(schoolSlug, "staff")}
                   className="font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
                 >
-                  Teachers
+                  Teachers &amp; Staff
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1337,20 +1340,14 @@ export function AddTeacherWizard({
             </button>
           </div>
 
-          {/* Back to Teachers / Staff Directory */}
+          {/* Back to Teachers & Staff Directory */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
             <Link
-              href={buildSchoolRoute(schoolSlug, "teachers")}
+              href={buildSchoolRoute(schoolSlug, "staff")}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to Teachers List
-            </Link>
-            <Link
-              href={buildSchoolRoute(schoolSlug, "staff")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] transition hover:text-[#7A38E5] hover:underline dark:text-[#94A3B8] dark:hover:text-[#C4B5FD]"
-            >
-              View in Staff Directory &rarr;
+              Back to Teachers &amp; Staff Directory
             </Link>
           </div>
         </div>
@@ -1380,10 +1377,10 @@ export function AddTeacherWizard({
               </Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <Link
-                href={buildSchoolRoute(schoolSlug, "teachers")}
+                href={buildSchoolRoute(schoolSlug, "staff")}
                 className="font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
               >
-                Teachers
+                Teachers &amp; Staff
               </Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -3750,7 +3747,7 @@ export function AddTeacherWizard({
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={buildSchoolRoute(schoolSlug, "teachers")}
+              href={buildSchoolRoute(schoolSlug, "staff")}
               className="inline-flex items-center justify-center rounded-xl border border-[#DCE1F2] bg-white px-5 py-2.5 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
             >
               Cancel

@@ -14,7 +14,6 @@ import {
   Megaphone,
   Settings,
   Sparkles,
-  UserCheck,
   UserPlus,
   Users,
   Bus,
@@ -47,11 +46,15 @@ export type SchoolShellNavKey =
 export type SchoolShellSubNavKey =
   | "staff-directory"
   | "add-teacher"
+  | "staff-assignments"
+  | "staff-timetable"
+  | "staff-departments"
+  | "staff-designations"
+  | "staff-accounts"
   | "teachers"
   | "staff-attendance"
   | "staff-leaves"
   | "staff-payroll"
-  | "staff-departments"
   | "staff-organization"
   | "staff-growth"
   | "staff-profile";
@@ -89,14 +92,13 @@ export const ACADEMICS_SUB_ITEMS: readonly AcademicsSubItemConfig[] = [
 ];
 
 export const ACADEMICS_PEOPLE_ITEMS: ReadonlyArray<{
-  navKey: "students" | "parents" | "teachers";
+  navKey: "students" | "parents";
   label: string;
   subPath: string;
   icon: LucideIcon;
 }> = [
   { navKey: "students", label: "Students", subPath: "students", icon: Users },
   { navKey: "parents", label: "Parents", subPath: "parents", icon: Users },
-  { navKey: "teachers", label: "Teachers", subPath: "teachers", icon: UserCheck },
 ];
 
 export const ATTENDANCE_SUB_ITEMS = [
@@ -141,15 +143,14 @@ export const STAFF_SUB_ITEMS: ReadonlyArray<{
   label: string;
   key: SchoolShellSubNavKey;
   subPath: string;
+  tab?: string;
   badge?: string;
 }> = [
-  { label: "Staff Directory", key: "staff-directory", subPath: "staff" },
-  { label: "Add Teachers", key: "add-teacher", subPath: "teachers/new", badge: "Wizard" },
-  { label: "Teachers Directory", key: "teachers", subPath: "teachers" },
-  { label: "Staff Attendance", key: "staff-attendance", subPath: "staff/attendance" },
-  { label: "Leave Requests", key: "staff-leaves", subPath: "staff/leaves" },
-  { label: "Payroll & Payslips", key: "staff-payroll", subPath: "staff/payroll" },
-  { label: "Departments & Shifts", key: "staff-departments", subPath: "staff/departments" },
+  { label: "Directory", key: "staff-directory", subPath: "staff", tab: "overview" },
+  { label: "Add New", key: "add-teacher", subPath: "teachers/new" },
+  { label: "Class & Subject Allocation", key: "staff-assignments", subPath: "staff?tab=assignments", tab: "assignments" },
+  { label: "Timetable", key: "staff-timetable", subPath: "staff?tab=timetable", tab: "timetable" },
+  { label: "Staff Accounts", key: "staff-accounts", subPath: "staff?tab=accounts", tab: "accounts" },
 ];
 
 export const SETTINGS_SUB_ITEMS = [

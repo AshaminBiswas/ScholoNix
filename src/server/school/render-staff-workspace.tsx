@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { staffService } from "@/server/school/staff-service";
+import { teacherService } from "@/server/school/teacher-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -12,16 +13,19 @@ import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unaut
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
 import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { StaffManagementWorkspace } from "@/modules/staff/components/staff-management-workspace";
+import { TeachersStaffWorkspace } from "@/modules/staff/components/teachers-staff-workspace";
 import type { StaffNavSection } from "@/modules/staff/types";
 
 export async function renderSchoolStaffWorkspacePage({
   schoolSlug,
   section,
   staffId = null,
+  initialTab,
 }: {
   schoolSlug: string;
   section: StaffNavSection;
   staffId?: string | null;
+  initialTab?: string;
 }) {
   const subPath =
     section === "directory"
@@ -125,34 +129,60 @@ export async function renderSchoolStaffWorkspacePage({
   };
 
   try {
-    const dash = await staffService.getDashboardData(actorCtx);
+    const canTeacherRead = hasPermission(permActor, "teachers:read");
+    const [dash, teacherDash] = await Promise.all([
+      staffService.getDashboardData(actorCtx),
+      section === "directory" && canTeacherRead
+        ? teacherService.getDashboardData(actorCtx).catch(() => null)
+        : Promise.resolve(null),
+    ]);
 
     return (
       <SchoolWorkspaceShell
         school={school}
         user={user}
         activeNav="staff"
-        activeSubNav={staffSubNavMap[section]}
+        activeSubNav={section === "directory" ? undefined : staffSubNavMap[section]}
       >
-        <StaffManagementWorkspace
-          initialSnapshot={dash.snapshot}
-          initialAnalytics={dash.analytics}
-          initialSection={section}
-          initialStaffId={staffId}
-          permissions={{
-            canWrite: hasPermission(permActor, "staff:write"),
-            canPortal: hasPermission(permActor, "staff:portal"),
-            canAttendanceWrite: hasPermission(permActor, "staff:attendance:write"),
-            canLeaveApprove: hasPermission(permActor, "staff:leave:approve"),
-            canPayrollRead: hasPermission(permActor, "staff:payroll:read"),
-            canPayrollWrite: hasPermission(permActor, "staff:payroll:write"),
-            canPayrollApprove: hasPermission(permActor, "staff:payroll:approve"),
-            canExport: hasPermission(permActor, "staff:export"),
-            canTasksWrite: hasPermission(permActor, "staff:tasks:write"),
-            canReviewsWrite: hasPermission(permActor, "staff:reviews:write"),
-            canExit: hasPermission(permActor, "staff:exit"),
-          }}
-        />
+        {section === "directory" ? (
+          <TeachersStaffWorkspace
+            schoolSlug={school.slug}
+            schoolName={school.name}
+            initialStaffSnapshot={dash.snapshot}
+            initialTeacherSnapshot={teacherDash?.snapshot ?? null}
+            initialTab={initialTab}
+            permissions={{
+              canTeacherRead,
+              canTeacherWrite: hasPermission(permActor, "teachers:write"),
+              canTeacherAssign: hasPermission(permActor, "teachers:assign"),
+              canTeacherPortal: hasPermission(permActor, "teachers:portal"),
+              canTeacherExport: hasPermission(permActor, "teachers:export"),
+              canStaffWrite: hasPermission(permActor, "staff:write"),
+              canStaffPortal: hasPermission(permActor, "staff:portal"),
+              canStaffExport: hasPermission(permActor, "staff:export"),
+            }}
+          />
+        ) : (
+          <StaffManagementWorkspace
+            initialSnapshot={dash.snapshot}
+            initialAnalytics={dash.analytics}
+            initialSection={section}
+            initialStaffId={staffId}
+            permissions={{
+              canWrite: hasPermission(permActor, "staff:write"),
+              canPortal: hasPermission(permActor, "staff:portal"),
+              canAttendanceWrite: hasPermission(permActor, "staff:attendance:write"),
+              canLeaveApprove: hasPermission(permActor, "staff:leave:approve"),
+              canPayrollRead: hasPermission(permActor, "staff:payroll:read"),
+              canPayrollWrite: hasPermission(permActor, "staff:payroll:write"),
+              canPayrollApprove: hasPermission(permActor, "staff:payroll:approve"),
+              canExport: hasPermission(permActor, "staff:export"),
+              canTasksWrite: hasPermission(permActor, "staff:tasks:write"),
+              canReviewsWrite: hasPermission(permActor, "staff:reviews:write"),
+              canExit: hasPermission(permActor, "staff:exit"),
+            }}
+          />
+        )}
       </SchoolWorkspaceShell>
     );
   } catch (err: unknown) {

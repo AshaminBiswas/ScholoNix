@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/server/database/client";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { authRepository } from "@/server/auth/auth-repository";
+import { hashPassword } from "@/server/security/crypto";
 import { tenantCache } from "@/server/integrations/redis";
 import { academicsRepository } from "@/server/school/academics-repository";
 import {
@@ -963,11 +964,14 @@ class TeacherRepository extends BaseTenantRepository {
     explicitSchoolId: string,
     teacherId: string,
     action: TeacherPortalActionInput["action"],
-    options?: { asPlatformAdmin?: boolean },
+    options?: { asPlatformAdmin?: boolean; password?: string },
   ): Promise<TeacherRecord> {
     const schoolId = this.requireSchoolId(explicitSchoolId);
     const targetStatus: TeacherPortalStatus =
       action === "ACTIVATE" ? "ACTIVE" : action === "SUSPEND" ? "SUSPENDED" : "INVITED";
+    const preHashedPassword = options?.password
+      ? await hashPassword(options.password)
+      : undefined;
 
     if (await authRepository.canUsePrismaForPlatform()) {
       const updated = await runTenantTeacherTx(
@@ -994,7 +998,8 @@ class TeacherRepository extends BaseTenantRepository {
                   name: t.fullName,
                   email: t.email || null,
                   phone: t.phone,
-                  passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                  passwordHash:
+                    preHashedPassword ?? `OTP_ONLY_${randomBytes(16).toString("hex")}`,
                   role: "TEACHER",
                   status: action === "ACTIVATE" ? "ACTIVE" : "PENDING_VERIFICATION",
                 },
@@ -1014,6 +1019,7 @@ class TeacherRepository extends BaseTenantRepository {
                       : action === "SUSPEND"
                         ? "SUSPENDED"
                         : "PENDING_VERIFICATION",
+                  ...(preHashedPassword ? { passwordHash: preHashedPassword } : {}),
                 },
               })
               .catch(() => {});

@@ -235,6 +235,7 @@ export const assignTeacherAllocationsSchema = z.object({
 
 export const teacherPortalActionSchema = z.object({
   action: z.enum(["INVITE", "ACTIVATE", "SUSPEND"]).default("INVITE"),
+  password: z.string().min(8).max(128).optional(),
 });
 
 export const teacherLinkStudentParentSchema = z

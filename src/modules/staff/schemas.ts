@@ -82,6 +82,7 @@ export const staffPortalActionSchema = z.object({
   portalRole: z
     .enum(["SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "ACCOUNTANT", "STAFF"])
     .optional(),
+  password: z.string().min(8).max(128).optional(),
 });
 
 export const upsertBranchSchema = z.object({

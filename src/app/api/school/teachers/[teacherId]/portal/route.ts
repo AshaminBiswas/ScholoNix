@@ -25,6 +25,7 @@ export async function POST(
       resolved.ctx,
       teacherId,
       parsed.action,
+      parsed.password,
     );
     return NextResponse.json({ success: true, teacher });
   } catch (error) {

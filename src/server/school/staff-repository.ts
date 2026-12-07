@@ -6,6 +6,7 @@ import { db } from "@/server/database/client";
 import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { tenantCache } from "@/server/integrations/redis";
+import { hashPassword } from "@/server/security/crypto";
 import {
   ConflictError,
   NotFoundError,
@@ -1440,6 +1441,10 @@ class StaffRepository extends BaseTenantRepository {
       return updated;
     }
 
+    const preHashedPassword = input.password
+      ? await hashPassword(input.password)
+      : undefined;
+
     const updated = await runTenantStaffTx(
       schoolId,
       async (tx) => {
@@ -1472,7 +1477,8 @@ class StaffRepository extends BaseTenantRepository {
                 email: existing.email || null,
                 role: defaultRole,
                 status: input.action === "ACTIVATE" ? "ACTIVE" : "INVITED",
-                passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                passwordHash:
+                  preHashedPassword ?? `OTP_ONLY_${randomBytes(16).toString("hex")}`,
               },
             });
             userId = createdUser.id;
@@ -1489,6 +1495,7 @@ class StaffRepository extends BaseTenantRepository {
                       ? "ACTIVE"
                       : "INVITED",
                 ...(input.portalRole ? { role: input.portalRole } : {}),
+                ...(preHashedPassword ? { passwordHash: preHashedPassword } : {}),
               },
             })
             .catch(() => {});

@@ -4,15 +4,21 @@ import { renderSchoolStaffWorkspacePage } from "@/server/school/render-staff-wor
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Staff Management | ScholoNix",
+  title: "Teachers & Staff | ScholoNix",
   robots: { index: false, follow: false },
 };
 
 export default async function SchoolStaffDirectoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ schoolSlug: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const { schoolSlug } = await params;
-  return renderSchoolStaffWorkspacePage({ schoolSlug, section: "directory" });
+  const [{ schoolSlug }, { tab }] = await Promise.all([params, searchParams]);
+  return renderSchoolStaffWorkspacePage({
+    schoolSlug,
+    section: "directory",
+    initialTab: tab,
+  });
 }
