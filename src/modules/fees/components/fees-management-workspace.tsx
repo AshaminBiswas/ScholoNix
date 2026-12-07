@@ -21,6 +21,7 @@ import {
   UserPlus,
   Wallet,
 } from "lucide-react";
+import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
 import type { FeesWorkspaceSnapshot } from "@/modules/fees/types";
 import type { FeesWorkspaceTab } from "./fees-plan-micro-strip";
@@ -67,6 +68,31 @@ export function FeesManagementWorkspace({
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  useEffect(() => {
+    const onWorkspaceTab = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ nav?: string; value?: string }>).detail;
+      if (detail?.nav === "fees" && detail.value) {
+        setActiveTab(detail.value as FeesWorkspaceTab);
+      }
+    };
+    window.addEventListener("scholonix:workspace-tab", onWorkspaceTab);
+    return () => window.removeEventListener("scholonix:workspace-tab", onWorkspaceTab);
+  }, []);
+
+  function selectTab(nextTab: FeesWorkspaceTab) {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const subPath = nextTab === "dashboard" ? "fees" : `fees?tab=${nextTab}`;
+      const route = buildSchoolRoute(workspace.schoolSlug, subPath);
+      window.history.replaceState(null, "", route);
+      window.dispatchEvent(
+        new CustomEvent("scholonix:nav-sync", {
+          detail: { tab: nextTab },
+        }),
+      );
+    }
+  }
 
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -170,16 +196,16 @@ export function FeesManagementWorkspace({
           </span>
         </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#F3EEFF] text-[#7A38E5] shadow-2xs dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                 Fees &amp; Payments
               </h1>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                 Manage fee structure, collection, dues, concessions and fee reports.
               </p>
             </div>
@@ -229,19 +255,18 @@ export function FeesManagementWorkspace({
           const Icon = tab.icon;
           const active =
             activeTab === tab.id ||
-            (tab.id === "assignment" && activeTab === "assign") ||
-            (tab.id === "receipts" && activeTab === "ledgers");
+            (tab.id === "assignment" && activeTab === "assign");
           return (
             <button
               key={tab.id}
               role="tab"
               type="button"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectTab(tab.id)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-bold transition ${
                 active
-                  ? "bg-[#7A38E5] text-white shadow-xs"
-                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
+                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -268,7 +293,7 @@ export function FeesManagementWorkspace({
         <FeesDashboardPanel
           workspace={workspace}
           canWrite={canWrite}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
         />
       )}
 
@@ -287,7 +312,7 @@ export function FeesManagementWorkspace({
           canWrite={canWrite}
           busy={busy}
           onPostAction={postAction}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
         />
       )}
 
@@ -297,7 +322,7 @@ export function FeesManagementWorkspace({
           canWrite={canWrite}
           busy={busy}
           onPostAction={postAction}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
         />
       )}
 

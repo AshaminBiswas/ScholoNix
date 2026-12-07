@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 export { buildSchoolRoute };
 import {
@@ -139,6 +139,25 @@ export function SchoolWorkspaceShell({
   children,
 }: SchoolWorkspaceShellProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [clientPath, setClientPath] = useState(pathname ?? "");
+  const [clientTab, setClientTab] = useState<string | null>(searchParams?.get("tab") ?? null);
+
+  useEffect(() => {
+    setClientPath(pathname ?? "");
+    setClientTab(searchParams?.get("tab") ?? null);
+  }, [pathname, searchParams]);
+
+  useEffect(() => {
+    const onNavSync = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ path?: string; tab?: string | null }>).detail;
+      if (detail?.path !== undefined) setClientPath(detail.path);
+      if (detail?.tab !== undefined) setClientTab(detail.tab);
+    };
+    window.addEventListener("scholonix:nav-sync", onNavSync);
+    return () => window.removeEventListener("scholonix:nav-sync", onNavSync);
+  }, []);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -514,20 +533,55 @@ export function SchoolWorkspaceShell({
     <>
       {ATTENDANCE_SUB_ITEMS.map((subItem) => {
         const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const isSubActive =
+          activeNav === "attendance" && clientPath === href;
+        const targetSection =
+          subItem.subPath === "attendance"
+            ? "mark"
+            : subItem.subPath.replace("attendance/", "");
         return (
           <Link
             key={subItem.subPath}
             href={href}
             prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
-            onClick={() => {
+            onClick={(e) => {
               setMobileSidebarOpen(false);
               setActiveFlyout(null);
-              setNavigatingNav("attendance");
+              if (
+                activeNav === "attendance" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientPath(href);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "attendance", value: targetSection },
+                  }),
+                );
+              } else {
+                setNavigatingNav("attendance");
+              }
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
           >
-            {subItem.label}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}
@@ -538,20 +592,54 @@ export function SchoolWorkspaceShell({
     <>
       {EXAMS_SUB_ITEMS.map((subItem) => {
         const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "dashboard";
+        const isSubActive =
+          activeNav === "exams" && (clientTab ?? "dashboard") === targetTab;
         return (
           <Link
             key={subItem.subPath}
             href={href}
             prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
-            onClick={() => {
+            onClick={(e) => {
               setMobileSidebarOpen(false);
               setActiveFlyout(null);
-              setNavigatingNav("exams");
+              if (
+                activeNav === "exams" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "exams", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("exams");
+              }
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
           >
-            {subItem.label}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}
@@ -562,20 +650,54 @@ export function SchoolWorkspaceShell({
     <>
       {FEES_SUB_ITEMS.map((subItem) => {
         const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "dashboard";
+        const isSubActive =
+          activeNav === "fees" && (clientTab ?? "dashboard") === targetTab;
         return (
           <Link
             key={subItem.subPath}
             href={href}
             prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
-            onClick={() => {
+            onClick={(e) => {
               setMobileSidebarOpen(false);
               setActiveFlyout(null);
-              setNavigatingNav("fees");
+              if (
+                activeNav === "fees" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "fees", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("fees");
+              }
             }}
-            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${SUBLINK_IDLE_CLS}`}
+            className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
           >
-            {subItem.label}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isSubActive
+                  ? "bg-[#7A38E5] dark:bg-[#29D8F5]"
+                  : "bg-[#CBD5E1] dark:bg-[#4C5582]"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{subItem.label}</span>
           </Link>
         );
       })}
@@ -1762,34 +1884,6 @@ export function SchoolWorkspaceShell({
         >
           <main className="min-w-0 overflow-x-hidden p-2.5 sm:p-4 lg:p-5 space-y-3 sm:space-y-3.5 max-w-[1440px] mx-auto w-full flex flex-col justify-between">
             <div className="space-y-3">{children}</div>
-
-            {/* Shared In-Portal Footer */}
-            <div className="pt-1">
-              <footer className="border-t border-[#E2E8F0] pt-3 pb-2 text-[11px] text-[#64748B] flex flex-col sm:flex-row items-center justify-between gap-2 dark:border-[#1E293B] dark:text-[#94A3B8]">
-                <p>
-                  &copy; {new Date().getFullYear()} ScholoNix · {school.name} Workspace
-                </p>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => openSupportModal("support")}
-                    className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] cursor-pointer"
-                  >
-                    Support
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openSupportModal("feedback")}
-                    className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] cursor-pointer"
-                  >
-                    Feedback
-                  </button>
-                  <Link href={helpHref} className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Help Center
-                  </Link>
-                </div>
-              </footer>
-            </div>
           </main>
         </div>
       </div>

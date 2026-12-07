@@ -18,11 +18,11 @@ import {
   SlidersHorizontal,
   Unlock,
 } from "lucide-react";
+import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import type {
   ExamRecord,
   ExamsWorkspaceSnapshot,
 } from "@/modules/exams/types";
-import { ExamsPlanMicroStrip } from "./exams-plan-micro-strip";
 import { ExamsDashboardPanel, type ExamsWorkspaceTab } from "./exams-dashboard-panel";
 import { ManageExamsPanel } from "./manage-exams-panel";
 import { ExamTimetablePanel } from "./exam-timetable-panel";
@@ -85,7 +85,6 @@ function getStatusBadgeClass(status: ExamRecord["status"]): string {
 export function ExamsManagementWorkspace({
   initialWorkspace,
   actorRole,
-  planTier,
   initialTab,
 }: ExamsManagementWorkspaceProps) {
   const canManageStructure = isLeadershipRole(actorRole);
@@ -99,6 +98,17 @@ export function ExamsManagementWorkspace({
   useEffect(() => {
     setActiveTab(resolveInitialExamTab(initialTab));
   }, [initialTab]);
+
+  useEffect(() => {
+    const onWorkspaceTab = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ nav?: string; value?: string }>).detail;
+      if (detail?.nav === "exams" && detail.value) {
+        setActiveTab(resolveInitialExamTab(detail.value));
+      }
+    };
+    window.addEventListener("scholonix:workspace-tab", onWorkspaceTab);
+    return () => window.removeEventListener("scholonix:workspace-tab", onWorkspaceTab);
+  }, []);
   const [selectedExamId, setSelectedExamId] = useState<string>(
     initialWorkspace.exams[0]?.id ?? "",
   );
@@ -174,7 +184,17 @@ export function ExamsManagementWorkspace({
     }
   }
 
-  const publishedCount = workspace.exams.filter((e) => e.status === "PUBLISHED").length;
+  const selectExamTab = (nextTab: ExamsWorkspaceTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const subPath = nextTab === "dashboard" ? "exams" : `exams?tab=${nextTab}`;
+      const route = buildSchoolRoute(workspace.schoolSlug, subPath);
+      window.history.replaceState(null, "", route);
+      window.dispatchEvent(
+        new CustomEvent("scholonix:nav-sync", { detail: { tab: nextTab } }),
+      );
+    }
+  };
 
   const EXAM_TABS: Array<{ id: ExamsWorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: "dashboard", label: "Exams Dashboard", icon: LayoutGrid },
@@ -193,14 +213,14 @@ export function ExamsManagementWorkspace({
   return (
     <div className="space-y-5">
       {/* Header & Breadcrumb */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
         <div>
           <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
             Home &rsaquo; Examinations &amp; Results &rsaquo;{" "}
             <span className="text-[#0F172A] dark:text-[#F8FAFC]">{activeTabLabel}</span>
           </p>
-          <div className="mt-1.5 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-[#7A38E5] dark:bg-violet-950/60 dark:text-[#29D8F5]">
+          <div className="mt-1.5 flex items-center gap-3.5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -230,11 +250,11 @@ export function ExamsManagementWorkspace({
               role="tab"
               type="button"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectExamTab(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
                 active
-                  ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
-                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#0B1222] dark:hover:text-[#F8FAFC]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
+                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#0B1222] dark:hover:text-[#F8FAFC]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -243,14 +263,6 @@ export function ExamsManagementWorkspace({
           );
         })}
       </div>
-
-      <ExamsPlanMicroStrip
-        planTier={planTier}
-        examsCount={workspace.exams.length}
-        papersCount={workspace.papers.length}
-        publishedCount={publishedCount}
-        onSelectTab={(t) => setActiveTab(t)}
-      />
 
       {banner && (
         <div

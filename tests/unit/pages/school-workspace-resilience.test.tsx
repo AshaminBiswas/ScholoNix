@@ -25,6 +25,8 @@ vi.mock("next/navigation", () => ({
     refresh: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/demo-school",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("SchoolWorkspacePage Server Component resilience", () => {

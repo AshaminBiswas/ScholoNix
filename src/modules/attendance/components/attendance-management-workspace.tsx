@@ -30,7 +30,6 @@ import type {
   StudentMarkStatus,
 } from "../types";
 import { AttendanceCalendarPanel } from "./attendance-calendar-panel";
-import { AttendancePlanMicroStrip } from "./attendance-plan-micro-strip";
 import { AttendanceMonthlyReportPanel } from "./attendance-monthly-report-panel";
 import { AttendanceCorrectionRequestsPanel } from "./attendance-correction-requests-panel";
 import { AttendanceDashboardPanel } from "./attendance-dashboard-panel";
@@ -62,7 +61,6 @@ export function AttendanceManagementWorkspace({
   initialDate,
   initialClassName,
   initialSectionName,
-  entitlements,
   permissions,
 }: AttendanceManagementWorkspaceProps) {
   const [snapshot, setSnapshot] = useState<AttendanceWorkspaceSnapshot>(initialSnapshot);
@@ -72,6 +70,17 @@ export function AttendanceManagementWorkspace({
   useEffect(() => {
     setActiveSection(initialSection);
   }, [initialSection]);
+
+  useEffect(() => {
+    const onWorkspaceTab = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ nav?: string; value?: string }>).detail;
+      if (detail?.nav === "attendance" && detail.value) {
+        setActiveSection(detail.value as AttendanceNavSection);
+      }
+    };
+    window.addEventListener("scholonix:workspace-tab", onWorkspaceTab);
+    return () => window.removeEventListener("scholonix:workspace-tab", onWorkspaceTab);
+  }, []);
 
   const initialMatchedClass = initialClassName
     ? initialSnapshot.availableClasses.find(
@@ -259,7 +268,11 @@ export function AttendanceManagementWorkspace({
     setActiveSection(sec);
     if (typeof window !== "undefined") {
       const subPath = sec === "mark" ? "attendance" : `attendance/${sec}`;
-      window.history.replaceState(null, "", buildSchoolRoute(snapshot.schoolSlug, subPath));
+      const route = buildSchoolRoute(snapshot.schoolSlug, subPath);
+      window.history.replaceState(null, "", route);
+      window.dispatchEvent(
+        new CustomEvent("scholonix:nav-sync", { detail: { path: route, tab: null } }),
+      );
     }
   };
 
@@ -402,29 +415,34 @@ export function AttendanceManagementWorkspace({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
-            Attendance &amp; Academic Calendar &middot; {snapshot.schoolName}
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
-            Class &amp; Subject Attendance
-          </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
-            Policy Mode:{" "}
-            <strong className="text-slate-700 dark:text-[#CBEBFA]">
-              {snapshot.setting.attendanceMode === "DAILY_START"
-                ? "Day-Start Roll Call Only"
-                : snapshot.setting.attendanceMode === "EVERY_CLASS"
-                  ? "Every Class & Subject"
-                  : "Flexible (Day-Start & Every Class)"}
-            </strong>
-            {snapshot.teacherRestrictedView && (
-              <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                Scoped to Assigned Classes &amp; Subjects
-              </span>
-            )}
-          </p>
+      <div className="flex flex-col gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
+            <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A38E5] dark:text-[#C4B5FD]">
+              Attendance &amp; Academic Calendar &middot; {snapshot.schoolName}
+            </p>
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+              Class &amp; Subject Attendance
+            </h1>
+            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+              Policy Mode:{" "}
+              <strong className="text-[#0F172A] dark:text-[#CBEBFA]">
+                {snapshot.setting.attendanceMode === "DAILY_START"
+                  ? "Day-Start Roll Call Only"
+                  : snapshot.setting.attendanceMode === "EVERY_CLASS"
+                    ? "Every Class & Subject"
+                    : "Flexible (Day-Start & Every Class)"}
+              </strong>
+              {snapshot.teacherRestrictedView && (
+                <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  Scoped to Assigned Classes &amp; Subjects
+                </span>
+              )}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -446,15 +464,6 @@ export function AttendanceManagementWorkspace({
           {toast}
         </div>
       )}
-
-      {/* Plan-Aware Attendance Micro-Structure Strip */}
-      <AttendancePlanMicroStrip
-        activeSection={activeSection}
-        analytics={analytics}
-        entitlements={entitlements}
-        canManageSettings={permissions.canManageSettings}
-        onSelectSection={switchSection}
-      />
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -506,10 +515,10 @@ export function AttendanceManagementWorkspace({
               role="tab"
               aria-selected={active}
               onClick={() => switchSection(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 active
-                  ? "bg-white text-indigo-700 shadow-xs dark:bg-[#0F172A] dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
+                  : "text-slate-600 hover:bg-white/70 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
               }`}
             >
               {tab.icon}
