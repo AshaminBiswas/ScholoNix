@@ -296,7 +296,7 @@ export function StudentProfileHeader({
         </div>
 
         {/* 5 Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 shrink-0">
           <a
             href={`tel:${student.guardianPhone}`}
             className="inline-flex flex-col items-center justify-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FCFDFE] px-2.5 py-1.5 text-[10px] font-bold text-[#1B1D45] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"

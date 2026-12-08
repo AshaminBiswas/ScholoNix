@@ -100,7 +100,8 @@ type FlyoutKey = AccordionGroupId | "portals";
 
 interface FlyoutPosition {
   key: FlyoutKey;
-  topPx: number;
+  topPx?: number;
+  bottomPx?: number;
 }
 
 const ACTIVE_PILL_CLS =
@@ -114,6 +115,9 @@ const IDLE_PILL_CLS =
 
 const SUBMENU_CONTAINER_CLS =
   "mt-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#E4D8FD]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]";
+
+const SUBMENU_UP_CONTAINER_CLS =
+  "mb-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#E4D8FD]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]";
 
 const SUBLINK_ACTIVE_CLS =
   "border-[#7A38E5] bg-white/95 font-bold text-[#7A38E5] shadow-[0_4px_12px_rgba(122,56,229,0.12)] dark:border-[#29D8F5] dark:bg-[#0F172A] dark:text-[#29D8F5]";
@@ -167,16 +171,31 @@ export function SchoolWorkspaceShell({
     activeNav === "students" ||
     activeNav === "parents";
 
-  const [admissionsOpen, setAdmissionsOpen] = useState(activeNav === "admissions");
-  const [academicsOpen, setAcademicsOpen] = useState(activeNav === "academics");
-  const [studentsOpen, setStudentsOpen] = useState(activeNav === "students" || activeNav === "parents");
-  const [attendanceOpen, setAttendanceOpen] = useState(activeNav === "attendance");
-  const [examsOpen, setExamsOpen] = useState(activeNav === "exams");
-  const [feesOpen, setFeesOpen] = useState(activeNav === "fees");
-  const [staffOpen, setStaffOpen] = useState(
-    activeNav === "staff" || activeNav === "teachers" || activeSubNav === "add-teacher",
-  );
-  const [settingsOpen, setSettingsOpen] = useState(activeNav === "settings");
+  const getInitialOpenGroup = (): AccordionGroupId | null => {
+    if (activeNav === "admissions") return "admissions";
+    if (activeNav === "academics") return "academics";
+    if (activeNav === "students" || activeNav === "parents") return "students";
+    if (activeNav === "attendance") return "attendance";
+    if (activeNav === "exams") return "exams";
+    if (activeNav === "fees") return "fees";
+    if (activeNav === "staff" || activeNav === "teachers" || activeSubNav === "add-teacher") return "staff";
+    if (activeNav === "settings") return "settings";
+    return null;
+  };
+  const [openMenuGroup, setOpenMenuGroup] = useState<AccordionGroupId | null>(getInitialOpenGroup);
+
+  const admissionsOpen = openMenuGroup === "admissions";
+  const academicsOpen = openMenuGroup === "academics";
+  const studentsOpen = openMenuGroup === "students";
+  const attendanceOpen = openMenuGroup === "attendance";
+  const examsOpen = openMenuGroup === "exams";
+  const feesOpen = openMenuGroup === "fees";
+  const staffOpen = openMenuGroup === "staff";
+  const settingsOpen = openMenuGroup === "settings";
+
+  const toggleMenuGroup = (group: AccordionGroupId) => {
+    setOpenMenuGroup((prev) => (prev === group ? null : group));
+  };
 
   const [activeFlyout, setActiveFlyout] = useState<FlyoutPosition | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -203,6 +222,15 @@ export function SchoolWorkspaceShell({
   const profileHref = buildSchoolRoute(school.slug, "profile");
   const helpHref = buildSchoolRoute(school.slug, "help");
   const isMiniRail = !desktopSidebarOpen && !mobileSidebarOpen;
+
+  useEffect(() => {
+    if (!openMenuGroup || isMiniRail || typeof window === "undefined") return;
+    const raf = window.requestAnimationFrame(() => {
+      const submenuEl = document.getElementById(`${openMenuGroup}-submenu`);
+      submenuEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [openMenuGroup, isMiniRail]);
 
   useEffect(() => {
     setNavigatingNav(null);
@@ -268,6 +296,19 @@ export function SchoolWorkspaceShell({
   const openOrToggleFlyout = (key: FlyoutKey, targetEl: HTMLElement | null) => {
     if (!targetEl) return;
     const rect = targetEl.getBoundingClientRect();
+    const openUpward =
+      key === "fees" ||
+      key === "staff" ||
+      key === "settings" ||
+      key === "portals" ||
+      (typeof window !== "undefined" && rect.top > window.innerHeight * 0.55);
+
+    if (openUpward && typeof window !== "undefined") {
+      const bottomPx = Math.max(12, window.innerHeight - rect.bottom);
+      setActiveFlyout((prev) => (prev?.key === key ? null : { key, bottomPx }));
+      return;
+    }
+
     const maxTop = typeof window !== "undefined" ? Math.max(72, window.innerHeight - 280) : rect.top;
     const topPx = Math.min(Math.max(64, rect.top), maxTop);
     setActiveFlyout((prev) => (prev?.key === key ? null : { key, topPx }));
@@ -377,6 +418,7 @@ export function SchoolWorkspaceShell({
         onClick={() => {
           setMobileSidebarOpen(false);
           setActiveFlyout(null);
+          setOpenMenuGroup(null);
           if (activeNav !== item.navKey) setNavigatingNav(item.navKey);
         }}
         className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
@@ -907,8 +949,12 @@ export function SchoolWorkspaceShell({
         id={`rail-flyout-${activeFlyout.key}`}
         role="region"
         aria-label={title}
-        style={{ top: `${activeFlyout.topPx}px` }}
-        className="hidden lg:block fixed left-[84px] z-50 w-56 rounded-[16px] border border-[#E2E8F0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.7)]"
+        style={
+          activeFlyout.bottomPx !== undefined
+            ? { bottom: `${activeFlyout.bottomPx}px` }
+            : { top: `${activeFlyout.topPx ?? 72}px` }
+        }
+        className="hidden lg:block fixed left-[84px] z-50 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[16px] border border-[#E2E8F0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.7)]"
       >
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-2 pb-1.5 mb-1.5 dark:border-[#1E293B]">
           <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1226,6 +1272,7 @@ export function SchoolWorkspaceShell({
                   onClick={() => {
                     setMobileSidebarOpen(false);
                     setActiveFlyout(null);
+                    setOpenMenuGroup(null);
                     if (activeNav !== "dashboard") setNavigatingNav("dashboard");
                   }}
                   className={`flex items-center rounded-[10px] text-[11.5px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
@@ -1253,7 +1300,7 @@ export function SchoolWorkspaceShell({
                     if (isMiniRail) {
                       openOrToggleFlyout("admissions", e.currentTarget);
                     } else {
-                      setAdmissionsOpen((prev) => !prev);
+                      toggleMenuGroup("admissions");
                     }
                   }}
                   aria-expanded={isMiniRail ? activeFlyout?.key === "admissions" : admissionsOpen}
@@ -1337,7 +1384,7 @@ export function SchoolWorkspaceShell({
                       }}
                       onClick={(e) => {
                         setMobileSidebarOpen(false);
-                        setAcademicsOpen(true);
+                        setOpenMenuGroup("academics");
                         if (
                           inAcademicsHub &&
                           onSelectAcademicSection &&
@@ -1364,7 +1411,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="academics-dropdown-btn"
                       type="button"
-                      onClick={() => setAcademicsOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("academics")}
                       aria-expanded={academicsOpen}
                       aria-controls="academics-submenu"
                       aria-label="Toggle Academics menu"
@@ -1426,7 +1473,7 @@ export function SchoolWorkspaceShell({
                       }}
                       onClick={(e) => {
                         setMobileSidebarOpen(false);
-                        setStudentsOpen(true);
+                        setOpenMenuGroup("students");
                         if (
                           inAcademicsHub &&
                           onSelectAcademicsNav &&
@@ -1453,7 +1500,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="students-dropdown-btn"
                       type="button"
-                      onClick={() => setStudentsOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("students")}
                       aria-expanded={studentsOpen}
                       aria-controls="students-submenu"
                       aria-label="Toggle Students menu"
@@ -1524,7 +1571,7 @@ export function SchoolWorkspaceShell({
                       }
                       onClick={() => {
                         setMobileSidebarOpen(false);
-                        setAttendanceOpen(true);
+                        setOpenMenuGroup("attendance");
                         if (activeNav !== "attendance") setNavigatingNav("attendance");
                       }}
                       className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
@@ -1538,7 +1585,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="attendance-dropdown-btn"
                       type="button"
-                      onClick={() => setAttendanceOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("attendance")}
                       aria-expanded={attendanceOpen}
                       aria-controls="attendance-submenu"
                       aria-label="Toggle Attendance menu"
@@ -1599,7 +1646,7 @@ export function SchoolWorkspaceShell({
                       onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "exams"), false)}
                       onClick={() => {
                         setMobileSidebarOpen(false);
-                        setExamsOpen(true);
+                        setOpenMenuGroup("exams");
                         if (activeNav !== "exams") setNavigatingNav("exams");
                       }}
                       className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
@@ -1613,7 +1660,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="exams-dropdown-btn"
                       type="button"
-                      onClick={() => setExamsOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("exams")}
                       aria-expanded={examsOpen}
                       aria-controls="exams-submenu"
                       aria-label="Toggle Examinations menu"
@@ -1637,8 +1684,13 @@ export function SchoolWorkspaceShell({
                 )}
               </div>
 
-              {/* Fees & Payments Expandable Split Row */}
+              {/* Fees & Payments Expandable Split Row (opens upward on top) */}
               <div>
+                {!isMiniRail && feesOpen && (
+                  <div id="fees-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderFeesSubLinks()}
+                  </div>
+                )}
                 {isMiniRail ? (
                   <button
                     id="fees-dropdown-btn"
@@ -1674,7 +1726,7 @@ export function SchoolWorkspaceShell({
                       onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "fees"), false)}
                       onClick={() => {
                         setMobileSidebarOpen(false);
-                        setFeesOpen(true);
+                        setOpenMenuGroup("fees");
                         if (activeNav !== "fees") setNavigatingNav("fees");
                       }}
                       className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
@@ -1688,7 +1740,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="fees-dropdown-btn"
                       type="button"
-                      onClick={() => setFeesOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("fees")}
                       aria-expanded={feesOpen}
                       aria-controls="fees-submenu"
                       aria-label="Toggle Fees & Payments menu"
@@ -1705,17 +1757,17 @@ export function SchoolWorkspaceShell({
                     </button>
                   </div>
                 )}
-                {!isMiniRail && feesOpen && (
-                  <div id="fees-submenu" className={SUBMENU_CONTAINER_CLS}>
-                    {renderFeesSubLinks()}
-                  </div>
-                )}
               </div>
 
               {SHELL_DIRECT_GROUPS.academicsExtras.map(renderDirectNavItem)}
 
-              {/* Teachers & Staff Expandable Split Row */}
+              {/* Teachers & Staff Expandable Split Row (opens upward on top) */}
               <div>
+                {!isMiniRail && staffOpen && (
+                  <div id="staff-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderStaffSubLinks()}
+                  </div>
+                )}
                 {isMiniRail ? (
                   <button
                     id="staff-dropdown-btn"
@@ -1761,7 +1813,7 @@ export function SchoolWorkspaceShell({
                       }
                       onClick={() => {
                         setMobileSidebarOpen(false);
-                        setStaffOpen(true);
+                        setOpenMenuGroup("staff");
                         if (activeNav !== "staff") setNavigatingNav("staff");
                       }}
                       className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
@@ -1775,7 +1827,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="staff-dropdown-btn"
                       type="button"
-                      onClick={() => setStaffOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("staff")}
                       aria-expanded={staffOpen}
                       aria-controls="staff-submenu"
                       aria-label="Toggle Teachers & Staff menu"
@@ -1804,12 +1856,6 @@ export function SchoolWorkspaceShell({
                     </button>
                   </div>
                 )}
-
-                {!isMiniRail && staffOpen && (
-                  <div id="staff-submenu" className={SUBMENU_CONTAINER_CLS}>
-                    {renderStaffSubLinks()}
-                  </div>
-                )}
               </div>
 
               {/* SECTION 4: CAMPUS OPERATIONS */}
@@ -1821,6 +1867,11 @@ export function SchoolWorkspaceShell({
               {SHELL_DIRECT_GROUPS.governance.map(renderDirectNavItem)}
 
               <div>
+                {!isMiniRail && settingsOpen && (
+                  <div id="settings-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderSettingsSubLinks()}
+                  </div>
+                )}
                 {isMiniRail ? (
                   <button
                     id="settings-dropdown-btn"
@@ -1866,7 +1917,7 @@ export function SchoolWorkspaceShell({
                       }
                       onClick={() => {
                         setMobileSidebarOpen(false);
-                        setSettingsOpen(true);
+                        setOpenMenuGroup("settings");
                         if (activeNav !== "settings") setNavigatingNav("settings");
                       }}
                       className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
@@ -1880,7 +1931,7 @@ export function SchoolWorkspaceShell({
                     <button
                       id="settings-dropdown-btn"
                       type="button"
-                      onClick={() => setSettingsOpen((prev) => !prev)}
+                      onClick={() => toggleMenuGroup("settings")}
                       aria-expanded={settingsOpen}
                       aria-controls="settings-submenu"
                       aria-label="Toggle Settings menu"
@@ -1895,11 +1946,6 @@ export function SchoolWorkspaceShell({
                         aria-hidden="true"
                       />
                     </button>
-                  </div>
-                )}
-                {!isMiniRail && settingsOpen && (
-                  <div id="settings-submenu" className={SUBMENU_CONTAINER_CLS}>
-                    {renderSettingsSubLinks()}
                   </div>
                 )}
               </div>

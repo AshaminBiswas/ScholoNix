@@ -11,6 +11,7 @@ import {
   IdCard,
   MoreHorizontal,
   Search,
+  Settings,
   ShieldCheck,
 } from "lucide-react";
 import type {
@@ -24,7 +25,6 @@ import { filterAndSortStudents } from "@/modules/students/analytics";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import {
   AddEditStudentModal,
-  ImportStudentsModal,
   StudentIdCardsModal,
 } from "@/modules/students/components/student-modals";
 import { StudentProfileDossier } from "@/modules/students/components/student-profile-dossier";
@@ -35,7 +35,6 @@ import {
 import { StudentPromotionSuite } from "@/modules/students/components/promotions/student-promotion-suite";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
-type DirectoryViewTab = "all" | "class" | "section" | "status";
 
 const SECTION_META: Record<
   StudentNavSection,
@@ -151,21 +150,14 @@ export function StudentManagementWorkspace({
 }) {
   const [snapshot, setSnapshot] = useState<StudentWorkspaceSnapshot>(initialSnapshot);
   const [activeSection, setActiveSection] = useState<StudentNavSection>(initialSection);
-  const [directoryTab, setDirectoryTab] = useState<DirectoryViewTab>(() => {
-    if (typeof window !== "undefined") {
-      const v = new URLSearchParams(window.location.search).get("view");
-      if (v === "class" || v === "section" || v === "status") return v;
-    }
-    return initialSection === "inactive" || initialSection === "alumni" ? "status" : "class";
-  });
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     initialStudentId || initialSnapshot.students[0]?.id || null,
   );
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [rowMenuId, setRowMenuId] = useState<string | null>(null);
-  const [mobileShowProfile, setMobileShowProfile] = useState<boolean>(
-    initialSection === "profile" && Boolean(initialStudentId),
+  const [viewingProfile, setViewingProfile] = useState<boolean>(
+    initialSection === "profile",
   );
 
   const [filters, setFilters] = useState<StudentFilterParams>({
@@ -187,7 +179,6 @@ export function StudentManagementWorkspace({
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingStudent, setEditingStudent] = useState<StudentRecord | null>(null);
-  const [showImportModal, setShowImportModal] = useState(false);
   const [idCardStudents, setIdCardStudents] = useState<StudentRecord[] | null>(null);
 
   useEffect(() => {
@@ -202,11 +193,10 @@ export function StudentManagementWorkspace({
 
   useEffect(() => {
     setActiveSection(initialSection);
+    setViewingProfile(initialSection === "profile");
     if (initialSection === "inactive") {
-      setDirectoryTab("status");
       setFilters((prev) => ({ ...prev, status: "INACTIVE", page: 1 }));
     } else if (initialSection === "alumni") {
-      setDirectoryTab("status");
       setFilters((prev) => ({ ...prev, status: "ALUMNI", page: 1 }));
     }
   }, [initialSection]);
@@ -257,9 +247,9 @@ export function StudentManagementWorkspace({
 
   const handleSelectStudent = (studentId: string) => {
     setSelectedStudentId(studentId);
-    setMobileShowProfile(true);
+    setViewingProfile(true);
     setRowMenuId(null);
-    onSelectedStudentUrlChange?.(activeSection === "profile" ? "profile" : activeSection, studentId);
+    onSelectedStudentUrlChange?.(activeSection, studentId);
   };
 
   const handleCreateOrUpdateStudent = async (payload: Record<string, unknown>) => {
@@ -300,23 +290,6 @@ export function StudentManagementWorkspace({
     setFeedback({ kind: "ok", text: "Student transfer recorded." });
   };
 
-  const handleImportStudents = async (rows: Array<Record<string, unknown>>) => {
-    const res = await fetch(`${apiBase}/import`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rows }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error?.message || data.error || "Import failed.");
-    }
-    await reloadWorkspace();
-    setFeedback({
-      kind: "ok",
-      text: `Imported ${data.importedCount ?? rows.length} student(s) with portal accounts provisioned.`,
-    });
-  };
-
   const handleSaveSettings = async (payload: Record<string, unknown>) => {
     const res = await fetch(`${apiBase}/settings`, {
       method: "PATCH",
@@ -348,32 +321,55 @@ export function StudentManagementWorkspace({
   const controlInputCls =
     "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:placeholder:text-[#7C83AA]";
 
-  const isFullWidthProfileView = activeSection === "profile";
-  const isSplitDirectoryView =
+  const isDirectorySection =
     activeSection === "dashboard" ||
     activeSection === "list" ||
     activeSection === "enrolment" ||
     activeSection === "inactive" ||
     activeSection === "alumni";
+  const isFullWidthProfileView =
+    activeSection === "profile" || (isDirectorySection && viewingProfile);
+  const isFullWidthDirectoryView = isDirectorySection && !viewingProfile;
 
   return (
     <div className="space-y-4">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
-        <Link href={schoolSlug ? `/${schoolSlug}` : "#"} className="hover:text-[#7A38E5] dark:hover:text-[#A78BFA]">
-          Home
-        </Link>
-        <span>&gt;</span>
-        <button
-          type="button"
-          onClick={() => setActiveSection("list")}
-          className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#A78BFA]"
-        >
-          Students
-        </button>
-        <span>&gt;</span>
-        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{meta.label}</span>
-      </nav>
+      {/* Breadcrumb + Compact Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+          <Link href={schoolSlug ? `/${schoolSlug}` : "#"} className="hover:text-[#7A38E5] dark:hover:text-[#A78BFA]">
+            Home
+          </Link>
+          <span>&gt;</span>
+          <button
+            type="button"
+            onClick={() => {
+              setViewingProfile(false);
+              setActiveSection("list");
+            }}
+            className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#A78BFA]"
+          >
+            Students
+          </button>
+          <span>&gt;</span>
+          <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+            {isFullWidthProfileView && selectedStudent ? selectedStudent.studentName : meta.label}
+          </span>
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {permissions.canManageSettings && (
+            <button
+              type="button"
+              onClick={() => setActiveSection("settings")}
+              aria-label="Student settings"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+            >
+              <Settings className="h-3.5 w-3.5 text-[#7A38E5]" />
+              <span className="hidden sm:inline">Settings</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       {feedback && (
         <div
@@ -398,7 +394,7 @@ export function StudentManagementWorkspace({
         </div>
       )}
 
-      {/* Full-Width Student Profile (360° View) when opened from Student Profile (360°) */}
+      {/* Full-Width Student Profile (360° View) when clicking a student */}
       {isFullWidthProfileView && (
         <StudentProfileDossier
           mode={mode}
@@ -411,8 +407,8 @@ export function StudentManagementWorkspace({
           schoolSlug={schoolSlug}
           onSelectStudent={handleSelectStudent}
           onBackToList={() => {
+            setViewingProfile(false);
             setActiveSection("list");
-            setMobileShowProfile(false);
           }}
           onEditStudent={(stu) => {
             setEditingStudent(stu);
@@ -425,56 +421,11 @@ export function StudentManagementWorkspace({
         />
       )}
 
-      {/* Main Split-Pane Student Directory + 360° Profile View */}
-      {isSplitDirectoryView && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-          {/* LEFT PANE: Directory, Filters, Table & Pagination */}
-          <div
-            className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 space-y-3.5 ${
-              mobileShowProfile ? "hidden xl:block" : "block"
-            }`}
-          >
-            {/* 4-Pill Directory Tabs */}
-            <div className="grid grid-cols-4 gap-1 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-1 dark:border-[#232746] dark:bg-[#10122A]">
-              {(
-                [
-                  { id: "all", label: "All Students" },
-                  { id: "class", label: "Class-wise" },
-                  { id: "section", label: "Section-wise" },
-                  { id: "status", label: "Status" },
-                ] as const
-              ).map((tab) => {
-                const active = directoryTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setDirectoryTab(tab.id);
-                      if (tab.id === "all") {
-                        setFilters((prev) => ({
-                          ...prev,
-                          grade: "ALL",
-                          section: "ALL",
-                          status: "ALL",
-                          page: 1,
-                        }));
-                      }
-                    }}
-                    className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer truncate ${
-                      active
-                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
-                        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9EA4C8] dark:hover:text-[#F3F5FF]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
+      {/* Full-Width All Students Directory (click any student to open 360° Profile) */}
+      {isFullWidthDirectoryView && (
+        <div className={`${STUDENT_CARD_SURFACE} min-w-0 p-3 sm:p-4 space-y-3.5`}>
             {/* Filter Dropdowns Row */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
                 <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
                   Class
@@ -565,7 +516,7 @@ export function StudentManagementWorkspace({
               </button>
             </div>
 
-            {(showAdvancedFilters || directoryTab === "status") && (
+            {(showAdvancedFilters || activeSection === "inactive" || activeSection === "alumni") && (
               <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-2.5 dark:border-[#232746] dark:bg-[#10122A]">
                 <div>
                   <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
@@ -833,35 +784,6 @@ export function StudentManagementWorkspace({
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* RIGHT PANE: Student Profile (360° View) */}
-          <div
-            className={`xl:col-span-7 ${
-              mobileShowProfile || selectedStudent ? "block" : "hidden xl:block"
-            }`}
-          >
-            <StudentProfileDossier
-              mode={mode}
-              student={selectedStudent}
-              groups={snapshot.groups}
-              activities={snapshot.activities}
-              allStudents={filteredStudents.length > 0 ? filteredStudents : snapshot.students}
-              canEdit={permissions.canEdit}
-              canMarkAttendance={permissions.canMarkAttendance}
-              schoolSlug={schoolSlug}
-              onSelectStudent={handleSelectStudent}
-              onBackToList={() => setMobileShowProfile(false)}
-              onEditStudent={(stu) => {
-                setEditingStudent(stu);
-                setModalMode("edit");
-              }}
-              onOpenIdCard={(stu) => setIdCardStudents([stu])}
-              onTransferStudent={
-                permissions.canTransfer ? () => setActiveSection("transfer") : undefined
-              }
-            />
-          </div>
         </div>
       )}
 
@@ -910,15 +832,6 @@ export function StudentManagementWorkspace({
             setEditingStudent(null);
           }}
           onSubmit={handleCreateOrUpdateStudent}
-        />
-      )}
-
-      {showImportModal && (
-        <ImportStudentsModal
-          open={showImportModal}
-          academicYear={snapshot.academicYears[0] || "2025 – 2026"}
-          onClose={() => setShowImportModal(false)}
-          onImport={handleImportStudents}
         />
       )}
 

@@ -8,14 +8,11 @@ import {
   BookOpen,
   Calendar,
   CalendarRange,
-  ChevronRight,
   ExternalLink,
   GraduationCap,
-  Home,
   Info,
   Layers,
   LayoutGrid,
-  Loader2,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -258,25 +255,6 @@ export function AcademicsManagementWorkspace({
     }
   };
 
-  const SECTION_BREADCRUMB_LABELS: Record<AcademicNavSection, string> = {
-    overview: "Overview",
-    explorer: "Classes & Sections",
-    years: "Academic Year & Terms",
-    classes: "Classes & Sections",
-    subjects: "Subjects & Groups",
-    assignments: "Teacher Assignments",
-    sections: "Classes & Sections",
-    timetable: "Timetable",
-    calendar: "Academic Calendar",
-    events: "School Events",
-  };
-
-  const isClassesSection = section === "classes" || section === "sections" || section === "explorer";
-  const isSubjectsSection = section === "subjects";
-  const isTimetableSection = section === "timetable";
-  const isCalendarSection = section === "calendar";
-  const isEventsSection = section === "events";
-
   return (
     <div className="space-y-4">
       {toast && (
@@ -290,168 +268,6 @@ export function AcademicsManagementWorkspace({
           {toast.text}
         </div>
       )}
-
-      {/* Breadcrumb & Compact Academics Header Row */}
-      <div className="space-y-2.5">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]"
-        >
-          <Link
-            href={`/${encodeURIComponent(snapshot.schoolSlug)}`}
-            className="inline-flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-          >
-            <Home className="h-3 w-3" aria-hidden="true" />
-            <span>Home</span>
-          </Link>
-          <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-          {section === "overview" ? (
-            <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Academics</span>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => switchSection("overview")}
-                className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#C4B5FD]"
-              >
-                Academics
-              </button>
-              <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-              {isTimetableSection &&
-              (timetableSubTab === "create" ||
-                timetableSubTab === "manage" ||
-                timetableSubTab === "teacher" ||
-                timetableSubTab === "class" ||
-                timetableSubTab === "room" ||
-                timetableSubTab === "settings") ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setTimetableSubTab("overview")}
-                    className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#C4B5FD]"
-                  >
-                    Timetable
-                  </button>
-                  <ChevronRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-                  <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {timetableSubTab === "create"
-                      ? "Create Timetable"
-                      : timetableSubTab === "manage"
-                        ? "Manage Timetable"
-                        : timetableSubTab === "teacher"
-                          ? "Teacher Timetable"
-                          : timetableSubTab === "class"
-                            ? "Class Timetable"
-                            : timetableSubTab === "room"
-                              ? "Room/Resource"
-                              : "Settings"}
-                  </span>
-                </>
-              ) : (
-                <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {SECTION_BREADCRUMB_LABELS[section]}
-                </span>
-              )}
-            </>
-          )}
-        </nav>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] text-[#7A38E5] dark:border-[#4C2C96] dark:bg-[#221A46] dark:text-[#C4B5FD]">
-              {isClassesSection || isSubjectsSection ? (
-                <Layers className="h-5 w-5" aria-hidden="true" />
-              ) : isTimetableSection ? (
-                <CalendarRange className="h-5 w-5" aria-hidden="true" />
-              ) : isCalendarSection || isEventsSection ? (
-                <Calendar className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                {isClassesSection
-                  ? "Classes & Sections"
-                  : isSubjectsSection
-                    ? "Subjects & Groups"
-                    : isCalendarSection
-                      ? "Academic Calendar"
-                      : isEventsSection
-                        ? "School Events"
-                        : isTimetableSection
-                          ? timetableSubTab === "create"
-                            ? "Create Timetable"
-                            : timetableSubTab === "manage"
-                              ? "Manage Timetable"
-                              : timetableSubTab === "teacher"
-                                ? "Teacher Timetable"
-                                : timetableSubTab === "class"
-                                  ? "Class Timetable"
-                                  : timetableSubTab === "room"
-                                    ? "Room/Resource"
-                                    : timetableSubTab === "settings"
-                                      ? "Timetable Settings"
-                                      : "Timetable"
-                          : "Academics"}
-              </h1>
-              {(isClassesSection || isSubjectsSection || isTimetableSection || isCalendarSection || isEventsSection) && (
-                <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                  {isClassesSection
-                    ? "Create and manage classes, sections and class structure for the academic year."
-                    : isSubjectsSection
-                      ? "Create and manage subjects, organize them into groups, and assign to classes."
-                      : isCalendarSection
-                        ? "Plan, manage and publish the academic year calendar, terms, holidays, exams and key school events."
-                        : isEventsSection
-                          ? "Schedule, organize and publish role-scoped school events, PTMs and campus activities."
-                          : timetableSubTab === "create"
-                        ? "Build a class, teacher or room timetable for the selected academic year."
-                        : timetableSubTab === "manage"
-                          ? "View, edit, duplicate, publish or archive timetables for classes, teachers and rooms."
-                          : timetableSubTab === "teacher"
-                            ? "View and manage timetable for all teachers. Check schedules, assignments and workload."
-                            : timetableSubTab === "class"
-                              ? "View and manage timetable for each class and section. Check subject allocation, teachers and room details."
-                              : timetableSubTab === "room"
-                                ? "Manage classrooms, laboratories and other resources. View allocation and timetable to avoid scheduling conflicts."
-                                : timetableSubTab === "settings"
-                                  ? "Configure school timings, periods, breaks, working days and timetable rules."
-                                  : "Create, manage and publish class, teacher and school timetables."}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="inline-flex shrink-0 items-center gap-2 self-start sm:self-auto rounded-xl border border-[#E2E8F0]/90 bg-white/95 px-3 py-1.5 shadow-2xs dark:border-[#334155] dark:bg-[#0F172A]/95">
-            <Calendar
-              className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5] shrink-0"
-              aria-hidden="true"
-            />
-            <label
-              htmlFor="academic-year-select"
-              className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] whitespace-nowrap"
-            >
-              Academic Year:
-            </label>
-            <select
-              id="academic-year-select"
-              aria-label="Select academic year"
-              value={snapshot.activeAcademicYear}
-              onChange={(e) => handleSessionChange(e.target.value)}
-              className="bg-transparent pr-1 text-xs font-extrabold text-[#0F172A] focus:outline-none cursor-pointer dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-            >
-              {snapshot.sessions.map((s) => (
-                <option key={s.id} value={s.name}>
-                  {s.name}
-                  {s.isCurrent ? " (Current)" : ""}
-                </option>
-              ))}
-            </select>
-            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A38E5] dark:text-[#29D8F5]" />}
-          </div>
-        </div>
-      </div>
 
       {/* TAB 0: ACADEMICS OVERVIEW DASHBOARD */}
       {section === "overview" && (
