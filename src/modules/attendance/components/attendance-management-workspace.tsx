@@ -2,14 +2,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  BarChart3,
-  BookOpen,
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
-  History,
-  LayoutDashboard,
-  Settings,
   Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
@@ -396,66 +391,8 @@ export function AttendanceManagementWorkspace({
     switchSection(targetSection);
   };
 
-  const tabs: Array<{ id: AttendanceNavSection; label: string; icon: React.ReactNode }> = [
-    { id: "dashboard", label: "Attendance Dashboard", icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
-    { id: "mark", label: "Daily Attendance", icon: <ClipboardCheck className="h-3.5 w-3.5" /> },
-    { id: "sessions", label: "Attendance Register", icon: <BookOpen className="h-3.5 w-3.5" /> },
-    { id: "corrections", label: "Correction Requests", icon: <History className="h-3.5 w-3.5" /> },
-    { id: "reports", label: "Attendance Reports", icon: <BarChart3 className="h-3.5 w-3.5" /> },
-    {
-      id: "calendar",
-      label: "Calendar & Google Sync",
-      icon: <CalendarDays className="h-3.5 w-3.5" />,
-    },
-    ...(permissions.canManageSettings
-      ? [{ id: "settings" as const, label: "Attendance Settings", icon: <Settings className="h-3.5 w-3.5" /> }]
-      : []),
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
-            <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A38E5] dark:text-[#C4B5FD]">
-              Attendance &amp; Academic Calendar &middot; {snapshot.schoolName}
-            </p>
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-              Class &amp; Subject Attendance
-            </h1>
-            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
-              Policy Mode:{" "}
-              <strong className="text-[#0F172A] dark:text-[#CBEBFA]">
-                {snapshot.setting.attendanceMode === "DAILY_START"
-                  ? "Day-Start Roll Call Only"
-                  : snapshot.setting.attendanceMode === "EVERY_CLASS"
-                    ? "Every Class & Subject"
-                    : "Flexible (Day-Start & Every Class)"}
-              </strong>
-              {snapshot.teacherRestrictedView && (
-                <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  Scoped to Assigned Classes &amp; Subjects
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            aria-label="Attendance working date"
-            value={selectedDate}
-            onChange={(e) => loadDateFromApi(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-          />
-        </div>
-      </div>
-
       {toast && (
         <div
           role="status"
@@ -498,34 +435,6 @@ export function AttendanceManagementWorkspace({
           tone="sky"
           icon={<CalendarDays className="h-4 w-4" />}
         />
-      </div>
-
-      {/* Zero-Reload Tabs */}
-      <div
-        role="tablist"
-        aria-label="Attendance workspace tabs"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]"
-      >
-        {tabs.map((tab) => {
-          const active = activeSection === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => switchSection(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                active
-                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-white/70 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#0F172A]/60 dark:hover:text-[#F8FAFC]"
-              }`}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          );
-        })}
       </div>
 
       {/* TAB 0: ATTENDANCE DASHBOARD */}

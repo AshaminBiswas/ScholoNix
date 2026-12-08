@@ -8,11 +8,9 @@ import {
   Briefcase,
   Calendar,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Download,
   Edit3,
   Eye,
   GraduationCap,
@@ -20,12 +18,10 @@ import {
   Layers,
   LayoutGrid,
   MoreVertical,
-  Plus,
   Search,
   ShieldCheck,
   Sparkles,
   Trash2,
-  Upload,
   UserCheck,
   UserPlus,
   Users,
@@ -124,17 +120,6 @@ const PRIMARY_TABS: ReadonlyArray<{
   { key: "accounts", label: "Staff Accounts", icon: UserCheck },
 ];
 
-const TAB_TITLES: Record<TeachersStaffTab, string> = {
-  overview: "Directory",
-  teachers: "Teachers",
-  staff: "Non-Teaching Staff",
-  assignments: "Class & Subject Allocation",
-  departments: "Departments",
-  designations: "Designations",
-  accounts: "Staff Accounts",
-  timetable: "Timetable",
-};
-
 function formatClassSubject(t: TeacherRecord): string {
   if (t.allocations && t.allocations.length > 0) {
     const classes = Array.from(new Set(t.allocations.map((a) => a.className)));
@@ -220,7 +205,6 @@ export function TeachersStaffWorkspace({
   const [page, setPage] = useState(1);
   const pageSize = 8;
 
-  const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMemberRecord | null>(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -570,138 +554,8 @@ export function TeachersStaffWorkspace({
     }
   };
 
-  const canExportAny = permissions.canStaffExport || permissions.canTeacherExport;
-  const canAddAny = permissions.canTeacherWrite || permissions.canStaffWrite;
-
   return (
     <div className="space-y-4">
-      {/* Breadcrumb & Colorful Hero Header */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-4 sm:px-6 sm:py-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#0F172A] dark:to-[#0C1D36] dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]">
-        <div
-          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#C7B8FF]/25 blur-3xl dark:bg-[#7A38E5]/20"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5E6288] dark:text-[#94A3B8]"
-            >
-              <Link
-                href={buildSchoolRoute(schoolSlug)}
-                className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                Home
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => selectTab("overview")}
-                className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] cursor-pointer"
-              >
-                Teachers &amp; Staff
-              </button>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {TAB_TITLES[activeTab]}
-              </span>
-            </nav>
-
-            <div className="mt-2 flex items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)]">
-                <Users className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                  {activeTab === "assignments"
-                    ? "Class & Subject Allocation"
-                    : activeTab === "timetable"
-                      ? "Timetable"
-                      : activeTab === "accounts"
-                        ? "Staff Accounts"
-                        : "Teacher & Staff Directory"}
-                </h1>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                  {activeTab === "assignments"
-                    ? "Assign teachers to classes, sections and subjects, and manage allocation details."
-                    : activeTab === "timetable"
-                      ? "Create, manage and view class and teacher timetables."
-                      : activeTab === "accounts"
-                        ? "Create and manage login accounts for teachers and non-teaching staff."
-                        : `Manage teacher and staff profiles, assignments and accounts for ${schoolName}.`}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {permissions.canStaffWrite && (
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE1F2] bg-white px-3.5 py-2 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B] cursor-pointer"
-              >
-                <Upload className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
-                Import
-              </button>
-            )}
-
-            {canExportAny && (
-              <button
-                type="button"
-                onClick={() => window.location.assign("/api/school/staff/export")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE1F2] bg-white px-3.5 py-2 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B] cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5 text-[#4666E5] dark:text-[#38BDF8]" aria-hidden="true" />
-                Export
-              </button>
-            )}
-
-            {canAddAny && (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setAddMenuOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] transition hover:opacity-95 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add New
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                {addMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl z-30 dark:border-[#334155] dark:bg-[#0F172A]">
-                    {permissions.canTeacherWrite && (
-                      <Link
-                        href={buildSchoolRoute(schoolSlug, "teachers/new")}
-                        onClick={() => setAddMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#F6F2FF] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
-                      >
-                        <GraduationCap className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
-                        Add New Teacher
-                      </Link>
-                    )}
-                    {permissions.canStaffWrite && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAddMenuOpen(false);
-                          setEditingStaff(null);
-                          setStaffModalOpen(true);
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-[#0F172A] hover:bg-[#EFFAFF] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B] cursor-pointer"
-                      >
-                        <UserPlus className="h-4 w-4 text-[#1FA2FF]" aria-hidden="true" />
-                        Add New Staff
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
       {bannerMessage && (
         <div
           role="status"

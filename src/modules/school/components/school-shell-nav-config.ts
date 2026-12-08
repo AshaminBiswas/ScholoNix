@@ -102,11 +102,7 @@ export const STUDENTS_SUB_ITEMS: ReadonlyArray<{
 }> = [
   { label: "Student Directory", navKey: "students", section: "list", subPath: "students/list" },
   { label: "Student Profile (360°)", navKey: "students", section: "profile", subPath: "students/profile" },
-  { label: "Class-wise Students", navKey: "students", section: "list", subPath: "students/list?view=class" },
-  { label: "Section-wise Students", navKey: "students", section: "list", subPath: "students/list?view=section" },
   { label: "Student Promotions", navKey: "students", section: "promotion", subPath: "students/promotion", requiresPromote: true },
-  { label: "Student Transfer", navKey: "students", section: "transfer", subPath: "students/transfer", requiresTransfer: true },
-  { label: "Alumni", navKey: "students", section: "alumni", subPath: "students/alumni" },
   { label: "All Parents", navKey: "parents", subPath: "parents" },
 ];
 

@@ -2,24 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  BarChart3,
-  Clock,
   Download,
   FileDown,
-  FileSpreadsheet,
-  FolderKanban,
-  HandCoins,
   Home,
-  Layers,
-  LayoutDashboard,
-  Percent,
-  Receipt,
-  RefreshCw,
   RotateCcw,
-  Settings,
-  Trophy,
-  UserPlus,
-  Wallet,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
@@ -195,85 +181,6 @@ export function FeesManagementWorkspace({
                                     : "Settings"}
           </span>
         </nav>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
-              <Wallet className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                Fees &amp; Payments
-              </h1>
-              <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                Manage fee structure, collection, dues, concessions and fee reports.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void refreshWorkspace()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-white px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#F7F9FC] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#C5CCE8]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 11-Tab Horizontal Navigation Strip */}
-      <div
-        role="tablist"
-        aria-label="Fees & Payments Sections"
-        className="flex items-center gap-1 overflow-x-auto rounded-[16px] border border-[#E2E8F0] bg-white px-2 py-1.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
-      >
-        {[
-          { id: "dashboard" as const, label: "Fees Dashboard", icon: LayoutDashboard },
-          ...(canWrite
-            ? [
-                { id: "heads" as const, label: "Fee Heads", icon: Layers },
-                { id: "categories" as const, label: "Fee Categories", icon: FolderKanban },
-                { id: "structures" as const, label: "Fee Structure", icon: FileSpreadsheet },
-                { id: "assignment" as const, label: "Fee Assignment", icon: UserPlus },
-                { id: "collect" as const, label: "Fee Collection", icon: HandCoins },
-              ]
-            : []),
-          { id: "receipts" as const, label: "Fee Receipts", icon: Receipt },
-          { id: "dues" as const, label: "Due & Outstanding", icon: Clock },
-          { id: "ledgers" as const, label: "Student Fee Ledger", icon: FileSpreadsheet },
-          { id: "activity" as const, label: "Activity Fee", icon: Trophy },
-          ...(canWrite
-            ? [
-                { id: "concessions" as const, label: "Fee Concessions", icon: Percent },
-                { id: "reports" as const, label: "Fee Reports", icon: BarChart3 },
-                { id: "settings" as const, label: "Settings", icon: Settings },
-              ]
-            : []),
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active =
-            activeTab === tab.id ||
-            (tab.id === "assignment" && activeTab === "assign");
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => selectTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-bold transition ${
-                active
-                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
-                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F8FAFC]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
       </div>
 
       {banner && (

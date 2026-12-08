@@ -865,7 +865,7 @@ export function SchoolWorkspaceShell({
       title = "Attendance & Calendar";
       content = renderAttendanceSubLinks();
     } else if (activeFlyout.key === "exams") {
-      title = "Examinations & Results";
+      title = "Examinations";
       content = renderExamsSubLinks();
     } else if (activeFlyout.key === "fees") {
       title = "Fees & Payments";
@@ -1568,7 +1568,7 @@ export function SchoolWorkspaceShell({
                   <button
                     id="exams-dropdown-btn"
                     type="button"
-                    title="Examinations & Results"
+                    title="Examinations"
                     onClick={(e) => openOrToggleFlyout("exams", e.currentTarget)}
                     aria-expanded={activeFlyout?.key === "exams"}
                     aria-controls="rail-flyout-exams"
@@ -1608,7 +1608,7 @@ export function SchoolWorkspaceShell({
                         className: "h-3.5 w-3.5 shrink-0",
                         "aria-hidden": true,
                       })}
-                      <span className="truncate">Examinations &amp; Results</span>
+                      <span className="truncate">Examinations</span>
                     </Link>
                     <button
                       id="exams-dropdown-btn"

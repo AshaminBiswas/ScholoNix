@@ -7,15 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  FileSpreadsheet,
   Filter,
   IdCard,
   MoreHorizontal,
   Search,
-  Settings,
   ShieldCheck,
-  UserPlus,
-  Users,
 } from "lucide-react";
 import type {
   StudentDashboardAnalytics,
@@ -37,7 +33,6 @@ import {
   StudentTransferPanel,
 } from "@/modules/students/components/student-lifecycle-tabs";
 import { StudentPromotionSuite } from "@/modules/students/components/promotions/student-promotion-suite";
-import { SisPlanMicroStrip } from "@/modules/students/components/sis-plan-micro-strip";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 type DirectoryViewTab = "all" | "class" | "section" | "status";
@@ -379,69 +374,6 @@ export function StudentManagementWorkspace({
         <span>&gt;</span>
         <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{meta.label}</span>
       </nav>
-
-      {/* Top Header Banner matching screenshot */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5`}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white shadow-sm">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
-                {meta.title}
-              </h1>
-              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">{meta.subtitle}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {permissions.canCreate && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingStudent(null);
-                    setModalMode("create");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95 cursor-pointer"
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  <span>Admit Student</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowImportModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#7A38E5]" />
-                  <span>Bulk Import</span>
-                </button>
-              </>
-            )}
-            {permissions.canManageSettings && (
-              <button
-                type="button"
-                onClick={() => setActiveSection("settings")}
-                aria-label="Student settings"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
-              >
-                <Settings className="h-3.5 w-3.5 text-[#7A38E5]" />
-                <span className="hidden sm:inline">Settings</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {entitlements && schoolSlug && (
-        <SisPlanMicroStrip
-          schoolSlug={schoolSlug}
-          activeArea="students"
-          entitlements={entitlements}
-          totalStudentsCount={snapshot.students.length}
-        />
-      )}
 
       {feedback && (
         <div

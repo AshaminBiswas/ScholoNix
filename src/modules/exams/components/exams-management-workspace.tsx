@@ -2,20 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  CalendarClock,
-  ClipboardEdit,
   FileDown,
   GraduationCap,
-  History,
-  LayoutGrid,
-  ListChecks,
   Lock,
-  Megaphone,
   Plus,
   RefreshCw,
-  Settings,
   ShieldCheck,
-  SlidersHorizontal,
   Unlock,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
@@ -196,19 +188,19 @@ export function ExamsManagementWorkspace({
     }
   };
 
-  const EXAM_TABS: Array<{ id: ExamsWorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: "dashboard", label: "Exams Dashboard", icon: LayoutGrid },
-    { id: "manage", label: "Manage Exams", icon: ListChecks },
-    { id: "timetable", label: "Exam Timetable", icon: CalendarClock },
-    { id: "marks", label: "Marks Entry", icon: ClipboardEdit },
-    { id: "grading", label: "Grading Scale", icon: SlidersHorizontal },
-    { id: "results", label: "Results & Publishing", icon: Megaphone },
-    { id: "report-cards", label: "Report Cards", icon: FileDown },
-    { id: "history", label: "Result History", icon: History },
-    { id: "settings", label: "Settings", icon: Settings },
-  ];
+  const EXAM_TAB_LABELS: Record<ExamsWorkspaceTab, string> = {
+    dashboard: "Exams Dashboard",
+    manage: "Manage Exams",
+    timetable: "Exam Timetable",
+    marks: "Marks Entry",
+    grading: "Grading Scale",
+    results: "Results & Publishing",
+    "report-cards": "Report Cards",
+    history: "Result History",
+    settings: "Settings",
+  };
 
-  const activeTabLabel = EXAM_TABS.find((t) => t.id === activeTab)?.label ?? "Exams Dashboard";
+  const activeTabLabel = EXAM_TAB_LABELS[activeTab] ?? "Exams Dashboard";
 
   return (
     <div className="space-y-5">
@@ -233,35 +225,6 @@ export function ExamsManagementWorkspace({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* 9-Tab Navigation Strip */}
-      <div
-        role="tablist"
-        aria-label="Examinations Workspace Sections"
-        className="flex flex-wrap gap-1.5 rounded-2xl border border-[#DCE0F4] bg-white p-1.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
-      >
-        {EXAM_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => selectExamTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
-                active
-                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm"
-                  : "text-[#475569] hover:bg-[#F7F9FC] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-[#0B1222] dark:hover:text-[#F8FAFC]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
       </div>
 
       {banner && (
