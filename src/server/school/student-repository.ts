@@ -151,6 +151,7 @@ function mapStudentRow(
     id: row.id,
     schoolId: row.schoolId,
     applicationId: row.applicationId ?? null,
+    userId: row.userId ?? null,
     admissionNumber: row.admissionNumber,
     studentIdNumber: row.studentIdNumber ?? null,
     studentName: row.studentName,
@@ -299,10 +300,31 @@ class StudentRepository extends BaseTenantRepository {
             : "ACTIVE";
 
       const sd = (app.studentDetails || {}) as Record<string, any>;
+      const studentEmail = typeof sd.email === "string" ? sd.email.trim().toLowerCase() : null;
+      const studentPhone = typeof sd.phone === "string" ? sd.phone.trim() : null;
+      const studentUser = authRepository.provisionPortalUserInMemory({
+        schoolId,
+        name: app.studentName,
+        role: "STUDENT",
+        email: studentEmail,
+        phone: studentPhone,
+        fallbackPhonePrefix: "STU",
+      });
+      if (app.guardianPhone || app.guardianEmail) {
+        authRepository.provisionPortalUserInMemory({
+          schoolId,
+          name: app.guardianName,
+          role: "PARENT",
+          email: app.guardianEmail ?? null,
+          phone: app.guardianPhone,
+          fallbackPhonePrefix: "PAR",
+        });
+      }
       store.students[sid] = {
         id: sid,
         schoolId,
         applicationId: app.id,
+        userId: studentUser.id,
         admissionNumber: app.admissionNumber || app.applicationCode,
         studentIdNumber: app.studentIdNumber ?? null,
         studentName: app.studentName,
@@ -603,38 +625,39 @@ class StudentRepository extends BaseTenantRepository {
             // until the guardian/student completes the existing verification flow.
             const studentEmail = typeof sd.email === "string" ? sd.email.trim().toLowerCase() : "";
             const studentPhone = typeof sd.phone === "string" ? sd.phone.trim() : "";
-            if (studentEmail || studentPhone) {
-              const existingStudentUser = await (tx as any).user.findFirst({
-                where: {
-                  schoolId,
-                  role: "STUDENT",
-                  OR: [
-                    ...(studentEmail ? [{ email: { equals: studentEmail, mode: "insensitive" } }] : []),
-                    ...(studentPhone ? [{ phone: studentPhone }] : []),
-                  ],
-                },
-                select: { id: true },
-              });
-              const phoneOwner = studentPhone
-                ? await (tx as any).user.findFirst({ where: { schoolId, phone: studentPhone }, select: { id: true } })
+            const existingStudentUser =
+              studentEmail || studentPhone
+                ? await (tx as any).user.findFirst({
+                    where: {
+                      schoolId,
+                      role: "STUDENT",
+                      OR: [
+                        ...(studentEmail ? [{ email: { equals: studentEmail, mode: "insensitive" } }] : []),
+                        ...(studentPhone ? [{ phone: studentPhone }] : []),
+                      ],
+                    },
+                    select: { id: true },
+                  })
                 : null;
-              const studentUser = existingStudentUser ?? await (tx as any).user.create({
-                data: {
-                  schoolId,
-                  name: app.studentName,
-                  email: studentEmail || null,
-                  phone: phoneOwner ? `STU-${randomBytes(7).toString("hex")}` : studentPhone || `STU-${randomBytes(7).toString("hex")}`,
-                  passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
-                  role: "STUDENT",
-                  status: "PENDING_VERIFICATION",
-                },
-                select: { id: true },
-              });
-              await (tx as any).student.update({
-                where: { id: createdStu.id },
-                data: { userId: studentUser.id },
-              });
-            }
+            const phoneOwner = studentPhone
+              ? await (tx as any).user.findFirst({ where: { schoolId, phone: studentPhone }, select: { id: true } })
+              : null;
+            const studentUser = existingStudentUser ?? await (tx as any).user.create({
+              data: {
+                schoolId,
+                name: app.studentName,
+                email: studentEmail || null,
+                phone: phoneOwner ? `STU-${randomBytes(7).toString("hex")}` : studentPhone || `STU-${randomBytes(7).toString("hex")}`,
+                passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                role: "STUDENT",
+                status: "PENDING_VERIFICATION",
+              },
+              select: { id: true },
+            });
+            await (tx as any).student.update({
+              where: { id: createdStu.id },
+              data: { userId: studentUser.id },
+            });
 
             const guardianPhone = String(app.guardianPhone || "").trim();
             const guardianEmail = typeof app.guardianEmail === "string" ? app.guardianEmail.trim().toLowerCase() : "";
@@ -1022,8 +1045,47 @@ class StudentRepository extends BaseTenantRepository {
             },
           });
 
-          // Sync canonical Guardian + StudentGuardianLink if tables exist
+          // Provision Student portal account automatically on first-time student creation
+          const stuEmail = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+          const stuPhone = typeof input.phone === "string" ? input.phone.trim() : "";
+          const existingStuUser =
+            stuEmail || stuPhone
+              ? await (tx as any).user.findFirst({
+                  where: {
+                    schoolId,
+                    role: "STUDENT",
+                    OR: [
+                      ...(stuEmail ? [{ email: { equals: stuEmail, mode: "insensitive" } }] : []),
+                      ...(stuPhone ? [{ phone: stuPhone }] : []),
+                    ],
+                  },
+                  select: { id: true },
+                })
+              : null;
+          const stuPhoneOwner = stuPhone
+            ? await (tx as any).user.findFirst({ where: { schoolId, phone: stuPhone }, select: { id: true } })
+            : null;
+          const studentUser = existingStuUser ?? await (tx as any).user.create({
+            data: {
+              schoolId,
+              name: input.studentName,
+              email: stuEmail || null,
+              phone: stuPhoneOwner ? `STU-${randomBytes(7).toString("hex")}` : stuPhone || `STU-${randomBytes(7).toString("hex")}`,
+              passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+              role: "STUDENT",
+              status: "PENDING_VERIFICATION",
+            },
+            select: { id: true },
+          });
+          await (tx as any).student.update({
+            where: { id: row.id },
+            data: { userId: studentUser.id },
+          });
+          row.userId = studentUser.id;
+
+          // Sync canonical Guardian + StudentGuardianLink + Parent portal account if tables exist
           const cleanPhone = input.guardianPhone.trim().replace(/[^0-9+]/g, "");
+          const cleanGuardianEmail = typeof input.guardianEmail === "string" ? input.guardianEmail.trim().toLowerCase() : "";
           if (cleanPhone.length >= 6) {
             const gCheck = (await tx.$queryRaw`
               SELECT to_regclass('public.guardians') IS NOT NULL AS ready
@@ -1032,17 +1094,60 @@ class StudentRepository extends BaseTenantRepository {
               let guardianRow = await (tx as any).guardian.findFirst({
                 where: { schoolId, normalizedPhone: cleanPhone },
               });
+              const findOrCreateParentUser = async () => {
+                const existingParentUser = await (tx as any).user.findFirst({
+                  where: {
+                    schoolId,
+                    role: "PARENT",
+                    OR: [
+                      { phone: input.guardianPhone.trim() },
+                      ...(cleanGuardianEmail ? [{ email: { equals: cleanGuardianEmail, mode: "insensitive" } }] : []),
+                    ],
+                  },
+                  select: { id: true },
+                });
+                if (existingParentUser) return existingParentUser;
+                const phoneConflict = await (tx as any).user.findFirst({
+                  where: { schoolId, phone: input.guardianPhone.trim() },
+                  select: { id: true },
+                });
+                return (tx as any).user.create({
+                  data: {
+                    schoolId,
+                    name: input.guardianName,
+                    email: cleanGuardianEmail || null,
+                    phone: phoneConflict ? `PAR-${randomBytes(7).toString("hex")}` : input.guardianPhone.trim(),
+                    passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                    role: "PARENT",
+                    status: "PENDING_VERIFICATION",
+                  },
+                  select: { id: true },
+                });
+              };
               if (!guardianRow) {
+                const parentUser = await findOrCreateParentUser();
                 guardianRow = await (tx as any).guardian.create({
                   data: {
                     schoolId,
+                    userId: parentUser.id,
                     fullName: input.guardianName,
                     phone: input.guardianPhone,
                     normalizedPhone: cleanPhone,
                     email: input.guardianEmail || null,
                     addressJson: input.address ?? null,
                     status: "ACTIVE",
-                    portalStatus: "NOT_INVITED",
+                    portalStatus: "INVITED",
+                    portalInvitedAt: new Date(),
+                  },
+                });
+              } else if (!guardianRow.userId) {
+                const parentUser = await findOrCreateParentUser();
+                guardianRow = await (tx as any).guardian.update({
+                  where: { id: guardianRow.id },
+                  data: {
+                    userId: parentUser.id,
+                    portalStatus: guardianRow.portalStatus === "NOT_INVITED" ? "INVITED" : guardianRow.portalStatus,
+                    portalInvitedAt: guardianRow.portalInvitedAt ?? new Date(),
                   },
                 });
               }
@@ -1092,10 +1197,29 @@ class StudentRepository extends BaseTenantRepository {
     }
     const id = randomUUID();
     const nowIso = new Date().toISOString();
+    const studentUser = authRepository.provisionPortalUserInMemory({
+      schoolId,
+      name: input.studentName,
+      role: "STUDENT",
+      email: input.email || null,
+      phone: input.phone ?? null,
+      fallbackPhonePrefix: "STU",
+    });
+    if (input.guardianPhone || input.guardianEmail) {
+      authRepository.provisionPortalUserInMemory({
+        schoolId,
+        name: input.guardianName,
+        role: "PARENT",
+        email: input.guardianEmail || null,
+        phone: input.guardianPhone,
+        fallbackPhonePrefix: "PAR",
+      });
+    }
     const rec: StudentRecord = {
       id,
       schoolId,
       applicationId: null,
+      userId: studentUser.id,
       admissionNumber: admNo,
       studentIdNumber: null,
       studentName: input.studentName,

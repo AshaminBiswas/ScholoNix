@@ -120,6 +120,44 @@ export function ParentPortalView({
 
       {child ? (
         <>
+          {/* Selected Ward 360° Identity Strip */}
+          <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-sm font-black text-white shadow-sm">
+                  {child.studentName
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((p) => p[0] || "")
+                    .join("")
+                    .toUpperCase()}
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      {child.studentName}
+                    </h2>
+                    <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {child.status}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                    Admission No. <strong className="font-mono text-[#08093B] dark:text-[#F3F5FF]">{child.admissionNumber}</strong>
+                    {" · "}Class <strong>{child.currentGrade}</strong> · Section <strong>{child.currentSection}</strong>
+                  </p>
+                </div>
+              </div>
+              <a
+                href={`/api/school/students/${encodeURIComponent(child.id)}/dossier/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA]"
+              >
+                <span>Download Ward 360° PDF</span>
+              </a>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className={CARD}>
               <div className="flex items-center justify-between">

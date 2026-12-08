@@ -2041,4 +2041,61 @@ export const authRepository = {
   async canUsePrismaForPlatform(): Promise<boolean> {
     return isPrismaWorking();
   },
+
+  provisionPortalUserInMemory(params: {
+    schoolId: string;
+    name: string;
+    role: "STUDENT" | "PARENT";
+    email?: string | null;
+    phone?: string | null;
+    fallbackPhonePrefix?: string;
+  }): UserRecord {
+    const cleanEmail = params.email ? params.email.trim().toLowerCase() : null;
+    const cleanPhone = params.phone ? params.phone.trim() : null;
+    const existing = Object.values(storeMemory.users).find(
+      (u) =>
+        u.schoolId === params.schoolId &&
+        u.role === params.role &&
+        ((cleanPhone && u.phone === cleanPhone) ||
+          (cleanEmail && u.email?.toLowerCase() === cleanEmail)),
+    );
+    if (existing) {
+      return existing;
+    }
+    const phoneInSchool = cleanPhone
+      ? Object.values(storeMemory.users).some(
+          (u) => u.schoolId === params.schoolId && u.phone === cleanPhone,
+        )
+      : false;
+    const id = randomUUID();
+    const prefix = params.fallbackPhonePrefix || (params.role === "STUDENT" ? "STU" : "PAR");
+    const assignedPhone =
+      cleanPhone && !phoneInSchool
+        ? cleanPhone
+        : `${prefix}-${id.replace(/-/g, "").slice(0, 12)}`;
+    const record: UserRecord = {
+      id,
+      schoolId: params.schoolId,
+      name: params.name,
+      email: cleanEmail,
+      phone: assignedPhone,
+      passwordHash: `OTP_ONLY_${randomUUID().replace(/-/g, "")}`,
+      role: params.role,
+      status: "PENDING_VERIFICATION",
+      phoneVerified: false,
+      emailVerified: false,
+      phoneVerifiedAt: null,
+      emailVerifiedAt: null,
+      phoneVerificationProvider: "SMS_OTP",
+      createdAt: new Date(),
+      school: storeMemory.schools[params.schoolId] ?? null,
+    };
+    storeMemory.users[id] = record;
+    saveStore(storeMemory);
+    return record;
+  },
+
+  listUsersBySchoolInMemory(schoolId: string): UserRecord[] {
+    return Object.values(storeMemory.users).filter((u) => u.schoolId === schoolId);
+  },
 };

@@ -149,6 +149,13 @@ export function AddEditStudentModal({
           </button>
         </div>
 
+        {mode === "create" && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-200">
+            First-time admission automatically creates role-scoped <strong>Student</strong> and{" "}
+            <strong>Parent</strong> portal accounts linked to this school.
+          </div>
+        )}
+
         {err && (
           <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
             {err}

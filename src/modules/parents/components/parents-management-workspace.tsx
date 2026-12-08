@@ -3,31 +3,34 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   BadgeCheck,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
   Edit3,
-  Eye,
+  ExternalLink,
+  Filter,
   GraduationCap,
-  Home,
   Link2,
+  Mail,
+  MapPin,
   MessageSquare,
+  MoreHorizontal,
+  Phone,
   Search,
   Send,
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  UserPlus,
   Users,
 } from "lucide-react";
-import {
-  STUDENT_CARD_SURFACE,
-  StudentDonutChart,
-  StudentKpiCard,
-} from "@/modules/students/components/student-charts-and-cards";
-import {
-  computeParentAnalytics,
-  filterAndSortGuardians,
-} from "@/modules/parents/analytics";
+import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
+import { filterAndSortGuardians } from "@/modules/parents/analytics";
 import type {
+  GuardianPortalStatus,
   GuardianRecord,
   HouseholdCluster,
   ParentDashboardAnalytics,
@@ -35,21 +38,49 @@ import type {
   ParentNavSection,
   ParentWorkspaceSnapshot,
 } from "@/modules/parents/types";
-import { GuardianProfileDossier } from "./guardian-profile-dossier";
 import {
   AddEditGuardianModal,
   LinkWardModal,
   SendGuardianCommModal,
 } from "./parent-modals";
 
+type ParentDirectoryTab = "all" | "wards" | "portal" | "status";
+type GuardianProfileTab = "overview" | "wards" | "portal" | "communications";
+
 const CONTROL_INPUT =
-  "rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
+  "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:placeholder:text-[#7C83AA]";
+
+function portalBadgeClasses(status: GuardianPortalStatus): string {
+  switch (status) {
+    case "ACTIVE":
+      return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
+    case "INVITED":
+      return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60";
+    case "SUSPENDED":
+      return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60";
+    default:
+      return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
+  }
+}
+
+function portalLabel(status: GuardianPortalStatus): string {
+  switch (status) {
+    case "ACTIVE":
+      return "Active";
+    case "INVITED":
+      return "Invited";
+    case "SUSPENDED":
+      return "Suspended";
+    default:
+      return "Not Invited";
+  }
+}
 
 export function ParentsManagementWorkspace({
   mode = "school",
   schoolId,
+  schoolSlug,
   initialSnapshot,
-  initialAnalytics,
   initialSection = "directory",
   initialGuardianId = null,
   permissions,
@@ -57,8 +88,9 @@ export function ParentsManagementWorkspace({
 }: {
   mode?: "school" | "platform";
   schoolId: string;
+  schoolSlug?: string;
   initialSnapshot: ParentWorkspaceSnapshot;
-  initialAnalytics: ParentDashboardAnalytics;
+  initialAnalytics?: ParentDashboardAnalytics;
   initialHouseholds?: HouseholdCluster[];
   initialSection?: ParentNavSection;
   initialGuardianId?: string | null;
@@ -72,10 +104,17 @@ export function ParentsManagementWorkspace({
   onNavigateSection?: (section: ParentNavSection, guardianId?: string | null) => void;
 }) {
   const [snapshot, setSnapshot] = useState<ParentWorkspaceSnapshot>(initialSnapshot);
-  const [section, setSection] = useState<ParentNavSection>(
-    initialSection === "households" ? "directory" : initialSection,
+  const [directoryTab, setDirectoryTab] = useState<ParentDirectoryTab>("all");
+  const [profileTab, setProfileTab] = useState<GuardianProfileTab>("overview");
+  const [selectedGuardianId, setSelectedGuardianId] = useState<string | null>(
+    initialGuardianId || initialSnapshot.guardians[0]?.id || null,
   );
-  const [selectedGuardianId, setSelectedGuardianId] = useState<string | null>(initialGuardianId);
+  const [mobileShowProfile, setMobileShowProfile] = useState<boolean>(
+    initialSection === "profile" && Boolean(initialGuardianId),
+  );
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [rowMenuId, setRowMenuId] = useState<string | null>(null);
+
   const [filters, setFilters] = useState<ParentFilterParams>({
     relation: "ALL",
     portalStatus: "ALL",
@@ -87,7 +126,7 @@ export function ParentsManagementWorkspace({
     pageSize: 10,
   });
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [addOpen, setAddOpen] = useState(false);
   const [editingGuardian, setEditingGuardian] = useState<GuardianRecord | null>(null);
   const [linkingGuardian, setLinkingGuardian] = useState<GuardianRecord | null>(null);
   const [commTargets, setCommTargets] = useState<GuardianRecord[] | null>(null);
@@ -98,14 +137,6 @@ export function ParentsManagementWorkspace({
     mode === "platform"
       ? `/api/platform/schools/${encodeURIComponent(schoolId)}/parents`
       : "/api/school/parents";
-
-  const analytics = useMemo(
-    () =>
-      snapshot === initialSnapshot
-        ? initialAnalytics
-        : computeParentAnalytics(snapshot.guardians, snapshot.grades),
-    [snapshot, initialSnapshot, initialAnalytics],
-  );
 
   const filteredGuardians = useMemo(
     () => filterAndSortGuardians(snapshot.guardians, filters),
@@ -119,9 +150,23 @@ export function ParentsManagementWorkspace({
   const pagedGuardians = filteredGuardians.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const activeGuardian = useMemo(
-    () => snapshot.guardians.find((g) => g.id === selectedGuardianId) ?? null,
-    [snapshot.guardians, selectedGuardianId],
+    () =>
+      snapshot.guardians.find((g) => g.id === selectedGuardianId) ??
+      filteredGuardians[0] ??
+      snapshot.guardians[0] ??
+      null,
+    [snapshot.guardians, filteredGuardians, selectedGuardianId],
   );
+
+  const activeIdx = useMemo(
+    () => (activeGuardian ? filteredGuardians.findIndex((g) => g.id === activeGuardian.id) : -1),
+    [filteredGuardians, activeGuardian],
+  );
+  const prevGuardian = activeIdx > 0 ? filteredGuardians[activeIdx - 1] : null;
+  const nextGuardian =
+    activeIdx >= 0 && activeIdx < filteredGuardians.length - 1
+      ? filteredGuardians[activeIdx + 1]
+      : null;
 
   const notify = (type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -129,17 +174,35 @@ export function ParentsManagementWorkspace({
   };
 
   const refreshWorkspace = async () => {
-    const res = await fetch(`${apiBase}?pageSize=100`);
+    const res = await fetch(`${apiBase}?pageSize=100`, { cache: "no-store" });
     const json = await res.json();
     if (res.ok && json?.snapshot) {
       setSnapshot(json.snapshot);
     }
   };
 
-  const switchSection = (nextSection: ParentNavSection, guardianId?: string | null) => {
-    setSection(nextSection);
-    if (guardianId !== undefined) setSelectedGuardianId(guardianId);
-    onNavigateSection?.(nextSection, guardianId ?? null);
+  const handleSelectGuardian = (guardianId: string) => {
+    setSelectedGuardianId(guardianId);
+    setMobileShowProfile(true);
+    setRowMenuId(null);
+    onNavigateSection?.("profile", guardianId);
+  };
+
+  const handleCreateGuardian = async (payload: Record<string, unknown>) => {
+    const res = await fetch(apiBase, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      throw new Error(json?.error?.message || "Failed to add guardian.");
+    }
+    await refreshWorkspace();
+    if (json.guardian?.id) {
+      setSelectedGuardianId(json.guardian.id);
+    }
+    notify("ok", "Guardian profile created.");
   };
 
   const handleUpdateGuardian = async (guardianId: string, payload: Record<string, unknown>) => {
@@ -212,7 +275,6 @@ export function ParentsManagementWorkspace({
         throw new Error(json?.error?.message || "Failed to update portal access.");
       }
       await refreshWorkspace();
-      setSelectedIds([]);
       notify("ok", `Portal access updated for ${json.updatedCount} guardian(s).`);
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Portal action failed.");
@@ -241,191 +303,162 @@ export function ParentsManagementWorkspace({
     notify("ok", `Dispatched message to ${json.sentCount} guardian(s).`);
   };
 
-  if (section === "profile" && activeGuardian) {
-    return (
-      <div className="space-y-4">
-        {toast && (
-          <div
-            className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${
-              toast.type === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
-            }`}
-          >
-            {toast.text}
-          </div>
-        )}
-        <GuardianProfileDossier
-          schoolSlug={snapshot.schoolSlug}
-          guardian={activeGuardian}
-          communications={snapshot.communications.filter((c) => c.guardianId === activeGuardian.id)}
-          availableStudents={snapshot.students}
-          permissions={{
-            canWrite: permissions.canWrite,
-            canLink: permissions.canLink,
-            canPortal: permissions.canPortal,
-            canCommunicate: permissions.canCommunicate,
-          }}
-          onBack={() => switchSection("directory", null)}
-          onUpdateGuardian={handleUpdateGuardian}
-          onLinkWard={handleLinkWard}
-          onUnlinkWard={handleUnlinkWard}
-          onPortalAction={(gId, action) => handlePortalAction([gId], action)}
-          onSendMessage={handleSendCommunication}
-        />
-      </div>
-    );
-  }
+  const handleExportCsv = () => {
+    const params = new URLSearchParams();
+    if (filters.portalStatus && filters.portalStatus !== "ALL") {
+      params.set("portalStatus", filters.portalStatus);
+    }
+    if (filters.grade && filters.grade !== "ALL") params.set("grade", filters.grade);
+    if (filters.search) params.set("search", filters.search);
+    window.open(`/api/school/parents/export?${params.toString()}`, "_blank", "noopener,noreferrer");
+  };
+
+  const guardianComms = useMemo(
+    () =>
+      activeGuardian
+        ? snapshot.communications.filter((c) => c.guardianId === activeGuardian.id)
+        : [],
+    [snapshot.communications, activeGuardian],
+  );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]"
+      >
+        <Link
+          href={schoolSlug ? `/${schoolSlug}` : "#"}
+          className="hover:text-[#7A38E5] dark:hover:text-[#A78BFA]"
+        >
+          Home
+        </Link>
+        <span>&gt;</span>
+        <Link
+          href={schoolSlug ? `/${schoolSlug}/students/list` : "#"}
+          className="hover:text-[#7A38E5] dark:hover:text-[#A78BFA]"
+        >
+          Students
+        </Link>
+        <span>&gt;</span>
+        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">All Parents</span>
+      </nav>
+
+      {/* Top Header Banner */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white shadow-sm">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                All Parents &amp; Guardians
+              </h1>
+              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                Manage parent profiles, linked children, portal accounts, and school communications.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {permissions.canWrite && (
+              <button
+                type="button"
+                onClick={() => setAddOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95 cursor-pointer"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Add Guardian</span>
+              </button>
+            )}
+            {permissions.canExport && (
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#7A38E5]" />
+                <span>Export CSV</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
       {toast && (
         <div
-          className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${
+          role="status"
+          className={`flex items-center justify-between rounded-2xl border px-4 py-2.5 text-xs font-bold ${
             toast.type === "ok"
               ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300"
               : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
           }`}
         >
-          {toast.text}
+          <span>{toast.text}</span>
+          <button type="button" onClick={() => setToast(null)} className="underline cursor-pointer">
+            Dismiss
+          </button>
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-            Home &gt; Parents &amp; Guardians &gt;{" "}
-            <span className="text-[#7A38E5] dark:text-[#C4B5FD]">
-              {section === "directory"
-                ? "Guardian Directory"
-                : section === "portal"
-                  ? "Portal & Consents"
-                  : "Communications"}
-            </span>
-          </p>
-          <h1 className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-            Parents &amp; Guardians
-          </h1>
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-            Manage family contacts, sibling households, pickup authorization, and Parent Portal access.
-          </p>
-        </div>
-      </div>
-
-      {/* Horizontal Navigation Pills */}
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { id: "directory", label: "Guardian Directory", icon: Users },
-            { id: "portal", label: "Portal Access & Consents", icon: ShieldCheck },
-            { id: "communications", label: `Communications (${snapshot.communications.length})`, icon: MessageSquare },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = section === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => switchSection(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-[14px] px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
-                active
-                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-md"
-                  : "border border-[#E2E8F0] bg-white/90 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* TAB 1: DIRECTORY & OVERVIEW */}
-      {section === "directory" && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-            <StudentKpiCard
-              label="Total Guardians"
-              value={analytics.kpis.totalGuardians}
-              icon={<Users className="h-5 w-5" />}
-              tone="violet"
-              subtitle={`${analytics.kpis.activeGuardians} active records`}
-            />
-            <StudentKpiCard
-              label="Linked Households"
-              value={analytics.kpis.linkedHouseholds}
-              icon={<Home className="h-5 w-5" />}
-              tone="sky"
-              subtitle={`${analytics.kpis.multiChildFamilies} multi-child families`}
-            />
-            <StudentKpiCard
-              label="Portal Activated"
-              value={`${analytics.kpis.portalActivationPct}%`}
-              icon={<BadgeCheck className="h-5 w-5" />}
-              tone="emerald"
-              subtitle={`${analytics.kpis.portalActivated} of ${analytics.kpis.totalGuardians} guardians`}
-            />
-            <StudentKpiCard
-              label="Pickup & Custody"
-              value={analytics.kpis.pickupAuthorizedCount}
-              icon={<ShieldAlert className="h-5 w-5" />}
-              tone="amber"
-              subtitle={`${analytics.kpis.restrictedContactsCount} restricted alert(s)`}
-            />
+      {/* Main Split-Pane All Parents + 360° Guardian Profile */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        {/* LEFT PANE */}
+        <div
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 space-y-3.5 ${
+            mobileShowProfile ? "hidden xl:block" : "block"
+          }`}
+        >
+          {/* 4-Pill Directory Tabs */}
+          <div className="grid grid-cols-4 gap-1 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-1 dark:border-[#232746] dark:bg-[#10122A]">
+            {(
+              [
+                { id: "all", label: "All Parents" },
+                { id: "wards", label: "By Class" },
+                { id: "portal", label: "Portal Access" },
+                { id: "status", label: "Status" },
+              ] as const
+            ).map((tab) => {
+              const active = directoryTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setDirectoryTab(tab.id);
+                    if (tab.id === "all") {
+                      setFilters((prev) => ({
+                        ...prev,
+                        grade: "ALL",
+                        portalStatus: "ALL",
+                        status: "ALL",
+                        page: 1,
+                      }));
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer truncate ${
+                    active
+                      ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                      : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9EA4C8] dark:hover:text-[#F3F5FF]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <StudentDonutChart
-              title="Guardian Relation Distribution"
-              centerTotal={analytics.kpis.totalGuardians}
-              centerLabel="Guardians"
-              slices={analytics.relationSlices}
-            />
-            <StudentDonutChart
-              title="Parent Portal Onboarding"
-              centerTotal={analytics.kpis.portalActivated}
-              centerLabel="Activated"
-              slices={analytics.portalSlices}
-            />
-          </div>
-
-          {/* Filter Strip */}
-          <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
-                <input
-                  type="search"
-                  value={filters.search ?? ""}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
-                  }
-                  placeholder="Search guardian, phone, email, or ward..."
-                  className={`${CONTROL_INPUT} w-full pl-8`}
-                />
-              </div>
-
+          {/* Filter Dropdowns */}
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Child Class
+              </label>
               <select
-                aria-label="Filter by relation"
-                value={filters.relation ?? "ALL"}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, relation: e.target.value, page: 1 }))
-                }
-                className={CONTROL_INPUT}
-              >
-                <option value="ALL">All Relations</option>
-                <option value="Father">Father</option>
-                <option value="Mother">Mother</option>
-                <option value="Guardian">Guardian</option>
-                <option value="Parent">Parent</option>
-                <option value="Grandparent">Grandparent</option>
-              </select>
-
-              <select
-                aria-label="Filter by grade"
-                value={filters.grade ?? "ALL"}
+                aria-label="Filter by Class"
+                value={filters.grade || "ALL"}
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, grade: e.target.value, page: 1 }))
                 }
@@ -438,10 +471,32 @@ export function ParentsManagementWorkspace({
                   </option>
                 ))}
               </select>
-
+            </div>
+            <div>
+              <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Relation
+              </label>
               <select
-                aria-label="Filter by portal status"
-                value={filters.portalStatus ?? "ALL"}
+                aria-label="Filter by Relation"
+                value={filters.relation || "ALL"}
+                onChange={(e) =>
+                  setFilters((prev) => ({ ...prev, relation: e.target.value, page: 1 }))
+                }
+                className={CONTROL_INPUT}
+              >
+                <option value="ALL">All</option>
+                <option value="Father">Father</option>
+                <option value="Mother">Mother</option>
+                <option value="Guardian">Guardian</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Portal Account
+              </label>
+              <select
+                aria-label="Filter by Portal Status"
+                value={filters.portalStatus || "ALL"}
                 onChange={(e) =>
                   setFilters((prev) => ({
                     ...prev,
@@ -451,486 +506,759 @@ export function ParentsManagementWorkspace({
                 }
                 className={CONTROL_INPUT}
               >
-                <option value="ALL">All Portal Statuses</option>
-                <option value="ACTIVE">Portal Active</option>
+                <option value="ALL">All</option>
+                <option value="ACTIVE">Active</option>
                 <option value="INVITED">Invited</option>
                 <option value="NOT_INVITED">Not Invited</option>
                 <option value="SUSPENDED">Suspended</option>
               </select>
-
-              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] cursor-pointer dark:text-[#94A3B8]">
-                <input
-                  type="checkbox"
-                  checked={Boolean(filters.multiChildOnly)}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      multiChildOnly: e.target.checked,
-                      page: 1,
-                    }))
-                  }
-                  className="rounded accent-[#7A38E5]"
-                />
-                <span>Multi-Child Siblings</span>
-              </label>
-            </div>
-
-            {selectedIds.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3.5 py-2 dark:border-[#2C285A] dark:bg-[#191638]">
-                <span className="text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                  {selectedIds.length} guardian(s) selected
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {permissions.canPortal && (
-                    <button
-                      type="button"
-                      onClick={() => handlePortalAction(selectedIds, "INVITE")}
-                      className="rounded-lg bg-[#7A38E5] px-3 py-1 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      Send Portal Invites
-                    </button>
-                  )}
-                  {permissions.canCommunicate && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCommTargets(snapshot.guardians.filter((g) => selectedIds.includes(g.id)))
-                      }
-                      className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1 text-[11px] font-bold text-[#1E293B] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-                    >
-                      Message Selected
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Table */}
-            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
-                  <tr>
-                    <th className="px-3 py-2.5 w-8">
-                      <input
-                        type="checkbox"
-                        aria-label="Select all visible guardians"
-                        checked={
-                          pagedGuardians.length > 0 &&
-                          pagedGuardians.every((g) => selectedIds.includes(g.id))
-                        }
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedIds(pagedGuardians.map((g) => g.id));
-                          } else {
-                            setSelectedIds([]);
-                          }
-                        }}
-                        className="rounded accent-[#7A38E5]"
-                      />
-                    </th>
-                    <th className="px-3 py-2.5">Guardian</th>
-                    <th className="px-3 py-2.5">Contact</th>
-                    <th className="px-3 py-2.5">Linked Wards (Siblings)</th>
-                    <th className="px-3 py-2.5">Governance</th>
-                    <th className="px-3 py-2.5">Portal</th>
-                    <th className="px-3 py-2.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                  {pagedGuardians.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
-                        No guardians match the selected filters.
-                      </td>
-                    </tr>
-                  ) : (
-                    pagedGuardians.map((g) => {
-                      const activeWards = g.wards.filter((w) => w.isActive);
-                      const hasRestricted = activeWards.some((w) => w.restrictedContact);
-                      const canPickupAny = activeWards.some((w) => w.canPickup && !w.restrictedContact);
-                      const isFeePayerAny = activeWards.some((w) => w.isFeePayer);
-                      return (
-                        <tr
-                          key={g.id}
-                          className="hover:bg-[#F6F2FF]/70 dark:hover:bg-[#162036]/60 transition"
-                        >
-                          <td className="px-3 py-2.5">
-                            <input
-                              type="checkbox"
-                              aria-label={`Select ${g.fullName}`}
-                              checked={selectedIds.includes(g.id)}
-                              onChange={(e) => {
-                                setSelectedIds((prev) =>
-                                  e.target.checked
-                                    ? [...prev, g.id]
-                                    : prev.filter((id) => id !== g.id),
-                                );
-                              }}
-                              className="rounded accent-[#7A38E5]"
-                            />
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <button
-                              type="button"
-                              onClick={() => switchSection("profile", g.id)}
-                              className="text-left font-black text-[#0F172A] hover:text-[#7A38E5] cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
-                            >
-                              {g.fullName}
-                            </button>
-                            {g.occupation && (
-                              <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                                {g.occupation}
-                              </p>
-                            )}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <p className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
-                              {g.phone}
-                            </p>
-                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                              {g.email || "—"}
-                            </p>
-                          </td>
-                          <td className="px-3 py-2.5">
-                            {activeWards.length === 0 ? (
-                              <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                                Unlinked
-                              </span>
-                            ) : (
-                              <div className="flex flex-wrap gap-1">
-                                {activeWards.map((w) => (
-                                  <Link
-                                    key={w.linkId}
-                                    href={`/${encodeURIComponent(snapshot.schoolSlug)}/students/profile/${encodeURIComponent(w.studentId)}`}
-                                    className="inline-flex items-center gap-1 rounded-full border border-[#E4D8FD] bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] hover:bg-[#F6F2FF] dark:border-[#342B63] dark:bg-[#1D183D] dark:text-[#D8C8FE]"
-                                  >
-                                    <span>{w.studentName}</span>
-                                    <span className="opacity-75">({w.currentGrade})</span>
-                                  </Link>
-                                ))}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <div className="flex flex-wrap gap-1 text-[10px] font-bold">
-                              {hasRestricted ? (
-                                <span className="rounded-full bg-rose-50 px-2 py-0.5 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                                  Custody Alert
-                                </span>
-                              ) : canPickupAny ? (
-                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                  Pickup OK
-                                </span>
-                              ) : null}
-                              {isFeePayerAny && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                                  Fee Payer
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                                g.portalStatus === "ACTIVE"
-                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                  : g.portalStatus === "INVITED"
-                                    ? "bg-violet-50 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
-                                    : g.portalStatus === "SUSPENDED"
-                                      ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                      : "bg-slate-100 text-slate-600 dark:bg-[#162036] dark:text-[#94A3B8]"
-                              }`}
-                            >
-                              {g.portalStatus.replace("_", " ")}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-right">
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => switchSection("profile", g.id)}
-                                className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                                title="View Guardian 360°"
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                              </button>
-                              {permissions.canWrite && mode === "school" && (
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingGuardian(g)}
-                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                                  title="Edit Guardian"
-                                >
-                                  <Edit3 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                              {permissions.canLink && mode === "school" && (
-                                <button
-                                  type="button"
-                                  onClick={() => setLinkingGuardian(g)}
-                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                                  title="Link Ward"
-                                >
-                                  <Link2 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                              {permissions.canCommunicate && mode === "school" && (
-                                <button
-                                  type="button"
-                                  onClick={() => setCommTargets([g])}
-                                  className="rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#475569] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                                  title="Send Message"
-                                >
-                                  <MessageSquare className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <span>
-                Showing {pagedGuardians.length} of {filteredGuardians.length} guardians
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setFilters((p) => ({ ...p, page: safePage - 1 }))}
-                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222]"
-                >
-                  Prev
-                </button>
-                <span className="px-2 font-bold">
-                  {safePage} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setFilters((p) => ({ ...p, page: safePage + 1 }))}
-                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 font-bold disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222]"
-                >
-                  Next
-                </button>
-              </div>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* TAB 2: PORTAL ACCESS & CONSENTS */}
-      {section === "portal" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
-          {mode === "school" && (
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-              {[
-                {
-                  title: "Parent Portal",
-                  description: "Families can follow linked children, attendance, results, fees, events, and school messages.",
-                  href: "parent",
-                  label: "Open Parent Portal",
-                  icon: Users,
-                },
-                {
-                  title: "Student Portal",
-                  description: "Students can view their own profile, timetable, attendance, assignments, and published results.",
-                  href: "student",
-                  label: "Open Student Portal",
-                  icon: GraduationCap,
-                },
-              ].map((portal) => {
-                const Icon = portal.icon;
-                const schoolSlug = typeof window === "undefined" ? "" : decodeURIComponent(window.location.pathname.split("/")[1] || "");
-                return (
-                  <article key={portal.title} className="flex flex-col justify-between gap-4 rounded-2xl border border-violet-200 bg-gradient-to-br from-white via-violet-50 to-indigo-50 p-4 dark:border-violet-900/70 dark:from-slate-950 dark:via-violet-950/40 dark:to-indigo-950/30">
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white dark:bg-violet-500"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-                      <div>
-                        <h3 className="text-base font-black text-slate-950 dark:text-white">{portal.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">{portal.description}</p>
-                      </div>
-                    </div>
-                    <Link href={`/${encodeURIComponent(schoolSlug)}/${portal.href}`} className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl bg-violet-700 px-4 py-2 text-xs font-bold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:bg-violet-500 dark:hover:bg-violet-400 dark:focus-visible:outline-violet-300">
-                      {portal.label}<Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </article>
-                );
-              })}
+          {/* Search + Filter Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#76799C]" />
+              <input
+                type="search"
+                value={filters.search || ""}
+                onChange={(e) =>
+                  setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
+                }
+                placeholder="Search by parent name / phone / email / child"
+                className={`${CONTROL_INPUT} pl-8`}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters((v) => !v)}
+              aria-label="Toggle extra filters"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#7A38E5] cursor-pointer dark:border-[#313761] dark:bg-[#10122A] dark:text-[#9EA4C8]"
+            >
+              <Filter className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {(showAdvancedFilters || directoryTab === "status") && (
+            <div className="rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-2.5 dark:border-[#232746] dark:bg-[#10122A]">
+              <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Record Status
+              </label>
+              <select
+                aria-label="Filter by Record Status"
+                value={filters.status || "ALL"}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    status: e.target.value as ParentFilterParams["status"],
+                    page: 1,
+                  }))
+                }
+                className={CONTROL_INPUT}
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                Parent Portal Onboarding &amp; Channel Consents
-              </h2>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                Provision school-scoped Parent Portal accounts and audit SMS/WhatsApp/Media consents.
-              </p>
-            </div>
-            {permissions.canPortal && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={busyAction}
-                  onClick={() =>
-                    handlePortalAction(
-                      snapshot.guardians
-                        .filter((g) => g.portalStatus === "NOT_INVITED")
-                        .slice(0, 50)
-                        .map((g) => g.id),
-                      "INVITE",
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] cursor-pointer disabled:opacity-60"
-                >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  <span>Invite All Uninvited Guardians</span>
-                </button>
-              </div>
-            )}
+
+          {/* Count Header */}
+          <div className="flex items-center justify-between pt-0.5">
+            <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+              Parents ({filteredGuardians.length})
+            </h2>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B]">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F6F2FF] text-[10px] font-extrabold uppercase text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
+          {/* Compact Table */}
+          <div className="overflow-x-auto rounded-xl border border-[#DFE3F5] dark:border-[#232746]">
+            <table className="w-full text-left text-[11.5px]">
+              <thead className="bg-[#F5F7FD] text-[10.5px] font-extrabold text-[#4D5072] dark:bg-[#10122A] dark:text-[#9EA4C8]">
                 <tr>
-                  <th className="px-3 py-2.5">Guardian</th>
-                  <th className="px-3 py-2.5">Portal Status</th>
-                  <th className="px-3 py-2.5">Channels Enabled</th>
-                  <th className="px-3 py-2.5">Media Consent</th>
-                  <th className="px-3 py-2.5 text-right">Portal Actions</th>
+                  <th className="px-2.5 py-2">#</th>
+                  <th className="px-2.5 py-2">Parent Name</th>
+                  <th className="px-2.5 py-2">Phone</th>
+                  <th className="px-2.5 py-2">Wards</th>
+                  <th className="px-2.5 py-2">Portal</th>
+                  <th className="px-2 py-2 text-right"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                {snapshot.guardians.map((g) => (
-                  <tr key={g.id}>
-                    <td className="px-3 py-2.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                      {g.fullName}
-                      <p className="text-[10px] font-normal text-[#64748B] dark:text-[#94A3B8]">
-                        {g.phone}
-                      </p>
-                    </td>
-                    <td className="px-3 py-2.5 font-bold">{g.portalStatus.replace("_", " ")}</td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex flex-wrap gap-1 text-[10px] font-bold">
-                        {g.communicationPrefs.sms && (
-                          <span className="rounded bg-[#F6F2FF] px-1.5 py-0.5 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                            SMS
-                          </span>
-                        )}
-                        {g.communicationPrefs.email && (
-                          <span className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                            Email
-                          </span>
-                        )}
-                        {g.communicationPrefs.whatsapp && (
-                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                            WhatsApp
-                          </span>
-                        )}
-                        {g.communicationPrefs.inApp && (
-                          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                            App
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {g.communicationPrefs.mediaConsent ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 font-bold dark:text-emerald-300">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Granted
-                        </span>
-                      ) : (
-                        <span className="text-[#64748B] dark:text-[#94A3B8]">Opted Out</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      {permissions.canPortal && (
-                        <div className="inline-flex gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handlePortalAction([g.id], "INVITE")}
-                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
-                          >
-                            Invite
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handlePortalAction([g.id], "ACTIVATE")}
-                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
-                          >
-                            Activate
-                          </button>
-                        </div>
-                      )}
+              <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
+                {pagedGuardians.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#7C83AA]"
+                    >
+                      No parents or guardians match your filters.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  pagedGuardians.map((g, idx) => {
+                    const isSelected = activeGuardian?.id === g.id;
+                    const rowNum = (safePage - 1) * pageSize + idx + 1;
+                    return (
+                      <tr
+                        key={g.id}
+                        onClick={() => handleSelectGuardian(g.id)}
+                        className={`cursor-pointer transition ${
+                          isSelected
+                            ? "bg-[#F0EBFE] dark:bg-[#1D183D]"
+                            : "hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]"
+                        }`}
+                      >
+                        <td className="px-2.5 py-2.5 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                          {rowNum}
+                        </td>
+                        <td className="px-2.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          <span className="line-clamp-1">{g.fullName}</span>
+                        </td>
+                        <td className="px-2.5 py-2.5 font-mono text-[11px] font-semibold text-[#1B1D45] dark:text-[#DCE1F9]">
+                          {g.phone}
+                        </td>
+                        <td className="px-2.5 py-2.5 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                          {g.wards.length}
+                        </td>
+                        <td className="px-2.5 py-2.5">
+                          <span
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${portalBadgeClasses(g.portalStatus)}`}
+                          >
+                            {portalLabel(g.portalStatus)}
+                          </span>
+                        </td>
+                        <td
+                          className="relative px-2 py-2.5 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            aria-label={`Actions for ${g.fullName}`}
+                            onClick={() => setRowMenuId((prev) => (prev === g.id ? null : g.id))}
+                            className="rounded-lg p-1 text-[#4D5072] hover:bg-white cursor-pointer dark:text-[#9EA4C8] dark:hover:bg-[#141731]"
+                          >
+                            <MoreHorizontal className="h-3.5 w-3.5" />
+                          </button>
+                          {rowMenuId === g.id && (
+                            <div className="absolute right-2 top-8 z-30 w-40 rounded-xl border border-[#D6DBF0] bg-white p-1 text-left shadow-xl dark:border-[#272B4D] dark:bg-[#141731]">
+                              <button
+                                type="button"
+                                onClick={() => handleSelectGuardian(g.id)}
+                                className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                              >
+                                View 360° Profile
+                              </button>
+                              {permissions.canWrite && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingGuardian(g);
+                                    setRowMenuId(null);
+                                  }}
+                                  className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                                >
+                                  Edit Guardian
+                                </button>
+                              )}
+                              {permissions.canCommunicate && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCommTargets([g]);
+                                    setRowMenuId(null);
+                                  }}
+                                  className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                                >
+                                  Send Message
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
-        </div>
-      )}
 
-      {/* TAB 4: COMMUNICATIONS */}
-      {section === "communications" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                Guardian Communication Center
-              </h2>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                Broadcast notices or follow up with guardians across SMS, Email, WhatsApp, and Portal App.
-              </p>
+          {/* Pagination Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+            <div className="flex items-center gap-1.5">
+              <span>Rows per page:</span>
+              <select
+                aria-label="Rows per page"
+                value={pageSize}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    pageSize: Number(e.target.value),
+                    page: 1,
+                  }))
+                }
+                className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold text-[#1B1D45] dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+              >
+                {[10, 25, 50].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </div>
-            {permissions.canCommunicate && mode === "school" && snapshot.guardians.length > 0 && (
+            <span>
+              {filteredGuardians.length === 0
+                ? "0 of 0"
+                : `${(safePage - 1) * pageSize + 1} - ${Math.min(
+                    safePage * pageSize,
+                    filteredGuardians.length,
+                  )} of ${filteredGuardians.length}`}
+            </span>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setCommTargets(snapshot.guardians.slice(0, 50))}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] cursor-pointer"
+                disabled={safePage <= 1}
+                onClick={() => setFilters((prev) => ({ ...prev, page: Math.max(1, safePage - 1) }))}
+                aria-label="Previous page"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer disabled:cursor-not-allowed dark:border-[#272B4D]"
               >
-                <Send className="h-3.5 w-3.5" />
-                <span>Broadcast to Active Guardians</span>
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-            )}
+              <span className="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-2 text-xs font-black text-white">
+                {safePage}
+              </span>
+              <span className="px-1 text-[11px]">/ {totalPages}</span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() =>
+                  setFilters((prev) => ({ ...prev, page: Math.min(totalPages, safePage + 1) }))
+                }
+                aria-label="Next page"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer disabled:cursor-not-allowed dark:border-[#272B4D]"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
+        </div>
 
-          {snapshot.communications.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
-              No guardian communications logged yet.
+        {/* RIGHT PANE: Guardian 360° Profile */}
+        <div
+          className={`xl:col-span-7 space-y-4 ${
+            mobileShowProfile || activeGuardian ? "block" : "hidden xl:block"
+          }`}
+        >
+          {!activeGuardian ? (
+            <div className={`${STUDENT_CARD_SURFACE} p-8 text-center space-y-2`}>
+              <Users className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#A78BFA]" />
+              <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                Select a Parent / Guardian
+              </h3>
+              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                Click any parent row on the left to inspect their 360° profile, linked children, and portal account.
+              </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {snapshot.communications.map((c) => (
-                <div
-                  key={c.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F6F2FF]/70 p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                      To: {c.recipientName} · [{c.channel}] {c.subject || "Notice"}
-                    </span>
-                    <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                      {new Date(c.createdAt).toLocaleString()} · {c.status}
-                    </span>
+            <>
+              {/* Guardian Profile Header Card */}
+              <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setMobileShowProfile(false)}
+                      aria-label="Back to parents list"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </button>
+                    <h2 className="text-sm sm:text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      Parent &amp; Guardian Profile (360° View)
+                    </h2>
                   </div>
-                  <p className="mt-1 text-[#475569] dark:text-[#94A3B8]">{c.body}</p>
+
+                  <div className="flex items-center gap-1.5">
+                    {permissions.canWrite && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingGuardian(activeGuardian)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    <div className="flex items-center rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] p-0.5 dark:border-[#272B4D] dark:bg-[#10122A]">
+                      <button
+                        type="button"
+                        disabled={!prevGuardian}
+                        onClick={() => prevGuardian && handleSelectGuardian(prevGuardian.id)}
+                        aria-label="Previous parent"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1B1D45] disabled:opacity-40 hover:bg-white cursor-pointer disabled:cursor-not-allowed dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!nextGuardian}
+                        onClick={() => nextGuardian && handleSelectGuardian(nextGuardian.id)}
+                        aria-label="Next parent"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1B1D45] disabled:opacity-40 hover:bg-white cursor-pointer disabled:cursor-not-allowed dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
+
+                {/* Identity + Quick Actions */}
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-base font-black text-white shadow-sm">
+                      {activeGuardian.fullName
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((p) => p[0] || "")
+                        .join("")
+                        .toUpperCase()}
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-lg font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          {activeGuardian.fullName}
+                        </h3>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${portalBadgeClasses(activeGuardian.portalStatus)}`}
+                        >
+                          <BadgeCheck className="h-3 w-3" />
+                          <span>Portal: {portalLabel(activeGuardian.portalStatus)}</span>
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                        <span className="inline-flex items-center gap-1 font-mono">
+                          <Phone className="h-3 w-3 text-[#7A38E5]" />
+                          {activeGuardian.phone}
+                        </span>
+                        {activeGuardian.email && (
+                          <span className="inline-flex items-center gap-1">
+                            <Mail className="h-3 w-3 text-[#7A38E5]" />
+                            {activeGuardian.email}
+                          </span>
+                        )}
+                        <span>
+                          Linked Children:{" "}
+                          <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                            {activeGuardian.wards.length}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <a
+                      href={`tel:${activeGuardian.phone}`}
+                      className="inline-flex flex-col items-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FCFDFE] px-3 py-1.5 text-[10px] font-bold text-[#1B1D45] hover:border-[#7A38E5] hover:bg-[#F0EBFE] dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                    >
+                      <Phone className="h-3.5 w-3.5 text-[#7A38E5]" />
+                      <span>Call</span>
+                    </a>
+                    {permissions.canCommunicate && (
+                      <button
+                        type="button"
+                        onClick={() => setCommTargets([activeGuardian])}
+                        className="inline-flex flex-col items-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FCFDFE] px-3 py-1.5 text-[10px] font-bold text-[#1B1D45] hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        <span>Message</span>
+                      </button>
+                    )}
+                    {permissions.canLink && (
+                      <button
+                        type="button"
+                        onClick={() => setLinkingGuardian(activeGuardian)}
+                        className="inline-flex flex-col items-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FCFDFE] px-3 py-1.5 text-[10px] font-bold text-[#1B1D45] hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <Link2 className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        <span>Link Ward</span>
+                      </button>
+                    )}
+                    {permissions.canPortal && (
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() =>
+                          handlePortalAction(
+                            [activeGuardian.id],
+                            activeGuardian.portalStatus === "ACTIVE" ? "SUSPEND" : "ACTIVATE",
+                          )
+                        }
+                        className="inline-flex flex-col items-center gap-1 rounded-xl border border-[#D6DBF0] bg-[#FCFDFE] px-3 py-1.5 text-[10px] font-bold text-[#1B1D45] hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer disabled:opacity-50 dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        <span>
+                          {activeGuardian.portalStatus === "ACTIVE" ? "Suspend" : "Activate"}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Sub-navigation Tabs */}
+                <div className="flex items-center gap-1 overflow-x-auto border-t border-[#DFE3F5] pt-3 dark:border-[#232746]">
+                  {(
+                    [
+                      { key: "overview", label: "Overview" },
+                      { key: "wards", label: `Linked Children (${activeGuardian.wards.length})` },
+                      { key: "portal", label: "Portal Account & Access" },
+                      { key: "communications", label: `Messages (${guardianComms.length})` },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setProfileTab(t.key)}
+                      className={`inline-flex shrink-0 items-center rounded-xl px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                        profileTab === t.key
+                          ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-sm"
+                          : "text-[#4D5072] hover:bg-[#F0EBFE] hover:text-[#08093B] dark:text-[#9EA4C8] dark:hover:bg-[#1D183D] dark:hover:text-[#F3F5FF]"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Tab Content */}
+              {profileTab === "overview" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Contact & Identity */}
+                  <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+                    <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                      <UserCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
+                      <span>Contact &amp; Identity</span>
+                    </h4>
+                    <dl className="space-y-2 text-xs">
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Primary Phone</dt>
+                        <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {activeGuardian.phone}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Alternate Phone</dt>
+                        <dd className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {activeGuardian.alternatePhone || "—"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Email</dt>
+                        <dd className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+                          {activeGuardian.email || "—"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Occupation</dt>
+                        <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {activeGuardian.occupation || "—"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Language</dt>
+                        <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {activeGuardian.preferredLanguage || "English"}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  {/* Portal Account Status */}
+                  <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+                    <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
+                      <span>Portal Account Status</span>
+                    </h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#4D5072] dark:text-[#9EA4C8]">Account Status</span>
+                        <span
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${portalBadgeClasses(activeGuardian.portalStatus)}`}
+                        >
+                          {portalLabel(activeGuardian.portalStatus)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#4D5072] dark:text-[#9EA4C8]">User Account ID</span>
+                        <span className="font-mono text-[11px] font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {activeGuardian.userId ? `${activeGuardian.userId.slice(0, 8)}…` : "Pending"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                        Accounts are automatically provisioned on first-time student admission so parents can sign in via OTP or password reset.
+                      </p>
+                    </div>
+                    {permissions.canPortal && (
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => handlePortalAction([activeGuardian.id], "INVITE")}
+                          className="flex-1 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] py-1.5 text-[11px] font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA]"
+                        >
+                          Send Portal Invite
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => handlePortalAction([activeGuardian.id], "ACTIVATE")}
+                          className="flex-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                        >
+                          Activate
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Linked Children Summary */}
+                  <div className={`${STUDENT_CARD_SURFACE} md:col-span-2 p-4 space-y-3`}>
+                    <div className="flex items-center justify-between">
+                      <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+                        <GraduationCap className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        <span>Linked Children ({activeGuardian.wards.length})</span>
+                      </h4>
+                      {permissions.canLink && (
+                        <button
+                          type="button"
+                          onClick={() => setLinkingGuardian(activeGuardian)}
+                          className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#A78BFA]"
+                        >
+                          + Link Another Student
+                        </button>
+                      )}
+                    </div>
+
+                    {activeGuardian.wards.length === 0 ? (
+                      <p className="text-xs text-[#76799C] dark:text-[#7C83AA]">
+                        No students linked yet.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {activeGuardian.wards.map((w) => (
+                          <div
+                            key={w.linkId}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 dark:border-[#232746] dark:bg-[#10122A]"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-[#08093B] truncate dark:text-[#F3F5FF]">
+                                {w.studentName}
+                              </p>
+                              <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                                {w.currentGrade} - {w.currentSection} •{" "}
+                                <span className="font-mono">{w.admissionNumber}</span>
+                              </p>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {w.isPrimary && (
+                                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                    Primary
+                                  </span>
+                                )}
+                                {w.isFeePayer && (
+                                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                    Fee Payer
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {schoolSlug && (
+                              <Link
+                                href={`/${schoolSlug}/students/profile/${w.studentId}`}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D6DBF0] bg-white px-2.5 py-1 text-[10px] font-bold text-[#7A38E5] hover:border-[#7A38E5] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#A78BFA]"
+                              >
+                                <span>360°</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </Link>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {profileTab === "wards" && (
+                <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      Linked Children &amp; Custody Permissions
+                    </h4>
+                    {permissions.canLink && (
+                      <button
+                        type="button"
+                        onClick={() => setLinkingGuardian(activeGuardian)}
+                        className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                      >
+                        + Link Ward
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-2.5">
+                    {activeGuardian.wards.map((w) => (
+                      <div
+                        key={w.linkId}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 dark:border-[#232746] dark:bg-[#10122A]"
+                      >
+                        <div>
+                          <p className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                            {w.studentName}{" "}
+                            <span className="font-normal text-[#4D5072] dark:text-[#9EA4C8]">
+                              ({w.relation})
+                            </span>
+                          </p>
+                          <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                            {w.currentGrade} - {w.currentSection} • Adm: {w.admissionNumber}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {schoolSlug && (
+                            <Link
+                              href={`/${schoolSlug}/students/profile/${w.studentId}`}
+                              className="rounded-lg border border-[#D6DBF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#A78BFA]"
+                            >
+                              Open 360°
+                            </Link>
+                          )}
+                          {permissions.canLink && (
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={() => handleUnlinkWard(activeGuardian.id, w.studentId)}
+                              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300"
+                            >
+                              Unlink
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {profileTab === "portal" && (
+                <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+                  <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                    Parent Portal Access &amp; Credentials
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 dark:border-[#232746] dark:bg-[#10122A]">
+                      <p className="text-[#4D5072] dark:text-[#9EA4C8]">Portal Status</p>
+                      <p className="mt-1 font-black text-[#08093B] dark:text-[#F3F5FF]">
+                        {portalLabel(activeGuardian.portalStatus)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 dark:border-[#232746] dark:bg-[#10122A]">
+                      <p className="text-[#4D5072] dark:text-[#9EA4C8]">Address</p>
+                      <p className="mt-1 flex items-center gap-1 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                        <MapPin className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        {activeGuardian.address?.city || activeGuardian.address?.addressLine1 || "—"}
+                      </p>
+                    </div>
+                  </div>
+                  {permissions.canPortal && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() => handlePortalAction([activeGuardian.id], "INVITE")}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-1.5 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                      >
+                        <Send className="h-3.5 w-3.5 text-[#7A38E5]" />
+                        <span>Send Invite</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() => handlePortalAction([activeGuardian.id], "ACTIVATE")}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Activate Account</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() => handlePortalAction([activeGuardian.id], "SUSPEND")}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
+                      >
+                        <ShieldAlert className="h-3.5 w-3.5" />
+                        <span>Suspend</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {profileTab === "communications" && (
+                <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                      Communication History
+                    </h4>
+                    {permissions.canCommunicate && (
+                      <button
+                        type="button"
+                        onClick={() => setCommTargets([activeGuardian])}
+                        className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                      >
+                        + Send Message
+                      </button>
+                    )}
+                  </div>
+                  {guardianComms.length === 0 ? (
+                    <p className="text-xs text-[#76799C] dark:text-[#7C83AA]">
+                      No messages sent to this guardian yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {guardianComms.map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 text-xs dark:border-[#232746] dark:bg-[#10122A]"
+                        >
+                          <div className="flex items-center justify-between font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <span>
+                              {c.channel} {c.subject ? `· ${c.subject}` : ""}
+                            </span>
+                            <span className="text-[10px] text-[#76799C]">
+                              {new Date(c.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[#4D5072] dark:text-[#9EA4C8]">{c.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
-      )}
+      </div>
 
       {/* Modals */}
+      {addOpen && (
+        <AddEditGuardianModal
+          open={addOpen}
+          mode="create"
+          students={snapshot.students}
+          onClose={() => setAddOpen(false)}
+          onSave={handleCreateGuardian}
+        />
+      )}
+
       {editingGuardian && (
         <AddEditGuardianModal
           open={Boolean(editingGuardian)}
@@ -938,7 +1266,9 @@ export function ParentsManagementWorkspace({
           guardian={editingGuardian}
           students={snapshot.students}
           onClose={() => setEditingGuardian(null)}
-          onSave={(payload) => handleUpdateGuardian(editingGuardian.id, payload)}
+          onSave={(payload: Record<string, unknown>) =>
+            handleUpdateGuardian(editingGuardian.id, payload)
+          }
         />
       )}
 
@@ -948,7 +1278,9 @@ export function ParentsManagementWorkspace({
           guardian={linkingGuardian}
           students={snapshot.students}
           onClose={() => setLinkingGuardian(null)}
-          onSave={(payload) => handleLinkWard(linkingGuardian.id, payload)}
+          onSave={(payload: Record<string, unknown>) =>
+            handleLinkWard(linkingGuardian.id, payload)
+          }
         />
       )}
 

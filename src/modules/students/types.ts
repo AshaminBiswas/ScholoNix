@@ -129,6 +129,7 @@ export interface StudentRecord {
   id: string;
   schoolId: string;
   applicationId: string | null;
+  userId?: string | null;
   admissionNumber: string;
   studentIdNumber: string | null;
   studentName: string;

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { AcademicNavSection } from "@/modules/academics/types";
 import type { AdmissionsTab } from "@/modules/school/admissions/types";
+import type { StudentNavSection } from "@/modules/students/types";
 
 export type SchoolShellNavKey =
   | "dashboard"
@@ -59,7 +60,7 @@ export type SchoolShellSubNavKey =
   | "staff-growth"
   | "staff-profile";
 
-export type AccordionGroupId = "admissions" | "academics" | "attendance" | "exams" | "fees" | "staff" | "settings";
+export type AccordionGroupId = "admissions" | "academics" | "students" | "attendance" | "exams" | "fees" | "staff" | "settings";
 
 export interface AdmissionsSubItemConfig {
   label: string;
@@ -89,6 +90,24 @@ export const ACADEMICS_SUB_ITEMS: readonly AcademicsSubItemConfig[] = [
   { label: "Timetable", section: "timetable", subPath: "academics/timetable" },
   { label: "Academic Calendar", section: "calendar", subPath: "academics/calendar" },
   { label: "School Events", section: "events", subPath: "academics/events" },
+];
+
+export const STUDENTS_SUB_ITEMS: ReadonlyArray<{
+  label: string;
+  navKey: "students" | "parents";
+  section?: StudentNavSection;
+  subPath: string;
+  requiresPromote?: boolean;
+  requiresTransfer?: boolean;
+}> = [
+  { label: "Student Directory", navKey: "students", section: "list", subPath: "students/list" },
+  { label: "Student Profile (360°)", navKey: "students", section: "profile", subPath: "students/profile" },
+  { label: "Class-wise Students", navKey: "students", section: "list", subPath: "students/list?view=class" },
+  { label: "Section-wise Students", navKey: "students", section: "list", subPath: "students/list?view=section" },
+  { label: "Student Promotions", navKey: "students", section: "promotion", subPath: "students/promotion", requiresPromote: true },
+  { label: "Student Transfer", navKey: "students", section: "transfer", subPath: "students/transfer", requiresTransfer: true },
+  { label: "Alumni", navKey: "students", section: "alumni", subPath: "students/alumni" },
+  { label: "All Parents", navKey: "parents", subPath: "parents" },
 ];
 
 export const ACADEMICS_PEOPLE_ITEMS: ReadonlyArray<{
@@ -193,6 +212,7 @@ export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon>
   dashboard: LayoutDashboard,
   admissions: UserPlus,
   academics: GraduationCap,
+  students: Users,
   attendance: Clock,
   exams: Award,
   fees: CreditCard,

@@ -1,51 +1,31 @@
 "use client";
 
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowRightLeft,
-  ArrowUpDown,
-  Award,
-  CheckSquare,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  Edit3,
-  Eye,
+  Download,
   FileSpreadsheet,
-  GraduationCap,
+  Filter,
   IdCard,
-  Layers,
-  ShieldAlert,
-  TrendingUp,
-  UserCheck,
-  UserMinus,
+  MoreHorizontal,
+  Search,
+  Settings,
+  ShieldCheck,
   UserPlus,
   Users,
 } from "lucide-react";
 import type {
   StudentDashboardAnalytics,
   StudentFilterParams,
-  StudentListSubTab,
   StudentNavSection,
   StudentRecord,
-  StudentSortField,
   StudentWorkspaceSnapshot,
 } from "@/modules/students/types";
-import {
-  computeStudentAnalytics,
-  filterAndSortStudents,
-  normalizeGenderLabel,
-} from "@/modules/students/analytics";
-import {
-  STUDENT_CARD_SURFACE,
-  StudentDonutChart,
-  StudentEnrolmentTrendChart,
-  StudentFilterStrip,
-  StudentGradeBarChart,
-  StudentKpiCard,
-} from "@/modules/students/components/student-charts-and-cards";
+import { filterAndSortStudents } from "@/modules/students/analytics";
+import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import {
   AddEditStudentModal,
   ImportStudentsModal,
@@ -53,7 +33,6 @@ import {
 } from "@/modules/students/components/student-modals";
 import { StudentProfileDossier } from "@/modules/students/components/student-profile-dossier";
 import {
-  StudentGroupsPanel,
   StudentSettingsPanel,
   StudentTransferPanel,
 } from "@/modules/students/components/student-lifecycle-tabs";
@@ -61,33 +40,35 @@ import { StudentPromotionSuite } from "@/modules/students/components/promotions/
 import { SisPlanMicroStrip } from "@/modules/students/components/sis-plan-micro-strip";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
+type DirectoryViewTab = "all" | "class" | "section" | "status";
+
 const SECTION_META: Record<
   StudentNavSection,
   { label: string; title: string; subtitle: string }
 > = {
   dashboard: {
-    label: "Student Dashboard",
-    title: "Student Dashboard",
-    subtitle: "Get a complete overview of all students, enrolment, transfers, and key insights.",
+    label: "Student Directory",
+    title: "Student Directory",
+    subtitle: "Manage all students with class-wise view and quick access to their complete 360° profile.",
   },
   list: {
     label: "Student Directory",
     title: "Student Directory",
-    subtitle: "Browse students class-wise, open their 360° profile, and manage school records.",
+    subtitle: "Manage all students with class-wise view and quick access to their complete 360° profile.",
   },
   profile: {
-    label: "Student Profile",
-    title: "Student Profile",
-    subtitle: "Inspect personal info, guardian contacts, enrollments, fees, and lifecycle history.",
+    label: "Student Profile (360°)",
+    title: "Student Profile (360°)",
+    subtitle: "Inspect personal info, academics, attendance, fees, parent accounts, and lifecycle history.",
   },
   enrolment: {
     label: "Student Enrolment",
     title: "Student Enrolment",
-    subtitle: "Manage new admissions, grade-section seat allocation, and CSV onboarding.",
+    subtitle: "Admit new students, assign class/section seats, and provision Student & Parent portal accounts.",
   },
   promotion: {
-    label: "Student Promotion",
-    title: "Student Promotion",
+    label: "Student Promotions",
+    title: "Student Promotions",
     subtitle: "Promote, retain, or graduate cohorts into the next academic year.",
   },
   transfer: {
@@ -96,7 +77,7 @@ const SECTION_META: Record<
     subtitle: "Issue Transfer Certificates (TC) and record inbound or outbound school transfers.",
   },
   inactive: {
-    label: "Student Inactive",
+    label: "Inactive Students",
     title: "Inactive Students",
     subtitle: "Review inactive or withdrawn student records and restore active status when needed.",
   },
@@ -115,15 +96,30 @@ const SECTION_META: Record<
 function statusPillClasses(status: StudentRecord["status"]): string {
   switch (status) {
     case "ACTIVE":
-      return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300";
+      return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
     case "INACTIVE":
-      return "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
+      return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60";
     case "TRANSFERRED":
-      return "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300";
+      return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60";
     case "ALUMNI":
-      return "bg-pink-50 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300";
+      return "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/60";
     default:
-      return "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300";
+      return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60";
+  }
+}
+
+function statusLabel(status: StudentRecord["status"]): string {
+  switch (status) {
+    case "ACTIVE":
+      return "Active";
+    case "INACTIVE":
+      return "Inactive";
+    case "TRANSFERRED":
+      return "Transferred";
+    case "ALUMNI":
+      return "Alumni";
+    default:
+      return "Withdrawn";
   }
 }
 
@@ -131,13 +127,11 @@ export function StudentManagementWorkspace({
   mode,
   schoolId,
   initialSnapshot,
-  initialAnalytics,
   initialSection = "dashboard",
   initialStudentId = null,
   permissions,
   schoolSlug,
   entitlements,
-  sectionHrefBuilder,
   onSelectedStudentUrlChange,
 }: {
   mode: "school" | "platform";
@@ -162,13 +156,44 @@ export function StudentManagementWorkspace({
 }) {
   const [snapshot, setSnapshot] = useState<StudentWorkspaceSnapshot>(initialSnapshot);
   const [activeSection, setActiveSection] = useState<StudentNavSection>(initialSection);
-  const [returnSection, setReturnSection] = useState<StudentNavSection>(
-    initialSection === "profile" ? "list" : initialSection,
-  );
-  const [listSubTab, setListSubTab] = useState<StudentListSubTab>("list");
+  const [directoryTab, setDirectoryTab] = useState<DirectoryViewTab>(() => {
+    if (typeof window !== "undefined") {
+      const v = new URLSearchParams(window.location.search).get("view");
+      if (v === "class" || v === "section" || v === "status") return v;
+    }
+    return initialSection === "inactive" || initialSection === "alumni" ? "status" : "class";
+  });
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     initialStudentId || initialSnapshot.students[0]?.id || null,
   );
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [rowMenuId, setRowMenuId] = useState<string | null>(null);
+  const [mobileShowProfile, setMobileShowProfile] = useState<boolean>(
+    initialSection === "profile" && Boolean(initialStudentId),
+  );
+
+  const [filters, setFilters] = useState<StudentFilterParams>({
+    page: 1,
+    pageSize: 10,
+    sortBy: "admissionNumber",
+    sortDir: "asc",
+    academicYear: "ALL",
+    grade: "ALL",
+    section: "ALL",
+    status:
+      initialSection === "inactive"
+        ? "INACTIVE"
+        : initialSection === "alumni"
+          ? "ALUMNI"
+          : "ALL",
+  });
+
+  const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [editingStudent, setEditingStudent] = useState<StudentRecord | null>(null);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [idCardStudents, setIdCardStudents] = useState<StudentRecord[] | null>(null);
 
   useEffect(() => {
     setSnapshot(initialSnapshot);
@@ -182,25 +207,14 @@ export function StudentManagementWorkspace({
 
   useEffect(() => {
     setActiveSection(initialSection);
+    if (initialSection === "inactive") {
+      setDirectoryTab("status");
+      setFilters((prev) => ({ ...prev, status: "INACTIVE", page: 1 }));
+    } else if (initialSection === "alumni") {
+      setDirectoryTab("status");
+      setFilters((prev) => ({ ...prev, status: "ALUMNI", page: 1 }));
+    }
   }, [initialSection]);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [filters, setFilters] = useState<StudentFilterParams>({
-    page: 1,
-    pageSize: 10,
-    sortBy: "admissionDate",
-    sortDir: "desc",
-    status:
-      initialSection === "inactive"
-        ? "INACTIVE"
-        : initialSection === "alumni"
-          ? "ALUMNI"
-          : "ALL",
-  });
-  const [feedback, setFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
-  const [editingStudent, setEditingStudent] = useState<StudentRecord | null>(null);
-  const [showImportModal, setShowImportModal] = useState(false);
-  const [idCardStudents, setIdCardStudents] = useState<StudentRecord[] | null>(null);
 
   const apiBase =
     mode === "platform"
@@ -208,10 +222,9 @@ export function StudentManagementWorkspace({
       : `/api/school/students`;
 
   const reloadWorkspace = async () => {
-    const res = await fetch(
-      mode === "platform" ? apiBase : `${apiBase}/overview`,
-      { cache: "no-store" },
-    );
+    const res = await fetch(mode === "platform" ? apiBase : `${apiBase}/overview`, {
+      cache: "no-store",
+    });
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data.error || "Failed to refresh student data.");
@@ -221,1201 +234,729 @@ export function StudentManagementWorkspace({
     }
   };
 
-  const navigateSection = (section: StudentNavSection, stuId?: string | null) => {
-    if (section === "profile" && activeSection !== "profile") {
-      setReturnSection(activeSection);
-    }
-    setActiveSection(section);
-    if (stuId !== undefined) {
-      setSelectedStudentId(stuId ?? snapshot.students[0]?.id ?? null);
-    } else if (section === "profile" && !selectedStudentId && snapshot.students[0]?.id) {
-      setSelectedStudentId(snapshot.students[0].id);
-    }
-    if (section === "inactive") {
-      setFilters((f) => ({ ...f, status: "INACTIVE", page: 1 }));
-    } else if (section === "alumni") {
-      setFilters((f) => ({ ...f, status: "ALUMNI", page: 1 }));
-    } else if (section === "list" || section === "dashboard") {
-      setFilters((f) => ({ ...f, status: "ALL", page: 1 }));
-    }
-    onSelectedStudentUrlChange?.(section, stuId ?? undefined);
-  };
-
-  const updateFilters = (patch: Partial<StudentFilterParams>) => {
-    setFilters((prev) => ({ ...prev, ...patch }));
-  };
-
   const deferredSearch = useDeferredValue(filters.search);
-
   const effectiveFilters = useMemo(
     () => ({ ...filters, search: deferredSearch }),
     [filters, deferredSearch],
   );
 
-  const analytics = useMemo(() => {
-    const hasCustomFilters = Boolean(
-      effectiveFilters.academicYear ||
-        effectiveFilters.grade ||
-        effectiveFilters.section ||
-        (effectiveFilters.status && effectiveFilters.status !== "ALL") ||
-        effectiveFilters.gender ||
-        effectiveFilters.search ||
-        effectiveFilters.fromDate ||
-        effectiveFilters.groupId,
-    );
-    if (!hasCustomFilters && initialAnalytics && snapshot === initialSnapshot) {
-      return initialAnalytics;
-    }
-    return computeStudentAnalytics(snapshot.students, effectiveFilters, snapshot.grades);
-  }, [snapshot, effectiveFilters, initialAnalytics, initialSnapshot]);
-
-  const tableResult = useMemo(() => {
-    const allMatching = filterAndSortStudents(snapshot.students, effectiveFilters);
-    const pageSize = effectiveFilters.pageSize || 10;
-    const total = allMatching.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const page = Math.min(Math.max(1, effectiveFilters.page || 1), totalPages);
-    const start = (page - 1) * pageSize;
-    return {
-      allMatching,
-      items: allMatching.slice(start, start + pageSize),
-      total,
-      page,
-      pageSize,
-      totalPages,
-    };
-  }, [snapshot.students, effectiveFilters]);
-
-  const selectedProfileStudent = useMemo(
-    () => snapshot.students.find((s) => s.id === selectedStudentId) || null,
-    [snapshot.students, selectedStudentId],
+  const filteredStudents = useMemo(
+    () => filterAndSortStudents(snapshot.students, effectiveFilters),
+    [snapshot.students, effectiveFilters],
   );
 
-  const handleSort = (field: StudentSortField) => {
-    updateFilters({
-      sortBy: field,
-      sortDir:
-        filters.sortBy === field && filters.sortDir === "asc" ? "desc" : "asc",
-      page: 1,
+  const page = filters.page ?? 1;
+  const pageSize = filters.pageSize ?? 10;
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedStudents = filteredStudents.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const selectedStudent = useMemo(
+    () =>
+      snapshot.students.find((s) => s.id === selectedStudentId) ??
+      filteredStudents[0] ??
+      snapshot.students[0] ??
+      null,
+    [snapshot.students, filteredStudents, selectedStudentId],
+  );
+
+  const handleSelectStudent = (studentId: string) => {
+    setSelectedStudentId(studentId);
+    setMobileShowProfile(true);
+    setRowMenuId(null);
+    onSelectedStudentUrlChange?.(activeSection === "profile" ? "profile" : activeSection, studentId);
+  };
+
+  const handleCreateOrUpdateStudent = async (payload: Record<string, unknown>) => {
+    const isEdit = modalMode === "edit";
+    const endpoint = isEdit && editingStudent ? `${apiBase}/${editingStudent.id}` : apiBase;
+    const res = await fetch(endpoint, {
+      method: isEdit ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error?.message || data.error || "Unable to save student.");
+    }
+    await reloadWorkspace();
+    if (!isEdit && data.student?.id) {
+      setSelectedStudentId(data.student.id);
+    }
+    setFeedback({
+      kind: "ok",
+      text: isEdit
+        ? "Student profile updated successfully."
+        : "Student admitted & Student + Parent portal accounts created automatically.",
     });
   };
 
-  const handleCreateOrEdit = async (payload: Record<string, unknown>) => {
-    const isEdit = modalMode === "edit" && editingStudent;
-    const url =
-      mode === "platform"
-        ? apiBase
-        : isEdit
-          ? `${apiBase}/${encodeURIComponent(editingStudent.id)}`
-          : apiBase;
-
-    const body =
-      mode === "platform"
-        ? isEdit
-          ? { action: "UPDATE_STUDENT", studentId: editingStudent.id, ...payload }
-          : { action: "CREATE_STUDENT", ...payload }
-        : payload;
-
-    const method = isEdit ? "PATCH" : "POST";
-
-    const res = await fetch(url, {
-      method,
+  const handleTransferStudent = async (payload: Record<string, unknown>) => {
+    const res = await fetch(`${apiBase}/transfer`, {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to save student.");
+    if (!res.ok) {
+      throw new Error(data.error?.message || data.error || "Unable to process transfer.");
+    }
+    await reloadWorkspace();
+    setFeedback({ kind: "ok", text: "Student transfer recorded." });
+  };
+
+  const handleImportStudents = async (rows: Array<Record<string, unknown>>) => {
+    const res = await fetch(`${apiBase}/import`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rows }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error?.message || data.error || "Import failed.");
+    }
     await reloadWorkspace();
     setFeedback({
       kind: "ok",
-      text: isEdit ? "Student record updated." : "Student enrolled successfully.",
+      text: `Imported ${data.importedCount ?? rows.length} student(s) with portal accounts provisioned.`,
     });
-  };
-
-  const handleImport = async (rows: Array<Record<string, unknown>>) => {
-    const url = mode === "platform" ? apiBase : `${apiBase}/import`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "platform" ? { action: "IMPORT", rows } : { rows },
-      ),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Import failed.");
-    await reloadWorkspace();
-    setFeedback({
-      kind: "ok",
-      text: `Imported ${data.importedCount ?? rows.length} student record(s).`,
-    });
-  };
-
-  const handleTransfer = async (payload: {
-    studentId: string;
-    transferType: "TRANSFER_IN" | "TRANSFER_OUT";
-    transferDate: string;
-    tcNumber?: string;
-    counterpartySchool?: string;
-    reason?: string;
-    clearanceStatus?: string;
-    toGrade?: string;
-  }) => {
-    const url = mode === "platform" ? apiBase : `${apiBase}/transfer`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "platform" ? { action: "TRANSFER", ...payload } : payload,
-      ),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback({ kind: "err", text: data.error || "Transfer failed." });
-      return;
-    }
-    await reloadWorkspace();
-    setFeedback({ kind: "ok", text: "Transfer event recorded cleanly." });
-  };
-
-  const handleBulkAction = async (
-    action: "SET_STATUS" | "ASSIGN_SECTION" | "ADD_TO_GROUP",
-    extra: Record<string, unknown>,
-  ) => {
-    if (selectedRows.length === 0) return;
-    const url = mode === "platform" ? apiBase : `${apiBase}/bulk`;
-    const payload = { studentIds: selectedRows, action, ...extra };
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "platform"
-          ? { ...payload, action: "BULK", bulkAction: action }
-          : payload,
-      ),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback({ kind: "err", text: data.error || "Bulk update failed." });
-      return;
-    }
-    await reloadWorkspace();
-    setSelectedRows([]);
-    setFeedback({ kind: "ok", text: "Bulk action applied to selected students." });
-  };
-
-  const handleCreateGroup = async (payload: {
-    name: string;
-    category: string;
-    colorToken: string;
-    description?: string;
-    memberStudentIds?: string[];
-  }) => {
-    const url = mode === "platform" ? apiBase : `${apiBase}/groups`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "platform" ? { action: "CREATE_GROUP", ...payload } : payload,
-      ),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback({ kind: "err", text: data.error || "Group creation failed." });
-      return;
-    }
-    await reloadWorkspace();
-    setFeedback({ kind: "ok", text: `Student group "${payload.name}" created.` });
   };
 
   const handleSaveSettings = async (payload: Record<string, unknown>) => {
-    const url = mode === "platform" ? apiBase : `${apiBase}/settings`;
-    const res = await fetch(url, {
+    const res = await fetch(`${apiBase}/settings`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "platform" ? { action: "UPDATE_SETTINGS", ...payload } : payload,
-      ),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (!res.ok) {
-      setFeedback({ kind: "err", text: data.error || "Failed to update settings." });
-      return;
+      throw new Error(data.error?.message || data.error || "Unable to save settings.");
     }
     await reloadWorkspace();
     setFeedback({ kind: "ok", text: "Student settings saved." });
   };
 
   const handleExportCsv = () => {
-    const headers = [
-      "Admission No",
-      "Student Name",
-      "Grade",
-      "Section",
-      "Roll No",
-      "Gender",
-      "Status",
-      "Academic Year",
-      "Admission Date",
-      "Guardian Name",
-      "Guardian Phone",
-    ];
-    const rows = tableResult.allMatching.map((s) =>
-      [
-        s.admissionNumber,
-        s.studentName,
-        s.currentGrade,
-        s.currentSection,
-        s.currentRollNumber || "",
-        normalizeGenderLabel(s.gender),
-        s.status,
-        s.currentAcademicYear,
-        s.admissionDate.slice(0, 10),
-        s.guardianName,
-        s.guardianPhone,
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(","),
-    );
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${snapshot.schoolSlug || "school"}-students.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const params = new URLSearchParams();
+    if (filters.grade && filters.grade !== "ALL") params.set("grade", filters.grade);
+    if (filters.section && filters.section !== "ALL") params.set("section", filters.section);
+    if (filters.status && filters.status !== "ALL") params.set("status", filters.status);
+    if (filters.academicYear && filters.academicYear !== "ALL") {
+      params.set("academicYear", filters.academicYear);
+    }
+    if (filters.search) params.set("search", filters.search);
+    window.open(`${apiBase}/export?${params.toString()}`, "_blank", "noopener,noreferrer");
+    setExportOpen(false);
   };
 
-  const meta = SECTION_META[activeSection];
+  const meta = SECTION_META[activeSection] || SECTION_META.list;
+  const controlInputCls =
+    "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:placeholder:text-[#7C83AA]";
+
+  const isFullWidthProfileView = activeSection === "profile";
+  const isSplitDirectoryView =
+    activeSection === "dashboard" ||
+    activeSection === "list" ||
+    activeSection === "enrolment" ||
+    activeSection === "inactive" ||
+    activeSection === "alumni";
 
   return (
-    <div className="space-y-5">
-      {/* Header Row matching reference designs (hidden when full Student Profile header is shown) */}
-      {!(activeSection === "profile" && selectedProfileStudent) && (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
-              <span>Students</span>
-              <span className="mx-1.5">&gt;</span>
-              <span className="text-[#7A38E5] dark:text-[#C4B5FD]">{meta.label}</span>
-            </p>
-            <h1 className="mt-0.5 text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-              {meta.title}
-            </h1>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{meta.subtitle}</p>
+    <div className="space-y-4">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+        <Link href={schoolSlug ? `/${schoolSlug}` : "#"} className="hover:text-[#7A38E5] dark:hover:text-[#A78BFA]">
+          Home
+        </Link>
+        <span>&gt;</span>
+        <button
+          type="button"
+          onClick={() => setActiveSection("list")}
+          className="hover:text-[#7A38E5] cursor-pointer dark:hover:text-[#A78BFA]"
+        >
+          Students
+        </button>
+        <span>&gt;</span>
+        <span className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{meta.label}</span>
+      </nav>
+
+      {/* Top Header Banner matching screenshot */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white shadow-sm">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#08093B] dark:text-[#F3F5FF]">
+                {meta.title}
+              </h1>
+              <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">{meta.subtitle}</p>
+            </div>
           </div>
 
-          {mode === "platform" && activeSection !== "dashboard" && (
-            <button
-              type="button"
-              onClick={() => navigateSection("dashboard", null)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Student Dashboard</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {permissions.canCreate && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingStudent(null);
+                    setModalMode("create");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-95 cursor-pointer"
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>Admit Student</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#7A38E5]" />
+                  <span>Bulk Import</span>
+                </button>
+              </>
+            )}
+            {permissions.canManageSettings && (
+              <button
+                type="button"
+                onClick={() => setActiveSection("settings")}
+                aria-label="Student settings"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+              >
+                <Settings className="h-3.5 w-3.5 text-[#7A38E5]" />
+                <span className="hidden sm:inline">Settings</span>
+              </button>
+            )}
+          </div>
         </div>
-      )}
+      </div>
 
-      {/* Plan-Aware SIS Micro-Structure Strip */}
-      {mode === "school" && !(activeSection === "profile" && selectedProfileStudent) && (
+      {entitlements && schoolSlug && (
         <SisPlanMicroStrip
-          schoolSlug={schoolSlug || snapshot.schoolSlug}
+          schoolSlug={schoolSlug}
           activeArea="students"
           entitlements={entitlements}
           totalStudentsCount={snapshot.students.length}
-          pendingApplicantsCount={snapshot.pendingAdmittedCount}
-          onSelectLifecycleStatus={(statusKey) => {
-            setActiveSection("list");
-            setListSubTab("list");
-            setFilters((f) => ({ ...f, status: statusKey, page: 1 }));
-          }}
-          onOpenBulkImport={permissions.canCreate ? () => setShowImportModal(true) : undefined}
-          onOpenIdCards={() =>
-            setIdCardStudents(
-              selectedRows.length > 0
-                ? snapshot.students.filter((s) => selectedRows.includes(s.id))
-                : tableResult.items,
-            )
-          }
         />
-      )}
-
-      {/* Horizontal Section Tabs replacing sidebar Student dropdown */}
-      {!(activeSection === "profile" && selectedProfileStudent) && (
-        <div
-          role="tablist"
-          aria-label="Student Sections"
-          className="flex flex-wrap gap-2"
-        >
-          {(
-            [
-              { id: "dashboard", label: "Student Dashboard" },
-              { id: "list", label: "Student List" },
-              { id: "promotion", label: "Student Promotion" },
-              { id: "inactive", label: "Student Inactive" },
-              { id: "alumni", label: "Alumni" },
-              { id: "settings", label: "Student Settings" },
-            ] as Array<{ id: StudentNavSection; label: string }>
-          ).map((tab) => {
-            const effectiveSection =
-              activeSection === "enrolment" || activeSection === "profile"
-                ? "list"
-                : activeSection;
-            const isTabActive = effectiveSection === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isTabActive}
-                onClick={() => navigateSection(tab.id, null)}
-                className={`inline-flex items-center rounded-[14px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
-                  isTabActive
-                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-md"
-                    : "border border-[#E2E8F0] bg-white/90 text-[#475569] hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
       )}
 
       {feedback && (
         <div
           role="status"
-          className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold ${
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs font-bold ${
             feedback.kind === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
-              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
           }`}
         >
-          <span>{feedback.text}</span>
+          <span className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            {feedback.text}
+          </span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="underline cursor-pointer"
+            className="text-[11px] underline cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Multi-Filter Strip for analytics & listing */}
-      {(activeSection === "dashboard" ||
-        activeSection === "list" ||
-        activeSection === "enrolment" ||
-        activeSection === "inactive" ||
-        activeSection === "alumni") && (
-        <StudentFilterStrip
-          filters={filters}
-          onChange={updateFilters}
-          academicYears={snapshot.academicYears}
-          grades={snapshot.grades}
-          sections={snapshot.sections}
-        />
-      )}
-
-      {/* KPI Row (5 cards matching references) */}
-      {(activeSection === "dashboard" ||
-        activeSection === "list" ||
-        activeSection === "enrolment") && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <StudentKpiCard
-            label="Total Students"
-            value={analytics.kpis.totalStudents}
-            deltaPct={analytics.kpis.totalGrowthPct}
-            icon={<Users className="h-5 w-5" />}
-            tone="violet"
-          />
-          <StudentKpiCard
-            label="Active Students"
-            value={analytics.kpis.activeStudents}
-            deltaPct={analytics.kpis.activeGrowthPct}
-            icon={<GraduationCap className="h-5 w-5" />}
-            tone="sky"
-          />
-          {activeSection === "list" ? (
-            <StudentKpiCard
-              label="Inactive Students"
-              value={analytics.kpis.inactiveStudents}
-              deltaPct={analytics.kpis.inactiveGrowthPct}
-              icon={<UserMinus className="h-5 w-5" />}
-              tone="amber"
-            />
-          ) : (
-            <StudentKpiCard
-              label="New Enrolments"
-              value={analytics.kpis.newEnrolments}
-              deltaPct={analytics.kpis.newEnrolmentsGrowthPct}
-              icon={<UserPlus className="h-5 w-5" />}
-              tone="emerald"
-            />
-          )}
-          <StudentKpiCard
-            label={activeSection === "list" ? "New Enrolments" : "Transferred"}
-            value={
-              activeSection === "list"
-                ? analytics.kpis.newEnrolments
-                : analytics.kpis.transferredCount
-            }
-            deltaPct={
-              activeSection === "list"
-                ? analytics.kpis.newEnrolmentsGrowthPct
-                : analytics.kpis.transferredGrowthPct
-            }
-            icon={
-              activeSection === "list" ? (
-                <UserPlus className="h-5 w-5" />
-              ) : (
-                <ArrowRightLeft className="h-5 w-5" />
-              )
-            }
-            tone="emerald"
-          />
-          <StudentKpiCard
-            label={activeSection === "list" ? "Transferred" : "Alumni"}
-            value={
-              activeSection === "list"
-                ? analytics.kpis.transferredCount
-                : analytics.kpis.alumniCount
-            }
-            deltaPct={
-              activeSection === "list"
-                ? analytics.kpis.transferredGrowthPct
-                : analytics.kpis.alumniGrowthPct
-            }
-            icon={
-              activeSection === "list" ? (
-                <ArrowRightLeft className="h-5 w-5" />
-              ) : (
-                <Award className="h-5 w-5" />
-              )
-            }
-            tone="pink"
-          />
-        </div>
-      )}
-
-      {/* DASHBOARD CHARTS (Reference 1) */}
-      {activeSection === "dashboard" && (
-        <>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <StudentEnrolmentTrendChart points={analytics.enrolmentTrend} />
-            </div>
-            <StudentDonutChart
-              title="Students by Status"
-              centerTotal={analytics.kpis.totalStudents}
-              slices={analytics.statusSlices}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <StudentGradeBarChart
-                title="Students by Grade"
-                bars={analytics.gradeBars}
-                onViewDetails={() => navigateSection("list")}
-              />
-            </div>
-            <StudentDonutChart
-              title="Gender Distribution"
-              centerTotal={analytics.kpis.totalStudents}
-              slices={analytics.genderSlices}
-            />
-          </div>
-        </>
-      )}
-
-      {/* STUDENT LIST SUB-TABS & 2-UP CHARTS (Reference 2) */}
-      {activeSection === "list" && (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                ["list", "Student List", <Users key="l" className="h-3.5 w-3.5" />],
-                ["bulk", "Bulk Actions", <CheckSquare key="b" className="h-3.5 w-3.5" />],
-                ["groups", "Student Groups", <Layers key="g" className="h-3.5 w-3.5" />],
-                ["cards", "ID Cards", <IdCard key="c" className="h-3.5 w-3.5" />],
-                ["export", "Export & Reports", <FileSpreadsheet key="e" className="h-3.5 w-3.5" />],
-              ] as Array<[StudentListSubTab, string, React.ReactNode]>
-            ).map(([key, label, icon]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (key === "cards") {
-                    setIdCardStudents(
-                      selectedRows.length > 0
-                        ? snapshot.students.filter((s) => selectedRows.includes(s.id))
-                        : tableResult.items,
-                    );
-                    return;
-                  }
-                  if (key === "export") {
-                    handleExportCsv();
-                    return;
-                  }
-                  setListSubTab(key);
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  listSubTab === key
-                    ? "border-[#7A38E5] bg-[#F6F2FF] text-[#4666E5] dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
-                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#94A3B8]"
-                }`}
-              >
-                {icon}
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          {listSubTab === "bulk" && permissions.canEdit && (
-            <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-wrap items-center justify-between gap-3`}>
-              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {selectedRows.length} student(s) selected in the table below.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={selectedRows.length === 0}
-                  onClick={() => handleBulkAction("SET_STATUS", { status: "ACTIVE" })}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
-                >
-                  Mark Active
-                </button>
-                <button
-                  type="button"
-                  disabled={selectedRows.length === 0}
-                  onClick={() =>
-                    handleBulkAction("SET_STATUS", {
-                      status: "INACTIVE",
-                      reason: "Marked inactive via Bulk Actions",
-                    })
-                  }
-                  className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
-                >
-                  Mark Inactive
-                </button>
-                <button
-                  type="button"
-                  disabled={selectedRows.length === 0}
-                  onClick={() =>
-                    handleBulkAction("SET_STATUS", {
-                      status: "WITHDRAWN",
-                      reason: "Marked withdrawn via Bulk Actions",
-                    })
-                  }
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
-                >
-                  Mark Withdrawn
-                </button>
-                {snapshot.sections.slice(0, 3).map((sec) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    disabled={selectedRows.length === 0}
-                    onClick={() => handleBulkAction("ASSIGN_SECTION", { section: sec })}
-                    className="rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs font-bold text-[#0F172A] disabled:opacity-40 cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
-                  >
-                    Move to Sec {sec}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {listSubTab === "groups" ? (
-            <StudentGroupsPanel
-              groups={snapshot.groups}
-              students={snapshot.students}
-              canEdit={permissions.canEdit}
-              onCreateGroup={handleCreateGroup}
-              onAssignGroupToStudents={async (groupId, studentIds) => {
-                const url = mode === "platform" ? apiBase : `${apiBase}/bulk`;
-                await fetch(url, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(
-                    mode === "platform"
-                      ? {
-                          action: "BULK",
-                          bulkAction: "ADD_TO_GROUP",
-                          studentIds,
-                          groupId,
-                        }
-                      : { studentIds, action: "ADD_TO_GROUP", groupId },
-                  ),
-                });
-                await reloadWorkspace();
-              }}
-            />
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
-                <StudentGradeBarChart
-                  title="Students by Grade"
-                  bars={analytics.gradeBars}
-                />
-              </div>
-              <StudentDonutChart
-                title="Student Distribution"
-                centerTotal={analytics.kpis.totalStudents}
-                slices={analytics.genderSlices}
-              />
-            </div>
-          )}
-        </>
-      )}
-
-      {/* MAIN STUDENT DATA TABLE */}
-      {(activeSection === "dashboard" ||
-        activeSection === "list" ||
-        activeSection === "enrolment" ||
-        activeSection === "inactive" ||
-        activeSection === "alumni") && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>
-                {activeSection === "dashboard"
-                  ? "Recent Students (Latest Enrolments)"
-                  : activeSection === "inactive"
-                    ? `Inactive & Withdrawn Students (${tableResult.total})`
-                    : activeSection === "alumni"
-                      ? `Graduated Alumni (${tableResult.total})`
-                      : `Students (${tableResult.total.toLocaleString("en-IN")})`}
-              </span>
-            </h3>
-            {selectedRows.length > 0 && (
-              <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-bold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                {selectedRows.length} selected
-              </span>
-            )}
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#F7F9FC] bg-[#F6F2FF]/80 text-[10px] font-extrabold uppercase tracking-wider text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
-                  <th className="p-2.5 w-8">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all visible students"
-                      checked={
-                        tableResult.items.length > 0 &&
-                        tableResult.items.every((s) => selectedRows.includes(s.id))
-                      }
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedRows(tableResult.items.map((s) => s.id));
-                        } else {
-                          setSelectedRows([]);
-                        }
-                      }}
-                    />
-                  </th>
-                  <th className="p-2.5">#</th>
-                  <th className="p-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("admissionNumber")}
-                      className="inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Admission No.</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="p-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("studentName")}
-                      className="inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Student Name</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="p-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("grade")}
-                      className="inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Grade</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="p-2.5">Section</th>
-                  <th className="p-2.5">Gender</th>
-                  <th className="p-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("admissionDate")}
-                      className="inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Date of Admission</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="p-2.5">Status</th>
-                  <th className="p-2.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
-                {tableResult.items.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={10}
-                      className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
-                    >
-                      No student records match your active filters.
-                    </td>
-                  </tr>
-                ) : (
-                  tableResult.items.map((student, index) => {
-                    const rowNum =
-                      (tableResult.page - 1) * tableResult.pageSize + index + 1;
-                    const genderLabel = normalizeGenderLabel(student.gender);
-                    const checked = selectedRows.includes(student.id);
-                    return (
-                      <tr
-                        key={student.id}
-                        onClick={() => navigateSection("profile", student.id)}
-                        className="hover:bg-[#F6F2FF]/90 cursor-pointer transition dark:hover:bg-[#191E3D]"
-                      >
-                        <td className="p-2.5" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            aria-label={`Select ${student.studentName}`}
-                            checked={checked}
-                            onChange={() =>
-                              setSelectedRows((prev) =>
-                                prev.includes(student.id)
-                                  ? prev.filter((id) => id !== student.id)
-                                  : [...prev, student.id],
-                              )
-                            }
-                          />
-                        </td>
-                        <td className="p-2.5 font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                          {rowNum}
-                        </td>
-                        <td className="p-2.5 font-mono font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigateSection("profile", student.id);
-                            }}
-                            className="hover:underline cursor-pointer"
-                          >
-                            {student.admissionNumber}
-                          </button>
-                        </td>
-                        <td className="p-2.5">
-                          <div className="flex items-center gap-2">
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-[10px] font-black text-white">
-                              {student.studentName.slice(0, 2).toUpperCase()}
-                            </span>
-                            <div className="min-w-0">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigateSection("profile", student.id);
-                                }}
-                                className="font-bold text-[#0F172A] hover:text-[#7A38E5] hover:underline truncate text-left cursor-pointer dark:text-[#F8FAFC] dark:hover:text-[#C4B5FD]"
-                              >
-                                {student.studentName}
-                              </button>
-                              <p className="text-[10px] text-[#64748B] truncate dark:text-[#94A3B8]">
-                                {student.guardianName} • {student.guardianPhone}
-                                {student.houseName ? ` • ${student.houseName}` : ""}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="p-2.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {student.currentGrade}
-                        </td>
-                        <td className="p-2.5 font-semibold text-[#475569] dark:text-[#94A3B8]">
-                          {student.currentSection}
-                        </td>
-                        <td className="p-2.5">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                              genderLabel === "Female"
-                                ? "bg-pink-50 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300"
-                                : genderLabel === "Male"
-                                  ? "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
-                                  : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                            }`}
-                          >
-                            {genderLabel}
-                          </span>
-                        </td>
-                        <td className="p-2.5 text-[#475569] dark:text-[#94A3B8]">
-                          {student.admissionDate.slice(0, 10)}
-                        </td>
-                        <td className="p-2.5">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${statusPillClasses(
-                              student.status,
-                            )}`}
-                          >
-                            {student.status}
-                          </span>
-                        </td>
-                        <td className="p-2.5 text-right" onClick={(e) => e.stopPropagation()}>
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              aria-label={`View ${student.studentName}`}
-                              onClick={() => navigateSection("profile", student.id)}
-                              className="rounded-lg p-1.5 text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                            </button>
-                            {permissions.canEdit && (
-                              <button
-                                type="button"
-                                aria-label={`Edit ${student.studentName}`}
-                                onClick={() => {
-                                  setEditingStudent(student);
-                                  setModalMode("edit");
-                                }}
-                                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
-                              >
-                                <Edit3 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              aria-label={`ID Card for ${student.studentName}`}
-                              onClick={() => setIdCardStudents([student])}
-                              className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F7F9FC] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
-                            >
-                              <IdCard className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F7F9FC] text-xs dark:border-[#1E293B]">
-            <p className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
-              Showing {tableResult.total === 0 ? 0 : (tableResult.page - 1) * tableResult.pageSize + 1}{" "}
-              – {Math.min(tableResult.page * tableResult.pageSize, tableResult.total)} of{" "}
-              {tableResult.total.toLocaleString("en-IN")} students
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={tableResult.page <= 1}
-                onClick={() => updateFilters({ page: tableResult.page - 1 })}
-                className="rounded-lg border border-[#CBD5E1] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#334155]"
-                aria-label="Previous page"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-              <span className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white">
-                {tableResult.page} / {tableResult.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={tableResult.page >= tableResult.totalPages}
-                onClick={() => updateFilters({ page: tableResult.page + 1 })}
-                className="rounded-lg border border-[#CBD5E1] p-1.5 disabled:opacity-40 cursor-pointer dark:border-[#334155]"
-                aria-label="Next page"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-              <select
-                aria-label="Rows per page"
-                value={filters.pageSize || 10}
-                onChange={(e) =>
-                  updateFilters({ pageSize: Number(e.target.value), page: 1 })
-                }
-                className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold dark:border-[#334155] dark:bg-[#0B1222]"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* BOTTOM 3-PANEL ROW FOR DASHBOARD */}
-      {activeSection === "dashboard" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <TrendingUp className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Key Insights</span>
-            </h3>
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">Enrolment Growth</span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  +{analytics.keyInsights.enrolmentGrowthPct}%
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">New Enrolments</span>
-                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  {analytics.keyInsights.newEnrolments}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">Transfer In</span>
-                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  {analytics.keyInsights.transferIn}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">Transfer Out</span>
-                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  {analytics.keyInsights.transferOut}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">Promotion (Pending)</span>
-                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  {analytics.keyInsights.promotionPending}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#475569] dark:text-[#94A3B8]">Inactive Students</span>
-                <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                  {analytics.keyInsights.inactiveStudents}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <StudentDonutChart
-            title="Student Distribution (Grades)"
-            centerTotal={analytics.kpis.totalStudents}
-            slices={analytics.gradeBars.slice(0, 6).map((g, idx) => ({
-              label: g.grade,
-              count: g.count,
-              percentage: g.percentage,
-              color: ["#7A38E5", "#29D8F5", "#F472B6", "#34D399", "#FBBF24", "#FB7185"][idx % 6]!,
-            }))}
-          />
-
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <ShieldAlert className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Important Actions</span>
-            </h3>
-            <div className="space-y-2">
-              {[
-                {
-                  title: "Add New Student",
-                  desc: "Create a new student record.",
-                  onClick: () => {
-                    setEditingStudent(null);
-                    setModalMode("create");
-                  },
-                },
-                {
-                  title: "Manage Enrolment",
-                  desc: "Handle student enrolment and sections.",
-                  onClick: () => navigateSection("enrolment"),
-                },
-                {
-                  title: "Student Promotion",
-                  desc: "Promote students to the next grade.",
-                  onClick: () => navigateSection("promotion"),
-                },
-                {
-                  title: "Student Transfer",
-                  desc: "Process student transfer (in/out).",
-                  onClick: () => navigateSection("transfer"),
-                },
-                {
-                  title: "Generate Reports",
-                  desc: "Download student-related CSV reports.",
-                  onClick: handleExportCsv,
-                },
-              ].map((item) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  onClick={item.onClick}
-                  className="w-full flex items-center justify-between gap-2 rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-left transition hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
-                >
-                  <div>
-                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                      {item.title}
-                    </p>
-                    <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{item.desc}</p>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* BOTTOM 3-PANEL ROW FOR STUDENT LIST */}
-      {activeSection === "list" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <UserCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Student Summary</span>
-            </h3>
-            <div className="space-y-2 text-xs">
-              {[
-                ["Total Students", analytics.kpis.totalStudents],
-                ["Active Students", analytics.kpis.activeStudents],
-                ["Inactive Students", analytics.kpis.inactiveStudents],
-                ...analytics.genderSlices.map((s) => [s.label, s.count] as [string, number]),
-              ].map(([label, val]) => (
-                <div key={String(label)} className="flex items-center justify-between">
-                  <span className="text-[#475569] dark:text-[#94A3B8]">{label}</span>
-                  <span className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                    {Number(val).toLocaleString("en-IN")}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <Clock className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Recent Student Activities</span>
-            </h3>
-            <div className="space-y-2 text-xs">
-              {snapshot.activities.length === 0 ? (
-                <p className="text-[#64748B] dark:text-[#94A3B8]">No activities recorded yet.</p>
-              ) : (
-                snapshot.activities.slice(0, 5).map((act) => (
-                  <div key={act.id} className="flex items-start justify-between gap-2">
-                    <span className="text-[#0F172A] font-semibold line-clamp-1 dark:text-[#E2E8F0]">
-                      {act.summary}
-                    </span>
-                    <span className="shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                      {new Date(act.createdAt).toLocaleDateString("en-IN")}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              Quick Actions
-            </h3>
-            <div className="space-y-2">
-              {[
-                { label: "Add New Student", fn: () => setModalMode("create") },
-                { label: "Import Students", fn: () => setShowImportModal(true) },
-                { label: "Bulk Update", fn: () => setListSubTab("bulk") },
-                {
-                  label: "Generate ID Cards",
-                  fn: () => setIdCardStudents(tableResult.items),
-                },
-                { label: "Export Student List", fn: handleExportCsv },
-              ].map((qa) => (
-                <button
-                  key={qa.label}
-                  type="button"
-                  onClick={qa.fn}
-                  className="w-full flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/80 px-3 py-2 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-                >
-                  <span>{qa.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* PROFILE DOSSIER */}
-      {activeSection === "profile" && (
+      {/* Full-Width Student Profile (360° View) when opened from Student Profile (360°) */}
+      {isFullWidthProfileView && (
         <StudentProfileDossier
           mode={mode}
-          student={selectedProfileStudent}
+          student={selectedStudent}
           groups={snapshot.groups}
           activities={snapshot.activities}
-          allStudents={snapshot.students}
+          allStudents={filteredStudents.length > 0 ? filteredStudents : snapshot.students}
           canEdit={permissions.canEdit}
           canMarkAttendance={permissions.canMarkAttendance}
-          schoolSlug={
-            schoolSlug ??
-            (mode === "school" &&
-            sectionHrefBuilder?.("dashboard", undefined).match(/^\/([^/]+)\/students/)?.[1]
-              ? decodeURIComponent(
-                  sectionHrefBuilder("dashboard", undefined).match(
-                    /^\/([^/]+)\/students/,
-                  )![1]!,
-                )
-              : undefined)
-          }
-          onSelectStudent={(id) => navigateSection("profile", id)}
-          onBackToList={() => navigateSection(returnSection === "profile" ? "list" : returnSection, null)}
+          schoolSlug={schoolSlug}
+          onSelectStudent={handleSelectStudent}
+          onBackToList={() => {
+            setActiveSection("list");
+            setMobileShowProfile(false);
+          }}
           onEditStudent={(stu) => {
             setEditingStudent(stu);
             setModalMode("edit");
           }}
           onOpenIdCard={(stu) => setIdCardStudents([stu])}
-          onTransferStudent={(stu) => {
-            setSelectedStudentId(stu.id);
-            navigateSection("transfer", stu.id);
-          }}
+          onTransferStudent={
+            permissions.canTransfer ? () => setActiveSection("transfer") : undefined
+          }
         />
       )}
 
-      {/* PROMOTION */}
+      {/* Main Split-Pane Student Directory + 360° Profile View */}
+      {isSplitDirectoryView && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* LEFT PANE: Directory, Filters, Table & Pagination */}
+          <div
+            className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 space-y-3.5 ${
+              mobileShowProfile ? "hidden xl:block" : "block"
+            }`}
+          >
+            {/* 4-Pill Directory Tabs */}
+            <div className="grid grid-cols-4 gap-1 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-1 dark:border-[#232746] dark:bg-[#10122A]">
+              {(
+                [
+                  { id: "all", label: "All Students" },
+                  { id: "class", label: "Class-wise" },
+                  { id: "section", label: "Section-wise" },
+                  { id: "status", label: "Status" },
+                ] as const
+              ).map((tab) => {
+                const active = directoryTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setDirectoryTab(tab.id);
+                      if (tab.id === "all") {
+                        setFilters((prev) => ({
+                          ...prev,
+                          grade: "ALL",
+                          section: "ALL",
+                          status: "ALL",
+                          page: 1,
+                        }));
+                      }
+                    }}
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer truncate ${
+                      active
+                        ? "bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-white shadow-xs"
+                        : "text-[#4D5072] hover:text-[#08093B] dark:text-[#9EA4C8] dark:hover:text-[#F3F5FF]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Filter Dropdowns Row */}
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                  Class
+                </label>
+                <select
+                  aria-label="Filter by Class"
+                  value={filters.grade || "ALL"}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, grade: e.target.value, page: 1 }))
+                  }
+                  className={controlInputCls}
+                >
+                  <option value="ALL">All Classes</option>
+                  {snapshot.grades.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                  Section
+                </label>
+                <select
+                  aria-label="Filter by Section"
+                  value={filters.section || "ALL"}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, section: e.target.value, page: 1 }))
+                  }
+                  className={controlInputCls}
+                >
+                  <option value="ALL">All</option>
+                  {snapshot.sections.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                  Academic Year
+                </label>
+                <select
+                  aria-label="Filter by Academic Year"
+                  value={filters.academicYear || "ALL"}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, academicYear: e.target.value, page: 1 }))
+                  }
+                  className={controlInputCls}
+                >
+                  <option value="ALL">All Years</option>
+                  {snapshot.academicYears.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Search + Filter Toggle */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#76799C]" />
+                <input
+                  type="search"
+                  value={filters.search || ""}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
+                  }
+                  placeholder="Search by name / admission no. / Roll No."
+                  className={`${controlInputCls} pl-8`}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdvancedFilters((v) => !v)}
+                aria-label="Toggle extra filters"
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
+                  showAdvancedFilters
+                    ? "border-[#7A38E5] bg-[#F0EBFE] text-[#7A38E5] dark:bg-[#1D183D] dark:text-[#A78BFA]"
+                    : "border-[#CAD0EB] bg-white text-[#4D5072] hover:border-[#7A38E5] dark:border-[#313761] dark:bg-[#10122A] dark:text-[#9EA4C8]"
+                }`}
+              >
+                <Filter className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {(showAdvancedFilters || directoryTab === "status") && (
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-2.5 dark:border-[#232746] dark:bg-[#10122A]">
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                    Status
+                  </label>
+                  <select
+                    aria-label="Filter by Status"
+                    value={filters.status || "ALL"}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        status: e.target.value as StudentFilterParams["status"],
+                        page: 1,
+                      }))
+                    }
+                    className={controlInputCls}
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                    <option value="TRANSFERRED">Transferred</option>
+                    <option value="ALUMNI">Alumni</option>
+                    <option value="WITHDRAWN">Withdrawn</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                    Gender
+                  </label>
+                  <select
+                    aria-label="Filter by Gender"
+                    value={filters.gender || "ALL"}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        gender: e.target.value as StudentFilterParams["gender"],
+                        page: 1,
+                      }))
+                    }
+                    className={controlInputCls}
+                  >
+                    <option value="ALL">All Genders</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Count + Export Bar */}
+            <div className="flex items-center justify-between pt-0.5">
+              <h2 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                Students ({filteredStudents.length})
+              </h2>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setExportOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#7A38E5]" />
+                  <span>Export</span>
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+                {exportOpen && (
+                  <div className="absolute right-0 top-8 z-30 w-44 rounded-xl border border-[#D6DBF0] bg-white p-1 shadow-xl dark:border-[#272B4D] dark:bg-[#141731]">
+                    {permissions.canExport && (
+                      <button
+                        type="button"
+                        onClick={handleExportCsv}
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Export CSV</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIdCardStudents(filteredStudents.slice(0, 20));
+                        setExportOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                    >
+                      <IdCard className="h-3.5 w-3.5" />
+                      <span>Print ID Cards</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Compact Student Table matching screenshot */}
+            <div className="overflow-x-auto rounded-xl border border-[#DFE3F5] dark:border-[#232746]">
+              <table className="w-full text-left text-[11.5px]">
+                <thead className="bg-[#F5F7FD] text-[10.5px] font-extrabold text-[#4D5072] dark:bg-[#10122A] dark:text-[#9EA4C8]">
+                  <tr>
+                    <th className="px-2.5 py-2">#</th>
+                    <th className="px-2.5 py-2">Admission No.</th>
+                    <th className="px-2.5 py-2">Student Name</th>
+                    <th className="px-2 py-2">Roll No.</th>
+                    <th className="px-2 py-2">Class - Sec</th>
+                    <th className="px-2 py-2">Status</th>
+                    <th className="px-2 py-2 text-right"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
+                  {pagedStudents.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+                        No students match the selected filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    pagedStudents.map((stu, idx) => {
+                      const isSelected = selectedStudent?.id === stu.id;
+                      const rowNum = (safePage - 1) * pageSize + idx + 1;
+                      return (
+                        <tr
+                          key={stu.id}
+                          onClick={() => handleSelectStudent(stu.id)}
+                          className={`cursor-pointer transition ${
+                            isSelected
+                              ? "bg-[#F0EBFE] dark:bg-[#1D183D]"
+                              : "hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]"
+                          }`}
+                        >
+                          <td className="px-2.5 py-2.5 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                            {rowNum}
+                          </td>
+                          <td className="px-2.5 py-2.5 font-mono text-[11px] font-bold text-[#1B1D45] dark:text-[#DCE1F9]">
+                            {stu.admissionNumber}
+                          </td>
+                          <td className="px-2.5 py-2.5 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            <span className="line-clamp-1">{stu.studentName}</span>
+                          </td>
+                          <td className="px-2 py-2.5 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                            {stu.currentRollNumber || "—"}
+                          </td>
+                          <td className="px-2 py-2.5 font-semibold text-[#1B1D45] whitespace-nowrap dark:text-[#DCE1F9]">
+                            {stu.currentGrade} - {stu.currentSection}
+                          </td>
+                          <td className="px-2 py-2.5">
+                            <span
+                              className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${statusPillClasses(stu.status)}`}
+                            >
+                              {statusLabel(stu.status)}
+                            </span>
+                          </td>
+                          <td
+                            className="relative px-2 py-2.5 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              aria-label={`Actions for ${stu.studentName}`}
+                              onClick={() =>
+                                setRowMenuId((prev) => (prev === stu.id ? null : stu.id))
+                              }
+                              className="rounded-lg p-1 text-[#4D5072] hover:bg-white cursor-pointer dark:text-[#9EA4C8] dark:hover:bg-[#141731]"
+                            >
+                              <MoreHorizontal className="h-3.5 w-3.5" />
+                            </button>
+                            {rowMenuId === stu.id && (
+                              <div className="absolute right-2 top-8 z-30 w-40 rounded-xl border border-[#D6DBF0] bg-white p-1 text-left shadow-xl dark:border-[#272B4D] dark:bg-[#141731]">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectStudent(stu.id)}
+                                  className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                                >
+                                  View 360° Profile
+                                </button>
+                                {permissions.canEdit && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingStudent(stu);
+                                      setModalMode("edit");
+                                      setRowMenuId(null);
+                                    }}
+                                    className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                                  >
+                                    Edit Student
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setIdCardStudents([stu]);
+                                    setRowMenuId(null);
+                                  }}
+                                  className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                                >
+                                  ID Card
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Footer matching screenshot */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+              <div className="flex items-center gap-1.5">
+                <span>Rows per page:</span>
+                <select
+                  aria-label="Rows per page"
+                  value={pageSize}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      pageSize: Number(e.target.value),
+                      page: 1,
+                    }))
+                  }
+                  className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 text-[11px] font-bold text-[#1B1D45] dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                >
+                  {[10, 25, 50].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <span>
+                {filteredStudents.length === 0
+                  ? "0 of 0"
+                  : `${(safePage - 1) * pageSize + 1} - ${Math.min(
+                      safePage * pageSize,
+                      filteredStudents.length,
+                    )} of ${filteredStudents.length}`}
+              </span>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setFilters((prev) => ({ ...prev, page: Math.max(1, safePage - 1) }))}
+                  aria-label="Previous page"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer disabled:cursor-not-allowed dark:border-[#272B4D]"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <span className="flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-2 text-xs font-black text-white">
+                  {safePage}
+                </span>
+                <span className="px-1 text-[11px]">/ {totalPages}</span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, page: Math.min(totalPages, safePage + 1) }))
+                  }
+                  aria-label="Next page"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] disabled:opacity-40 hover:border-[#7A38E5] cursor-pointer disabled:cursor-not-allowed dark:border-[#272B4D]"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT PANE: Student Profile (360° View) */}
+          <div
+            className={`xl:col-span-7 ${
+              mobileShowProfile || selectedStudent ? "block" : "hidden xl:block"
+            }`}
+          >
+            <StudentProfileDossier
+              mode={mode}
+              student={selectedStudent}
+              groups={snapshot.groups}
+              activities={snapshot.activities}
+              allStudents={filteredStudents.length > 0 ? filteredStudents : snapshot.students}
+              canEdit={permissions.canEdit}
+              canMarkAttendance={permissions.canMarkAttendance}
+              schoolSlug={schoolSlug}
+              onSelectStudent={handleSelectStudent}
+              onBackToList={() => setMobileShowProfile(false)}
+              onEditStudent={(stu) => {
+                setEditingStudent(stu);
+                setModalMode("edit");
+              }}
+              onOpenIdCard={(stu) => setIdCardStudents([stu])}
+              onTransferStudent={
+                permissions.canTransfer ? () => setActiveSection("transfer") : undefined
+              }
+            />
+          </div>
+        </div>
+      )}
+
       {activeSection === "promotion" && (
         <StudentPromotionSuite
           mode={mode}
           schoolId={schoolId}
           grades={snapshot.grades}
-          academicYears={snapshot.academicYears}
           sections={snapshot.sections}
+          academicYears={snapshot.academicYears}
           canPromote={permissions.canPromote}
           canManageSettings={permissions.canManageSettings}
-          onOpenStudentProfile={(id) => navigateSection("profile", id)}
-          onPromoted={() => {
-            void reloadWorkspace();
-          }}
+          onOpenStudentProfile={handleSelectStudent}
+          onPromoted={reloadWorkspace}
         />
       )}
 
-      {/* TRANSFER */}
       {activeSection === "transfer" && (
         <StudentTransferPanel
           students={snapshot.students}
-          preselectedStudentId={selectedStudentId}
+          preselectedStudentId={selectedStudent?.id}
           canTransfer={permissions.canTransfer}
-          onSubmitTransfer={handleTransfer}
-          onSelectProfile={(id) => navigateSection("profile", id)}
+          onSubmitTransfer={handleTransferStudent}
+          onSelectProfile={handleSelectStudent}
         />
       )}
 
-      {/* SETTINGS */}
       {activeSection === "settings" && (
         <StudentSettingsPanel
           settings={snapshot.settings}
@@ -1424,12 +965,11 @@ export function StudentManagementWorkspace({
         />
       )}
 
-      {/* MODALS */}
       {modalMode && (
         <AddEditStudentModal
-          open
+          open={Boolean(modalMode)}
           mode={modalMode}
-          initialStudent={modalMode === "edit" ? editingStudent : null}
+          initialStudent={editingStudent}
           academicYears={snapshot.academicYears}
           grades={snapshot.grades}
           sections={snapshot.sections}
@@ -1437,23 +977,23 @@ export function StudentManagementWorkspace({
             setModalMode(null);
             setEditingStudent(null);
           }}
-          onSubmit={handleCreateOrEdit}
+          onSubmit={handleCreateOrUpdateStudent}
         />
       )}
 
       {showImportModal && (
         <ImportStudentsModal
-          open
+          open={showImportModal}
           academicYear={snapshot.academicYears[0] || "2025 – 2026"}
           onClose={() => setShowImportModal(false)}
-          onImport={handleImport}
+          onImport={handleImportStudents}
         />
       )}
 
       {idCardStudents && (
         <StudentIdCardsModal
           students={idCardStudents}
-          schoolName={snapshot.schoolName}
+          schoolName={schoolSlug || "ScholoNix"}
           settings={snapshot.settings}
           onClose={() => setIdCardStudents(null)}
         />

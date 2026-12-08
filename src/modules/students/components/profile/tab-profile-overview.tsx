@@ -1,519 +1,497 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React from "react";
 import {
   Activity,
+  ArrowRight,
   Award,
-  CheckSquare,
+  BarChart3,
+  BookOpen,
+  CalendarCheck,
   CreditCard,
-  Edit3,
-  Eye,
-  EyeOff,
-  FileCheck2,
-  Home,
+  FileText,
+  GraduationCap,
+  Link2,
   Phone,
-  Shield,
-  Trash2,
-  Upload,
+  ShieldCheck,
   User,
   Users,
 } from "lucide-react";
-import type { StudentDossier360Data } from "@/modules/students/dossier-types";
+import type { StudentDossier360Data, StudentProfileTab } from "@/modules/students/dossier-types";
 import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
-import { SharedProfileRemarksCard } from "./shared-remarks-card";
+
+function formatInr(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+}
+
+function formatDateLabel(raw?: string | null): string {
+  if (!raw) return "—";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function computeAge(dob?: string | null): string | null {
+  if (!dob) return null;
+  const d = new Date(dob);
+  if (Number.isNaN(d.getTime())) return null;
+  const diff = Date.now() - d.getTime();
+  const age = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+  return age >= 0 && age < 120 ? `${age} Years` : null;
+}
+
+function perfBadge(pct: number): { label: string; cls: string } {
+  if (pct >= 85) {
+    return {
+      label: "Excellent",
+      cls: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+    };
+  }
+  if (pct >= 70) {
+    return {
+      label: "Good",
+      cls: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+    };
+  }
+  if (pct >= 50) {
+    return {
+      label: "Average",
+      cls: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+    };
+  }
+  return {
+    label: "Needs Focus",
+    cls: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  };
+}
 
 export function TabProfileOverview({
   dossier,
-  canEdit,
-  onMutate,
-  onEditStudent,
+  onSwitchTab,
 }: {
   dossier: StudentDossier360Data;
-  canEdit: boolean;
-  onMutate: (payload: Record<string, unknown>) => Promise<void>;
-  onEditStudent: () => void;
+  canEdit?: boolean;
+  onMutate?: (payload: Record<string, unknown>) => Promise<void>;
+  onEditStudent?: () => void;
+  onSwitchTab?: (tab: StudentProfileTab) => void;
 }) {
-  const [guardianTab, setGuardianTab] = useState<"father" | "mother" | "guardian">("father");
-  const [revealAadhaar, setRevealAadhaar] = useState(false);
-  const [taskTitle, setTaskTitle] = useState("");
-  const [addingTask, setAddingTask] = useState(false);
-
-  const pathSlug =
-    typeof window !== "undefined"
-      ? window.location.pathname.split("/").filter(Boolean)[0] ?? null
-      : null;
-  const schoolSlug =
-    pathSlug && pathSlug !== "admin" && pathSlug !== "company-admin-pannel" ? pathSlug : null;
   const s = dossier.student;
   const ext = dossier.extendedProfile;
+  const ageLabel = computeAge(s.dateOfBirth);
 
-  const attendancePresent = dossier.attendanceRecords.filter((a) => a.status === "PRESENT").length;
+  // Attendance summary (from daily/session records)
+  const presentDays = dossier.attendanceRecords.filter((a) => a.status === "PRESENT").length;
+  const absentDays = dossier.attendanceRecords.filter((a) => a.status === "ABSENT").length;
+  const totalWorkingDays = dossier.attendanceRecords.length;
   const attendancePct =
-    dossier.attendanceRecords.length > 0
-      ? Math.round((attendancePresent / dossier.attendanceRecords.length) * 1000) / 10
-      : 0;
+    totalWorkingDays > 0 ? Math.round((presentDays / totalWorkingDays) * 100) : 0;
 
-  const avgExamPct =
-    dossier.examResults.length > 0
-      ? Math.round(
-          (dossier.examResults.reduce((acc, r) => acc + r.marksObtained, 0) /
-            Math.max(
-              1,
-              dossier.examResults.reduce((acc, r) => acc + r.maxMarks, 0),
-            )) *
-            1000,
-        ) / 10
-      : 0;
+  // Exam summary
+  const subjectCount = new Set(dossier.examResults.map((r) => r.subject)).size;
+  const totalObtained = dossier.examResults.reduce((acc, r) => acc + r.marksObtained, 0);
+  const totalMax = dossier.examResults.reduce((acc, r) => acc + r.maxMarks, 0);
+  const avgExamPct = totalMax > 0 ? Math.round((totalObtained / totalMax) * 1000) / 10 : 0;
+  const latestExam = dossier.examResults[0] ?? null;
+  const cgpa = avgExamPct > 0 ? (avgExamPct / 9.5).toFixed(2) : "—";
+  const badge = perfBadge(avgExamPct);
 
-  const verifiedDocs = dossier.documents.filter((d) => d.status === "VERIFIED").length;
-  const tasks = dossier.notesRemarks.filter((n) => n.tabScope === "PROFILE" && n.kind === "TASK");
+  // Homework / assignments completion
+  const completedHw = dossier.homeworkItems.filter((h) => h.status === "SUBMITTED").length;
+  const assignmentPct =
+    dossier.homeworkItems.length > 0
+      ? Math.round((completedHw / dossier.homeworkItems.length) * 100)
+      : avgExamPct > 0
+        ? Math.min(100, Math.round(avgExamPct + 4))
+        : 0;
+  const overallPerfPct = Math.round(
+    (avgExamPct * 0.45 + attendancePct * 0.35 + assignmentPct * 0.2) || 0,
+  );
 
-  const activeGuardian =
-    guardianTab === "father"
-      ? {
-          name: ext.father?.name || (s.guardianRelation === "Father" ? s.guardianName : "—"),
-          relation: "Father",
-          phone: ext.father?.phone || (s.guardianRelation === "Father" ? s.guardianPhone : "—"),
-          email: ext.father?.email || (s.guardianRelation === "Father" ? s.guardianEmail || "—" : "—"),
-          occupation: ext.father?.occupation || "—",
-        }
-      : guardianTab === "mother"
-        ? {
-            name: ext.mother?.name || (s.guardianRelation === "Mother" ? s.guardianName : "—"),
-            relation: "Mother",
-            phone: ext.mother?.phone || (s.guardianRelation === "Mother" ? s.guardianPhone : "—"),
-            email: ext.mother?.email || (s.guardianRelation === "Mother" ? s.guardianEmail || "—" : "—"),
-            occupation: ext.mother?.occupation || "—",
-          }
-        : {
-            name: s.guardianName,
-            relation: s.guardianRelation,
-            phone: s.guardianPhone,
-            email: s.guardianEmail || "—",
-            occupation: "Primary Contact",
-          };
+  // Parent & Guardian info
+  const fatherName =
+    ext.father?.name || (s.guardianRelation.toLowerCase() === "father" ? s.guardianName : "—");
+  const fatherPhone =
+    ext.father?.phone || (s.guardianRelation.toLowerCase() === "father" ? s.guardianPhone : "—");
+  const motherName =
+    ext.mother?.name || (s.guardianRelation.toLowerCase() === "mother" ? s.guardianName : "—");
+  const motherPhone =
+    ext.mother?.phone || (s.guardianRelation.toLowerCase() === "mother" ? s.guardianPhone : "—");
 
-  const handleAddTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!taskTitle.trim()) return;
-    await onMutate({
-      action: "ADD_REMARK",
-      tabScope: "PROFILE",
-      kind: "TASK",
-      body: taskTitle.trim(),
-      dueDate: new Date().toISOString().slice(0, 10),
-    });
-    setTaskTitle("");
-    setAddingTask(false);
-  };
+  // SVG Donut ring calculations
+  const radius = 32;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (attendancePct / 100) * circumference;
+
+  const recentTimeline = dossier.activities.slice(0, 4);
 
   return (
-    <div className="space-y-4">
-      {/* Row 1: Personal Info, Profile Summary, Profile Picture */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <User className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Personal Information</span>
-            </h3>
-            {canEdit && (
-              <button
-                type="button"
-                onClick={onEditStudent}
-                className="rounded-lg p-1 text-[#7A38E5] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#C4B5FD] dark:hover:bg-[#1D1538]"
-                aria-label="Edit personal information"
-              >
-                <Edit3 className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          <dl className="space-y-2 text-xs">
-            {[
-              ["Full Name", s.studentName],
-              ["Date of Birth", s.dateOfBirth ? s.dateOfBirth.slice(0, 10) : "—"],
-              ["Gender", s.gender || "—"],
-              ["Blood Group", s.bloodGroup || "—"],
-              ["Category", ext.category || "General"],
-              ["Nationality", s.nationality || "Indian"],
-              ["Religion", ext.religion || "—"],
-              ["Mother Tongue", ext.motherTongue || "—"],
-              ["Languages Known", ext.languagesKnown || "—"],
-            ].map(([label, val]) => (
-              <div key={label} className="flex items-center justify-between gap-2">
-                <dt className="text-[#64748B] dark:text-[#94A3B8]">{label}</dt>
-                <dd className="font-bold text-[#0F172A] text-right dark:text-[#F8FAFC]">{val}</dd>
-              </div>
-            ))}
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Aadhaar No.</dt>
-              <dd className="inline-flex items-center gap-1.5 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                <span>
-                  {revealAadhaar && dossier.canRevealSensitiveId && ext.aadhaarFull
-                    ? ext.aadhaarFull
-                    : ext.aadhaarMasked || "XXXX XXXX —"}
-                </span>
-                {dossier.canRevealSensitiveId && ext.aadhaarFull && (
-                  <button
-                    type="button"
-                    onClick={() => setRevealAadhaar((v) => !v)}
-                    aria-label="Toggle sensitive Aadhaar reveal"
-                    className="text-[#7A38E5] cursor-pointer dark:text-[#C4B5FD]"
-                  >
-                    {revealAadhaar ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  </button>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-            <span>Profile Summary</span>
-          </h3>
-          <dl className="space-y-2 text-xs">
-            {[
-              ["Student Status", s.status],
-              ["Admission Date", s.admissionDate.slice(0, 10)],
-              ["Admission Type", s.admissionType],
-              ["Current Class", s.currentGrade],
-              ["Section", s.currentSection],
-              ["Class Teacher", dossier.classTeacherName || ext.classTeacher || "Unassigned"],
-              ["Roll No.", s.currentRollNumber || "—"],
-              ["House", ext.houseName || dossier.groups[0]?.name || "Unassigned"],
-              ["Transport", ext.transportRoute || "No"],
-              ["Hostel", ext.hostelName || "No"],
-            ].map(([label, val]) => (
-              <div key={label} className="flex items-center justify-between gap-2">
-                <dt className="text-[#64748B] dark:text-[#94A3B8]">{label}</dt>
-                <dd className="font-bold text-[#0F172A] text-right dark:text-[#F8FAFC]">{val}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 flex flex-col items-center justify-between space-y-3`}>
-          <h3 className="self-start text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            Profile Picture
-          </h3>
-          <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-4xl font-black text-white shadow-inner">
-            {s.studentName.slice(0, 2).toUpperCase()}
-          </div>
-          {canEdit && (
-            <div className="flex w-full gap-2">
-              <button
-                type="button"
-                onClick={onEditStudent}
-                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span>Change Photo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onMutate({ action: "UPDATE_EXTENDED_PROFILE", photoKey: null })}
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 cursor-pointer dark:border-rose-800/60 dark:text-rose-400"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Remove</span>
-              </button>
-            </div>
-          )}
-          <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-            Allowed: JPG, PNG (Max 2 MB)
-          </p>
-        </div>
-      </div>
-
-      {/* Row 2: Contact Info & Parent / Guardian Switcher */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            <Phone className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-            <span>Contact Information</span>
-          </h3>
-          <dl className="space-y-2 text-xs">
-            <div className="flex justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Student Mobile</dt>
-              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {s.phone || s.guardianPhone}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Student Email</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                {s.email || "—"}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Alternate Mobile</dt>
-              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {ext.alternatePhone || "—"}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Address (Current)</dt>
-              <dd className="font-semibold text-right text-[#0F172A] dark:text-[#F8FAFC]">
-                {[s.address?.addressLine1, s.address?.city, s.address?.state, s.address?.postalCode]
-                  .filter(Boolean)
-                  .join(", ") || "—"}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {/* 1. Basic Information */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <User className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Basic Information</span>
+        </h4>
+        <dl className="space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Parent / Guardian Information</span>
-            </h3>
-            <div className="inline-flex rounded-xl bg-[#F3EFFF] p-1 dark:bg-[#0B1222]">
-              {(["father", "mother", "guardian"] as const).map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGuardianTab(g)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize cursor-pointer ${
-                    guardianTab === g
-                      ? "bg-[#7A38E5] text-white"
-                      : "text-[#475569] dark:text-[#94A3B8]"
-                  }`}
-                >
-                  {g}
-                </button>
-              ))}
-            </div>
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Date of Birth</dt>
+            <dd className="font-bold text-[#08093B] text-right dark:text-[#F3F5FF]">
+              {formatDateLabel(s.dateOfBirth)}
+              {ageLabel ? ` (${ageLabel})` : ""}
+            </dd>
           </div>
-          <dl className="space-y-2 text-xs">
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Name</dt>
-              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.name}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Relation</dt>
-              <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.relation}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Mobile</dt>
-              <dd className="font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.phone}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Email</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.email}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Occupation</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">{activeGuardian.occupation}</dd>
-            </div>
-          </dl>
-          {schoolSlug && (
-            <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B] flex justify-end">
-              <Link
-                href={`/${encodeURIComponent(schoolSlug)}/parents`}
-                className="text-[11px] font-bold text-[#7A38E5] hover:underline dark:text-[#C4B5FD]"
-              >
-                Open Parents &amp; Guardians Directory &rarr;
-              </Link>
-            </div>
-          )}
-        </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Gender</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{s.gender || "—"}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Blood Group</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{s.bloodGroup || "—"}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Category</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{ext.category || "General"}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Nationality</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{s.nationality || "Indian"}</dd>
+          </div>
+        </dl>
       </div>
 
-      {/* Row 3: Identifications & Address */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            <Shield className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-            <span>Identifications &amp; Other Details</span>
-          </h3>
-          <dl className="space-y-2 text-xs">
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Identification Marks</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                {ext.identificationMarks || "—"}
-              </dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Medical Information</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                {s.medicalNotes || "No known allergies"}
-              </dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">Special Need</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                {ext.specialNeed || "No"}
-              </dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[#64748B] dark:text-[#94A3B8]">RTE / Concession</dt>
-              <dd className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                {ext.rteConcession || "No"}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            <Home className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-            <span>Address Information</span>
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
-              <p className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">Permanent Address</p>
-              <p className="mt-1 text-[#0F172A] dark:text-[#E2E8F0]">
-                {[
-                  ext.permanentAddress?.line1 || s.address?.addressLine1,
-                  ext.permanentAddress?.city || s.address?.city,
-                  ext.permanentAddress?.state || s.address?.state,
-                  ext.permanentAddress?.postalCode || s.address?.postalCode,
-                ]
-                  .filter(Boolean)
-                  .join(", ") || "Not updated yet"}
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#F6F2FF] p-3 dark:bg-[#0B1222]">
-              <p className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">Current Address</p>
-              <p className="mt-1 text-[#0F172A] dark:text-[#E2E8F0]">
-                {ext.currentAddressSameAsPermanent
-                  ? "Same as Permanent Address"
-                  : [s.address?.addressLine1, s.address?.city, s.address?.state, s.address?.postalCode]
-                      .filter(Boolean)
-                      .join(", ") || "Same as Permanent Address"}
-              </p>
-            </div>
+      {/* 2. Academic Snapshot */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <GraduationCap className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Academic Snapshot</span>
+        </h4>
+        <dl className="space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Subjects</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{subjectCount || "—"}</dd>
           </div>
-        </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Current CGPA</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{cgpa}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Section / House</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              {s.currentSection}
+              {s.houseName ? ` · ${s.houseName}` : ""}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Last Result</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              {avgExamPct > 0 ? `${avgExamPct}%` : "—"}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Performance</dt>
+            <dd>
+              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${badge.cls}`}>
+                {avgExamPct > 0 ? badge.label : "Pending"}
+              </span>
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      {/* Row 4: Quick Stats + Recent Activities */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Stats</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
-            <div className="rounded-xl bg-[#F6F2FF]/70 p-3 dark:bg-[#221A44]">
-              <p className="text-lg font-black text-[#4666E5] dark:text-[#D8C8FE]">
-                {avgExamPct}%
-              </p>
-              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Academic</p>
-            </div>
-            <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/50">
-              <p className="text-lg font-black text-emerald-700 dark:text-emerald-300">
-                {attendancePct}%
-              </p>
-              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Attendance</p>
-            </div>
-            <div className="rounded-xl bg-rose-50 p-3 dark:bg-rose-950/50">
-              <p className="flex items-center justify-center gap-0.5 text-lg font-black text-rose-700 dark:text-rose-300">
-                <CreditCard className="h-3.5 w-3.5" />
-                <span>₹{Math.round(dossier.feeSummary.paidPaise / 100).toLocaleString("en-IN")}</span>
-              </p>
-              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Fees Paid</p>
-            </div>
-            <div className="rounded-xl bg-sky-50 p-3 dark:bg-sky-950/50">
-              <p className="flex items-center justify-center gap-1 text-lg font-black text-sky-700 dark:text-sky-300">
-                <FileCheck2 className="h-3.5 w-3.5" />
-                <span>
-                  {verifiedDocs}/{dossier.documents.length}
-                </span>
-              </p>
-              <p className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8]">Docs Verified</p>
-            </div>
-          </div>
-        </div>
-
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5`}>
-          <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-            <Activity className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-            <span>Recent Activities</span>
-          </h3>
-          {dossier.activities.length === 0 ? (
-            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">No recent activities logged yet.</p>
-          ) : (
-            <div className="space-y-1.5 text-xs">
-              {dossier.activities.slice(0, 4).map((a) => (
-                <div key={a.id} className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#0F172A] truncate dark:text-[#E2E8F0]">{a.summary}</span>
-                  <span className="shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                    {new Date(a.createdAt).toLocaleDateString("en-IN")}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Row 5: Open Tasks & Notes */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <CheckSquare className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Open Tasks &amp; Reminders</span>
-            </h3>
-            {canEdit && (
-              <button
-                type="button"
-                onClick={() => setAddingTask((v) => !v)}
-                className="text-[11px] font-bold text-[#7A38E5] hover:underline cursor-pointer dark:text-[#C4B5FD]"
-              >
-                {addingTask ? "Cancel" : "+ Add Task"}
-              </button>
-            )}
-          </div>
-          {addingTask && (
-            <form onSubmit={handleAddTask} className="flex gap-2">
-              <input
-                value={taskTitle}
-                onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="Collect transport consent form..."
-                className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
+      {/* 3. Attendance Donut Card */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <CalendarCheck className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Attendance</span>
+        </h4>
+        <div className="flex items-center gap-4">
+          <div className="relative h-20 w-20 shrink-0">
+            <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+              <circle
+                cx="40"
+                cy="40"
+                r={radius}
+                fill="transparent"
+                stroke="currentColor"
+                strokeWidth="8"
+                className="text-[#DFE3F5] dark:text-[#232746]"
               />
-              <button type="submit" className="rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
-                Add
-              </button>
-            </form>
-          )}
-          <div className="space-y-2 text-xs">
-            {tasks.length === 0 ? (
-              <p className="text-[#64748B] dark:text-[#94A3B8]">No open tasks.</p>
-            ) : (
-              tasks.map((t) => (
-                <label key={t.id} className="flex items-center justify-between gap-2 cursor-pointer">
-                  <span className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={t.isCompleted}
-                      onChange={() =>
-                        onMutate({ action: "TOGGLE_TASK", remarkId: t.id, isCompleted: !t.isCompleted })
-                      }
-                    />
-                    <span className={t.isCompleted ? "line-through text-[#64748B]" : "font-semibold"}>
-                      {t.body}
-                    </span>
-                  </span>
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                    {t.isCompleted ? "Done" : "Pending"}
-                  </span>
-                </label>
-              ))
-            )}
+              <circle
+                cx="40"
+                cy="40"
+                r={radius}
+                fill="transparent"
+                stroke="currentColor"
+                strokeWidth="8"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                strokeLinecap="round"
+                className="text-emerald-500 transition-all duration-500"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">
+                {attendancePct}%
+              </span>
+              <span className="text-[9px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">Present</span>
+            </div>
+          </div>
+          <div className="flex-1 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Present Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{presentDays}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                Absent Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{absentDays}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#4D5072] dark:text-[#9EA4C8]">Total Working</span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{totalWorkingDays}</strong>
+            </div>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => onSwitchTab?.("attendance")}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] py-1.5 text-[11px] font-bold text-[#7A38E5] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA] dark:hover:bg-[#1D183D]"
+        >
+          <span>View Attendance</span>
+          <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
 
-        <SharedProfileRemarksCard
-          title="Notes & Remarks"
-          tabScope="PROFILE"
-          remarks={dossier.notesRemarks}
-          canEdit={canEdit}
-          onMutate={onMutate}
-        />
+      {/* 4. Fees Status */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <CreditCard className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Fees Status</span>
+        </h4>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2.5 text-center dark:border-rose-900/60 dark:bg-rose-950/30">
+            <p className="text-base font-black text-rose-600 dark:text-rose-400">
+              {formatInr(dossier.feeSummary.outstandingPaise)}
+            </p>
+            <p className="text-[10px] font-bold text-rose-700/80 dark:text-rose-300/80">Due Amount</p>
+          </div>
+          <div className="flex-1 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[#4D5072] dark:text-[#9EA4C8]">Total Fee</span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                {formatInr(dossier.feeSummary.totalFeePaise)}
+              </strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#4D5072] dark:text-[#9EA4C8]">Paid Amount</span>
+              <strong className="text-emerald-600 dark:text-emerald-400">
+                {formatInr(dossier.feeSummary.paidPaise)}
+              </strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#4D5072] dark:text-[#9EA4C8]">Due Amount</span>
+              <strong className="text-rose-600 dark:text-rose-400">
+                {formatInr(dossier.feeSummary.outstandingPaise)}
+              </strong>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSwitchTab?.("fees")}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] py-1.5 text-[11px] font-bold text-[#7A38E5] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA] dark:hover:bg-[#1D183D]"
+        >
+          <span>View Fee Details</span>
+          <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
+
+      {/* 5. Examination */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <Award className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Examination</span>
+        </h4>
+        <dl className="space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Last Exam</dt>
+            <dd className="font-bold text-[#08093B] truncate dark:text-[#F3F5FF]">
+              {latestExam ? `${latestExam.term} (${latestExam.subject})` : "No exams published"}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Marks</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              {totalMax > 0 ? `${totalObtained} / ${totalMax}` : "—"}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Percentage</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              {avgExamPct > 0 ? `${avgExamPct}%` : "—"}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="text-[#4D5072] dark:text-[#9EA4C8]">Grade</dt>
+            <dd className="font-bold text-[#08093B] dark:text-[#F3F5FF]">
+              {latestExam?.grade || "—"}
+            </dd>
+          </div>
+        </dl>
+        <button
+          type="button"
+          onClick={() => onSwitchTab?.("exams")}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] py-1.5 text-[11px] font-bold text-[#7A38E5] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA] dark:hover:bg-[#1D183D]"
+        >
+          <span>View All Results</span>
+          <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
+
+      {/* 6. Class Performance Bars */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <BarChart3 className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Class Performance</span>
+        </h4>
+        <div className="space-y-2.5 text-xs">
+          {[
+            { label: "Academics", value: Math.round(avgExamPct), color: "from-emerald-400 to-emerald-600" },
+            { label: "Attendance", value: attendancePct, color: "from-sky-400 to-blue-600" },
+            { label: "Assignments", value: assignmentPct, color: "from-indigo-400 to-indigo-600" },
+            { label: "Overall", value: overallPerfPct, color: "from-[#7A38E5] to-[#4666E5]" },
+          ].map((bar) => (
+            <div key={bar.label} className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-[#4D5072] dark:text-[#9EA4C8]">{bar.label}</span>
+                <span className="font-black text-[#08093B] dark:text-[#F3F5FF]">{bar.value}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#DFE3F5] dark:bg-[#232746]">
+                <div
+                  className={`h-full rounded-full bg-gradient-to-r ${bar.color} transition-all duration-500`}
+                  style={{ width: `${Math.max(0, Math.min(100, bar.value))}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 7. Parent & Guardian */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+        <div className="flex items-center justify-between">
+          <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+            <Users className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+            <span>Parent &amp; Guardian</span>
+          </h4>
+          {s.userId && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <ShieldCheck className="h-3 w-3" />
+              <span>Account Linked</span>
+            </span>
+          )}
+        </div>
+        <div className="space-y-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#7C83AA]">Father</p>
+              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{fatherName}</p>
+            </div>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+              <Phone className="h-3 w-3 text-[#7A38E5]" />
+              {fatherPhone}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#7C83AA]">Mother</p>
+              <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{motherName}</p>
+            </div>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+              <Phone className="h-3 w-3 text-[#7A38E5]" />
+              {motherPhone}
+            </span>
+          </div>
+          {fatherName === "—" && motherName === "—" && (
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase text-[#76799C] dark:text-[#7C83AA]">
+                  {s.guardianRelation}
+                </p>
+                <p className="font-bold text-[#08093B] dark:text-[#F3F5FF]">{s.guardianName}</p>
+              </div>
+              <span className="font-mono text-[11px] font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
+                {s.guardianPhone}
+              </span>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => onSwitchTab?.("parent")}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] py-1.5 text-[11px] font-bold text-[#7A38E5] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#A78BFA] dark:hover:bg-[#1D183D]"
+        >
+          <span>View Full Details</span>
+          <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
+
+      {/* 8. Recent Activities */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <Activity className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Recent Activities</span>
+        </h4>
+        {recentTimeline.length === 0 ? (
+          <p className="text-xs text-[#76799C] dark:text-[#7C83AA]">No recent activities recorded yet.</p>
+        ) : (
+          <ul className="space-y-2.5 text-xs">
+            {recentTimeline.map((act) => (
+              <li key={act.id} className="flex items-start justify-between gap-2">
+                <span className="flex items-start gap-2 font-medium text-[#1B1D45] dark:text-[#DCE1F9]">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#7A38E5]" />
+                  <span className="line-clamp-1">{act.summary}</span>
+                </span>
+                <span className="shrink-0 text-[10px] font-semibold text-[#76799C] dark:text-[#7C83AA]">
+                  {formatDateLabel(act.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* 9. Quick Links */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+          <Link2 className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <span>Quick Links</span>
+        </h4>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { label: "Subject List", tab: "academic" as StudentProfileTab, icon: <BookOpen className="h-3.5 w-3.5" /> },
+            { label: "Previous Results", tab: "exams" as StudentProfileTab, icon: <Award className="h-3.5 w-3.5" /> },
+            { label: "Fee Ledger", tab: "fees" as StudentProfileTab, icon: <CreditCard className="h-3.5 w-3.5" /> },
+            { label: "Performance", tab: "performance" as StudentProfileTab, icon: <BarChart3 className="h-3.5 w-3.5" /> },
+            { label: "Documents", tab: "documents" as StudentProfileTab, icon: <FileText className="h-3.5 w-3.5" /> },
+            { label: "All Records", tab: "history" as StudentProfileTab, icon: <Activity className="h-3.5 w-3.5" /> },
+          ].map((ql) => (
+            <button
+              key={ql.label}
+              type="button"
+              onClick={() => onSwitchTab?.(ql.tab)}
+              className="flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] px-2.5 py-2 text-[11px] font-bold text-[#1B1D45] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] hover:text-[#7A38E5] cursor-pointer dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+            >
+              <span className="text-[#7A38E5] dark:text-[#A78BFA]">{ql.icon}</span>
+              <span className="truncate">{ql.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -39,7 +39,6 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import {
   ACCORDION_ICONS,
-  ACADEMICS_PEOPLE_ITEMS,
   ACADEMICS_SUB_ITEMS,
   ADMISSIONS_SUB_ITEMS,
   ATTENDANCE_SUB_ITEMS,
@@ -49,6 +48,7 @@ import {
   SETTINGS_SUB_ITEMS,
   SHELL_DIRECT_GROUPS,
   STAFF_SUB_ITEMS,
+  STUDENTS_SUB_ITEMS,
   type AccordionGroupId,
   type DirectNavItemConfig,
   type SchoolShellNavKey,
@@ -132,6 +132,7 @@ export function SchoolWorkspaceShell({
   onPrefetchAcademicsNav,
   onSelectAcademicSection,
   activeAcademicSection,
+  activeStudentSection,
   entitlements,
   academicSessionLabel,
   noticeCount = 0,
@@ -167,7 +168,8 @@ export function SchoolWorkspaceShell({
     activeNav === "parents";
 
   const [admissionsOpen, setAdmissionsOpen] = useState(activeNav === "admissions");
-  const [academicsOpen, setAcademicsOpen] = useState(inAcademicsHub);
+  const [academicsOpen, setAcademicsOpen] = useState(activeNav === "academics");
+  const [studentsOpen, setStudentsOpen] = useState(activeNav === "students" || activeNav === "parents");
   const [attendanceOpen, setAttendanceOpen] = useState(activeNav === "attendance");
   const [examsOpen, setExamsOpen] = useState(activeNav === "exams");
   const [feesOpen, setFeesOpen] = useState(activeNav === "fees");
@@ -462,6 +464,62 @@ export function SchoolWorkspaceShell({
       })}
     </>
   );
+
+  const renderStudentsSubLinks = () => {
+    const upperRole = String(user.displayRole || "").toUpperCase();
+    const canPromote =
+      upperRole.includes("SUPER") ||
+      upperRole.includes("ADMIN") ||
+      upperRole.includes("PRINCIPAL");
+    const canTransfer = canPromote;
+    const visibleItems = STUDENTS_SUB_ITEMS.filter(
+      (subItem) =>
+        (!subItem.requiresPromote || canPromote) &&
+        (!subItem.requiresTransfer || canTransfer),
+    );
+    return (
+      <>
+        {visibleItems.map((subItem) => {
+          const isParentItem = subItem.navKey === "parents";
+          const isSubActive = isParentItem
+            ? activeNav === "parents"
+            : activeNav === "students" &&
+              ((subItem.section === "list" &&
+                (activeStudentSection === "list" || activeStudentSection === "dashboard") &&
+                subItem.label === "Student Directory") ||
+                (subItem.section !== "list" && activeStudentSection === subItem.section));
+          const href = buildSchoolRoute(school.slug, subItem.subPath);
+          return (
+            <Link
+              key={subItem.label}
+              href={href}
+              prefetch={false}
+              aria-current={isSubActive ? "page" : undefined}
+              onMouseEnter={() => {
+                if (inAcademicsHub && onPrefetchAcademicsNav) {
+                  onPrefetchAcademicsNav(subItem.navKey);
+                } else {
+                  prefetchIfIdle(href, false);
+                }
+              }}
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setActiveFlyout(null);
+                if (!inAcademicsHub) {
+                  setNavigatingNav(subItem.navKey);
+                }
+              }}
+              className={`flex w-full items-center gap-2 rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+              }`}
+            >
+              <span className="truncate">{subItem.label}</span>
+            </Link>
+          );
+        })}
+      </>
+    );
+  };
 
   const renderAcademicsSubLinks = () => (
     <>
@@ -798,8 +856,11 @@ export function SchoolWorkspaceShell({
       title = "Admissions & Enrolment";
       content = renderAdmissionsSubLinks();
     } else if (activeFlyout.key === "academics") {
-      title = "Academics & People";
+      title = "Academics";
       content = renderAcademicsSubLinks();
+    } else if (activeFlyout.key === "students") {
+      title = "Students & Parents";
+      content = renderStudentsSubLinks();
     } else if (activeFlyout.key === "attendance") {
       title = "Attendance & Calendar";
       content = renderAttendanceSubLinks();
@@ -1327,69 +1388,94 @@ export function SchoolWorkspaceShell({
                 )}
               </div>
 
-              {ACADEMICS_PEOPLE_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const href = buildSchoolRoute(school.slug, item.subPath);
-                const active = activeNav === item.navKey || navigatingNav === item.navKey;
-                return (
-                  <Link
-                    key={item.navKey}
-                    href={href}
-                    prefetch={false}
-                    title={isMiniRail ? item.label : undefined}
-                    onMouseEnter={() => {
-                      if (inAcademicsHub && onPrefetchAcademicsNav) {
-                        onPrefetchAcademicsNav(item.navKey);
-                      } else {
-                        prefetchIfIdle(href, active);
-                      }
-                    }}
-                    onFocus={() => {
-                      if (inAcademicsHub && onPrefetchAcademicsNav) {
-                        onPrefetchAcademicsNav(item.navKey);
-                      } else {
-                        prefetchIfIdle(href, active);
-                      }
-                    }}
-                    onClick={(e) => {
-                      setMobileSidebarOpen(false);
-                      setActiveFlyout(null);
-                      if (
-                        inAcademicsHub &&
-                        onSelectAcademicsNav &&
-                        !e.metaKey &&
-                        !e.ctrlKey &&
-                        !e.shiftKey &&
-                        !e.altKey &&
-                        e.button === 0
-                      ) {
-                        e.preventDefault();
-                        onSelectAcademicsNav(item.navKey);
-                      } else if (!inAcademicsHub) {
-                        setNavigatingNav(item.navKey);
-                      }
-                    }}
-                    className={`group relative flex items-center rounded-[10px] text-[11.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
-                      isMiniRail
-                        ? "lg:mx-auto lg:h-9 lg:w-9 lg:justify-center lg:px-0 px-2.5 py-1.5 justify-between"
-                        : "justify-between px-2.5 py-1.5"
-                    } ${active ? ACTIVE_PILL_CLS : IDLE_PILL_CLS}`}
+              {/* Centralized Students & Parents Expandable Split Row */}
+              <div>
+                {isMiniRail ? (
+                  <button
+                    type="button"
+                    title="Students & Parents"
+                    onClick={(e) => openOrToggleFlyout("students", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "students"}
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "students" || activeNav === "parents"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
                   >
-                    <div className={`flex items-center ${isMiniRail ? "lg:justify-center gap-2.5" : "gap-2.5 min-w-0"}`}>
-                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span className={`truncate ${isMiniRail ? "lg:hidden" : ""}`}>{item.label}</span>
-                    </div>
-                    {!isMiniRail && (
-                      <ChevronRight
-                        className={`h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                          active ? "text-white" : "text-[#CBD5E1] dark:text-[#4C5582]"
+                    {React.createElement(ACCORDION_ICONS.students, { className: "h-4 w-4", "aria-hidden": true })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "students" || activeNav === "parents"
+                        ? ACTIVE_PILL_CLS
+                        : studentsOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "students/list")}
+                      prefetch={false}
+                      onMouseEnter={() => {
+                        if (inAcademicsHub && onPrefetchAcademicsNav) {
+                          onPrefetchAcademicsNav("students");
+                        } else {
+                          prefetchIfIdle(buildSchoolRoute(school.slug, "students/list"), activeNav === "students");
+                        }
+                      }}
+                      onClick={(e) => {
+                        setMobileSidebarOpen(false);
+                        setStudentsOpen(true);
+                        if (
+                          inAcademicsHub &&
+                          onSelectAcademicsNav &&
+                          !e.metaKey &&
+                          !e.ctrlKey &&
+                          !e.shiftKey &&
+                          !e.altKey &&
+                          e.button === 0
+                        ) {
+                          e.preventDefault();
+                          onSelectAcademicsNav("students");
+                        } else if (activeNav !== "students") {
+                          setNavigatingNav("students");
+                        }
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.students, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Students</span>
+                    </Link>
+                    <button
+                      id="students-dropdown-btn"
+                      type="button"
+                      onClick={() => setStudentsOpen((prev) => !prev)}
+                      aria-expanded={studentsOpen}
+                      aria-controls="students-submenu"
+                      aria-label="Toggle Students menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          studentsOpen
+                            ? `rotate-180 ${activeNav === "students" || activeNav === "parents" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "students" || activeNav === "parents" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                         }`}
                         aria-hidden="true"
                       />
-                    )}
-                  </Link>
-                );
-              })}
+                    </button>
+                  </div>
+                )}
+                {!isMiniRail && studentsOpen && (
+                  <div id="students-submenu" className={SUBMENU_CONTAINER_CLS}>
+                    {renderStudentsSubLinks()}
+                  </div>
+                )}
+              </div>
 
               {/* Attendance Expandable Split Row */}
               <div>

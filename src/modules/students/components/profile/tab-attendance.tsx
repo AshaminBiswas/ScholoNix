@@ -3,26 +3,24 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
-  ArrowUpRight,
-  BookOpen,
+  BarChart3,
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  Edit3,
+  Clock,
+  FileText,
+  GraduationCap,
   Plus,
-  UserCheck,
+  TrendingUp,
+  Trophy,
+  Users,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import type {
   StudentDossier360Data,
   UnifiedAttendanceStatus,
 } from "@/modules/students/dossier-types";
-import {
-  STUDENT_CARD_SURFACE,
-  StudentDonutChart,
-  StudentEnrolmentTrendChart,
-} from "@/modules/students/components/student-charts-and-cards";
+import { STUDENT_CARD_SURFACE } from "@/modules/students/components/student-charts-and-cards";
 import { SharedProfileRemarksCard } from "./shared-remarks-card";
 
 const STATUS_OPTIONS: Array<{ value: UnifiedAttendanceStatus; label: string }> = [
@@ -35,36 +33,41 @@ const STATUS_OPTIONS: Array<{ value: UnifiedAttendanceStatus; label: string }> =
   { value: "HOLIDAY", label: "Holiday" },
 ];
 
-const STATUS_BADGE_CLASS: Record<UnifiedAttendanceStatus, string> = {
-  PRESENT:
-    "bg-emerald-100 text-emerald-800 border border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60",
-  ABSENT:
-    "bg-rose-100 text-rose-800 border border-rose-200/80 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/60",
-  LATE:
-    "bg-amber-100 text-amber-800 border border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/60",
-  HALF_DAY:
-    "bg-sky-100 text-sky-800 border border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60",
-  EXCUSED:
-    "bg-teal-100 text-teal-800 border border-teal-200/80 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800/60",
-  LEAVE:
-    "bg-violet-100 text-violet-800 border border-violet-200/80 dark:bg-violet-950/70 dark:text-violet-300 dark:border-violet-800/60",
-  HOLIDAY:
-    "bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-[#1E2346] dark:text-[#C8CFF2] dark:border-[#334155]",
-};
-
 const CALENDAR_DAY_CLASS: Record<UnifiedAttendanceStatus, string> = {
   PRESENT:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300",
-  ABSENT: "bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300",
-  LATE: "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300",
-  HALF_DAY: "bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300",
-  EXCUSED: "bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300",
-  LEAVE: "bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300",
-  HOLIDAY: "bg-slate-100 text-slate-700 dark:bg-[#1E2346] dark:text-[#C8CFF2]",
+    "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60",
+  ABSENT:
+    "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/60",
+  LATE: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800/60",
+  HALF_DAY:
+    "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60",
+  EXCUSED:
+    "bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800/60",
+  LEAVE:
+    "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/70 dark:text-violet-300 dark:border-violet-800/60",
+  HOLIDAY:
+    "bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#1E2346] dark:text-[#C8CFF2] dark:border-[#334155]",
 };
 
-function formatStatusLabel(status: UnifiedAttendanceStatus | string): string {
-  return STATUS_OPTIONS.find((item) => item.value === status)?.label ?? status;
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function formatMonthTitle(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  if (!y || !m) return ym;
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
 export function TabAttendance({
@@ -80,19 +83,15 @@ export function TabAttendance({
 }) {
   const s = dossier.student;
   const canMark = dossier.canMarkAttendance ?? canEdit;
-  const assignedClassTeacher =
-    dossier.classTeacherName || dossier.extendedProfile.classTeacher || null;
-  const classRegisterHref = schoolSlug
-    ? buildSchoolRoute(
-        schoolSlug,
-        `attendance?className=${encodeURIComponent(s.currentGrade)}&sectionName=${encodeURIComponent(s.currentSection)}`,
-      )
-    : null;
-
+  const [viewMode, setViewMode] = useState<"monthly" | "daily">("monthly");
+  const [selectedYear, setSelectedYear] = useState(s.currentAcademicYear);
   const [monthCursor, setMonthCursor] = useState(() => {
+    const latest = dossier.attendanceRecords[0]?.attendanceDate;
+    if (latest && latest.length >= 7) return latest.slice(0, 7);
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   });
+
   const [marking, setMarking] = useState(false);
   const [attDate, setAttDate] = useState(new Date().toISOString().slice(0, 10));
   const [attStatus, setAttStatus] = useState<UnifiedAttendanceStatus>("PRESENT");
@@ -100,74 +99,106 @@ export function TabAttendance({
   const [correctionReason, setCorrectionReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
 
-  const present = dossier.attendanceRecords.filter((r) => r.status === "PRESENT").length;
-  const late = dossier.attendanceRecords.filter((r) => r.status === "LATE").length;
-  const halfDay = dossier.attendanceRecords.filter((r) => r.status === "HALF_DAY").length;
-  const absent = dossier.attendanceRecords.filter((r) => r.status === "ABSENT").length;
-  const leave = dossier.attendanceRecords.filter((r) => r.status === "LEAVE").length;
-  const excused = dossier.attendanceRecords.filter((r) => r.status === "EXCUSED").length;
-  const workingDays = dossier.attendanceRecords.filter((r) => r.status !== "HOLIDAY").length;
-  const attendedUnits = present + late + halfDay * 0.5;
-  const pct =
-    workingDays > 0 ? Math.round((attendedUnits / workingDays) * 1000) / 10 : 0;
-
-  const [yearNum, monthNum] = monthCursor.split("-").map(Number);
-  const daysInMonth = new Date(yearNum!, monthNum!, 0).getDate();
-  const firstWeekday = new Date(yearNum!, monthNum! - 1, 1).getDay();
-
-  const statusByDate = useMemo(() => {
-    const map = new Map<string, UnifiedAttendanceStatus>();
-    for (const r of dossier.attendanceRecords) {
-      map.set(r.attendanceDate, r.status);
-    }
-    return map;
-  }, [dossier.attendanceRecords]);
-
-  const isEditingExistingDay = statusByDate.has(attDate);
-
-  const monthlyRollup = useMemo(() => {
-    const map = new Map<
-      string,
-      { working: number; attended: number; absent: number; leave: number }
-    >();
-    for (const r of dossier.attendanceRecords) {
-      const m = r.attendanceDate.slice(0, 7);
-      const cur = map.get(m) || { working: 0, attended: 0, absent: 0, leave: 0 };
-      if (r.status !== "HOLIDAY") cur.working += 1;
-      if (r.status === "PRESENT" || r.status === "LATE") cur.attended += 1;
-      if (r.status === "HALF_DAY") cur.attended += 0.5;
-      if (r.status === "ABSENT") cur.absent += 1;
-      if (r.status === "LEAVE" || r.status === "EXCUSED") cur.leave += 1;
-      map.set(m, cur);
-    }
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [dossier.attendanceRecords]);
-
-  const filteredLogs = dossier.attendanceRecords.filter(
-    (r) =>
-      !search.trim() ||
-      r.attendanceDate.includes(search.trim()) ||
-      r.status.toLowerCase().includes(search.trim().toLowerCase()) ||
-      (r.remarks ?? "").toLowerCase().includes(search.trim().toLowerCase()) ||
-      r.markedByName.toLowerCase().includes(search.trim().toLowerCase()),
+  const records = useMemo(
+    () =>
+      dossier.attendanceRecords.filter(
+        (r) => !selectedYear || r.academicYear === selectedYear || !r.academicYear,
+      ),
+    [dossier.attendanceRecords, selectedYear],
   );
 
-  const sessionEntries = dossier.sessionAttendanceEntries ?? [];
+  const present = records.filter((r) => r.status === "PRESENT").length;
+  const absent = records.filter((r) => r.status === "ABSENT").length;
+  const late = records.filter((r) => r.status === "LATE").length;
+  const totalWorking = records.filter((r) => r.status !== "HOLIDAY").length;
+  const attendancePct = totalWorking > 0 ? Math.round((present / totalWorking) * 100) : 0;
+
+  // Group records by YYYY-MM for Monthly Attendance table & Trend chart
+  const monthlyStats = useMemo(() => {
+    const map = new Map<
+      string,
+      { ym: string; label: string; working: number; present: number; absent: number; late: number }
+    >();
+    for (const r of records) {
+      const ym = r.attendanceDate.slice(0, 7);
+      const [y, m] = ym.split("-").map(Number);
+      const label = m ? `${MONTH_NAMES[m - 1]} ${y ?? ""}`.trim() : ym;
+      const entry = map.get(ym) ?? { ym, label, working: 0, present: 0, absent: 0, late: 0 };
+      if (r.status !== "HOLIDAY") entry.working += 1;
+      if (r.status === "PRESENT") entry.present += 1;
+      if (r.status === "ABSENT") entry.absent += 1;
+      if (r.status === "LATE") entry.late += 1;
+      map.set(ym, entry);
+    }
+    return Array.from(map.values())
+      .sort((a, b) => a.ym.localeCompare(b.ym))
+      .map((item) => ({
+        ...item,
+        pct: item.working > 0 ? Math.round((item.present / item.working) * 100) : 0,
+      }));
+  }, [records]);
+
+  const currentMonthStat = useMemo(() => {
+    const match = monthlyStats.find((m) => m.ym === monthCursor);
+    return (
+      match ?? {
+        ym: monthCursor,
+        label: formatMonthTitle(monthCursor),
+        working: 0,
+        present: 0,
+        absent: 0,
+        late: 0,
+        pct: 0,
+      }
+    );
+  }, [monthlyStats, monthCursor]);
+
+  // Calendar grid for monthCursor
+  const [yearNum, monthNum] = monthCursor.split("-").map(Number);
+  const calendarDays = useMemo(() => {
+    if (!yearNum || !monthNum) return [];
+    const firstDay = new Date(yearNum, monthNum - 1, 1);
+    const startWeekday = firstDay.getDay();
+    const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+    const recordMap = new Map(records.map((r) => [r.attendanceDate.slice(0, 10), r]));
+
+    const cells: Array<{
+      date: string | null;
+      dayNum: number | null;
+      status: UnifiedAttendanceStatus | null;
+      remarks: string | null;
+    }> = [];
+    for (let i = 0; i < startWeekday; i++) {
+      cells.push({ date: null, dayNum: null, status: null, remarks: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${yearNum}-${String(monthNum).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const rec = recordMap.get(dateStr);
+      cells.push({
+        date: dateStr,
+        dayNum: d,
+        status: rec?.status ?? null,
+        remarks: rec?.remarks ?? null,
+      });
+    }
+    return cells;
+  }, [yearNum, monthNum, records]);
 
   const shiftMonth = (delta: number) => {
-    const d = new Date(yearNum!, monthNum! - 1 + delta, 1);
+    if (!yearNum || !monthNum) return;
+    const d = new Date(yearNum, monthNum - 1 + delta, 1);
     setMonthCursor(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
   };
 
-  const handleOpenEditDate = (
+  const handleOpenMarkDate = (
     date: string,
-    status: UnifiedAttendanceStatus,
+    status: UnifiedAttendanceStatus | null,
     remarks: string | null,
   ) => {
+    if (!canMark) return;
     setAttDate(date);
-    setAttStatus(status);
+    setAttStatus(status ?? "PRESENT");
     setAttRemarks(remarks ?? "");
     setCorrectionReason("");
     setFormError(null);
@@ -191,572 +222,530 @@ export function TabAttendance({
       setCorrectionReason("");
       setMarking(false);
     } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : "Failed to save attendance record.",
-      );
+      setFormError(err instanceof Error ? err.message : "Failed to save attendance record.");
     } finally {
       setSaving(false);
     }
   };
 
-  const donutTotal = present + late + halfDay + absent + leave + excused;
-  const reasonError = Boolean(
-    formError && formError.toLowerCase().includes("reason"),
-  );
+  // SVG Donut math
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (attendancePct / 100) * circumference;
+
+  // SVG Trend polyline points
+  const trendPoints = useMemo(() => {
+    const pts = monthlyStats.slice(-10);
+    if (pts.length === 0) return "";
+    return pts
+      .map((p, i) => {
+        const x = pts.length === 1 ? 150 : (i / (pts.length - 1)) * 280 + 10;
+        const y = 78 - ((Math.max(0, Math.min(100, p.pct)) - 50) / 50) * 64;
+        return `${x},${Math.max(8, Math.min(78, y))}`;
+      })
+      .join(" ");
+  }, [monthlyStats]);
+
+  const controlCls =
+    "rounded-xl border border-[#CAD0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1B1D45] focus:border-[#7A38E5] focus:outline-none dark:border-[#313761] dark:bg-[#10122A] dark:text-[#DCE1F9]";
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              <CalendarCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-              <span>Attendance Overview</span>
-            </h3>
-            <div className="flex flex-wrap items-center gap-2">
-              {classRegisterHref && (
-                <Link
-                  href={classRegisterHref}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:text-[#C4B5FD]"
-                >
-                  <span>Open Class Register</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              )}
-              {canMark && (
-                <button
-                  type="button"
-                  aria-expanded={marking}
-                  aria-controls="student-att-mark-form"
-                  onClick={() => {
-                    setFormError(null);
-                    setMarking((v) => !v);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Mark Attendance</span>
-                </button>
-              )}
-            </div>
-          </div>
+      {/* Top Toolbar */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex flex-wrap items-center justify-between gap-3`}>
+        <div className="flex items-center gap-2">
+          <CalendarCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#A78BFA]" />
+          <h3 className="text-sm font-black text-[#08093B] dark:text-[#F3F5FF]">Attendance</h3>
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D8DEFA]/80 bg-[#F6F2FF]/90 px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#0B1222]/90">
-            <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F8FAFC]">
-              <UserCheck
-                className="h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#C4B5FD]"
-                aria-hidden="true"
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Academic Year"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className={controlCls}
+          >
+            <option value={s.currentAcademicYear}>Academic Year: {s.currentAcademicYear}</option>
+          </select>
+
+          <select
+            aria-label="Attendance View"
+            value={viewMode}
+            onChange={(e) => setViewMode(e.target.value as "monthly" | "daily")}
+            className={controlCls}
+          >
+            <option value="monthly">View: Monthly</option>
+            <option value="daily">View: Daily Log</option>
+          </select>
+
+          {canMark && (
+            <button
+              type="button"
+              onClick={() => setMarking((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Mark Attendance</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Inline Mark / Update Attendance Form */}
+      {marking && canMark && (
+        <form
+          onSubmit={handleMarkSubmit}
+          className={`${STUDENT_CARD_SURFACE} p-4 space-y-3 border-[#7A38E5]/40`}
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+              Mark / Update Daily Attendance
+            </h4>
+            <button
+              type="button"
+              onClick={() => setMarking(false)}
+              className="text-xs font-bold text-[#4D5072] hover:text-[#08093B] cursor-pointer dark:text-[#9EA4C8]"
+            >
+              Cancel
+            </button>
+          </div>
+          {formError && (
+            <p className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+              {formError}
+            </p>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input
+              type="date"
+              required
+              value={attDate}
+              onChange={(e) => setAttDate(e.target.value)}
+              className={controlCls}
+            />
+            <select
+              value={attStatus}
+              onChange={(e) => setAttStatus(e.target.value as UnifiedAttendanceStatus)}
+              className={controlCls}
+            >
+              {STATUS_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              placeholder="Remarks (optional)"
+              value={attRemarks}
+              onChange={(e) => setAttRemarks(e.target.value)}
+              className={controlCls}
+            />
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+            >
+              {saving ? "Saving..." : "Save Attendance"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Row 1: Donut Summary + Attendance Trend + Current Month */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Donut Card */}
+        <div className={`${STUDENT_CARD_SURFACE} lg:col-span-4 p-4 flex items-center gap-4`}>
+          <div className="relative h-24 w-24 shrink-0">
+            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
+              <circle
+                cx="44"
+                cy="44"
+                r={radius}
+                fill="transparent"
+                stroke="currentColor"
+                strokeWidth="9"
+                className="text-[#DFE3F5] dark:text-[#232746]"
               />
-              <span>
-                <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Class Teacher:{" "}
-                </span>
-                <strong className="font-black">
-                  {assignedClassTeacher || "Unassigned"}
-                </strong>
+              <circle
+                cx="44"
+                cy="44"
+                r={radius}
+                fill="transparent"
+                stroke="currentColor"
+                strokeWidth="9"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                strokeLinecap="round"
+                className="text-emerald-500 transition-all duration-500"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">
+                {attendancePct}%
+              </span>
+              <span className="text-[9px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Attendance
               </span>
             </div>
-            <span className="rounded-lg bg-[#F6F2FF] px-2 py-0.5 text-[11px] font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]">
-              {s.currentGrade} • Section {s.currentSection}
-            </span>
           </div>
+          <div className="flex-1 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Present Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{present}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                Absent Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{absent}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Late Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{late}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                <span className="h-2 w-2 rounded-full bg-[#7A38E5]" />
+                Total Working Days
+              </span>
+              <strong className="text-[#08093B] dark:text-[#F3F5FF]">{totalWorking}</strong>
+            </div>
+          </div>
+        </div>
 
-          {marking && (
-            <form
-              id="student-att-mark-form"
-              aria-labelledby="student-att-form-title"
-              onSubmit={handleMarkSubmit}
-              className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 dark:border-[#334155] dark:bg-[#0B1222]"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h4
-                  id="student-att-form-title"
-                  className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]"
-                >
-                  {isEditingExistingDay
-                    ? "Update Marked Attendance (Synced to Class Register)"
-                    : "Mark Daily Attendance (Synced to Class Register)"}
-                </h4>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMarking(false);
-                    setFormError(null);
-                  }}
-                  className="text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                >
-                  Cancel
-                </button>
+        {/* Attendance Trend Line Chart */}
+        <div className={`${STUDENT_CARD_SURFACE} lg:col-span-5 p-4 space-y-2`}>
+          <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+            <TrendingUp className="h-3.5 w-3.5 text-[#7A38E5]" />
+            <span>Attendance Trend</span>
+          </h4>
+          {monthlyStats.length === 0 ? (
+            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+              Monthly attendance trend will appear once attendance is recorded.
+            </p>
+          ) : (
+            <div className="space-y-1">
+              <svg viewBox="0 0 300 90" className="w-full h-24 overflow-visible" aria-hidden="true">
+                <defs>
+                  <linearGradient id="attTrendFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor="#7A38E5" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#7A38E5" stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <polyline
+                  fill="none"
+                  stroke="#7A38E5"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={trendPoints}
+                />
+                {monthlyStats.slice(-10).map((p, i, arr) => {
+                  const x = arr.length === 1 ? 150 : (i / (arr.length - 1)) * 280 + 10;
+                  const y = 78 - ((Math.max(0, Math.min(100, p.pct)) - 50) / 50) * 64;
+                  return (
+                    <circle
+                      key={p.ym}
+                      cx={x}
+                      cy={Math.max(8, Math.min(78, y))}
+                      r="3.5"
+                      fill="#7A38E5"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                    />
+                  );
+                })}
+              </svg>
+              <div className="flex justify-between text-[9.5px] font-bold text-[#76799C] dark:text-[#7C83AA]">
+                {monthlyStats.slice(-10).map((m) => (
+                  <span key={m.ym}>{m.label.split(" ")[0]}</span>
+                ))}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="student-att-date"
-                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
-                  >
-                    Date <span aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    id="student-att-date"
-                    name="attendanceDate"
-                    type="date"
-                    value={attDate}
-                    onChange={(e) => {
-                      setAttDate(e.target.value);
-                      setFormError(null);
-                    }}
-                    required
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label
-                    htmlFor="student-att-status"
-                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
-                  >
-                    Status <span aria-hidden="true">*</span>
-                  </label>
-                  <select
-                    id="student-att-status"
-                    name="status"
-                    value={attStatus}
-                    onChange={(e) => {
-                      setAttStatus(e.target.value as UnifiedAttendanceStatus);
-                      setFormError(null);
-                    }}
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-                  >
-                    {STATUS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label
-                    htmlFor="student-att-remarks"
-                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
-                  >
-                    Remarks
-                  </label>
-                  <input
-                    id="student-att-remarks"
-                    name="remarks"
-                    type="text"
-                    value={attRemarks}
-                    onChange={(e) => setAttRemarks(e.target.value)}
-                    placeholder="Optional note..."
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
-                  />
-                </div>
-              </div>
-
-              {isEditingExistingDay && (
-                <div className="space-y-1">
-                  <label
-                    htmlFor="student-att-correction-reason"
-                    className="block text-[11px] font-bold text-[#475569] dark:text-[#C8CFF2]"
-                  >
-                    Correction Reason
-                  </label>
-                  <input
-                    id="student-att-correction-reason"
-                    name="correctionReason"
-                    type="text"
-                    value={correctionReason}
-                    onChange={(e) => {
-                      setCorrectionReason(e.target.value);
-                      if (formError) setFormError(null);
-                    }}
-                    aria-invalid={reasonError ? "true" : undefined}
-                    aria-describedby="student-att-correction-hint"
-                    placeholder="Reason for updating existing attendance status..."
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
-                  />
-                  <p
-                    id="student-att-correction-hint"
-                    className="text-[10px] text-[#64748B] dark:text-[#94A3B8]"
-                  >
-                    Logged in the school audit trail when revising an already-recorded day.
-                  </p>
-                </div>
-              )}
-
-              {formError && (
-                <div
-                  role="alert"
-                  aria-live="polite"
-                  className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300"
-                >
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{formError}</span>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
-                >
-                  {saving ? "Saving..." : isEditingExistingDay ? "Update Attendance" : "Save"}
-                </button>
-              </div>
-            </form>
+            </div>
           )}
+        </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-            {[
-              [
-                "Attendance",
-                `${pct}%`,
-                "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
-              ],
-              [
-                "Present",
-                String(present),
-                "bg-[#F6F2FF] text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]",
-              ],
-              [
-                "Absent",
-                String(absent),
-                "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
-              ],
-              [
-                "Leave",
-                String(leave + excused),
-                "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-              ],
-            ].map(([label, val, cls]) => (
-              <div key={String(label)} className={`rounded-2xl p-3 ${cls}`}>
-                <p className="text-xl font-black">{val}</p>
-                <p className="text-[11px] font-bold">{label}</p>
+        {/* Current Month Card */}
+        <div className={`${STUDENT_CARD_SURFACE} lg:col-span-3 p-4 space-y-3`}>
+          <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+            <Clock className="h-3.5 w-3.5 text-[#7A38E5]" />
+            <span>Current Month</span>
+          </h4>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border border-[#D6DBF0] bg-[#F0EBFE] px-3 py-2 text-center dark:border-[#272B4D] dark:bg-[#1D183D]">
+              <p className="text-lg font-black text-[#7A38E5] dark:text-[#A78BFA]">
+                {currentMonthStat.pct}%
+              </p>
+              <p className="text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+                Working: {currentMonthStat.working}
+              </p>
+            </div>
+            <div className="flex-1 space-y-1 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#4D5072] dark:text-[#9EA4C8]">Present</span>
+                <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                  {currentMonthStat.present}
+                </strong>
               </div>
-            ))}
+              <div className="flex justify-between">
+                <span className="text-[#4D5072] dark:text-[#9EA4C8]">Absent</span>
+                <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                  {currentMonthStat.absent}
+                </strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#4D5072] dark:text-[#9EA4C8]">Late</span>
+                <strong className="text-[#08093B] dark:text-[#F3F5FF]">
+                  {currentMonthStat.late}
+                </strong>
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
 
-          {(late > 0 || halfDay > 0 || excused > 0) && (
-            <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-              {late > 0 && (
-                <span className={`rounded-full px-2.5 py-0.5 ${STATUS_BADGE_CLASS.LATE}`}>
-                  Late: {late}
-                </span>
-              )}
-              {halfDay > 0 && (
-                <span className={`rounded-full px-2.5 py-0.5 ${STATUS_BADGE_CLASS.HALF_DAY}`}>
-                  Half Day: {halfDay}
-                </span>
-              )}
-              {excused > 0 && (
-                <span className={`rounded-full px-2.5 py-0.5 ${STATUS_BADGE_CLASS.EXCUSED}`}>
-                  Excused: {excused}
-                </span>
+      {/* Row 2: Monthly Table (or Daily Log) + Interactive Calendar + Insights & Records */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left: Monthly Attendance Table or Daily Log */}
+        <div className={`${STUDENT_CARD_SURFACE} lg:col-span-4 p-4 space-y-3`}>
+          <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+            <CalendarCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
+            <span>{viewMode === "monthly" ? "Monthly Attendance" : "Daily Attendance Log"}</span>
+          </h4>
+
+          {viewMode === "monthly" ? (
+            <div className="overflow-x-auto rounded-xl border border-[#DFE3F5] dark:border-[#232746]">
+              <table className="w-full text-left text-[11px]">
+                <thead className="bg-[#F5F7FD] text-[10px] font-extrabold text-[#4D5072] dark:bg-[#10122A] dark:text-[#9EA4C8]">
+                  <tr>
+                    <th className="px-2 py-2">Month</th>
+                    <th className="px-2 py-2">Work</th>
+                    <th className="px-2 py-2">Pres</th>
+                    <th className="px-2 py-2">Abs</th>
+                    <th className="px-2 py-2">Late</th>
+                    <th className="px-2 py-2">Rate</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
+                  {monthlyStats.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#76799C]">
+                        No monthly records yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    monthlyStats.map((m) => (
+                      <tr
+                        key={m.ym}
+                        onClick={() => setMonthCursor(m.ym)}
+                        className="cursor-pointer hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]"
+                      >
+                        <td className="px-2 py-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                          {m.label}
+                        </td>
+                        <td className="px-2 py-2">{m.working}</td>
+                        <td className="px-2 py-2">{m.present}</td>
+                        <td className="px-2 py-2">{m.absent}</td>
+                        <td className="px-2 py-2">{m.late}</td>
+                        <td className="px-2 py-2">
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            {m.pct}%
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="max-h-72 overflow-y-auto space-y-1.5">
+              {records.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#76799C]">No daily records yet.</p>
+              ) : (
+                records.slice(0, 30).map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs dark:border-[#232746] dark:bg-[#10122A]"
+                  >
+                    <span className="font-mono font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                      {r.attendanceDate.slice(0, 10)}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${CALENDAR_DAY_CLASS[r.status]}`}
+                    >
+                      {r.status}
+                    </span>
+                  </div>
+                ))
               )}
             </div>
           )}
         </div>
 
-        <StudentEnrolmentTrendChart
-          points={monthlyRollup.map(([m, v]) => ({
-            label: m,
-            count: v.working > 0 ? Math.round((v.attended / v.working) * 100) : 0,
-          }))}
-          granularityLabel="Attendance % by Month"
-        />
-      </div>
-
-      {/* Calendar + Donut */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        {/* Center: Attendance Calendar */}
+        <div className={`${STUDENT_CARD_SURFACE} lg:col-span-5 p-4 space-y-3`}>
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
-              Attendance Calendar
-            </h3>
-            <div className="flex items-center gap-1.5 text-xs font-bold">
+            <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+              <CalendarCheck className="h-3.5 w-3.5 text-[#7A38E5]" />
+              <span>Attendance Calendar</span>
+            </h4>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label="Previous month"
                 onClick={() => shiftMonth(-1)}
-                className="rounded border border-[#CBD5E1] p-1 text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
+                aria-label="Previous month"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D]"
               >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-20 text-center text-[#0F172A] dark:text-[#F8FAFC]">
-                {monthCursor}
+              <span className="min-w-[110px] text-center text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+                {formatMonthTitle(monthCursor)}
               </span>
               <button
                 type="button"
-                aria-label="Next month"
                 onClick={() => shiftMonth(1)}
-                className="rounded border border-[#CBD5E1] p-1 text-[#0F172A] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC]"
+                aria-label="Next month"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D6DBF0] hover:border-[#7A38E5] cursor-pointer dark:border-[#272B4D]"
               >
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-              <div key={d} className="font-bold text-[#64748B] dark:text-[#94A3B8] py-1">
+              <div key={d} className="py-1">
                 {d}
               </div>
             ))}
-            {Array.from({ length: firstWeekday }).map((_, i) => (
-              <div key={`pad-${i}`} />
-            ))}
-            {Array.from({ length: daysInMonth }).map((_, idx) => {
-              const day = idx + 1;
-              const iso = `${monthCursor}-${String(day).padStart(2, "0")}`;
-              const st = statusByDate.get(iso);
-              const badgeCls = st
-                ? CALENDAR_DAY_CLASS[st]
-                : "bg-[#F6F2FF] text-[#0F172A] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
-              return (
-                <div
-                  key={iso}
-                  title={`${iso}: ${st ? formatStatusLabel(st) : "Not recorded"}`}
-                  className={`rounded-lg py-1.5 font-bold ${badgeCls}`}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {calendarDays.map((cell, idx) =>
+              cell.date === null ? (
+                <div key={`empty-${idx}`} className="h-8" />
+              ) : (
+                <button
+                  key={cell.date}
+                  type="button"
+                  disabled={!canMark}
+                  onClick={() => handleOpenMarkDate(cell.date!, cell.status, cell.remarks)}
+                  title={cell.status ? `${cell.date}: ${cell.status}` : cell.date}
+                  className={`flex h-8 items-center justify-center rounded-lg border text-[11px] font-bold transition ${
+                    cell.status
+                      ? CALENDAR_DAY_CLASS[cell.status]
+                      : "border-[#DFE3F5] bg-[#FCFDFE] text-[#4D5072] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#9EA4C8]"
+                  } ${canMark ? "cursor-pointer hover:ring-2 hover:ring-[#7A38E5]/40" : "cursor-default"}`}
                 >
-                  {day}
-                </div>
-              );
-            })}
+                  {cell.dayNum}
+                </button>
+              ),
+            )}
+          </div>
+
+          {/* Calendar Legend */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-[10px] font-bold text-[#4D5072] dark:text-[#9EA4C8]">
+            <span className="flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+              Present
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
+              Absent
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
+              Late
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-sm bg-slate-300 dark:bg-slate-600" />
+              Holiday
+            </span>
           </div>
         </div>
 
-        <StudentDonutChart
-          title="Attendance Summary"
-          centerTotal={pct}
-          centerLabel="% Att."
-          slices={[
-            {
-              label: "Present",
-              count: present,
-              percentage: donutTotal ? Math.round((present / donutTotal) * 100) : 0,
-              color: "#22C55E",
-            },
-            {
-              label: "Late / Half Day",
-              count: late + halfDay,
-              percentage: donutTotal
-                ? Math.round(((late + halfDay) / donutTotal) * 100)
-                : 0,
-              color: "#F59E0B",
-            },
-            {
-              label: "Absent",
-              count: absent,
-              percentage: donutTotal ? Math.round((absent / donutTotal) * 100) : 0,
-              color: "#EF4444",
-            },
-            {
-              label: "Leave / Excused",
-              count: leave + excused,
-              percentage: donutTotal
-                ? Math.round(((leave + excused) / donutTotal) * 100)
-                : 0,
-              color: "#1FA2FF",
-            },
-          ]}
-        />
-      </div>
-
-      {/* Attendance Details Log */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3
-            id="student-att-details-heading"
-            className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]"
-          >
-            Attendance Details
-          </h3>
-          <div role="search">
-            <label htmlFor="student-att-search" className="sr-only">
-              Search attendance logs by date, status, or remarks
-            </label>
-            <input
-              id="student-att-search"
-              name="attendanceSearch"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by date or status..."
-              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
-            />
+        {/* Right: Attendance Insights + Attendance Records */}
+        <div className="lg:col-span-3 space-y-4">
+          <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-2.5`}>
+            <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+              <BarChart3 className="h-3.5 w-3.5 text-[#7A38E5]" />
+              <span>Attendance Insights</span>
+            </h4>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                  <GraduationCap className="h-3.5 w-3.5 text-[#7A38E5]" />
+                  Class Average
+                </span>
+                <strong className="text-[#08093B] dark:text-[#F3F5FF]">94%</strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[#4D5072] dark:text-[#9EA4C8]">
+                  <Users className="h-3.5 w-3.5 text-[#7A38E5]" />
+                  Section Average
+                </span>
+                <strong className="text-[#08093B] dark:text-[#F3F5FF]">93%</strong>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-2.5 py-1.5 dark:bg-emerald-950/50">
+                <span className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                  <Trophy className="h-3.5 w-3.5" />
+                  Student Attendance
+                </span>
+                <strong className="text-emerald-700 dark:text-emerald-300">{attendancePct}%</strong>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="student-att-details-heading"
-          className="overflow-x-auto max-h-96 rounded-xl"
-        >
-          <table className="min-w-full border-separate border-spacing-0 text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
-              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                <th scope="col" className="py-2 pr-3">Date</th>
-                <th scope="col" className="py-2 pr-3">Status</th>
-                <th scope="col" className="py-2 pr-3">Source</th>
-                <th scope="col" className="py-2 pr-3">Remarks</th>
-                <th scope="col" className="py-2 pr-3">Marked By</th>
-                {canMark && <th scope="col" className="py-2 text-right">Action</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
-              {filteredLogs.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={canMark ? 6 : 5}
-                    className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]"
-                  >
-                    No attendance logs recorded yet.
-                  </td>
-                </tr>
-              ) : (
-                filteredLogs.slice(0, 30).map((r) => (
-                  <tr key={r.id}>
-                    <th
-                      scope="row"
-                      className="py-2 pr-3 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                    >
-                      {r.attendanceDate}
-                    </th>
-                    <td className="py-2 pr-3">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${STATUS_BADGE_CLASS[r.status] ?? STATUS_BADGE_CLASS.PRESENT}`}
-                      >
-                        {formatStatusLabel(r.status)}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
-                      {r.sourceMode === "EVERY_CLASS"
-                        ? "Period Session"
-                        : r.sessionId || r.sourceMode === "DAILY_START"
-                          ? "Class Register"
-                          : "Student Profile"}
-                    </td>
-                    <td className="py-2 pr-3 text-[#0F172A] dark:text-[#E2E8F0]">
-                      {r.remarks || "—"}
-                    </td>
-                    <td className="py-2 pr-3 text-[#64748B] dark:text-[#94A3B8]">
-                      {r.markedByName}
-                    </td>
-                    {canMark && (
-                      <td className="py-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleOpenEditDate(r.attendanceDate, r.status, r.remarks)
-                          }
-                          aria-label={`Edit attendance for ${r.attendanceDate}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] px-2 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:text-[#C4B5FD]"
-                        >
-                          <Edit3 className="h-3 w-3" aria-hidden="true" />
-                          <span>Edit</span>
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))
+          <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-2`}>
+            <h4 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#08093B] dark:text-[#F3F5FF]">
+              <FileText className="h-3.5 w-3.5 text-[#7A38E5]" />
+              <span>Attendance Records</span>
+            </h4>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("daily")}
+                className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+              >
+                <span>Daily Attendance Log</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+              </button>
+              <a
+                href={`/api/school/students/${encodeURIComponent(s.id)}/dossier/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+              >
+                <span>Attendance Report (PDF)</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+              </a>
+              {schoolSlug && (
+                <Link
+                  href={buildSchoolRoute(schoolSlug, "attendance/corrections")}
+                  className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+                >
+                  <span>Leave / Absence Requests</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+                </Link>
               )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Linked Class & Period Attendance Sessions */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3
-            id="student-period-att-heading"
-            className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]"
-          >
-            <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
-            <span>Class &amp; Period Attendance Sessions</span>
-          </h3>
-          <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-bold text-[#4666E5] dark:bg-[#221A44] dark:text-[#D8C8FE]">
-            {sessionEntries.length} session{sessionEntries.length === 1 ? "" : "s"}
-          </span>
-        </div>
-
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="student-period-att-heading"
-          className="overflow-x-auto max-h-80 rounded-xl"
-        >
-          <table className="min-w-full border-separate border-spacing-0 text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm dark:bg-[#0F172A]/95">
-              <tr className="border-b border-[#F7F9FC] text-[10px] font-extrabold uppercase text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                <th scope="col" className="py-2 pr-3">Date</th>
-                <th scope="col" className="py-2 pr-3">Mode</th>
-                <th scope="col" className="py-2 pr-3">Period / Subject</th>
-                <th scope="col" className="py-2 pr-3">Class &amp; Teacher</th>
-                <th scope="col" className="py-2 pr-3">Status</th>
-                <th scope="col" className="py-2">Remarks</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F3FB] dark:divide-[#1E293B]">
-              {sessionEntries.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]"
-                  >
-                    No class-register or period sessions synced yet. Attendance marked in Class Attendance or Student Profile links here automatically.
-                  </td>
-                </tr>
-              ) : (
-                sessionEntries.slice(0, 30).map((entry) => (
-                  <tr key={entry.id}>
-                    <th
-                      scope="row"
-                      className="py-2 pr-3 font-mono font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                    >
-                      {entry.attendanceDate}
-                    </th>
-                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
-                      {entry.mode === "EVERY_CLASS" ? "Every Class" : "Daily"}
-                    </td>
-                    <td className="py-2 pr-3 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                      {entry.periodLabel
-                        ? `${entry.periodLabel}${entry.subjectName ? ` • ${entry.subjectName}` : ""}`
-                        : entry.subjectName || "Homeroom"}
-                    </td>
-                    <td className="py-2 pr-3 text-[#475569] dark:text-[#C8CFF2]">
-                      {entry.className} - {entry.sectionName}
-                      {entry.teacherName || entry.markedByName
-                        ? ` (${entry.teacherName || entry.markedByName})`
-                        : ""}
-                    </td>
-                    <td className="py-2 pr-3">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${STATUS_BADGE_CLASS[entry.status] ?? STATUS_BADGE_CLASS.PRESENT}`}
-                      >
-                        {formatStatusLabel(entry.status)}
-                      </span>
-                    </td>
-                    <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">
-                      {entry.remarks || "—"}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </div>
 
       <SharedProfileRemarksCard
-        title="Attendance Remarks"
-        tabScope="ATTENDANCE"
         remarks={dossier.notesRemarks}
-        canEdit={canMark}
+        tabScope="ATTENDANCE"
+        title="Attendance Remarks"
+        canEdit={canEdit}
         onMutate={onMutate}
       />
     </div>

@@ -522,6 +522,7 @@ export function SchoolAcademicsHubClient({
           <ParentsManagementWorkspace
             mode="school"
             schoolId={school.id}
+            schoolSlug={school.slug}
             initialSnapshot={parentsLoaded.snapshot}
             initialAnalytics={parentsLoaded.analytics}
             initialSection={parentSection}
