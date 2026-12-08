@@ -1292,7 +1292,7 @@ export function SchoolWorkspaceShell({
             )}
           </div>
 
-          {/* Right: Mobile Search Trigger, Theme Toggle, Bell, Help & User Pill */}
+          {/* Right: Mobile Search Trigger, Theme Toggle, Bell & User Pill */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {onOpenSearch && (
               <button
@@ -1311,15 +1311,6 @@ export function SchoolWorkspaceShell({
               schoolSlug={school.slug}
               initialNoticeCount={noticeCount}
             />
-
-            <Link
-              href={helpHref}
-              aria-label="Help Center"
-              title="Help Center"
-              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white/90 text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF] dark:hover:text-[#D9CEFF]"
-            >
-              <HelpCircle className="h-4 w-4" aria-hidden="true" />
-            </Link>
 
             {/* User Profile Pill & Dropdown */}
             <div ref={userMenuRef} className="relative">

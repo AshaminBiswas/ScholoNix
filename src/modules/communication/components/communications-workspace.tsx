@@ -19,6 +19,7 @@ import {
   FolderOpen,
   History,
   Megaphone,
+  MessageSquare,
   MoreHorizontal,
   Paperclip,
   Pin,
@@ -29,8 +30,10 @@ import {
   ShieldCheck,
   Trash2,
   Users,
+  Video,
   X,
 } from "lucide-react";
+import { ChatVideoWorkspace } from "@/modules/communication/components/chat-video-workspace";
 import type {
   CommunicationsWorkspaceSnapshot,
   NoticeAttachmentRecord,
@@ -54,7 +57,9 @@ type WorkspaceTab =
   | "composer"
   | "notifications"
   | "acknowledgements"
-  | "history";
+  | "history"
+  | "chat"
+  | "video";
 type BoardStatusFilter = "ALL" | "PUBLISHED" | "SCHEDULED" | "DRAFT" | "ARCHIVED";
 
 function normalizeWorkspaceTab(tab?: string | null): WorkspaceTab {
@@ -63,6 +68,8 @@ function normalizeWorkspaceTab(tab?: string | null): WorkspaceTab {
   if (tab === "notifications") return "notifications";
   if (tab === "acknowledgements") return "acknowledgements";
   if (tab === "history") return "history";
+  if (tab === "chat") return "chat";
+  if (tab === "video") return "video";
   return "board";
 }
 
@@ -1151,6 +1158,36 @@ export function CommunicationsWorkspace({
         >
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           Announcement History
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === "chat"}
+          onClick={() => setActiveTab("chat")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            activeTab === "chat"
+              ? "bg-[#7A38E5] text-white shadow-xs"
+              : "text-[#475569] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+          }`}
+        >
+          <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          Live Chat &amp; DMs
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === "video"}
+          onClick={() => setActiveTab("video")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            activeTab === "video"
+              ? "bg-[#7A38E5] text-white shadow-xs"
+              : "text-[#475569] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+          }`}
+        >
+          <Video className="h-3.5 w-3.5" aria-hidden="true" />
+          Video Classes
         </button>
       </div>
 
@@ -2559,6 +2596,10 @@ export function CommunicationsWorkspace({
           )}
         </div>
       )}
+      {(activeTab === "chat" || activeTab === "video") && (
+        <ChatVideoWorkspace initialMode={activeTab === "video" ? "video" : "chat"} />
+      )}
+
       {/* NOTIFICATION TEMPLATES MODAL */}
       {showTemplatesModal && (
         <div

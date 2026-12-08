@@ -228,6 +228,13 @@ model School {
   managedEventVenues            SchoolEventVenue[]
   managedEventExpenses          SchoolEventExpense[]
   managedEventSetting           SchoolEventSetting?
+  chatRooms                     ChatRoom[]
+  chatRoomMembers               ChatRoomMember[]
+  chatMessages                  ChatMessage[]
+  chatReports                   ChatReport[]
+  videoSessions                 VideoSession[]
+  videoSessionParticipants      VideoSessionParticipant[]
+  videoSignals                  VideoSignal[]
   busTrips                      BusTrip[]
   tripCheckpoints               TripCheckpoint[]
   gpsBreadcrumbs                GpsBreadcrumb[]
@@ -3506,4 +3513,166 @@ model FeeSetting {
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("fee_settings")
+}
+
+// =============================================================================
+// REAL-TIME CHAT & P2P WEBRTC VIDEO CALLING (STRICTLY TENANT-SCOPED)
+// =============================================================================
+
+model ChatRoom {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  classId         String?  @map("class_id") @db.Uuid
+  sectionId       String?  @map("section_id") @db.Uuid
+  type            String   @db.VarChar(20) // CLASS | GROUP | DM
+  title           String   @db.VarChar(160)
+  dmPairKey       String?  @map("dm_pair_key") @db.VarChar(120)
+  studentDmPolicy Boolean  @default(false) @map("student_dm_policy")
+  isLocked        Boolean  @default(false) @map("is_locked")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school        School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  members       ChatRoomMember[]
+  messages      ChatMessage[]
+  reports       ChatReport[]
+  videoSessions VideoSession[]
+
+  @@unique([schoolId, dmPairKey])
+  @@index([schoolId, type])
+  @@index([schoolId, classId])
+  @@map("chat_rooms")
+}
+
+model ChatRoomMember {
+  id         String    @id @default(uuid()) @db.Uuid
+  schoolId   String    @map("school_id") @db.Uuid
+  roomId     String    @map("room_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  userName   String    @map("user_name") @db.VarChar(160)
+  role       String    @db.VarChar(30) // ADMIN | TEACHER | STUDENT | PARENT
+  mutedUntil DateTime? @map("muted_until") @db.Timestamptz(6)
+  lastReadAt DateTime? @map("last_read_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([schoolId, userId])
+  @@index([schoolId, roomId])
+  @@map("chat_room_members")
+}
+
+model ChatMessage {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  roomId          String    @map("room_id") @db.Uuid
+  senderId        String    @map("sender_id") @db.Uuid
+  senderName      String    @map("sender_name") @db.VarChar(160)
+  senderRole      String    @map("sender_role") @db.VarChar(30)
+  body            String    @db.VarChar(2000)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId String?   @map("deleted_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room    ChatRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reports ChatReport[]
+
+  @@index([schoolId, roomId, createdAt])
+  @@map("chat_messages")
+}
+
+model ChatReport {
+  id               String    @id @default(uuid()) @db.Uuid
+  schoolId         String    @map("school_id") @db.Uuid
+  roomId           String    @map("room_id") @db.Uuid
+  messageId        String    @map("message_id") @db.Uuid
+  reportedByUserId String    @map("reported_by_user_id") @db.Uuid
+  reportedByName   String    @map("reported_by_name") @db.VarChar(160)
+  reason           String    @db.VarChar(500)
+  status           String    @default("OPEN") @db.VarChar(20) // OPEN | REVIEWED | DISMISSED
+  reviewedByUserId String?   @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt       DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  resolutionNote   String?   @map("resolution_note") @db.VarChar(500)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room    ChatRoom    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, status, createdAt])
+  @@map("chat_reports")
+}
+
+model VideoSession {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  roomId          String    @map("room_id") @db.Uuid
+  title           String    @db.VarChar(160)
+  startedByUserId String    @map("started_by_user_id") @db.Uuid
+  startedByName   String    @map("started_by_name") @db.VarChar(160)
+  mode            String    @default("LECTURE") @db.VarChar(20) // LECTURE | INTERACTIVE
+  isLocked        Boolean   @default(false) @map("is_locked")
+  maxPublishers   Int       @default(6) @map("max_publishers")
+  status          String    @default("ACTIVE") @db.VarChar(20) // ACTIVE | ENDED
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt         DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school       School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room         ChatRoom                  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  participants VideoSessionParticipant[]
+  signals      VideoSignal[]
+
+  @@index([schoolId, roomId, status])
+  @@map("video_sessions")
+}
+
+model VideoSessionParticipant {
+  id            String    @id @default(uuid()) @db.Uuid
+  schoolId      String    @map("school_id") @db.Uuid
+  sessionId     String    @map("session_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  userName      String    @map("user_name") @db.VarChar(160)
+  userRole      String    @map("user_role") @db.VarChar(30)
+  canPublish    Boolean   @default(false) @map("can_publish")
+  handRaised    Boolean   @default(false) @map("hand_raised")
+  isMutedByHost Boolean   @default(false) @map("is_muted_by_host")
+  joinedAt      DateTime  @default(now()) @map("joined_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  leftAt        DateTime? @map("left_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session VideoSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([schoolId, sessionId])
+  @@map("video_session_participants")
+}
+
+model VideoSignal {
+  id         String    @id @default(uuid()) @db.Uuid
+  schoolId   String    @map("school_id") @db.Uuid
+  sessionId  String    @map("session_id") @db.Uuid
+  fromUserId String    @map("from_user_id") @db.Uuid
+  toUserId   String    @map("to_user_id") @db.Uuid
+  type       String    @db.VarChar(30) // OFFER | ANSWER | ICE | HOST_CONTROL
+  payload    Json      @db.JsonB
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school  School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session VideoSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, sessionId, toUserId, consumedAt])
+  @@map("video_signals")
 }

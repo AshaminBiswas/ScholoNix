@@ -204,6 +204,8 @@ export const TRANSPORT_SUB_ITEMS = [
 
 export const COMMUNICATIONS_SUB_ITEMS = [
   { label: "Notice & Communication", subPath: "communications" },
+  { label: "Live Chat & DMs", subPath: "communications?tab=chat" },
+  { label: "Video Classes", subPath: "communications?tab=video" },
   { label: "Announcements", subPath: "communications?tab=announcements" },
   { label: "In-app Notifications", subPath: "communications?tab=notifications" },
   { label: "Acknowledgements", subPath: "communications?tab=acknowledgements" },
