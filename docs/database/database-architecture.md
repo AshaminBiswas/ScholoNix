@@ -2,13 +2,14 @@
 
 ## 1. Current Repository State
 
-The database layer is initialized at `prisma/` with:
+The database layer is implemented under `prisma/`:
 
-- `prisma/schema.prisma`: Configured for PostgreSQL (`provider = "postgresql"`) with separate `DATABASE_URL` (pooled runtime connection) and `DIRECT_URL` (direct connection for DDL migrations), plus `prisma-client-js` generator.
-- `prisma/migrations/`: Empty directory ready for versioned Prisma SQL migrations.
-- `prisma/seed.ts` and `prisma/seeds/`: Guarded development seed entrypoint that refuses execution in `production` and enforces synthetic-only fixtures.
+- `prisma/schema.prisma` configures PostgreSQL with `DATABASE_URL` for runtime, `DIRECT_URL` for migrations, and the Prisma Client generator.
+- The schema currently contains 130 Prisma models and `prisma/migrations/` contains 40 versioned migration directories (snapshot at the time of this review).
+- Tenant data models carry `schoolId` ownership fields and tenant-oriented indexes/unique constraints. SQL migrations add RLS policies and supporting database objects.
+- Seed entrypoints and fixtures must remain synthetic and development-only, per repository rules.
 
-No domain tables have been generated yet. Per repository governance, models will be added incrementally after domain modeling and migration review.
+Counts are a snapshot; inspect the schema and migrations before relying on them in implementation work.
 
 ## 2. Database Engine & Connection Model
 

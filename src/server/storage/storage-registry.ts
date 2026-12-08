@@ -4,6 +4,7 @@ import { createLocalStorageAdapter } from "./local-adapter";
 import { createMemoryStorageAdapter } from "./memory-adapter";
 import { createR2StorageAdapter, getR2StorageConfig } from "./r2-adapter";
 import type { ObjectStorageAdapter, StorageProviderName } from "./types";
+import { ServiceUnavailableError } from "@/lib/errors";
 
 /**
  * Resolves the configured primary storage provider name.
@@ -25,6 +26,11 @@ export function resolveStorageProviderName(): StorageProviderName {
   }
   if (getR2StorageConfig()) {
     return "r2";
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new ServiceUnavailableError(
+      "Object storage is not configured. Set STORAGE_PROVIDER to imagekit or r2 and provide its credentials.",
+    );
   }
   return "local";
 }

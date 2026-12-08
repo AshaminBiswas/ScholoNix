@@ -16,16 +16,18 @@ flowchart TD
     Svc --> RLS["6. PostgreSQL Transaction + SET LOCAL + Forced RLS (src/server/database)"]
 ```
 
-### Currently Implemented Guardrails in This Foundation
+### Currently Implemented Guardrails
 
 - **Server/Client Isolation**: `src/server/server-only.ts`, `src/lib/configuration/env.ts` (`import "server-only"`), and `eslint.config.mjs` `no-restricted-imports` prevent server/database logic from leaking into client bundles or Edge middleware.
 - **Database Role Separation**: `.env.example` and `prisma/schema.prisma` separate `DATABASE_URL` (application runtime role) from `DIRECT_URL` (DDL migration role) so runtime connections can be constrained with `NOBYPASSRLS`.
-- **Dedicated Server Directories**: `src/server/tenant/`, `src/server/auth/`, `src/server/authorization/`, `src/server/database/`, and `src/server/security/` establish clear ownership for upcoming enforcement code.
-- **Security Test Suite Slot**: `tests/security/` is wired into `vitest.config.ts` (`npm run test:security`).
+- **Dedicated Server Boundaries**: `src/server/tenant/`, `src/server/auth/`, `src/server/authorization/`, `src/server/database/`, and `src/server/security/` contain the corresponding runtime code.
+- **Tenant Context**: `runWithTenantContext` and `getTenantContext` provide request-local tenant context. `BaseTenantRepository` uses it by default and rejects an explicit school ID that conflicts with an active context.
+- **Tenant API Resolution**: `resolveApiTenantActor` checks authenticated school ownership, permissions, entitlements, and rate limits before returning a school actor context.
+- **Security Tests**: `tests/security/` contains tenant-isolation tests and is wired into Vitest (`npm run test:security`).
 
 ### Mandatory Controls for Implementation
 
-1. **Never Trust Client-Supplied Tenant IDs**: Resolve `userId` from a verified server-side session and resolve `schoolId` from trusted server-side membership records (`school_memberships`). Any `schoolId` passed in URLs or payloads must be validated against the user's verified memberships.
+1. **Never Trust Client-Supplied Tenant IDs**: Resolve `userId` from a verified server-side session and resolve `schoolId` from trusted server-side membership records. Any `schoolId` passed in URLs or payloads must be validated against the user's verified school access before it reaches a repository. A repository's explicit ID parameter is not authorization by itself.
 2. **Explicit `schoolId` Propagation**: Every tenant-owned repository method must accept a typed `TenantContext` (`{ schoolId, userId, role }`) rather than querying unscoped IDs.
 3. **Transaction-Local PostgreSQL RLS**:
    - Execute tenant-scoped Prisma operations inside a wrapper in `src/server/database/` that runs `SET LOCAL app.current_school_id = $1` inside a transaction.

@@ -12,9 +12,9 @@ A production-oriented **Multi-Tenant School Management SaaS** foundation built o
 
 ## Architecture Overview
 
-- **Modular Monolith (`src/modules/`)**: 31 isolated business domains covering platform administration, multi-tenant school setup, academics, admissions, students, guardians, staff, attendance, timetable, exams/results, fees/invoices/payments, optional operations (transport, library, hostel, HR, payroll), communication, reports, analytics, and SaaS subscriptions.
-- **Privileged Server Core (`src/server/`)**: Server-only infrastructure (`auth`, `database`, `tenant`, `authorization`, `services`, `repositories`, `jobs`, `integrations`, `security`) guarded by `server-only` and ESLint boundary rules.
-- **Portal Route Groups (`src/app/`)**: `(marketing)`, `(auth)`, `(platform)`, `(school)`, `(parent)`, `(student)`, and `api/`.
+- **Modular Monolith (`src/modules/`)**: Domain areas cover platform administration, school setup, academics, admissions, students, guardians, staff, attendance, timetable, exams/results, fees, transport, library, communications, reports, and SaaS subscriptions.
+- **Privileged Server Core (`src/server/`)**: Server-only infrastructure for authentication, database access, tenant resolution, authorization, jobs, integrations, storage, and security, guarded by `server-only` and ESLint boundary rules.
+- **Portal Route Groups (`src/app/`)**: `(marketing)`, `(auth)`, `(platform)`, `(school)`, and `api/`, with role-aware school and parent experiences.
 
 ### Architecture Documentation
 

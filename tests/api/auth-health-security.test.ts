@@ -289,6 +289,22 @@ describe("Auth Session, Health Readiness, Middleware, Rate Limit & Storage Secur
     expect(readBack.buffer.equals(pngBytes)).toBe(true);
   });
 
+  it("does not fall back to local disk storage in production when provider is auto", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("STORAGE_PROVIDER", "auto");
+    vi.stubEnv("IMAGEKIT_URL_ENDPOINT", "");
+    vi.stubEnv("IMAGEKIT_PRIVATE_KEY", "");
+    vi.stubEnv("OBJECT_STORAGE_ENDPOINT", "");
+    vi.stubEnv("OBJECT_STORAGE_ACCESS_KEY", "");
+    vi.stubEnv("OBJECT_STORAGE_SECRET_KEY", "");
+    vi.stubEnv("OBJECT_STORAGE_BUCKET", "");
+    try {
+      expect(() => resolveStorageProviderName()).toThrow(ServiceUnavailableError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("supports admissions reminders lifecycle while blocking cross-tenant toggle or deletion", async () => {
     const tenantA = await seedSchoolActor("rem-a", "PRINCIPAL");
     const tenantB = await seedSchoolActor("rem-b", "PRINCIPAL");

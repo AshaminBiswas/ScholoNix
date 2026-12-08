@@ -8,16 +8,15 @@ A modular monolith was chosen over microservices to keep operational complexity 
 
 ## 2. Current Implementation Scope
 
-This repository currently contains the **foundation layer only**:
+This repository has moved beyond its initial foundation and now contains implemented web, API, persistence, and mobile-app code:
 
-- Root and workspace configuration (`package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `components.json`, `vitest.config.ts`, `playwright.config.ts`)
-- Container and CI definitions (`Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`)
-- Prisma datasource/generator foundation (`prisma/schema.prisma`, `prisma/seed.ts`) with no domain tables yet
-- Next.js App Router root shell (`src/app/layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `page.tsx`, `globals.css`), Edge request boundary (`src/middleware.ts`), and liveness probe (`src/app/api/health/route.ts`)
-- Shared utilities and server isolation guards (`src/lib/utils/cn.ts`, `src/lib/configuration/env.ts`, `src/server/server-only.ts`)
-- Directory skeletons for 6 portal route groups, 31 domain modules (`src/modules/*`), 9 server infrastructure layers (`src/server/*`), shared UI layers (`src/components/*`), test suites (`tests/*`), and operational scripts (`scripts/*`)
+- Next.js App Router web application with marketing, authentication, platform, and school surfaces.
+- Domain modules under `src/modules/`, server-side services and repositories under `src/server/`, and 184 API route handlers under `src/app/api/` at the time of this review.
+- PostgreSQL/Prisma persistence with 130 schema models and 40 checked-in migration directories at the time of this review. SQL migrations also install tenant RLS policies.
+- Expo Campus and Driver apps under `apps/`, using shared API/types/i18n utilities from `packages/mobile-shared/`.
+- Docker and CI configuration, Vitest unit/API/security suites, and Playwright browser suites.
 
-Business modules, database tables, authentication flows, queues, and UI portals are intentionally not implemented yet.
+Repository size counts are a snapshot and should be refreshed when this document is next revised. Module names and ownership should be verified against `src/modules/`; this is a modular monolith, not a set of separately deployed services.
 
 ## 3. High-Level System Context
 
@@ -58,7 +57,7 @@ The App Router separates user surfaces into explicit route groups under `src/app
 
 ## 6. Architecture Decision Record (ADR-001: Modular Monolith)
 
-- **Decision**: Adopt a single Next.js modular monolith with 31 domain folders under `src/modules/` and shared privileged infrastructure under `src/server/`.
+- **Decision**: Adopt a single Next.js modular monolith with domain folders under `src/modules/` and shared privileged infrastructure under `src/server/`.
 - **Alternatives Considered**:
   1. Separate Express/NestJS backend service + Next.js frontend: Adds deployment, type-sharing, auth-forwarding, and local-dev overhead before team scale requires it.
   2. Domain-based microservices: Introduces distributed transactions across financial/academic workflows and high operational overhead.

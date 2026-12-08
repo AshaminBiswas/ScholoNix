@@ -10,7 +10,7 @@ import {
   type AuthUser,
 } from "@/server/authorization/permissions";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
-import { TenantNotFoundError, AuthorizationError } from "@/lib/errors";
+import { AuthorizationError, TenantMismatchError, TenantNotFoundError } from "@/lib/errors";
 import { MOCK_TENANT_A, MOCK_TENANT_B } from "../fixtures/tenant-fixture";
 
 class MockStudentRepository extends BaseTenantRepository {
@@ -49,6 +49,13 @@ describe("Tenant Isolation & Security Controls", () => {
     await runWithTenantContext(MOCK_TENANT_B, async () => {
       const query = repo.findStudents({ grade: "10" });
       expect(query.schoolId).toBe(MOCK_TENANT_B.schoolId);
+    });
+  });
+
+  it("rejects an explicit tenant ID that conflicts with the active context", async () => {
+    const repo = new MockStudentRepository();
+    await runWithTenantContext(MOCK_TENANT_A, async () => {
+      expect(() => repo.findStudents({}, MOCK_TENANT_B.schoolId)).toThrow(TenantMismatchError);
     });
   });
 

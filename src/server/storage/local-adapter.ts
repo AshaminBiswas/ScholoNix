@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { ObjectStorageAdapter, PutObjectInput, RetrievedObject, StoredObjectResult } from "./types";
+import { ServiceUnavailableError } from "@/lib/errors";
 
 const PRIMARY_LOCAL_ROOT = path.join(process.cwd(), ".data", "uploads");
 const TEMP_FALLBACK_ROOT = path.join(os.tmpdir(), "scholonix-uploads");
@@ -80,6 +81,11 @@ export function createLocalStorageAdapter(): ObjectStorageAdapter {
       try {
         writeToRoot(PRIMARY_LOCAL_ROOT, input);
       } catch {
+        if (process.env.NODE_ENV === "production") {
+          throw new ServiceUnavailableError(
+            "Configured local object storage is not writable; refusing a temporary-directory fallback.",
+          );
+        }
         writeToRoot(TEMP_FALLBACK_ROOT, input);
       }
       return {
