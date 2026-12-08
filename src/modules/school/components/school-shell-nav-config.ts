@@ -60,7 +60,7 @@ export type SchoolShellSubNavKey =
   | "staff-growth"
   | "staff-profile";
 
-export type AccordionGroupId = "admissions" | "academics" | "students" | "attendance" | "exams" | "fees" | "staff" | "settings";
+export type AccordionGroupId = "admissions" | "academics" | "students" | "attendance" | "exams" | "fees" | "staff" | "resources" | "library" | "communications" | "settings";
 
 export interface AdmissionsSubItemConfig {
   label: string;
@@ -175,6 +175,31 @@ export const SETTINGS_SUB_ITEMS = [
   { label: "Security & Audit Log", subPath: "settings?tab=security" },
 ] as const;
 
+export const RESOURCES_SUB_ITEMS = [
+  { label: "All Materials", subPath: "resources" },
+  { label: "YouTube Links", subPath: "resources?tab=youtube" },
+  { label: "Resource Folders", subPath: "resources?tab=folders" },
+  { label: "Upload History", subPath: "resources?tab=history" },
+  { label: "Storage & Usage", subPath: "resources?tab=storage" },
+] as const;
+
+export const LIBRARY_SUB_ITEMS = [
+  { label: "Dashboard", subPath: "library" },
+  { label: "Book Catalogue", subPath: "library?tab=catalogue" },
+  { label: "Categories", subPath: "library?tab=categories" },
+  { label: "Members", subPath: "library?tab=members" },
+  { label: "Issue & Return", subPath: "library?tab=issue-return" },
+  { label: "Circulation Register", subPath: "library?tab=register" },
+] as const;
+
+export const COMMUNICATIONS_SUB_ITEMS = [
+  { label: "Notice & Communication", subPath: "communications" },
+  { label: "Announcements", subPath: "communications?tab=announcements" },
+  { label: "In-app Notifications", subPath: "communications?tab=notifications" },
+  { label: "Acknowledgements", subPath: "communications?tab=acknowledgements" },
+  { label: "Communication History", subPath: "communications?tab=history" },
+] as const;
+
 export interface DirectNavItemConfig {
   navKey: SchoolShellNavKey;
   label: string;
@@ -185,13 +210,10 @@ export interface DirectNavItemConfig {
 
 export const SHELL_DIRECT_GROUPS = {
   academicsExtras: [
-    { navKey: "resources", label: "Study Resources", subPath: "resources", icon: BookOpen, tone: "sky" },
     { navKey: "leaderboard", label: "Leaderboard", subPath: "leaderboard", icon: Sparkles, tone: "amber" },
   ] satisfies readonly DirectNavItemConfig[],
   operations: [
-    { navKey: "communications", label: "Notices & Circulars", subPath: "communications", icon: Megaphone, tone: "violet" },
     { navKey: "documents", label: "Documents & Certs", subPath: "documents", icon: FileCheck2, tone: "sky" },
-    { navKey: "library", label: "Library", subPath: "library", icon: BookMarked, tone: "amber" },
     { navKey: "transport", label: "Transport", subPath: "transport", icon: Bus, tone: "emerald" },
   ] satisfies readonly DirectNavItemConfig[],
   governance: [
@@ -212,6 +234,9 @@ export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon>
   exams: Award,
   fees: CreditCard,
   staff: Users,
+  resources: BookOpen,
+  library: BookMarked,
+  communications: Megaphone,
   settings: Settings,
 };
 

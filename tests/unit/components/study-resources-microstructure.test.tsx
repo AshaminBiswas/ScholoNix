@@ -112,8 +112,8 @@ describe("Starter Plan 11: Study Resources Micro-Structure & Light/Dark UI", () 
 
     // Open folder -> All Files view
     fireEvent.click(screen.getByRole("button", { name: /Science/i }));
-    expect(screen.getByText("Plant Cells PDF Guide")).toBeTruthy();
-    expect(screen.getByText("Chapter 2 Key Notes")).toBeTruthy();
+    expect(screen.getAllByText("Plant Cells PDF Guide").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Chapter 2 Key Notes").length).toBeGreaterThan(0);
 
     const dlLinks = screen.getAllByRole("link", { name: /Download/i });
     expect(dlLinks[0]?.getAttribute("href")).toBe("/api/school/resources/res-1/download");

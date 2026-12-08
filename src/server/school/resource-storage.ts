@@ -1,11 +1,16 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { AuthorizationError, NotFoundError } from "@/lib/errors";
 import {
   validateUploadedFilePayload,
   type SupportedUploadExtension,
 } from "@/server/security/file-upload-guard";
-import { getObjectStorageAdapter } from "@/server/storage/storage-registry";
+import {
+  createImageKitStorageAdapter,
+  getImageKitConfig,
+  getObjectStorageAdapter,
+} from "@/server/storage/storage-registry";
 
 const MAX_RESOURCE_BYTES = 15 * 1024 * 1024; // 15 MB per study file
 
@@ -40,6 +45,17 @@ export function assertTenantScopedResourceKey(
   }
 }
 
+function resolveStudyStorageAdapter() {
+  if (process.env.NODE_ENV !== "test" && getImageKitConfig()) {
+    return createImageKitStorageAdapter();
+  }
+  return getObjectStorageAdapter();
+}
+
+function isGzipBuffer(buf: Buffer): boolean {
+  return buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+}
+
 export const resourceStorage = {
   async uploadStudyFile(params: {
     schoolId: string;
@@ -55,6 +71,9 @@ export const resourceStorage = {
     fileExtension: string;
     mimeType: string;
     fileSizeBytes: number;
+    compressedSizeBytes: number;
+    compressionSavedBytes: number;
+    storageProvider: string;
   }> {
     const folder = params.folder ?? "resources";
     const validated = validateUploadedFilePayload({
@@ -66,16 +85,28 @@ export const resourceStorage = {
       fallbackName: "study-resource",
     });
 
-    const objectId = randomUUID();
-    const storageKey = `${params.schoolId}/${folder}/${objectId}/${validated.safeFileName}`;
+    const gzipped = gzipSync(params.buffer, { level: 9 });
+    const useCompressed = gzipped.length < params.buffer.length;
+    const payloadToStore = useCompressed ? gzipped : params.buffer;
 
-    const adapter = getObjectStorageAdapter();
+    const objectId = randomUUID();
+    const storedFileName = useCompressed
+      ? `${validated.safeFileName}.gz`
+      : validated.safeFileName;
+    const storageKey = `${params.schoolId}/${folder}/${objectId}/${storedFileName}`;
+
+    const adapter = resolveStudyStorageAdapter();
     await adapter.putObject({
       storageKey,
-      buffer: params.buffer,
-      mimeType: validated.canonicalMimeType,
-      fileName: validated.safeFileName,
+      buffer: payloadToStore,
+      mimeType: useCompressed ? "application/gzip" : validated.canonicalMimeType,
+      fileName: storedFileName,
       isPrivate: true,
+      tags: [
+        `school:${params.schoolId}`,
+        `folder:${folder}`,
+        useCompressed ? "compressed:gzip" : "compressed:none",
+      ],
     });
 
     return {
@@ -84,6 +115,9 @@ export const resourceStorage = {
       fileExtension: validated.extension,
       mimeType: validated.canonicalMimeType,
       fileSizeBytes: validated.sizeBytes,
+      compressedSizeBytes: payloadToStore.length,
+      compressionSavedBytes: Math.max(0, validated.sizeBytes - payloadToStore.length),
+      storageProvider: adapter.provider,
     };
   },
 
@@ -93,10 +127,26 @@ export const resourceStorage = {
     folder?: ResourceStorageFolder;
   }) {
     assertTenantScopedResourceKey(params.schoolId, params.storageKey, params.folder ?? "resources");
-    const adapter = getObjectStorageAdapter();
+    const adapter = resolveStudyStorageAdapter();
     const obj = await adapter.getObject(params.storageKey);
     if (!obj) {
       throw new NotFoundError("Uploaded file was not found in storage.");
+    }
+    if (params.storageKey.endsWith(".gz") || isGzipBuffer(obj.buffer)) {
+      try {
+        const decompressed = gunzipSync(obj.buffer);
+        const restoredName = obj.fileName?.endsWith(".gz")
+          ? obj.fileName.slice(0, -3)
+          : obj.fileName;
+        return {
+          ...obj,
+          buffer: decompressed,
+          fileName: restoredName,
+          sizeBytes: decompressed.length,
+        };
+      } catch {
+        return obj;
+      }
     }
     return obj;
   },
@@ -107,7 +157,7 @@ export const resourceStorage = {
     folder?: ResourceStorageFolder;
   }): Promise<void> {
     assertTenantScopedResourceKey(params.schoolId, params.storageKey, params.folder ?? "resources");
-    const adapter = getObjectStorageAdapter();
+    const adapter = resolveStudyStorageAdapter();
     await adapter.deleteObject(params.storageKey).catch(() => {});
   },
 };

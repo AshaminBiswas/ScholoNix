@@ -42,9 +42,12 @@ import {
   ACADEMICS_SUB_ITEMS,
   ADMISSIONS_SUB_ITEMS,
   ATTENDANCE_SUB_ITEMS,
+  COMMUNICATIONS_SUB_ITEMS,
   EXAMS_SUB_ITEMS,
   FEES_SUB_ITEMS,
+  LIBRARY_SUB_ITEMS,
   PORTAL_LINKS,
+  RESOURCES_SUB_ITEMS,
   SETTINGS_SUB_ITEMS,
   SHELL_DIRECT_GROUPS,
   STAFF_SUB_ITEMS,
@@ -179,6 +182,9 @@ export function SchoolWorkspaceShell({
     if (activeNav === "exams") return "exams";
     if (activeNav === "fees") return "fees";
     if (activeNav === "staff" || activeNav === "teachers" || activeSubNav === "add-teacher") return "staff";
+    if (activeNav === "resources") return "resources";
+    if (activeNav === "library") return "library";
+    if (activeNav === "communications") return "communications";
     if (activeNav === "settings") return "settings";
     return null;
   };
@@ -191,6 +197,9 @@ export function SchoolWorkspaceShell({
   const examsOpen = openMenuGroup === "exams";
   const feesOpen = openMenuGroup === "fees";
   const staffOpen = openMenuGroup === "staff";
+  const resourcesOpen = openMenuGroup === "resources";
+  const libraryOpen = openMenuGroup === "library";
+  const communicationsOpen = openMenuGroup === "communications";
   const settingsOpen = openMenuGroup === "settings";
 
   const toggleMenuGroup = (group: AccordionGroupId) => {
@@ -299,6 +308,9 @@ export function SchoolWorkspaceShell({
     const openUpward =
       key === "fees" ||
       key === "staff" ||
+      key === "resources" ||
+      key === "library" ||
+      key === "communications" ||
       key === "settings" ||
       key === "portals" ||
       (typeof window !== "undefined" && rect.top > window.innerHeight * 0.55);
@@ -865,6 +877,156 @@ export function SchoolWorkspaceShell({
     </>
   );
 
+  const renderResourcesSubLinks = () => (
+    <>
+      {RESOURCES_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "materials";
+        const isSubActive =
+          activeNav === "resources" && (clientTab ?? "materials") === targetTab;
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={(e) => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              if (
+                activeNav === "resources" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "resources", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("resources");
+              }
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
+  const renderLibrarySubLinks = () => (
+    <>
+      {LIBRARY_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "dashboard";
+        const isSubActive =
+          activeNav === "library" && (clientTab ?? "dashboard") === targetTab;
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={(e) => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              if (
+                activeNav === "library" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "library", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("library");
+              }
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
+  const renderCommunicationsSubLinks = () => (
+    <>
+      {COMMUNICATIONS_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "board";
+        const isSubActive =
+          activeNav === "communications" && (clientTab ?? "board") === targetTab;
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={(e) => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              if (
+                activeNav === "communications" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "communications", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("communications");
+              }
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
   const renderSettingsSubLinks = () => (
     <>
       {SETTINGS_SUB_ITEMS.map((subItem) => {
@@ -915,6 +1077,15 @@ export function SchoolWorkspaceShell({
     } else if (activeFlyout.key === "staff") {
       title = "Teachers & Staff";
       content = renderStaffSubLinks();
+    } else if (activeFlyout.key === "resources") {
+      title = "Study Materials";
+      content = renderResourcesSubLinks();
+    } else if (activeFlyout.key === "library") {
+      title = "Library";
+      content = renderLibrarySubLinks();
+    } else if (activeFlyout.key === "communications") {
+      title = "Communication";
+      content = renderCommunicationsSubLinks();
     } else if (activeFlyout.key === "settings") {
       title = "Settings, RBAC & Security";
       content = renderSettingsSubLinks();
@@ -1759,6 +1930,92 @@ export function SchoolWorkspaceShell({
                 )}
               </div>
 
+              {/* Study Materials Expandable Split Row (opens upward on top) */}
+              <div>
+                {!isMiniRail && resourcesOpen && (
+                  <div id="resources-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderResourcesSubLinks()}
+                  </div>
+                )}
+                {isMiniRail ? (
+                  <button
+                    id="resources-dropdown-btn"
+                    type="button"
+                    title="Study Materials"
+                    onClick={(e) => openOrToggleFlyout("resources", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "resources"}
+                    aria-controls="rail-flyout-resources"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "resources" || navigatingNav === "resources"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.resources, {
+                      className: "h-3.5 w-3.5 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "resources" || navigatingNav === "resources"
+                        ? ACTIVE_PILL_CLS
+                        : resourcesOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "resources")}
+                      prefetch={false}
+                      onMouseEnter={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "resources"),
+                          activeNav === "resources",
+                        )
+                      }
+                      onFocus={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "resources"),
+                          activeNav === "resources",
+                        )
+                      }
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setOpenMenuGroup("resources");
+                        if (activeNav !== "resources") setNavigatingNav("resources");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.resources, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Study Materials</span>
+                    </Link>
+                    <button
+                      id="resources-dropdown-btn"
+                      type="button"
+                      onClick={() => toggleMenuGroup("resources")}
+                      aria-expanded={resourcesOpen}
+                      aria-controls="resources-submenu"
+                      aria-label="Toggle Study Materials menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          resourcesOpen
+                            ? `rotate-180 ${activeNav === "resources" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "resources" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+              </div>
+
               {SHELL_DIRECT_GROUPS.academicsExtras.map(renderDirectNavItem)}
 
               {/* Teachers & Staff Expandable Split Row (opens upward on top) */}
@@ -1860,6 +2117,174 @@ export function SchoolWorkspaceShell({
 
               {/* SECTION 4: CAMPUS OPERATIONS */}
               {renderSectionLabel("Campus Operations")}
+              <div>
+                {!isMiniRail && libraryOpen && (
+                  <div id="library-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderLibrarySubLinks()}
+                  </div>
+                )}
+                {isMiniRail ? (
+                  <button
+                    id="library-dropdown-btn"
+                    type="button"
+                    title="Library"
+                    onClick={(e) => openOrToggleFlyout("library", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "library"}
+                    aria-controls="rail-flyout-library"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "library" || navigatingNav === "library"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.library, {
+                      className: "h-3.5 w-3.5 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "library" || navigatingNav === "library"
+                        ? ACTIVE_PILL_CLS
+                        : libraryOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "library")}
+                      prefetch={false}
+                      onMouseEnter={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "library"),
+                          activeNav === "library",
+                        )
+                      }
+                      onFocus={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "library"),
+                          activeNav === "library",
+                        )
+                      }
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setOpenMenuGroup("library");
+                        if (activeNav !== "library") setNavigatingNav("library");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.library, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Library</span>
+                    </Link>
+                    <button
+                      id="library-dropdown-btn"
+                      type="button"
+                      onClick={() => toggleMenuGroup("library")}
+                      aria-expanded={libraryOpen}
+                      aria-controls="library-submenu"
+                      aria-label="Toggle Library menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          libraryOpen
+                            ? `rotate-180 ${activeNav === "library" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "library" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div>
+                {!isMiniRail && communicationsOpen && (
+                  <div id="communications-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderCommunicationsSubLinks()}
+                  </div>
+                )}
+                {isMiniRail ? (
+                  <button
+                    id="communications-dropdown-btn"
+                    type="button"
+                    title="Communication"
+                    onClick={(e) => openOrToggleFlyout("communications", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "communications"}
+                    aria-controls="rail-flyout-communications"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "communications" || navigatingNav === "communications"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.communications, {
+                      className: "h-3.5 w-3.5 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "communications" || navigatingNav === "communications"
+                        ? ACTIVE_PILL_CLS
+                        : communicationsOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "communications")}
+                      prefetch={false}
+                      onMouseEnter={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "communications"),
+                          activeNav === "communications",
+                        )
+                      }
+                      onFocus={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "communications"),
+                          activeNav === "communications",
+                        )
+                      }
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setOpenMenuGroup("communications");
+                        if (activeNav !== "communications") setNavigatingNav("communications");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.communications, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Communication</span>
+                    </Link>
+                    <button
+                      id="communications-dropdown-btn"
+                      type="button"
+                      onClick={() => toggleMenuGroup("communications")}
+                      aria-expanded={communicationsOpen}
+                      aria-controls="communications-submenu"
+                      aria-label="Toggle Communication menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          communicationsOpen
+                            ? `rotate-180 ${activeNav === "communications" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "communications" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+              </div>
               {SHELL_DIRECT_GROUPS.operations.map(renderDirectNavItem)}
 
               {/* SECTION 5: REPORTS, SETTINGS & GOVERNANCE */}

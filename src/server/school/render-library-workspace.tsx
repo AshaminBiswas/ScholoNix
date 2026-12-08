@@ -16,8 +16,10 @@ import { LibraryWorkspace } from "@/modules/library/components/library-workspace
 
 export async function renderSchoolLibraryWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/library`);
 
@@ -98,7 +100,11 @@ export async function renderSchoolLibraryWorkspacePage({
         activeNav="library"
         entitlements={entitlements}
       >
-        <LibraryWorkspace initialWorkspace={snapshot} planTier={entitlements.planName} />
+        <LibraryWorkspace
+          initialWorkspace={snapshot}
+          planTier={entitlements.planName}
+          initialTab={initialTab}
+        />
       </SchoolWorkspaceShell>
     );
   } catch (err: unknown) {

@@ -106,8 +106,8 @@ describe("Starter Plan 10: Notice & Communication Micro-Structure & Light/Dark U
       <CommunicationsWorkspace initialWorkspace={buildWorkspace()} planTier="Essential" />,
     );
 
-    expect(screen.getByText("Annual Sports Meet Circular")).toBeTruthy();
-    expect(screen.getByText("CIR-2026-001")).toBeTruthy();
+    expect(screen.getAllByText("Annual Sports Meet Circular").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("CIR-2026-001").length).toBeGreaterThan(0);
     expect(screen.getByText("Schedule PDF")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /View Tracking/i }));

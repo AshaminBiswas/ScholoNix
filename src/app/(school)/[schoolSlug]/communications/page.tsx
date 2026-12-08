@@ -4,9 +4,15 @@ export const dynamic = "force-dynamic";
 
 export default async function SchoolCommunicationsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ schoolSlug: string }>;
+  searchParams?: Promise<{ tab?: string }>;
 }) {
   const { schoolSlug } = await params;
-  return renderSchoolCommunicationsWorkspacePage({ schoolSlug });
+  const sp = searchParams ? await searchParams : undefined;
+  return renderSchoolCommunicationsWorkspacePage({
+    schoolSlug,
+    initialTab: sp?.tab,
+  });
 }

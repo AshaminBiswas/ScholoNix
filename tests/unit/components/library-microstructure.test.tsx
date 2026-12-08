@@ -165,10 +165,11 @@ describe("Library Basic Micro-Structure UI", () => {
       <LibraryWorkspace initialWorkspace={initial} planTier="ESSENTIAL" />,
     );
 
-    expect(screen.getByText("Library – Basic")).toBeTruthy();
+    expect(screen.getByText("Library")).toBeTruthy();
     expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
     expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
 
+    fireEvent.click(screen.getByRole("tab", { name: "Book Catalogue (2)" }));
     expect(screen.getByText("Concepts of Physics")).toBeTruthy();
     expect(screen.getByText("Malgudi Days")).toBeTruthy();
 
@@ -189,6 +190,7 @@ describe("Library Basic Micro-Structure UI", () => {
       );
 
     // Add Category
+    fireEvent.click(screen.getByRole("tab", { name: "Categories (2)" }));
     fireEvent.change(screen.getByLabelText("Category Code"), { target: { value: "HIST" } });
     fireEvent.change(screen.getByLabelText("Category Name"), { target: { value: "History" } });
     fireEvent.click(screen.getByRole("button", { name: "Save Category" }));
@@ -201,6 +203,8 @@ describe("Library Basic Micro-Structure UI", () => {
     });
 
     // Add Book
+    fireEvent.click(screen.getByRole("tab", { name: "Book Catalogue (2)" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Add New Book" })[0]!);
     fireEvent.change(screen.getByLabelText("Book Title"), { target: { value: "Modern Physics" } });
     fireEvent.change(screen.getByLabelText("Author"), { target: { value: "R. Murugeshan" } });
     fireEvent.change(screen.getByLabelText("Total Copies"), { target: { value: "6" } });
@@ -254,7 +258,8 @@ describe("Library Basic Micro-Structure UI", () => {
     });
 
     // 2. Members Tab
-    fireEvent.click(screen.getByRole("tab", { name: "Library Members (1)" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Members (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Member" }));
     fireEvent.click(screen.getByRole("button", { name: "Register Member" }));
     await waitFor(() => expect(getPostCalls()).toHaveLength(3));
     expect(JSON.parse(String(getPostCalls()[2]?.[1]?.body ?? "{}"))).toMatchObject({

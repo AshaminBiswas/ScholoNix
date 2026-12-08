@@ -16,8 +16,10 @@ import { CommunicationsWorkspace } from "@/modules/communication/components/comm
 
 export async function renderSchoolCommunicationsWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/communications`);
 
@@ -103,6 +105,7 @@ export async function renderSchoolCommunicationsWorkspacePage({
         <CommunicationsWorkspace
           initialWorkspace={snapshot}
           planTier={entitlements.planName}
+          initialTab={initialTab}
         />
       </SchoolWorkspaceShell>
     );

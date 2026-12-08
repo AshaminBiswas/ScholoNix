@@ -16,8 +16,10 @@ import { StudyResourcesWorkspace } from "@/modules/resources/components/study-re
 
 export async function renderSchoolResourcesWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/resources`);
 
@@ -103,6 +105,7 @@ export async function renderSchoolResourcesWorkspacePage({
         <StudyResourcesWorkspace
           initialWorkspace={snapshot}
           planTier={entitlements.planName}
+          initialTab={initialTab}
         />
       </SchoolWorkspaceShell>
     );
