@@ -4388,6 +4388,10 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
                 applicationCode,
                 admissionNumber,
                 studentName: input.studentName,
+                studentDetails: {
+                  email: input.studentEmail || null,
+                  phone: input.studentPhone || null,
+                } as any,
                 gender: input.gender || null,
                 dateOfBirth: input.dateOfBirth ? new Date(`${input.dateOfBirth}T00:00:00.000Z`) : null,
                 gradeApplied: input.gradeApplied,

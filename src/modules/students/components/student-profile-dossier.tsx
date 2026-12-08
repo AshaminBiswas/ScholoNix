@@ -30,7 +30,7 @@ function buildFallbackDossier(
   activities: StudentActivityRecord[],
 ): StudentDossier360Data {
   const paidPaise = student.feeSummary?.paidPaise ?? 0;
-  const totalFeePaise = student.feeSummary?.totalFeePaise ?? 5000000;
+  const totalFeePaise = student.feeSummary?.totalFeePaise ?? 0;
   const outstandingPaise = Math.max(0, totalFeePaise - paidPaise);
   return {
     student,
@@ -50,15 +50,10 @@ function buildFallbackDossier(
       totalFeePaise,
       paidPaise,
       outstandingPaise,
-      status: outstandingPaise === 0 ? "PAID" : paidPaise > 0 ? "PARTIALLY_PAID" : "PENDING",
-      feePlanName: `${student.currentGrade} - Annual`,
-      nextDueDate: outstandingPaise > 0 ? "10 Feb 2026" : null,
-      feeHeads: [
-        { head: "Tuition Fee", frequency: "Monthly", amountPaise: 2500000 },
-        { head: "Development Fee", frequency: "Annually", amountPaise: 1000000 },
-        { head: "Activity & Exam Fee", frequency: "Annually", amountPaise: 900000 },
-        { head: "ICT & Library Fee", frequency: "Annually", amountPaise: 600000 },
-      ],
+      status: outstandingPaise === 0 && totalFeePaise > 0 ? "PAID" : paidPaise > 0 ? "PARTIALLY_PAID" : "PENDING",
+      feePlanName: totalFeePaise > 0 ? `${student.currentGrade} - Fee plan` : "Fee data unavailable",
+      nextDueDate: null,
+      feeHeads: [],
       installments: [],
       payments: [],
     },

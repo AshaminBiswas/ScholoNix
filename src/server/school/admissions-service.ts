@@ -49,6 +49,7 @@ import {
   computeAdmissionsOverviewAnalytics,
 } from "./admissions-analytics";
 import { admissionsRepository } from "./admissions-repository";
+import { studentRepository } from "./student-repository";
 import { admissionsPdfService, type PdfSchoolProfile } from "./admissions-pdf-generator";
 import { sendTransactionalEmail } from "@/server/notifications/email-service";
 import { authRepository } from "@/server/auth/auth-repository";
@@ -153,6 +154,13 @@ async function invalidateTenantCaches(schoolId: string, actorId: string): Promis
     admissionsRepository.invalidateTenantSnapshotCache(schoolId),
     rotateTenantCacheVersion(schoolId),
   ]);
+}
+
+async function syncAdmittedPortalAccounts(schoolId: string): Promise<void> {
+  // The student repository performs an idempotent backfill and creates pending portal
+  // identities in the same tenant-scoped transaction as the student/enrollment records.
+  await studentRepository.invalidateCaches(schoolId);
+  await studentRepository.getSnapshot(schoolId);
 }
 
 function buildPdfDownloadUrl(applicationId: string, schoolSlug: string): string {
@@ -400,6 +408,10 @@ export const admissionsService = {
         input,
       );
 
+      if (after.status === "ADMITTED") {
+        await syncAdmittedPortalAccounts(ctx.schoolId);
+      }
+
       await invalidateTenantCaches(ctx.schoolId, ctx.userId);
       let generatedPdfUrl: string | null = null;
       if (!after.isDraft) {
@@ -497,6 +509,10 @@ export const admissionsService = {
         { id: ctx.userId, name: ctx.userName },
         input,
       );
+
+      if (input.status === "ADMITTED") {
+        await syncAdmittedPortalAccounts(ctx.schoolId);
+      }
 
       await invalidateTenantCaches(ctx.schoolId, ctx.userId);
       await logAuditEvent({
@@ -1012,6 +1028,7 @@ export const admissionsService = {
         { id: ctx.userId, name: ctx.userName },
         input,
       );
+      await syncAdmittedPortalAccounts(ctx.schoolId);
       await invalidateTenantCaches(ctx.schoolId, ctx.userId);
       await logAuditEvent({
         schoolId: ctx.schoolId,
@@ -1043,6 +1060,7 @@ export const admissionsService = {
         { id: ctx.userId, name: ctx.userName },
         students,
       );
+      await syncAdmittedPortalAccounts(ctx.schoolId);
       await invalidateTenantCaches(ctx.schoolId, ctx.userId);
       await logAuditEvent({
         schoolId: ctx.schoolId,

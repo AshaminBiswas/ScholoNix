@@ -598,6 +598,136 @@ class StudentRepository extends BaseTenantRepository {
               },
             });
 
+            // Provision role-scoped portal identities on the first admitted-student sync.
+            // OTP_ONLY credentials cannot be used as passwords; the accounts remain pending
+            // until the guardian/student completes the existing verification flow.
+            const studentEmail = typeof sd.email === "string" ? sd.email.trim().toLowerCase() : "";
+            const studentPhone = typeof sd.phone === "string" ? sd.phone.trim() : "";
+            if (studentEmail || studentPhone) {
+              const existingStudentUser = await (tx as any).user.findFirst({
+                where: {
+                  schoolId,
+                  role: "STUDENT",
+                  OR: [
+                    ...(studentEmail ? [{ email: { equals: studentEmail, mode: "insensitive" } }] : []),
+                    ...(studentPhone ? [{ phone: studentPhone }] : []),
+                  ],
+                },
+                select: { id: true },
+              });
+              const phoneOwner = studentPhone
+                ? await (tx as any).user.findFirst({ where: { schoolId, phone: studentPhone }, select: { id: true } })
+                : null;
+              const studentUser = existingStudentUser ?? await (tx as any).user.create({
+                data: {
+                  schoolId,
+                  name: app.studentName,
+                  email: studentEmail || null,
+                  phone: phoneOwner ? `STU-${randomBytes(7).toString("hex")}` : studentPhone || `STU-${randomBytes(7).toString("hex")}`,
+                  passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                  role: "STUDENT",
+                  status: "PENDING_VERIFICATION",
+                },
+                select: { id: true },
+              });
+              await (tx as any).student.update({
+                where: { id: createdStu.id },
+                data: { userId: studentUser.id },
+              });
+            }
+
+            const guardianPhone = String(app.guardianPhone || "").trim();
+            const guardianEmail = typeof app.guardianEmail === "string" ? app.guardianEmail.trim().toLowerCase() : "";
+            if (guardianPhone) {
+              let guardian = await (tx as any).guardian.findFirst({
+                where: { schoolId, normalizedPhone: guardianPhone.replace(/[^0-9+]/g, "") },
+              });
+              if (!guardian) {
+                const parentUser = await (tx as any).user.findFirst({
+                  where: {
+                    schoolId,
+                    role: "PARENT",
+                    OR: [
+                      { phone: guardianPhone },
+                      ...(guardianEmail ? [{ email: { equals: guardianEmail, mode: "insensitive" } }] : []),
+                    ],
+                  },
+                  select: { id: true },
+                }) ?? await (tx as any).user.create({
+                  data: {
+                    schoolId,
+                    name: app.guardianName,
+                    email: guardianEmail || null,
+                    phone: (await (tx as any).user.findFirst({ where: { schoolId, phone: guardianPhone }, select: { id: true } }))
+                      ? `PAR-${randomBytes(7).toString("hex")}`
+                      : guardianPhone,
+                    passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                    role: "PARENT",
+                    status: "PENDING_VERIFICATION",
+                  },
+                  select: { id: true },
+                });
+                guardian = await (tx as any).guardian.create({
+                  data: {
+                    schoolId,
+                    userId: parentUser.id,
+                    fullName: app.guardianName,
+                    phone: guardianPhone,
+                    normalizedPhone: guardianPhone.replace(/[^0-9+]/g, ""),
+                    email: guardianEmail || null,
+                    portalStatus: "INVITED",
+                    portalInvitedAt: new Date(),
+                  },
+                });
+              } else if (!guardian.userId) {
+                const parentUser = await (tx as any).user.findFirst({
+                  where: {
+                    schoolId,
+                    role: "PARENT",
+                    OR: [
+                      { phone: guardianPhone },
+                      ...(guardianEmail ? [{ email: { equals: guardianEmail, mode: "insensitive" } }] : []),
+                    ],
+                  },
+                  select: { id: true },
+                }) ?? await (tx as any).user.create({
+                  data: {
+                    schoolId,
+                    name: guardian.fullName,
+                    email: guardian.email || guardianEmail || null,
+                    phone: (await (tx as any).user.findFirst({ where: { schoolId, phone: guardianPhone }, select: { id: true } }))
+                      ? `PAR-${randomBytes(7).toString("hex")}`
+                      : guardianPhone,
+                    passwordHash: `OTP_ONLY_${randomBytes(16).toString("hex")}`,
+                    role: "PARENT",
+                    status: "PENDING_VERIFICATION",
+                  },
+                  select: { id: true },
+                });
+                guardian = await (tx as any).guardian.update({
+                  where: { id: guardian.id },
+                  data: {
+                    userId: parentUser.id,
+                    portalStatus: guardian.portalStatus === "NOT_INVITED" ? "INVITED" : guardian.portalStatus,
+                    portalInvitedAt: guardian.portalInvitedAt ?? new Date(),
+                  },
+                });
+              }
+              await (tx as any).studentGuardianLink.upsert({
+                where: { schoolId_studentId_guardianId: { schoolId, studentId: createdStu.id, guardianId: guardian.id } },
+                create: {
+                  schoolId,
+                  studentId: createdStu.id,
+                  guardianId: guardian.id,
+                  relation: app.guardianRelation || "Parent",
+                  isPrimary: true,
+                  isEmergencyContact: true,
+                  isFeePayer: true,
+                },
+                update: { isActive: true, unlinkedAt: null },
+              });
+            }
+
             await (tx as any).studentEnrollment.create({
               data: {
                 schoolId,

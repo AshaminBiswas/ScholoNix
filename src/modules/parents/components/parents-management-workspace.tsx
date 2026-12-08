@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Edit3,
   Eye,
+  GraduationCap,
   Home,
   Link2,
   MessageSquare,
@@ -727,6 +728,43 @@ export function ParentsManagementWorkspace({
       {/* TAB 2: PORTAL ACCESS & CONSENTS */}
       {section === "portal" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+          {mode === "school" && (
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+              {[
+                {
+                  title: "Parent Portal",
+                  description: "Families can follow linked children, attendance, results, fees, events, and school messages.",
+                  href: "parent",
+                  label: "Open Parent Portal",
+                  icon: Users,
+                },
+                {
+                  title: "Student Portal",
+                  description: "Students can view their own profile, timetable, attendance, assignments, and published results.",
+                  href: "student",
+                  label: "Open Student Portal",
+                  icon: GraduationCap,
+                },
+              ].map((portal) => {
+                const Icon = portal.icon;
+                const schoolSlug = typeof window === "undefined" ? "" : decodeURIComponent(window.location.pathname.split("/")[1] || "");
+                return (
+                  <article key={portal.title} className="flex flex-col justify-between gap-4 rounded-2xl border border-violet-200 bg-gradient-to-br from-white via-violet-50 to-indigo-50 p-4 dark:border-violet-900/70 dark:from-slate-950 dark:via-violet-950/40 dark:to-indigo-950/30">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white dark:bg-violet-500"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                      <div>
+                        <h3 className="text-base font-black text-slate-950 dark:text-white">{portal.title}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">{portal.description}</p>
+                      </div>
+                    </div>
+                    <Link href={`/${encodeURIComponent(schoolSlug)}/${portal.href}`} className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl bg-violet-700 px-4 py-2 text-xs font-bold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:bg-violet-500 dark:hover:bg-violet-400 dark:focus-visible:outline-violet-300">
+                      {portal.label}<Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">

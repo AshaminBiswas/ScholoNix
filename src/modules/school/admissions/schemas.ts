@@ -641,6 +641,8 @@ export const bulkUpdateApplicationsSchema = z
 
 export const directAdmitStudentSchema = z.object({
   studentName: z.string().trim().min(2, "Student name is required").max(120),
+  studentEmail: optionalEmailSchema,
+  studentPhone: z.string().trim().max(25).optional().or(z.literal("")),
   gender: z.enum(["Male", "Female", "Other", ""]).optional(),
   dateOfBirth: optionalDateSchema,
   gradeApplied: z.string().trim().min(1, "Grade is required").max(60),

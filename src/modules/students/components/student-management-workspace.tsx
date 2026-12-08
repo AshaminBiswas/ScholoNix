@@ -71,9 +71,9 @@ const SECTION_META: Record<
     subtitle: "Get a complete overview of all students, enrolment, transfers, and key insights.",
   },
   list: {
-    label: "Student List",
-    title: "Student List",
-    subtitle: "View, search and manage all students in your school.",
+    label: "Student Directory",
+    title: "Student Directory",
+    subtitle: "Browse students class-wise, open their 360° profile, and manage school records.",
   },
   profile: {
     label: "Student Profile",

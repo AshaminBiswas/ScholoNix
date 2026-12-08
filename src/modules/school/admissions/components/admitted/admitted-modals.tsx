@@ -30,6 +30,8 @@ export function DirectAdmitModal({
   const initialGrade = availableGrades[0] || "Class I";
   const initialConfiguredPaise = resolveClassFeePaiseForGrade(extendedConfig, initialGrade);
   const [studentName, setStudentName] = useState("");
+  const [studentEmail, setStudentEmail] = useState("");
+  const [studentPhone, setStudentPhone] = useState("");
   const [gradeApplied, setGradeApplied] = useState(initialGrade);
   const [admissionType, setAdmissionType] = useState<AdmissionTypeValue>("FRESH");
   const [guardianName, setGuardianName] = useState("");
@@ -79,6 +81,8 @@ export function DirectAdmitModal({
             try {
               await onSubmit({
                 studentName: studentName.trim(),
+                studentEmail: studentEmail.trim(),
+                studentPhone: studentPhone.trim(),
                 gradeApplied,
                 academicYear,
                 admissionType,
@@ -88,6 +92,8 @@ export function DirectAdmitModal({
                 ...(totalFeeRupees ? { totalFeeRupees: Number(totalFeeRupees) } : {}),
               });
               setStudentName("");
+              setStudentEmail("");
+              setStudentPhone("");
               setGuardianName("");
               setGuardianPhone("");
               setGuardianEmail("");
@@ -110,6 +116,14 @@ export function DirectAdmitModal({
                 onChange={(e) => setStudentName(e.target.value)}
                 className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
               />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">Student Email (for portal login)</label>
+              <input type="email" value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]" />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold mb-1">Student Phone (if available)</label>
+              <input type="tel" value={studentPhone} onChange={(e) => setStudentPhone(e.target.value)} className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]" />
             </div>
             <div>
               <label className="block text-[11px] font-bold mb-1">Grade *</label>

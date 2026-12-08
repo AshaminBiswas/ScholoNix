@@ -63,6 +63,25 @@ export function ParentPortalView({
   return (
     <div className="space-y-6">
       <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
+      <section className={`${CARD} overflow-hidden border-violet-200 bg-gradient-to-br from-white via-violet-50 to-indigo-50 dark:border-violet-900/70 dark:from-slate-950 dark:via-violet-950/40 dark:to-indigo-950/30`} aria-labelledby="parent-portal-title">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-sm dark:bg-violet-500">
+              <Users className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300">Parent &amp; Guardian Portal</p>
+              <h1 id="parent-portal-title" className="mt-0.5 text-2xl font-black tracking-tight text-slate-950 dark:text-white">Stay connected with your child’s school</h1>
+              <p className="mt-1 max-w-2xl text-sm text-slate-700 dark:text-slate-300">View each linked child’s progress, attendance, timetable, results, fees, and school messages.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2" aria-label="Parent portal sections">
+            {["Children", "Profile", "Attendance", "Timetable", "Results", "Fees", "Messages"].map((item) => (
+              <span key={item} className="rounded-full border border-violet-200 bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-violet-800 dark:bg-slate-900/80 dark:text-slate-200">{item}</span>
+            ))}
+          </div>
+        </div>
+      </section>
       {/* Linked Children Switcher */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3.5`}>
         <div>
