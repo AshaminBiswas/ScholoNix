@@ -5,6 +5,13 @@ export const TRANSPORT_VEHICLE_TYPES = ["BUS", "MINI_BUS", "VAN"] as const;
 export const TRANSPORT_VEHICLE_STATUSES = ["ACTIVE", "MAINTENANCE", "INACTIVE"] as const;
 export const TRANSPORT_ROUTE_STATUSES = ["ACTIVE", "SUSPENDED"] as const;
 export const TRANSPORT_TRIP_MODES = ["BOTH_WAYS", "PICKUP_ONLY", "DROP_ONLY"] as const;
+export const TRANSPORT_LIVE_TRIP_STATES = [
+  "ON_ROUTE",
+  "PICKING_UP",
+  "DROPPING",
+  "IDLE",
+  "DELAYED",
+] as const;
 
 const timeRegex = /^\d{2}:\d{2}$/;
 
@@ -63,6 +70,19 @@ export const transportActionSchema = z.discriminatedUnion("action", [
     action: z.literal("RELEASE_ALLOCATION"),
     allocationId: z.string().trim().min(1),
     remarks: sanitizedOptionalText(240, { allowNewlines: true }),
+  }),
+  z.object({
+    action: z.literal("UPDATE_LIVE_TELEMETRY"),
+    vehicleId: z.string().trim().min(1),
+    tripState: z.enum(TRANSPORT_LIVE_TRIP_STATES).default("ON_ROUTE"),
+    speedKmh: z.coerce.number().min(0).max(140).default(24),
+    currentStopOrder: z.coerce.number().int().min(1).max(100).default(1),
+    progressPct: z.coerce.number().min(0).max(100).default(35),
+    lat: z.coerce.number().min(-90).max(90).optional().nullable(),
+    lng: z.coerce.number().min(-180).max(180).optional().nullable(),
+    etaMinutes: z.coerce.number().int().min(0).max(300).default(5),
+    delayMinutes: z.coerce.number().int().min(0).max(180).default(0),
+    alertMessage: sanitizedOptionalText(200),
   }),
 ]);
 

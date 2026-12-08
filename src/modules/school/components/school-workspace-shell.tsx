@@ -52,6 +52,7 @@ import {
   SHELL_DIRECT_GROUPS,
   STAFF_SUB_ITEMS,
   STUDENTS_SUB_ITEMS,
+  TRANSPORT_SUB_ITEMS,
   type AccordionGroupId,
   type DirectNavItemConfig,
   type SchoolShellNavKey,
@@ -184,6 +185,7 @@ export function SchoolWorkspaceShell({
     if (activeNav === "staff" || activeNav === "teachers" || activeSubNav === "add-teacher") return "staff";
     if (activeNav === "resources") return "resources";
     if (activeNav === "library") return "library";
+    if (activeNav === "transport") return "transport";
     if (activeNav === "communications") return "communications";
     if (activeNav === "settings") return "settings";
     return null;
@@ -199,6 +201,7 @@ export function SchoolWorkspaceShell({
   const staffOpen = openMenuGroup === "staff";
   const resourcesOpen = openMenuGroup === "resources";
   const libraryOpen = openMenuGroup === "library";
+  const transportOpen = openMenuGroup === "transport";
   const communicationsOpen = openMenuGroup === "communications";
   const settingsOpen = openMenuGroup === "settings";
 
@@ -310,6 +313,7 @@ export function SchoolWorkspaceShell({
       key === "staff" ||
       key === "resources" ||
       key === "library" ||
+      key === "transport" ||
       key === "communications" ||
       key === "settings" ||
       key === "portals" ||
@@ -977,6 +981,56 @@ export function SchoolWorkspaceShell({
     </>
   );
 
+  const renderTransportSubLinks = () => (
+    <>
+      {TRANSPORT_SUB_ITEMS.map((subItem) => {
+        const href = buildSchoolRoute(school.slug, subItem.subPath);
+        const targetTab = subItem.subPath.includes("?tab=")
+          ? subItem.subPath.split("?tab=")[1]!
+          : "dashboard";
+        const isSubActive =
+          activeNav === "transport" && (clientTab ?? "dashboard") === targetTab;
+        return (
+          <Link
+            key={subItem.subPath}
+            href={href}
+            prefetch={false}
+            aria-current={isSubActive ? "page" : undefined}
+            onMouseEnter={() => prefetchIfIdle(href, false)}
+            onClick={(e) => {
+              setMobileSidebarOpen(false);
+              setActiveFlyout(null);
+              if (
+                activeNav === "transport" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.button === 0
+              ) {
+                e.preventDefault();
+                window.history.replaceState(null, "", href);
+                setClientTab(targetTab);
+                window.dispatchEvent(
+                  new CustomEvent("scholonix:workspace-tab", {
+                    detail: { nav: "transport", value: targetTab },
+                  }),
+                );
+              } else {
+                setNavigatingNav("transport");
+              }
+            }}
+            className={`flex w-full items-center rounded-[8px] border-l-2 px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+              isSubActive ? SUBLINK_ACTIVE_CLS : SUBLINK_IDLE_CLS
+            }`}
+          >
+            {subItem.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+
   const renderCommunicationsSubLinks = () => (
     <>
       {COMMUNICATIONS_SUB_ITEMS.map((subItem) => {
@@ -1083,6 +1137,9 @@ export function SchoolWorkspaceShell({
     } else if (activeFlyout.key === "library") {
       title = "Library";
       content = renderLibrarySubLinks();
+    } else if (activeFlyout.key === "transport") {
+      title = "Transport";
+      content = renderTransportSubLinks();
     } else if (activeFlyout.key === "communications") {
       title = "Communication";
       content = renderCommunicationsSubLinks();
@@ -2194,6 +2251,90 @@ export function SchoolWorkspaceShell({
                           libraryOpen
                             ? `rotate-180 ${activeNav === "library" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
                             : `rotate-0 ${activeNav === "library" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div>
+                {!isMiniRail && transportOpen && (
+                  <div id="transport-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
+                    {renderTransportSubLinks()}
+                  </div>
+                )}
+                {isMiniRail ? (
+                  <button
+                    id="transport-dropdown-btn"
+                    type="button"
+                    title="Transport"
+                    onClick={(e) => openOrToggleFlyout("transport", e.currentTarget)}
+                    aria-expanded={activeFlyout?.key === "transport"}
+                    aria-controls="rail-flyout-transport"
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] text-[11.5px] font-semibold cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] ${
+                      activeNav === "transport" || navigatingNav === "transport"
+                        ? ACTIVE_PILL_CLS
+                        : IDLE_PILL_CLS
+                    }`}
+                  >
+                    {React.createElement(ACCORDION_ICONS.transport, {
+                      className: "h-3.5 w-3.5 shrink-0",
+                      "aria-hidden": true,
+                    })}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex w-full items-center justify-between rounded-[10px] text-[11.5px] font-semibold transition ${
+                      activeNav === "transport" || navigatingNav === "transport"
+                        ? ACTIVE_PILL_CLS
+                        : transportOpen
+                          ? OPEN_GROUP_CLS
+                          : IDLE_PILL_CLS
+                    }`}
+                  >
+                    <Link
+                      href={buildSchoolRoute(school.slug, "transport")}
+                      prefetch={false}
+                      onMouseEnter={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "transport"),
+                          activeNav === "transport",
+                        )
+                      }
+                      onFocus={() =>
+                        prefetchIfIdle(
+                          buildSchoolRoute(school.slug, "transport"),
+                          activeNav === "transport",
+                        )
+                      }
+                      onClick={() => {
+                        setMobileSidebarOpen(false);
+                        setOpenMenuGroup("transport");
+                        if (activeNav !== "transport") setNavigatingNav("transport");
+                      }}
+                      className="flex flex-1 items-center gap-2.5 px-2.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-l-[10px]"
+                    >
+                      {React.createElement(ACCORDION_ICONS.transport, {
+                        className: "h-3.5 w-3.5 shrink-0",
+                        "aria-hidden": true,
+                      })}
+                      <span>Transport</span>
+                    </Link>
+                    <button
+                      id="transport-dropdown-btn"
+                      type="button"
+                      onClick={() => toggleMenuGroup("transport")}
+                      aria-expanded={transportOpen}
+                      aria-controls="transport-submenu"
+                      aria-label="Toggle Transport menu"
+                      className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
+                          transportOpen
+                            ? `rotate-180 ${activeNav === "transport" ? "text-white" : "text-[#7A38E5] dark:text-[#29D8F5]"}`
+                            : `rotate-0 ${activeNav === "transport" ? "text-white" : "text-[#64748B] dark:text-[#94A3B8]"}`
                         }`}
                         aria-hidden="true"
                       />

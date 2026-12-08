@@ -60,7 +60,7 @@ export type SchoolShellSubNavKey =
   | "staff-growth"
   | "staff-profile";
 
-export type AccordionGroupId = "admissions" | "academics" | "students" | "attendance" | "exams" | "fees" | "staff" | "resources" | "library" | "communications" | "settings";
+export type AccordionGroupId = "admissions" | "academics" | "students" | "attendance" | "exams" | "fees" | "staff" | "resources" | "library" | "transport" | "communications" | "settings";
 
 export interface AdmissionsSubItemConfig {
   label: string;
@@ -192,6 +192,16 @@ export const LIBRARY_SUB_ITEMS = [
   { label: "Circulation Register", subPath: "library?tab=register" },
 ] as const;
 
+export const TRANSPORT_SUB_ITEMS = [
+  { label: "Dashboard", subPath: "transport" },
+  { label: "Vehicles", subPath: "transport?tab=vehicles" },
+  { label: "Routes & Stops", subPath: "transport?tab=routes" },
+  { label: "Student Allocation", subPath: "transport?tab=allocations" },
+  { label: "Live Tracking", subPath: "transport?tab=live-tracking" },
+  { label: "Transport Records", subPath: "transport?tab=records" },
+  { label: "Reports", subPath: "transport?tab=reports" },
+] as const;
+
 export const COMMUNICATIONS_SUB_ITEMS = [
   { label: "Notice & Communication", subPath: "communications" },
   { label: "Announcements", subPath: "communications?tab=announcements" },
@@ -214,7 +224,6 @@ export const SHELL_DIRECT_GROUPS = {
   ] satisfies readonly DirectNavItemConfig[],
   operations: [
     { navKey: "documents", label: "Documents & Certs", subPath: "documents", icon: FileCheck2, tone: "sky" },
-    { navKey: "transport", label: "Transport", subPath: "transport", icon: Bus, tone: "emerald" },
   ] satisfies readonly DirectNavItemConfig[],
   governance: [
     { navKey: "reports", label: "Reports", subPath: "reports", icon: BarChart3, tone: "sky" },
@@ -236,6 +245,7 @@ export const ACCORDION_ICONS: Record<AccordionGroupId | "dashboard", LucideIcon>
   staff: Users,
   resources: BookOpen,
   library: BookMarked,
+  transport: Bus,
   communications: Megaphone,
   settings: Settings,
 };

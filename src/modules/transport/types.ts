@@ -8,6 +8,35 @@ export type TransportTripMode = "BOTH_WAYS" | "PICKUP_ONLY" | "DROP_ONLY";
 
 export type TransportAllocationStatus = "ACTIVE" | "RELEASED";
 
+export type TransportLiveTripState =
+  | "ON_ROUTE"
+  | "PICKING_UP"
+  | "DROPPING"
+  | "IDLE"
+  | "DELAYED";
+
+export interface TransportLiveTelemetryRecord {
+  vehicleId: string;
+  tripState: TransportLiveTripState;
+  speedKmh: number;
+  currentStopOrder: number;
+  progressPct: number;
+  lat: number | null;
+  lng: number | null;
+  etaMinutes: number;
+  delayMinutes: number;
+  updatedAt: string;
+}
+
+export interface TransportAlertRecord {
+  id: string;
+  vehicleId: string;
+  vehicleCode: string;
+  severity: "INFO" | "WARNING" | "CRITICAL";
+  message: string;
+  createdAt: string;
+}
+
 export interface TransportVehicleRecord {
   id: string;
   schoolId: string;
@@ -103,6 +132,8 @@ export interface TransportWorkspaceSnapshot {
   vehicles: TransportVehicleRecord[];
   routes: TransportRouteRecord[];
   allocations: StudentTransportAllocationRecord[];
+  telemetry?: TransportLiveTelemetryRecord[];
+  alerts?: TransportAlertRecord[];
   studentOptions?: Array<{
     id: string;
     studentName: string;

@@ -4,6 +4,8 @@ import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import type {
   StudentTransportAllocationRecord,
+  TransportAlertRecord,
+  TransportLiveTelemetryRecord,
   TransportRouteRecord,
   TransportVehicleRecord,
 } from "@/modules/transport/types";
@@ -15,6 +17,8 @@ export interface TenantTransportState {
   vehicles: TransportVehicleRecord[];
   routes: TransportRouteRecord[];
   allocations: StudentTransportAllocationRecord[];
+  telemetry: TransportLiveTelemetryRecord[];
+  alerts: TransportAlertRecord[];
 }
 
 const globalForTransport = globalThis as unknown as {
@@ -29,6 +33,8 @@ function defaultState(): TenantTransportState {
     vehicles: [],
     routes: [],
     allocations: [],
+    telemetry: [],
+    alerts: [],
   };
 }
 
@@ -49,6 +55,8 @@ function normalizeState(
     vehicles: Array.isArray(raw.vehicles) ? raw.vehicles : [],
     routes: Array.isArray(raw.routes) ? raw.routes : [],
     allocations: Array.isArray(raw.allocations) ? raw.allocations : [],
+    telemetry: Array.isArray(raw.telemetry) ? raw.telemetry : [],
+    alerts: Array.isArray(raw.alerts) ? raw.alerts : [],
   };
 }
 

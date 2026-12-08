@@ -231,6 +231,8 @@ export const transportService = {
       vehicles: visibleVehicles,
       routes: visibleRoutes,
       allocations: visibleAllocations,
+      telemetry: state.telemetry.filter((t) => visibleVehicles.some((v) => v.id === t.vehicleId)),
+      alerts: state.alerts.filter((a) => visibleVehicles.some((v) => v.id === a.vehicleId)),
       studentOptions: studentSnap
         ? studentSnap.students.map((s) => ({
             id: s.id,
@@ -580,6 +582,63 @@ export const transportService = {
       });
 
       return { isCreated: true, allocation };
+    }
+
+    if (input.action === "UPDATE_LIVE_TELEMETRY") {
+      let savedTelemetry!: NonNullable<TransportWorkspaceSnapshot["telemetry"]>[number];
+      await transportStore.saveState(actor.schoolId, (state) => {
+        const vehicle = state.vehicles.find((v) => v.id === input.vehicleId);
+        if (!vehicle) throw new NotFoundError("Transport vehicle");
+
+        savedTelemetry = {
+          vehicleId: vehicle.id,
+          tripState: input.tripState,
+          speedKmh: input.speedKmh,
+          currentStopOrder: input.currentStopOrder,
+          progressPct: input.progressPct,
+          lat: input.lat ?? null,
+          lng: input.lng ?? null,
+          etaMinutes: input.etaMinutes,
+          delayMinutes: input.delayMinutes,
+          updatedAt: nowIso,
+        };
+
+        const idx = state.telemetry.findIndex((t) => t.vehicleId === vehicle.id);
+        const nextTelemetry = [...state.telemetry];
+        if (idx >= 0) {
+          nextTelemetry[idx] = savedTelemetry;
+        } else {
+          nextTelemetry.unshift(savedTelemetry);
+        }
+
+        const nextAlerts = [...state.alerts];
+        if (input.alertMessage || input.delayMinutes > 0 || input.tripState === "DELAYED") {
+          const msg =
+            input.alertMessage ||
+            `${vehicle.vehicleCode} is delayed by ${input.delayMinutes || 5} minutes.`;
+          nextAlerts.unshift({
+            id: randomUUID(),
+            vehicleId: vehicle.id,
+            vehicleCode: vehicle.vehicleCode,
+            severity:
+              input.tripState === "DELAYED" || input.delayMinutes >= 10
+                ? "CRITICAL"
+                : input.delayMinutes > 0
+                  ? "WARNING"
+                  : "INFO",
+            message: msg,
+            createdAt: nowIso,
+          });
+        }
+
+        return {
+          ...state,
+          telemetry: nextTelemetry,
+          alerts: nextAlerts.slice(0, 50),
+        };
+      });
+
+      return { isCreated: false };
     }
 
     // RELEASE_ALLOCATION

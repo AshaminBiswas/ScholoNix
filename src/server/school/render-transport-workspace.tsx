@@ -16,8 +16,10 @@ import { TransportWorkspace } from "@/modules/transport/components/transport-wor
 
 export async function renderSchoolTransportWorkspacePage({
   schoolSlug,
+  initialTab,
 }: {
   schoolSlug: string;
+  initialTab?: string;
 }) {
   const access = await resolveTenantRouteAccess(schoolSlug, `/${schoolSlug}/transport`);
 
@@ -98,7 +100,11 @@ export async function renderSchoolTransportWorkspacePage({
         activeNav="transport"
         entitlements={entitlements}
       >
-        <TransportWorkspace initialWorkspace={snapshot} planTier={entitlements.planName} />
+        <TransportWorkspace
+          initialWorkspace={snapshot}
+          planTier={entitlements.planName}
+          initialTab={initialTab}
+        />
       </SchoolWorkspaceShell>
     );
   } catch (err: unknown) {

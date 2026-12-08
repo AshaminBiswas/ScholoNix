@@ -150,12 +150,14 @@ describe("Transport Basic Micro-Structure UI", () => {
       <TransportWorkspace initialWorkspace={initial} planTier="ESSENTIAL" />,
     );
 
-    expect(screen.getByText("Transport – Basic Records")).toBeTruthy();
+    expect(screen.getByText("Transport")).toBeTruthy();
     expect(container.querySelector(".dark\\:bg-\\[\\#0F172A\\]\\/95")).toBeTruthy();
     expect(container.querySelector(".dark\\:text-\\[\\#F8FAFC\\]")).toBeTruthy();
-    expect(screen.getByText("Indiranagar Express")).toBeTruthy();
-    expect(screen.getByText("#1 CMH Road Metro")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Routes & Stops (1)" }));
+    expect(screen.getAllByText("Indiranagar Express").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("#1 CMH Road Metro").length).toBeGreaterThan(0);
 
+    fireEvent.click(screen.getByRole("button", { name: "Add Route" }));
     fireEvent.change(screen.getByLabelText("Route Code"), { target: { value: "RT-02" } });
     fireEvent.change(screen.getByLabelText("Route Name"), { target: { value: "Whitefield Loop" } });
     fireEvent.change(screen.getByLabelText("Stop 1 Name"), { target: { value: "Marathahalli" } });
@@ -191,7 +193,8 @@ describe("Transport Basic Micro-Structure UI", () => {
       );
 
     // 1. Vehicles Tab
-    fireEvent.click(screen.getByRole("tab", { name: "Vehicles & Crew (1)" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Vehicles (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Vehicle" }));
     fireEvent.change(screen.getByLabelText("Registration Number"), {
       target: { value: "KA01SC8888" },
     });
@@ -210,7 +213,8 @@ describe("Transport Basic Micro-Structure UI", () => {
     });
 
     // 2. Student Allocations Tab
-    fireEvent.click(screen.getByRole("tab", { name: "Student Allocations (1)" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Student Allocation (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Allocate Students" }));
     fireEvent.change(screen.getByLabelText("Select Student"), { target: { value: "stu-2" } });
     fireEvent.change(screen.getByLabelText("Boarding / Drop Stop"), {
       target: { value: "stop-2" },
@@ -230,6 +234,15 @@ describe("Transport Basic Micro-Structure UI", () => {
     expect(JSON.parse(String(getPostCalls()[2]?.[1]?.body ?? "{}"))).toMatchObject({
       action: "RELEASE_ALLOCATION",
       allocationId: "alloc-1",
+    });
+
+    // 3. Live Tracking Tab
+    fireEvent.click(screen.getByRole("tab", { name: "Live Tracking" }));
+    fireEvent.click(screen.getByRole("button", { name: "Update Live Location" }));
+    await waitFor(() => expect(getPostCalls()).toHaveLength(4));
+    expect(JSON.parse(String(getPostCalls()[3]?.[1]?.body ?? "{}"))).toMatchObject({
+      action: "UPDATE_LIVE_TELEMETRY",
+      vehicleId: "veh-1",
     });
   });
 });
