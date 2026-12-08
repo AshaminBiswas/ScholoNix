@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -56,6 +56,11 @@ import type {
   TransportVehicleType,
   TransportWorkspaceSnapshot,
 } from "@/modules/transport/types";
+import type {
+  BusTripRecord,
+  LiveBusPosition,
+  LiveBusWorkspaceSnapshot,
+} from "@/modules/transport/live-gps-types";
 
 const CARD =
   "rounded-2xl border border-[#E8ECF4] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
@@ -185,6 +190,10 @@ export function TransportWorkspace({
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(
     initialWorkspace.vehicles[0]?.id ?? "",
   );
+  const [liveSnapshot, setLiveSnapshot] = useState<LiveBusWorkspaceSnapshot | null>(null);
+  const [sseConnected, setSseConnected] = useState(false);
+  const [sharingDeviceGps, setSharingDeviceGps] = useState(false);
+  const geoWatchIdRef = useRef<number | null>(null);
   const [mapMode, setMapMode] = useState<"map" | "satellite">("map");
   const [mapZoom, setMapZoom] = useState(1);
   const [autoPollLive, setAutoPollLive] = useState(true);
@@ -321,9 +330,25 @@ export function TransportWorkspace({
     return () => window.removeEventListener("scholonix:workspace-tab", handler);
   }, []);
 
+  const refreshLiveGps = useCallback(async () => {
+    try {
+      const res = await fetch("/api/school/transport/live", { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json?.snapshot) {
+        setLiveSnapshot(json.snapshot as LiveBusWorkspaceSnapshot);
+      }
+    } catch {
+      // ignore if live GPS entitlement is not active or offline
+    }
+  }, []);
+
   const refreshWorkspace = useCallback(async () => {
     try {
-      const res = await fetch("/api/school/transport", { cache: "no-store" });
+      const [res] = await Promise.all([
+        fetch("/api/school/transport", { cache: "no-store" }),
+        refreshLiveGps(),
+      ]);
       if (!res.ok) return;
       const json = await res.json();
       if (json?.workspace) {
@@ -339,7 +364,13 @@ export function TransportWorkspace({
     } catch {
       // ignore transient poll failures
     }
-  }, []);
+  }, [refreshLiveGps]);
+
+  useEffect(() => {
+    if (activeTab === "dashboard" || activeTab === "live-tracking") {
+      void refreshLiveGps();
+    }
+  }, [activeTab, refreshLiveGps]);
 
   // Background live polling on Dashboard & Live Tracking tabs
   useEffect(() => {
@@ -391,21 +422,195 @@ export function TransportWorkspace({
     }
   }
 
+  const activeLiveTripByVehicle = useMemo(() => {
+    const m = new Map<string, BusTripRecord>();
+    for (const trip of liveSnapshot?.activeTrips ?? []) {
+      m.set(trip.vehicleId, trip);
+    }
+    return m;
+  }, [liveSnapshot]);
+
   const telemetryMap = useMemo(() => {
     const map = new Map<string, TransportLiveTelemetryRecord>();
     const storedByVehicle = new Map((workspace.telemetry ?? []).map((t) => [t.vehicleId, t]));
     workspace.vehicles.forEach((v, idx) => {
       const route = workspace.routes.find((r) => r.vehicleId === v.id);
-      map.set(v.id, storedByVehicle.get(v.id) ?? buildFallbackTelemetry(v, route, idx));
+      const base = storedByVehicle.get(v.id) ?? buildFallbackTelemetry(v, route, idx);
+      const liveTrip = activeLiveTripByVehicle.get(v.id);
+      const livePos = liveTrip ? liveSnapshot?.livePositions[liveTrip.id] : undefined;
+      if (liveTrip) {
+        map.set(v.id, {
+          ...base,
+          tripState:
+            liveTrip.status === "SOS_ALERT"
+              ? "DELAYED"
+              : liveTrip.tripMode === "DROP"
+                ? "DROPPING"
+                : "ON_ROUTE",
+          speedKmh: Math.round(livePos?.speedKmh ?? liveTrip.lastSpeedKmh ?? base.speedKmh),
+          updatedAt: livePos?.recordedAt ?? liveTrip.lastPingAt ?? base.updatedAt,
+        });
+      } else {
+        map.set(v.id, base);
+      }
     });
     return map;
-  }, [workspace.vehicles, workspace.routes, workspace.telemetry]);
+  }, [workspace.vehicles, workspace.routes, workspace.telemetry, activeLiveTripByVehicle, liveSnapshot]);
 
   const selectedVehicle = useMemo(
     () =>
       workspace.vehicles.find((v) => v.id === selectedVehicleId) ?? workspace.vehicles[0] ?? null,
     [workspace.vehicles, selectedVehicleId],
   );
+
+  const selectedLiveTrip = useMemo(
+    () => (selectedVehicle ? activeLiveTripByVehicle.get(selectedVehicle.id) ?? null : null),
+    [selectedVehicle, activeLiveTripByVehicle],
+  );
+
+  const selectedLivePosition: LiveBusPosition | null = useMemo(() => {
+    if (!selectedLiveTrip) return null;
+    return liveSnapshot?.livePositions[selectedLiveTrip.id] ?? null;
+  }, [selectedLiveTrip, liveSnapshot]);
+
+  // Subscribe to real-time SSE stream for the selected active trip
+  useEffect(() => {
+    if (!selectedLiveTrip || (activeTab !== "dashboard" && activeTab !== "live-tracking")) {
+      setSseConnected(false);
+      return;
+    }
+    const tripId = selectedLiveTrip.id;
+    const es = new EventSource(
+      `/api/school/transport/live/stream?tripId=${encodeURIComponent(tripId)}`,
+    );
+    es.onopen = () => setSseConnected(true);
+    es.onerror = () => setSseConnected(false);
+    es.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data) as {
+          type: string;
+          position?: LiveBusPosition | null;
+          trip?: BusTripRecord;
+          payload?: Record<string, unknown>;
+        };
+        if (msg.position) {
+          const pos = msg.position;
+          setLiveSnapshot((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  livePositions: { ...prev.livePositions, [tripId]: pos },
+                  activeTrips: prev.activeTrips.map((t) =>
+                    t.id === tripId
+                      ? {
+                          ...t,
+                          lastLat: pos.lat,
+                          lastLng: pos.lng,
+                          lastSpeedKmh: pos.speedKmh,
+                          lastHeading: pos.heading,
+                          lastPingAt: pos.recordedAt,
+                          status: pos.status,
+                        }
+                      : t,
+                  ),
+                }
+              : prev,
+          );
+        }
+        if (msg.type === "SOS") {
+          setFeedback({
+            ok: false,
+            text: `SOS Alert on ${selectedLiveTrip.vehicleCode ?? "Bus"}: ${String(
+              msg.payload?.reason ?? "Emergency triggered",
+            )}`,
+          });
+          void refreshLiveGps();
+        }
+        if (msg.type === "ENDED") {
+          void refreshLiveGps();
+        }
+      } catch {
+        // ignore malformed SSE event
+      }
+    };
+    return () => {
+      es.close();
+      setSseConnected(false);
+    };
+  }, [selectedLiveTrip, activeTab, refreshLiveGps]);
+
+  const postLiveGpsAction = useCallback(
+    async (payload: Record<string, unknown>, okMessage?: string) => {
+      try {
+        const res = await fetch("/api/school/transport/live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error?.message || data.error || "Live GPS request failed.");
+        }
+        if (okMessage) setFeedback({ ok: true, text: okMessage });
+        await refreshLiveGps();
+        return data;
+      } catch (err) {
+        setFeedback({
+          ok: false,
+          text: err instanceof Error ? err.message : "Live GPS error.",
+        });
+        return null;
+      }
+    },
+    [refreshLiveGps],
+  );
+
+  // Stream real browser GPS coordinates via Geolocation API to /api/school/transport/live
+  useEffect(() => {
+    if (!sharingDeviceGps || !selectedLiveTrip) {
+      if (geoWatchIdRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchIdRef.current);
+        geoWatchIdRef.current = null;
+      }
+      return;
+    }
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setFeedback({ ok: false, text: "Browser Geolocation API is unavailable." });
+      setSharingDeviceGps(false);
+      return;
+    }
+    const tripId = selectedLiveTrip.id;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const speedKmh =
+          typeof pos.coords.speed === "number" && Number.isFinite(pos.coords.speed)
+            ? Math.max(0, Math.round(pos.coords.speed * 3.6))
+            : null;
+        void postLiveGpsAction({
+          action: "INGEST_GPS_PING",
+          tripId,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          speedKmh,
+          heading:
+            typeof pos.coords.heading === "number" && Number.isFinite(pos.coords.heading)
+              ? pos.coords.heading
+              : null,
+          persistBreadcrumb: true,
+        });
+      },
+      (err) => {
+        setFeedback({ ok: false, text: `GPS error: ${err.message}` });
+        setSharingDeviceGps(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 },
+    );
+    geoWatchIdRef.current = watchId;
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      geoWatchIdRef.current = null;
+    };
+  }, [sharingDeviceGps, selectedLiveTrip, postLiveGpsAction]);
 
   const selectedVehicleRoute = useMemo(
     () =>
@@ -4461,7 +4666,87 @@ export function TransportWorkspace({
                           ?.dropTime ?? "14:15"}
                       </span>
                     </div>
+                    {selectedLiveTrip && (
+                      <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 text-[11px] space-y-1 dark:border-emerald-800/60 dark:bg-emerald-950/40">
+                        <div className="flex items-center justify-between font-bold text-emerald-800 dark:text-emerald-300">
+                          <span className="flex items-center gap-1.5">
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                sseConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                              }`}
+                            />
+                            {sseConnected ? "Real-Time SSE Live" : "Connecting SSE..."}
+                          </span>
+                          <span>
+                            {liveSnapshot?.activeViewerCounts[selectedLiveTrip.id] ?? 1} watching
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-[#475569] dark:text-[#CBD5E1]">
+                          <span>GPS Coordinates</span>
+                          <span className="font-mono font-semibold">
+                            {(selectedLivePosition?.lat ?? selectedLiveTrip.lastLat) !== null
+                              ? `${(selectedLivePosition?.lat ?? selectedLiveTrip.lastLat)?.toFixed(4)}, ${(selectedLivePosition?.lng ?? selectedLiveTrip.lastLng)?.toFixed(4)}`
+                              : "Awaiting GPS ping"}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
+
+                  {workspace.canManageTransport && selectedVehicle && selectedVehicleRoute && (
+                    <div className="space-y-2">
+                      {!selectedLiveTrip ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void postLiveGpsAction(
+                              {
+                                action: "START_TRIP",
+                                routeId: selectedVehicleRoute.id,
+                                routeName: selectedVehicleRoute.routeName,
+                                vehicleId: selectedVehicle.id,
+                                vehicleCode: selectedVehicle.vehicleCode,
+                                driverName: selectedVehicle.driverName,
+                                tripMode: "PICKUP",
+                              },
+                              `Real-time GPS trip started for ${selectedVehicle.vehicleCode}.`,
+                            )
+                          }
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-2 text-xs font-bold text-white"
+                        >
+                          <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                          Start Real-Time GPS Trip
+                        </button>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSharingDeviceGps((v) => !v)}
+                            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold text-white ${
+                              sharingDeviceGps ? "bg-emerald-600" : "bg-[#7A38E5]"
+                            }`}
+                          >
+                            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+                            {sharingDeviceGps ? "Stop Device GPS" : "Share Device GPS"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSharingDeviceGps(false);
+                              void postLiveGpsAction(
+                                { action: "END_TRIP", tripId: selectedLiveTrip.id },
+                                `Live GPS trip ended for ${selectedVehicle.vehicleCode}.`,
+                              );
+                            }}
+                            className="inline-flex items-center justify-center gap-1 rounded-xl bg-rose-600 py-2 text-[11px] font-bold text-white"
+                          >
+                            <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                            End GPS Trip
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2">
                     <button
