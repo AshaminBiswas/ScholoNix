@@ -5,9 +5,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import {
-  BookOpen,
   Users,
-  BarChart3,
   Info,
   Send,
   Lock,
@@ -20,22 +18,59 @@ import {
   Loader2,
   Pencil,
   Check,
-  ShieldCheck,
   X,
   Monitor,
   GraduationCap,
+  Building2,
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
-import { SchoolIllustration } from "@/modules/schools/components/school-illustration";
 import { CountryCodeSelect } from "@/components/ui/country-code-select";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 type LoginMode = "otp" | "email" | "password" | "otp-verify";
 type OtpChannel = "phone" | "email";
+type LoginPersona = "staff" | "student" | "parent";
+
+const LOGIN_PERSONA_CONFIG: Record<
+  LoginPersona,
+  {
+    label: string;
+    title: string;
+    subtitle: string;
+    emailPlaceholder: string;
+    idPlaceholder: string;
+    icon: typeof Building2;
+  }
+> = {
+  staff: {
+    label: "Staff / Admin",
+    title: "Sign In to Your School",
+    subtitle: "Access your school's workspace with your registered credentials.",
+    emailPlaceholder: "principal@sunriseis.edu.in",
+    idPlaceholder: "principal@sunriseis.edu.in or 9876543210",
+    icon: Building2,
+  },
+  student: {
+    label: "Student",
+    title: "Student Sign In",
+    subtitle: "Access your classes, attendance, timetable, and exam results.",
+    emailPlaceholder: "student@sunriseis.edu.in",
+    idPlaceholder: "student@sunriseis.edu.in or Student ID",
+    icon: GraduationCap,
+  },
+  parent: {
+    label: "Parent",
+    title: "Parent Sign In",
+    subtitle: "View your child's attendance, fees, results, and school updates.",
+    emailPlaceholder: "parent@sunriseis.edu.in",
+    idPlaceholder: "parent@sunriseis.edu.in or 9876543210",
+    icon: Users,
+  },
+};
 
 function resolvePostLoginUrl(
   schoolSlug?: string | null,
@@ -61,6 +96,7 @@ interface SchoolLoginPageProps {
 export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {}) {
   const router = useRouter();
   const [mode, setMode] = useState<LoginMode>("otp");
+  const [loginAs, setLoginAs] = useState<LoginPersona>("staff");
   const [otpChannel, setOtpChannel] = useState<OtpChannel>("phone");
   const [countryDialCode, setCountryDialCode] = useState<string>("+91");
   const [phoneDigits, setPhoneDigits] = useState<string>("");
@@ -103,10 +139,15 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       const params = new URLSearchParams(window.location.search);
       const modeParam = params.get("mode");
       const channelParam = params.get("channel");
+      const asParam = params.get("as");
       const cbParam = params.get("callbackUrl");
 
       if (cbParam) {
         setCallbackUrl(cbParam);
+      }
+
+      if (asParam === "student" || asParam === "parent" || asParam === "staff") {
+        setLoginAs(asParam);
       }
 
       if (channelParam === "email") {
@@ -135,6 +176,18 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       return () => clearInterval(interval);
     }
   }, [mode, resendTimer]);
+
+  const updateLoginAs = (persona: LoginPersona) => {
+    setLoginAs(persona);
+    setErrorMessage(null);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("as", persona);
+      window.history.pushState(null, "", url.toString());
+    }
+  };
+
+  const activePersona = LOGIN_PERSONA_CONFIG[loginAs];
 
   const updateMode = (newMode: LoginMode, channel?: OtpChannel) => {
     setMode(newMode);
@@ -386,102 +439,72 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
         </div>
       </header>
 
-      {/* Main Content Two-Column Grid */}
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* LEFT COLUMN: HERO & BRANDING - Placed below the login form on small devices (< lg) */}
-          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col justify-center">
-            <div className="space-y-3 text-center lg:text-left">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                School Login
-              </h1>
-              <p className="text-sm sm:text-base font-medium leading-relaxed text-[#475569] max-w-md mx-auto lg:mx-0 dark:text-[#94A3B8]">
-                Sign in to your school&apos;s workspace and manage students, staff, academics, fees
-                and more.
-              </p>
-            </div>
-
-            {/* School 3D/Vector Illustration */}
-            <div className="my-6 max-w-md mx-auto lg:mx-0 w-full">
-              <SchoolIllustration />
-            </div>
-
-            {/* 3 Key Operational Pillars */}
-            <div className="grid grid-cols-3 gap-2 pt-2 max-w-md mx-auto lg:mx-0 w-full">
-              {/* Pillar 1 */}
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                  <Users className="h-5 w-5" />
-                </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                  Manage
-                  <br />
-                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Students & Staff</span>
-                </div>
-              </div>
-
-              {/* Pillar 2 */}
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                  Run
-                  <br />
-                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Academics</span>
-                </div>
-              </div>
-
-              {/* Pillar 3 */}
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] shadow-xs dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                  <BarChart3 className="h-5 w-5" />
-                </div>
-                <div className="mt-2 text-xs font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                  Track
-                  <br />
-                  <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">Fees & Reports</span>
-                </div>
-              </div>
-            </div>
+      {/* Main Centered Login Container */}
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-9 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2,6,23,0.6)]">
+          {/* Card Brand Header */}
+          <div className="flex items-center justify-center">
+            <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
           </div>
 
-          {/* RIGHT COLUMN: LOGIN FORM CARD - Placed on top on small devices (< lg) */}
-          <div className="order-1 lg:order-2 lg:col-span-6 flex justify-center lg:justify-end">
-            <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-9 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2, 6, 23,0.6)]">
-              {/* Card Brand Header */}
-              <div className="flex items-center justify-center">
-                <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
+          {/* Error Callout */}
+          {errorMessage && (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Card Heading, Role Selector & Tabs when not in OTP Verification */}
+          {mode !== "otp-verify" && (
+            <>
+              <div className="mt-5 text-center">
+                <h1 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                  {activePersona.title}
+                </h1>
+                <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                  {activePersona.subtitle}
+                </p>
               </div>
 
-              {/* Error Callout */}
-              {errorMessage && (
-                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
-                  {errorMessage}
+              {/* Role Switcher: Staff / Admin, Student, Parent */}
+              <div className="mt-4">
+                <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  Login As
+                </p>
+                <div
+                  role="tablist"
+                  aria-label="Login as"
+                  className="grid grid-cols-3 gap-1 rounded-[14px] border border-[#E2E8F0] bg-[#F1F3F9] p-1 dark:border-[#262B4D] dark:bg-[#0E1126]"
+                >
+                  {(["staff", "student", "parent"] as const).map((personaKey) => {
+                    const config = LOGIN_PERSONA_CONFIG[personaKey];
+                    const Icon = config.icon;
+                    const isSelected = loginAs === personaKey;
+                    return (
+                      <button
+                        key={personaKey}
+                        id={`role-tab-${personaKey}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => updateLoginAs(personaKey)}
+                        className={cn(
+                          "flex items-center justify-center gap-1.5 rounded-[10px] py-2 px-1.5 text-[11px] sm:text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] dark:focus-visible:ring-[#29D8F5]",
+                          isSelected
+                            ? "bg-white text-[#7A38E5] shadow-xs dark:bg-[#1E2547] dark:text-[#29D8F5]"
+                            : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]",
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{config.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
 
-              {lockedSchoolSlug && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E4D8FD] bg-[#F6F2FF] px-3 py-2 text-[11px] font-semibold text-[#4666E5] dark:border-[#372E66] dark:bg-[#162036] dark:text-[#D8C8FE]">
-                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Unique School Portal Sign-In — Authorized school members only.</span>
-                </div>
-              )}
-
-              {/* Card Heading & Tabs when not in OTP Verification */}
-              {mode !== "otp-verify" && (
-                <>
-                  <div className="mt-4 text-center">
-                    <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                      Sign In to Your School
-                    </h2>
-                    <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-                      Access your school&apos;s independent workspace on the platform.
-                    </p>
-                  </div>
-
-                  {/* Top Switcher Tabs: Mobile, Email, Password */}
-                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-[14px] bg-[#F1F3F9] p-1 border border-[#E2E8F0] dark:bg-[#0E1126] dark:border-[#262B4D]">
+              {/* Top Switcher Tabs: Mobile, Email, Password */}
+              <div className="mt-3 grid grid-cols-3 gap-1 rounded-[14px] bg-[#F1F3F9] p-1 border border-[#E2E8F0] dark:bg-[#0E1126] dark:border-[#262B4D]">
                     <button
                       id="tab-signin-otp"
                       type="button"
@@ -594,18 +617,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>{isLoading ? "Sending OTP..." : "Send OTP"}</span>
                     </Button>
                   </form>
-
-                  {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
-                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
-                    <div>
-                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
-                        We keep your information safe and use it only to operate your
-                        school&apos;s workspace.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               )}
 
@@ -637,7 +648,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="principal@sunriseis.edu.in"
+                          placeholder={activePersona.emailPlaceholder}
                           className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                       </div>
@@ -661,18 +672,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>{isLoading ? "Sending OTP..." : "Send Email OTP"}</span>
                     </Button>
                   </form>
-
-                  {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
-                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
-                    <div>
-                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
-                        We keep your information safe and use it only to operate your
-                        school&apos;s workspace.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               )}
 
@@ -696,7 +695,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           type="text"
                           value={loginId}
                           onChange={(e) => setLoginId(e.target.value)}
-                          placeholder="principal@sunriseis.edu.in or 9876543210"
+                          placeholder={activePersona.idPlaceholder}
                           className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
                         />
                       </div>
@@ -752,18 +751,6 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>{isLoading ? "Signing in..." : "Sign In"}</span>
                     </Button>
                   </form>
-
-                  {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
-                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
-                    <div>
-                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
-                        We keep your information safe and use it only to operate your
-                        school&apos;s workspace.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               )}
 
@@ -886,22 +873,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                     <Lock className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
                     <span>Sign in with Password</span>
                   </Button>
-
-                  {/* Security Assurance Card */}
-                  <div className="rounded-[16px] border border-[#E2E6F7] bg-[#F6F2FF] p-3.5 flex items-start gap-2.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
-                    <ShieldCheck className="h-5 w-5 text-[#7A38E5] shrink-0 mt-0.5 dark:text-[#29D8F5]" />
-                    <div>
-                      <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your data is secure</h4>
-                      <p className="text-[11px] text-[#475569] leading-tight mt-0.5 dark:text-[#94A3B8]">
-                        We keep your information safe and use it only to operate your
-                        school&apos;s workspace.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               )}
-            </div>
-          </div>
         </div>
       </main>
 
@@ -968,7 +941,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
               Login Successful!
             </h3>
             <p className="mt-1 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              Welcome back, {loggedInUser?.name || "Administrator"}!
+              Welcome back, {loggedInUser?.name || activePersona.label}!
             </p>
             <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
               You have been signed in to {loggedInUser?.schoolName || "your school portal"}.
@@ -992,7 +965,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 <div className="flex flex-col items-center px-1 text-center">
                   <Users className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
                   <span className="mt-1 text-[11px] font-bold text-[#0F172A] leading-tight dark:text-[#F8FAFC]">
-                    Manage Students & Staff
+                    Portal Access
                   </span>
                 </div>
               </div>
