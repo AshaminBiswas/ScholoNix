@@ -1,18 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Edit3,
+  KeyRound,
   Mail,
   MapPin,
   MessageSquare,
   Phone,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   StickyNote,
   User,
+  UserPlus,
   Users,
   Zap,
 } from "lucide-react";
@@ -58,6 +61,97 @@ export function TabParentGuardian({
   const ext = dossier.extendedProfile;
   const [sameAsParent, setSameAsParent] = useState(true);
   const [savingPrefs, setSavingPrefs] = useState(false);
+
+  // Portal account provisioning state for previously admitted students
+  const [portalStatus, setPortalStatus] = useState<{
+    studentUserLinked: boolean;
+    studentUserStatus: string | null;
+    studentPhone: string | null;
+    studentEmail: string | null;
+    studentPortalRestricted: boolean;
+    restrictionReason: string | null;
+    parentUserLinked: boolean;
+    guardianName: string | null;
+    guardianPhone: string | null;
+    guardianEmail: string | null;
+    guardianPortalStatus: string | null;
+  } | null>(null);
+  const [portalLoading, setPortalLoading] = useState(false);
+  const [provisioning, setProvisioning] = useState(false);
+  const [portalPassword, setPortalPassword] = useState("");
+  const [portalGuardianPhone, setPortalGuardianPhone] = useState("");
+  const [portalGuardianEmail, setPortalGuardianEmail] = useState("");
+  const [portalFeedback, setPortalFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const loadPortalStatus = useCallback(async () => {
+    setPortalLoading(true);
+    try {
+      const res = await fetch(`/api/school/students/${encodeURIComponent(s.id)}/portal`);
+      const json = await res.json();
+      if (res.ok && json.status) {
+        setPortalStatus(json.status);
+        setPortalGuardianPhone((prev) => prev || json.status.guardianPhone || s.guardianPhone || "");
+        setPortalGuardianEmail((prev) => prev || json.status.guardianEmail || s.guardianEmail || "");
+      }
+    } catch {
+      // Non-blocking fallback
+    } finally {
+      setPortalLoading(false);
+    }
+  }, [s.id, s.guardianPhone, s.guardianEmail]);
+
+  useEffect(() => {
+    void loadPortalStatus();
+  }, [loadPortalStatus]);
+
+  const handleProvisionPortal = async (target: "PARENT" | "STUDENT" | "BOTH") => {
+    if (!canEdit || provisioning) return;
+    setProvisioning(true);
+    setPortalFeedback(null);
+    try {
+      const res = await fetch(`/api/school/students/${encodeURIComponent(s.id)}/portal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          target,
+          password: portalPassword.trim() || undefined,
+          guardianName: s.guardianName,
+          guardianPhone: portalGuardianPhone.trim() || s.guardianPhone || undefined,
+          guardianEmail: portalGuardianEmail.trim() || s.guardianEmail || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setPortalFeedback({
+          ok: false,
+          text: json.error || "Unable to create portal account.",
+        });
+        return;
+      }
+      if (json.status) setPortalStatus(json.status);
+      setPortalPassword("");
+      const parts: string[] = [];
+      if (json.createdParentAccount || target === "PARENT" || target === "BOTH") {
+        parts.push("Parent Portal account ready");
+      }
+      if (json.createdStudentAccount) {
+        parts.push("Student Portal account created");
+      } else if (json.studentPortalSkippedReason) {
+        parts.push(`Student account skipped (${json.studentPortalSkippedReason})`);
+      }
+      setPortalFeedback({
+        ok: true,
+        text: parts.join(" · ") || "Portal accounts updated.",
+      });
+    } catch (err) {
+      setPortalFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : "Request failed.",
+      });
+    } finally {
+      setProvisioning(false);
+    }
+  };
 
   const prefs = ext.communicationPreferences ?? {
     academicUpdates: true,
@@ -131,6 +225,130 @@ export function TabParentGuardian({
             <span>Open All Parents Directory</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+        )}
+      </div>
+
+      {/* Portal Accounts & Login Provisioning for Previously Admitted Students */}
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-3`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-[#7A38E5] dark:text-[#A78BFA]" />
+            <h4 className="text-xs font-black text-[#08093B] dark:text-[#F3F5FF]">
+              Portal Accounts &amp; Login Access
+            </h4>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span
+              className={
+                portalStatus?.parentUserLinked
+                  ? "rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+              }
+            >
+              Parent Portal: {portalLoading ? "Checking..." : portalStatus?.parentUserLinked ? "Linked" : "Not Created"}
+            </span>
+            <span
+              className={
+                portalStatus?.studentUserLinked
+                  ? "rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : portalStatus?.studentPortalRestricted
+                    ? "rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    : "rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+              }
+            >
+              Student Portal:{" "}
+              {portalLoading
+                ? "Checking..."
+                : portalStatus?.studentUserLinked
+                  ? "Linked"
+                  : portalStatus?.studentPortalRestricted
+                    ? "Restricted (Parent-Only)"
+                    : "Not Created"}
+            </span>
+          </div>
+        </div>
+
+        {portalStatus?.studentPortalRestricted && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>{portalStatus.restrictionReason}</span>
+          </div>
+        )}
+
+        {canEdit && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input
+              type="text"
+              value={portalGuardianPhone}
+              onChange={(e) => setPortalGuardianPhone(e.target.value)}
+              placeholder="Parent Mobile (for login/OTP)"
+              aria-label="Parent Mobile for Portal Account"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+            />
+            <input
+              type="email"
+              value={portalGuardianEmail}
+              onChange={(e) => setPortalGuardianEmail(e.target.value)}
+              placeholder="Parent Email (optional)"
+              aria-label="Parent Email for Portal Account"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+            />
+            <input
+              type="password"
+              value={portalPassword}
+              onChange={(e) => setPortalPassword(e.target.value)}
+              placeholder="Initial Password (min 8 chars, optional)"
+              aria-label="Initial Portal Password"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+            />
+          </div>
+        )}
+
+        {portalFeedback && (
+          <p
+            className={`text-xs font-semibold ${
+              portalFeedback.ok
+                ? "text-emerald-700 dark:text-emerald-300"
+                : "text-rose-600 dark:text-rose-400"
+            }`}
+          >
+            {portalFeedback.text}
+          </p>
+        )}
+
+        {canEdit && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={provisioning}
+              onClick={() => void handleProvisionPortal("PARENT")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>{portalStatus?.parentUserLinked ? "Update / Reset Parent Login" : "Create Parent Account"}</span>
+            </button>
+
+            {!portalStatus?.studentPortalRestricted && (
+              <button
+                type="button"
+                disabled={provisioning}
+                onClick={() => void handleProvisionPortal("STUDENT")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#7A38E5] bg-white px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:bg-[#F3E8FF] disabled:opacity-50 dark:border-[#A78BFA] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>{portalStatus?.studentUserLinked ? "Update Student Login" : "Create Student Account"}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={provisioning}
+              onClick={() => void handleProvisionPortal("BOTH")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] disabled:opacity-50 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+            >
+              <span>{provisioning ? "Provisioning..." : "Provision Applicable Accounts"}</span>
+            </button>
+          </div>
         )}
       </div>
 

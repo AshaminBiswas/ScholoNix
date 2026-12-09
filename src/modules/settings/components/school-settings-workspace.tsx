@@ -1023,16 +1023,58 @@ export function SchoolSettingsWorkspace({
                   Manage Admins, Teachers, Staff, Students (17+ only for standalone portal), and Parents.
                 </p>
               </div>
-              <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={userSearchQuery}
-                  onChange={(e) => setUserSearchQuery(e.target.value)}
-                  placeholder="Search name, email, phone..."
-                  aria-label="Search school users"
-                  className={`${INPUT} pl-8`}
-                />
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setFeedback(null);
+                    try {
+                      const res = await fetch("/api/school/students/portal/provision-all", {
+                        method: "POST",
+                      });
+                      const json = await res.json();
+                      if (!res.ok) {
+                        setFeedback({
+                          ok: false,
+                          text: json?.error?.message || json?.error || "Failed to provision accounts.",
+                        });
+                      } else {
+                        setFeedback({
+                          ok: true,
+                          text: `Scanned ${json.scannedStudents} students: created ${json.parentAccountsCreated} Parent and ${json.studentAccountsCreated} Student accounts (${json.skippedMinorStudentPortals} minor student portals kept parent-only).`,
+                        });
+                        const refresh = await fetch("/api/school/settings");
+                        const refreshJson = await refresh.json();
+                        if (refresh.ok && refreshJson.snapshot) {
+                          setSnapshot(refreshJson.snapshot);
+                        }
+                      }
+                    } catch {
+                      setFeedback({
+                        ok: false,
+                        text: "Network error while provisioning student/parent accounts.",
+                      });
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                  className="rounded-xl border border-[#7A38E5] bg-[#F3E8FF] px-3 py-1.5 text-[11px] font-bold text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-50 dark:border-[#38BDF8] dark:bg-[#0D1025] dark:text-[#7DD3FC]"
+                >
+                  Provision Existing Student &amp; Parent Accounts
+                </button>
+                <div className="relative w-full sm:w-64">
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={userSearchQuery}
+                    onChange={(e) => setUserSearchQuery(e.target.value)}
+                    placeholder="Search name, email, phone..."
+                    aria-label="Search school users"
+                    className={`${INPUT} pl-8`}
+                  />
+                </div>
               </div>
             </div>
 
