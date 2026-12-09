@@ -7,7 +7,11 @@ import { centralPdfService } from "@/server/pdf/registry";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function handleIdCardPdfRequest(req: NextRequest, requestedIds: string[]) {
+async function handleIdCardPdfRequest(
+  req: NextRequest,
+  requestedIds: string[],
+  templateId?: string,
+) {
   const resolved = await resolveApiTenantActor(req, {
     rateLimitBucket: "heavy",
     requiredModule: "students",
@@ -22,6 +26,7 @@ async function handleIdCardPdfRequest(req: NextRequest, requestedIds: string[]) 
 
   const result = await centralPdfService.generate(resolved.ctx, "STUDENT_ID_CARD", {
     studentIds: requestedIds.filter(Boolean),
+    ...(templateId ? { templateId } : {}),
   });
 
   return buildPdfHttpResponse({
@@ -43,8 +48,9 @@ export async function GET(req: NextRequest) {
         ?.split(",")
         .map((id) => id.trim())
         .filter(Boolean) ?? [];
+    const templateId = url.searchParams.get("templateId")?.trim() || undefined;
     const ids = single ? [single, ...batch] : batch;
-    return await handleIdCardPdfRequest(req, ids);
+    return await handleIdCardPdfRequest(req, ids, templateId);
   } catch (error) {
     return toErrorResponse(error);
   }
@@ -52,9 +58,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json().catch(() => ({}))) as { studentIds?: string[] };
+    const body = (await req.json().catch(() => ({}))) as {
+      studentIds?: string[];
+      templateId?: string;
+    };
     const ids = Array.isArray(body.studentIds) ? body.studentIds.map(String) : [];
-    return await handleIdCardPdfRequest(req, ids);
+    const templateId =
+      typeof body.templateId === "string" ? body.templateId.trim() || undefined : undefined;
+    return await handleIdCardPdfRequest(req, ids, templateId);
   } catch (error) {
     return toErrorResponse(error);
   }

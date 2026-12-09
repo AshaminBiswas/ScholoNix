@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { ExamRecord, CalculatedStudentExamResult, GradingScaleConfig } from "@/modules/exams/types";
 import type { StudentDossier360Data } from "@/modules/students/dossier-types";
 import type { StudentRecord, StudentSettingRecord } from "@/modules/students/types";
+import { resolveStudentIdCardTemplate } from "@/modules/students/id-card-templates";
 import {
   PDF_COLORS,
   UnifiedPdfComposer,
@@ -263,8 +264,12 @@ export async function buildStudentIdCardsPdf(params: {
   schoolName: string;
   students: StudentRecord[];
   settings: StudentSettingRecord;
+  templateId?: string;
 }): Promise<PdfGenerationResult> {
-  const { schoolName, students, settings } = params;
+  const { schoolName, students, settings, templateId } = params;
+  const template = resolveStudentIdCardTemplate(templateId);
+  const theme = template.pdf;
+  const toRgb = ([r, g, b]: [number, number, number]) => rgb(r, g, b);
   const pdf = await PDFDocument.create();
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
@@ -281,12 +286,12 @@ export async function buildStudentIdCardsPdf(params: {
   let page = pdf.addPage([pageWidth, pageHeight]);
 
   const drawHeaderOnPage = (p: ReturnType<typeof pdf.addPage>) => {
-    p.drawText(`${sanitizePdfText(schoolName)} - Official Student ID Cards`, {
+    p.drawText(`${sanitizePdfText(schoolName)} - Official Student ID Cards (${template.name})`, {
       x: marginX,
       y: pageHeight - 28,
       size: 10,
       font: bold,
-      color: rgb(0.24, 0.2, 0.56),
+      color: toRgb(theme.primary),
     });
   };
   drawHeaderOnPage(page);
@@ -309,8 +314,8 @@ export async function buildStudentIdCardsPdf(params: {
       y: yBottom,
       width: cardWidth,
       height: cardHeight,
-      color: rgb(0.98, 0.985, 1),
-      borderColor: PDF_COLORS.primary,
+      color: toRgb(theme.cardBg),
+      borderColor: toRgb(theme.border),
       borderWidth: 1.2,
     });
 
@@ -319,22 +324,32 @@ export async function buildStudentIdCardsPdf(params: {
       y: yTop - 36,
       width: cardWidth,
       height: 36,
-      color: PDF_COLORS.primary,
+      color: toRgb(theme.headerBg),
     });
+
+    if (theme.accentBar) {
+      page.drawRectangle({
+        x,
+        y: yTop - 38,
+        width: cardWidth,
+        height: 2,
+        color: toRgb(theme.accentBar),
+      });
+    }
 
     page.drawText(sanitizePdfText(schoolName).slice(0, 32), {
       x: x + 10,
       y: yTop - 16,
       size: 9.5,
       font: bold,
-      color: PDF_COLORS.white,
+      color: toRgb(theme.headerText),
     });
     page.drawText(`AY ${sanitizePdfText(student.currentAcademicYear)}`, {
       x: x + 10,
       y: yTop - 28,
       size: 7.5,
       font: regular,
-      color: rgb(0.88, 0.85, 1),
+      color: toRgb(theme.headerSubtext),
     });
 
     page.drawRectangle({
@@ -342,8 +357,8 @@ export async function buildStudentIdCardsPdf(params: {
       y: yTop - 86,
       width: 38,
       height: 38,
-      color: rgb(0.92, 0.89, 1),
-      borderColor: rgb(0.62, 0.5, 0.98),
+      color: toRgb(theme.avatarBg),
+      borderColor: toRgb(theme.avatarBorder),
       borderWidth: 0.8,
     });
     const initials = sanitizePdfText(student.studentName, "ST").slice(0, 2).toUpperCase();
@@ -352,7 +367,7 @@ export async function buildStudentIdCardsPdf(params: {
       y: yTop - 71,
       size: 12,
       font: bold,
-      color: PDF_COLORS.primary,
+      color: toRgb(theme.primary),
     });
 
     page.drawText(sanitizePdfText(student.studentName).slice(0, 26), {
@@ -367,7 +382,7 @@ export async function buildStudentIdCardsPdf(params: {
       y: yTop - 70,
       size: 8.5,
       font: bold,
-      color: PDF_COLORS.primary,
+      color: toRgb(theme.primary),
     });
     page.drawText(
       sanitizePdfText(
@@ -453,6 +468,6 @@ export async function buildStudentIdCardsPdf(params: {
     documentType: "STUDENT_ID_CARD",
     auditEntityType: "StudentIdCards",
     auditEntityId: single ? students[0]!.id : "batch",
-    auditDetails: { count: students.length },
+    auditDetails: { count: students.length, templateId: template.id },
   };
 }

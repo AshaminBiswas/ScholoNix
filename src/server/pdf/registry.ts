@@ -549,6 +549,7 @@ export const centralPdfService = {
       case "STUDENT_ID_CARD": {
         const single = readStr(rawParams, "studentId");
         const batch = readStrArray(rawParams, "studentIds");
+        const templateId = readStr(rawParams, "templateId") || undefined;
         const requestedIds = single ? [single, ...batch] : batch;
 
         const data = await studentService.getDashboardData(actor);
@@ -571,6 +572,7 @@ export const centralPdfService = {
           schoolName: schoolBrand.name,
           students: selected.slice(0, 60),
           settings: data.snapshot.settings,
+          templateId,
         });
         break;
       }

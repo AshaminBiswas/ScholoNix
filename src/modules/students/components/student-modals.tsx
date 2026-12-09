@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, Loader2, Printer, X } from "lucide-react";
+import { Check, Download, Loader2, Palette, Printer, X } from "lucide-react";
 import type { StudentRecord, StudentSettingRecord } from "@/modules/students/types";
 import { StudentBulkImportModal } from "@/modules/students/components/student-bulk-import-modal";
+import {
+  DEFAULT_ID_CARD_TEMPLATE_ID,
+  STUDENT_ID_CARD_TEMPLATES,
+  resolveStudentIdCardTemplate,
+  type StudentIdCardTemplateId,
+} from "@/modules/students/id-card-templates";
 
 export function AddEditStudentModal({
   open,
@@ -499,8 +505,13 @@ export function StudentIdCardsModal({
 }) {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<StudentIdCardTemplateId>(
+    DEFAULT_ID_CARD_TEMPLATE_ID,
+  );
 
   if (!students) return null;
+
+  const activeTemplate = resolveStudentIdCardTemplate(selectedTemplateId);
 
   const handleDownloadPdf = async () => {
     setPdfError(null);
@@ -509,7 +520,10 @@ export function StudentIdCardsModal({
       const res = await fetch("/api/school/students/id-cards/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentIds: students.map((s) => s.id) }),
+        body: JSON.stringify({
+          studentIds: students.map((s) => s.id),
+          templateId: selectedTemplateId,
+        }),
       });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -583,29 +597,107 @@ export function StudentIdCardsModal({
           </div>
         )}
 
+        {/* ID Card Design Catalogue */}
+        <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#262B4D] dark:bg-[#0D1025] print:hidden">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Palette className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
+              <span className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
+                ID Card Design Catalogue
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              Selected: <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{activeTemplate.name}</strong>
+            </span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Choose Student ID Card Design"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
+          >
+            {STUDENT_ID_CARD_TEMPLATES.map((template) => {
+              const isSelected = template.id === selectedTemplateId;
+              return (
+                <button
+                  key={template.id}
+                  id={`id-card-template-${template.id}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => setSelectedTemplateId(template.id)}
+                  className={`group relative flex flex-col items-start rounded-xl border p-2.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] dark:focus-visible:ring-[#29D8F5] ${
+                    isSelected
+                      ? "border-[#7A38E5] bg-white shadow-sm ring-2 ring-[#7A38E5]/20 dark:border-[#38BDF8] dark:bg-[#141A33] dark:ring-[#38BDF8]/20"
+                      : "border-[#E2E8F0] bg-white/80 hover:border-[#9B76FF] hover:bg-white dark:border-[#262B4D] dark:bg-[#0F172A]/70 dark:hover:border-[#4F46E5] dark:hover:bg-[#141A33]"
+                  }`}
+                >
+                  {/* Mini Visual Card Thumbnail */}
+                  <div className="mb-2 w-full overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-1.5 dark:border-[#334155] dark:bg-[#0B1222]">
+                    <div
+                      className="h-2.5 w-full rounded-sm"
+                      style={{
+                        background: `linear-gradient(90deg, ${template.preview.swatchPrimary}, ${template.preview.swatchSecondary})`,
+                      }}
+                    />
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <div
+                        className="h-3.5 w-3.5 shrink-0 rounded-sm"
+                        style={{ backgroundColor: template.preview.swatchPrimary }}
+                      />
+                      <div className="flex-1 space-y-1">
+                        <div className="h-1 w-4/5 rounded-full bg-[#CBD5E1] dark:bg-[#475569]" />
+                        <div className="h-1 w-3/5 rounded-full bg-[#E2E8F0] dark:bg-[#334155]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span className="text-[11px] font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
+                      {template.name}
+                    </span>
+                    {isSelected ? (
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#7A38E5] text-white dark:bg-[#38BDF8] dark:text-[#0F172A]">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                      </span>
+                    ) : template.badge ? (
+                      <span className="rounded bg-[#F1F5F9] px-1 py-0.5 text-[9px] font-bold text-[#475569] dark:bg-[#1E293B] dark:text-[#94A3B8]">
+                        {template.badge}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 text-[10px] leading-tight text-[#64748B] line-clamp-2 dark:text-[#94A3B8]">
+                    {template.tagline}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {students.map((s) => (
             <div
               key={s.id}
-              className="rounded-2xl border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 space-y-2.5 shadow-xs dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]"
+              className={`overflow-hidden rounded-2xl border p-4 space-y-2.5 shadow-xs ${activeTemplate.preview.cardClass}`}
             >
-              <div className="flex items-center justify-between border-b border-[#E5DDFD] pb-2 dark:border-[#2E2759]">
-                <span className="text-[11px] font-black text-[#7A38E5] truncate dark:text-[#D8C8FE]">
+              <div className={`flex items-center justify-between gap-2 ${activeTemplate.preview.headerClass}`}>
+                <span className={`text-[11px] font-black truncate ${activeTemplate.preview.headerTextClass}`}>
                   {schoolName}
                 </span>
-                <span className="rounded bg-[#F6F2FF] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
+                <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-extrabold shrink-0 ${activeTemplate.preview.yearBadgeClass}`}>
                   {s.currentAcademicYear}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-sm font-black text-white">
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black ${activeTemplate.preview.avatarClass}`}>
                   {s.studentName.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
                     {s.studentName}
                   </p>
-                  <p className="font-mono text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
+                  <p className={`font-mono text-[10px] font-bold ${activeTemplate.preview.accentTextClass}`}>
                     {s.admissionNumber}
                   </p>
                   <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
@@ -614,7 +706,7 @@ export function StudentIdCardsModal({
                   </p>
                 </div>
               </div>
-              <div className="text-[10px] space-y-0.5 text-[#475569] dark:text-[#94A3B8]">
+              <div className={`border-t pt-2 text-[10px] space-y-0.5 text-[#475569] dark:text-[#94A3B8] ${activeTemplate.preview.dividerClass}`}>
                 {s.houseName && (
                   <p>
                     <strong>House:</strong> {s.houseName}
