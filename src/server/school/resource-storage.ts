@@ -27,7 +27,7 @@ const DEFAULT_STUDY_EXTENSIONS: readonly SupportedUploadExtension[] = [
   "doc",
 ];
 
-export type ResourceStorageFolder = "resources" | "documents" | "branding";
+export type ResourceStorageFolder = "resources" | "documents" | "branding" | "student-photos";
 
 export function assertTenantScopedResourceKey(
   schoolId: string,

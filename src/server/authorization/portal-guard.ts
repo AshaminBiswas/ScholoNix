@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
-import { entitlementService } from "@/server/authorization/entitlement-service";
+import { getCachedEntitlementsForSchool } from "@/server/school/request-cache";
 import type { SchoolRecord } from "@/server/auth/auth-repository";
 import type { SessionContext } from "@/server/auth/session-service";
 import type {
@@ -89,7 +89,7 @@ export async function resolvePortalRouteAccess(params: {
   // Layer 2: Feature Entitlement (Portal enablement + Optional module enablement)
   let entitlements: EffectiveTenantEntitlements;
   try {
-    entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
+    entitlements = await getCachedEntitlementsForSchool(school);
   } catch (err: unknown) {
     return {
       authorized: false,

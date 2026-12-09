@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -24,17 +25,46 @@ import {
   type AdmissionsTab,
 } from "@/modules/school/admissions/types";
 import type { StudentRecord, StudentWorkspaceSnapshot } from "@/modules/students/types";
-import { StudentIdCardsModal } from "@/modules/students/components/student-modals";
-import { EnquiriesWorkspace } from "./enquiries/enquiries-workspace";
-import {
-  AdmissionSettingsPanel,
-  type AdmissionSettingsSavePayload,
-} from "./admission-settings-panel";
-import { ApplicationFormWizard } from "./application-form/application-form-wizard";
+import type { AdmissionSettingsSavePayload } from "./admission-settings-panel";
 import { ApplicationDetailModal, NewEnquiryModal } from "./admissions-modals";
 import { SisUnifiedStudentView } from "./sis-unified-student-view";
-import { SisArchiveAndHistoryTab, SisIdCardGenerationTab } from "./sis-sub-views";
 import { buildFallbackStudentSettings } from "../utils/admitted-api";
+
+const TabLoadingFallback = () => (
+  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#E3E6F4] bg-white/80 p-8 text-xs font-semibold text-[#64748B] dark:border-[#242B54] dark:bg-[#0F132A] dark:text-[#94A3B8]">
+    Loading workspace view...
+  </div>
+);
+
+const StudentIdCardsModal = dynamic(
+  () => import("@/modules/students/components/student-modals").then((m) => m.StudentIdCardsModal),
+  { ssr: false },
+);
+
+const EnquiriesWorkspace = dynamic(
+  () => import("./enquiries/enquiries-workspace").then((m) => m.EnquiriesWorkspace),
+  { loading: TabLoadingFallback },
+);
+
+const AdmissionSettingsPanel = dynamic(
+  () => import("./admission-settings-panel").then((m) => m.AdmissionSettingsPanel),
+  { loading: TabLoadingFallback },
+);
+
+const ApplicationFormWizard = dynamic(
+  () => import("./application-form/application-form-wizard").then((m) => m.ApplicationFormWizard),
+  { loading: TabLoadingFallback },
+);
+
+const SisArchiveAndHistoryTab = dynamic(
+  () => import("./sis-sub-views").then((m) => m.SisArchiveAndHistoryTab),
+  { loading: TabLoadingFallback },
+);
+
+const SisIdCardGenerationTab = dynamic(
+  () => import("./sis-sub-views").then((m) => m.SisIdCardGenerationTab),
+  { loading: TabLoadingFallback },
+);
 import {
   resolveEffectiveTenantEntitlements,
   type EffectiveTenantEntitlements,

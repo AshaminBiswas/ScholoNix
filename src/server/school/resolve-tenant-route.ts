@@ -1,8 +1,13 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { authRepository, SchoolRecord } from "@/server/auth/auth-repository";
-import { sessionService, getSessionCookieName, SessionContext } from "@/server/auth/session-service";
+import { type SchoolRecord } from "@/server/auth/auth-repository";
+import { getSessionCookieName, type SessionContext } from "@/server/auth/session-service";
+import {
+  getCachedSchoolById,
+  getCachedSchoolBySlug,
+  getCachedSessionFromToken,
+} from "@/server/school/request-cache";
 import { isReservedSchoolSlug } from "@/modules/schools/services/registration-service";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { captureException } from "@/lib/observability/sentry";
@@ -49,7 +54,7 @@ export async function resolveTenantRouteAccess(
 
   let session: SessionContext | null;
   try {
-    session = await sessionService.verifyToken(token);
+    session = await getCachedSessionFromToken(token);
   } catch (err: unknown) {
     captureException(err, {
       tags: { area: "resolveTenantRouteAccess.verifyToken", schoolSlug: normalizedSlug },
@@ -72,7 +77,7 @@ export async function resolveTenantRouteAccess(
     let ownSchool: SchoolRecord | null = session.school;
     if (!ownSchool && session.user.schoolId) {
       try {
-        ownSchool = await authRepository.findSchoolById(session.user.schoolId);
+        ownSchool = await getCachedSchoolById(session.user.schoolId);
       } catch (err: unknown) {
         captureException(err, {
           userId: session.user.id,
@@ -135,7 +140,7 @@ export async function resolveTenantRouteAccess(
 
   let requestedSchool: SchoolRecord | null;
   try {
-    requestedSchool = await authRepository.findSchoolBySlug(normalizedSlug);
+    requestedSchool = await getCachedSchoolBySlug(normalizedSlug);
   } catch (err: unknown) {
     captureException(err, {
       userId: session.user.id,

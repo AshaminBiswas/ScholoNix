@@ -309,56 +309,60 @@ export function StudentIdCardPreview({
               Student ID: {student.admissionNumber}
             </div>
 
-            {/* Centered Details with Mandatory Icons */}
-            <div className="mt-2 flex w-full flex-col items-center space-y-[4px] text-[9px] leading-none text-[#0F172A] dark:text-[#E2E8F0]">
-              <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+            {/* Centered & Vertically-Aligned Details with Mandatory Icons */}
+            <div className="mt-2 mx-auto w-[196px] space-y-[4.5px] text-[9px] leading-none text-left text-[#0F172A] dark:text-[#E2E8F0]">
+              <div className="grid grid-cols-[14px_60px_8px_1fr] items-center gap-x-1">
                 <span
                   className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                   style={{ backgroundColor: primaryColor }}
                 >
                   <GraduationCap className="h-2.5 w-2.5" />
                 </span>
-                <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Class:</span>
+                <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Class / Sec</span>
+                <span className="text-center text-[#64748B]">:</span>
                 <span className="truncate font-bold">
                   {student.currentGrade} - {student.currentSection}
                 </span>
               </div>
 
               {student.dateOfBirth && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_60px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <Calendar className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">D.O.B:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Date of Birth</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-semibold">{student.dateOfBirth}</span>
                 </div>
               )}
 
               {settings.idCardConfig.showBloodGroup && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_60px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <Droplet className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Blood Group:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Blood Group</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-semibold">{student.bloodGroup || "—"}</span>
                 </div>
               )}
 
               {settings.idCardConfig.showGuardianPhone && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_60px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <Phone className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Parent:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Parent</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-semibold tabular-nums">{student.guardianPhone}</span>
                 </div>
               )}
@@ -442,30 +446,32 @@ export function StudentIdCardPreview({
               </span>
             </div>
 
-            {/* Centered Guardian / Emergency / House / Address Details */}
-            <div className="w-full space-y-1.5 text-[8.5px] text-[#0F172A] dark:text-[#E2E8F0]">
+            {/* Centered & Vertically-Aligned Guardian / Emergency / House / Address Details */}
+            <div className="mx-auto w-[200px] space-y-1.5 text-left text-[8.5px] leading-none text-[#0F172A] dark:text-[#E2E8F0]">
               {settings.idCardConfig.showGuardianPhone && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_56px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <UserCheck className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Guardian:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Guardian</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-bold">{student.guardianName}</span>
                 </div>
               )}
 
               {settings.idCardConfig.showEmergencyContact && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_56px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <AlertCircle className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Emergency:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Emergency</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-bold tabular-nums">
                     {student.emergencyContactPhone || student.guardianPhone}
                   </span>
@@ -473,26 +479,29 @@ export function StudentIdCardPreview({
               )}
 
               {student.houseName && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_56px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <Home className="h-2.5 w-2.5" />
                   </span>
-                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">House:</span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">House</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-bold">{student.houseName}</span>
                 </div>
               )}
 
               {addressText && (
-                <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+                <div className="grid grid-cols-[14px_56px_8px_1fr] items-center gap-x-1">
                   <span
                     className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-white"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <MapPin className="h-2.5 w-2.5" />
                   </span>
+                  <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">Address</span>
+                  <span className="text-center text-[#64748B]">:</span>
                   <span className="truncate font-semibold">{addressText}</span>
                 </div>
               )}

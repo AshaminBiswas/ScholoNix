@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { ValidationError, toErrorResponse } from "@/lib/errors";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { resourceStorage } from "@/server/school/resource-storage";
+import { authRepository } from "@/server/auth/auth-repository";
+import { logAuditEvent } from "@/server/security/audit-logger";
 
 export const dynamic = "force-dynamic";
 
@@ -68,10 +70,48 @@ export async function POST(req: NextRequest) {
     });
 
     const logoUrl = `/api/school/settings/logo?key=${encodeURIComponent(stored.storageKey)}`;
+    const shouldPersist = formData.get("persist") === "true";
+    if (shouldPersist) {
+      await authRepository.updateSchoolRecord(resolved.ctx.schoolId, { logoUrl });
+      await logAuditEvent({
+        schoolId: resolved.ctx.schoolId,
+        actorId: resolved.ctx.userId,
+        action: "SCHOOL_LOGO_UPDATED",
+        entityType: "school",
+        entityId: resolved.ctx.schoolId,
+        details: { storageKey: stored.storageKey, fileSizeBytes: stored.fileSizeBytes },
+      });
+    }
+
     return NextResponse.json(
-      { success: true, uploaded: { ...stored, logoUrl } },
+      { success: true, uploaded: { ...stored, logoUrl }, persisted: shouldPersist },
       { status: 201 },
     );
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const resolved = await resolveApiTenantActor(req, {
+      rateLimitBucket: "write",
+      requiredModule: "students",
+      requiredPermission: "settings:write",
+      allowedPortals: ["admin"],
+    });
+    if ("response" in resolved) return resolved.response;
+
+    await authRepository.updateSchoolRecord(resolved.ctx.schoolId, { logoUrl: null });
+    await logAuditEvent({
+      schoolId: resolved.ctx.schoolId,
+      actorId: resolved.ctx.userId,
+      action: "SCHOOL_LOGO_REMOVED",
+      entityType: "school",
+      entityId: resolved.ctx.schoolId,
+    });
+
+    return NextResponse.json({ success: true, logoUrl: null });
   } catch (error) {
     return toErrorResponse(error);
   }

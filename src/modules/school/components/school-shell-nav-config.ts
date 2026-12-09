@@ -126,15 +126,10 @@ export const ATTENDANCE_SUB_ITEMS = [
 ] as const;
 
 export const EXAMS_SUB_ITEMS = [
-  { label: "Exams Dashboard", subPath: "exams" },
-  { label: "Manage Exams", subPath: "exams?tab=manage" },
-  { label: "Exam Timetable", subPath: "exams?tab=timetable" },
-  { label: "Marks Entry", subPath: "exams?tab=marks" },
-  { label: "Grading Scale", subPath: "exams?tab=grading" },
-  { label: "Results & Publishing", subPath: "exams?tab=results" },
-  { label: "Report Cards", subPath: "exams?tab=report-cards" },
-  { label: "Result History", subPath: "exams?tab=history" },
-  { label: "Settings", subPath: "exams?tab=settings" },
+  { label: "Overview", subPath: "exams" },
+  { label: "Exams & Timetable", subPath: "exams?tab=manage" },
+  { label: "Marks & Results", subPath: "exams?tab=marks" },
+  { label: "Grading & Settings", subPath: "exams?tab=grading" },
 ] as const;
 
 export const FEES_SUB_ITEMS = [

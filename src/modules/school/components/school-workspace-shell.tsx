@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSchoolShellLayoutContext } from "./school-persistent-layout";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
+
+const GlobalSearchModal = dynamic(
+  () => import("./global-search-modal").then((m) => m.GlobalSearchModal),
+  { ssr: false },
+);
 export { buildSchoolRoute };
 import {
   BookOpen,
@@ -80,7 +87,7 @@ export interface SchoolShellUser {
   phone: string | null;
 }
 
-interface SchoolWorkspaceShellProps {
+export interface SchoolWorkspaceShellProps {
   school: SchoolShellSchool;
   user: SchoolShellUser;
   activeNav: SchoolShellNavKey;
@@ -97,6 +104,7 @@ interface SchoolWorkspaceShellProps {
   academicSessionLabel?: string;
   noticeCount?: number;
   onOpenSearch?: () => void;
+  isPersistentHost?: boolean;
   children: React.ReactNode;
 }
 
@@ -129,7 +137,49 @@ const SUBLINK_ACTIVE_CLS =
 const SUBLINK_IDLE_CLS =
   "border-transparent text-[#475569] hover:border-[#7A38E5]/70 hover:bg-white/85 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:border-[#29D8F5] dark:hover:bg-[#162036] dark:hover:text-[#29D8F5]";
 
-export function SchoolWorkspaceShell({
+function SchoolShellSyncBridge({
+  children,
+  ...rest
+}: SchoolWorkspaceShellProps) {
+  const { syncShellProps } = useSchoolShellLayoutContext();
+
+  useEffect(() => {
+    syncShellProps(rest);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    rest.school.id,
+    rest.school.name,
+    rest.school.slug,
+    rest.user.id,
+    rest.activeNav,
+    rest.activeSubNav,
+    rest.activeAdmissionsTab,
+    rest.activeAcademicSection,
+    rest.activeStudentSection,
+    rest.activeParentSection,
+    rest.academicSessionLabel,
+    rest.noticeCount,
+    rest.entitlements,
+    rest.onSelectAdmissionsTab,
+    rest.onSelectAcademicsNav,
+    rest.onPrefetchAcademicsNav,
+    rest.onSelectAcademicSection,
+    rest.onOpenSearch,
+    syncShellProps,
+  ]);
+
+  return <>{children}</>;
+}
+
+export function SchoolWorkspaceShell(props: SchoolWorkspaceShellProps) {
+  const { isInsidePersistentLayout } = useSchoolShellLayoutContext();
+  if (!props.isPersistentHost && isInsidePersistentLayout) {
+    return <SchoolShellSyncBridge {...props} />;
+  }
+  return <SchoolWorkspaceShellInner {...props} />;
+}
+
+function SchoolWorkspaceShellInner({
   school,
   user,
   activeNav,
@@ -169,6 +219,30 @@ export function SchoolWorkspaceShell({
   }, []);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+
+  const handleOpenSearch = useCallback(() => {
+    if (onOpenSearch) {
+      onOpenSearch();
+      return;
+    }
+    setSearchModalOpen(true);
+  }, [onOpenSearch]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (onOpenSearch) {
+          onOpenSearch();
+        } else {
+          setSearchModalOpen((prev) => !prev);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onOpenSearch]);
 
   const inAcademicsHub =
     activeNav === "academics" ||
@@ -484,7 +558,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.tab}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, activeNav === "admissions")}
             onFocus={() => prefetchIfIdle(href, activeNav === "admissions")}
@@ -551,8 +624,7 @@ export function SchoolWorkspaceShell({
             <Link
               key={subItem.label}
               href={href}
-              prefetch={false}
-              aria-current={isSubActive ? "page" : undefined}
+                aria-current={isSubActive ? "page" : undefined}
               onMouseEnter={() => {
                 if (inAcademicsHub && onPrefetchAcademicsNav) {
                   onPrefetchAcademicsNav(subItem.navKey);
@@ -591,7 +663,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.section}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => {
               if (inAcademicsHub && onPrefetchAcademicsNav) {
@@ -658,7 +729,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -716,7 +786,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -774,7 +843,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -833,7 +901,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.key}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onFocus={() => prefetchIfIdle(href, false)}
@@ -894,7 +961,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -944,7 +1010,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -994,7 +1059,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -1044,7 +1108,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             aria-current={isSubActive ? "page" : undefined}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={(e) => {
@@ -1089,7 +1152,6 @@ export function SchoolWorkspaceShell({
           <Link
             key={subItem.subPath}
             href={href}
-            prefetch={false}
             onMouseEnter={() => prefetchIfIdle(href, false)}
             onClick={() => {
               setMobileSidebarOpen(false);
@@ -1263,47 +1325,34 @@ export function SchoolWorkspaceShell({
             </Link>
           </div>
 
-          {/* Middle: Compact Pill Search Bar (Ctrl + K) or Dashboard Pill */}
+          {/* Middle: Compact Pill Search Bar (Ctrl + K) */}
           <div className="flex-1 max-w-md hidden md:block">
-            {onOpenSearch ? (
-              <button
-                type="button"
-                onClick={onOpenSearch}
-                className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
-                  <span className="truncate">Search students, staff, fees, notices, etc...</span>
-                </div>
-                <kbd className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0E1026] dark:text-[#E2E8F0]">
-                  Ctrl + K
-                </kbd>
-              </button>
-            ) : (
-              <Link
-                href={dashboardHref}
-                className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
-                  <span className="truncate">Back to {school.name} Dashboard</span>
-                </div>
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={handleOpenSearch}
+              aria-label="Search school workspace"
+              className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+                <span className="truncate">Search students, staff, exams, modules...</span>
+              </div>
+              <kbd className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0E1026] dark:text-[#E2E8F0]">
+                Ctrl + K
+              </kbd>
+            </button>
           </div>
 
           {/* Right: Mobile Search Trigger, Theme Toggle, Bell & User Pill */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {onOpenSearch && (
-              <button
-                type="button"
-                onClick={onOpenSearch}
-                aria-label="Search school workspace"
-                className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0]"
-              >
-                <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleOpenSearch}
+              aria-label="Search school workspace"
+              className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0]"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
 
             <ThemeToggle />
 
@@ -1593,8 +1642,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "academics")}
-                      prefetch={false}
-                      onMouseEnter={() => {
+                                onMouseEnter={() => {
                         if (inAcademicsHub && onPrefetchAcademicsNav) {
                           onPrefetchAcademicsNav("academics");
                         } else {
@@ -1682,8 +1730,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "students/list")}
-                      prefetch={false}
-                      onMouseEnter={() => {
+                                onMouseEnter={() => {
                         if (inAcademicsHub && onPrefetchAcademicsNav) {
                           onPrefetchAcademicsNav("students");
                         } else {
@@ -1861,8 +1908,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "exams")}
-                      prefetch={false}
-                      onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "exams"), false)}
+                                onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "exams"), false)}
                       onClick={() => {
                         setMobileSidebarOpen(false);
                         setOpenMenuGroup("exams");
@@ -1941,8 +1987,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "fees")}
-                      prefetch={false}
-                      onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "fees"), false)}
+                                onMouseEnter={() => prefetchIfIdle(buildSchoolRoute(school.slug, "fees"), false)}
                       onClick={() => {
                         setMobileSidebarOpen(false);
                         setOpenMenuGroup("fees");
@@ -2016,8 +2061,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "resources")}
-                      prefetch={false}
-                      onMouseEnter={() =>
+                                onMouseEnter={() =>
                         prefetchIfIdle(
                           buildSchoolRoute(school.slug, "resources"),
                           activeNav === "resources",
@@ -2202,8 +2246,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "library")}
-                      prefetch={false}
-                      onMouseEnter={() =>
+                                onMouseEnter={() =>
                         prefetchIfIdle(
                           buildSchoolRoute(school.slug, "library"),
                           activeNav === "library",
@@ -2286,8 +2329,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "transport")}
-                      prefetch={false}
-                      onMouseEnter={() =>
+                                onMouseEnter={() =>
                         prefetchIfIdle(
                           buildSchoolRoute(school.slug, "transport"),
                           activeNav === "transport",
@@ -2370,8 +2412,7 @@ export function SchoolWorkspaceShell({
                   >
                     <Link
                       href={buildSchoolRoute(school.slug, "communications")}
-                      prefetch={false}
-                      onMouseEnter={() =>
+                                onMouseEnter={() =>
                         prefetchIfIdle(
                           buildSchoolRoute(school.slug, "communications"),
                           activeNav === "communications",
@@ -2752,6 +2793,12 @@ export function SchoolWorkspaceShell({
           </div>
         </div>
       )}
+      <GlobalSearchModal
+        open={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        schoolSlug={school.slug}
+        schoolName={school.name}
+      />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   ChevronLeft,
@@ -148,6 +150,7 @@ export function StudentManagementWorkspace({
   sectionHrefBuilder?: (section: StudentNavSection, studentId?: string) => string;
   onSelectedStudentUrlChange?: (section: StudentNavSection, studentId?: string | null) => void;
 }) {
+  const router = useRouter();
   const [snapshot, setSnapshot] = useState<StudentWorkspaceSnapshot>(initialSnapshot);
   const [activeSection, setActiveSection] = useState<StudentNavSection>(initialSection);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
@@ -411,8 +414,9 @@ export function StudentManagementWorkspace({
             setActiveSection("list");
           }}
           onEditStudent={(stu) => {
-            setEditingStudent(stu);
-            setModalMode("edit");
+            router.push(
+              `/${schoolSlug}/students/${encodeURIComponent(stu.id)}/edit` as Route,
+            );
           }}
           onOpenIdCard={(stu) => setIdCardStudents([stu])}
           onTransferStudent={
@@ -691,17 +695,15 @@ export function StudentManagementWorkspace({
                                   View 360° Profile
                                 </button>
                                 {permissions.canEdit && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingStudent(stu);
-                                      setModalMode("edit");
-                                      setRowMenuId(null);
-                                    }}
+                                  <Link
+                                    href={
+                                      `/${schoolSlug}/students/${encodeURIComponent(stu.id)}/edit` as Route
+                                    }
+                                    onClick={() => setRowMenuId(null)}
                                     className="block w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B1D45] hover:bg-[#F0EBFE] cursor-pointer dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
                                   >
                                     Edit Student
-                                  </button>
+                                  </Link>
                                 )}
                                 <button
                                   type="button"

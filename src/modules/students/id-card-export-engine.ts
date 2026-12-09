@@ -347,28 +347,31 @@ export async function renderStudentIdCardSideTo300DpiPngBlob(params: {
     ctx.font = `800 20px ${fontFamily}`;
     ctx.fillText(`Student ID: ${student.admissionNumber}`, trimW / 2, idPillY + 26, idPillW - 24);
 
-    // Centered Detail Rows with Mandatory Icons
-    const rows: Array<{ kind: "class" | "dob" | "blood" | "phone"; text: string }> = [
-      { kind: "class", text: `Class: ${student.currentGrade} - ${student.currentSection}` },
+    // Centered & Vertically-Aligned Detail Rows with Mandatory Icons
+    const rows: Array<{ kind: "class" | "dob" | "blood" | "phone"; label: string; value: string }> = [
+      { kind: "class", label: "Class / Sec", value: `${student.currentGrade} - ${student.currentSection}` },
     ];
-    if (student.dateOfBirth) rows.push({ kind: "dob", text: `D.O.B: ${student.dateOfBirth}` });
+    if (student.dateOfBirth) rows.push({ kind: "dob", label: "Date of Birth", value: student.dateOfBirth });
     if (settings.idCardConfig.showBloodGroup) {
-      rows.push({ kind: "blood", text: `Blood Group: ${student.bloodGroup || "—"}` });
+      rows.push({ kind: "blood", label: "Blood Group", value: student.bloodGroup || "—" });
     }
     if (settings.idCardConfig.showGuardianPhone) {
-      rows.push({ kind: "phone", text: `Parent: ${student.guardianPhone}` });
+      rows.push({ kind: "phone", label: "Parent", value: student.guardianPhone });
     }
 
+    const blockX = (trimW - 460) / 2; // 89 px
     let rowY = 612;
     for (const row of rows) {
-      ctx.font = `700 20px ${fontFamily}`;
-      const textWidth = Math.min(ctx.measureText(row.text).width, trimW - 110);
-      const totalW = 32 + textWidth;
-      const startX = (trimW - totalW) / 2;
-      drawVectorIconBadge(ctx, startX, rowY - 17, 22, primaryColor, row.kind);
+      drawVectorIconBadge(ctx, blockX, rowY - 17, 22, primaryColor, row.kind);
       ctx.textAlign = "left";
+      ctx.fillStyle = "#475569";
+      ctx.font = `600 19px ${fontFamily}`;
+      ctx.fillText(row.label, blockX + 34, rowY);
+      ctx.fillText(":", blockX + 178, rowY);
+
       ctx.fillStyle = "#0F172A";
-      ctx.fillText(row.text, startX + 32, rowY, trimW - 110);
+      ctx.font = `700 19px ${fontFamily}`;
+      ctx.fillText(row.value, blockX + 194, rowY, 260);
       rowY += 35;
     }
 
@@ -414,34 +417,38 @@ export async function renderStudentIdCardSideTo300DpiPngBlob(params: {
     ctx.fillText("Principal", 461, footerTop + 114);
   } else {
     // BACK SIDE
-    const backRows: Array<{ kind: "guardian" | "emergency" | "house" | "pin"; text: string }> = [];
+    const backRows: Array<{ kind: "guardian" | "emergency" | "house" | "pin"; label: string; value: string }> = [];
     if (settings.idCardConfig.showGuardianPhone) {
-      backRows.push({ kind: "guardian", text: `Guardian: ${student.guardianName}` });
+      backRows.push({ kind: "guardian", label: "Guardian", value: student.guardianName });
     }
     if (settings.idCardConfig.showEmergencyContact) {
       backRows.push({
         kind: "emergency",
-        text: `Emergency: ${student.emergencyContactPhone || student.guardianPhone}`,
+        label: "Emergency",
+        value: student.emergencyContactPhone || student.guardianPhone,
       });
     }
     if (student.houseName) {
-      backRows.push({ kind: "house", text: `House: ${student.houseName}` });
+      backRows.push({ kind: "house", label: "House", value: student.houseName });
     }
     const addr = [student.address?.addressLine1, student.address?.city].filter(Boolean).join(", ");
     if (addr) {
-      backRows.push({ kind: "pin", text: addr });
+      backRows.push({ kind: "pin", label: "Address", value: addr });
     }
 
+    const backBlockX = (trimW - 460) / 2;
     let rowY = 326;
     for (const row of backRows) {
-      ctx.font = `700 19px ${fontFamily}`;
-      const textWidth = Math.min(ctx.measureText(row.text).width, trimW - 110);
-      const totalW = 30 + textWidth;
-      const startX = (trimW - totalW) / 2;
-      drawVectorIconBadge(ctx, startX, rowY - 16, 20, primaryColor, row.kind);
+      drawVectorIconBadge(ctx, backBlockX, rowY - 16, 20, primaryColor, row.kind);
       ctx.textAlign = "left";
+      ctx.fillStyle = "#475569";
+      ctx.font = `600 18px ${fontFamily}`;
+      ctx.fillText(row.label, backBlockX + 32, rowY);
+      ctx.fillText(":", backBlockX + 158, rowY);
+
       ctx.fillStyle = "#0F172A";
-      ctx.fillText(row.text, startX + 30, rowY, trimW - 110);
+      ctx.font = `700 18px ${fontFamily}`;
+      ctx.fillText(row.value, backBlockX + 174, rowY, 280);
       rowY += 38;
     }
 

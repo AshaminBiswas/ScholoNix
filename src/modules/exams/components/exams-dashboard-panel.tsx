@@ -46,7 +46,7 @@ interface ExamsDashboardPanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 
 function formatDateRange(start: string, end: string): string {
   const fmt = (iso: string) => {
@@ -239,15 +239,84 @@ export function ExamsDashboardPanel({
 
   return (
     <div className="space-y-5">
+      {/* Guided 4-Step Exam Workflow */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+            Examination Workflow
+          </h2>
+          <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+            Click any step to jump directly
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              step: "Step 1",
+              title: "Create Exam",
+              desc: "Define title, term & class scope",
+              tab: "manage" as const,
+              icon: PlusCircle,
+            },
+            {
+              step: "Step 2",
+              title: "Schedule Timetable",
+              desc: "Assign dates, rooms & max marks",
+              tab: "timetable" as const,
+              icon: CalendarClock,
+            },
+            {
+              step: "Step 3",
+              title: "Enter Marks",
+              desc: "Record or import student scores",
+              tab: "marks" as const,
+              icon: ClipboardEdit,
+            },
+            {
+              step: "Step 4",
+              title: "Publish & Report Cards",
+              desc: "Review ranks & generate PDFs",
+              tab: "results" as const,
+              icon: Megaphone,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.step}
+                type="button"
+                onClick={() => onNavigateTab(item.tab, { openCreate: item.tab === "manage" })}
+                className="group flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9]/70 p-3 text-left transition-colors hover:border-[#5B46C6]/40 hover:bg-white cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:border-[#818CF8]/40 dark:hover:bg-[#141A33]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#5B46C6]/10 text-[#5B46C6] dark:bg-[#5B46C6]/25 dark:text-[#C4B5FD]">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                    {item.step}
+                  </p>
+                  <p className="text-xs font-bold text-[#1E293B] group-hover:text-[#5B46C6] dark:text-[#F8FAFC] dark:group-hover:text-[#C4B5FD]">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#64748B] truncate dark:text-[#94A3B8]">
+                    {item.desc}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 5 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <div className={CARD_SURFACE}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100/70 text-[#5B46C6] dark:bg-violet-950/60 dark:text-violet-300">
               <CalendarDays className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="text-2xl font-extrabold text-[#1E293B] dark:text-[#F8FAFC]">
                 {kpis.totalExams}
               </p>
               <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -259,11 +328,11 @@ export function ExamsDashboardPanel({
 
         <div className={CARD_SURFACE}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100/70 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
               <PlayCircle className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="text-2xl font-extrabold text-[#1E293B] dark:text-[#F8FAFC]">
                 {kpis.ongoing}
               </p>
               <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -275,11 +344,11 @@ export function ExamsDashboardPanel({
 
         <div className={CARD_SURFACE}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100/70 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">
               <Clock className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="text-2xl font-extrabold text-[#1E293B] dark:text-[#F8FAFC]">
                 {kpis.upcoming}
               </p>
               <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -291,11 +360,11 @@ export function ExamsDashboardPanel({
 
         <div className={CARD_SURFACE}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100/70 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
               <CheckCircle2 className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="text-2xl font-extrabold text-[#1E293B] dark:text-[#F8FAFC]">
                 {kpis.completed}
               </p>
               <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -307,11 +376,11 @@ export function ExamsDashboardPanel({
 
         <div className={CARD_SURFACE}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100/70 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
               <Users className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="text-2xl font-extrabold text-[#1E293B] dark:text-[#F8FAFC]">
                 {kpis.totalStudents.toLocaleString()}
               </p>
               <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">

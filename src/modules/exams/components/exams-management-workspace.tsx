@@ -51,13 +51,67 @@ interface ExamsManagementWorkspaceProps {
 }
 
 const SURFACE_CARD =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
-  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
+  "rounded-xl border border-[#E2E8F0] bg-[#F1F5F9]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] focus:border-[#5B46C6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B46C6]/15 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
   "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
+
+type ExamWorkflowGroup = "overview" | "schedule" | "evaluation" | "config";
+
+const EXAM_WORKFLOW_GROUPS: ReadonlyArray<{
+  id: ExamWorkflowGroup;
+  label: string;
+  defaultTab: ExamsWorkspaceTab;
+  subTabs: ReadonlyArray<{ tab: ExamsWorkspaceTab; label: string }>;
+}> = [
+  {
+    id: "overview",
+    label: "Overview",
+    defaultTab: "dashboard",
+    subTabs: [],
+  },
+  {
+    id: "schedule",
+    label: "1. Exams & Timetable",
+    defaultTab: "manage",
+    subTabs: [
+      { tab: "manage", label: "Manage Exams" },
+      { tab: "timetable", label: "Exam Timetable" },
+    ],
+  },
+  {
+    id: "evaluation",
+    label: "2. Marks & Results",
+    defaultTab: "marks",
+    subTabs: [
+      { tab: "marks", label: "Marks Entry" },
+      { tab: "results", label: "Results & Publishing" },
+      { tab: "report-cards", label: "Report Cards" },
+      { tab: "history", label: "Result History" },
+    ],
+  },
+  {
+    id: "config",
+    label: "3. Grading & Settings",
+    defaultTab: "grading",
+    subTabs: [
+      { tab: "grading", label: "Grading Scale" },
+      { tab: "settings", label: "Exam Settings" },
+    ],
+  },
+];
+
+function resolveWorkflowGroup(tab: ExamsWorkspaceTab): ExamWorkflowGroup {
+  if (tab === "manage" || tab === "timetable") return "schedule";
+  if (tab === "marks" || tab === "results" || tab === "report-cards" || tab === "history") {
+    return "evaluation";
+  }
+  if (tab === "grading" || tab === "settings") return "config";
+  return "overview";
+}
 
 function isLeadershipRole(role: string): boolean {
   const upper = String(role || "").toUpperCase();
@@ -201,30 +255,99 @@ export function ExamsManagementWorkspace({
   };
 
   const activeTabLabel = EXAM_TAB_LABELS[activeTab] ?? "Exams Dashboard";
+  const activeGroupId = resolveWorkflowGroup(activeTab);
+  const activeGroup =
+    EXAM_WORKFLOW_GROUPS.find((g) => g.id === activeGroupId) ?? EXAM_WORKFLOW_GROUPS[0]!;
 
   return (
-    <div className="space-y-5">
-      {/* Header & Breadcrumb */}
-      <div className="flex flex-col gap-3 rounded-[20px] border border-[#DCE0F4] bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:from-[#1A1438] dark:via-[#0F172A] dark:to-[#0A2236]">
-        <div>
-          <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
-            Home &rsaquo; Examinations &amp; Results &rsaquo;{" "}
-            <span className="text-[#0F172A] dark:text-[#F8FAFC]">{activeTabLabel}</span>
-          </p>
-          <div className="mt-1.5 flex items-center gap-3.5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-sm">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                Examinations &amp; Results
-              </h1>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                Create and manage exams, timetables, marks, grading, results and report cards.
-              </p>
+    <div className="space-y-4">
+      {/* Header & Streamlined 4-Stage Workflow Bar */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F4F6FA] p-4 sm:p-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              Home &rsaquo; Examinations &rsaquo;{" "}
+              <span className="text-[#1E293B] dark:text-[#F8FAFC]">{activeTabLabel}</span>
+            </p>
+            <div className="mt-1.5 flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5B46C6]/10 text-[#5B46C6] dark:bg-[#5B46C6]/25 dark:text-[#C4B5FD]">
+                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
+                  Examinations &amp; Results
+                </h1>
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                  Follow the 3-step workflow: schedule exams, enter marks &amp; publish, or configure grading.
+                </p>
+              </div>
             </div>
           </div>
+
+          {canManageStructure && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreateExam(true);
+                selectExamTab("manage");
+              }}
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-[#5B46C6] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4C38B0] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B46C6]"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Exam</span>
+            </button>
+          )}
         </div>
+
+        {/* Primary 4-Stage Workflow Tabs */}
+        <div
+          role="tablist"
+          aria-label="Examination workflow stages"
+          className="mt-4 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]"
+        >
+          {EXAM_WORKFLOW_GROUPS.map((group) => {
+            const isSelected = group.id === activeGroupId;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => selectExamTab(group.defaultTab)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                  isSelected
+                    ? "bg-[#5B46C6] text-white shadow-2xs dark:bg-[#4F46E5]"
+                    : "bg-[#E2E8F0]/60 text-[#334155] hover:bg-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:hover:bg-[#334155]"
+                }`}
+              >
+                {group.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Contextual Sub-View Pills (only for the active stage) */}
+        {activeGroup.subTabs.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {activeGroup.subTabs.map((sub) => {
+              const isSubActive = activeTab === sub.tab;
+              return (
+                <button
+                  key={sub.tab}
+                  type="button"
+                  onClick={() => selectExamTab(sub.tab)}
+                  className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                    isSubActive
+                      ? "border border-[#5B46C6]/35 bg-white text-[#5B46C6] shadow-2xs dark:border-[#818CF8]/40 dark:bg-[#1E293B] dark:text-[#C4B5FD]"
+                      : "text-[#475569] hover:bg-white/70 hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]/60 dark:hover:text-[#F8FAFC]"
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {banner && (
@@ -287,20 +410,6 @@ export function ExamsManagementWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {canManageStructure && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreateExam(true);
-                  setActiveTab("manage");
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>New Exam</span>
-              </button>
-            )}
-
             {canManageStructure && selectedExam && selectedExam.status !== "PUBLISHED" && (
               <button
                 type="button"
@@ -312,7 +421,7 @@ export function ExamsManagementWorkspace({
                     selectedExam.id,
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-600"
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Publish Results</span>
@@ -345,7 +454,7 @@ export function ExamsManagementWorkspace({
               type="button"
               disabled={busy}
               onClick={() => void refreshWorkspace()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F4] bg-[#F7F9FC] px-3 py-2 text-xs font-bold text-[#3D4270] hover:bg-[#EDEFFF] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#C5CCE8]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#334155] hover:bg-[#F1F5F9] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#C5CCE8]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
               <span>Refresh</span>

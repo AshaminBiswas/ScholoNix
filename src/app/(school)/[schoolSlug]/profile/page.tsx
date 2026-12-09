@@ -67,6 +67,7 @@ export default async function SchoolProfilePage({ params }: SchoolProfilePagePro
         country: access.school.country || "India",
         status: access.school.status || "TRIAL",
         plan: access.school.plan ?? null,
+        logoUrl: access.school.logoUrl ?? null,
         registrationDocuments: registrationDocuments.map((d) => ({
           id: d.id,
           documentType: d.documentType,

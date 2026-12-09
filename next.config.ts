@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: true,
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "@radix-ui/react-label",
+      "@radix-ui/react-slot",
+      "zod",
+    ],
+  },
   images: {
     remotePatterns: [
       {

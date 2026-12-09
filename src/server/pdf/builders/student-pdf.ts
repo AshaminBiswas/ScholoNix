@@ -598,17 +598,30 @@ export async function buildStudentIdCardsPdf(params: {
     const drawCenteredIconRow = (
       y: number,
       kind: "class" | "dob" | "blood" | "phone" | "guardian" | "emergency" | "house" | "pin",
-      text: string,
+      label: string,
+      value: string,
     ) => {
-      const clean = sanitizePdfText(text).slice(0, 32);
-      const tw = bold.widthOfTextAtSize(clean, 5.2);
-      const totalW = 8.5 + tw;
-      const startX = Math.max(ox + 10, centerX - totalW / 2);
+      const blockW = 116;
+      const startX = centerX - blockW / 2;
       drawVectorIconBadge(page, startX, y, kind);
-      page.drawText(clean, {
-        x: startX + 8.5,
+      page.drawText(label, {
+        x: startX + 9,
         y,
-        size: 5.2,
+        size: 5.1,
+        font: regular,
+        color: PDF_COLORS.muted,
+      });
+      page.drawText(":", {
+        x: startX + 49,
+        y,
+        size: 5.1,
+        font: regular,
+        color: PDF_COLORS.muted,
+      });
+      page.drawText(sanitizePdfText(value).slice(0, 20), {
+        x: startX + 54,
+        y,
+        size: 5.1,
         font: bold,
         color: PDF_COLORS.ink,
       });
@@ -727,20 +740,20 @@ export async function buildStudentIdCardsPdf(params: {
         primary,
       );
 
-      // Centered Detail Rows with Vector Icons
+      // Centered & Vertically-Aligned Detail Rows with Vector Icons
       let rowY = idPillY - 11.5;
-      drawCenteredIconRow(rowY, "class", `Class: ${student.currentGrade} - ${student.currentSection}`);
+      drawCenteredIconRow(rowY, "class", "Class / Sec", `${student.currentGrade} - ${student.currentSection}`);
       rowY -= 8.8;
       if (student.dateOfBirth) {
-        drawCenteredIconRow(rowY, "dob", `D.O.B: ${student.dateOfBirth}`);
+        drawCenteredIconRow(rowY, "dob", "Date of Birth", student.dateOfBirth);
         rowY -= 8.8;
       }
       if (settings.idCardConfig.showBloodGroup) {
-        drawCenteredIconRow(rowY, "blood", `Blood Group: ${student.bloodGroup || "N/A"}`);
+        drawCenteredIconRow(rowY, "blood", "Blood Group", student.bloodGroup || "N/A");
         rowY -= 8.8;
       }
       if (settings.idCardConfig.showGuardianPhone) {
-        drawCenteredIconRow(rowY, "phone", `Parent: ${student.guardianPhone}`);
+        drawCenteredIconRow(rowY, "phone", "Parent", student.guardianPhone);
       }
 
       // Footer Divider + QR Code Only + Principal Signature
@@ -795,26 +808,27 @@ export async function buildStudentIdCardsPdf(params: {
       // BACK SIDE
       let rowY = topY - 74;
       if (settings.idCardConfig.showGuardianPhone) {
-        drawCenteredIconRow(rowY, "guardian", `Guardian: ${student.guardianName}`);
+        drawCenteredIconRow(rowY, "guardian", "Guardian", student.guardianName);
         rowY -= 10;
       }
       if (settings.idCardConfig.showEmergencyContact) {
         drawCenteredIconRow(
           rowY,
           "emergency",
-          `Emergency: ${student.emergencyContactPhone || student.guardianPhone}`,
+          "Emergency",
+          student.emergencyContactPhone || student.guardianPhone,
         );
         rowY -= 10;
       }
       if (student.houseName) {
-        drawCenteredIconRow(rowY, "house", `House: ${student.houseName}`);
+        drawCenteredIconRow(rowY, "house", "House", student.houseName);
         rowY -= 10;
       }
       const addr = [student.address?.addressLine1, student.address?.city]
         .filter(Boolean)
         .join(", ");
       if (addr) {
-        drawCenteredIconRow(rowY, "pin", addr);
+        drawCenteredIconRow(rowY, "pin", "Address", addr);
       }
 
       // Rounded Terms Box

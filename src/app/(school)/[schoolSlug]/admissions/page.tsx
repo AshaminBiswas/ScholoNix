@@ -153,13 +153,16 @@ export default async function SchoolAdmissionsPage({
     schoolName: access.school.name,
   };
 
+  const needsStudentSnapshot =
+    canReadStudents && activeTab !== "enquiries" && activeTab !== "new-admission";
+
   try {
     const [overviewResult, studentResult] = await Promise.all([
       admissionsService.getOverview(
         actorCtx,
         initialSearch ? { search: initialSearch } : undefined,
       ),
-      canReadStudents
+      needsStudentSnapshot
         ? studentService.getDashboardData(actorCtx).catch(() => null)
         : Promise.resolve(null),
     ]);
