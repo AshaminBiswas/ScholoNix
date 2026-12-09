@@ -550,6 +550,13 @@ export const centralPdfService = {
         const single = readStr(rawParams, "studentId");
         const batch = readStrArray(rawParams, "studentIds");
         const templateId = readStr(rawParams, "templateId") || undefined;
+        const primaryColor = readStr(rawParams, "primaryColor") || undefined;
+        const secondaryColor = readStr(rawParams, "secondaryColor") || undefined;
+        const accentColor = readStr(rawParams, "accentColor") || undefined;
+        const fontId = readStr(rawParams, "fontId") || undefined;
+        const layoutMode = readStr(rawParams, "layoutMode") === "a4" ? "a4" : "cr80";
+        const showLanyardSlot = rawParams.showLanyardSlot !== false;
+        const includeBleedMarks = rawParams.includeBleedMarks === true;
         const requestedIds = single ? [single, ...batch] : batch;
 
         const data = await studentService.getDashboardData(actor);
@@ -570,9 +577,17 @@ export const centralPdfService = {
 
         result = await buildStudentIdCardsPdf({
           schoolName: schoolBrand.name,
+          schoolLogoUrl: schoolBrand.logoUrl,
           students: selected.slice(0, 60),
           settings: data.snapshot.settings,
           templateId,
+          primaryColor,
+          secondaryColor,
+          accentColor,
+          fontId,
+          layoutMode,
+          showLanyardSlot,
+          includeBleedMarks,
         });
         break;
       }

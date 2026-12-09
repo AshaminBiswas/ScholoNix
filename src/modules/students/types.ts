@@ -118,6 +118,15 @@ export interface StudentSettingRecord {
     showGuardianPhone: boolean;
     showEmergencyContact: boolean;
     motto?: string;
+    autoGenerateOnAdmit?: boolean;
+    defaultTemplate?: {
+      primaryColor: string;
+      secondaryColor: string;
+      accentColor: string;
+      fontId: "sans" | "serif" | "mono";
+      showLanyardSlot: boolean;
+      includeBleedMarks: boolean;
+    };
   };
   promotionConfig: {
     finalGradeForAlumni: string;

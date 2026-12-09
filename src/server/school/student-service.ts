@@ -19,6 +19,7 @@ import type {
   UpdateStudentSettingsInput,
 } from "@/modules/students/schemas";
 import { studentRepository } from "./student-repository";
+import { schoolJobsService } from "@/server/jobs/school-jobs";
 
 export interface StudentActorContext {
   userId: string;
@@ -126,6 +127,39 @@ export const studentService = {
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
     });
+
+    try {
+      const snap = await studentRepository.getSnapshot(actor.schoolId, {
+        asPlatformAdmin: isPlatformRole(actor.role),
+      });
+      if (snap.settings.idCardConfig.autoGenerateOnAdmit !== false) {
+        await schoolJobsService.enqueue(
+          {
+            userId: actor.userId,
+            userName: actor.userName,
+            role: actor.role,
+            schoolId: actor.schoolId,
+            schoolSlug: actor.schoolSlug,
+            schoolName: actor.schoolName,
+          },
+          {
+            jobType: "STUDENT_ID_CARD_GENERATE",
+            idempotencyKey: `auto-id-card:${created.id}`,
+            payload: {
+              studentId: created.id,
+              admissionNumber: created.admissionNumber,
+              trigger: "STUDENT_CREATED",
+            },
+          },
+        );
+      }
+    } catch (jobErr) {
+      logger.warn(
+        { err: jobErr, schoolId: actor.schoolId, studentId: created.id },
+        "Failed to auto-enqueue student ID card background job",
+      );
+    }
+
     return created;
   },
 

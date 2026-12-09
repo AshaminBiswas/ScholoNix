@@ -7,10 +7,21 @@ import { centralPdfService } from "@/server/pdf/registry";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+interface IdCardCustomizationParams {
+  templateId?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  fontId?: string;
+  layoutMode?: "cr80" | "a4";
+  showLanyardSlot?: boolean;
+  includeBleedMarks?: boolean;
+}
+
 async function handleIdCardPdfRequest(
   req: NextRequest,
   requestedIds: string[],
-  templateId?: string,
+  customization: IdCardCustomizationParams = {},
 ) {
   const resolved = await resolveApiTenantActor(req, {
     rateLimitBucket: "heavy",
@@ -26,7 +37,18 @@ async function handleIdCardPdfRequest(
 
   const result = await centralPdfService.generate(resolved.ctx, "STUDENT_ID_CARD", {
     studentIds: requestedIds.filter(Boolean),
-    ...(templateId ? { templateId } : {}),
+    ...(customization.templateId ? { templateId: customization.templateId } : {}),
+    ...(customization.primaryColor ? { primaryColor: customization.primaryColor } : {}),
+    ...(customization.secondaryColor ? { secondaryColor: customization.secondaryColor } : {}),
+    ...(customization.accentColor ? { accentColor: customization.accentColor } : {}),
+    ...(customization.fontId ? { fontId: customization.fontId } : {}),
+    ...(customization.layoutMode ? { layoutMode: customization.layoutMode } : {}),
+    ...(customization.showLanyardSlot !== undefined
+      ? { showLanyardSlot: customization.showLanyardSlot }
+      : {}),
+    ...(customization.includeBleedMarks !== undefined
+      ? { includeBleedMarks: customization.includeBleedMarks }
+      : {}),
   });
 
   return buildPdfHttpResponse({
@@ -48,9 +70,18 @@ export async function GET(req: NextRequest) {
         ?.split(",")
         .map((id) => id.trim())
         .filter(Boolean) ?? [];
-    const templateId = url.searchParams.get("templateId")?.trim() || undefined;
     const ids = single ? [single, ...batch] : batch;
-    return await handleIdCardPdfRequest(req, ids, templateId);
+    const layoutParam = url.searchParams.get("layoutMode")?.trim();
+    return await handleIdCardPdfRequest(req, ids, {
+      templateId: url.searchParams.get("templateId")?.trim() || undefined,
+      primaryColor: url.searchParams.get("primaryColor")?.trim() || undefined,
+      secondaryColor: url.searchParams.get("secondaryColor")?.trim() || undefined,
+      accentColor: url.searchParams.get("accentColor")?.trim() || undefined,
+      fontId: url.searchParams.get("fontId")?.trim() || undefined,
+      layoutMode: layoutParam === "a4" ? "a4" : "cr80",
+      showLanyardSlot: url.searchParams.get("showLanyardSlot") !== "false",
+      includeBleedMarks: url.searchParams.get("includeBleedMarks") === "true",
+    });
   } catch (error) {
     return toErrorResponse(error);
   }
@@ -61,11 +92,25 @@ export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => ({}))) as {
       studentIds?: string[];
       templateId?: string;
+      primaryColor?: string;
+      secondaryColor?: string;
+      accentColor?: string;
+      fontId?: string;
+      layoutMode?: "cr80" | "a4";
+      showLanyardSlot?: boolean;
+      includeBleedMarks?: boolean;
     };
     const ids = Array.isArray(body.studentIds) ? body.studentIds.map(String) : [];
-    const templateId =
-      typeof body.templateId === "string" ? body.templateId.trim() || undefined : undefined;
-    return await handleIdCardPdfRequest(req, ids, templateId);
+    return await handleIdCardPdfRequest(req, ids, {
+      templateId: typeof body.templateId === "string" ? body.templateId.trim() || undefined : undefined,
+      primaryColor: typeof body.primaryColor === "string" ? body.primaryColor.trim() || undefined : undefined,
+      secondaryColor: typeof body.secondaryColor === "string" ? body.secondaryColor.trim() || undefined : undefined,
+      accentColor: typeof body.accentColor === "string" ? body.accentColor.trim() || undefined : undefined,
+      fontId: typeof body.fontId === "string" ? body.fontId.trim() || undefined : undefined,
+      layoutMode: body.layoutMode === "a4" ? "a4" : "cr80",
+      showLanyardSlot: typeof body.showLanyardSlot === "boolean" ? body.showLanyardSlot : true,
+      includeBleedMarks: typeof body.includeBleedMarks === "boolean" ? body.includeBleedMarks : false,
+    });
   } catch (error) {
     return toErrorResponse(error);
   }

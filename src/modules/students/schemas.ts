@@ -133,6 +133,17 @@ export const updateStudentSettingsSchema = z.object({
       showGuardianPhone: z.boolean().default(true),
       showEmergencyContact: z.boolean().default(true),
       motto: z.string().trim().max(120).optional(),
+      autoGenerateOnAdmit: z.boolean().optional(),
+      defaultTemplate: z
+        .object({
+          primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+          secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+          accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+          fontId: z.enum(["sans", "serif", "mono"]),
+          showLanyardSlot: z.boolean(),
+          includeBleedMarks: z.boolean(),
+        })
+        .optional(),
     })
     .optional(),
   promotionConfig: z

@@ -1045,6 +1045,47 @@ export const admissionsService = {
         ipAddress: ctx.ipAddress,
         userAgent: ctx.userAgent,
       });
+
+      if (created.admissionNumber) {
+        try {
+          const [{ studentRepository }, { schoolJobsService }] = await Promise.all([
+            import("./student-repository"),
+            import("@/server/jobs/school-jobs"),
+          ]);
+          const snap = await studentRepository.getSnapshot(ctx.schoolId, {
+            asPlatformAdmin: true,
+          });
+          if (snap.settings.idCardConfig.autoGenerateOnAdmit !== false) {
+            const matchedStudent = snap.students.find(
+              (s) => s.admissionNumber === created.admissionNumber,
+            );
+            if (matchedStudent) {
+              await schoolJobsService.enqueue(
+                {
+                  userId: ctx.userId,
+                  userName: ctx.userName,
+                  role: ctx.role,
+                  schoolId: ctx.schoolId,
+                  schoolSlug: ctx.schoolSlug,
+                  schoolName: ctx.schoolName,
+                },
+                {
+                  jobType: "STUDENT_ID_CARD_GENERATE",
+                  idempotencyKey: `auto-id-card:${matchedStudent.id}`,
+                  payload: {
+                    studentId: matchedStudent.id,
+                    admissionNumber: matchedStudent.admissionNumber,
+                    trigger: "ADMISSION_DIRECTLY_ADMITTED",
+                  },
+                },
+              );
+            }
+          }
+        } catch {
+          // Non-blocking: admission succeeds even if background ID card enqueue fails
+        }
+      }
+
       return created;
     });
   },

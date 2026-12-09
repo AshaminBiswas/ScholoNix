@@ -18,7 +18,8 @@ export type SchoolJobType =
   | "STAFF_PAYROLL_RUN"
   | "ANALYTICS_CACHE_WARMUP"
   | "NOTIFICATION_DISPATCH"
-  | "ARCHIVE_EXPIRED_TELEMETRY";
+  | "ARCHIVE_EXPIRED_TELEMETRY"
+  | "STUDENT_ID_CARD_GENERATE";
 
 export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED";
 
@@ -60,6 +61,7 @@ const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
   ANALYTICS_CACHE_WARMUP: "reports:view",
   NOTIFICATION_DISPATCH: "parents:communicate",
   ARCHIVE_EXPIRED_TELEMETRY: "audit:view",
+  STUDENT_ID_CARD_GENERATE: "students:read",
 };
 
 interface InternalJobStore {
@@ -291,6 +293,80 @@ export async function processSchoolJobPayload(
           dryRun,
           eligibleAuditLogs,
           eligibleAttendanceEntries,
+        };
+        break;
+      }
+
+      case "STUDENT_ID_CARD_GENERATE": {
+        const targetStudentId = String(data.studentId || "").trim();
+        const targetAdmissionNo = String(data.admissionNumber || "").trim();
+        if (!targetStudentId && !targetAdmissionNo) {
+          throw new ValidationError("studentId or admissionNumber is required.");
+        }
+
+        const [{ studentRepository }, { resolveSchoolBrand }, { buildStudentIdCardsPdf }] =
+          await Promise.all([
+            import("@/server/school/student-repository"),
+            import("@/server/pdf/core"),
+            import("@/server/pdf/builders/student-pdf"),
+          ]);
+
+        const snapshot = await studentRepository.getSnapshot(schoolId, {
+          asPlatformAdmin: true,
+        });
+        const student = snapshot.students.find(
+          (s) =>
+            (targetStudentId && s.id === targetStudentId) ||
+            (targetAdmissionNo && s.admissionNumber === targetAdmissionNo),
+        );
+        if (!student) {
+          throw new NotFoundError("Student");
+        }
+
+        const schoolBrand = await resolveSchoolBrand({
+          schoolId,
+          fallbackName: actor.schoolName,
+          fallbackSlug: actor.schoolSlug,
+        });
+        const tpl = snapshot.settings.idCardConfig.defaultTemplate;
+
+        const pdfResult = await buildStudentIdCardsPdf({
+          schoolName: schoolBrand.name,
+          schoolLogoUrl: schoolBrand.logoUrl,
+          students: [student],
+          settings: snapshot.settings,
+          primaryColor: tpl?.primaryColor,
+          secondaryColor: tpl?.secondaryColor,
+          accentColor: tpl?.accentColor,
+          fontId: tpl?.fontId,
+          layoutMode: "cr80",
+          showLanyardSlot: tpl?.showLanyardSlot ?? true,
+          includeBleedMarks: tpl?.includeBleedMarks ?? false,
+        });
+
+        await logAuditEvent({
+          schoolId,
+          actorId: actor.userId,
+          action: "STUDENT_ID_CARD_AUTO_GENERATED",
+          entityType: "StudentIdCards",
+          entityId: student.id,
+          details: {
+            jobId,
+            admissionNumber: student.admissionNumber,
+            filename: pdfResult.filename,
+            pageCount: pdfResult.pageCount,
+            sizeBytes: pdfResult.buffer.byteLength,
+            trigger: String(data.trigger || "ADMISSION"),
+          },
+        });
+
+        resultSummary = {
+          generated: true,
+          studentId: student.id,
+          admissionNumber: student.admissionNumber,
+          filename: pdfResult.filename,
+          pageCount: pdfResult.pageCount,
+          sizeBytes: pdfResult.buffer.byteLength,
         };
         break;
       }

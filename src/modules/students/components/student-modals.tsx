@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Download, Loader2, Palette, Printer, X } from "lucide-react";
+import { Check, Download, Loader2, Palette, Printer, RotateCcw, Save, Type, X } from "lucide-react";
 import type { StudentRecord, StudentSettingRecord } from "@/modules/students/types";
 import { StudentBulkImportModal } from "@/modules/students/components/student-bulk-import-modal";
+import { StudentIdCardPreview } from "@/modules/students/components/student-id-card-preview";
 import {
-  DEFAULT_ID_CARD_TEMPLATE_ID,
-  STUDENT_ID_CARD_TEMPLATES,
-  resolveStudentIdCardTemplate,
-  type StudentIdCardTemplateId,
+  STUDENT_ID_CARD_FONTS,
+  buildDefaultIdCardCustomization,
+  type StudentIdCardCustomization,
+  type StudentIdCardExportFormat,
 } from "@/modules/students/id-card-templates";
+import { renderStudentIdCardSideTo300DpiPngBlob } from "@/modules/students/id-card-export-engine";
 
 export function AddEditStudentModal({
   open,
@@ -495,34 +497,116 @@ export function ImportStudentsModal(props: {
 export function StudentIdCardsModal({
   students,
   schoolName,
+  schoolLogoUrl,
   settings,
   onClose,
 }: {
   students: StudentRecord[] | null;
   schoolName: string;
+  schoolLogoUrl?: string | null;
   settings: StudentSettingRecord;
   onClose: () => void;
 }) {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [savingDefault, setSavingDefault] = useState(false);
+  const [savedDefaultNotice, setSavedDefaultNotice] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<StudentIdCardTemplateId>(
-    DEFAULT_ID_CARD_TEMPLATE_ID,
+  const [exportFormat, setExportFormat] = useState<StudentIdCardExportFormat>("pdf-cr80");
+  const [customization, setCustomization] = useState<StudentIdCardCustomization>(() =>
+    settings.idCardConfig.defaultTemplate
+      ? { ...settings.idCardConfig.defaultTemplate }
+      : buildDefaultIdCardCustomization(),
   );
 
   if (!students) return null;
 
-  const activeTemplate = resolveStudentIdCardTemplate(selectedTemplateId);
+  const handleSaveAsDefault = async () => {
+    setPdfError(null);
+    setSavingDefault(true);
+    setSavedDefaultNotice(false);
+    try {
+      const res = await fetch("/api/school/students/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idCardConfig: {
+            ...settings.idCardConfig,
+            autoGenerateOnAdmit: true,
+            defaultTemplate: customization,
+          },
+        }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error?.message || "Failed to save default ID card template.");
+      }
+      setSavedDefaultNotice(true);
+      setTimeout(() => setSavedDefaultNotice(false), 3000);
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : "Failed to save default template.");
+    } finally {
+      setSavingDefault(false);
+    }
+  };
 
-  const handleDownloadPdf = async () => {
+  const handleResetColors = () => {
+    setCustomization((prev) => ({
+      ...buildDefaultIdCardCustomization(),
+      fontId: prev.fontId,
+      showLanyardSlot: prev.showLanyardSlot,
+      includeBleedMarks: prev.includeBleedMarks,
+    }));
+  };
+
+  const triggerDownload = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadProduction = async () => {
     setPdfError(null);
     setDownloadingPdf(true);
     try {
+      if (exportFormat === "png-300dpi") {
+        for (const s of students) {
+          const frontBlob = await renderStudentIdCardSideTo300DpiPngBlob({
+            side: "front",
+            student: s,
+            schoolName,
+            settings,
+            customization,
+          });
+          triggerDownload(frontBlob, `${s.admissionNumber}-id-card-front-300dpi.png`);
+
+          const backBlob = await renderStudentIdCardSideTo300DpiPngBlob({
+            side: "back",
+            student: s,
+            schoolName,
+            settings,
+            customization,
+          });
+          triggerDownload(backBlob, `${s.admissionNumber}-id-card-back-300dpi.png`);
+        }
+        return;
+      }
+
+      const layoutMode = exportFormat === "pdf-a4" ? "a4" : "cr80";
       const res = await fetch("/api/school/students/id-cards/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           studentIds: students.map((s) => s.id),
-          templateId: selectedTemplateId,
+          primaryColor: customization.primaryColor,
+          secondaryColor: customization.secondaryColor,
+          accentColor: customization.accentColor,
+          fontId: customization.fontId,
+          layoutMode,
+          showLanyardSlot: customization.showLanyardSlot,
+          includeBleedMarks: customization.includeBleedMarks,
         }),
       });
       if (!res.ok) {
@@ -530,17 +614,14 @@ export function StudentIdCardsModal({
         throw new Error(errBody.error || "Unable to generate ID card PDF.");
       }
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download =
+      const suffix = layoutMode === "a4" ? "a4-sheet" : "54x86mm";
+      const filename =
         students.length === 1
-          ? `${students[0]!.admissionNumber}-id-card.pdf`
-          : "student-id-cards.pdf";
-      a.click();
-      URL.revokeObjectURL(url);
+          ? `${students[0]!.admissionNumber}-id-card-${suffix}.pdf`
+          : `student-id-cards-${suffix}.pdf`;
+      triggerDownload(blob, filename);
     } catch (err) {
-      setPdfError(err instanceof Error ? err.message : "Failed to download PDF.");
+      setPdfError(err instanceof Error ? err.message : "Failed to export ID card.");
     } finally {
       setDownloadingPdf(false);
     }
@@ -559,10 +640,20 @@ export function StudentIdCardsModal({
             Student ID Cards ({students.length})
           </h3>
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Export format"
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value as StudentIdCardExportFormat)}
+              className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] focus:outline-none dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+            >
+              <option value="pdf-cr80">PDF · 54 × 86 mm (Print-Ready)</option>
+              <option value="pdf-a4">PDF · A4 Sheet (6 / Page)</option>
+              <option value="png-300dpi">PNG · 300 DPI (638 × 1016 px)</option>
+            </select>
             <button
               type="button"
               disabled={downloadingPdf}
-              onClick={handleDownloadPdf}
+              onClick={handleDownloadProduction}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#7A38E5] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#4666E5] hover:bg-[#E4D8FD] cursor-pointer disabled:opacity-60 dark:border-[#7A38E5] dark:bg-[#1D1538] dark:text-[#E5DCFF]"
             >
               {downloadingPdf ? (
@@ -570,7 +661,7 @@ export function StudentIdCardsModal({
               ) : (
                 <Download className="h-3.5 w-3.5" />
               )}
-              <span>Download PDF</span>
+              <span>Download</span>
             </button>
             <button
               type="button"
@@ -597,146 +688,143 @@ export function StudentIdCardsModal({
           </div>
         )}
 
-        {/* ID Card Design Catalogue */}
+        {/* Custom ID Card Builder */}
         <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#262B4D] dark:bg-[#0D1025] print:hidden">
-          <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Palette className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span className="text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                ID Card Design Catalogue
+                Student ID Card Designer
               </span>
             </div>
-            <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-              Selected: <strong className="text-[#0F172A] dark:text-[#F8FAFC]">{activeTemplate.name}</strong>
+            <span className="rounded-md bg-[#E2E8F0]/70 px-2 py-0.5 font-mono text-[10px] font-bold text-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
+              54 × 86 mm · 300 DPI (638 × 1016 px)
             </span>
           </div>
 
-          <div
-            role="radiogroup"
-            aria-label="Choose Student ID Card Design"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
-          >
-            {STUDENT_ID_CARD_TEMPLATES.map((template) => {
-              const isSelected = template.id === selectedTemplateId;
-              return (
-                <button
-                  key={template.id}
-                  id={`id-card-template-${template.id}`}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  onClick={() => setSelectedTemplateId(template.id)}
-                  className={`group relative flex flex-col items-start rounded-xl border p-2.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] dark:focus-visible:ring-[#29D8F5] ${
-                    isSelected
-                      ? "border-[#7A38E5] bg-white shadow-sm ring-2 ring-[#7A38E5]/20 dark:border-[#38BDF8] dark:bg-[#141A33] dark:ring-[#38BDF8]/20"
-                      : "border-[#E2E8F0] bg-white/80 hover:border-[#9B76FF] hover:bg-white dark:border-[#262B4D] dark:bg-[#0F172A]/70 dark:hover:border-[#4F46E5] dark:hover:bg-[#141A33]"
-                  }`}
+          {/* Customize Colors & Font Controls */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3 dark:border-[#262B4D]">
+            <div className="flex flex-wrap items-center gap-3">
+              {(
+                [
+                  { key: "primaryColor", label: "Primary" },
+                  { key: "secondaryColor", label: "Secondary" },
+                  { key: "accentColor", label: "Accent" },
+                ] as const
+              ).map(({ key, label }) => (
+                <label
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-bold text-[#0F172A] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                 >
-                  {/* Mini Visual Card Thumbnail */}
-                  <div className="mb-2 w-full overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-1.5 dark:border-[#334155] dark:bg-[#0B1222]">
-                    <div
-                      className="h-2.5 w-full rounded-sm"
-                      style={{
-                        background: `linear-gradient(90deg, ${template.preview.swatchPrimary}, ${template.preview.swatchSecondary})`,
-                      }}
-                    />
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      <div
-                        className="h-3.5 w-3.5 shrink-0 rounded-sm"
-                        style={{ backgroundColor: template.preview.swatchPrimary }}
-                      />
-                      <div className="flex-1 space-y-1">
-                        <div className="h-1 w-4/5 rounded-full bg-[#CBD5E1] dark:bg-[#475569]" />
-                        <div className="h-1 w-3/5 rounded-full bg-[#E2E8F0] dark:bg-[#334155]" />
-                      </div>
-                    </div>
-                  </div>
+                  <input
+                    type="color"
+                    aria-label={`${label} ID card color`}
+                    value={customization[key]}
+                    onChange={(e) =>
+                      setCustomization((prev) => ({ ...prev, [key]: e.target.value }))
+                    }
+                    className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                  />
+                  <span>{label}</span>
+                  <span className="font-mono text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                    {customization[key].toUpperCase()}
+                  </span>
+                </label>
+              ))}
 
-                  <div className="flex w-full items-center justify-between gap-1">
-                    <span className="text-[11px] font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
-                      {template.name}
-                    </span>
-                    {isSelected ? (
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#7A38E5] text-white dark:bg-[#38BDF8] dark:text-[#0F172A]">
-                        <Check className="h-2.5 w-2.5 stroke-[3]" />
-                      </span>
-                    ) : template.badge ? (
-                      <span className="rounded bg-[#F1F5F9] px-1 py-0.5 text-[9px] font-bold text-[#475569] dark:bg-[#1E293B] dark:text-[#94A3B8]">
-                        {template.badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-0.5 text-[10px] leading-tight text-[#64748B] line-clamp-2 dark:text-[#94A3B8]">
-                    {template.tagline}
-                  </p>
-                </button>
-              );
-            })}
+              <button
+                type="button"
+                onClick={handleResetColors}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#64748B] hover:bg-white hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#141A33] dark:hover:text-[#F8FAFC]"
+                title="Reset colors to template defaults"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5" role="group" aria-label="ID card font family">
+              <Type className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 dark:border-[#334155] dark:bg-[#0F172A]">
+                {STUDENT_ID_CARD_FONTS.map((font) => {
+                  const active = customization.fontId === font.id;
+                  return (
+                    <button
+                      key={font.id}
+                      id={`id-card-font-${font.id}`}
+                      type="button"
+                      onClick={() =>
+                        setCustomization((prev) => ({ ...prev, fontId: font.id }))
+                      }
+                      className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer ${font.cssClass} ${
+                        active
+                          ? "bg-[#7A38E5] text-white dark:bg-[#38BDF8] dark:text-[#0F172A]"
+                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+                      }`}
+                    >
+                      {font.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Print Production Options */}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-2.5 text-[11px] font-bold text-[#334155] dark:border-[#262B4D] dark:text-[#CBD5E1]">
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={customization.showLanyardSlot}
+                  onChange={(e) =>
+                    setCustomization((prev) => ({ ...prev, showLanyardSlot: e.target.checked }))
+                  }
+                  className="h-3.5 w-3.5 accent-[#7A38E5]"
+                />
+                <span>Lanyard Slot Guide (Top)</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={customization.includeBleedMarks}
+                  onChange={(e) =>
+                    setCustomization((prev) => ({ ...prev, includeBleedMarks: e.target.checked }))
+                  }
+                  className="h-3.5 w-3.5 accent-[#7A38E5]"
+                />
+                <span>3 mm Bleed &amp; Crop Marks</span>
+              </label>
+            </div>
+
+            <button
+              type="button"
+              disabled={savingDefault}
+              onClick={handleSaveAsDefault}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer disabled:opacity-60 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
+            >
+              {savingDefault ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : savedDefaultNotice ? (
+                <Check className="h-3 w-3 text-emerald-500" />
+              ) : (
+                <Save className="h-3 w-3" />
+              )}
+              <span>{savedDefaultNotice ? "Saved as Default" : "Save as Default Template"}</span>
+            </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-6">
           {students.map((s) => (
-            <div
+            <StudentIdCardPreview
               key={s.id}
-              className={`overflow-hidden rounded-2xl border p-4 space-y-2.5 shadow-xs ${activeTemplate.preview.cardClass}`}
-            >
-              <div className={`flex items-center justify-between gap-2 ${activeTemplate.preview.headerClass}`}>
-                <span className={`text-[11px] font-black truncate ${activeTemplate.preview.headerTextClass}`}>
-                  {schoolName}
-                </span>
-                <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-extrabold shrink-0 ${activeTemplate.preview.yearBadgeClass}`}>
-                  {s.currentAcademicYear}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black ${activeTemplate.preview.avatarClass}`}>
-                  {s.studentName.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-black text-[#0F172A] truncate dark:text-[#F8FAFC]">
-                    {s.studentName}
-                  </p>
-                  <p className={`font-mono text-[10px] font-bold ${activeTemplate.preview.accentTextClass}`}>
-                    {s.admissionNumber}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
-                    {s.currentGrade} - Sec {s.currentSection}
-                    {s.currentRollNumber ? ` · Roll ${s.currentRollNumber}` : ""}
-                  </p>
-                </div>
-              </div>
-              <div className={`border-t pt-2 text-[10px] space-y-0.5 text-[#475569] dark:text-[#94A3B8] ${activeTemplate.preview.dividerClass}`}>
-                {s.houseName && (
-                  <p>
-                    <strong>House:</strong> {s.houseName}
-                  </p>
-                )}
-                {settings.idCardConfig.showBloodGroup && (
-                  <p>
-                    <strong>Blood Group:</strong> {s.bloodGroup || "—"}
-                  </p>
-                )}
-                {settings.idCardConfig.showGuardianPhone && (
-                  <p>
-                    <strong>Guardian:</strong> {s.guardianName} ({s.guardianPhone})
-                  </p>
-                )}
-                {settings.idCardConfig.showEmergencyContact && (
-                  <p>
-                    <strong>Emergency:</strong>{" "}
-                    {s.emergencyContactName
-                      ? `${s.emergencyContactName} (${s.emergencyContactPhone || s.guardianPhone})`
-                      : s.emergencyContactPhone || s.guardianPhone}
-                  </p>
-                )}
-                {settings.idCardConfig.motto && (
-                  <p className="pt-1 text-[9px] italic text-[#64748B] dark:text-[#94A3B8]">
-                    {settings.idCardConfig.motto}
-                  </p>
-                )}
-              </div>
-            </div>
+              student={s}
+              schoolName={schoolName}
+              schoolLogoUrl={schoolLogoUrl}
+              settings={settings}
+              customization={customization}
+            />
           ))}
         </div>
       </div>
