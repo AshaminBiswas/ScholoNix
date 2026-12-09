@@ -1,7 +1,18 @@
 # Dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
+
+# Expo / React Native
+.expo/
+.expo-shared/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
 
 # Next.js build output
 /.next/
@@ -12,10 +23,12 @@
 *.tsbuildinfo
 next-env.d.ts
 
-# Environment files (keep .env.example tracked)
+# Environment files & secrets (keep .env.example tracked)
 .env
 .env.*
 !.env.example
+.dev.vars
+*.pem
 
 # Testing & coverage
 /coverage
@@ -52,5 +65,7 @@ Thumbs.db
 *.swp
 *.swo
 /dist/
+.turbo/
 .vinext/
 .cloudflare/
+.wrangler/
