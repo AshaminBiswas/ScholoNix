@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
 import { platformService } from "@/server/platform/platform-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
 import { updatePlatformSchoolSchema } from "@/modules/platform/schemas";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export async function PATCH(
       schoolId,
       parsed,
     );
+    await entitlementService.invalidateSchoolEntitlementsCache(schoolId);
 
     return NextResponse.json({ success: true, school });
   } catch (error) {

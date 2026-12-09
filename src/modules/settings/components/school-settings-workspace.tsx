@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
   Building2,
@@ -8,7 +8,10 @@ import {
   FileDown,
   KeyRound,
   Lock,
+  Pencil,
+  Search,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Upload,
   UserCog,
@@ -17,6 +20,11 @@ import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { TIMETABLE_DAYS, type AcademicWeekdayKey } from "@/modules/academics/calendar-utils";
 import type { RoundingMode } from "@/modules/exams/types";
 import type { SchoolSettingsWorkspaceSnapshot } from "@/modules/settings/types";
+import {
+  calculateStudentAgeYears,
+  isMinorStudentRestricted,
+  MINOR_PORTAL_RESTRICTION_MESSAGE,
+} from "@/modules/students/minor-policy";
 
 const CARD =
   "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
@@ -112,7 +120,59 @@ export function SchoolSettingsWorkspace({
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPhone, setNewUserPhone] = useState("");
   const [newUserRole, setNewUserRole] = useState("STAFF");
+  const [newUserDob, setNewUserDob] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
+  const [userCategoryFilter, setUserCategoryFilter] = useState<
+    "ALL" | "ADMINS" | "TEACHERS" | "STAFF" | "STUDENTS" | "PARENTS"
+  >("ALL");
+  const [userSearchQuery, setUserSearchQuery] = useState("");
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editingUserName, setEditingUserName] = useState("");
+
+  const isNewStudentMinor = useMemo(
+    () => newUserRole === "STUDENT" && isMinorStudentRestricted(newUserDob),
+    [newUserRole, newUserDob],
+  );
+  const newStudentAge = useMemo(
+    () => (newUserRole === "STUDENT" ? calculateStudentAgeYears(newUserDob) : null),
+    [newUserRole, newUserDob],
+  );
+
+  const userCategoryCounts = useMemo(() => {
+    const users = snapshot.schoolUsers;
+    return {
+      ALL: users.length,
+      ADMINS: users.filter((u) => ["SCHOOL_ADMIN", "PRINCIPAL", "ACCOUNTANT"].includes(u.role)).length,
+      TEACHERS: users.filter((u) => u.role === "TEACHER").length,
+      STAFF: users.filter((u) => u.role === "STAFF").length,
+      STUDENTS: users.filter((u) => u.role === "STUDENT").length,
+      PARENTS: users.filter((u) => u.role === "PARENT" || u.role === "GUARDIAN").length,
+    };
+  }, [snapshot.schoolUsers]);
+
+  const filteredSchoolUsers = useMemo(() => {
+    const q = userSearchQuery.trim().toLowerCase();
+    return snapshot.schoolUsers.filter((u) => {
+      if (
+        userCategoryFilter === "ADMINS" &&
+        !["SCHOOL_ADMIN", "PRINCIPAL", "ACCOUNTANT"].includes(u.role)
+      ) {
+        return false;
+      }
+      if (userCategoryFilter === "TEACHERS" && u.role !== "TEACHER") return false;
+      if (userCategoryFilter === "STAFF" && u.role !== "STAFF") return false;
+      if (userCategoryFilter === "STUDENTS" && u.role !== "STUDENT") return false;
+      if (
+        userCategoryFilter === "PARENTS" &&
+        u.role !== "PARENT" &&
+        u.role !== "GUARDIAN"
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return `${u.name} ${u.email ?? ""} ${u.phone ?? ""} ${u.role}`.toLowerCase().includes(q);
+    });
+  }, [snapshot.schoolUsers, userCategoryFilter, userSearchQuery]);
 
   // Password change & Audit filter state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -954,12 +1014,32 @@ export function SchoolSettingsWorkspace({
           </section>
 
           <section className={CARD} aria-label="User Account Lifecycle">
-            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              School User Accounts &amp; Lifecycle ({snapshot.schoolUsers.length})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  School Profiles &amp; Role Management ({snapshot.schoolUsers.length})
+                </h2>
+                <p className="mt-0.5 text-[11.5px] text-[#475569] dark:text-[#94A3B8]">
+                  Manage Admins, Teachers, Staff, Students (17+ only for standalone portal), and Parents.
+                </p>
+              </div>
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={userSearchQuery}
+                  onChange={(e) => setUserSearchQuery(e.target.value)}
+                  placeholder="Search name, email, phone..."
+                  aria-label="Search school users"
+                  className={`${INPUT} pl-8`}
+                />
+              </div>
+            </div>
+
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (isNewStudentMinor) return;
                 await saveSettings(
                   {
                     action: "CREATE_SCHOOL_USER",
@@ -967,6 +1047,7 @@ export function SchoolSettingsWorkspace({
                     email: newUserEmail || undefined,
                     phone: newUserPhone,
                     role: newUserRole,
+                    dateOfBirth: newUserRole === "STUDENT" ? newUserDob || undefined : undefined,
                     password: newUserPassword,
                   },
                   "School user account provisioned.",
@@ -974,91 +1055,237 @@ export function SchoolSettingsWorkspace({
                 setNewUserName("");
                 setNewUserEmail("");
                 setNewUserPhone("");
+                setNewUserDob("");
                 setNewUserPassword("");
               }}
-              className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-6"
+              className="mt-4 space-y-3"
             >
-              <input
-                aria-label="New User Full Name"
-                className={INPUT}
-                placeholder="Full name"
-                value={newUserName}
-                onChange={(e) => setNewUserName(e.target.value)}
-                required
-              />
-              <input
-                aria-label="New User Phone"
-                className={INPUT}
-                placeholder="Phone (+91...)"
-                value={newUserPhone}
-                onChange={(e) => setNewUserPhone(e.target.value)}
-                required
-              />
-              <input
-                aria-label="New User Email"
-                type="email"
-                className={INPUT}
-                placeholder="Email address"
-                value={newUserEmail}
-                onChange={(e) => setNewUserEmail(e.target.value)}
-                required
-              />
-              <select
-                aria-label="New User Role"
-                className={INPUT}
-                value={newUserRole}
-                onChange={(e) => setNewUserRole(e.target.value)}
-              >
-                <option value="PRINCIPAL">PRINCIPAL</option>
-                <option value="TEACHER">TEACHER</option>
-                <option value="ACCOUNTANT">ACCOUNTANT</option>
-                <option value="STAFF">STAFF</option>
-              </select>
-              <input
-                aria-label="New User Password"
-                type="password"
-                className={INPUT}
-                placeholder="Initial password (Aa1...)"
-                value={newUserPassword}
-                onChange={(e) => setNewUserPassword(e.target.value)}
-                required
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
-              >
-                Create User
-              </button>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-6">
+                <input
+                  aria-label="New User Full Name"
+                  className={INPUT}
+                  placeholder="Full name"
+                  value={newUserName}
+                  onChange={(e) => setNewUserName(e.target.value)}
+                  required
+                />
+                <input
+                  aria-label="New User Phone"
+                  className={INPUT}
+                  placeholder="Phone (+91...)"
+                  value={newUserPhone}
+                  onChange={(e) => setNewUserPhone(e.target.value)}
+                  required
+                />
+                <input
+                  aria-label="New User Email"
+                  type="email"
+                  className={INPUT}
+                  placeholder="Email address"
+                  value={newUserEmail}
+                  onChange={(e) => setNewUserEmail(e.target.value)}
+                  required
+                />
+                <select
+                  aria-label="New User Role"
+                  className={INPUT}
+                  value={newUserRole}
+                  onChange={(e) => setNewUserRole(e.target.value)}
+                >
+                  <option value="SCHOOL_ADMIN">SCHOOL_ADMIN</option>
+                  <option value="PRINCIPAL">PRINCIPAL</option>
+                  <option value="TEACHER">TEACHER</option>
+                  <option value="ACCOUNTANT">ACCOUNTANT</option>
+                  <option value="STAFF">STAFF</option>
+                  <option value="STUDENT">STUDENT (17+ only)</option>
+                  <option value="PARENT">PARENT</option>
+                </select>
+                <input
+                  aria-label="New User Password"
+                  type="password"
+                  className={INPUT}
+                  placeholder="Initial password (Aa1...)"
+                  value={newUserPassword}
+                  onChange={(e) => setNewUserPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={busy || isNewStudentMinor}
+                  className="rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:bg-[#552AE2] disabled:opacity-50"
+                >
+                  Create Profile
+                </button>
+              </div>
+
+              {newUserRole === "STUDENT" && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs dark:border-[#334155] dark:bg-[#0B1222]">
+                  <label className="font-semibold text-[#334155] dark:text-[#E2E8F0]">
+                    Student Date of Birth (Age Check):
+                  </label>
+                  <input
+                    type="date"
+                    aria-label="Student Date of Birth"
+                    value={newUserDob}
+                    onChange={(e) => setNewUserDob(e.target.value)}
+                    required
+                    className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                  />
+                  {newStudentAge !== null && (
+                    <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      Age: {newStudentAge} yrs
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {isNewStudentMinor && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{MINOR_PORTAL_RESTRICTION_MESSAGE}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setNewUserRole("PARENT")}
+                    className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
+                  >
+                    Switch Role to PARENT
+                  </button>
+                </div>
+              )}
             </form>
 
+            {/* Category Filter Tabs */}
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "ALL", label: "All Users" },
+                  { id: "ADMINS", label: "Admins" },
+                  { id: "TEACHERS", label: "Teachers" },
+                  { id: "STAFF", label: "Staff" },
+                  { id: "STUDENTS", label: "Students" },
+                  { id: "PARENTS", label: "Parents" },
+                ] as const
+              ).map((tab) => {
+                const active = userCategoryFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setUserCategoryFilter(tab.id)}
+                    className={
+                      active
+                        ? "rounded-full bg-[#7A38E5] px-3 py-1 text-[11px] font-bold text-white dark:bg-[#1FA2FF] dark:text-[#090D1F]"
+                        : "rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-[11px] font-semibold text-[#475569] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#CBD5E1]"
+                    }
+                  >
+                    {tab.label} ({userCategoryCounts[tab.id]})
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="mt-4 space-y-2">
-              {snapshot.schoolUsers.map((u) => (
+              {filteredSchoolUsers.map((u) => (
                 <div
                   key={u.id}
                   className={`${SUBTLE} flex flex-wrap items-center justify-between gap-3 text-xs`}
                 >
-                  <div>
-                    <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                      {u.name}{" "}
-                      <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                        {u.role}
-                      </span>{" "}
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                          u.status === "ACTIVE"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                        }`}
-                      >
-                        {u.status}
-                      </span>
-                    </p>
+                  <div className="min-w-0 flex-1">
+                    {editingUserId === u.id ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          value={editingUserName}
+                          onChange={(e) => setEditingUserName(e.target.value)}
+                          aria-label={`Edit name for ${u.name}`}
+                          className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy || editingUserName.trim().length < 2}
+                          onClick={async () => {
+                            await saveSettings(
+                              {
+                                action: "UPDATE_SCHOOL_USER",
+                                userId: u.id,
+                                name: editingUserName.trim(),
+                              },
+                              `Updated profile name for ${editingUserName.trim()}.`,
+                            );
+                            setEditingUserId(null);
+                          }}
+                          className="rounded-lg bg-[#7A38E5] px-2.5 py-1 text-[11px] font-bold text-white"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingUserId(null)}
+                          className="rounded-lg border border-[#E2E8F0] px-2 py-1 text-[11px] font-semibold text-[#475569] dark:border-[#334155] dark:text-[#94A3B8]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {u.name}{" "}
+                        <span className="rounded-full bg-[#F6F2FF] px-2 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
+                          {u.role}
+                        </span>{" "}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                            u.status === "ACTIVE"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                          }`}
+                        >
+                          {u.status}
+                        </span>
+                      </p>
+                    )}
                     <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                       {u.email || u.phone || u.id}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label={`Assign role for ${u.name}`}
+                      disabled={busy}
+                      value={u.role}
+                      onChange={(e) =>
+                        saveSettings(
+                          {
+                            action: "UPDATE_SCHOOL_USER",
+                            userId: u.id,
+                            role: e.target.value,
+                          },
+                          `Assigned role ${e.target.value} to ${u.name}.`,
+                        )
+                      }
+                      className="rounded-xl border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                    >
+                      <option value="SCHOOL_ADMIN">SCHOOL_ADMIN</option>
+                      <option value="PRINCIPAL">PRINCIPAL</option>
+                      <option value="TEACHER">TEACHER</option>
+                      <option value="ACCOUNTANT">ACCOUNTANT</option>
+                      <option value="STAFF">STAFF</option>
+                      <option value="STUDENT">STUDENT</option>
+                      <option value="PARENT">PARENT</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingUserId(u.id);
+                        setEditingUserName(u.name);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      Edit
+                    </button>
                     <button
                       type="button"
                       disabled={busy}

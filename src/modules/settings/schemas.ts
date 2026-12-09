@@ -88,7 +88,16 @@ export const settingsActionSchema = z.discriminatedUnion("action", [
     name: z.string().trim().min(2, "Full name is required.").max(120),
     email: z.string().trim().email("Valid email required.").optional().nullable(),
     phone: z.string().trim().min(7, "Valid phone number is required.").max(20),
-    role: z.enum(["PRINCIPAL", "TEACHER", "ACCOUNTANT", "STAFF", "STUDENT", "PARENT"]),
+    role: z.enum([
+      "SCHOOL_ADMIN",
+      "PRINCIPAL",
+      "TEACHER",
+      "ACCOUNTANT",
+      "STAFF",
+      "STUDENT",
+      "PARENT",
+    ]),
+    dateOfBirth: z.string().trim().max(32).optional().nullable(),
     password: z
       .string()
       .min(8, "Initial password must be at least 8 characters.")
@@ -99,6 +108,7 @@ export const settingsActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPDATE_SCHOOL_USER"),
     userId: z.string().trim().min(1),
+    name: sanitizedText(120, { min: 2 }).optional(),
     role: z
       .enum(["SCHOOL_ADMIN", "PRINCIPAL", "TEACHER", "ACCOUNTANT", "STAFF", "STUDENT", "PARENT"])
       .optional(),

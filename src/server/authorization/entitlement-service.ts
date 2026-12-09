@@ -299,4 +299,40 @@ export const entitlementService = {
 
     return entitlements;
   },
+
+  async invalidateSchoolEntitlementsCache(schoolId: string): Promise<void> {
+    await tenantCache.del(schoolId, ENTITLEMENT_CACHE_KEY).catch(() => {});
+  },
+
+  async invalidateEntitlementsForPlan(plan: {
+    code?: string | null;
+    basePlanTier?: string | null;
+  }): Promise<void> {
+    if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
+      return;
+    }
+    try {
+      const targetCode = (plan.code || "").trim().toLowerCase();
+      const targetTier = (plan.basePlanTier || "").trim().toUpperCase();
+      const schools = await db.school.findMany({
+        select: { id: true, planCode: true, plan: true },
+      });
+      const matchingIds = schools
+        .filter((s) => {
+          const sCode = (s.planCode || "").trim().toLowerCase();
+          const sTier = String(s.plan || "").trim().toUpperCase();
+          if (targetCode && sCode === targetCode) return true;
+          if (targetTier && sTier === targetTier) return true;
+          return false;
+        })
+        .map((s) => s.id);
+      await Promise.all(
+        matchingIds.map((id) =>
+          tenantCache.del(id, ENTITLEMENT_CACHE_KEY).catch(() => {}),
+        ),
+      );
+    } catch {
+      // Cache invalidation is best-effort
+    }
+  },
 };

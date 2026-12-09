@@ -8,6 +8,7 @@ import {
 } from "@/modules/platform/schemas";
 import { platformCache } from "@/server/platform/platform-cache";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
 import { logAuditEvent } from "@/server/security/audit-logger";
 
@@ -52,6 +53,13 @@ export async function PATCH(req: NextRequest) {
 
     if (parsed.action === "update_plan_entitlements") {
       const plan = await platformPlansService.updatePlanEntitlements(parsed);
+      await Promise.all([
+        entitlementService.invalidateEntitlementsForPlan({
+          code: plan.code,
+          basePlanTier: plan.basePlanTier,
+        }),
+        platformCache.bumpGlobalVersion(),
+      ]);
       revalidateCatalog();
 
       await logAuditEvent({
@@ -80,7 +88,10 @@ export async function PATCH(req: NextRequest) {
       ...parsed,
       adminId: auth.session.user.id,
     });
-    await platformCache.invalidateSchool(parsed.schoolId);
+    await Promise.all([
+      entitlementService.invalidateSchoolEntitlementsCache(parsed.schoolId),
+      platformCache.invalidateSchool(parsed.schoolId),
+    ]);
 
     await logAuditEvent({
       schoolId: parsed.schoolId,

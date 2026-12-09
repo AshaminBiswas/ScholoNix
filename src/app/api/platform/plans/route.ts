@@ -6,6 +6,8 @@ import {
   updatePlatformPlanSchema,
 } from "@/modules/platform/schemas";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
+import { entitlementService } from "@/server/authorization/entitlement-service";
+import { platformCache } from "@/server/platform/platform-cache";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
 import { logAuditEvent } from "@/server/security/audit-logger";
 
@@ -86,6 +88,13 @@ export async function PATCH(req: NextRequest) {
     const parsed = updatePlatformPlanSchema.parse(body);
 
     const plan = await platformPlansService.updatePlan(parsed);
+    await Promise.all([
+      entitlementService.invalidateEntitlementsForPlan({
+        code: plan.code,
+        basePlanTier: plan.basePlanTier,
+      }),
+      platformCache.bumpGlobalVersion(),
+    ]);
     revalidateWebsitePricingRoutes();
 
     await logAuditEvent({

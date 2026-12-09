@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import {
   SchoolWorkspaceShell,
   type SchoolShellSchool,
@@ -34,6 +35,7 @@ export function SchoolPersistentLayout({
   initialShell: {
     school: SchoolShellSchool;
     user: SchoolShellUser;
+    entitlements?: EffectiveTenantEntitlements;
   } | null;
   children: React.ReactNode;
 }) {
@@ -63,10 +65,14 @@ export function SchoolPersistentLayout({
 
   const inferredNav = (segment as SchoolWorkspaceShellProps["activeNav"]) || "dashboard";
   const mergedProps: SyncedSchoolShellProps = syncedProps
-    ? syncedProps
+    ? {
+        ...syncedProps,
+        entitlements: syncedProps.entitlements ?? initialShell.entitlements,
+      }
     : {
         school: initialShell.school,
         user: initialShell.user,
+        entitlements: initialShell.entitlements,
         activeNav: inferredNav,
       };
 

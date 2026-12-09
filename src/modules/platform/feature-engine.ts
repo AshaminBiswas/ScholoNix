@@ -39,6 +39,11 @@ export type FeatureModuleKey =
   | "portalParent"
   | "portalStudent"
   | "transportLiveGps"
+  | "resources"
+  | "library"
+  | "leaderboard"
+  | "documents"
+  | "idCards"
   | "multiBranch"
   | "apiAccess";
 
@@ -231,11 +236,51 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
   },
   {
     key: "transportLiveGps",
-    name: "Live Bus GPS & Parent Tracking",
+    name: "Transport, Fleet & Live Bus GPS",
     category: "OPERATIONS",
-    description: "Real-time driver GPS streaming, Redis Geo tracking, pickup/drop checkpoints, SOS alerts, and live parent bus map.",
+    description: "Vehicle routes, student bus allocations, driver app, and live parent GPS tracking.",
     isCore: false,
     sortOrder: 21,
+  },
+  {
+    key: "resources",
+    name: "Study Materials & Video Resources",
+    category: "ACADEMIC",
+    description: "Class study notes, YouTube lecture links, folders, and student resource sharing.",
+    isCore: false,
+    sortOrder: 22,
+  },
+  {
+    key: "library",
+    name: "Library & Book Circulation",
+    category: "OPERATIONS",
+    description: "Book catalogue, categories, member cards, and issue/return circulation register.",
+    isCore: false,
+    sortOrder: 23,
+  },
+  {
+    key: "leaderboard",
+    name: "Student Leaderboard & Gamification",
+    category: "ACADEMIC",
+    description: "Academic points, attendance streaks, and class/school rankings.",
+    isCore: false,
+    sortOrder: 24,
+  },
+  {
+    key: "documents",
+    name: "Documents, Bonafide & TC Certificates",
+    category: "OPERATIONS",
+    description: "Official school certificates, transfer certificates, and document generation.",
+    isCore: false,
+    sortOrder: 25,
+  },
+  {
+    key: "idCards",
+    name: "Student ID Card Studio & Auto-Generation",
+    category: "CORE",
+    description: "54x86 mm ID card templates, QR codes, PDF/PNG studio, and auto-generation.",
+    isCore: false,
+    sortOrder: 26,
   },
   // ENTERPRISE
   {
@@ -244,7 +289,7 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     category: "ENTERPRISE",
     description: "Centralized oversight across multiple campuses under one institution group.",
     isCore: false,
-    sortOrder: 21,
+    sortOrder: 27,
   },
   {
     key: "apiAccess",
@@ -252,7 +297,7 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     category: "ENTERPRISE",
     description: "Programmatic REST API integrations, audit feeds, and custom connectors.",
     isCore: false,
-    sortOrder: 22,
+    sortOrder: 28,
   },
 ] as const;
 
@@ -314,6 +359,9 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "feeLedgers",
       "reportsExport",
       "communications",
+      "resources",
+      "documents",
+      "idCards",
       "portalAdmin",
       "portalTeacher",
       "portalParent",
@@ -353,6 +401,11 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "portalParent",
       "portalStudent",
       "transportLiveGps",
+      "resources",
+      "library",
+      "leaderboard",
+      "documents",
+      "idCards",
     ]),
   },
   ENTERPRISE: {

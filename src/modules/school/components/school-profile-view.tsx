@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -22,6 +23,7 @@ import {
 import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import {
   SchoolWorkspaceShell,
+  buildSchoolRoute,
   type SchoolShellSchool,
   type SchoolShellUser,
 } from "./school-workspace-shell";
@@ -458,6 +460,24 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
               </div>
             )}
           </dl>
+        </section>
+
+        <section className="rounded-[24px] border border-[#DCE0F4] bg-white/95 p-6 shadow-xs flex flex-wrap items-center justify-between gap-4 dark:border-[#242B54] dark:bg-[#0F172A]/95">
+          <div>
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              User Profiles &amp; Role-Based Access Control (RBAC)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+              Manage Admins, Teachers, Staff, Students (17+ only for standalone access), and Parents, and assign role permissions.
+            </p>
+          </div>
+          <Link
+            href={buildSchoolRoute(school.slug, "settings?tab=roles")}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2]"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <span>Manage Users &amp; Roles</span>
+          </Link>
         </section>
       </div>
     </SchoolWorkspaceShell>

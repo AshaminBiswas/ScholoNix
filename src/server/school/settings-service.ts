@@ -23,6 +23,11 @@ import type {
   SecurityAuditSummaryItem,
 } from "@/modules/settings/types";
 import type { SettingsActionInput } from "@/modules/settings/schemas";
+import {
+  isMinorStudentRestricted,
+  isStudentPortalRestricted,
+  MINOR_PORTAL_RESTRICTION_MESSAGE,
+} from "@/modules/students/minor-policy";
 import { settingsStore } from "./settings-store";
 
 export interface SettingsActorContext {
@@ -345,6 +350,38 @@ export const settingsService = {
     if (input.action === "CREATE_SCHOOL_USER") {
       authorize(authActor, "users:write");
 
+      if (input.role === "STUDENT") {
+        if (input.dateOfBirth && isMinorStudentRestricted(input.dateOfBirth)) {
+          throw new ValidationError(MINOR_PORTAL_RESTRICTION_MESSAGE);
+        }
+        if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
+          const cleanEmail = input.email?.trim().toLowerCase() || "";
+          const cleanPhone = input.phone.trim();
+          const matchedStudent = await db.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT set_config('app.current_school_id', ${actor.schoolId}, true)`;
+            return tx.student.findFirst({
+              where: {
+                schoolId: actor.schoolId,
+                OR: [
+                  ...(cleanPhone ? [{ phone: cleanPhone }] : []),
+                  ...(cleanEmail ? [{ email: cleanEmail }] : []),
+                ],
+              },
+              select: { dateOfBirth: true, currentGrade: true },
+            });
+          });
+          if (
+            matchedStudent &&
+            isStudentPortalRestricted({
+              dateOfBirth: matchedStudent.dateOfBirth,
+              grade: matchedStudent.currentGrade,
+            })
+          ) {
+            throw new ValidationError(MINOR_PORTAL_RESTRICTION_MESSAGE);
+          }
+        }
+      }
+
       const created = await platformRepository.createSchoolUser(actor.schoolId, {
         name: input.name,
         email: input.email?.trim() || undefined,
@@ -382,7 +419,27 @@ export const settingsService = {
       }
     }
 
+    if (input.role === "STUDENT" && process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
+      const targetStudent = await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${actor.schoolId}, true)`;
+        return tx.student.findFirst({
+          where: { schoolId: actor.schoolId, userId: input.userId },
+          select: { dateOfBirth: true, currentGrade: true },
+        });
+      });
+      if (
+        targetStudent &&
+        isStudentPortalRestricted({
+          dateOfBirth: targetStudent.dateOfBirth,
+          grade: targetStudent.currentGrade,
+        })
+      ) {
+        throw new ValidationError(MINOR_PORTAL_RESTRICTION_MESSAGE);
+      }
+    }
+
     const updated = await platformRepository.updateSchoolUser(actor.schoolId, input.userId, {
+      name: input.name,
       role: input.role,
       status: input.status,
       revokeSessions: input.revokeSessions,

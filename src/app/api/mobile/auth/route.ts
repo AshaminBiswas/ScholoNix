@@ -2,20 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
+import { otpService } from "@/server/auth/otp-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { getDummyPasswordHash, verifyPassword } from "@/server/security/crypto";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import {
+  isStudentPortalRestricted,
+  MINOR_PORTAL_RESTRICTION_MESSAGE,
+} from "@/modules/students/minor-policy";
 import { RateLimitExceededError, toErrorResponse } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
-const mobileLoginSchema = z.object({
-  identifier: z.string().trim().min(3, "Email, mobile number, or Login ID is required"),
-  password: z.string().min(6, "Password is required"),
-  schoolSlug: z.string().trim().min(2).max(100).optional(),
-  appSurface: z.enum(["campus", "driver"]).default("campus"),
-});
+const mobileLoginSchema = z
+  .object({
+    identifier: z.string().trim().min(3, "Email, mobile number, or Login ID is required"),
+    password: z.string().min(6, "Password is required").optional(),
+    verificationToken: z.string().min(16).optional(),
+    channel: z.enum(["EMAIL", "SMS"]).optional(),
+    schoolSlug: z.string().trim().min(2).max(100).optional(),
+    appSurface: z.enum(["campus", "driver"]).default("campus"),
+  })
+  .refine((data) => Boolean(data.password || data.verificationToken), {
+    message: "Either password or verificationToken is required",
+  });
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,19 +48,38 @@ export async function POST(req: NextRequest) {
 
     const user = await authRepository.findUserByIdentifier(parsed.identifier);
     if (!user) {
-      await verifyPassword(parsed.password, await getDummyPasswordHash());
+      if (parsed.password) {
+        await verifyPassword(parsed.password, await getDummyPasswordHash());
+      }
       return NextResponse.json(
         { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." } },
         { status: 401 },
       );
     }
 
-    const valid = await verifyPassword(parsed.password, user.passwordHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." } },
-        { status: 401 },
+    if (parsed.verificationToken) {
+      const otpChannel =
+        parsed.channel || (parsed.identifier.includes("@") ? "EMAIL" : "SMS");
+      const tokenCheck = await otpService.validateVerificationToken(
+        parsed.verificationToken,
+        otpChannel,
+        "LOGIN",
       );
+      if (!tokenCheck.valid) {
+        return NextResponse.json(
+          { error: { code: "INVALID_OTP", message: "OTP verification expired or invalid." } },
+          { status: 401 },
+        );
+      }
+      await otpService.consumeVerificationToken(parsed.verificationToken);
+    } else {
+      const valid = await verifyPassword(parsed.password || "", user.passwordHash);
+      if (!valid) {
+        return NextResponse.json(
+          { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." } },
+          { status: 401 },
+        );
+      }
     }
 
     if (user.status === "SUSPENDED" || user.status === "INACTIVE") {
@@ -96,6 +127,49 @@ export async function POST(req: NextRequest) {
         },
         { status: 403 },
       );
+    }
+
+    if (
+      user.role === "STUDENT" &&
+      process.env.NODE_ENV !== "test" &&
+      hasConfiguredDatabaseUrl()
+    ) {
+      const cleanPhone = user.phone?.trim() || "";
+      const cleanEmail = user.email?.trim().toLowerCase() || "";
+      const linkedStudent = await db
+        .$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${school.id}, true)`;
+          return tx.student.findFirst({
+            where: {
+              schoolId: school.id,
+              OR: [
+                { userId: user.id },
+                ...(cleanPhone ? [{ phone: cleanPhone }] : []),
+                ...(cleanEmail ? [{ email: cleanEmail }] : []),
+              ],
+            },
+            select: { dateOfBirth: true, currentGrade: true },
+          });
+        })
+        .catch(() => null);
+
+      if (
+        linkedStudent &&
+        isStudentPortalRestricted({
+          dateOfBirth: linkedStudent.dateOfBirth,
+          grade: linkedStudent.currentGrade,
+        })
+      ) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "MINOR_PORTAL_RESTRICTED",
+              message: MINOR_PORTAL_RESTRICTION_MESSAGE,
+            },
+          },
+          { status: 403 },
+        );
+      }
     }
 
     const session = await sessionService.createSession(

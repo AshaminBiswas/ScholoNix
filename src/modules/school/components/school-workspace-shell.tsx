@@ -41,7 +41,10 @@ import type { AdmissionsTab } from "@/modules/school/admissions/types";
 import type { StudentNavSection } from "@/modules/students/types";
 import type { ParentNavSection } from "@/modules/parents/types";
 import type { AcademicNavSection } from "@/modules/academics/types";
-import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
+import type {
+  EffectiveTenantEntitlements,
+  FeatureModuleKey,
+} from "@/modules/platform/feature-engine";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import {
@@ -492,7 +495,21 @@ function SchoolWorkspaceShellInner({
     </div>
   );
 
+  const isModuleEnabled = useCallback(
+    (key: FeatureModuleKey) => (entitlements ? entitlements.modules[key] !== false : true),
+    [entitlements],
+  );
+
   const renderDirectNavItem = (item: DirectNavItemConfig) => {
+    const directModuleMap: Partial<Record<DirectNavItemConfig["navKey"], FeatureModuleKey>> = {
+      leaderboard: "leaderboard",
+      documents: "documents",
+      reports: "reportsExport",
+    };
+    const requiredModule = directModuleMap[item.navKey];
+    if (requiredModule && !isModuleEnabled(requiredModule)) {
+      return null;
+    }
     const Icon = item.icon;
     const href = buildSchoolRoute(school.slug, item.subPath);
     const active = activeNav === item.navKey || navigatingNav === item.navKey;
@@ -2209,6 +2226,7 @@ function SchoolWorkspaceShellInner({
 
               {/* SECTION 4: CAMPUS OPERATIONS */}
               {renderSectionLabel("Campus Operations")}
+              {isModuleEnabled("library") && (
               <div>
                 {!isMiniRail && libraryOpen && (
                   <div id="library-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
@@ -2292,6 +2310,8 @@ function SchoolWorkspaceShellInner({
                   </div>
                 )}
               </div>
+              )}
+              {isModuleEnabled("transportLiveGps") && (
               <div>
                 {!isMiniRail && transportOpen && (
                   <div id="transport-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
@@ -2375,6 +2395,8 @@ function SchoolWorkspaceShellInner({
                   </div>
                 )}
               </div>
+              )}
+              {isModuleEnabled("communications") && (
               <div>
                 {!isMiniRail && communicationsOpen && (
                   <div id="communications-submenu" className={SUBMENU_UP_CONTAINER_CLS}>
@@ -2458,6 +2480,7 @@ function SchoolWorkspaceShellInner({
                   </div>
                 )}
               </div>
+              )}
               {SHELL_DIRECT_GROUPS.operations.map(renderDirectNavItem)}
 
               {/* SECTION 5: REPORTS, SETTINGS & GOVERNANCE */}

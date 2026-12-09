@@ -25,7 +25,13 @@ export function getCampusTabsForRole(
   const norm = role.trim().toUpperCase();
 
   let raw: Array<{ id: CampusTabId; labelKey: string; requiredModule?: string }>;
-  if (norm === "TEACHER") {
+  if (
+    norm === "TEACHER" ||
+    norm === "STAFF" ||
+    norm === "PRINCIPAL" ||
+    norm === "ACCOUNTANT" ||
+    norm === "SCHOOL_ADMIN"
+  ) {
     raw = [
       { id: "home", labelKey: "tabs.home" },
       { id: "attendance", labelKey: "tabs.attendance", requiredModule: "attendance" },

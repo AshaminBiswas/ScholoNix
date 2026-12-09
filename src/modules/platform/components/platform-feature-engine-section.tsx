@@ -203,6 +203,13 @@ export function PlatformFeatureEngineSection({
     if (!activeSchoolEntry) return;
     setSavingSchool(true);
     try {
+      const matchedPlanForTier =
+        plans.find(
+          (p) =>
+            p.code.toLowerCase() === (activeSchoolEntry.school.planCode || "").toLowerCase() &&
+            p.basePlanTier === schoolPlan,
+        ) ?? plans.find((p) => p.basePlanTier === schoolPlan);
+
       const res = await fetch("/api/platform/feature-engine", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -210,7 +217,7 @@ export function PlatformFeatureEngineSection({
           action: "update_school_entitlements",
           schoolId: activeSchoolEntry.school.id,
           plan: schoolPlan,
-          planCode: schoolPlan.toLowerCase(),
+          planCode: matchedPlanForTier?.code ?? schoolPlan.toLowerCase(),
           ...schoolLimits,
           featureOverrides: schoolModules,
           notes: overrideNotes.trim() || null,

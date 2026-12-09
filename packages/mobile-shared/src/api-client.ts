@@ -1,8 +1,13 @@
 import type {
   MobileAppSurface,
   MobileEntitlementSnapshot,
+  MobileParentDashboardData,
   MobileSessionPayload,
+  MobileStudentDashboardData,
+  MobileStudyResourcesResponse,
   MobileSubscriptionLifecycle,
+  MobileTeacherDashboardData,
+  MobileTransportData,
 } from "./types";
 
 export class MobileApiError extends Error {
@@ -70,6 +75,59 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       });
     },
 
+    loginWithOtp(payload: {
+      identifier: string;
+      verificationToken: string;
+      channel: "EMAIL" | "SMS";
+      schoolSlug?: string;
+      appSurface: MobileAppSurface;
+    }): Promise<MobileSessionPayload> {
+      return request<MobileSessionPayload>("/api/mobile/auth", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    sendOtp(payload: {
+      identifier: string;
+      channel: "EMAIL" | "SMS";
+      purpose: "LOGIN" | "PASSWORD_RESET";
+    }): Promise<{ success: boolean; message?: string }> {
+      return request("/api/auth/otp", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    verifyOtp(payload: {
+      identifier: string;
+      channel: "EMAIL" | "SMS";
+      purpose: "LOGIN" | "PASSWORD_RESET";
+      code: string;
+    }): Promise<{
+      success: boolean;
+      verified: boolean;
+      data?: { verificationToken?: string };
+    }> {
+      return request("/api/auth/otp/verify", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    resetPassword(payload: {
+      recipient: string;
+      channel: "phone" | "email";
+      verificationToken: string;
+      password: string;
+      confirmPassword: string;
+    }): Promise<{ success: boolean; message?: string }> {
+      return request("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
     logout(): Promise<{ success: boolean }> {
       return request<{ success: boolean }>("/api/mobile/auth", {
         method: "DELETE",
@@ -84,6 +142,304 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       lifecycle: MobileSubscriptionLifecycle;
     }> {
       return request("/api/school/entitlements");
+    },
+
+    getParentDashboard(studentId?: string): Promise<{
+      success: boolean;
+      data: MobileParentDashboardData;
+    }> {
+      const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+      return request(`/api/mobile/parent${qs}`);
+    },
+
+    getTeacherDashboard(teacherId?: string): Promise<{
+      success: boolean;
+      data: MobileTeacherDashboardData;
+    }> {
+      const qs = teacherId ? `?teacherId=${encodeURIComponent(teacherId)}` : "";
+      return request(`/api/mobile/teacher${qs}`);
+    },
+
+    getStudentDashboard(studentId?: string): Promise<{
+      success: boolean;
+      data: MobileStudentDashboardData;
+    }> {
+      const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+      return request(`/api/mobile/student${qs}`);
+    },
+
+    submitHomework(payload: {
+      homeworkId: string;
+      fileName?: string;
+      fileSizeLabel?: string;
+      remarks?: string;
+    }): Promise<{
+      success: boolean;
+      submission: {
+        homeworkId: string;
+        status: string;
+        fileName: string;
+        fileSizeLabel: string;
+        remarks: string;
+        submittedAt: string;
+      };
+    }> {
+      return request("/api/mobile/homework", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    getStudyResources(): Promise<MobileStudyResourcesResponse> {
+      return request("/api/school/resources");
+    },
+
+    getLeaveHistory(): Promise<{
+      success: boolean;
+      items: Array<{
+        id: string;
+        fromDate: string;
+        toDate: string;
+        reason: string;
+        status: string;
+        createdAt: string;
+      }>;
+    }> {
+      return request("/api/mobile/leave");
+    },
+
+    submitLeaveRequest(payload: {
+      studentId?: string;
+      fromDate: string;
+      toDate: string;
+      reason: string;
+    }): Promise<{
+      success: boolean;
+      item: {
+        id: string;
+        fromDate: string;
+        toDate: string;
+        reason: string;
+        status: string;
+        createdAt: string;
+      };
+    }> {
+      return request("/api/mobile/leave", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    payStudentFees(payload: {
+      studentId?: string;
+      feeLabels: string[];
+      amount: number;
+      paymentMethod: "UPI" | "CARD" | "NET_BANKING";
+      idempotencyKey?: string;
+    }): Promise<{
+      success: boolean;
+      receipt: {
+        receiptNumber: string;
+        transactionId: string;
+        feeType: string;
+        amount: number;
+        paymentMode: string;
+        paidAt: string;
+        status: string;
+      };
+    }> {
+      return request("/api/mobile/fees/pay", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    acknowledgeNotice(noticeId: string): Promise<{
+      success: boolean;
+      noticeId: string;
+      acknowledgedAt: string;
+    }> {
+      return request("/api/mobile/notices/acknowledge", {
+        method: "POST",
+        body: JSON.stringify({ noticeId }),
+      });
+    },
+
+    getStudentTransport(studentId?: string): Promise<{
+      success: boolean;
+      transport: MobileTransportData;
+    }> {
+      const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+      return request(`/api/mobile/transport${qs}`);
+    },
+
+    getSupportTickets(): Promise<{
+      success: boolean;
+      tickets: Array<{
+        id: string;
+        ticketCode: string;
+        category: string;
+        subject: string;
+        description: string;
+        priority: "LOW" | "MEDIUM" | "HIGH";
+        status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+        createdAt: string;
+        messages: Array<{
+          id: string;
+          senderName: string;
+          body: string;
+          createdAt: string;
+        }>;
+      }>;
+    }> {
+      return request("/api/mobile/support");
+    },
+
+    createSupportTicket(payload: {
+      category: string;
+      subject: string;
+      description: string;
+      priority?: "LOW" | "MEDIUM" | "HIGH";
+    }): Promise<{
+      success: boolean;
+      ticket: {
+        id: string;
+        ticketCode: string;
+        category: string;
+        subject: string;
+        description: string;
+        priority: "LOW" | "MEDIUM" | "HIGH";
+        status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+        createdAt: string;
+        messages: Array<{
+          id: string;
+          senderName: string;
+          body: string;
+          createdAt: string;
+        }>;
+      };
+    }> {
+      return request("/api/mobile/support", {
+        method: "POST",
+        body: JSON.stringify({ action: "CREATE_TICKET", ...payload }),
+      });
+    },
+
+    replySupportTicket(payload: {
+      ticketCode: string;
+      message: string;
+    }): Promise<{
+      success: boolean;
+      reply: {
+        id: string;
+        senderName: string;
+        body: string;
+        createdAt: string;
+      };
+    }> {
+      return request("/api/mobile/support", {
+        method: "POST",
+        body: JSON.stringify({ action: "REPLY_TICKET", ...payload }),
+      });
+    },
+
+    getMobileSettings(): Promise<{
+      success: boolean;
+      settings: {
+        preferences: {
+          locale: "en" | "hi" | "ar";
+          themeMode: "light" | "dark" | "system";
+          fontSize: "small" | "medium" | "large";
+          wifiOnlyVideo: boolean;
+          downloadOverMobileData: boolean;
+        };
+        notifications: {
+          academicUpdates: boolean;
+          feeAlerts: boolean;
+          attendanceAlerts: boolean;
+          noticesAlerts: boolean;
+          transportAlerts: boolean;
+          supportUpdates: boolean;
+          pushChannel: boolean;
+          emailChannel: boolean;
+        };
+        security: {
+          twoFactorEnabled: boolean;
+          emailVerified: boolean;
+          phoneVerified: boolean;
+          devices: Array<{
+            id: string;
+            name: string;
+            platform: string;
+            lastActiveAt: string;
+            current: boolean;
+          }>;
+        };
+        privacy: {
+          profileVisibility: "school" | "class" | "private";
+          analyticsOptIn: boolean;
+          dataSharingConsent: boolean;
+        };
+        profileOverrides: {
+          displayName?: string;
+          phone?: string;
+          email?: string;
+        };
+      };
+    }> {
+      return request("/api/mobile/preferences");
+    },
+
+    updateMobileSettings(payload: Record<string, unknown>): Promise<{
+      success: boolean;
+      message?: string;
+      settings?: {
+        preferences: {
+          locale: "en" | "hi" | "ar";
+          themeMode: "light" | "dark" | "system";
+          fontSize: "small" | "medium" | "large";
+          wifiOnlyVideo: boolean;
+          downloadOverMobileData: boolean;
+        };
+        notifications: {
+          academicUpdates: boolean;
+          feeAlerts: boolean;
+          attendanceAlerts: boolean;
+          noticesAlerts: boolean;
+          transportAlerts: boolean;
+          supportUpdates: boolean;
+          pushChannel: boolean;
+          emailChannel: boolean;
+        };
+        security: {
+          twoFactorEnabled: boolean;
+          emailVerified: boolean;
+          phoneVerified: boolean;
+          devices: Array<{
+            id: string;
+            name: string;
+            platform: string;
+            lastActiveAt: string;
+            current: boolean;
+          }>;
+        };
+        privacy: {
+          profileVisibility: "school" | "class" | "private";
+          analyticsOptIn: boolean;
+          dataSharingConsent: boolean;
+        };
+        profileOverrides: {
+          displayName?: string;
+          phone?: string;
+          email?: string;
+        };
+      };
+      exportBundle?: Record<string, unknown>;
+    }> {
+      return request("/api/mobile/preferences", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
     },
 
     request,

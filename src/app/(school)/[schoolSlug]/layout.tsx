@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
 import {
+  getCachedEntitlementsForSchool,
   getCachedSchoolBySlug,
   getCachedSessionFromToken,
 } from "@/server/school/request-cache";
+import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import { getSessionCookieName } from "@/server/auth/session-service";
 import { buildSchoolShellProps } from "@/modules/school/utils/shell-props";
 import { SchoolPersistentLayout } from "@/modules/school/components/school-persistent-layout";
@@ -18,6 +20,7 @@ export default async function SchoolSlugLayout({
   let initialShell: {
     school: ReturnType<typeof buildSchoolShellProps>["school"];
     user: ReturnType<typeof buildSchoolShellProps>["user"];
+    entitlements?: EffectiveTenantEntitlements;
   } | null = null;
 
   try {
@@ -33,7 +36,11 @@ export default async function SchoolSlugLayout({
         school &&
         (session.user.role === "PLATFORM_SUPER_ADMIN" || session.user.schoolId === school.id)
       ) {
-        initialShell = buildSchoolShellProps(school, session.user);
+        const entitlements = await getCachedEntitlementsForSchool(school).catch(() => undefined);
+        initialShell = {
+          ...buildSchoolShellProps(school, session.user),
+          entitlements,
+        };
       }
     }
   } catch {
