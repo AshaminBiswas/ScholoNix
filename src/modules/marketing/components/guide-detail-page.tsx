@@ -409,12 +409,12 @@ export function GuideDetailPage({
 
       {/* Navigation Header */}
       <header className="sticky top-0 z-40 border-b border-[#E6E0F8] dark:border-[#372E66] bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav Links */}
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav className="hidden items-center gap-4 md:flex">
             <Link
               href="/features"
               className="text-sm font-medium text-[#475569] dark:text-[#CBD5E1] transition-colors hover:text-[#0F172A] dark:hover:text-white"
@@ -463,7 +463,7 @@ export function GuideDetailPage({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E6E0F8] dark:border-[#372E66] bg-white dark:bg-[#0F172A] px-4 pt-2 pb-6 md:hidden">
+          <div className="border-b border-[#E6E0F8] dark:border-[#372E66] bg-white dark:bg-[#0F172A] px-4 pt-2 pb-4 md:hidden">
             <nav className="flex flex-col gap-3">
               <Link
                 href="/features"
@@ -505,9 +505,9 @@ export function GuideDetailPage({
       </header>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-4 lg:px-4">
         {/* Breadcrumb Navigation - hidden on small devices as requested */}
-        <nav className="mb-6 hidden sm:flex items-center gap-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
+        <nav className="mb-4 hidden sm:flex items-center gap-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
           <Link href="/" className="flex items-center gap-1 hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             <Home className="h-3.5 w-3.5" />
             <span>Home</span>
@@ -530,7 +530,7 @@ export function GuideDetailPage({
         </nav>
 
         {/* 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Main Article Content (8 Cols on Desktop) */}
           <article ref={articleRef} className="lg:col-span-8">
             {/* Top Meta Header */}
@@ -558,7 +558,7 @@ export function GuideDetailPage({
             </p>
 
             {/* Interactive Action Bar (Save & Share) */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-[#E6E0F8] dark:border-[#372E66] py-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-[#E6E0F8] dark:border-[#372E66] py-4">
               <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
                 <Calendar className="h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
                 <span>Last updated: Academic Session 2026</span>
@@ -588,12 +588,12 @@ export function GuideDetailPage({
             </div>
 
             {/* Hero Artwork Box */}
-            <div className="my-8 overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
+            <div className="my-4 overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
               <GuideHeroIllustration />
             </div>
 
             {/* Overview Section */}
-            <section className="mb-8 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <section className="mb-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <h2 className="flex items-center gap-2 text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <Info className="h-5 w-5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 Guide Overview
@@ -603,7 +603,7 @@ export function GuideDetailPage({
               </p>
 
               {/* Prerequisites Card */}
-              <div className="mt-6 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-white/70 dark:bg-[#1A1E3E]/80 p-4 shadow-xs">
+              <div className="mt-4 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-white/70 dark:bg-[#1A1E3E]/80 p-4 shadow-xs">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#C4B5FD]">
                   Prerequisites & Key Requirements
                 </h3>
@@ -625,7 +625,7 @@ export function GuideDetailPage({
             </section>
 
             {/* Step-by-Step Walkthrough */}
-            <section className="mb-8">
+            <section className="mb-4">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   Step-by-Step Walkthrough
@@ -643,7 +643,7 @@ export function GuideDetailPage({
                     <div
                       key={step.stepNumber}
                       id={`step-${step.stepNumber}`}
-                      className={`group relative w-full max-w-[92%] sm:max-w-none mx-auto sm:mx-0 overflow-hidden rounded-2xl border p-4 sm:p-6 transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-sm ${
+                      className={`group relative w-full max-w-[92%] sm:max-w-none mx-auto sm:mx-0 overflow-hidden rounded-2xl border p-4 sm:p-4 transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-sm ${
                         isDone
                           ? "border-emerald-300 dark:border-emerald-700/70 bg-gradient-to-br from-white/98 dark:from-[#0F172A]/98 via-[#F0FDF4] dark:via-[#0F2620] to-[#DCFCE7]/70 dark:to-[#102E25]/75 shadow-[0_8px_24px_rgba(16,185,129,0.12)]"
                           : `${theme.bg} ${theme.border} ${theme.glow}`
@@ -711,7 +711,7 @@ export function GuideDetailPage({
             </section>
 
             {/* Helpful Feedback Box */}
-            <div className="mb-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-6 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm sm:flex-row">
+            <div className="mb-4 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm sm:flex-row">
               <p className="text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]">
                 Was this step-by-step guide helpful?
               </p>
@@ -746,7 +746,7 @@ export function GuideDetailPage({
               {prevGuide ? (
                 <Link
                   href={`/guides/${prevGuide.slug}`}
-                  className="group flex flex-col rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#B99BFF]">
                     <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
@@ -766,7 +766,7 @@ export function GuideDetailPage({
               {nextGuide ? (
                 <Link
                   href={`/guides/${nextGuide.slug}`}
-                  className="group flex flex-col text-right rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col text-right rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
                 >
                   <span className="flex items-center justify-end gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#B99BFF]">
                     Next Guide
@@ -786,9 +786,9 @@ export function GuideDetailPage({
           </article>
 
           {/* Sticky Sidebar (4 Cols on Desktop) */}
-          <aside ref={sidebarRef} className="space-y-6 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <aside ref={sidebarRef} className="space-y-4 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Table of Contents Card */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 In This Guide
               </h3>
@@ -821,7 +821,7 @@ export function GuideDetailPage({
 
               {/* Related Guides in this category */}
               {relatedGuides.length > 0 && (
-                <div className="mt-6 border-t border-[#F0F2FA] dark:border-[#23284A] pt-6">
+                <div className="mt-4 border-t border-[#F0F2FA] dark:border-[#23284A] pt-4">
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                     Related Guides
                   </h4>
@@ -845,7 +845,7 @@ export function GuideDetailPage({
               )}
 
               {/* Still Need Help? Card */}
-              <div className="mt-6 rounded-xl border border-[#F6F2FF] dark:border-[#342B61] bg-gradient-to-br from-[#F6F2FF] dark:from-[#181B38] to-[#F3EEFF] dark:to-[#221C4A] p-4 text-center">
+              <div className="mt-4 rounded-xl border border-[#F6F2FF] dark:border-[#342B61] bg-gradient-to-br from-[#F6F2FF] dark:from-[#181B38] to-[#F3EEFF] dark:to-[#221C4A] p-4 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-[#0F172A] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
                   <Headphones className="h-5 w-5" />
                 </div>
@@ -876,9 +876,9 @@ export function GuideDetailPage({
       </main>
 
       {/* Bottom CTA Banner */}
-      <section className="mx-auto my-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4666E5] p-8 text-white shadow-xl sm:p-10">
-          <div className="relative z-10 flex flex-col items-center justify-between gap-6 md:flex-row">
+      <section className="mx-auto my-4 max-w-7xl px-4 sm:px-4 lg:px-4">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4666E5] p-4 text-white shadow-xl sm:p-4">
+          <div className="relative z-10 flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md">
                 <BookOpen className="h-7 w-7 text-white" />
@@ -896,13 +896,13 @@ export function GuideDetailPage({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setDemoModalOpen(true)}
-                className="rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/20"
+                className="rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/20"
               >
                 Book a Demo
               </button>
               <Link
                 href="/register"
-                className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-5 py-3 text-sm font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-lg transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#201C42]"
+                className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-3 text-sm font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-lg transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#201C42]"
               >
                 Get Started Free
                 <ArrowRight className="h-4 w-4" />
@@ -915,7 +915,7 @@ export function GuideDetailPage({
       {/* Contact Support Modal */}
       {contactModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               onClick={() => setContactModalOpen(false)}
               className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
@@ -932,7 +932,7 @@ export function GuideDetailPage({
             </p>
 
             {contactSubmitted ? (
-              <div className="my-8 text-center">
+              <div className="my-4 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500 dark:text-emerald-400 animate-pulse" />
                 <h4 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">Message Received!</h4>
                 <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">We will follow up shortly via email.</p>
@@ -987,7 +987,7 @@ export function GuideDetailPage({
       {/* Book a Demo Modal */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               onClick={() => setDemoModalOpen(false)}
               className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
@@ -1004,7 +1004,7 @@ export function GuideDetailPage({
             </p>
 
             {demoSubmitted ? (
-              <div className="my-8 text-center">
+              <div className="my-4 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500 dark:text-emerald-400 animate-pulse" />
                 <h4 className="mt-3 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">Demo Requested!</h4>
                 <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">Our education consultant will schedule a call.</p>
@@ -1071,9 +1071,9 @@ export function GuideDetailPage({
       )}
 
       {/* Footer */}
-      <footer className="border-t border-[#E6E0F8] dark:border-[#372E66] bg-white dark:bg-[#0F172A] py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-6">
+      <footer className="border-t border-[#E6E0F8] dark:border-[#372E66] bg-white dark:bg-[#0F172A] py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-6">
             {/* Brand column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-2">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1145,7 +1145,7 @@ export function GuideDetailPage({
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-4 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
@@ -1158,7 +1158,7 @@ export function GuideDetailPage({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

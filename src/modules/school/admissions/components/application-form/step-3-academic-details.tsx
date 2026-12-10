@@ -109,7 +109,7 @@ export function Step3AcademicDetails({
   return (
     <div className="space-y-4">
       {/* Admission Type Selector */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
           <div>
@@ -204,7 +204,7 @@ export function Step3AcademicDetails({
       {/* Conditional Content */}
       {state.admissionType === "FRESH" ? (
         <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
+          <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -220,7 +220,7 @@ export function Step3AcademicDetails({
             </div>
           </div>
 
-          <div className="p-5 space-y-4">
+          <div className="p-4 space-y-4">
             <div className="flex items-center gap-2.5 rounded-[12px] border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/35 dark:text-blue-200">
               <Info className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
               <span>
@@ -378,7 +378,7 @@ export function Step3AcademicDetails({
         </section>
       ) : (
         <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
+          <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function Step3AcademicDetails({
             </div>
           </div>
 
-          <div className="p-5 space-y-4">
+          <div className="p-4 space-y-4">
             {/* Previous Academic Details */}
             <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
               <div className="flex items-center gap-2">

@@ -75,7 +75,7 @@ export function TabActivities({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {(subFilter === "both" || subFilter === "activities") && (
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Student Activities</h4>
               {canEdit && (
@@ -126,7 +126,7 @@ export function TabActivities({
         )}
 
         {(subFilter === "both" || subFilter === "homework") && (
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h4 className="flex items-center gap-1.5 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 <CheckSquare className="h-4 w-4 text-[#7A38E5]" /> Homework Assignments
@@ -271,7 +271,7 @@ export function TabHistory({
       {(subMode === "academic" || subMode === "other") && (
         <>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
+            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-2.5 text-xs`}>
               <h4 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 <Award className="h-4 w-4 text-[#7A38E5]" /> Promotion &amp; Class History
               </h4>
@@ -308,7 +308,7 @@ export function TabHistory({
       )}
 
       {(subMode === "transfer" || subMode === "other") && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Transfer History</h4>
           {s.transfers.length === 0 ? (
             <p className="text-[#64748B] dark:text-[#94A3B8]">No transfer records found.</p>

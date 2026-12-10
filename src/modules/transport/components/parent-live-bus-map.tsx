@@ -114,7 +114,7 @@ export function ParentLiveBusMap({
 
   if (lockedMessage) {
     return (
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <Bus className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
           <span>Live Bus Tracking</span>
@@ -143,7 +143,7 @@ export function ParentLiveBusMap({
   return (
     <section
       aria-label="Live Bus GPS Map"
-      className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
+      className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export function ParentLiveBusMap({
       )}
 
       {!activeTrip ? (
-        <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-6 text-center text-xs text-[#64748B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
+        <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
           No active bus trip is running right now{studentName ? ` for ${studentName}` : ""}. Live GPS tracking activates automatically when the driver starts the trip.
         </div>
       ) : (

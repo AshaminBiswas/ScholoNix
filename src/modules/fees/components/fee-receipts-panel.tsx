@@ -244,7 +244,7 @@ export function FeeReceiptsPanel({
       </section>
 
       {/* Search Receipts Filter Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <Search className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
           Search Receipts
@@ -398,7 +398,7 @@ export function FeeReceiptsPanel({
       </section>
 
       {/* Receipts List Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -453,7 +453,7 @@ export function FeeReceiptsPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paginatedReceipts.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={10} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No fee receipts found for the selected filters.
                   </td>
                 </tr>
@@ -630,7 +630,7 @@ export function FeeReceiptsPanel({
           aria-labelledby="receipt-preview-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="receipt-preview-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -696,7 +696,7 @@ export function FeeReceiptsPanel({
           aria-labelledby="reverse-receipt-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <h3 id="reverse-receipt-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Reverse Receipt {reversingPayment.receiptNumber}
             </h3>

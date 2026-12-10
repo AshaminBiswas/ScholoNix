@@ -207,7 +207,7 @@ export function TeacherProfileDossier({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -243,8 +243,8 @@ export function TeacherProfileDossier({
       </div>
 
       {/* Header Dossier Card */}
-      <div className={`${STUDENT_CARD_SURFACE} p-6`}>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className={`${STUDENT_CARD_SURFACE} p-4`}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-sm dark:bg-indigo-500">
               {initials || "TR"}
@@ -318,7 +318,7 @@ export function TeacherProfileDossier({
         </div>
 
         {/* 4 Summary Metrics */}
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
             <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
               Weekly Teaching Load
@@ -355,8 +355,8 @@ export function TeacherProfileDossier({
       </div>
 
       {/* Details + Allocations Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-5 lg:col-span-5`}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-4 lg:col-span-5`}>
           <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Contact & Credentials
           </h3>
@@ -455,7 +455,7 @@ export function TeacherProfileDossier({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 lg:col-span-7`}>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Assigned Classes & Timetable Load
@@ -472,7 +472,7 @@ export function TeacherProfileDossier({
           </div>
 
           {teacher.allocations.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               No class or section timetable allocations recorded yet.
             </div>
           ) : (
@@ -535,7 +535,7 @@ export function TeacherProfileDossier({
           )}
 
           {/* Timetable Allocations Preview */}
-          <div className="mt-5 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
+          <div className="mt-4 border-t border-slate-100 pt-4 dark:border-[#1E293B]">
             <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#E2E6FA]">
               <CalendarClock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               Scheduled Timetable Periods ({timetableSlots.length})
@@ -567,7 +567,7 @@ export function TeacherProfileDossier({
       </div>
 
       {/* Teacher Document Uploads Vault */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
@@ -672,7 +672,7 @@ export function TeacherProfileDossier({
       </div>
 
       {/* Linked Students & Parents Directory */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />

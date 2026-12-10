@@ -110,7 +110,7 @@ export function GuardianProfileDossier({
   return (
     <div className="space-y-4">
       {/* Header Banner */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-6`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <button
@@ -201,7 +201,7 @@ export function GuardianProfileDossier({
         </div>
 
         {/* Sub-tab bar */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
           {(
             [
               { id: "wards", label: `Linked Wards (${activeWards.length})`, icon: Users },
@@ -233,7 +233,7 @@ export function GuardianProfileDossier({
 
       {/* Sub-tab Contents */}
       {subTab === "wards" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Linked Students / Siblings ({activeWards.length})
@@ -246,7 +246,7 @@ export function GuardianProfileDossier({
           </div>
 
           {activeWards.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               No active student wards linked to this guardian yet.
             </div>
           ) : (
@@ -345,7 +345,7 @@ export function GuardianProfileDossier({
 
       {subTab === "contact" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Identity & Occupation
             </h2>
@@ -388,7 +388,7 @@ export function GuardianProfileDossier({
             </dl>
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Address & KYC Verification
             </h2>
@@ -430,7 +430,7 @@ export function GuardianProfileDossier({
       )}
 
       {subTab === "portal" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-5`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div>
               <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -516,7 +516,7 @@ export function GuardianProfileDossier({
       )}
 
       {subTab === "communications" && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Guardian Communication Log
@@ -533,7 +533,7 @@ export function GuardianProfileDossier({
             )}
           </div>
           {communications.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No messages logged for this guardian yet.
             </p>
           ) : (

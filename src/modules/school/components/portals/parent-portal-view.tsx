@@ -29,7 +29,7 @@ import {
 import { ParentLiveBusMap } from "@/modules/transport/components/parent-live-bus-map";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 function formatInr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
@@ -44,7 +44,7 @@ export function ParentPortalView({
 }) {
   if (!data.linked || !data.guardian) {
     return (
-      <div className={`${CARD} text-center py-12`}>
+      <div className={`${CARD} text-center py-4`}>
         <Users className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
         <h2 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           No Parent / Guardian Profile Linked Yet
@@ -61,7 +61,7 @@ export function ParentPortalView({
   const child = data.selectedChild;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
       <section className={`${CARD} overflow-hidden border-violet-200 bg-gradient-to-br from-white via-violet-50 to-indigo-50 dark:border-violet-900/70 dark:from-slate-950 dark:via-violet-950/40 dark:to-indigo-950/30`} aria-labelledby="parent-portal-title">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -121,7 +121,7 @@ export function ParentPortalView({
       {child ? (
         <>
           {/* Selected Ward 360° Identity Strip */}
-          <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-5 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
+          <div className="rounded-[20px] border border-[#D6DBF0] bg-white p-4 shadow-xs dark:border-[#272B4D] dark:bg-[#141731]">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-sm font-black text-white shadow-sm">
@@ -215,7 +215,7 @@ export function ParentPortalView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <section className={CARD}>
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 <Receipt className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -419,7 +419,7 @@ export function ParentPortalView({
           />
         </>
       ) : (
-        <div className={`${CARD} text-center py-8 text-xs text-[#475569] dark:text-[#94A3B8]`}>
+        <div className={`${CARD} text-center py-4 text-xs text-[#475569] dark:text-[#94A3B8]`}>
           No student record is currently linked to this guardian account.
         </div>
       )}

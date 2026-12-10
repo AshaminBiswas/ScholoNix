@@ -1028,7 +1028,7 @@ export function CreateTimetableWizard({
         {/* LEFT COLUMN (8 cols): 4-Step Stepper + Active Card */}
         <div className="lg:col-span-8 space-y-4">
           {/* 4-Step Progress Bar */}
-          <div className={`${TT_CARD_SURFACE} px-5 py-4`}>
+          <div className={`${TT_CARD_SURFACE} px-4 py-4`}>
             <ol
               aria-label="Create timetable steps"
               className="grid grid-cols-4 gap-2"
@@ -1094,7 +1094,7 @@ export function CreateTimetableWizard({
           {/* STEP 1: BASIC DETAILS                                          */}
           {/* ============================================================== */}
           {step === 1 && (
-            <section className={`${TT_CARD_SURFACE} p-5 space-y-5`}>
+            <section className={`${TT_CARD_SURFACE} p-4 space-y-4`}>
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
@@ -1429,7 +1429,7 @@ export function CreateTimetableWizard({
                   <span className="block text-xs font-bold text-[#0F172A] dark:text-[#E2E8F0]">
                     Apply To
                   </span>
-                  <div className="flex flex-wrap items-center gap-5">
+                  <div className="flex flex-wrap items-center gap-4">
                     <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A] cursor-pointer dark:text-[#E2E8F0]">
                       <input
                         type="radio"
@@ -1469,7 +1469,7 @@ export function CreateTimetableWizard({
                 <button
                   type="button"
                   onClick={() => goToStep(2)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
                 >
                   <span>Next: Period Setup</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1482,7 +1482,7 @@ export function CreateTimetableWizard({
           {/* STEP 2: PERIOD SETUP                                           */}
           {/* ============================================================== */}
           {step === 2 && (
-            <section className={`${TT_CARD_SURFACE} p-5 space-y-5`}>
+            <section className={`${TT_CARD_SURFACE} p-4 space-y-4`}>
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <CalendarClock className="h-4 w-4" aria-hidden="true" />
@@ -1852,7 +1852,7 @@ export function CreateTimetableWizard({
                   <button
                     type="button"
                     onClick={() => goToStep(3)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
                   >
                     <span>Next: Assign Subjects</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1866,7 +1866,7 @@ export function CreateTimetableWizard({
           {/* STEP 3: ASSIGN SUBJECTS (Inline Period Table per Working Day)  */}
           {/* ============================================================== */}
           {step === 3 && (
-            <section className={`${TT_CARD_SURFACE} p-5 space-y-4`}>
+            <section className={`${TT_CARD_SURFACE} p-4 space-y-4`}>
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <Layers className="h-4 w-4" aria-hidden="true" />
@@ -2264,7 +2264,7 @@ export function CreateTimetableWizard({
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Overlap Warning on {WEEKDAY_FULL_MAP[activeWorkingDay]}:</span>
                   </p>
-                  <ul className="list-disc pl-5 space-y-0.5">
+                  <ul className="list-disc pl-4 space-y-0.5">
                     {dayConflictWarnings.map((w) => (
                       <li key={`${w.periodNumber}-${w.message}`}>{w.message}</li>
                     ))}
@@ -2292,7 +2292,7 @@ export function CreateTimetableWizard({
                   <button
                     type="button"
                     onClick={() => goToStep(4)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 cursor-pointer"
                   >
                     <span>Next: Review &amp; Create</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2306,7 +2306,7 @@ export function CreateTimetableWizard({
           {/* STEP 4: REVIEW & CREATE (Monday – Saturday Review Matrix)      */}
           {/* ============================================================== */}
           {step === 4 && (
-            <section className={`${TT_CARD_SURFACE} p-5 space-y-4`}>
+            <section className={`${TT_CARD_SURFACE} p-4 space-y-4`}>
               {/* Top Header Row + View Switcher Pills */}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
@@ -2537,7 +2537,7 @@ export function CreateTimetableWizard({
                       All scheduled Monday – Saturday slots passed class, teacher, and room conflict checks.
                     </p>
                   ) : (
-                    <ul className="list-disc pl-5 space-y-0.5 font-semibold">
+                    <ul className="list-disc pl-4 space-y-0.5 font-semibold">
                       {reviewConflicts.map((c) => (
                         <li key={c.id}>{c.summary}</li>
                       ))}
@@ -2784,7 +2784,7 @@ export function CreateTimetableWizard({
                     type="button"
                     disabled={saving || busy || !canWrite}
                     onClick={() => void handleFinalCreate(canManageSettings)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
                   >
                     {saving || busy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -2806,7 +2806,7 @@ export function CreateTimetableWizard({
         </div>
 
         {/* RIGHT COLUMN (4 cols): Live Timetable Summary & Next Step */}
-        <aside className={`${TT_CARD_SURFACE} lg:col-span-4 p-5 space-y-4`}>
+        <aside className={`${TT_CARD_SURFACE} lg:col-span-4 p-4 space-y-4`}>
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
               <Calendar className="h-4 w-4" aria-hidden="true" />

@@ -62,7 +62,7 @@ export function TabCommunication({
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Communication Overview ({dossier.student.currentAcademicYear})
           </h3>
@@ -74,7 +74,7 @@ export function TabCommunication({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Communication Channels</h3>
           <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
             <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-2.5 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"><Mail className="h-4 w-4" /> Email</div>
@@ -86,7 +86,7 @@ export function TabCommunication({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <form onSubmit={handleSend} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        <form onSubmit={handleSend} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Send Communication</h3>
           <div className="grid grid-cols-4 gap-1.5">
             {(["MESSAGE", "EMAIL", "SMS", "APP"] as const).map((c) => (
@@ -129,7 +129,7 @@ export function TabCommunication({
           </div>
         </form>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 flex flex-col justify-between space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 flex flex-col justify-between space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Conversation History</h3>
           <div className="max-h-60 overflow-y-auto space-y-2 pr-1 text-xs">
             {dossier.communications.length === 0 ? (
@@ -140,8 +140,8 @@ export function TabCommunication({
                   key={msg.id}
                   className={`rounded-2xl p-3 ${
                     msg.direction === "OUTBOUND"
-                      ? "ml-6 bg-[#F6F2FF]/80 dark:bg-[#221A44]"
-                      : "mr-6 bg-[#F6F2FF] dark:bg-[#0B1222]"
+                      ? "ml-4 bg-[#F6F2FF]/80 dark:bg-[#221A44]"
+                      : "mr-4 bg-[#F6F2FF] dark:bg-[#0B1222]"
                   }`}
                 >
                   <p className="text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -170,7 +170,7 @@ export function TabCommunication({
       </div>
 
       {/* Preferences */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-2.5 text-xs`}>
         <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Communication Preferences</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {(

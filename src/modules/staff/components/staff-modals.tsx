@@ -24,7 +24,7 @@ const INPUT_CLASS =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]";
 const LABEL_CLASS = "mb-1 block text-xs font-semibold text-slate-700 dark:text-[#CBEBFA]";
 const MODAL_SHELL_CLASS =
-  "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]";
 
 export function AddEditStaffModal({
   open,

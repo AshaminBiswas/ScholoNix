@@ -818,18 +818,16 @@ export function AuthWorkflow({
 }
 
 const styles = StyleSheet.create({
-  splashRoot: { flex: 1, justifyContent: "space-between", padding: 20, paddingBottom: 28 },
-  scrollRoot: { flexGrow: 1, justifyContent: "center", padding: 18 },
+  splashRoot: { flex: 1, justifyContent: "space-between", padding: 16, paddingBottom: 16 },
+  scrollRoot: { flexGrow: 1, justifyContent: "center", padding: 16 },
   topLangRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 6 },
   langChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
   card: {
     borderRadius: 28,
     borderWidth: 1,
-    padding: 22,
+    padding: 16,
     gap: 12,
-    shadowColor: "#7A38E5",
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
+    boxShadow: "0px 8px 24px rgba(122, 56, 229, 0.08)",
     elevation: 3,
   },
   logoBadge: {
@@ -845,7 +843,7 @@ const styles = StyleSheet.create({
   illustrationBox: {
     width: "100%",
     borderRadius: 20,
-    paddingVertical: 32,
+    paddingVertical: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,

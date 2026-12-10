@@ -84,7 +84,7 @@ export function EnquiriesReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-4 text-white shadow-sm">
         <div>
           <h3 className="text-base font-extrabold">Enquiry Reports &amp; Conversion Funnel</h3>
           <p className="text-xs text-violet-100 mt-0.5">
@@ -103,7 +103,7 @@ export function EnquiriesReportsTab({
       </div>
 
       {/* Funnel Bar */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
           Admission Lead Funnel
         </h4>
@@ -154,12 +154,12 @@ export function EnquiriesReportsTab({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
             Conversion by Grade
           </h4>
           {byGrade.length === 0 ? (
-            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-6 text-center">
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] py-4 text-center">
               No grade analytics available yet.
             </p>
           ) : (
@@ -196,7 +196,7 @@ export function EnquiriesReportsTab({
           )}
         </section>
 
-        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
             Source Performance Breakdown
           </h4>

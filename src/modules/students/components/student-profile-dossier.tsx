@@ -149,7 +149,7 @@ export function StudentProfileDossier({
 
   if (!student || !dossier) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-6 space-y-4`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-black text-[#08093B] dark:text-[#F3F5FF]">

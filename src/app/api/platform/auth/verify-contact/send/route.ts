@@ -16,12 +16,21 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const sessionCtx = await platformAdminAuthService.getSessionFromRequest(req);
+    let sessionCtx = await platformAdminAuthService.getSessionFromRequest(req);
     if (!sessionCtx) {
       return NextResponse.json(
         { success: false, error: { code: "UNAUTHENTICATED", message: "Sign in required." } },
         { status: 401 },
       );
+    }
+
+    if (sessionCtx.admin.mustChangePassword) {
+      const freshCtx = await platformAdminAuthService.getSessionFromRequest(req, {
+        bypassCache: true,
+      });
+      if (freshCtx) {
+        sessionCtx = freshCtx;
+      }
     }
 
     if (sessionCtx.admin.mustChangePassword) {

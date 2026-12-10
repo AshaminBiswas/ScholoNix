@@ -134,7 +134,7 @@ function CriteriaEditorModal({
       aria-modal="true"
       aria-label={mode === "create" ? "Add Result Criteria" : "Edit Result Criteria"}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             {mode === "create" ? "Add Result Criteria" : "Edit Result Criteria"}
@@ -237,7 +237,7 @@ function CriteriaEditorModal({
               className={INPUT_CLS}
             />
           </label>
-          <label className="flex items-center gap-2 pt-5 cursor-pointer font-bold">
+          <label className="flex items-center gap-2 pt-4 cursor-pointer font-bold">
             <input
               type="checkbox"
               checked={draft.rule.isActive}
@@ -411,7 +411,7 @@ export function PromotionResultCriteriaTab({
     : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -539,7 +539,7 @@ export function PromotionResultCriteriaTab({
 
       {/* Result Criteria List (N) */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <CalendarCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Result Criteria List ({filtered.length})</span>
@@ -555,7 +555,7 @@ export function PromotionResultCriteriaTab({
                   setPage(1);
                 }}
                 placeholder="Search by class or criteria name..."
-                className="h-8 w-60 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+                className="h-8 w-60 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
@@ -609,7 +609,7 @@ export function PromotionResultCriteriaTab({
                 <tr>
                   <td
                     colSpan={8}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     {items.length === 0
                       ? 'No result criteria configured yet. Click "+ Add Criteria" to create one.'
@@ -749,7 +749,7 @@ export function PromotionResultCriteriaTab({
       {/* 2-Column Selected Criteria Details + Grading Structure */}
       {selectedItem && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3`}>
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
                 <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -819,7 +819,7 @@ export function PromotionResultCriteriaTab({
             </dl>
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Grading Structure
@@ -881,7 +881,7 @@ export function PromotionResultCriteriaTab({
       {/* 2-Column Subject-wise Criteria + Promotion Conditions */}
       {selectedItem && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
               <span>Subject-wise Criteria ({selectedItem.rule.fromGrade})</span>
@@ -1007,7 +1007,7 @@ export function PromotionResultCriteriaTab({
             )}
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3 text-xs`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3 text-xs`}>
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
                 <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -1118,7 +1118,7 @@ export function PromotionResultCriteriaTab({
       )}
 
       {/* Quick Actions 4-Card Bar */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
         <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[

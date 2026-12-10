@@ -56,7 +56,7 @@ export function RuleEditorModal({
       aria-modal="true"
       aria-label={mode === "create" ? "Add Promotion Rule" : "Edit Promotion Rule"}
     >
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
             <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -265,7 +265,7 @@ export function GradeCriteriaEditorModal({
       aria-modal="true"
       aria-label="Edit Grade Criteria"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
             <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -450,7 +450,7 @@ export function BulkUpdateRulesModal({
       aria-modal="true"
       aria-label="Bulk Update Promotion Rules"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#7A38E5]" />
@@ -572,7 +572,7 @@ export function PreviewRuleLogicModal({
       aria-modal="true"
       aria-label="Preview Rule Logic"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-lg rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#7A38E5]" />

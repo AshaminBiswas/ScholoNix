@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Linking,
   Pressable,
   StyleSheet,
@@ -8,6 +7,7 @@ import {
   View,
 } from "react-native";
 import type { MobileSessionPayload, MobileTransportData } from "@scholonix/mobile-shared";
+import { MobileListSkeleton } from "./mobile-skeleton";
 
 type TransportSubScreen = "hub" | "my_bus" | "live" | "stops" | "info";
 
@@ -59,11 +59,7 @@ export function TransportWorkflowView({
   };
 
   if (loading) {
-    return (
-      <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center", paddingVertical: 32 }]}>
-        <ActivityIndicator color="#6366F1" />
-      </View>
-    );
+    return <MobileListSkeleton isDark={isDark} rows={3} />;
   }
 
   const busNo = transport?.busNumber || "BUS-01";
@@ -533,7 +529,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },
@@ -589,7 +585,7 @@ const styles = StyleSheet.create({
   backText: { fontSize: 16, fontWeight: "800" },
   busBannerBox: {
     borderRadius: 20,
-    paddingVertical: 22,
+    paddingVertical: 16,
     alignItems: "center",
     gap: 6,
   },
@@ -604,7 +600,7 @@ const styles = StyleSheet.create({
   mapCard: {
     borderRadius: 20,
     borderWidth: 1,
-    padding: 20,
+    padding: 16,
     alignItems: "center",
     gap: 8,
   },

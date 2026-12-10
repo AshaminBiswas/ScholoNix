@@ -446,7 +446,7 @@ export function TeacherDetailAttendancePanel({
             </div>
             <div className="mt-2 divide-y divide-[#F1F5F9] dark:divide-[#1E293B] text-[11px]">
               {leaves.length === 0 ? (
-                <p className="py-5 text-center text-[#94A3B8]">No leaves in this period.</p>
+                <p className="py-4 text-center text-[#94A3B8]">No leaves in this period.</p>
               ) : (
                 leaves.slice(0, 4).map((lv) => (
                   <div key={lv.id} className="flex items-center justify-between py-2">
@@ -683,7 +683,7 @@ export function TeacherDetailAttendancePanel({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 className="text-sm font-black">Mark Attendance</h3>
               <button
@@ -764,7 +764,7 @@ export function TeacherDetailAttendancePanel({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 className="text-sm font-black">Apply Leave</h3>
               <button
@@ -836,7 +836,7 @@ export function TeacherDetailAttendancePanel({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
+          <div className="w-full max-w-xs rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black">{viewingRow.date}</h3>
               <button

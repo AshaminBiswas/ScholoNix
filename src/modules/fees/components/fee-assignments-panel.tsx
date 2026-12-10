@@ -412,7 +412,7 @@ export function FeeAssignmentsPanel({
       </section>
 
       {/* Assignments List Table Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -441,7 +441,7 @@ export function FeeAssignmentsPanel({
                 }}
                 placeholder="Search by structure, class or assignment name..."
                 aria-label="Search fee assignments"
-                className="w-60 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-60 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -561,7 +561,7 @@ export function FeeAssignmentsPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paginatedGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={9} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No fee assignments found.
                   </td>
                 </tr>
@@ -749,7 +749,7 @@ export function FeeAssignmentsPanel({
           aria-labelledby="view-assign-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="view-assign-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -803,7 +803,7 @@ export function FeeAssignmentsPanel({
           aria-labelledby="edit-assign-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="edit-assign-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -875,7 +875,7 @@ export function FeeAssignmentsPanel({
             aria-labelledby="add-assign-title"
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
           >
-            <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4 dark:border-[#1E293B]">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#7A38E5] text-white shadow-xs">
@@ -900,7 +900,7 @@ export function FeeAssignmentsPanel({
                 </button>
               </div>
 
-              <form onSubmit={(e) => void handleSaveAddAssignment(e)} className="mt-5 grid gap-5 lg:grid-cols-12">
+              <form onSubmit={(e) => void handleSaveAddAssignment(e)} className="mt-4 grid gap-4 lg:grid-cols-12">
                 {/* Left Column: 4 Sections */}
                 <div className="lg:col-span-8 space-y-4">
                   {/* 1. Assignment Details */}
@@ -932,7 +932,7 @@ export function FeeAssignmentsPanel({
                         <p className="mb-1.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                           Assignment Type <span className="text-rose-500">*</span>
                         </p>
-                        <div className="flex items-center gap-5 pt-1.5">
+                        <div className="flex items-center gap-4 pt-1.5">
                           <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             <input
                               type="radio"
@@ -1137,7 +1137,7 @@ export function FeeAssignmentsPanel({
                       <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                       Additional Options
                     </h4>
-                    <div className="mt-3 flex flex-wrap items-center gap-5">
+                    <div className="mt-3 flex flex-wrap items-center gap-4">
                       {[
                         {
                           label: "Replace Existing Assignment",
@@ -1288,7 +1288,7 @@ export function FeeAssignmentsPanel({
                           ? workspace.feeStructures.length === 0
                           : workspace.feeHeads.length === 0 || workspace.students.length === 0)
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
                     >
                       <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       Assign Fees

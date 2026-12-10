@@ -713,7 +713,7 @@ export function ChatVideoWorkspace({
 
   if (loading) {
     return (
-      <div className={`${CARD} p-8 text-center text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]`}>
+      <div className={`${CARD} p-4 text-center text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]`}>
         Loading Real-Time Chat &amp; Video Classroom...
       </div>
     );
@@ -721,7 +721,7 @@ export function ChatVideoWorkspace({
 
   if (!snapshot) {
     return (
-      <div className={`${CARD} p-8 text-center space-y-2`}>
+      <div className={`${CARD} p-4 text-center space-y-2`}>
         <p className="text-sm font-bold text-rose-600 dark:text-rose-400">
           {errorMsg || "Unable to load Chat & Video workspace."}
         </p>
@@ -781,7 +781,7 @@ export function ChatVideoWorkspace({
 
       {/* Active P2P Video Classroom Panel (shown in Video tab or whenever in a call) */}
       {(initialMode === "video" || activeCallSession) && (
-        <section className={`${CARD} p-5 space-y-4`} aria-label="Live P2P Video Classroom">
+        <section className={`${CARD} p-4 space-y-4`} aria-label="Live P2P Video Classroom">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
@@ -824,7 +824,7 @@ export function ChatVideoWorkspace({
           {!activeCallSession ? (
             <div className="grid gap-3 md:grid-cols-2">
               {snapshot.activeVideoSessions.length === 0 ? (
-                <div className={`${SUBTLE} md:col-span-2 text-center py-8 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
+                <div className={`${SUBTLE} md:col-span-2 text-center py-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
                   No live video classes active right now.{" "}
                   {isModerator
                     ? "Select a classroom below and click Start Class to begin."
@@ -1115,7 +1115,7 @@ export function ChatVideoWorkspace({
 
           <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-1">
             {snapshot.rooms.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              <p className="py-4 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                 {snapshot.actorRole === "PARENT"
                   ? "Click + DM to message your child's teacher."
                   : "No chat rooms available yet."}
@@ -1157,7 +1157,7 @@ export function ChatVideoWorkspace({
         {/* Right Panel: Message Feed */}
         <section className={`${CARD} flex flex-col min-h-[560px]`} aria-label="Chat Conversation">
           {!selectedRoom ? (
-            <div className="flex flex-1 items-center justify-center p-8 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+            <div className="flex flex-1 items-center justify-center p-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
               Select a classroom or direct message to start chatting.
             </div>
           ) : (
@@ -1233,7 +1233,7 @@ export function ChatVideoWorkspace({
                     Loading messages...
                   </p>
                 ) : messages.length === 0 ? (
-                  <p className="text-center py-10 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  <p className="text-center py-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                     No messages in this room yet. Say hello!
                   </p>
                 ) : (
@@ -1337,7 +1337,7 @@ export function ChatVideoWorkspace({
           aria-label="Start Direct Message"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className={`${CARD} w-full max-w-md p-5 space-y-3`}>
+          <div className={`${CARD} w-full max-w-md p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Start Direct Message
@@ -1400,7 +1400,7 @@ export function ChatVideoWorkspace({
           aria-label="Create Group Chat"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <form onSubmit={handleCreateGroup} className={`${CARD} w-full max-w-md p-5 space-y-3`}>
+          <form onSubmit={handleCreateGroup} className={`${CARD} w-full max-w-md p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Create Group Chat
@@ -1462,7 +1462,7 @@ export function ChatVideoWorkspace({
           aria-label="Report Message"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <form onSubmit={handleSubmitReport} className={`${CARD} w-full max-w-md p-5 space-y-3`}>
+          <form onSubmit={handleSubmitReport} className={`${CARD} w-full max-w-md p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
                 Report Message
@@ -1500,7 +1500,7 @@ export function ChatVideoWorkspace({
           aria-label="Moderation Reports"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className={`${CARD} w-full max-w-xl p-5 space-y-3`}>
+          <div className={`${CARD} w-full max-w-xl p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
                 <Shield className="h-4 w-4 text-[#7A38E5]" /> Chat Moderation Reports

@@ -91,7 +91,7 @@ export function SettingsGeneralTab({
     <div className="space-y-4">
       {/* Row 1: General Settings + Promotion Scheme */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>General Settings</span>
@@ -134,7 +134,7 @@ export function SettingsGeneralTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Scheme</span>
@@ -227,7 +227,7 @@ export function SettingsGeneralTab({
 
       {/* Row 2: Grade Configuration + Promotion Conditions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Grade Configuration
@@ -281,7 +281,7 @@ export function SettingsGeneralTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <ShieldCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Conditions</span>
@@ -364,7 +364,7 @@ export function SettingsGeneralTab({
 
       {/* Row 3: Result & Criteria Mapping + Next Class Mapping */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -394,7 +394,7 @@ export function SettingsGeneralTab({
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No result criteria configured yet.
                     </td>
@@ -428,7 +428,7 @@ export function SettingsGeneralTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <GitBranch className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -457,7 +457,7 @@ export function SettingsGeneralTab({
                   <tr>
                     <td
                       colSpan={3}
-                      className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No class progression rules configured yet.
                     </td>
@@ -493,7 +493,7 @@ export function SettingsGeneralTab({
 
       {/* Row 4: Auto Promotion Workflow + Promotion Notifications */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -529,7 +529,7 @@ export function SettingsGeneralTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -586,7 +586,7 @@ export function SettingsGeneralTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Settings"}</span>

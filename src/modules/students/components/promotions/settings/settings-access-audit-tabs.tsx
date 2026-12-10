@@ -141,7 +141,7 @@ export function SettingsAccessPermissionsTab({
 
       {/* Role Management + Role Details */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Role Management</h4>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -223,7 +223,7 @@ export function SettingsAccessPermissionsTab({
         </div>
 
         {activeRole && (
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3 text-xs`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3 text-xs`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
               Role Details
             </h4>
@@ -272,7 +272,7 @@ export function SettingsAccessPermissionsTab({
       {/* 7x6 Permission Matrix */}
       {activeRole && (
         <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-          <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-2 dark:border-[#1E293B]">
+          <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-2 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Permission Matrix — {activeRole.name}
             </h4>
@@ -325,7 +325,7 @@ export function SettingsAccessPermissionsTab({
 
       {/* Module Quick Controls + Assigned Users + Access Policy */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Access Policy
           </h4>
@@ -358,7 +358,7 @@ export function SettingsAccessPermissionsTab({
           ))}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Assigned Users ({activeRole?.name})
           </h4>
@@ -460,7 +460,7 @@ export function SettingsAccessPermissionsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Access Settings"}</span>
@@ -684,13 +684,13 @@ export function SettingsAuditLogsTab({
             <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
+                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B]">
                     Loading audit logs...
                   </td>
                 </tr>
               ) : (logsData?.logs ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B]">
+                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B]">
                     No promotion audit logs recorded matching these filters yet.
                   </td>
                 </tr>
@@ -762,7 +762,7 @@ export function SettingsAuditLogsTab({
 
       {/* Bottom 3-Column Bento: Log Details | Activity Summary | Top 5 Users */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-2 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Log Details
           </h4>
@@ -781,7 +781,7 @@ export function SettingsAuditLogsTab({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Activity Summary
           </h4>
@@ -805,7 +805,7 @@ export function SettingsAuditLogsTab({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             User Activity (Top 5)
           </h4>

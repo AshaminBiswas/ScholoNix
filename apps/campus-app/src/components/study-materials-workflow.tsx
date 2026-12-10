@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Linking,
   Pressable,
   Share,
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 import type { MobileStudyResourceItem } from "@scholonix/mobile-shared";
+import { MobileListSkeleton } from "./mobile-skeleton";
 
 type StudySubScreen = "hub" | "subjects" | "subject_items" | "reader" | "video";
 type TypeFilter = "ALL" | "NOTES" | "WORKSHEET" | "VIDEO" | "PDF" | "PRESENTATION";
@@ -136,11 +136,7 @@ export function StudyMaterialsWorkflowView({
   };
 
   if (loading) {
-    return (
-      <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center", paddingVertical: 32 }]}>
-        <ActivityIndicator color="#6366F1" />
-      </View>
-    );
+    return <MobileListSkeleton isDark={isDark} rows={4} />;
   }
 
   // SCREEN 1: Hub
@@ -562,7 +558,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },

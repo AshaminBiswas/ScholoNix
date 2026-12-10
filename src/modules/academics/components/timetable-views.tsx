@@ -660,7 +660,7 @@ export function ManageTimetablesView({
                   onOpenClassBuilder(snapshot.classes[0]?.name ?? "", "A");
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Create Timetable</span>
@@ -670,7 +670,7 @@ export function ManageTimetablesView({
       </div>
 
       {/* Main Directory Card */}
-      <div className={`${TT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+      <div className={`${TT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
         {/* 5-Control Filter Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
           <div className="lg:col-span-2 space-y-1">
@@ -791,7 +791,7 @@ export function ManageTimetablesView({
                 setPage(1);
               }}
               placeholder="Search timetable..."
-              className={`${TT_INPUT_CLS} pl-8`}
+              className={`${TT_INPUT_CLS} pl-4`}
             />
           </div>
         </div>
@@ -987,7 +987,7 @@ export function ManageTimetablesView({
                 <tr>
                   <td
                     colSpan={9}
-                    className="p-8 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]"
+                    className="p-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No timetables match your filters.
                   </td>
@@ -1611,7 +1611,7 @@ export function TeacherTimetableView({
             type="button"
             aria-expanded={exportOpen}
             onClick={() => setExportOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export</span>
@@ -1757,7 +1757,7 @@ export function TeacherTimetableView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search teacher, subject..."
-            className={`${TT_INPUT_CLS} pl-8`}
+            className={`${TT_INPUT_CLS} pl-4`}
           />
         </div>
       </div>
@@ -1830,7 +1830,7 @@ export function TeacherTimetableView({
         </aside>
 
         {/* Right Detail Panel */}
-        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-5 space-y-4`}>
+        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-4 space-y-4`}>
           {/* Selected Teacher Header Banner */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5 dark:border-[#1E293B]">
             <div className="flex items-center gap-3 min-w-0">
@@ -2145,7 +2145,7 @@ export function TeacherTimetableView({
                     <tr>
                       <td
                         colSpan={6}
-                        className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No periods scheduled for {activeTeacherName} yet.
                       </td>
@@ -2253,7 +2253,7 @@ export function TeacherTimetableView({
                   0 Conflicts — All scheduled periods for {activeTeacherName || "this teacher"} are clear of overlaps.
                 </p>
               ) : (
-                <ul className="list-disc pl-5 space-y-1 font-semibold">
+                <ul className="list-disc pl-4 space-y-1 font-semibold">
                   {teacherConflicts.map((c) => (
                     <li key={c.id}>{c.summary}</li>
                   ))}
@@ -2753,7 +2753,7 @@ export function ClassTimetableView({
             type="button"
             aria-expanded={topExportOpen}
             onClick={() => setTopExportOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 cursor-pointer"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export</span>
@@ -2938,7 +2938,7 @@ export function ClassTimetableView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search class timetable..."
-            className={`${TT_INPUT_CLS} pl-8`}
+            className={`${TT_INPUT_CLS} pl-4`}
           />
         </div>
       </div>
@@ -3044,7 +3044,7 @@ export function ClassTimetableView({
         </aside>
 
         {/* Right Detail Panel */}
-        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-5 space-y-4`}>
+        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-4 space-y-4`}>
           {/* Selected Class & Section Header Banner */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5 dark:border-[#1E293B]">
             <div className="flex items-center gap-3 min-w-0">
@@ -3525,7 +3525,7 @@ export function ClassTimetableView({
                     <tr>
                       <td
                         colSpan={5}
-                        className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No subjects mapped for {activeClassName} – Section {activeSectionName}.
                       </td>
@@ -3580,7 +3580,7 @@ export function ClassTimetableView({
                       <tr>
                         <td
                           colSpan={4}
-                          className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                          className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No teacher allocations recorded for {activeClassName} – Section {activeSectionName}.
                         </td>
@@ -3635,7 +3635,7 @@ export function ClassTimetableView({
                     <tr>
                       <td
                         colSpan={5}
-                        className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No rooms assigned to {activeClassName} – Section {activeSectionName} yet.
                       </td>
@@ -3684,7 +3684,7 @@ export function ClassTimetableView({
                   0 Conflicts — All scheduled periods for {activeClassName} – Section {activeSectionName} are clear of teacher, class, or room overlaps.
                 </p>
               ) : (
-                <ul className="list-disc pl-5 space-y-1.5 font-semibold">
+                <ul className="list-disc pl-4 space-y-1.5 font-semibold">
                   {sectionConflicts.map((c) => (
                     <li key={c.id}>{c.summary}</li>
                   ))}
@@ -4470,7 +4470,7 @@ export function RoomResourceView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search room or resource..."
-            className={`${TT_INPUT_CLS} pl-8`}
+            className={`${TT_INPUT_CLS} pl-4`}
           />
         </div>
       </div>
@@ -4538,7 +4538,7 @@ export function RoomResourceView({
         </aside>
 
         {/* Right Detail Panel */}
-        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-5 space-y-4`}>
+        <section className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 sm:p-4 space-y-4`}>
           {/* Selected Room Header Banner */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5 dark:border-[#1E293B]">
             <div className="flex items-center gap-3 min-w-0">
@@ -5006,7 +5006,7 @@ export function RoomResourceView({
                     <tr>
                       <td
                         colSpan={6}
-                        className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No periods scheduled in {activeRoomName || "this room"} yet.
                       </td>
@@ -5114,7 +5114,7 @@ export function RoomResourceView({
                   0 Conflicts — {activeRoomName || "This room"} has zero overlapping bookings.
                 </p>
               ) : (
-                <ul className="list-disc pl-5 space-y-1.5 font-semibold">
+                <ul className="list-disc pl-4 space-y-1.5 font-semibold">
                   {roomConflicts.map((c) => (
                     <li key={c.id}>{c.summary}</li>
                   ))}
@@ -6868,7 +6868,7 @@ export function TimetableSettingsView({
           })}
         </nav>
 
-        <div className={`${TT_CARD_SURFACE} lg:col-span-9 p-5 space-y-5`}>
+        <div className={`${TT_CARD_SURFACE} lg:col-span-9 p-4 space-y-4`}>
           {/* Category Panel Heading */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5 dark:border-[#1E293B]">
             <div className="flex items-center gap-2.5">
@@ -7969,7 +7969,7 @@ export function TimetableSettingsView({
                       <tr>
                         <td
                           colSpan={9}
-                          className="p-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                          className="p-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No break or lunch windows configured yet. Click + Add Break / Lunch above.
                         </td>
@@ -10345,7 +10345,7 @@ export function TimetableSettingsView({
                       0 Active Conflicts — All scheduled timetable slots pass the enabled detection rules.
                     </p>
                   ) : (
-                    <ul className="list-disc pl-5 space-y-1.5 font-semibold">
+                    <ul className="list-disc pl-4 space-y-1.5 font-semibold">
                       {conflictStats.activeConflicts.map((c) => (
                         <li key={c.id}>{c.summary}</li>
                       ))}
@@ -12960,7 +12960,7 @@ export function TimetableSettingsView({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(91,53,245,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               {activeCategory === "auto" ? (
                 <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />

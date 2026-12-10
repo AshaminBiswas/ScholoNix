@@ -298,7 +298,7 @@ export function FeeCategoriesPanel({
       </section>
 
       {/* Fee Categories List Table Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -327,7 +327,7 @@ export function FeeCategoriesPanel({
                 }}
                 placeholder="Search category by name..."
                 aria-label="Search category by name"
-                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -394,7 +394,7 @@ export function FeeCategoriesPanel({
                 <tr>
                   <td
                     colSpan={canWrite ? 7 : 6}
-                    className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No fee categories match your search or filter criteria.
                   </td>
@@ -553,7 +553,7 @@ export function FeeCategoriesPanel({
           aria-labelledby="fee-cat-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#7A38E5] text-white shadow-xs">
@@ -581,7 +581,7 @@ export function FeeCategoriesPanel({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-5 space-y-4">
+            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -598,7 +598,7 @@ export function FeeCategoriesPanel({
                       placeholder="Enter category name (e.g., Academic)"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -617,7 +617,7 @@ export function FeeCategoriesPanel({
                       placeholder="e.g., AC, AD, TR"
                       value={formCode}
                       onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -638,7 +638,7 @@ export function FeeCategoriesPanel({
                     placeholder="Enter category description (e.g., Regular academic fees such as Tuition, Library, etc.)"
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   />
                 </div>
               </div>
@@ -695,7 +695,7 @@ export function FeeCategoriesPanel({
                         max={999}
                         value={formSortOrder}
                         onChange={(e) => setFormSortOrder(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       />
                     </div>
                     <p className="mt-1.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
@@ -716,7 +716,7 @@ export function FeeCategoriesPanel({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
                 >
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {editingCategory ? "Save Changes" : "Add Category"}

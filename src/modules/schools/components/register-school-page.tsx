@@ -1274,12 +1274,12 @@ export function RegisterSchoolPage() {
 
       {/* 1. TOP NAVBAR */}
       <header className="sticky top-0 z-40 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Navigation Links */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/#features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -1314,17 +1314,17 @@ export function RegisterSchoolPage() {
       </header>
 
       {/* 2. MAIN LAYOUT GRID */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-4 lg:px-4">
         <div
           className={
             currentStep >= 4
               ? "mx-auto max-w-5xl"
-              : "grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
+              : "grid grid-cols-1 items-start gap-4 lg:grid-cols-12"
           }
         >
           {/* LEFT COLUMN: HERO (Only on Steps 1, 2, 3) */}
           {currentStep < 4 && (
-            <div className="space-y-6 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               <div>
                 <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl">
                   Register Your School
@@ -1390,13 +1390,13 @@ export function RegisterSchoolPage() {
 
           {/* CENTER COLUMN: MAIN REGISTRATION FORM */}
           <div
-            className={`space-y-6 ${
+            className={`space-y-4 ${
               currentStep >= 4 ? "w-full" : "lg:col-span-6"
             }`}
           >
-            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.09)] sm:p-8">
+            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.09)] sm:p-4">
               {/* Stepper Header */}
-              <div className="mb-7 sm:mb-8">
+              <div className="mb-4 sm:mb-4">
                 <div
                   role="navigation"
                   aria-label="Registration progress"
@@ -1580,14 +1580,14 @@ export function RegisterSchoolPage() {
 
               {/* Error Alert */}
               {errorMessage && (
-                <div className="mb-6 rounded-xl border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs font-medium text-red-700 dark:text-rose-300">
+                <div className="mb-4 rounded-xl border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs font-medium text-red-700 dark:text-rose-300">
                   {errorMessage}
                 </div>
               )}
 
               {/* Draft Alert */}
               {saveDraftMessage && (
-                <div className="mb-6 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/50 p-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/50 p-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   {saveDraftMessage}
                 </div>
               )}
@@ -1600,7 +1600,7 @@ export function RegisterSchoolPage() {
                         e.preventDefault();
                         handleStep1Next();
                       }}
-                      className="space-y-5"
+                      className="space-y-4"
                     >
                       <div>
                         <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1830,7 +1830,7 @@ export function RegisterSchoolPage() {
                             onChange={(e) =>
                               setInstitution({ ...institution, website: e.target.value })
                             }
-                            className="pl-9"
+                            className="pl-4"
                           />
                         </div>
                       </div>
@@ -2106,12 +2106,12 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Form Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-admin-btn"
                           type="submit"
                           variant="gradient"
-                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-6 py-2.5 text-xs font-bold shadow-md"
+                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-md"
                         >
                           Continue to Administrator &rarr;
                         </Button>
@@ -2120,7 +2120,7 @@ export function RegisterSchoolPage() {
                           type="button"
                           variant="secondary"
                           onClick={handleSaveDraft}
-                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-5 py-2.5 text-xs font-bold shadow-xs"
+                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-xs"
                         >
                           Save & Continue Later
                         </Button>
@@ -2135,7 +2135,7 @@ export function RegisterSchoolPage() {
                         e.preventDefault();
                         handleStep2Next();
                       }}
-                      className="space-y-5"
+                      className="space-y-4"
                     >
                       <div>
                         <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2165,7 +2165,7 @@ export function RegisterSchoolPage() {
                                 onChange={(e) =>
                                   setAdmin({ ...admin, adminName: e.target.value })
                                 }
-                                className="pl-9"
+                                className="pl-4"
                               />
                             </div>
                           </div>
@@ -2188,7 +2188,7 @@ export function RegisterSchoolPage() {
                                   label: r,
                                   value: r,
                                 }))}
-                                className="pl-9"
+                                className="pl-4"
                               />
                             </div>
                           </div>
@@ -2247,7 +2247,7 @@ export function RegisterSchoolPage() {
                                 placeholder="principal@sunriseis.edu.in"
                                 value={admin.adminEmail}
                                 onChange={(e) => handleEmailChange(e.target.value)}
-                                className="pl-9"
+                                className="pl-4"
                               />
                             </div>
                             <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
@@ -2304,7 +2304,7 @@ export function RegisterSchoolPage() {
                                   onChange={(e) =>
                                     setAdmin({ ...admin, password: e.target.value })
                                   }
-                                  className="pl-9 pr-9"
+                                  className="pl-4 pr-4"
                                 />
                                 <button
                                   type="button"
@@ -2345,7 +2345,7 @@ export function RegisterSchoolPage() {
                                       confirmPassword: e.target.value,
                                     })
                                   }
-                                  className="pl-9 pr-9"
+                                  className="pl-4 pr-4"
                                 />
                                 <button
                                   type="button"
@@ -2389,13 +2389,13 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 2 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-verify-mobile-btn"
                           type="submit"
                           variant="gradient"
                           disabled={isSendingMobileOtp || isSendingEmailOtp}
-                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-6 py-2.5 text-xs font-bold shadow-md"
+                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-md"
                         >
                           {isSendingMobileOtp || isSendingEmailOtp ? (
                             <>
@@ -2412,7 +2412,7 @@ export function RegisterSchoolPage() {
                           type="button"
                           variant="secondary"
                           onClick={() => goToStep(1)}
-                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-5 py-2.5 text-xs font-bold shadow-xs"
+                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-xs"
                         >
                           <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
                         </Button>
@@ -2422,7 +2422,7 @@ export function RegisterSchoolPage() {
 
                   {/* STEP 3: DUAL OTP VERIFICATION (Mobile + Email Required) */}
                   {currentStep === 3 && (
-                    <div className="space-y-5">
+                    <div className="space-y-4">
                       <div>
                         <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Verify & Confirm
@@ -2433,7 +2433,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* CARD 1: MOBILE NUMBER OTP VERIFICATION */}
-                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs space-y-4">
+                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 shadow-xs space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -2623,7 +2623,7 @@ export function RegisterSchoolPage() {
                                   variant="gradient"
                                   onClick={handleVerifyMobileOtp}
                                   disabled={isVerifyingMobileOtp || mobileOtp.join("").length !== 6}
-                                  className="w-full sm:w-auto justify-center rounded-[10px] px-5 py-2.5 text-xs font-bold shadow-xs flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[150px]"
+                                  className="w-full sm:w-auto justify-center rounded-[10px] px-4 py-2.5 text-xs font-bold shadow-xs flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[150px]"
                                 >
                                   {isVerifyingMobileOtp ? (
                                     <>
@@ -2681,7 +2681,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* CARD 2: EMAIL ADDRESS OTP VERIFICATION */}
-                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs space-y-4">
+                      <div className="rounded-[14px] sm:rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 shadow-xs space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#EFFAFF] dark:bg-[#0A2236] text-[#1FA2FF] dark:text-[#29D8F5]">
@@ -2871,7 +2871,7 @@ export function RegisterSchoolPage() {
                                   variant="gradient"
                                   onClick={handleVerifyEmailOtp}
                                   disabled={isVerifyingEmailOtp || emailOtp.join("").length !== 6}
-                                  className="w-full sm:w-auto justify-center rounded-[10px] px-5 py-2.5 text-xs font-bold shadow-xs flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[150px]"
+                                  className="w-full sm:w-auto justify-center rounded-[10px] px-4 py-2.5 text-xs font-bold shadow-xs flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[150px]"
                                 >
                                   {isVerifyingEmailOtp ? (
                                     <>
@@ -2958,14 +2958,14 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 3 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="continue-to-plan-btn"
                           type="button"
                           variant="gradient"
                           onClick={handleStep3Next}
                           disabled={!mobileVerified || !emailVerified}
-                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-6 py-2.5 text-xs font-bold shadow-md disabled:opacity-50"
+                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-md disabled:opacity-50"
                         >
                           Next: Select Plan &rarr;
                         </Button>
@@ -2974,7 +2974,7 @@ export function RegisterSchoolPage() {
                           type="button"
                           variant="secondary"
                           onClick={() => goToStep(2)}
-                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-5 py-2.5 text-xs font-bold shadow-xs"
+                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-xs"
                         >
                           <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
                         </Button>
@@ -2984,7 +2984,7 @@ export function RegisterSchoolPage() {
 
                   {/* STEP 4: SELECT PLAN (Pricing Page) */}
                   {currentStep === 4 && (
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                       {/* Header & Billing Toggle */}
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -3054,7 +3054,7 @@ export function RegisterSchoolPage() {
                             <div
                               key={plan.id}
                               onClick={() => setSelectedPlan(plan.id)}
-                              className={`relative rounded-[20px] bg-white dark:bg-[#0F172A] p-5 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
+                              className={`relative rounded-[20px] bg-white dark:bg-[#0F172A] p-4 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
                                 isSelected
                                   ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_16px_36px_rgba(122, 56, 229,0.16)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.01]"
                                   : "border border-[#E6E8F5] dark:border-[#2A2F56] shadow-xs hover:border-[#1FA2FF]/50 dark:hover:border-[#29D8F5]/70"
@@ -3115,7 +3115,7 @@ export function RegisterSchoolPage() {
                                 </div>
 
                                 {/* Features Checklist */}
-                                <div className="mt-5 space-y-2.5 text-xs text-[#1E293B] dark:text-[#F8FAFC]">
+                                <div className="mt-4 space-y-2.5 text-xs text-[#1E293B] dark:text-[#F8FAFC]">
                                   {plan.features.map((feat, idx) => (
                                     <div key={idx} className="flex items-start gap-2">
                                       <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
@@ -3126,7 +3126,7 @@ export function RegisterSchoolPage() {
                               </div>
 
                               {/* Select Button */}
-                              <div className="pt-6">
+                              <div className="pt-4">
                                 {isSelected ? (
                                   <button
                                     type="button"
@@ -3301,14 +3301,14 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <div className="flex items-center gap-3 w-full sm:w-auto order-1 sm:order-2">
                           <Button
                             id="skip-plan-btn"
                             type="button"
                             variant="secondary"
                             onClick={handleSkipPlan}
-                            className="w-full sm:w-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] shadow-xs transition-colors"
+                            className="w-full sm:w-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] shadow-xs transition-colors"
                           >
                             Skip for Now
                           </Button>
@@ -3321,7 +3321,7 @@ export function RegisterSchoolPage() {
                               setIsPlanSkipped(false);
                               goToStep(5);
                             }}
-                            className="w-full sm:w-auto rounded-[12px] px-7 py-2.5 text-xs font-bold shadow-md"
+                            className="w-full sm:w-auto rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-md"
                           >
                             Continue to Review &rarr;
                           </Button>
@@ -3332,7 +3332,7 @@ export function RegisterSchoolPage() {
                           type="button"
                           variant="secondary"
                           onClick={() => goToStep(3)}
-                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-5 py-2.5 text-xs font-bold shadow-xs"
+                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-xs"
                         >
                           <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
                         </Button>
@@ -3342,7 +3342,7 @@ export function RegisterSchoolPage() {
 
                   {/* STEP 5: REVIEW & CREATE (Screenshot View) */}
                   {currentStep === 5 && (
-                    <div className="space-y-5">
+                    <div className="space-y-4">
                       <div>
                         <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                           Review & Create
@@ -3354,7 +3354,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 1: Institution Details */}
-                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3.5">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs space-y-3.5">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
                             <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -3374,7 +3374,7 @@ export function RegisterSchoolPage() {
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
                           {/* Left Column */}
                           <div className="md:col-span-7 space-y-2 text-[#475569] dark:text-[#CBD5E1]">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
@@ -3481,7 +3481,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 2: Administrator Details */}
-                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3.5">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs space-y-3.5">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
                             <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -3562,7 +3562,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 3: Selected Plan */}
-                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs space-y-3">
                         <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-2.5">
                           <div className="flex items-center gap-2">
                             <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -3698,7 +3698,7 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Section 4: Terms and Consent */}
-                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs space-y-3">
+                      <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs space-y-3">
                         <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2FA] dark:border-[#23284A]">
                           <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                             <FileText className="h-4 w-4" />
@@ -3751,14 +3751,14 @@ export function RegisterSchoolPage() {
                       </div>
 
                       {/* Step 4 Actions */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-6 border-t border-[#E2E8F0] dark:border-[#334155]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-[#E2E8F0] dark:border-[#334155]">
                         <Button
                           id="final-create-school-btn"
                           type="button"
                           variant="gradient"
                           onClick={handleFinalSubmit}
                           disabled={isSubmitting}
-                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-7 py-2.5 text-xs font-bold shadow-md"
+                          className="w-full sm:w-auto order-1 sm:order-2 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-md"
                         >
                           {isSubmitting ? (
                             <>
@@ -3777,7 +3777,7 @@ export function RegisterSchoolPage() {
                           type="button"
                           variant="secondary"
                           onClick={() => goToStep(4)}
-                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-5 py-2.5 text-xs font-bold shadow-xs"
+                          className="w-full sm:w-auto order-2 sm:order-1 rounded-[12px] px-4 py-2.5 text-xs font-bold shadow-xs"
                         >
                           <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
                         </Button>
@@ -3788,7 +3788,7 @@ export function RegisterSchoolPage() {
 
             {/* Value Proposition: Placed at the bottom of the Registration Form on mobile to avoid distracting users (Only on Steps 1, 2, 3) */}
             {currentStep < 4 && (
-              <div className="block lg:hidden rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)]">
+              <div className="block lg:hidden rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)]">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="flex items-start gap-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
@@ -3839,9 +3839,9 @@ export function RegisterSchoolPage() {
 
           {/* RIGHT COLUMN: REGISTRATION PROGRESS & CONTEXT (Only on Steps 1, 2, 3) */}
           {currentStep < 4 && (
-            <div className="space-y-5 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               {/* Card 1: What Happens Next? */}
-              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
+              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Flag className="h-4 w-4" />
@@ -3851,7 +3851,7 @@ export function RegisterSchoolPage() {
                   </h3>
                 </div>
 
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-4">
                   {NEXT_STEPS.map((item) => {
                     const isCompleted = item.step < currentStep;
                     const isCurrent = item.step === currentStep;
@@ -3908,10 +3908,10 @@ export function RegisterSchoolPage() {
       </main>
 
       {/* 3. PAGE FOOTER */}
-      <footer className="border-t border-[#E2E8F0]/70 dark:border-[#334155]/80 bg-white/70 dark:bg-[#1A1E3E]/80 py-6 mt-12 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs font-semibold text-[#666987] dark:text-[#AEB4D8] sm:flex-row sm:px-6 lg:px-8">
+      <footer className="border-t border-[#E2E8F0]/70 dark:border-[#334155]/80 bg-white/70 dark:bg-[#1A1E3E]/80 py-4 mt-4 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs font-semibold text-[#666987] dark:text-[#AEB4D8] sm:flex-row sm:px-4 lg:px-4">
           <p>&copy; {new Date().getFullYear()} ScholoNix. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
             <Link href="/#features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors">
               Features
             </Link>
@@ -3936,9 +3936,9 @@ export function RegisterSchoolPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="success-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0F172A]/40 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-4 bg-[#0F172A]/40 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/80 dark:border-[#334155] bg-white dark:bg-[#0F172A] p-7 sm:p-9 shadow-[0_24px_60px_-15px_rgba(8,9,59,0.25)] text-center animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/80 dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 shadow-[0_24px_60px_-15px_rgba(8,9,59,0.25)] text-center animate-in zoom-in-95 duration-200">
             {/* Close Button */}
             <button
               type="button"
@@ -4032,7 +4032,7 @@ export function RegisterSchoolPage() {
             {/* Headline */}
             <h2
               id="success-modal-title"
-              className="mt-5 text-center text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[28px]"
+              className="mt-4 text-center text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-[28px]"
             >
               School Account Created Successfully!
             </h2>
@@ -4044,7 +4044,7 @@ export function RegisterSchoolPage() {
             </p>
 
             {/* Unique School ID & Unique Login URL */}
-            <div className="mt-5 space-y-2.5 rounded-2xl border border-[#E4D8FD] bg-[#F6F2FF] p-4 text-left dark:border-[#372E66] dark:bg-[#0B1222]">
+            <div className="mt-4 space-y-2.5 rounded-2xl border border-[#E4D8FD] bg-[#F6F2FF] p-4 text-left dark:border-[#372E66] dark:bg-[#0B1222]">
               {registrationSuccess.uniqueId && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -4098,7 +4098,7 @@ export function RegisterSchoolPage() {
             </div>
 
             {/* 3-Feature Card Container */}
-            <div className="mt-7 rounded-2xl border border-[#EAE6FD] dark:border-[#372E66] bg-[#F7F6FE] dark:bg-[#162036] p-4 sm:p-5">
+            <div className="mt-4 rounded-2xl border border-[#EAE6FD] dark:border-[#372E66] bg-[#F7F6FE] dark:bg-[#162036] p-4 sm:p-4">
               <div className="grid grid-cols-3 divide-x divide-[#E5E0FA] dark:divide-[#2A2F56]">
                 {/* Feature 1 */}
                 <div className="flex flex-col items-center px-1 text-center sm:px-3">
@@ -4133,7 +4133,7 @@ export function RegisterSchoolPage() {
             </div>
 
             {/* CTA Dashboard Button */}
-            <div className="mt-7 flex flex-col items-center">
+            <div className="mt-4 flex flex-col items-center">
               <Link
                 href={`/${registrationSuccess.slug || "workspace"}` as Route}
                 className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(122, 56, 229,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"

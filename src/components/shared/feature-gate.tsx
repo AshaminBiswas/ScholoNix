@@ -33,7 +33,7 @@ export function FeatureGate({
     <div
       role="region"
       aria-label={`${def?.name ?? moduleKey} locked`}
-      className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-6 py-8 text-center dark:border-[#334155] dark:bg-[#0B1222]"
+      className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-4 text-center dark:border-[#334155] dark:bg-[#0B1222]"
     >
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFEAFF] text-[#5B35F5] dark:bg-[#23194B] dark:text-[#A78BFA]">
         <Lock className="h-5 w-5" aria-hidden="true" />

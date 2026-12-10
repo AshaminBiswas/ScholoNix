@@ -193,7 +193,7 @@ export function StudentEditPageView({
 
   return (
     <SchoolWorkspaceShell school={school} user={user} activeNav="students">
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-4xl space-y-4">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -226,7 +226,7 @@ export function StudentEditPageView({
         )}
 
         {/* Student Photo Upload Card */}
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#262B4D] dark:bg-[#0F172A]">
+        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#262B4D] dark:bg-[#0F172A]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#7A38E5]/40 bg-[#F6F2FF] text-xl font-black text-[#7A38E5] dark:border-[#38BDF8]/40 dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -293,7 +293,7 @@ export function StudentEditPageView({
         {/* Student Edit Form */}
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs space-y-5 dark:border-[#262B4D] dark:bg-[#0F172A]"
+          className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs space-y-4 dark:border-[#262B4D] dark:bg-[#0F172A]"
         >
           <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Personal &amp; Academic Details
@@ -609,7 +609,7 @@ export function StudentEditPageView({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95 cursor-pointer disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

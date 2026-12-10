@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   payNowPill: {
     backgroundColor: "#6366F1",
     borderRadius: 20,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingVertical: 10,
   },
   kpiRow: { flexDirection: "row", gap: 8 },

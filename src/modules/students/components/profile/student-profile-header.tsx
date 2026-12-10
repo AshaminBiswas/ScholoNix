@@ -124,7 +124,7 @@ export function StudentProfileHeader({
   };
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
       {/* Top Action Bar matching screenshot */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE3F5] pb-3 dark:border-[#232746]">
         <div className="flex items-center gap-2.5">

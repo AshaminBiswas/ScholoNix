@@ -33,7 +33,7 @@ import type {
 } from "@/modules/leaderboard/types";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -85,7 +85,7 @@ function RankedTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className={`${CARD} text-center py-10`}>
+      <div className={`${CARD} text-center py-4`}>
         <Trophy className="mx-auto h-9 w-9 text-[#7A38E5] dark:text-[#29D8F5]" />
         <p className="mt-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           {emptyText}
@@ -264,7 +264,7 @@ export function LeaderboardWorkspace({
 
   if (workspace.isHiddenByPolicy) {
     return (
-      <div className={`${CARD} text-center py-12`}>
+      <div className={`${CARD} text-center py-4`}>
         <Lock className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
         <h1 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Leaderboard Visibility Restricted
@@ -280,7 +280,7 @@ export function LeaderboardWorkspace({
     workspace.canAwardRecognition || workspace.settings.visibilityMode !== "CLASS_ONLY";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Banner */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
@@ -464,7 +464,7 @@ export function LeaderboardWorkspace({
 
       {/* TAB 3: Teacher / Admin Award & Manage */}
       {activeTab === "award" && workspace.canAwardRecognition && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <section className={CARD} aria-label="Award Recognition Entry">
             <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Award Points &amp; Achievement Badge
@@ -885,7 +885,7 @@ export function LeaderboardWorkspace({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
               <label className="inline-flex items-center gap-2">
                 <input
                   type="checkbox"

@@ -69,7 +69,7 @@ export function Step4ReviewSubmit({
   return (
     <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       {/* Gradient Header */}
-      <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
+      <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
             <FileText className="h-4 w-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function Step4ReviewSubmit({
         </div>
       </div>
 
-      <div className="p-5 space-y-4">
+      <div className="p-4 space-y-4">
         {/* Top Summary Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-3.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex items-center gap-2.5">
@@ -173,7 +173,7 @@ export function Step4ReviewSubmit({
               )}
             </div>
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 flex-1">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 flex-1">
               <div className="flex gap-2">
                 <dt className="w-32 shrink-0 text-[#64748B] dark:text-[#94A3B8]">Full Name:</dt>
                 <dd className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">

@@ -89,18 +89,16 @@ export function OnboardingScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "space-between", padding: 20, paddingBottom: 28 },
+  root: { flex: 1, justifyContent: "space-between", padding: 16, paddingBottom: 16 },
   topRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 6 },
   langChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
   langChipText: { fontSize: 11, fontWeight: "800" },
   heroCard: {
     borderRadius: 28,
-    padding: 24,
+    padding: 16,
     alignItems: "center",
     gap: 10,
-    shadowColor: "#7A38E5",
-    shadowOpacity: 0.1,
-    shadowRadius: 18,
+    boxShadow: "0px 8px 24px rgba(122, 56, 229, 0.1)",
     elevation: 3,
   },
   logoBadge: {
@@ -117,7 +115,7 @@ const styles = StyleSheet.create({
   illustrationBox: {
     width: "100%",
     borderRadius: 20,
-    paddingVertical: 28,
+    paddingVertical: 16,
     alignItems: "center",
     justifyContent: "center",
     marginVertical: 8,
@@ -135,9 +133,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingVertical: 16,
     alignItems: "center",
-    shadowColor: "#6366F1",
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    boxShadow: "0px 6px 16px rgba(99, 102, 241, 0.35)",
     elevation: 4,
   },
   ctaText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },

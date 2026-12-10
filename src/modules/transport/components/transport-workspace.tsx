@@ -63,7 +63,7 @@ import type {
 } from "@/modules/transport/live-gps-types";
 
 const CARD =
-  "rounded-2xl border border-[#E8ECF4] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#E8ECF4] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#EDF1F7] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -1638,7 +1638,7 @@ export function TransportWorkspace({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -2849,7 +2849,7 @@ export function TransportWorkspace({
                       setVehiclePage(1);
                     }}
                     placeholder="Search by vehicle no., name or driver..."
-                    className={`${INPUT} pl-8`}
+                    className={`${INPUT} pl-4`}
                   />
                 </label>
 
@@ -2945,7 +2945,7 @@ export function TransportWorkspace({
                     <tr>
                       <td
                         colSpan={9}
-                        className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No vehicles match the selected filters.
                       </td>
@@ -3505,7 +3505,7 @@ export function TransportWorkspace({
                         setRoutePage(1);
                       }}
                       placeholder="Search by route name, code or area..."
-                      className={`${INPUT} pl-8`}
+                      className={`${INPUT} pl-4`}
                     />
                   </label>
                   {workspace.canManageTransport && (
@@ -4102,7 +4102,7 @@ export function TransportWorkspace({
                         setAllocPage(1);
                       }}
                       placeholder="Search by student name, admission no. or class..."
-                      className={`${INPUT} pl-8`}
+                      className={`${INPUT} pl-4`}
                     />
                   </label>
                   {workspace.canManageTransport && (
@@ -4177,7 +4177,7 @@ export function TransportWorkspace({
                       <tr>
                         <td
                           colSpan={11}
-                          className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                          className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No student allocations match the selected filters.
                         </td>
@@ -4534,7 +4534,7 @@ export function TransportWorkspace({
                   value={liveVehicleSearch}
                   onChange={(e) => setLiveVehicleSearch(e.target.value)}
                   placeholder="Search vehicle no. or route..."
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </label>
 
@@ -5183,7 +5183,7 @@ export function TransportWorkspace({
                         setRecordsPage(1);
                       }}
                       placeholder="Search by ref, vehicle no., route, or driver..."
-                      className={`${INPUT} pl-8`}
+                      className={`${INPUT} pl-4`}
                     />
                   </label>
                   <button
@@ -5244,7 +5244,7 @@ export function TransportWorkspace({
                       <tr>
                         <td
                           colSpan={9}
-                          className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                          className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No transport records match the selected filters.
                         </td>

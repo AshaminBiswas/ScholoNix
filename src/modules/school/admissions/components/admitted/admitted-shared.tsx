@@ -152,7 +152,7 @@ export function SeatUtilizationGauge({
   const offset = circumference - (pct / 100) * circumference;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-5">
+    <div className="flex flex-col sm:flex-row items-center gap-4">
       <div className="relative w-44 h-28 flex items-end justify-center shrink-0">
         <svg viewBox="0 0 140 80" className="w-full h-full overflow-visible">
           <path

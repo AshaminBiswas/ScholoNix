@@ -252,7 +252,7 @@ export function TeachersManagementWorkspace({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <StaffDirectoryCoreMicroStrip
         schoolSlug={snapshot.schoolSlug}
         mode="teachers"
@@ -385,7 +385,7 @@ export function TeachersManagementWorkspace({
 
       {/* SECTION: DIRECTORY */}
       {activeSection === "directory" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* KPI Row */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StudentKpiCard
@@ -419,7 +419,7 @@ export function TeachersManagementWorkspace({
           </div>
 
           {/* Analytics Charts */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <StudentDonutChart
               title="Faculty by Department"
               centerTotal={analytics.kpis.totalTeachers}
@@ -435,7 +435,7 @@ export function TeachersManagementWorkspace({
           </div>
 
           {/* Filters + Directory Table */}
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative flex-1 max-w-md">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#64748B]" />
@@ -444,7 +444,7 @@ export function TeachersManagementWorkspace({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, employee code, subject, phone..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:focus:bg-[#070C18]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-4 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:focus:bg-[#070C18]"
                 />
               </div>
 
@@ -506,7 +506,7 @@ export function TeachersManagementWorkspace({
             </div>
 
             {filteredTeachers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center dark:border-[#1E293B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center dark:border-[#1E293B]">
                 <p className="text-sm font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   No teachers match your current filters
                 </p>
@@ -653,8 +653,8 @@ export function TeachersManagementWorkspace({
 
       {/* SECTION: CLASS & SUBJECT ASSIGNMENTS */}
       {activeSection === "assignments" && (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-7`}>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-7`}>
             <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Faculty Class Allocations
             </h2>
@@ -718,7 +718,7 @@ export function TeachersManagementWorkspace({
             </div>
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-5`}>
             <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Class Coverage Map
             </h2>
@@ -726,7 +726,7 @@ export function TeachersManagementWorkspace({
               Assigned teachers grouped by class and section (`★` indicates Class Teacher).
             </p>
             {classCoverageGroups.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No class-section allocations exist yet.
               </div>
             ) : (
@@ -772,8 +772,8 @@ export function TeachersManagementWorkspace({
 
       {/* SECTION: WORKLOAD & DEPARTMENTS */}
       {activeSection === "workload" && (
-        <div className="space-y-5">
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+        <div className="space-y-4">
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Department Teaching Load
             </h2>

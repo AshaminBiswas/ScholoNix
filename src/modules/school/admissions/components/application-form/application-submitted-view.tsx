@@ -137,7 +137,7 @@ export function ApplicationSubmittedView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header matching mockup */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -160,7 +160,7 @@ export function ApplicationSubmittedView({
       </div>
 
       {/* Main Confirmation Card */}
-      <section className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 p-6 sm:p-8 shadow-sm dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#161938] dark:to-[#1B1840]">
+      <section className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 p-4 sm:p-4 shadow-sm dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#161938] dark:to-[#1B1840]">
         {/* Celebratory Icon + Confetti accents */}
         <div className="relative mx-auto flex max-w-md flex-col items-center text-center pt-2">
           <div className="relative mb-4 flex items-center justify-center" aria-hidden="true">
@@ -188,7 +188,7 @@ export function ApplicationSubmittedView({
         </div>
 
         {/* Inner Application Details Card */}
-        <div className="mx-auto mt-6 max-w-4xl rounded-[20px] border border-[#E2E8F0] bg-white/95 p-5 shadow-xs dark:border-[#334155] dark:bg-[#0B1222]/90">
+        <div className="mx-auto mt-4 max-w-4xl rounded-[20px] border border-[#E2E8F0] bg-white/95 p-4 shadow-xs dark:border-[#334155] dark:bg-[#0B1222]/90">
           <div className="flex items-center gap-2 border-b border-[#EDEFF8] pb-3 mb-4 dark:border-[#1E293B]">
             <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <FileText className="h-4 w-4" aria-hidden="true" />
@@ -198,7 +198,7 @@ export function ApplicationSubmittedView({
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 text-xs">
             {/* Left column */}
             <div className="space-y-3">
               <div className="flex items-center justify-between sm:justify-start gap-3">
@@ -325,10 +325,10 @@ export function ApplicationSubmittedView({
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <Link
             href={dashboardHref}
-            className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95"
+            className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Go to Dashboard</span>
@@ -338,7 +338,7 @@ export function ApplicationSubmittedView({
             type="button"
             disabled={downloadingPdf}
             onClick={handleDownloadApplication}
-            className="inline-flex items-center gap-2 rounded-[12px] border border-[#B9C1E8] bg-white px-5 py-2.5 text-xs font-bold text-[#4666E5] shadow-2xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] disabled:opacity-60 cursor-pointer dark:border-[#3A4173] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF]"
+            className="inline-flex items-center gap-2 rounded-[12px] border border-[#B9C1E8] bg-white px-4 py-2.5 text-xs font-bold text-[#4666E5] shadow-2xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] disabled:opacity-60 cursor-pointer dark:border-[#3A4173] dark:bg-[#0B1222] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF]"
           >
             {downloadingPdf ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function ApplicationSubmittedView({
       </section>
 
       {/* Bottom Support / Need Further Assistance Card */}
-      <section className="overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-gradient-to-r from-[#F6F3FF] via-white to-[#EEF4FF] px-6 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:border-[#1E293B] dark:from-[#171836] dark:via-[#0F172A] dark:to-[#131C3A]">
+      <section className="overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-gradient-to-r from-[#F6F3FF] via-white to-[#EEF4FF] px-4 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:border-[#1E293B] dark:from-[#171836] dark:via-[#0F172A] dark:to-[#131C3A]">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">

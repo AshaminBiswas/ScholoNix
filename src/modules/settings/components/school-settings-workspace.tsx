@@ -29,7 +29,7 @@ import {
 } from "@/modules/students/minor-policy";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -238,7 +238,7 @@ export function SchoolSettingsWorkspace({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
@@ -925,7 +925,7 @@ export function SchoolSettingsWorkspace({
 
       {/* TAB 4: Configurable RBAC & User Account Lifecycle */}
       {activeTab === "roles" && snapshot.canManageUsersAndRbac && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section className={CARD} aria-label="Configurable Role Permissions Matrix">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1075,7 +1075,7 @@ export function SchoolSettingsWorkspace({
                     onChange={(e) => setUserSearchQuery(e.target.value)}
                     placeholder="Search name, email, phone..."
                     aria-label="Search school users"
-                    className={`${INPUT} pl-8`}
+                    className={`${INPUT} pl-4`}
                   />
                 </div>
               </div>

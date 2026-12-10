@@ -190,7 +190,7 @@ export function NewApplicationModal({
       aria-labelledby="new-application-dialog-title"
       className="m-auto w-[min(95vw,600px)] rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 dark:border-[#1E293B]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4 dark:border-[#1E293B]">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -214,7 +214,7 @@ export function NewApplicationModal({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="p-4 space-y-4">
         {errorMsg && (
           <div
             role="alert"
@@ -518,7 +518,7 @@ export function NewEnquiryModal({
       aria-labelledby="new-enquiry-dialog-title"
       className="m-auto w-[min(95vw,520px)] rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 dark:border-[#1E293B]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4 dark:border-[#1E293B]">
         <h1 id="new-enquiry-dialog-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Log Admission Enquiry
         </h1>
@@ -532,7 +532,7 @@ export function NewEnquiryModal({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-6 space-y-3.5">
+      <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
         {errorMsg && (
           <div
             role="alert"
@@ -823,7 +823,7 @@ export function ApplicationDetailModal({
       aria-labelledby="app-detail-dialog-title"
       className="m-auto w-[min(96vw,840px)] max-h-[92vh] overflow-y-auto school-menu-scrollbar rounded-[22px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-6 py-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 py-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex items-center gap-3 min-w-0">
           {studentPhotoUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
@@ -881,7 +881,7 @@ export function ApplicationDetailModal({
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="p-6 space-y-5">
+      <form onSubmit={handleSave} className="p-4 space-y-4">
         {errorMsg && (
           <div
             role="alert"

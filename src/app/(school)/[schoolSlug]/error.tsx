@@ -23,12 +23,12 @@ export default function SchoolWorkspaceError({ error, reset }: SchoolErrorProps)
   }, [error]);
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center p-6 font-sans">
+    <main className="relative min-h-screen overflow-x-clip bg-transparent flex items-center justify-center p-4 font-sans">
       <AtmosphericBackground />
       <div className="fixed right-4 top-4 z-50">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-7 text-center shadow-[0_20px_48px_rgba(79,39,232,0.12)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-black/50">
+      <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 text-center shadow-[0_20px_48px_rgba(79,39,232,0.12)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-black/50">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>

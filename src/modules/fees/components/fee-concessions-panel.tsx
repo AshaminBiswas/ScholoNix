@@ -377,7 +377,7 @@ export function FeeConcessionsPanel({
 
       {/* Sub-tab 1: Concession Rules */}
       {subTab === "rules" && (
-        <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -403,7 +403,7 @@ export function FeeConcessionsPanel({
                   onChange={(e) => setRuleSearch(e.target.value)}
                   placeholder="Search by rule name..."
                   aria-label="Search concession rules"
-                  className="w-52 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-52 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -448,7 +448,7 @@ export function FeeConcessionsPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {filteredRules.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={8} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                       No concession rules configured yet.
                     </td>
                   </tr>
@@ -556,7 +556,7 @@ export function FeeConcessionsPanel({
       )}
 
       {/* Recent Concession Applications Card (Always shown on Rules tab or when Applications/Student Concessions/History selected) */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <FileText className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
@@ -596,7 +596,7 @@ export function FeeConcessionsPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {workspace.concessions.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={8} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No student concessions applied yet.
                   </td>
                 </tr>
@@ -653,7 +653,7 @@ export function FeeConcessionsPanel({
       {/* View Rule Modal */}
       {viewingRule && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{viewingRule.name}</h3>
               <button type="button" onClick={() => setViewingRule(null)} aria-label="Close rule modal" className="p-1 text-[#64748B]">
@@ -673,7 +673,7 @@ export function FeeConcessionsPanel({
       {/* View Student Concession Modal */}
       {viewingConcession && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Concession Details</h3>
               <button type="button" onClick={() => setViewingConcession(null)} aria-label="Close concession modal" className="p-1 text-[#64748B]">
@@ -692,7 +692,7 @@ export function FeeConcessionsPanel({
       {/* Add / Edit Concession Rule Modal (Write Roles Only) */}
       {ruleModalOpen && canWrite && (
         <div role="dialog" aria-modal="true" aria-labelledby="rule-modal-title" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="rule-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {editingRule ? "Edit Concession Rule" : "Add Concession Rule"}
@@ -758,7 +758,7 @@ export function FeeConcessionsPanel({
       {/* Apply Student Concession Modal (Write Roles Only) */}
       {applyModalOpen && canWrite && (
         <div role="dialog" aria-modal="true" aria-labelledby="apply-conc-title" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="apply-conc-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Apply Student Concession</h3>
               <button type="button" onClick={() => setApplyModalOpen(false)} aria-label="Close apply concession" className="p-1 text-[#64748B]">

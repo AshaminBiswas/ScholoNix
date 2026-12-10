@@ -126,7 +126,7 @@ export function SchoolEventsCompetitionsTab({
   return (
     <div className="space-y-4">
       {houseLeaderboard.length > 0 && (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <Award className="h-4 w-4 text-amber-500" />
             House &amp; Team Points Leaderboard
@@ -157,7 +157,7 @@ export function SchoolEventsCompetitionsTab({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
+          className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
         >
           <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <Trophy className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
@@ -340,7 +340,7 @@ export function SchoolEventsCompetitionsTab({
           </div>
         </form>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
           <h3 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Competitions &amp; Fixtures ({snapshot.competitions.length})
           </h3>
@@ -361,7 +361,7 @@ export function SchoolEventsCompetitionsTab({
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No competitions recorded yet.
                     </td>
@@ -521,7 +521,7 @@ export function SchoolEventsVenuesTab({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <form
         onSubmit={handleSave}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
       >
         <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <MapPin className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
@@ -684,13 +684,13 @@ export function SchoolEventsVenuesTab({
         </div>
       </form>
 
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
         <h3 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Allocated Venues &amp; Campus Logistics ({snapshot.venues.length})
         </h3>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {snapshot.venues.length === 0 ? (
-            <div className="col-span-full rounded-xl border border-dashed border-[#CBD5E1] py-10 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+            <div className="col-span-full rounded-xl border border-dashed border-[#CBD5E1] py-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
               No venue allocations recorded yet.
             </div>
           ) : (
@@ -874,7 +874,7 @@ export function SchoolEventsBudgetTab({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
+          className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4"
         >
           <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <Wallet className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
@@ -1002,7 +1002,7 @@ export function SchoolEventsBudgetTab({
           </div>
         </form>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
           <h3 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Expense Ledger ({snapshot.expenses.length})
           </h3>
@@ -1023,7 +1023,7 @@ export function SchoolEventsBudgetTab({
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No event expenses logged yet.
                     </td>
@@ -1164,7 +1164,7 @@ export function SchoolEventsReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFEAFF] text-[#5B35F5] dark:bg-[#23194B] dark:text-[#A78BFA]">
             <BarChart3 className="h-4.5 w-4.5" />
@@ -1206,7 +1206,7 @@ export function SchoolEventsReportsTab({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <h4 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Category Breakdown ({snapshot.academicYear})
         </h4>
@@ -1225,7 +1225,7 @@ export function SchoolEventsReportsTab({
                 <tr>
                   <td
                     colSpan={4}
-                    className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No category data yet.
                   </td>
@@ -1340,7 +1340,7 @@ export function SchoolEventsSettingsTab({
   return (
     <form onSubmit={handleSave} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <Settings2 className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
             Event Governance &amp; Module Rules
@@ -1370,7 +1370,7 @@ export function SchoolEventsSettingsTab({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
             <h3 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Notifications &amp; Currency
             </h3>
@@ -1419,7 +1419,7 @@ export function SchoolEventsSettingsTab({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5B35F5] to-[#7A38E5] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5B35F5] to-[#7A38E5] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 disabled:opacity-50"
               >
                 <Save className="h-3.5 w-3.5" />
                 Save Event Settings

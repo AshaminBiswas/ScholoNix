@@ -311,7 +311,7 @@ export function TabFees({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {f.feeHeads.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-3 py-6 text-center text-xs text-[#76799C]">
+                    <td colSpan={3} className="px-3 py-4 text-center text-xs text-[#76799C]">
                       No fee heads assigned yet.
                     </td>
                   </tr>
@@ -356,7 +356,7 @@ export function TabFees({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {f.payments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#76799C]">
+                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C]">
                       No payments recorded yet.
                     </td>
                   </tr>

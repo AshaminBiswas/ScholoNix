@@ -349,7 +349,7 @@ export function FeeStructuresPanel({
       </section>
 
       {/* Fee Structure List Table Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -378,7 +378,7 @@ export function FeeStructuresPanel({
                 }}
                 placeholder="Search fee structure by name..."
                 aria-label="Search fee structure by name"
-                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -482,7 +482,7 @@ export function FeeStructuresPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paginatedStructures.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={8} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No fee structures found.
                   </td>
                 </tr>
@@ -656,7 +656,7 @@ export function FeeStructuresPanel({
           aria-labelledby="view-struct-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="view-struct-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -710,7 +710,7 @@ export function FeeStructuresPanel({
           aria-labelledby="fee-struct-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#7A38E5] text-white shadow-xs">
@@ -738,7 +738,7 @@ export function FeeStructuresPanel({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-5 space-y-4">
+            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-4 space-y-4">
               {/* Section 1: Basic Details */}
               <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC]/60 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <h4 className="flex items-center gap-2 text-xs font-extrabold text-[#4C1D95] dark:text-[#C4B5FD]">
@@ -758,7 +758,7 @@ export function FeeStructuresPanel({
                         placeholder="e.g., Class I–V (Regular)"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -773,7 +773,7 @@ export function FeeStructuresPanel({
                         id="modal-struct-year"
                         value={formAcademicYear}
                         onChange={(e) => setFormAcademicYear(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       >
                         {academicYears.map((yr) => (
                           <option key={yr} value={yr}>
@@ -821,7 +821,7 @@ export function FeeStructuresPanel({
                         placeholder="Enter description (e.g., Regular fee structure for Classes I to V)"
                         value={formDescription}
                         onChange={(e) => setFormDescription(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -997,7 +997,7 @@ export function FeeStructuresPanel({
                   <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                   Additional Options
                 </h4>
-                <div className="mt-3 flex flex-wrap items-center gap-5">
+                <div className="mt-3 flex flex-wrap items-center gap-4">
                   {[
                     {
                       label: "Allow Partial Payment",
@@ -1052,7 +1052,7 @@ export function FeeStructuresPanel({
                 <button
                   type="submit"
                   disabled={busy || formLines.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
                 >
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {editingStructure ? "Save Changes" : "Save Fee Structure"}

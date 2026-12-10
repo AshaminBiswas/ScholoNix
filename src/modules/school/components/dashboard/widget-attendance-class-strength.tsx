@@ -54,7 +54,7 @@ export function WidgetAttendanceClassStrength({
           </Link>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 pt-1">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 pt-1">
           {/* Circular Gradient Progress Ring */}
           <div className="relative flex h-[108px] w-[108px] shrink-0 items-center justify-center">
             <svg

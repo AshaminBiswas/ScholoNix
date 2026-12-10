@@ -255,7 +255,7 @@ export function AttendanceSettingsPanel({
   ];
 
   return (
-    <form onSubmit={(e) => onSubmit(e, buildExtendedPolicy())} className="space-y-5">
+    <form onSubmit={(e) => onSubmit(e, buildExtendedPolicy())} className="space-y-4">
       {/* Sub-navigation Strip */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]">
         {sectionPills.map((pill) => {
@@ -281,7 +281,7 @@ export function AttendanceSettingsPanel({
       {/* Row 1: General Settings + Working Days + Attendance Rules */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {/* General Settings */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-3.5 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-3.5 p-4`}>
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
             <Settings className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             General Settings
@@ -350,7 +350,7 @@ export function AttendanceSettingsPanel({
         </section>
 
         {/* Working Days */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-4 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-4 p-4`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <Calendar className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -430,7 +430,7 @@ export function AttendanceSettingsPanel({
         </section>
 
         {/* Attendance Rules */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-3.5 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-3.5 p-4`}>
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
             <SlidersHorizontal className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Attendance Rules
@@ -533,7 +533,7 @@ export function AttendanceSettingsPanel({
       {/* Row 2: Permissions + Parent Visibility + Notifications */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {/* Permissions */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-4`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -584,7 +584,7 @@ export function AttendanceSettingsPanel({
         </section>
 
         {/* Parent Visibility */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-4`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -618,7 +618,7 @@ export function AttendanceSettingsPanel({
         </section>
 
         {/* Notifications */}
-        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} space-y-3 p-4`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <Bell className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -656,7 +656,7 @@ export function AttendanceSettingsPanel({
 
       {/* Row 3: Integration + Audit Log */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <section className={`${STUDENT_CARD_SURFACE} flex flex-wrap items-center justify-between gap-4 p-5 xl:col-span-7`}>
+        <section className={`${STUDENT_CARD_SURFACE} flex flex-wrap items-center justify-between gap-4 p-4 xl:col-span-7`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -697,7 +697,7 @@ export function AttendanceSettingsPanel({
           </button>
         </section>
 
-        <section className={`${STUDENT_CARD_SURFACE} flex flex-wrap items-center justify-between gap-4 p-5 xl:col-span-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} flex flex-wrap items-center justify-between gap-4 p-4 xl:col-span-5`}>
           <div>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -739,7 +739,7 @@ export function AttendanceSettingsPanel({
         <button
           type="submit"
           disabled={savingSettings}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           {savingSettings ? "Saving..." : "Save Changes"}

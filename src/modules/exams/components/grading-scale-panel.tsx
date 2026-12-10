@@ -41,7 +41,7 @@ interface GradingScalePanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const INPUT_CLASS =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
@@ -284,7 +284,7 @@ export function GradingScalePanel({
   const failingOptions = sortedBands.filter((b) => !b.isPassing);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 5 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <div className={CARD_SURFACE}>

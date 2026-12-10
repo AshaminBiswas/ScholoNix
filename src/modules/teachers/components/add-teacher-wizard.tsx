@@ -348,7 +348,7 @@ const FIELD_INPUT =
 const FIELD_INPUT_ERR =
   "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-500/70";
 const SECTION_CARD =
-  "rounded-[22px] border border-[#E2E6F5] bg-white p-5 sm:p-7 shadow-[0_10px_30px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
+  "rounded-[22px] border border-[#E2E6F5] bg-white p-4 sm:p-4 shadow-[0_10px_30px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -1118,9 +1118,9 @@ export function AddTeacherWizard({
             };
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header Banner */}
-        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
           <div className="relative z-10 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <nav
@@ -1169,10 +1169,10 @@ export function AddTeacherWizard({
         {/* Centered Success Celebration & Summary Card */}
         <div
           role="status"
-          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_40px_rgba(15, 23, 42,0.06)] dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#12152E] dark:to-[#18163A]"
+          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 px-4 py-4 sm:px-4 sm:py-4 text-center shadow-[0_14px_40px_rgba(15, 23, 42,0.06)] dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#12152E] dark:to-[#18163A]"
         >
           {/* Confetti Checkmark Badge */}
-          <div className="relative mx-auto mb-5 flex h-24 w-36 items-center justify-center">
+          <div className="relative mx-auto mb-4 flex h-24 w-36 items-center justify-center">
             <svg
               viewBox="0 0 160 100"
               className="absolute inset-0 h-full w-full"
@@ -1204,7 +1204,7 @@ export function AddTeacherWizard({
           </p>
 
           {/* Teacher Summary Card */}
-          <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-5 sm:p-6 text-left shadow-[0_10px_28px_rgba(15, 23, 42,0.06)] dark:border-[#2B3058] dark:bg-[#0F172A]">
+          <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-4 sm:p-4 text-left shadow-[0_10px_28px_rgba(15, 23, 42,0.06)] dark:border-[#2B3058] dark:bg-[#0F172A]">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAEDF8] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3.5">
                 {form.photoPreviewUrl ? (
@@ -1304,11 +1304,11 @@ export function AddTeacherWizard({
           </div>
 
           {/* Action Buttons Row */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleResetWizard}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Another Teacher
@@ -1341,7 +1341,7 @@ export function AddTeacherWizard({
           </div>
 
           {/* Back to Teachers & Staff Directory */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
               href={buildSchoolRoute(schoolSlug, "staff")}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] transition hover:underline dark:text-[#C4B5FD]"
@@ -1356,9 +1356,9 @@ export function AddTeacherWizard({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header Hero Banner matching ScholoNix Academics / Teachers shell */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-5 sm:px-7 sm:py-6 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
         <div
           className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#C7B8FF]/30 blur-3xl dark:bg-[#7A38E5]/20"
           aria-hidden="true"
@@ -1490,7 +1490,7 @@ export function AddTeacherWizard({
         {submitError && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+            className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
           >
             <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{submitError}</span>
@@ -1499,8 +1499,8 @@ export function AddTeacherWizard({
 
         {/* STEP 1: BASIC INFORMATION */}
         {step === 1 && (
-          <div className="space-y-7">
-            <div className="flex items-start gap-3.5 border-b border-[#EAEDF8] pb-5 dark:border-[#1E293B]">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3.5 border-b border-[#EAEDF8] pb-4 dark:border-[#1E293B]">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                 <User className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -1515,7 +1515,7 @@ export function AddTeacherWizard({
             </div>
 
             {/* Personal Details + Profile Photo */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <SectionHeading>Personal Details</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1645,7 +1645,7 @@ export function AddTeacherWizard({
                     e.preventDefault();
                     handlePhotoFile(e.dataTransfer.files?.[0]);
                   }}
-                  className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6DCF0] bg-[#FAF9FE] p-6 text-center transition hover:border-[#7A38E5]/60 dark:border-[#2F3562] dark:bg-[#070C18] dark:hover:border-[#1FA2FF]/70"
+                  className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6DCF0] bg-[#FAF9FE] p-4 text-center transition hover:border-[#7A38E5]/60 dark:border-[#2F3562] dark:bg-[#070C18] dark:hover:border-[#1FA2FF]/70"
                 >
                   <input
                     ref={fileInputRef}
@@ -1717,7 +1717,7 @@ export function AddTeacherWizard({
             </div>
 
             {/* Contact Information */}
-            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+            <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
               <SectionHeading>Contact Information</SectionHeading>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
@@ -1738,7 +1738,7 @@ export function AddTeacherWizard({
                       placeholder="Enter mobile number"
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? "err-phone" : undefined}
-                      className={`${FIELD_INPUT} pl-10 ${errors.phone ? FIELD_INPUT_ERR : ""}`}
+                      className={`${FIELD_INPUT} pl-4 ${errors.phone ? FIELD_INPUT_ERR : ""}`}
                     />
                   </div>
                   {renderError("phone")}
@@ -1762,7 +1762,7 @@ export function AddTeacherWizard({
                       placeholder="Enter email address"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "err-email" : undefined}
-                      className={`${FIELD_INPUT} pl-10 ${errors.email ? FIELD_INPUT_ERR : ""}`}
+                      className={`${FIELD_INPUT} pl-4 ${errors.email ? FIELD_INPUT_ERR : ""}`}
                     />
                   </div>
                   {renderError("email")}
@@ -1783,7 +1783,7 @@ export function AddTeacherWizard({
                       value={form.alternatePhone}
                       onChange={(e) => updateField("alternatePhone", e.target.value)}
                       placeholder="Enter alternate number"
-                      className={`${FIELD_INPUT} pl-10`}
+                      className={`${FIELD_INPUT} pl-4`}
                     />
                   </div>
                 </div>
@@ -1791,7 +1791,7 @@ export function AddTeacherWizard({
             </div>
 
             {/* Address */}
-            <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+            <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
               <SectionHeading>Address</SectionHeading>
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1917,9 +1917,9 @@ export function AddTeacherWizard({
 
         {/* STEP 2: ACADEMIC DETAILS & DOCUMENTS */}
         {step === 2 && (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 items-start">
             {/* Left 8 Columns: Academic Details, Experience, Bank Account, Remarks */}
-            <div className="xl:col-span-8 space-y-6">
+            <div className="xl:col-span-8 space-y-4">
               <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
@@ -1956,7 +1956,7 @@ export function AddTeacherWizard({
                         placeholder="EMP-0001"
                         aria-invalid={Boolean(errors.employeeCode)}
                         aria-describedby={errors.employeeCode ? "err-employeeCode" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.employeeCode ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.employeeCode ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("employeeCode")}
@@ -1979,7 +1979,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("joiningDate", e.target.value)}
                         aria-invalid={Boolean(errors.joiningDate)}
                         aria-describedby={errors.joiningDate ? "err-joiningDate" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.joiningDate ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.joiningDate ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("joiningDate")}
@@ -2074,7 +2074,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Highest Qualification Details */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+              <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                 <SectionHeading>Highest Qualification Details</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -2141,7 +2141,7 @@ export function AddTeacherWizard({
                         placeholder="e.g. Jadavpur University"
                         aria-invalid={Boolean(errors.institution)}
                         aria-describedby={errors.institution ? "err-institution" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.institution ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.institution ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("institution")}
@@ -2168,7 +2168,7 @@ export function AddTeacherWizard({
                           placeholder="2018"
                           aria-invalid={Boolean(errors.yearOfPassing)}
                           aria-describedby={errors.yearOfPassing ? "err-yearOfPassing" : undefined}
-                          className={`${FIELD_INPUT} pl-9 ${errors.yearOfPassing ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-4 ${errors.yearOfPassing ? FIELD_INPUT_ERR : ""}`}
                         />
                       </div>
                       {renderError("yearOfPassing")}
@@ -2189,7 +2189,7 @@ export function AddTeacherWizard({
                           value={form.percentageOrCgpa}
                           onChange={(e) => updateField("percentageOrCgpa", e.target.value)}
                           placeholder="78.50"
-                          className={`${FIELD_INPUT} pl-9`}
+                          className={`${FIELD_INPUT} pl-4`}
                         />
                       </div>
                     </div>
@@ -2198,7 +2198,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Experience Details */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+              <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                 <SectionHeading>Experience Details</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
@@ -2250,7 +2250,7 @@ export function AddTeacherWizard({
                         value={form.previousOrganization}
                         onChange={(e) => updateField("previousOrganization", e.target.value)}
                         placeholder="Enter organization name"
-                        className={`${FIELD_INPUT} pl-10`}
+                        className={`${FIELD_INPUT} pl-4`}
                       />
                     </div>
                   </div>
@@ -2258,7 +2258,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Bank Account Details */}
-              <div className="rounded-2xl border border-[#EAE4FF] bg-[#FBF9FF] p-4 sm:p-5 space-y-4 dark:border-[#342B68] dark:bg-[#171538]">
+              <div className="rounded-2xl border border-[#EAE4FF] bg-[#FBF9FF] p-4 sm:p-4 space-y-4 dark:border-[#342B68] dark:bg-[#171538]">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#29205A] dark:text-[#C4B5FD]">
                     <Landmark className="h-4.5 w-4.5" aria-hidden="true" />
@@ -2294,7 +2294,7 @@ export function AddTeacherWizard({
                         aria-describedby={
                           errors.bankAccountHolder ? "err-bankAccountHolder" : undefined
                         }
-                        className={`${FIELD_INPUT} pl-10 ${errors.bankAccountHolder ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.bankAccountHolder ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("bankAccountHolder")}
@@ -2316,7 +2316,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("bankName", e.target.value)}
                         aria-invalid={Boolean(errors.bankName)}
                         aria-describedby={errors.bankName ? "err-bankName" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.bankName ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.bankName ? FIELD_INPUT_ERR : ""}`}
                       >
                         {BANK_NAMES.map((b) => (
                           <option key={b} value={b}>
@@ -2351,7 +2351,7 @@ export function AddTeacherWizard({
                         aria-describedby={
                           errors.bankAccountNumber ? "err-bankAccountNumber" : undefined
                         }
-                        className={`${FIELD_INPUT} pl-10 ${errors.bankAccountNumber ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.bankAccountNumber ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("bankAccountNumber")}
@@ -2398,7 +2398,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Additional Information */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+              <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                 <SectionHeading>Additional Information</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                   <div className="sm:col-span-3">
@@ -2449,7 +2449,7 @@ export function AddTeacherWizard({
 
             {/* Right 4 Columns: Documents Upload & Guidelines */}
             <aside className="xl:col-span-4 space-y-4">
-              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-4 dark:border-[#2B3058] dark:bg-[#070C18]">
+              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-4 space-y-4 dark:border-[#2B3058] dark:bg-[#070C18]">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <FileText className="h-5 w-5" aria-hidden="true" />
@@ -2585,7 +2585,7 @@ export function AddTeacherWizard({
 
         {/* STEP 3: ASSIGNMENT */}
         {step === 3 && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Step 3 Full-Width Lavender Banner Header */}
             <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
@@ -2607,9 +2607,9 @@ export function AddTeacherWizard({
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 items-start">
               {/* Left 8 Columns */}
-              <div className="xl:col-span-8 space-y-6">
+              <div className="xl:col-span-8 space-y-4">
                 {/* Teaching Assignment */}
                 <div>
                   <SectionHeading>Teaching Assignment</SectionHeading>
@@ -2630,7 +2630,7 @@ export function AddTeacherWizard({
                           onChange={(e) => updateField("teacherRole", e.target.value)}
                           aria-invalid={Boolean(errors.teacherRole)}
                           aria-describedby={errors.teacherRole ? "err-teacherRole" : undefined}
-                          className={`${FIELD_INPUT} pl-10 ${errors.teacherRole ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-4 ${errors.teacherRole ? FIELD_INPUT_ERR : ""}`}
                         >
                           {TEACHER_ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -2693,7 +2693,7 @@ export function AddTeacherWizard({
                           aria-describedby={
                             errors.homeroomClassSection ? "err-homeroomClassSection" : undefined
                           }
-                          className={`${FIELD_INPUT} pl-10 disabled:cursor-not-allowed disabled:opacity-55 ${
+                          className={`${FIELD_INPUT} pl-4 disabled:cursor-not-allowed disabled:opacity-55 ${
                             errors.homeroomClassSection ? FIELD_INPUT_ERR : ""
                           }`}
                         >
@@ -2913,7 +2913,7 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Additional Assignment */}
-                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+                <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                   <SectionHeading>Additional Assignment</SectionHeading>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -2931,7 +2931,7 @@ export function AddTeacherWizard({
                           onChange={(e) =>
                             updateField("academicCoordinatorRole", e.target.value)
                           }
-                          className={`${FIELD_INPUT} pl-10`}
+                          className={`${FIELD_INPUT} pl-4`}
                         >
                           <option value="">Select coordinator role</option>
                           {COORDINATOR_ROLES.map((role) => (
@@ -2956,7 +2956,7 @@ export function AddTeacherWizard({
                           id="teacher-hod-dept"
                           value={form.hodDepartment}
                           onChange={(e) => updateField("hodDepartment", e.target.value)}
-                          className={`${FIELD_INPUT} pl-10`}
+                          className={`${FIELD_INPUT} pl-4`}
                         >
                           <option value="">Select department</option>
                           {departmentChoices.map((dept) => (
@@ -2971,7 +2971,7 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Teaching Workload */}
-                <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+                <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                   <SectionHeading>Teaching Workload</SectionHeading>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -2995,7 +2995,7 @@ export function AddTeacherWizard({
                           aria-describedby={
                             errors.weeklyLoadPeriods ? "err-weeklyLoadPeriods" : undefined
                           }
-                          className={`${FIELD_INPUT} pl-10 ${errors.weeklyLoadPeriods ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-4 ${errors.weeklyLoadPeriods ? FIELD_INPUT_ERR : ""}`}
                         />
                       </div>
                       {renderError("weeklyLoadPeriods")}
@@ -3014,7 +3014,7 @@ export function AddTeacherWizard({
                           id="teacher-timetable-group"
                           value={form.timetableGroup}
                           onChange={(e) => updateField("timetableGroup", e.target.value)}
-                          className={`${FIELD_INPUT} pl-10`}
+                          className={`${FIELD_INPUT} pl-4`}
                         >
                           <option value="">Select timetable group</option>
                           {TIMETABLE_GROUPS.map((grp) => (
@@ -3051,7 +3051,7 @@ export function AddTeacherWizard({
 
               {/* Right 4 Columns: Assignment Summary & Guidelines */}
               <aside className="xl:col-span-4 space-y-4">
-                <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
+                <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-4 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                   <div className="flex items-center gap-2.5">
                     <BarChart3 className="h-4.5 w-4.5 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                     <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -3128,7 +3128,7 @@ export function AddTeacherWizard({
                 </div>
 
                 {/* Guidelines */}
-                <div className="rounded-2xl border border-[#D8DDF4] bg-[#FAF9FE] p-4 sm:p-5 space-y-2.5 dark:border-[#2B3058] dark:bg-[#070C18]">
+                <div className="rounded-2xl border border-[#D8DDF4] bg-[#FAF9FE] p-4 sm:p-4 space-y-2.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                   <div className="flex items-center gap-2">
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                       <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3154,9 +3154,9 @@ export function AddTeacherWizard({
 
         {/* STEP 4: ACCESS & REVIEW */}
         {step === 4 && (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 items-start">
             {/* Left 7 Columns: Access & System Setup */}
-            <div className="xl:col-span-7 space-y-6">
+            <div className="xl:col-span-7 space-y-4">
               <div className="flex items-start gap-3.5 rounded-2xl border border-[#EAE4FF] bg-[#F6F2FF] p-4 dark:border-[#4C2C96] dark:bg-[#1E1943]">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#7A38E5] shadow-xs dark:bg-[#2A225C] dark:text-[#C4B5FD]">
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
@@ -3231,7 +3231,7 @@ export function AddTeacherWizard({
                             placeholder="teacher@school.com"
                             aria-invalid={Boolean(errors.loginEmail)}
                             aria-describedby={errors.loginEmail ? "err-loginEmail" : undefined}
-                            className={`${FIELD_INPUT} pl-10 ${errors.loginEmail ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-4 ${errors.loginEmail ? FIELD_INPUT_ERR : ""}`}
                           />
                         </div>
                         {renderError("loginEmail")}
@@ -3255,7 +3255,7 @@ export function AddTeacherWizard({
                             placeholder="e.g. ashamin.biswas"
                             aria-invalid={Boolean(errors.username)}
                             aria-describedby={errors.username ? "err-username" : undefined}
-                            className={`${FIELD_INPUT} pl-10 ${errors.username ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-4 ${errors.username ? FIELD_INPUT_ERR : ""}`}
                           />
                         </div>
                         {renderError("username")}
@@ -3279,7 +3279,7 @@ export function AddTeacherWizard({
                             placeholder="Create a strong password"
                             aria-invalid={Boolean(errors.password)}
                             aria-describedby={errors.password ? "err-password" : undefined}
-                            className={`${FIELD_INPUT} pl-10 pr-10 ${errors.password ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-4 pr-4 ${errors.password ? FIELD_INPUT_ERR : ""}`}
                           />
                           <button
                             type="button"
@@ -3317,7 +3317,7 @@ export function AddTeacherWizard({
                             aria-describedby={
                               errors.confirmPassword ? "err-confirmPassword" : undefined
                             }
-                            className={`${FIELD_INPUT} pl-10 pr-10 ${
+                            className={`${FIELD_INPUT} pl-4 pr-4 ${
                               errors.confirmPassword ? FIELD_INPUT_ERR : ""
                             }`}
                           />
@@ -3351,7 +3351,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Role & Permissions */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+              <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                 <SectionHeading>Role &amp; Permissions</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -3370,7 +3370,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("systemRole", e.target.value)}
                         aria-invalid={Boolean(errors.systemRole)}
                         aria-describedby={errors.systemRole ? "err-systemRole" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.systemRole ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.systemRole ? FIELD_INPUT_ERR : ""}`}
                       >
                         {SYSTEM_ROLES.map((role) => (
                           <option key={role} value={role}>
@@ -3398,7 +3398,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("accessScope", e.target.value)}
                         aria-invalid={Boolean(errors.accessScope)}
                         aria-describedby={errors.accessScope ? "err-accessScope" : undefined}
-                        className={`${FIELD_INPUT} pl-10 ${errors.accessScope ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-4 ${errors.accessScope ? FIELD_INPUT_ERR : ""}`}
                       >
                         {ACCESS_SCOPES.map((scope) => (
                           <option key={scope} value={scope}>
@@ -3446,7 +3446,7 @@ export function AddTeacherWizard({
               </div>
 
               {/* Account Status */}
-              <div className="border-t border-[#EAEDF8] pt-6 dark:border-[#1E293B]">
+              <div className="border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
                 <SectionHeading>Account Status</SectionHeading>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
@@ -3473,7 +3473,7 @@ export function AddTeacherWizard({
                             e.target.value as TeacherAccountStatusChoice,
                           )
                         }
-                        className={`${FIELD_INPUT} pl-8 font-bold`}
+                        className={`${FIELD_INPUT} pl-4 font-bold`}
                       >
                         {ACCOUNT_STATUS_OPTIONS.map((st) => (
                           <option key={st} value={st}>
@@ -3498,7 +3498,7 @@ export function AddTeacherWizard({
                         type="date"
                         value={form.accountExpiry}
                         onChange={(e) => updateField("accountExpiry", e.target.value)}
-                        className={`${FIELD_INPUT} pl-10`}
+                        className={`${FIELD_INPUT} pl-4`}
                       />
                     </div>
                   </div>
@@ -3508,7 +3508,7 @@ export function AddTeacherWizard({
 
             {/* Right 5 Columns: Review Details + Confirmation */}
             <aside className="xl:col-span-5 space-y-4">
-              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-5 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
+              <div className="rounded-2xl border border-[#E2E6F5] bg-[#FAF9FE] p-4 sm:p-4 space-y-3.5 dark:border-[#2B3058] dark:bg-[#070C18]">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDE6FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
@@ -3731,7 +3731,7 @@ export function AddTeacherWizard({
         )}
 
         {/* Footer Action Bar */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAEDF8] pt-5 dark:border-[#1E293B]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAEDF8] pt-4 dark:border-[#1E293B]">
           <div>
             {step > 1 && (
               <button
@@ -3748,7 +3748,7 @@ export function AddTeacherWizard({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={buildSchoolRoute(schoolSlug, "staff")}
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCE1F2] bg-white px-5 py-2.5 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCE1F2] bg-white px-4 py-2.5 text-xs font-bold text-[#35395E] shadow-xs transition hover:bg-[#FAF9FE] dark:border-[#2B3058] dark:bg-[#070C18] dark:text-[#CBEBFA] dark:hover:bg-[#162036]"
             >
               Cancel
             </Link>
@@ -3756,7 +3756,7 @@ export function AddTeacherWizard({
             {step < 4 ? (
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 Save &amp; Continue
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3765,7 +3765,7 @@ export function AddTeacherWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 {submitting ? (
                   <>

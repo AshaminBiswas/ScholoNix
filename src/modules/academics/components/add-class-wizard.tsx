@@ -563,7 +563,7 @@ export function AddClassWizard({
         <div
           role="status"
           aria-live="polite"
-          className={`${CARD_SURFACE} flex flex-col items-center justify-center px-6 py-12 sm:px-10 sm:py-16 text-center space-y-6`}
+          className={`${CARD_SURFACE} flex flex-col items-center justify-center px-4 py-4 sm:px-4 sm:py-4 text-center space-y-4`}
         >
           {/* Celebration SVG: Green Check + Graduation Cap + Books + Confetti */}
           <div className="relative flex items-center justify-center" aria-hidden="true">
@@ -687,7 +687,7 @@ export function AddClassWizard({
             <button
               type="button"
               onClick={handleResetForNewClass}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add Another Class</span>
@@ -747,8 +747,8 @@ export function AddClassWizard({
       ) : (
         <div className={`${CARD_SURFACE} overflow-hidden grid grid-cols-1 lg:grid-cols-12`}>
         {/* Left Sidebar: 4-Step Vertical Stepper + Illustration */}
-        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-[#E2E8F0] bg-gradient-to-b from-[#F6F2FF] via-[#F7F9FC] to-[#EFFAFF]/70 p-5 sm:p-6 dark:border-[#1E293B] dark:from-[#161B33] dark:via-[#0F172A] dark:to-[#0A2236]/60">
-          <ol aria-label="Add Class progress" className="relative space-y-5">
+        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-[#E2E8F0] bg-gradient-to-b from-[#F6F2FF] via-[#F7F9FC] to-[#EFFAFF]/70 p-4 sm:p-4 dark:border-[#1E293B] dark:from-[#161B33] dark:via-[#0F172A] dark:to-[#0A2236]/60">
+          <ol aria-label="Add Class progress" className="relative space-y-4">
             {WIZARD_STEPS.map((item, idx) => {
               const isCurrent = step === item.step;
               const isComplete = step > item.step;
@@ -838,8 +838,8 @@ export function AddClassWizard({
         </aside>
 
         {/* Right Form Canvas */}
-        <div className="lg:col-span-8 xl:col-span-9 flex flex-col justify-between p-5 sm:p-7 space-y-6">
-          <div className="space-y-5">
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col justify-between p-4 sm:p-4 space-y-4">
+          <div className="space-y-4">
             {errorMsg && (
               <div
                 role="alert"
@@ -880,7 +880,7 @@ export function AddClassWizard({
                         id="wizard-academic-year"
                         value={academicYear}
                         onChange={(e) => setAcademicYear(e.target.value)}
-                        className={`${INPUT_BASE} pl-9`}
+                        className={`${INPUT_BASE} pl-4`}
                       >
                         {sessionOptions.map((yr) => (
                           <option key={yr} value={yr}>
@@ -910,7 +910,7 @@ export function AddClassWizard({
                           setSelectedClassPreset(e.target.value);
                           setErrorMsg(null);
                         }}
-                        className={`${INPUT_BASE} pl-9`}
+                        className={`${INPUT_BASE} pl-4`}
                       >
                         <option value="">e.g., Class VI</option>
                         {STANDARD_CLASS_NAMES.map((clsName) => (
@@ -955,7 +955,7 @@ export function AddClassWizard({
                         placeholder="e.g., CL06"
                         value={classCode}
                         onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                        className={`${INPUT_BASE} pl-9`}
+                        className={`${INPUT_BASE} pl-4`}
                       />
                     </div>
                   </div>
@@ -979,7 +979,7 @@ export function AddClassWizard({
                           setMedium(e.target.value);
                           setErrorMsg(null);
                         }}
-                        className={`${INPUT_BASE} pl-9`}
+                        className={`${INPUT_BASE} pl-4`}
                       >
                         <option value="">Select Medium</option>
                         {MEDIUM_OPTIONS.map((m) => (
@@ -1069,7 +1069,7 @@ export function AddClassWizard({
                         max={200}
                         value={defaultCapacity}
                         onChange={(e) => applyDefaultCapacityToSections(Number(e.target.value))}
-                        className={`${INPUT_BASE} pl-9`}
+                        className={`${INPUT_BASE} pl-4`}
                       />
                     </div>
                   </div>
@@ -1126,7 +1126,7 @@ export function AddClassWizard({
                       placeholder="Add any additional details about this class..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className={`${INPUT_BASE} pl-9 pr-14 resize-none`}
+                      className={`${INPUT_BASE} pl-4 pr-4 resize-none`}
                     />
                     <span className="pointer-events-none absolute bottom-2 right-3 text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       {description.length} / 250
@@ -1505,7 +1505,7 @@ export function AddClassWizard({
                                         ),
                                       );
                                     }}
-                                    className={`${INPUT_BASE} py-2 pl-8`}
+                                    className={`${INPUT_BASE} py-2 pl-4`}
                                   >
                                     <option value="">No Room</option>
                                     {combinedRooms.map((rm) => (
@@ -1576,7 +1576,7 @@ export function AddClassWizard({
                                         ),
                                       );
                                     }}
-                                    className={`${INPUT_BASE} py-2 pl-8`}
+                                    className={`${INPUT_BASE} py-2 pl-4`}
                                   >
                                     <option value="">Select Teacher</option>
                                     {combinedTeachers.map((teacher) => (
@@ -1762,7 +1762,7 @@ export function AddClassWizard({
                               }
                               setMainClassTeacher(e.target.value);
                             }}
-                            className={`${INPUT_BASE} py-2 pl-8`}
+                            className={`${INPUT_BASE} py-2 pl-4`}
                           >
                             <option value="">Select Main Teacher (Optional)</option>
                             {combinedTeachers.map((teacher) => (
@@ -1949,7 +1949,7 @@ export function AddClassWizard({
                                           ),
                                         );
                                       }}
-                                      className={`${INPUT_BASE} py-2 pl-8`}
+                                      className={`${INPUT_BASE} py-2 pl-4`}
                                     >
                                       <option value="">Select Teacher (Optional)</option>
                                       {combinedTeachers.map((teacher) => (
@@ -2322,7 +2322,7 @@ export function AddClassWizard({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 cursor-pointer"
                 >
                   <span>Next</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2332,7 +2332,7 @@ export function AddClassWizard({
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60 cursor-pointer"
                 >
                   {submitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

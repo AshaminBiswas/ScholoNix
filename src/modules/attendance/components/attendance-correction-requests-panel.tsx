@@ -256,7 +256,7 @@ export function AttendanceCorrectionRequestsPanel({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 5-Card KPI Strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
         <div className={`${STUDENT_CARD_SURFACE} flex items-center gap-3 p-4`}>
@@ -329,7 +329,7 @@ export function AttendanceCorrectionRequestsPanel({
               setPage(1);
             }}
             placeholder="Search by student name, reason, or request ID..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-4 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
         </div>
 
@@ -404,7 +404,7 @@ export function AttendanceCorrectionRequestsPanel({
 
       {/* Collapsible New Correction Request Form */}
       {canSubmitRequest && showNewForm && (
-        <div className={`${STUDENT_CARD_SURFACE} space-y-3 p-5`}>
+        <div className={`${STUDENT_CARD_SURFACE} space-y-3 p-4`}>
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -510,15 +510,15 @@ export function AttendanceCorrectionRequestsPanel({
       )}
 
       {/* Main 2-Column Master-Detail Layout */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left: Correction Requests Table */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-8`}>
           {loading ? (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               Loading correction requests...
             </p>
           ) : pagedRequests.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               No correction requests match the selected filters.
             </div>
           ) : (
@@ -688,9 +688,9 @@ export function AttendanceCorrectionRequestsPanel({
         </section>
 
         {/* Right: Request Details Drawer Card */}
-        <aside className={`${STUDENT_CARD_SURFACE} flex flex-col justify-between p-5 xl:col-span-4`}>
+        <aside className={`${STUDENT_CARD_SURFACE} flex flex-col justify-between p-4 xl:col-span-4`}>
           {!selectedRequest ? (
-            <div className="py-12 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
+            <div className="py-4 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
               Select a correction request to inspect full details and review history.
             </div>
           ) : (
@@ -834,7 +834,7 @@ export function AttendanceCorrectionRequestsPanel({
 
       {/* Applied Correction Audit Trail */}
       {auditTrail.length > 0 && (
-        <div className={`${STUDENT_CARD_SURFACE} space-y-2 p-5`}>
+        <div className={`${STUDENT_CARD_SURFACE} space-y-2 p-4`}>
           <h3 className="text-xs font-black uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
             Applied Correction Audit Trail ({auditTrail.length})
           </h3>

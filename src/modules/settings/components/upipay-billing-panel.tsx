@@ -180,7 +180,7 @@ export function UpiPayBillingPanel() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white p-10 dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
         <Loader2 className="h-5 w-5 animate-spin text-[#7A38E5]" />
       </div>
     );
@@ -189,7 +189,7 @@ export function UpiPayBillingPanel() {
   return (
     <div className="space-y-4">
       {/* Header Summary */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -240,7 +240,7 @@ export function UpiPayBillingPanel() {
       </section>
 
       {/* Plan Selection */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95 space-y-4">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
             Select Subscription Plan (Includes ₹1 Test Plan)
@@ -332,8 +332,8 @@ export function UpiPayBillingPanel() {
 
       {/* Active UPIPay QR & Deep Link Checkout */}
       {checkout && (
-        <section className="rounded-2xl border border-[#7A38E5]/40 bg-[#F9FAFE] p-5 shadow-xs dark:border-[#38BDF8]/40 dark:bg-[#0B1222]">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
+        <section className="rounded-2xl border border-[#7A38E5]/40 bg-[#F9FAFE] p-4 shadow-xs dark:border-[#38BDF8]/40 dark:bg-[#0B1222]">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_1fr]">
             <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -417,7 +417,7 @@ export function UpiPayBillingPanel() {
       )}
 
       {/* Recent Invoices */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
           Recent Subscription Invoices ({overview?.invoices?.length ?? 0})
         </h3>

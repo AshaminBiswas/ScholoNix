@@ -299,7 +299,7 @@ export function EnquiriesDonutChart({
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center py-8 text-xs font-medium text-[#64748B] dark:text-[#8A94B8]">
+      <div className="flex items-center justify-center py-4 text-xs font-medium text-[#64748B] dark:text-[#8A94B8]">
         {emptyLabel}
       </div>
     );
@@ -307,7 +307,7 @@ export function EnquiriesDonutChart({
 
   let cumulativeOffset = 0;
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-5">
+    <div className="flex flex-col sm:flex-row items-center gap-4">
       <div className="relative h-36 w-36 shrink-0">
         <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
           <circle

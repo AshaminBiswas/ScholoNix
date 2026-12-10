@@ -152,7 +152,7 @@ export function EnquiriesSourcesTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
+      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-4 text-white shadow-sm">
         <h3 className="text-base font-extrabold">Enquiry Sources</h3>
         <p className="text-xs text-violet-100 mt-0.5">
           Manage enquiry sources, track source-wise performance, and measure conversion.
@@ -203,7 +203,7 @@ export function EnquiriesSourcesTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Enquiries by Source
           </h3>
@@ -214,7 +214,7 @@ export function EnquiriesSourcesTab({
           />
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Source-wise Conversion Rate
           </h3>
@@ -223,7 +223,7 @@ export function EnquiriesSourcesTab({
               No conversion data yet
             </div>
           ) : (
-            <div className="flex items-end gap-3 h-40 pt-5 px-2">
+            <div className="flex items-end gap-3 h-40 pt-4 px-2">
               {sourceMetrics.slice(0, 6).map((s) => (
                 <div key={s.id} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
                   <span className="text-[10px] font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
@@ -248,7 +248,7 @@ export function EnquiriesSourcesTab({
       </div>
 
       {/* Source List Table */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Source List ({filteredSources.length})
@@ -423,7 +423,7 @@ export function EnquiriesSourcesTab({
 
       {/* Bottom 2-Col Row: Add New Source + Source Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             + Add New Source
           </h3>
@@ -529,7 +529,7 @@ export function EnquiriesSourcesTab({
               <button
                 type="submit"
                 disabled={!canWrite || submitting}
-                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
               >
                 {submitting ? "Saving..." : "Save Source"}
               </button>
@@ -537,7 +537,7 @@ export function EnquiriesSourcesTab({
           </form>
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Source Insights
           </h3>

@@ -272,7 +272,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           onClick={(e) => {
             if (e.target === e.currentTarget) setSearchOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-xs p-4 pt-20 dark:bg-black/65"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-xs p-4 pt-4 dark:bg-black/65"
         >
           <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] border border-[#E2E8F0]/95 dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
             <form

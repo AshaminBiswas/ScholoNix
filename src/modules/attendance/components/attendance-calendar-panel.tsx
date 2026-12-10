@@ -178,9 +178,9 @@ export function AttendanceCalendarPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Free Google Calendar Sync Banner */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -226,8 +226,8 @@ export function AttendanceCalendarPanel({
       </div>
 
       {/* Interactive Month Calendar + Event Creator */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-8`}>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               <CalendarIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />

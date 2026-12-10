@@ -59,8 +59,8 @@ export function SchoolHelpArticleView({
       </nav>
 
       {/* Main Article Card */}
-      <article className="relative overflow-hidden rounded-[22px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-5 sm:p-8 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] space-y-6 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
-        <div className="border-b border-[#F0F2FA] pb-5 dark:border-[#1E293B]">
+      <article className="relative overflow-hidden rounded-[22px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+        <div className="border-b border-[#F0F2FA] pb-4 dark:border-[#1E293B]">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold mb-3">
             <span className="rounded-full bg-[#F6F2FF] px-3 py-1 text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               {article.category}
@@ -153,7 +153,7 @@ export function SchoolHelpArticleView({
         )}
 
         {/* Prev / Next Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5 dark:border-[#1E293B]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
           {prevArticle ? (
             <Link
               href={buildSchoolRoute(school.slug, `help/${prevArticle.slug}`)}

@@ -736,7 +736,7 @@ export function AcademicTimetablePanel({
                 </button>
               </div>
               {conflicts.length > 0 && (
-                <ul className="list-disc pl-5 space-y-0.5 text-[11px] font-semibold">
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px] font-semibold">
                   {conflicts.map((item) => (
                     <li key={item.id}>{item.summary}</li>
                   ))}
@@ -762,7 +762,7 @@ export function AcademicTimetablePanel({
           )}
 
           {/* Row 3: Timetable List Table */}
-          <section className={`${TT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+          <section className={`${TT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
@@ -804,7 +804,7 @@ export function AcademicTimetablePanel({
                     setPage(1);
                   }}
                   placeholder="Search by timetable name..."
-                  className={`${TT_INPUT_CLS} pl-8`}
+                  className={`${TT_INPUT_CLS} pl-4`}
                 />
               </div>
 
@@ -996,7 +996,7 @@ export function AcademicTimetablePanel({
                     <tr>
                       <td
                         colSpan={10}
-                        className="p-8 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]"
+                        className="p-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No timetables match the selected filters.
                       </td>

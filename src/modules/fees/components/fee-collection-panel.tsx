@@ -291,7 +291,7 @@ export function FeeCollectionPanel({
       {/* 2-Column Collection Workspace */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Left: Collect Fees Form */}
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -462,7 +462,7 @@ export function FeeCollectionPanel({
                 <button
                   type="submit"
                   disabled={busy || !activeStudent || effectivePayingPaise < 100}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
                 >
                   <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                   Collect Payment &amp; Generate Receipt
@@ -473,7 +473,7 @@ export function FeeCollectionPanel({
         </section>
 
         {/* Right: Student Profile & Fee Details */}
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           {activeStudent ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
@@ -585,7 +585,7 @@ export function FeeCollectionPanel({
               </div>
             </div>
           ) : (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               Select a student to view fee details.
             </p>
           )}
@@ -593,7 +593,7 @@ export function FeeCollectionPanel({
       </div>
 
       {/* Bottom: Fee Collection History */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <History className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
@@ -612,7 +612,7 @@ export function FeeCollectionPanel({
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Search by student name, receipt no. or transaction ID..."
                 aria-label="Search fee collection history"
-                className="w-64 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-64 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -695,7 +695,7 @@ export function FeeCollectionPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {filteredHistory.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={10} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No fee collections recorded yet.
                   </td>
                 </tr>
@@ -803,7 +803,7 @@ export function FeeCollectionPanel({
           aria-labelledby="view-receipt-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="view-receipt-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -863,7 +863,7 @@ export function FeeCollectionPanel({
           aria-labelledby="reverse-pay-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <h3 id="reverse-pay-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Reverse Receipt {reversingPayment.receiptNumber}
             </h3>

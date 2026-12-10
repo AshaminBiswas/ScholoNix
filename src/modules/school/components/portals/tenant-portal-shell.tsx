@@ -72,7 +72,7 @@ export function TenantPortalShell({
       <AtmosphericBackground />
 
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/85 backdrop-blur-md dark:border-[#252A4D] dark:bg-[#10122A]/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link href={buildPortalPath(school.slug, activePortal) as Route} className="shrink-0">
               <BrandLogo imgClassName="h-7 w-auto" asLink={false} />
@@ -154,8 +154,8 @@ export function TenantPortalShell({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white/90 px-4 py-3 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/90">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-4 sm:px-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white/90 px-4 py-3 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/90">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Building2 className="h-4.5 w-4.5" />

@@ -459,7 +459,7 @@ export function TeacherAllocationDetailPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {allocations.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-[#94A3B8]">
+                    <td colSpan={8} className="py-4 text-center text-[#94A3B8]">
                       No classes assigned yet.
                     </td>
                   </tr>

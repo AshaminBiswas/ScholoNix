@@ -488,7 +488,7 @@ export function TermsSessionsTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* LEFT COLUMN: Session Details */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3.5`}
           aria-label="Session Details"
         >
           <div className="flex items-center justify-between gap-2">
@@ -631,7 +631,7 @@ export function TermsSessionsTab({
                       e.target.value as "UPCOMING" | "ACTIVE" | "ARCHIVED",
                     )
                   }
-                  className={`${CALENDAR_INPUT_CLS} pl-7`}
+                  className={`${CALENDAR_INPUT_CLS} pl-4`}
                 >
                   <option value="ACTIVE">Active</option>
                   <option value="UPCOMING">Upcoming</option>
@@ -656,7 +656,7 @@ export function TermsSessionsTab({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g., Main academic session for 2025 – 2026."
-                  className={`${CALENDAR_INPUT_CLS} resize-none pb-6`}
+                  className={`${CALENDAR_INPUT_CLS} resize-none pb-4`}
                 />
                 <span className="pointer-events-none absolute right-2.5 bottom-2 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {description.length} / 250
@@ -670,7 +670,7 @@ export function TermsSessionsTab({
         <div className="xl:col-span-8 space-y-4">
           {/* Terms / Semesters Table Card */}
           <section
-            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}
+            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}
             aria-label="Terms and Semesters"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -830,7 +830,7 @@ export function TermsSessionsTab({
                     <tr>
                       <td
                         colSpan={8}
-                        className="px-3 py-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-3 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No terms configured for {snapshot.activeAcademicYear}. Click &ldquo;Add Term&rdquo; to create Term 1 and Term 2.
                       </td>
@@ -845,7 +845,7 @@ export function TermsSessionsTab({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             {/* Term Configuration Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-4 space-y-3`}
               aria-label="Term Configuration"
             >
               <div className="flex items-center gap-2">
@@ -934,7 +934,7 @@ export function TermsSessionsTab({
 
             {/* Session Workflow Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-5 flex flex-col justify-between space-y-4`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-4 flex flex-col justify-between space-y-4`}
               aria-label="Session Workflow"
             >
               <div className="flex items-center gap-2">

@@ -505,7 +505,7 @@ export function SisUnifiedStudentView({
               }}
               placeholder="Search by name, admission no., roll no. or mobile..."
               aria-label="Search students or applicants"
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-8 pr-7 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-4 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
             />
             {searchTerm && (
               <button
@@ -664,7 +664,7 @@ export function SisUnifiedStudentView({
       {/* Row 3: Fast Interactive Roster Table + Pagination */}
       <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         {pageRows.length === 0 ? (
-          <div className="p-8 text-center space-y-2.5">
+          <div className="p-4 text-center space-y-2.5">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>

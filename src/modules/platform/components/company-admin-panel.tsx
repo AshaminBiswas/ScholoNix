@@ -476,7 +476,7 @@ export function CompanyAdminPanel({
               </button>
 
               {item.tab === "employees" && activeTab === "employees" && !collapsed && (
-                <div className="ml-5 mt-1 space-y-0.5 border-l border-[#E4D8FD] pl-2.5 dark:border-[#322960]">
+                <div className="ml-4 mt-1 space-y-0.5 border-l border-[#E4D8FD] pl-2.5 dark:border-[#322960]">
                   <button
                     type="button"
                     onClick={() => setEmployeesSubView("all")}
@@ -575,7 +575,7 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && clientsMenuOpen && (
-              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
+              <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                 <button
                   type="button"
                   title="Schools"
@@ -728,7 +728,7 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && billingMenuOpen && (
-              <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
+              <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                 {(
                   [
                     { id: "plans", label: "Subscription Plans" },
@@ -820,7 +820,7 @@ export function CompanyAdminPanel({
               )}
             </button>
             {!collapsed && securityMenuOpen && (
-                <div className="mt-1 ml-5 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
+                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
                   <button
                     type="button"
                     onClick={() => navigateTab("admins")}
@@ -925,7 +925,7 @@ export function CompanyAdminPanel({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Frosted Top Utility Bar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#E2E8F0]/85 surface-glass-chrome px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#334155]/85">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#E2E8F0]/85 surface-glass-chrome px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#334155]/85">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <button
               type="button"
@@ -1101,7 +1101,7 @@ export function CompanyAdminPanel({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        <main className="flex-1 p-4 sm:p-4 max-w-[1440px] w-full mx-auto space-y-4">
           {toast && (
             <div
               role={toast.type === "error" ? "alert" : "status"}
@@ -1321,7 +1321,7 @@ export function CompanyAdminPanel({
           role="dialog"
           aria-modal="true"
           aria-label="Quick search registered schools"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-4 p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] space-y-3">
             <div className="flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
@@ -1344,7 +1344,7 @@ export function CompanyAdminPanel({
             </div>
             <div className="max-h-72 overflow-y-auto space-y-1">
               {quickResults.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   No matching schools
                 </p>
               ) : (

@@ -769,12 +769,12 @@ export function ForSchoolsPage() {
           1. HEADER / NAVBAR (For Schools active pill)
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -816,7 +816,7 @@ export function ForSchoolsPage() {
 
         {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -858,9 +858,9 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           2. HERO SECTION: BUILT FOR SCHOOLS, TRUSTED BY EDUCATORS
           ========================================================================= */}
-      <section className="pt-10 pb-8 sm:pt-14 sm:pb-12 lg:pt-16 lg:pb-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+      <section className="pt-4 pb-4 sm:pt-4 sm:pb-4 lg:pt-4 lg:pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Column: Text & CTAs */}
             <div className="text-center lg:col-span-6 lg:text-left">
               {/* Badge Pill */}
@@ -881,11 +881,11 @@ export function ForSchoolsPage() {
               </p>
 
               {/* Action Buttons */}
-              <div className="mt-6 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+              <div className="mt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
                 <Link href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     variant="gradient"
-                    className="w-full sm:w-auto rounded-[12px] px-6 py-3.5 text-xs font-bold shadow-md hover:opacity-95"
+                    className="w-full sm:w-auto rounded-[12px] px-4 py-3.5 text-xs font-bold shadow-md hover:opacity-95"
                   >
                     Get Started Free &rarr;
                   </Button>
@@ -896,7 +896,7 @@ export function ForSchoolsPage() {
                   type="button"
                   variant="secondary"
                   onClick={() => setDemoModalOpen(true)}
-                  className="w-full sm:w-auto rounded-[12px] border-[1.5px] border-[#1FA2FF] dark:border-[#1FA2FF] bg-white dark:bg-[#0F172A] px-5 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:bg-[#F5F2FE] dark:hover:bg-[#251E4C]"
+                  className="w-full sm:w-auto rounded-[12px] border-[1.5px] border-[#1FA2FF] dark:border-[#1FA2FF] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:bg-[#F5F2FE] dark:hover:bg-[#251E4C]"
                 >
                   <Calendar className="mr-2 h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   Book a Demo
@@ -904,7 +904,7 @@ export function ForSchoolsPage() {
               </div>
 
               {/* 3 Core Value Checks */}
-              <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] sm:gap-6">
+              <div className="mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] sm:gap-4">
                 <div className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" strokeWidth={2.5} />
                   <span>All-in-One Platform</span>
@@ -931,8 +931,8 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           3. SECTION: "WHY FOR SCHOOLS?" (4 VALUE CARDS WITH GRADIENTS)
           ========================================================================= */}
-      <section className="py-10 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {/* Section Header */}
           <div className="text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
@@ -947,13 +947,13 @@ export function ForSchoolsPage() {
           </div>
 
           {/* 4 Value Cards Grid with Gradients & Micro-interactions */}
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 sm:mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WHY_FOR_SCHOOLS.map((card) => {
               const IconComp = card.icon;
               return (
                 <div
                   key={card.id}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${card.borderColor} ${card.bgGradient} p-6 ${card.shadow} ${card.hoverBorder} ${card.hoverShadow} transition-all duration-300 hover:-translate-y-1.5`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${card.borderColor} ${card.bgGradient} p-4 ${card.shadow} ${card.hoverBorder} ${card.hoverShadow} transition-all duration-300 hover:-translate-y-1.5`}
                 >
                   {/* Top Glowing Stripe */}
                   <div
@@ -996,8 +996,8 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           4. SECTION: "ALL FEATURES" / KEY CAPABILITIES FOR SCHOOLS (8 FEATURE CARDS)
           ========================================================================= */}
-      <section className="py-10 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {/* Section Header with Scroll Animation */}
           <div
             ref={sectionHeaderRef}
@@ -1018,7 +1018,7 @@ export function ForSchoolsPage() {
           </div>
 
           {/* 8 Feature Cards Grid with Staggered Scroll Animation & Micro-Interactions */}
-          <div className="mt-8 sm:mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 sm:mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {KEY_CAPABILITIES.map((cap, idx) => {
               const IconComp = cap.icon;
               return (
@@ -1028,7 +1028,7 @@ export function ForSchoolsPage() {
                     featureCardRefs.current[idx] = el;
                   }}
                   data-card-index={idx}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${cap.borderColor} ${cap.bgGradient} p-5 ${cap.shadow} ${cap.hoverBorder} ${cap.hoverShadow} transition-all duration-500 hover:-translate-y-1.5 will-change-transform ${
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${cap.borderColor} ${cap.bgGradient} p-4 ${cap.shadow} ${cap.hoverBorder} ${cap.hoverShadow} transition-all duration-500 hover:-translate-y-1.5 will-change-transform ${
                     visibleFeatureCards[idx]
                       ? "opacity-100 translate-y-0 scale-100"
                       : "opacity-0 translate-y-8 scale-95"
@@ -1094,10 +1094,10 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           5. SECTION: "FOR EVERY TYPE OF SCHOOL" (CONTAINER WITH ILLUSTRATION & 4 TYPES)
           ========================================================================= */}
-      <section className="py-8 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-6 sm:p-8 lg:p-10 shadow-[0_8px_30px_rgba(15, 23, 42,0.06)]">
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 sm:p-4 lg:p-4 shadow-[0_8px_30px_rgba(15, 23, 42,0.06)]">
+            <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12">
               {/* Left Column: Compact School Graphic */}
               <div className="flex items-center justify-center lg:col-span-5">
                 <SchoolBuildingIllustration className="w-full max-w-xs sm:max-w-sm" compact />
@@ -1113,7 +1113,7 @@ export function ForSchoolsPage() {
                   A Perfect Fit for Your School
                 </h2>
 
-                <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-4">
                   {SCHOOL_TYPES.map((type) => {
                     const TypeIcon = type.icon;
                     return (
@@ -1142,8 +1142,8 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           6. SECTION: "LOVED BY SCHOOL LEADERS" (3 TESTIMONIAL CARDS)
           ========================================================================= */}
-      <section className="py-10 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {/* Section Header */}
           <div className="text-center">
             <div className="inline-flex items-center rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
@@ -1155,11 +1155,11 @@ export function ForSchoolsPage() {
           </div>
 
           {/* 3 Testimonials Grid */}
-          <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <div className="mt-4 sm:mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {SCHOOL_TESTIMONIALS.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5]/50 dark:hover:border-[#1FA2FF]/70 hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.12)]"
+                className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5]/50 dark:hover:border-[#1FA2FF]/70 hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.12)]"
               >
                 <div>
                   {/* Purple Quote Mark */}
@@ -1174,7 +1174,7 @@ export function ForSchoolsPage() {
                 </div>
 
                 {/* Author Info & 5 Stars */}
-                <div className="mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#334155] flex items-center justify-between gap-3">
+                <div className="mt-4 pt-4 border-t border-[#E2E8F0] dark:border-[#334155] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     {/* Initials Avatar */}
                     <div
@@ -1208,10 +1208,10 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           7. BOTTOM CTA BANNER: READY TO DIGITIZE YOUR SCHOOL?
           ========================================================================= */}
-      <section className="py-8 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[20px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4666E5] p-7 sm:p-10 shadow-xl shadow-[#7A38E5]/20">
-            <div className="flex flex-col items-center justify-between gap-6 lg:flex-row text-center lg:text-left">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="rounded-[20px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4666E5] p-4 sm:p-4 shadow-xl shadow-[#7A38E5]/20">
+            <div className="flex flex-col items-center justify-between gap-4 lg:flex-row text-center lg:text-left">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Ready to Digitize Your School?
@@ -1227,7 +1227,7 @@ export function ForSchoolsPage() {
                   type="button"
                   variant="secondary"
                   onClick={() => setDemoModalOpen(true)}
-                  className="w-full sm:w-auto rounded-[12px] bg-white dark:bg-[#0F172A] px-5 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition active:scale-[0.98]"
+                  className="w-full sm:w-auto rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition active:scale-[0.98]"
                 >
                   <Calendar className="mr-2 h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   Book a Demo
@@ -1235,7 +1235,7 @@ export function ForSchoolsPage() {
 
                 <Link href="/register?step=1" className="w-full sm:w-auto">
                   <Button
-                    className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
+                    className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-4 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
                   >
                     Get Started Free &rarr;
                   </Button>
@@ -1249,9 +1249,9 @@ export function ForSchoolsPage() {
       {/* =========================================================================
           8. FOOTER
           ========================================================================= */}
-      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
             {/* Brand and Description */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1419,7 +1419,7 @@ export function ForSchoolsPage() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} School Management SaaS. All rights reserved.
             </p>
@@ -1435,7 +1435,7 @@ export function ForSchoolsPage() {
           ========================================================================= */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 shadow-2xl">
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
@@ -1446,7 +1446,7 @@ export function ForSchoolsPage() {
             </button>
 
             {demoSubmitted ? (
-              <div className="text-center py-6 space-y-3">
+              <div className="text-center py-4 space-y-3">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80]">
                   <Check className="h-6 w-6 stroke-[3]" />
                 </div>

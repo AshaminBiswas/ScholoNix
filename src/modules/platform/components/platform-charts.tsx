@@ -281,7 +281,7 @@ export function PlatformDonutChart({
   let cumulativeFraction = 0;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-5">
+    <div className="flex flex-col sm:flex-row items-center gap-4">
       <div className="relative h-34 w-34 shrink-0 flex items-center justify-center">
         <svg viewBox={`0 0 ${size} ${size}`} className="h-34 w-34 -rotate-90 drop-shadow-xs">
           <circle

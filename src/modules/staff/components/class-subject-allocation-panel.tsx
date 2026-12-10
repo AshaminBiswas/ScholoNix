@@ -511,7 +511,7 @@ export function ClassSubjectAllocationPanel({
       {/* Main Two-Column Allocation Workspace */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left Card: Allocate Class & Subject Form */}
-        <div className="xl:col-span-4 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="xl:col-span-4 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex items-center gap-2.5 pb-3 border-b border-[#F1F5F9] dark:border-[#1E293B]">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -704,7 +704,7 @@ export function ClassSubjectAllocationPanel({
         </div>
 
         {/* Right Card: Allocation List */}
-        <div className="xl:col-span-8 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="xl:col-span-8 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#F1F5F9] dark:border-[#1E293B]">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -735,7 +735,7 @@ export function ClassSubjectAllocationPanel({
                   }}
                   placeholder="Search by teacher, class or subject..."
                   aria-label="Search allocations"
-                  className="w-56 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
+                  className="w-56 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-4 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -776,7 +776,7 @@ export function ClassSubjectAllocationPanel({
                   <tr>
                     <td
                       colSpan={7}
-                      className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No allocations found. Use the form on the left to assign a teacher.
                     </td>
@@ -999,7 +999,7 @@ export function ClassSubjectAllocationPanel({
           aria-labelledby="alloc-summary-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="alloc-summary-title"
@@ -1042,7 +1042,7 @@ export function ClassSubjectAllocationPanel({
           aria-labelledby="bulk-alloc-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="bulk-alloc-title"

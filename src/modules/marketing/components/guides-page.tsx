@@ -308,12 +308,12 @@ export function GuidesPage() {
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E6EAF5]/80 dark:border-[#2A2F56]/90 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -395,12 +395,12 @@ export function GuidesPage() {
       </header>
 
       {/* Main Container */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-4 lg:px-4">
         {/* =========================================================================
             2. HERO SECTION: Title, Subtitle, Search & 3D Laptop Art
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 shadow-[0_12px_36px_rgba(15, 23, 42,0.07)] backdrop-blur-md sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Column: Badge, Title, Subtitle, Search */}
             <div className="lg:col-span-7">
               {/* Badge: [Book] Guides */}
@@ -424,7 +424,7 @@ export function GuidesPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                 }}
-                className="relative mt-6 max-w-lg"
+                className="relative mt-4 max-w-lg"
               >
                 <div className="relative flex items-center">
                   <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
@@ -433,7 +433,7 @@ export function GuidesPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search guides..."
-                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-14 pl-11 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
+                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
                   />
                   {searchQuery ? (
                     <button
@@ -482,7 +482,7 @@ export function GuidesPage() {
         {/* =========================================================================
             3. HORIZONTAL CATEGORY FILTER TABS BAR (7 Tabs)
             ========================================================================= */}
-        <section className="mt-8">
+        <section className="mt-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none sm:gap-3">
             {/* Tab: All Guides */}
             <button
@@ -543,13 +543,13 @@ export function GuidesPage() {
         {/* =========================================================================
             4. MAIN 2-COLUMN SECTION: Left Sidebar & Right Guides Content
             ========================================================================= */}
-        <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        <section className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
           {/* ==========================================
               LEFT SIDEBAR (4 Cols)
               ========================================== */}
-          <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-24">
+          <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: Guide Categories */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">
                 Guide Categories
               </h2>
@@ -620,7 +620,7 @@ export function GuidesPage() {
             </div>
 
             {/* Card 2: Need More Help? */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-6 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
                 <Headphones className="h-7 w-7" />
               </div>
@@ -636,7 +636,7 @@ export function GuidesPage() {
               <button
                 type="button"
                 onClick={() => setContactModalOpen(true)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
               >
                 <span>Contact Support</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -647,7 +647,7 @@ export function GuidesPage() {
           {/* ==========================================
               RIGHT MAIN SECTION (8 Cols)
               ========================================== */}
-          <div className="space-y-8 lg:col-span-8">
+          <div className="space-y-4 lg:col-span-8">
             {/* If searching or filtering to specific items */}
             {searchQuery.trim() || selectedCategory !== "all" || activeJourney ? (
               <div className="space-y-4">
@@ -669,7 +669,7 @@ export function GuidesPage() {
                 </div>
 
                 {filteredGuides.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#E4D8FD] dark:border-[#4C2C96] bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-sm p-12 text-center">
+                  <div className="rounded-2xl border border-dashed border-[#E4D8FD] dark:border-[#4C2C96] bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-sm p-4 text-center">
                     <BookOpen className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#64748B]" />
                     <h3 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       No matching guides found
@@ -684,7 +684,7 @@ export function GuidesPage() {
                       <Link
                         key={guide.id}
                         href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
                       >
                         <div>
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
@@ -726,7 +726,7 @@ export function GuidesPage() {
                     className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] shadow-[0_10px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_18px_40px_rgba(122, 56, 229,0.16)] sm:flex-row"
                   >
                     {/* Left: Dashboard Mockup Artwork */}
-                    <div className="relative flex items-center justify-center bg-gradient-to-br from-[#EDE9FE] dark:from-[#231B47] via-[#EEF2FF] dark:via-[#1C214A] to-[#E0E7FF] dark:to-[#1F2554] p-6 sm:w-1/2">
+                    <div className="relative flex items-center justify-center bg-gradient-to-br from-[#EDE9FE] dark:from-[#231B47] via-[#EEF2FF] dark:via-[#1C214A] to-[#E0E7FF] dark:to-[#1F2554] p-4 sm:w-1/2">
                       <div className="relative w-full max-w-[260px] drop-shadow-md transition-transform duration-500 group-hover:scale-105">
                         {/* Realistic Mockup Laptop */}
                         <div className="rounded-xl border-4 border-[#312E81] bg-white dark:bg-[#0F172A] p-3 shadow-lg">
@@ -763,7 +763,7 @@ export function GuidesPage() {
                     </div>
 
                     {/* Right: Content */}
-                    <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-4">
                       <div>
                         <span className="inline-block rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-2.5 py-0.5 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                           {FEATURED_GUIDE.category}
@@ -776,7 +776,7 @@ export function GuidesPage() {
                         </p>
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs font-semibold text-[#7C829E] dark:text-[#94A3B8]">
+                      <div className="mt-4 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs font-semibold text-[#7C829E] dark:text-[#94A3B8]">
                         <div className="flex items-center gap-2">
                           <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                           <span>{FEATURED_GUIDE.badgeType} • {FEATURED_GUIDE.readingTime}</span>
@@ -800,7 +800,7 @@ export function GuidesPage() {
                       <Link
                         key={guide.id}
                         href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
                       >
                         <div>
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
@@ -835,7 +835,7 @@ export function GuidesPage() {
         {/* =========================================================================
             5. GUIDES BY JOURNEY (4 Full-Width Cards)
             ========================================================================= */}
-        <section className="mt-16 space-y-4">
+        <section className="mt-4 space-y-4">
           <div>
             <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Guides by Journey
@@ -856,7 +856,7 @@ export function GuidesPage() {
                   window.scrollTo({ top: 380, behavior: "smooth" });
                   showToast(`Filtering by ${journey.title}`);
                 }}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-5 text-left shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 text-left shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
               >
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-105">
@@ -870,7 +870,7 @@ export function GuidesPage() {
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] group-hover:translate-x-0.5 transition-transform">
+                <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] group-hover:translate-x-0.5 transition-transform">
                   <span>View Guide Collection</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </div>
@@ -882,8 +882,8 @@ export function GuidesPage() {
         {/* =========================================================================
             6. BOTTOM CTA RIBBON BANNER: New to ScholoNix?
             ========================================================================= */}
-        <section className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-6 text-white shadow-xl shadow-[#7A38E5]/20 sm:p-8 lg:p-10">
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+        <section className="mt-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-4 text-white shadow-xl shadow-[#7A38E5]/20 sm:p-4 lg:p-4">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             {/* Left: Icon & Text */}
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-md">
@@ -904,14 +904,14 @@ export function GuidesPage() {
               <button
                 type="button"
                 onClick={() => setDemoModalOpen(true)}
-                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
+                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
               >
                 <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Book a Demo</span>
               </button>
               <Link
                 href="/register"
-                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
               >
                 <span>Get Started Free</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -926,7 +926,7 @@ export function GuidesPage() {
           ========================================================================= */}
       {contactModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
@@ -958,7 +958,7 @@ export function GuidesPage() {
                 setContactEmail("");
                 setContactMsg("");
               }}
-              className="mt-5 space-y-3.5"
+              className="mt-4 space-y-3.5"
             >
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
@@ -1021,7 +1021,7 @@ export function GuidesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send Request</span>
@@ -1037,7 +1037,7 @@ export function GuidesPage() {
           ========================================================================= */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
@@ -1069,7 +1069,7 @@ export function GuidesPage() {
                 setDemoSchool("");
                 setDemoEmail("");
               }}
-              className="mt-5 space-y-3.5"
+              className="mt-4 space-y-3.5"
             >
               <div>
                 <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
@@ -1117,7 +1117,7 @@ export function GuidesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>Confirm Slot</span>
@@ -1131,9 +1131,9 @@ export function GuidesPage() {
       {/* =========================================================================
           9. FOOTER
           ========================================================================= */}
-      <footer className="mt-20 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] pt-12 pb-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-10">
+      <footer className="mt-4 border-t border-[#E6EAF5] dark:border-[#2A2F56] bg-white dark:bg-[#0F172A] pt-4 pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-10">
             {/* Brand Column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1290,7 +1290,7 @@ export function GuidesPage() {
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-4 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
@@ -1304,7 +1304,7 @@ export function GuidesPage() {
           </div>
 
           {/* Bottom Copyright */}
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

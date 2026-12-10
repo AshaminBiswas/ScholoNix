@@ -712,7 +712,7 @@ export function TeachersStaffWorkspace({
           <div
             className={`${
               activeTab === "overview" ? "xl:col-span-9" : "xl:col-span-12"
-            } rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]`}
+            } rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]`}
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#F1F5F9] dark:border-[#1E293B]">
               <div className="flex items-center gap-2.5">
@@ -748,7 +748,7 @@ export function TeachersStaffWorkspace({
                     }}
                     placeholder="Search by name, employee ID, designation..."
                     aria-label="Search teachers and staff"
-                    className="w-56 sm:w-64 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
+                    className="w-56 sm:w-64 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-4 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                   />
                 </div>
 
@@ -820,7 +820,7 @@ export function TeachersStaffWorkspace({
                     <tr>
                       <td
                         colSpan={9}
-                        className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No teacher or staff records match your current filter.
                       </td>
@@ -1208,7 +1208,7 @@ export function TeachersStaffWorkspace({
 
       {/* Departments Tab */}
       {activeTab === "departments" && (
-        <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] space-y-4">
+        <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Departments</h2>
@@ -1262,7 +1262,7 @@ export function TeachersStaffWorkspace({
 
       {/* Designations Tab */}
       {activeTab === "designations" && (
-        <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <h2 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Designations</h2>
           <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
             Role titles and headcount breakdown across teaching and non-teaching staff.
@@ -1441,7 +1441,7 @@ export function TeachersStaffWorkspace({
           aria-labelledby="staff-account-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-[#7A38E5]" aria-hidden="true" />

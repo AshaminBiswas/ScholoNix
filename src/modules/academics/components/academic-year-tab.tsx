@@ -576,7 +576,7 @@ export function AcademicYearTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* Left Card: Academic Year Details */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 sm:p-5 space-y-3.5`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 sm:p-4 space-y-3.5`}
           aria-label="Academic Year Details"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -760,7 +760,7 @@ export function AcademicYearTab({
           {/* Card 1: Terms / Semesters Table */}
           {enableTermStructure && (
             <section
-              className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}
               aria-label="Terms and Semesters Table"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -803,7 +803,7 @@ export function AcademicYearTab({
                       <tr>
                         <td
                           colSpan={7}
-                          className="py-5 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                          className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No terms configured for {snapshot.activeAcademicYear}. Click &ldquo;+ Add Term&rdquo; to create Term 1 and Term 2.
                         </td>
@@ -901,7 +901,7 @@ export function AcademicYearTab({
 
           {/* Card 2: Key Dates Table */}
           <section
-            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}
+            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}
             aria-label="Academic Key Dates Table"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -943,7 +943,7 @@ export function AcademicYearTab({
                     <tr>
                       <td
                         colSpan={6}
-                        className="py-5 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No milestones or key dates recorded yet. Click &ldquo;+ Add Key Date&rdquo; to publish session milestones.
                       </td>
@@ -1011,7 +1011,7 @@ export function AcademicYearTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         {/* Left: Working Days Configuration */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 sm:p-5 space-y-3`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-5 p-4 sm:p-4 space-y-3`}
           aria-label="Working Days Configuration"
         >
           <div className="flex items-center gap-2">
@@ -1075,7 +1075,7 @@ export function AcademicYearTab({
 
         {/* Right: Settings Card */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-7 p-4 sm:p-5 space-y-3`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-7 p-4 sm:p-4 space-y-3`}
           aria-label="Academic Year Settings"
         >
           <div className="flex items-center gap-2">
@@ -1207,7 +1207,7 @@ export function AcademicYearTab({
           aria-modal="true"
           aria-labelledby="kd-modal-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
               <h3
                 id="kd-modal-title"

@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
       parsed.currentPassword,
       parsed.newPassword,
     );
+    await platformAdminAuthService.invalidateSessionCache(sessionCtx.token);
 
     await logAuditEvent({
       schoolId: "platform",

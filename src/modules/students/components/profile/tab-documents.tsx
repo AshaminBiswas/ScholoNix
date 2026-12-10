@@ -356,7 +356,7 @@ export function TabDocuments({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {pagedDocs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-8 text-center text-xs text-[#76799C]">
+                    <td colSpan={7} className="px-3 py-4 text-center text-xs text-[#76799C]">
                       No documents found in this category.
                     </td>
                   </tr>

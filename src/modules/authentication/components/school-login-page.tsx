@@ -430,7 +430,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
 
       {/* Top Navbar */}
       <header id="login-header" className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0E1026]/95">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           <BrandLogo className="h-8 sm:h-9" />
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -440,8 +440,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       </header>
 
       {/* Main Centered Login Container */}
-      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-        <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-9 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2,6,23,0.6)]">
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center px-4 py-4 sm:px-4 lg:px-4">
+        <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2,6,23,0.6)]">
           {/* Card Brand Header */}
           <div className="flex items-center justify-center">
             <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
@@ -457,7 +457,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           {/* Card Heading, Role Selector & Tabs when not in OTP Verification */}
           {mode !== "otp-verify" && (
             <>
-              <div className="mt-5 text-center">
+              <div className="mt-4 text-center">
                 <h1 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                   {activePersona.title}
                 </h1>
@@ -555,7 +555,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   STATE A: SIGN IN WITH MOBILE OTP
                   ======================================================================= */}
               {mode === "otp" && (
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-4">
                   <form onSubmit={handleSendOtp} className="space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
@@ -624,7 +624,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   STATE B: SIGN IN WITH EMAIL ADDRESS
                   ======================================================================= */}
               {mode === "email" && (
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-4">
                   <form onSubmit={handleSendEmailOtp} className="space-y-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
@@ -679,7 +679,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   STATE C: SIGN IN WITH PASSWORD
                   ======================================================================= */}
               {mode === "password" && (
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-4">
                   <form onSubmit={handlePasswordLogin} className="space-y-4">
                     {/* Identifier */}
                     <div className="space-y-1.5">
@@ -758,7 +758,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                   STATE D: OTP VERIFICATION
                   ======================================================================= */}
               {mode === "otp-verify" && (
-                <div className="mt-5 space-y-5">
+                <div className="mt-4 space-y-4">
                   <div className="text-center">
                     <h2 className="text-2xl font-black tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
                       OTP Verification
@@ -888,7 +888,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           aria-labelledby="login-success-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200 dark:bg-black/65"
         >
-          <div className="relative w-full max-w-md rounded-[28px] bg-white p-7 shadow-2xl border border-[#EAE6FD] text-center animate-in zoom-in-95 duration-200 dark:bg-[#0F172A] dark:border-[#334155]">
+          <div className="relative w-full max-w-md rounded-[28px] bg-white p-4 shadow-2xl border border-[#EAE6FD] text-center animate-in zoom-in-95 duration-200 dark:bg-[#0F172A] dark:border-[#334155]">
             {/* Close Button */}
             <button
               id="close-login-success-modal"
@@ -948,7 +948,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
             </p>
 
             {/* 3 Quick-Access Modules */}
-            <div className="mt-6 rounded-2xl border border-[#EAE6FD] bg-[#F7F6FE] p-4 dark:border-[#334155] dark:bg-[#0B1222]">
+            <div className="mt-4 rounded-2xl border border-[#EAE6FD] bg-[#F7F6FE] p-4 dark:border-[#334155] dark:bg-[#0B1222]">
               <div className="grid grid-cols-3 divide-x divide-[#E5E0FA] dark:divide-[#262B4D]">
                 <div className="flex flex-col items-center px-1 text-center">
                   <Monitor className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -978,7 +978,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 (callbackUrl ||
                   (loggedInUser?.schoolSlug ? `/${loggedInUser.schoolSlug}` : "/dashboard")) as Route
               }
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-md shadow-purple-500/25 hover:opacity-95 cursor-pointer"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-md shadow-purple-500/25 hover:opacity-95 cursor-pointer"
             >
               <span>Go to Dashboard</span>
               <ArrowRight className="h-4 w-4" />

@@ -517,7 +517,7 @@ export function ExaminationsTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* LEFT COLUMN: Add / Edit Examination Card */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3.5`}
           aria-label={editingExamId ? "Edit Examination" : "Add Examination"}
         >
           <div className="flex items-center justify-between gap-2">
@@ -722,7 +722,7 @@ export function ExaminationsTab({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g., First unit test for Term 1"
-                  className={`${CALENDAR_INPUT_CLS} resize-none pb-6`}
+                  className={`${CALENDAR_INPUT_CLS} resize-none pb-4`}
                 />
                 <span className="pointer-events-none absolute right-2.5 bottom-2 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {description.length} / 250
@@ -758,7 +758,7 @@ export function ExaminationsTab({
         <div className="xl:col-span-8 space-y-4">
           {/* Examinations List Table Card */}
           <section
-            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}
+            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}
             aria-label="Examinations List"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -827,7 +827,7 @@ export function ExaminationsTab({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search examinations..."
-                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-4 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                   />
                 </div>
               </div>
@@ -953,7 +953,7 @@ export function ExaminationsTab({
                     <tr>
                       <td
                         colSpan={9}
-                        className="px-3 py-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-3 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No examinations match the active filters. Schedule an examination using the form on the left.
                       </td>
@@ -968,7 +968,7 @@ export function ExaminationsTab({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             {/* Examination Configuration Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-4 space-y-3`}
               aria-label="Examination Configuration"
             >
               <div className="flex items-center gap-2">
@@ -1075,7 +1075,7 @@ export function ExaminationsTab({
 
             {/* Assessment Settings Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-6 p-4 sm:p-4 space-y-3`}
               aria-label="Assessment Settings"
             >
               <div className="flex items-center gap-2">

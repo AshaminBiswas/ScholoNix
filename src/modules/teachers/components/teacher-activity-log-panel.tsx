@@ -364,7 +364,7 @@ export function TeacherActivityLogPanel({ teacher }: TeacherActivityLogPanelProp
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {paginated.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-[#94A3B8]">
+                    <td colSpan={6} className="py-4 text-center text-[#94A3B8]">
                       No activity records match the selected filter.
                     </td>
                   </tr>
@@ -479,7 +479,7 @@ export function TeacherActivityLogPanel({ teacher }: TeacherActivityLogPanelProp
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black">{viewingEntry.activity}</h3>
               <button

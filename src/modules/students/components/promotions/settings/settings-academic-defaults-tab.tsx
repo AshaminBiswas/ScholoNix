@@ -94,7 +94,7 @@ export function SettingsAcademicDefaultsTab({
 
       {/* Default Academic Configuration + Default Passing & Promotion */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             Default Academic Configuration
           </h4>
@@ -174,7 +174,7 @@ export function SettingsAcademicDefaultsTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Default Passing &amp; Promotion</span>
@@ -264,7 +264,7 @@ export function SettingsAcademicDefaultsTab({
 
       {/* Default Subjects + Term Structure & Assessments */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Subjects (Class-wise)
@@ -367,7 +367,7 @@ export function SettingsAcademicDefaultsTab({
         </div>
 
         <div className="lg:col-span-6 space-y-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Term Structure
             </h4>
@@ -413,7 +413,7 @@ export function SettingsAcademicDefaultsTab({
             </table>
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Default Assessment Types
             </h4>
@@ -475,7 +475,7 @@ export function SettingsAcademicDefaultsTab({
       </div>
 
       {/* Default Remark Templates */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <MessageSquare className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -607,7 +607,7 @@ export function SettingsAcademicDefaultsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Changes"}</span>

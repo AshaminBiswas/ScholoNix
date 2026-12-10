@@ -309,12 +309,12 @@ export function LandingPage({
           1. HEADER / NAVBAR (With Responsive Mobile Drawer)
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation Menu */}
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -352,7 +352,7 @@ export function LandingPage({
 
         {/* Mobile Dropdown Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3.5 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -394,11 +394,11 @@ export function LandingPage({
       {/* =========================================================================
           2. HERO SECTION (Fluid Typography & Mobile-Stacked Actions)
           ========================================================================= */}
-      <section className="relative overflow-hidden pt-4 pb-12 sm:pt-6 sm:pb-20 lg:pt-8 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <section className="relative overflow-hidden pt-4 pb-4 sm:pt-4 sm:pb-4 lg:pt-4 lg:pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Column: Headlines & CTAs */}
-            <div className="space-y-5 sm:space-y-6 lg:col-span-6">
+            <div className="space-y-4 sm:space-y-4 lg:col-span-6">
               {/* Badge */}
               <div className="animate-hero-badge inline-flex items-center gap-2 rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -427,7 +427,7 @@ export function LandingPage({
                 <Link
                   id="hero-register-btn"
                   href="/register?step=1"
-                  className="animate-hero-btn-primary group relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-3.5 sm:py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-[0_6px_22px_rgba(122, 56, 229,0.42)] hover:scale-105 active:scale-[0.98]"
+                  className="animate-hero-btn-primary group relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-3.5 sm:py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-[0_6px_22px_rgba(122, 56, 229,0.42)] hover:scale-105 active:scale-[0.98]"
                 >
                   <span className="relative z-10">Register Now &rarr;</span>
                   {/* Subtle Shimmer Ray */}
@@ -436,14 +436,14 @@ export function LandingPage({
                 <Link
                   id="hero-pricing-btn"
                   href="/pricing"
-                  className="animate-hero-btn-secondary inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] border-[1.5px] border-[#7A38E5] dark:border-[#1FA2FF] bg-white dark:bg-[#0F172A] px-6 py-3.5 sm:py-4 text-sm font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition-all duration-200 hover:border-[#4666E5] dark:hover:border-[#1FA2FF] hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105 active:scale-[0.98]"
+                  className="animate-hero-btn-secondary inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] border-[1.5px] border-[#7A38E5] dark:border-[#1FA2FF] bg-white dark:bg-[#0F172A] px-4 py-3.5 sm:py-4 text-sm font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition-all duration-200 hover:border-[#4666E5] dark:hover:border-[#1FA2FF] hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105 active:scale-[0.98]"
                 >
                   View Pricing
                 </Link>
               </div>
 
               {/* Value Points with accessible high-contrast checks */}
-              <div className="animate-hero-checklist flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+              <div className="animate-hero-checklist flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
                 <div className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
                   <span>Quick Setup</span>
@@ -471,11 +471,11 @@ export function LandingPage({
           ========================================================================= */}
       <section
         ref={trustedSectionRef}
-        className="relative bg-transparent py-10 sm:py-14 overflow-hidden border-y border-[#E2E8F0]/40 dark:border-[#334155]/50"
+        className="relative bg-transparent py-4 sm:py-4 overflow-hidden border-y border-[#E2E8F0]/40 dark:border-[#334155]/50"
       >
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {/* Section Header */}
-          <div className="mb-7 sm:mb-9 text-center">
+          <div className="mb-4 sm:mb-4 text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-white/80 dark:bg-[#0F172A]/80 px-3 py-1 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs backdrop-blur-sm">
               <Star className="h-3.5 w-3.5 fill-[#1FA2FF] text-[#1FA2FF] dark:text-[#C4B5FD]" />
               <span>Verified Institutions</span>
@@ -489,10 +489,10 @@ export function LandingPage({
           </div>
 
           {/* 4 Interactive Elevated School Cards with Staggered Scroll-Reveal */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {/* 1. Sunrise International School */}
             <div
-              className={`group relative overflow-hidden rounded-[20px] border border-[#CBEBFA]/90 dark:border-[#164E63]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#EFFAFF]/85 dark:via-[#0A2236]/85 to-[#EFFAFF]/70 dark:to-[#14294A]/75 backdrop-blur-md p-4.5 sm:p-5 shadow-[0_8px_24px_rgba(14,116,206,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#1FA2FF] dark:hover:border-[#29D8F5] hover:shadow-[0_20px_42px_rgba(14,116,206,0.22)] cursor-pointer will-change-transform ${
+              className={`group relative overflow-hidden rounded-[20px] border border-[#CBEBFA]/90 dark:border-[#164E63]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#EFFAFF]/85 dark:via-[#0A2236]/85 to-[#EFFAFF]/70 dark:to-[#14294A]/75 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(14,116,206,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#1FA2FF] dark:hover:border-[#29D8F5] hover:shadow-[0_20px_42px_rgba(14,116,206,0.22)] cursor-pointer will-change-transform ${
                 cardsInView
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-8 scale-[0.97]"
@@ -545,7 +545,7 @@ export function LandingPage({
 
             {/* 2. Green Valley Public School */}
             <div
-              className={`group relative overflow-hidden rounded-[20px] border border-[#86EFAC]/90 dark:border-[#20664D]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F0FDF4]/85 dark:via-[#0F2620]/85 to-[#DCFCE7]/70 dark:to-[#102E25]/75 backdrop-blur-md p-4.5 sm:p-5 shadow-[0_8px_24px_rgba(21,128,61,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#15803D] dark:hover:border-[#4ADE80] hover:shadow-[0_20px_42px_rgba(21,128,61,0.22)] cursor-pointer will-change-transform ${
+              className={`group relative overflow-hidden rounded-[20px] border border-[#86EFAC]/90 dark:border-[#20664D]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F0FDF4]/85 dark:via-[#0F2620]/85 to-[#DCFCE7]/70 dark:to-[#102E25]/75 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(21,128,61,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#15803D] dark:hover:border-[#4ADE80] hover:shadow-[0_20px_42px_rgba(21,128,61,0.22)] cursor-pointer will-change-transform ${
                 cardsInView
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-8 scale-[0.97]"
@@ -590,7 +590,7 @@ export function LandingPage({
 
             {/* 3. Lotus World School */}
             <div
-              className={`group relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 dark:border-[#4C2C96]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#FAF5FF]/85 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 backdrop-blur-md p-4.5 sm:p-5 shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_42px_rgba(122, 56, 229,0.22)] cursor-pointer will-change-transform ${
+              className={`group relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 dark:border-[#4C2C96]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#FAF5FF]/85 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_42px_rgba(122, 56, 229,0.22)] cursor-pointer will-change-transform ${
                 cardsInView
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-8 scale-[0.97]"
@@ -635,7 +635,7 @@ export function LandingPage({
 
             {/* 4. Riverside Academy */}
             <div
-              className={`group relative overflow-hidden rounded-[20px] border border-[#C7D2FE]/90 dark:border-[#343E7D]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F2F4FF]/85 dark:via-[#171B40]/85 to-[#E0E7FF]/70 dark:to-[#1F2554]/70 backdrop-blur-md p-4.5 sm:p-5 shadow-[0_8px_24px_rgba(79,70,229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#4338CA] dark:hover:border-[#818CF8] hover:shadow-[0_20px_42px_rgba(67,56,202,0.22)] cursor-pointer will-change-transform ${
+              className={`group relative overflow-hidden rounded-[20px] border border-[#C7D2FE]/90 dark:border-[#343E7D]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F2F4FF]/85 dark:via-[#171B40]/85 to-[#E0E7FF]/70 dark:to-[#1F2554]/70 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(79,70,229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#4338CA] dark:hover:border-[#818CF8] hover:shadow-[0_20px_42px_rgba(67,56,202,0.22)] cursor-pointer will-change-transform ${
                 cardsInView
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-8 scale-[0.97]"
@@ -685,8 +685,8 @@ export function LandingPage({
           4. "KEY FEATURES" / EVERYTHING YOUR SCHOOL NEEDS
           Featuring unique distinct color for each card & scroll animation
           ========================================================================= */}
-      <section ref={featuresSectionRef} id="features" className="py-12 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      <section ref={featuresSectionRef} id="features" className="py-4 sm:py-4 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-4 lg:px-4">
           {/* Section Badge */}
           <div
             className={`inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] transition-all duration-700 ${
@@ -717,7 +717,7 @@ export function LandingPage({
           </p>
 
           {/* 8 Feature Cards Grid with Unique Colors and Individual Dynamic Scroll-Reveal */}
-          <div className="mt-8 sm:mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 text-left">
+          <div className="mt-4 sm:mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 text-left">
             {FEATURE_MODULES.map((item, index) => {
               const Icon = item.icon;
               const isVisible = visibleFeatureCards[index];
@@ -730,7 +730,7 @@ export function LandingPage({
                     featureCardRefs.current[index] = el;
                   }}
                   data-card-index={index}
-                  className={`group relative overflow-hidden rounded-[18px] border ${item.borderColor} ${item.bgGradient} backdrop-blur-sm p-5 ${item.shadow} ${item.hoverBorder} ${item.hoverShadow} cursor-pointer will-change-transform transition-all duration-700 hover:-translate-y-2 hover:scale-[1.02] ${
+                  className={`group relative overflow-hidden rounded-[18px] border ${item.borderColor} ${item.bgGradient} backdrop-blur-sm p-4 ${item.shadow} ${item.hoverBorder} ${item.hoverShadow} cursor-pointer will-change-transform transition-all duration-700 hover:-translate-y-2 hover:scale-[1.02] ${
                     isVisible
                       ? "opacity-100 translate-y-0 scale-100"
                       : "opacity-0 translate-y-14 scale-[0.93]"
@@ -782,16 +782,16 @@ export function LandingPage({
       {/* =========================================================================
           5. "WHY CHOOSE US" / A MODERN, RELIABLE & SCALABLE SOLUTION
           ========================================================================= */}
-      <section id="for-schools" className="py-10 sm:py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <section id="for-schools" className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left: Vector School Illustration */}
             <div className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
               <SchoolIllustration />
             </div>
 
             {/* Right: Why Choose Us copy & Satisfaction Card */}
-            <div className="space-y-5 sm:space-y-6 lg:col-span-7">
+            <div className="space-y-4 sm:space-y-4 lg:col-span-7">
               <div className="inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                 Why Choose Us
               </div>
@@ -800,7 +800,7 @@ export function LandingPage({
                 A Modern, Reliable & Scalable Solution
               </h2>
 
-              <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
+              <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
                 {/* Checklist (8 cols on desktop) */}
                 <div className="space-y-3.5 sm:col-span-7">
                   <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
@@ -822,7 +822,7 @@ export function LandingPage({
                 </div>
 
                 {/* 98% Customer Satisfaction Card (5 cols on desktop, Enhanced Contrast) */}
-                <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#B8A4FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] p-5 sm:p-6 text-center shadow-[0_8px_24px_rgba(122, 56, 229,0.12)] sm:col-span-5">
+                <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#B8A4FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] p-4 sm:p-4 text-center shadow-[0_8px_24px_rgba(122, 56, 229,0.12)] sm:col-span-5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#FFF0D5] dark:bg-[#2B2010] text-[#B45309] dark:text-[#FBBF24] shadow-sm">
                     <Trophy className="h-6 w-6" />
                   </div>
@@ -842,10 +842,10 @@ export function LandingPage({
       {/* =========================================================================
           6. "PRICING" / SIMPLE & TRANSPARENT PRICING (Vibrant Strip)
           ========================================================================= */}
-      <section id="pricing" className="py-10 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 sm:p-8 lg:p-10 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
-            <div className="mb-6 sm:mb-8 text-center sm:text-left">
+      <section id="pricing" className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 lg:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+            <div className="mb-4 sm:mb-4 text-center sm:text-left">
               <span className="inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-0.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                 Pricing
               </span>
@@ -859,7 +859,7 @@ export function LandingPage({
             </div>
 
             {/* 3-Column Pricing Strip (Distinct contrast gradient) */}
-            <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 rounded-[14px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#1D1538] to-[#EFFAFF] dark:to-[#182245] p-5 sm:p-6 lg:grid-cols-12 shadow-xs">
+            <div className="grid grid-cols-1 items-center gap-4 sm:gap-4 rounded-[14px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#1D1538] to-[#EFFAFF] dark:to-[#182245] p-4 sm:p-4 lg:grid-cols-12 shadow-xs">
               {/* Left Price Segment */}
               <div className="text-center sm:text-left lg:col-span-4">
                 <span className="text-xs font-bold text-[#475569] dark:text-[#CBD5E1]">Starting from</span>
@@ -895,7 +895,7 @@ export function LandingPage({
                 <Link href="/pricing" className="block sm:inline-block w-full sm:w-auto">
                   <Button
                     variant="gradient"
-                    className="w-full rounded-[12px] px-6 py-3.5 sm:py-5 text-xs font-bold justify-center sm:w-auto shadow-md"
+                    className="w-full rounded-[12px] px-4 py-3.5 sm:py-4 text-xs font-bold justify-center sm:w-auto shadow-md"
                   >
                     View Pricing Plans &rarr;
                   </Button>
@@ -909,9 +909,9 @@ export function LandingPage({
       {/* =========================================================================
           7. BOTTOM CTA BANNER (Rich Gradient & Glow)
           ========================================================================= */}
-      <section className="py-8 sm:py-12 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[16px] bg-gradient-to-r from-[#4666E5] via-[#7A38E5] to-[#7A38E5] p-6 sm:p-10 lg:p-12 shadow-[0_16px_36px_rgba(79,39,232,0.32)] flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="relative overflow-hidden rounded-[16px] bg-gradient-to-r from-[#4666E5] via-[#7A38E5] to-[#7A38E5] p-4 sm:p-4 lg:p-4 shadow-[0_16px_36px_rgba(79,39,232,0.32)] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl text-center lg:text-left text-white">
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
                 Ready to Digitize Your School?
@@ -925,7 +925,7 @@ export function LandingPage({
             <div className="shrink-0 text-center lg:text-right">
               <Link
                 href="/register?step=1"
-                className="inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-white dark:bg-[#0F172A] px-7 py-3.5 sm:py-4 text-sm font-extrabold text-[#4666E5] dark:text-[#C4B5FD] shadow-xl transition hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A]"
+                className="inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 sm:py-4 text-sm font-extrabold text-[#4666E5] dark:text-[#C4B5FD] shadow-xl transition hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A]"
               >
                 Register Now &rarr;
               </Link>
@@ -939,10 +939,10 @@ export function LandingPage({
           ========================================================================= */}
       <footer
         id="support"
-        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-12 pb-8 sm:pt-16 sm:pb-12"
+        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-4 pb-4 sm:pt-4 sm:pb-4"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12 sm:gap-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12 sm:gap-4">
             {/* Brand column (4 cols on desktop) */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1109,7 +1109,7 @@ export function LandingPage({
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} ScholoNix. All rights
               reserved.

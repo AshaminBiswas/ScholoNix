@@ -1314,7 +1314,7 @@ export function CommunicationsWorkspace({
                             : "Search notice by title or keyword..."
                     }
                     aria-label="Search notices"
-                    className={`${INPUT} pl-8 py-1.5`}
+                    className={`${INPUT} pl-4 py-1.5`}
                   />
                 </div>
                 <button
@@ -1413,7 +1413,7 @@ export function CommunicationsWorkspace({
                     <tr>
                       <td
                         colSpan={7}
-                        className="px-4 py-8 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No notices match the selected filters.
                       </td>
@@ -1618,7 +1618,7 @@ export function CommunicationsWorkspace({
             {/* Mobile Card List */}
             <div className="space-y-2 md:hidden">
               {pagedNotices.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#CBD5E1] p-6 text-center text-xs font-medium text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+                <div className="rounded-xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs font-medium text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                   No notices match the selected filters.
                 </div>
               ) : (
@@ -1783,7 +1783,7 @@ export function CommunicationsWorkspace({
             </div>
 
             {!selectedNotice ? (
-              <p className="py-8 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <p className="py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
                 Select a notice from the list to inspect its details, attachments, and read tracking.
               </p>
             ) : (
@@ -2146,7 +2146,7 @@ export function CommunicationsWorkspace({
 
       {/* TAB 2: COMPOSER */}
       {activeTab === "composer" && workspace.canManageNotices && (
-        <form onSubmit={handleComposerSubmit} className={`${CARD} p-5 space-y-4`}>
+        <form onSubmit={handleComposerSubmit} className={`${CARD} p-4 space-y-4`}>
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
             <div>
               <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2469,7 +2469,7 @@ export function CommunicationsWorkspace({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -2486,7 +2486,7 @@ export function CommunicationsWorkspace({
 
       {/* TAB 3: PERSONAL IN-APP NOTIFICATIONS FEED (shown below board in notifications mode) */}
       {activeTab === "notifications" && (
-        <div className={`${CARD} p-5 space-y-3`}>
+        <div className={`${CARD} p-4 space-y-3`}>
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
             <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Recent In-App Feed ({workspace.inAppNotifications.length})
@@ -2507,7 +2507,7 @@ export function CommunicationsWorkspace({
           </div>
 
           {workspace.inAppNotifications.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No in-app notifications yet.
             </p>
           ) : (
@@ -2554,7 +2554,7 @@ export function CommunicationsWorkspace({
 
       {/* TAB 5: ANNOUNCEMENT HISTORY */}
       {activeTab === "history" && (
-        <div className={`${CARD} p-5 space-y-3`}>
+        <div className={`${CARD} p-4 space-y-3`}>
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
             <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Announcement History ({workspace.announcementHistory.length})
@@ -2569,7 +2569,7 @@ export function CommunicationsWorkspace({
           </div>
 
           {workspace.announcementHistory.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No announcement history events recorded yet.
             </p>
           ) : (
@@ -2608,7 +2608,7 @@ export function CommunicationsWorkspace({
           aria-labelledby="notification-templates-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs dark:bg-black/65"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
               <h2
                 id="notification-templates-title"

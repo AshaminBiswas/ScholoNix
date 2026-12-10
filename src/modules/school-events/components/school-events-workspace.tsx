@@ -378,7 +378,7 @@ export function SchoolEventsWorkspace({
       )}
 
       {!loading && resolvedSnapshot.events.length === 0 && activeTab === "overview" && (
-        <div className="flex items-center justify-between rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-5 py-4 dark:border-[#334155] dark:bg-[#0F172A]">
+        <div className="flex items-center justify-between rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-4 py-4 dark:border-[#334155] dark:bg-[#0F172A]">
           <div className="flex items-center gap-3 text-xs text-[#475569] dark:text-[#CBD5E1]">
             <FolderKanban className="h-4 w-4 text-[#5B35F5] dark:text-[#A78BFA]" />
             No school events created yet for {academicYear}. Use Create Event or Quick Actions to add your first flagship event.

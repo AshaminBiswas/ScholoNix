@@ -26,7 +26,7 @@ import type {
 } from "@/modules/documents/types";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -223,7 +223,7 @@ export function DocumentsCertificatesWorkspace({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
@@ -344,7 +344,7 @@ export function DocumentsCertificatesWorkspace({
 
       {/* TAB 1: Document Repository */}
       {activeTab === "repository" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {workspace.canManageDocuments && (
             <section className={CARD} aria-label="Upload Student or Teacher Document">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -492,7 +492,7 @@ export function DocumentsCertificatesWorkspace({
                 placeholder="Search document title, student, or employee code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`${INPUT} pl-8`}
+                className={`${INPUT} pl-4`}
               />
             </div>
             <select
@@ -509,7 +509,7 @@ export function DocumentsCertificatesWorkspace({
 
           <div className="space-y-3">
             {filteredDocuments.length === 0 ? (
-              <div className={`${CARD} text-center py-10 text-xs text-[#475569] dark:text-[#94A3B8]`}>
+              <div className={`${CARD} text-center py-4 text-xs text-[#475569] dark:text-[#94A3B8]`}>
                 No documents found in repository.
               </div>
             ) : (

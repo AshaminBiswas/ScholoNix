@@ -1195,7 +1195,7 @@ export function PlatformPlansManagementTab({
       {/* VIEW 1: SUBSCRIPTION PLANS */}
       {subView === "plans" && (
         <div className="space-y-4">
-          <section className={`${CARD_SURFACE} p-5`}>
+          <section className={`${CARD_SURFACE} p-4`}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1249,9 +1249,9 @@ export function PlatformPlansManagementTab({
             </div>
 
             {loading ? (
-              <p className="py-8 text-center text-xs text-[#64748B]">Loading subscription plans...</p>
+              <p className="py-4 text-center text-xs text-[#64748B]">Loading subscription plans...</p>
             ) : visiblePlans.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#64748B]">
+              <p className="py-4 text-center text-xs text-[#64748B]">
                 No plans match the current filter.
               </p>
             ) : plansLayout === "grid" ? (
@@ -1267,7 +1267,7 @@ export function PlatformPlansManagementTab({
                   return (
                     <div
                       key={plan.id}
-                      className={`relative flex flex-col justify-between rounded-[20px] p-5 transition ${
+                      className={`relative flex flex-col justify-between rounded-[20px] p-4 transition ${
                         plan.isMostPopular
                           ? "border-2 border-[#7A38E5] bg-gradient-to-b from-[#F6F2FF] to-white shadow-[0_12px_28px_rgba(122, 56, 229,0.14)] dark:border-[#1FA2FF] dark:from-[#1B1740] dark:to-[#0F172A]"
                           : "border border-[#E2E8F0] bg-[#F6F2FF]/60 dark:border-[#1E293B] dark:bg-[#0B1222]/80"
@@ -1352,7 +1352,7 @@ export function PlatformPlansManagementTab({
                         </ul>
                       </div>
 
-                      <div className="mt-5 flex items-center gap-2 relative" onClick={(e) => e.stopPropagation()}>
+                      <div className="mt-4 flex items-center gap-2 relative" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={() => openEditPlanModal(plan)}
@@ -1484,7 +1484,7 @@ export function PlatformPlansManagementTab({
 
           {/* Bottom Row: Recent Subscriptions + Subscription Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className={`${CARD_SURFACE} lg:col-span-7 p-5`}>
+            <section className={`${CARD_SURFACE} lg:col-span-7 p-4`}>
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1541,7 +1541,7 @@ export function PlatformPlansManagementTab({
               </div>
             </section>
 
-            <section className={`${CARD_SURFACE} lg:col-span-5 p-5`}>
+            <section className={`${CARD_SURFACE} lg:col-span-5 p-4`}>
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1612,7 +1612,7 @@ export function PlatformPlansManagementTab({
 
       {/* VIEW 2: ACTIVE SUBSCRIPTIONS */}
       {subView === "subscriptions" && (
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -1624,7 +1624,7 @@ export function PlatformPlansManagementTab({
                   setSubPage(1);
                 }}
                 placeholder="Search by school name, plan, or unique ID..."
-                className={`${INPUT_CLS} pl-8`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
 
@@ -1711,7 +1711,7 @@ export function PlatformPlansManagementTab({
               <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {pagedSubscriptions.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-xs text-[#64748B]">
+                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B]">
                       No subscriptions match the active filters.
                     </td>
                   </tr>
@@ -1873,7 +1873,7 @@ export function PlatformPlansManagementTab({
 
       {/* VIEW 3: BILLING & INVOICES */}
       {subView === "invoices" && (
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -1882,7 +1882,7 @@ export function PlatformPlansManagementTab({
                 value={invSearch}
                 onChange={(e) => setInvSearch(e.target.value)}
                 placeholder="Search by invoice number, school, or payment ref..."
-                className={`${INPUT_CLS} pl-8`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1962,7 +1962,7 @@ export function PlatformPlansManagementTab({
               <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {filteredInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-xs text-[#64748B]">
+                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B]">
                       No invoices found. Click &ldquo;Generate Invoice&rdquo; to issue one.
                     </td>
                   </tr>
@@ -2035,7 +2035,7 @@ export function PlatformPlansManagementTab({
       {/* VIEW 4: PAYMENT HISTORY */}
       {subView === "payments" && (
         <div className="space-y-4">
-          <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -2044,7 +2044,7 @@ export function PlatformPlansManagementTab({
                   value={paySearch}
                   onChange={(e) => setPaySearch(e.target.value)}
                   placeholder="Search by transaction ID, invoice number, school..."
-                  className={`${INPUT_CLS} pl-8`}
+                  className={`${INPUT_CLS} pl-4`}
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -2113,7 +2113,7 @@ export function PlatformPlansManagementTab({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-xs text-[#64748B]">
+                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B]">
                         No payment transactions recorded yet.
                       </td>
                     </tr>
@@ -2242,7 +2242,7 @@ export function PlatformPlansManagementTab({
       {/* VIEW 6: ANALYTICS */}
       {subView === "analytics" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-3`}>
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Plan Adoption Breakdown
             </h3>
@@ -2270,7 +2270,7 @@ export function PlatformPlansManagementTab({
             })}
           </section>
 
-          <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-3`}>
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Revenue Health Metrics
             </h3>
@@ -2306,7 +2306,7 @@ export function PlatformPlansManagementTab({
 
       {/* VIEW 7: PLAN SETTINGS */}
       {subView === "settings" && (
-        <section className={`${CARD_SURFACE} p-6`}>
+        <section className={`${CARD_SURFACE} p-4`}>
           <form onSubmit={handleSaveSettings} className="max-w-2xl space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -2412,7 +2412,7 @@ export function PlatformPlansManagementTab({
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
               >
                 {savingSettings ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2434,7 +2434,7 @@ export function PlatformPlansManagementTab({
           aria-label={editingPlanId ? "Edit Subscription Plan" : "Create Subscription Plan"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2644,7 +2644,7 @@ export function PlatformPlansManagementTab({
                 <button
                   type="submit"
                   disabled={savingPlan}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
                 >
                   {savingPlan && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingPlanId ? "Save Plan" : "Create Plan"}</span>
@@ -2663,7 +2663,7 @@ export function PlatformPlansManagementTab({
           aria-label="Assign school subscription"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Assign / Update School Subscription
@@ -2763,7 +2763,7 @@ export function PlatformPlansManagementTab({
           aria-label="Generate SaaS invoice"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Generate SaaS Invoice

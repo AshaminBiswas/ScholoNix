@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },

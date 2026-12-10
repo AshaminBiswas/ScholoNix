@@ -113,7 +113,7 @@ export function EventDetailModal({
       aria-modal="true"
       aria-labelledby="event-detail-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A] space-y-4">
+      <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A] space-y-4">
         <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div>
             <div className="flex flex-wrap items-center gap-2">

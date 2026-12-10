@@ -4,7 +4,7 @@ import React from "react";
 import { Calendar, Clock, MapPin } from "lucide-react";
 
 const CARD =
-  "rounded-2xl border border-[#D8DEEF]/90 bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#D8DEEF]/90 bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 
 export interface PortalEventItem {
   id: string;

@@ -20,7 +20,7 @@ export default function RootLoading() {
 
       {/* 1. Header / Navbar Skeleton */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0]/85 surface-glass-chrome dark:border-[#334155]/85">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo & Brand Skeleton */}
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-9 w-9 rounded-[12px] bg-[#F6F2FF] dark:bg-[#1D1538]" />
@@ -28,7 +28,7 @@ export default function RootLoading() {
           </div>
 
           {/* Nav Items Skeleton (hidden on mobile) */}
-          <div className="hidden items-center gap-7 md:flex">
+          <div className="hidden items-center gap-4 md:flex">
             <Skeleton className="h-4 w-16" />
             <Skeleton className="h-4 w-14" />
             <Skeleton className="h-4 w-20" />
@@ -44,11 +44,11 @@ export default function RootLoading() {
       </header>
 
       {/* 2. Main Body Skeleton */}
-      <main className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pt-14 sm:pb-24 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-4 pb-4 sm:px-4 sm:pt-4 sm:pb-4 lg:px-4">
         {/* Hero Section Grid */}
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
           {/* Left Column: Headline & Controls */}
-          <div className="space-y-5 sm:space-y-6 lg:col-span-6">
+          <div className="space-y-4 sm:space-y-4 lg:col-span-6">
             {/* Pill Badge */}
             <Skeleton className="h-6 w-52 rounded-full bg-[#F6F2FF] dark:bg-[#1D1538]" />
 
@@ -81,7 +81,7 @@ export default function RootLoading() {
 
           {/* Right Column: Live Mockup Dashboard Card Skeleton */}
           <div className="mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
-            <div className="rounded-[20px] border border-[#D0D6F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-5 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_20px_48px_rgba(2, 6, 23,0.5)]">
+            <div className="rounded-[20px] border border-[#D0D6F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_20px_48px_rgba(2, 6, 23,0.5)]">
               {/* Header inside card */}
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
                 <div className="flex items-center gap-2">
@@ -132,18 +132,18 @@ export default function RootLoading() {
         </div>
 
         {/* 3. Feature Cards Grid Skeleton */}
-        <div className="mt-16 sm:mt-24">
+        <div className="mt-4 sm:mt-4">
           <div className="mx-auto max-w-xl text-center space-y-2">
             <Skeleton className="mx-auto h-5 w-28 rounded-full bg-[#F6F2FF] dark:bg-[#1D1538]" />
             <Skeleton className="mx-auto h-8 w-64 sm:w-80" />
             <Skeleton className="mx-auto h-4 w-96 max-w-full" />
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
-                className="rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]"
+                className="rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]"
               >
                 <Skeleton className="h-11 w-11 rounded-[12px] bg-[#F6F2FF] dark:bg-[#1D1538]" />
                 <Skeleton className="h-5 w-28" />

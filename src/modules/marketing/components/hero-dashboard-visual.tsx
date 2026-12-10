@@ -228,7 +228,7 @@ export function HeroDashboardVisual() {
         </div>
 
         {/* Dashboard Inner App Content */}
-        <div className="p-3.5 sm:p-5">
+        <div className="p-3.5 sm:p-4">
           {/* Welcome Row with Live Radar Beacon */}
           <div className="mb-3.5 flex items-center justify-between sm:mb-4">
             <div>

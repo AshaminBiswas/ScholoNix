@@ -616,7 +616,7 @@ export function HomeworkWorkflowView({
 
   // SCREEN 5: Assignment Submitted!
   return (
-    <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center", paddingVertical: 24 }]}>
+    <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center", paddingVertical: 16 }]}>
       <View style={styles.successCircle}>
         <Text style={{ fontSize: 30, color: "#FFFFFF" }}>✓</Text>
       </View>
@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroIconBox: {
@@ -755,14 +755,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    padding: 20,
+    padding: 16,
     alignItems: "center",
     gap: 8,
   },
   chooseBtn: {
     borderWidth: 1,
     borderRadius: 14,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     marginTop: 4,
   },

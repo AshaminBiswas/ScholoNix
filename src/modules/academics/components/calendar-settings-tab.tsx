@@ -607,7 +607,7 @@ export function CalendarSettingsTab({
                   value={calDescription}
                   onChange={(e) => setCalDescription(e.target.value)}
                   placeholder="e.g., Official academic calendar for the session 2025 – 2026."
-                  className={`${CALENDAR_INPUT_CLS} resize-none pb-6`}
+                  className={`${CALENDAR_INPUT_CLS} resize-none pb-4`}
                 />
                 <span className="pointer-events-none absolute right-2.5 bottom-1.5 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {calDescription.length} / 250

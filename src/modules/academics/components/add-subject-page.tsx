@@ -167,7 +167,7 @@ export function TeacherSelectorControl({
           }
           onChange(e.target.value);
         }}
-        className={`${INPUT_BASE} pl-9`}
+        className={`${INPUT_BASE} pl-4`}
       >
         <option value="">{placeholderLabel}</option>
         {teachers.map((t) => (
@@ -531,7 +531,7 @@ export function AddSubjectPage({
         {/* LEFT COLUMN (Main Subject Configuration) */}
         <div className="lg:col-span-8 space-y-4">
           {/* Card 1: Subject Details */}
-          <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
             <h3 className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               <span>Subject Details</span>
@@ -589,7 +589,7 @@ export function AddSubjectPage({
                     id="add-subject-group"
                     value={selectedGroupId}
                     onChange={(e) => setSelectedGroupId(e.target.value)}
-                    className={`${INPUT_BASE} pl-9`}
+                    className={`${INPUT_BASE} pl-4`}
                   >
                     <option value="">
                       {subjectGroups.length > 0
@@ -659,7 +659,7 @@ export function AddSubjectPage({
                     id="add-subject-dept"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className={`${INPUT_BASE} pl-9`}
+                    className={`${INPUT_BASE} pl-4`}
                   >
                     <option value="">Select department</option>
                     {DEPARTMENT_OPTIONS.map((dept) => (
@@ -687,7 +687,7 @@ export function AddSubjectPage({
                     id="add-subject-medium"
                     value={medium}
                     onChange={(e) => setMedium(e.target.value)}
-                    className={`${INPUT_BASE} pl-9`}
+                    className={`${INPUT_BASE} pl-4`}
                   >
                     <option value="">Select medium</option>
                     {MEDIUM_OPTIONS.map((m) => (
@@ -702,7 +702,7 @@ export function AddSubjectPage({
           </section>
 
           {/* Card 2: Class Assignment */}
-          <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -764,7 +764,7 @@ export function AddSubjectPage({
           </section>
 
           {/* Card 3: Teacher Assignment */}
-          <section className="rounded-[20px] border border-[#E4D8FD] bg-[#F6F2FF]/45 p-4 sm:p-5 space-y-3.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/45">
+          <section className="rounded-[20px] border border-[#E4D8FD] bg-[#F6F2FF]/45 p-4 sm:p-4 space-y-3.5 dark:border-[#4C2C96] dark:bg-[#1D1538]/45">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -916,7 +916,7 @@ export function AddSubjectPage({
           </section>
 
           {/* Card 4: Additional Settings */}
-          <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3.5`}>
+          <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-3.5`}>
             <h3 className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               <Settings className="h-4 w-4 text-[#4666E5] dark:text-[#29D8F5]" aria-hidden="true" />
               <span>Additional Settings</span>
@@ -998,7 +998,7 @@ export function AddSubjectPage({
         {/* RIGHT COLUMN (Subject Icon + Status + Description) */}
         <aside className="lg:col-span-4 space-y-4">
           {/* Card R1: Subject Icon Picker */}
-          <section className={`${CARD_SURFACE} p-5 text-center space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 text-center space-y-4`}>
             <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#F6F2FF] to-[#EFFAFF] text-[#7A38E5] shadow-xs ring-2 ring-[#E4D8FD] dark:from-[#1D1538] dark:to-[#0A2236] dark:text-[#29D8F5] dark:ring-[#4C2C96]">
               <PreviewIcon className="h-8 w-8" aria-hidden="true" />
               <span
@@ -1090,7 +1090,7 @@ export function AddSubjectPage({
                 placeholder="Enter a short description about this subject..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className={`${INPUT_BASE} pb-6 resize-none`}
+                className={`${INPUT_BASE} pb-4 resize-none`}
               />
               <span className="pointer-events-none absolute bottom-2 right-3 text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 {description.length} / 250
@@ -1102,7 +1102,7 @@ export function AddSubjectPage({
 
       {/* Bottom Sticky Action Footer */}
       <div
-        className={`${CARD_SURFACE} flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5`}
+        className={`${CARD_SURFACE} flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4`}
       >
         <button
           type="button"
@@ -1129,7 +1129,7 @@ export function AddSubjectPage({
             type="button"
             disabled={submitting}
             onClick={() => void handleSave(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60 cursor-pointer"
           >
             {submitting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

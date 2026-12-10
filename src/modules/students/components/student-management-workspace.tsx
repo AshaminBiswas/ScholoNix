@@ -503,7 +503,7 @@ export function StudentManagementWorkspace({
                     setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
                   }
                   placeholder="Search by name / admission no. / Roll No."
-                  className={`${controlInputCls} pl-8`}
+                  className={`${controlInputCls} pl-4`}
                 />
               </div>
               <button
@@ -631,7 +631,7 @@ export function StudentManagementWorkspace({
                 <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                   {pagedStudents.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+                      <td colSpan={7} className="px-4 py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
                         No students match the selected filters.
                       </td>
                     </tr>

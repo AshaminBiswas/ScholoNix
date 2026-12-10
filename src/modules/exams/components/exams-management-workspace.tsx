@@ -51,7 +51,7 @@ interface ExamsManagementWorkspaceProps {
 }
 
 const SURFACE_CARD =
-  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
   "rounded-xl border border-[#E2E8F0] bg-[#F1F5F9]/80 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT_CLASS =
@@ -262,7 +262,7 @@ export function ExamsManagementWorkspace({
   return (
     <div className="space-y-4">
       {/* Header & Streamlined 4-Stage Workflow Bar */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F4F6FA] p-4 sm:p-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F4F6FA] p-4 sm:p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -587,7 +587,7 @@ export function ExamsManagementWorkspace({
       )}
       {/* TAB 3: RESULTS & STUDENT HISTORY */}
       {activeTab === "results" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>

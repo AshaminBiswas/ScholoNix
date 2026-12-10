@@ -258,12 +258,12 @@ export function ContactPage() {
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -301,7 +301,7 @@ export function ContactPage() {
 
         {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -347,7 +347,7 @@ export function ContactPage() {
       {/* =========================================================================
           2. HERO SECTION
           ========================================================================= */}
-      <section className="relative px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-12 lg:px-8">
+      <section className="relative px-4 pt-4 pb-4 sm:px-4 sm:pt-4 sm:pb-4 lg:px-4">
         <div className="mx-auto max-w-4xl text-center">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#231B47] via-[#F6F2FF] dark:via-[#1D1538] to-[#F6F2FF] dark:to-[#1D1538] px-3.5 py-1.5 shadow-xs transition-all duration-300 hover:scale-105">
@@ -376,15 +376,15 @@ export function ContactPage() {
       {/* =========================================================================
           3. DIRECT CONTACT CARDS
           ========================================================================= */}
-      <section className="px-4 py-4 sm:px-6 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 lg:px-4">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:gap-4 md:grid-cols-3">
             {CONTACT_CHANNELS.map((channel, idx) => {
               const Icon = channel.icon;
               return (
                 <div
                   key={idx}
-                  className={`group relative overflow-hidden rounded-[20px] border ${channel.borderColor} ${channel.gradientBg} p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 ${channel.hoverShadow}`}
+                  className={`group relative overflow-hidden rounded-[20px] border ${channel.borderColor} ${channel.gradientBg} p-4 shadow-sm transition-all duration-300 hover:-translate-y-1.5 ${channel.hoverShadow}`}
                 >
                   {/* Header Row */}
                   <div className="flex items-start justify-between gap-3">
@@ -436,17 +436,17 @@ export function ContactPage() {
       {/* =========================================================================
           4. MAIN INTERACTIVE FORM + TRUST ADVISORY
           ========================================================================= */}
-      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left: Contact Form (7 cols) */}
             <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 sm:p-8 md:p-10 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)] transition-all">
+              <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)] transition-all">
                 {/* Subtle top brand glow accent */}
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#7A38E5] via-[#1FA2FF] to-[#1FA2FF]" />
 
                 {submitSuccess ? (
-                  <div className="py-12 text-center space-y-4">
+                  <div className="py-4 text-center space-y-4">
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] ring-8 ring-[#DCFCE7]/40 dark:ring-[#164234]/50 animate-bounce">
                       <CheckCircle2 className="h-9 w-9" />
                     </div>
@@ -462,7 +462,7 @@ export function ContactPage() {
                       <button
                         type="button"
                         onClick={handleResetForm}
-                        className="inline-flex items-center gap-2 rounded-[12px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538]"
+                        className="inline-flex items-center gap-2 rounded-[12px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538]"
                       >
                         Send Another Inquiry
                       </button>
@@ -470,7 +470,7 @@ export function ContactPage() {
                   </div>
                 ) : (
                   <div>
-                    <div className="mb-6">
+                    <div className="mb-4">
                       <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Send Us an Inquiry
                       </h2>
@@ -481,13 +481,13 @@ export function ContactPage() {
                     </div>
 
                     {serverError && (
-                      <div className="mb-5 flex items-start gap-2.5 rounded-[12px] border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs text-red-700 dark:text-rose-300">
+                      <div className="mb-4 flex items-start gap-2.5 rounded-[12px] border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs text-red-700 dark:text-rose-300">
                         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500 dark:text-rose-400" />
                         <span>{serverError}</span>
                       </div>
                     )}
 
-                    <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-4">
                       {/* Name & Email Row */}
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
@@ -686,7 +686,7 @@ export function ContactPage() {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all duration-300 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-lg disabled:opacity-70 active:scale-[0.99] cursor-pointer"
+                          className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all duration-300 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-lg disabled:opacity-70 active:scale-[0.99] cursor-pointer"
                         >
                           {isSubmitting ? (
                             <>
@@ -712,9 +712,9 @@ export function ContactPage() {
             </div>
 
             {/* Right: Why Schools Trust ScholoNix & Next Steps (5 cols) */}
-            <div className="space-y-6 lg:col-span-5">
+            <div className="space-y-4 lg:col-span-5">
               {/* Guarantee / SLA Card */}
-              <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-[#F6F2FF]/60 dark:from-[#231B47]/80 via-white dark:via-[#0F172A] to-[#F6F2FF]/80 dark:to-[#201C45]/80 p-6 shadow-sm">
+              <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-[#F6F2FF]/60 dark:from-[#231B47]/80 via-white dark:via-[#0F172A] to-[#F6F2FF]/80 dark:to-[#201C45]/80 p-4 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#7A38E5] text-white shadow-xs">
                     <ShieldCheck className="h-5 w-5" />
@@ -727,7 +727,7 @@ export function ContactPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-4">
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       1
@@ -770,7 +770,7 @@ export function ContactPage() {
               </div>
 
               {/* Principal Quote / Testimonial Card */}
-              <div className="rounded-[22px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 shadow-sm">
+              <div className="rounded-[22px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-sm">
                 <div className="flex items-center gap-1 text-[#F59E0B] dark:text-[#FBBF24]">
                   {"★".repeat(5)}
                 </div>
@@ -793,7 +793,7 @@ export function ContactPage() {
               </div>
 
               {/* Direct WhatsApp / Quick Demo CTA */}
-              <div className="rounded-[22px] border border-[#CBEBFA] dark:border-[#164E63] bg-gradient-to-r from-[#F0F5FE] dark:from-[#15203E] to-[#F6F2FF]/60 dark:to-[#1D1538]/65 p-5 text-center">
+              <div className="rounded-[22px] border border-[#CBEBFA] dark:border-[#164E63] bg-gradient-to-r from-[#F0F5FE] dark:from-[#15203E] to-[#F6F2FF]/60 dark:to-[#1D1538]/65 p-4 text-center">
                 <p className="text-xs font-bold text-[#1FA2FF] dark:text-[#29D8F5] uppercase tracking-wider">
                   Need an urgent answer?
                 </p>
@@ -818,9 +818,9 @@ export function ContactPage() {
       {/* =========================================================================
           5. QUICK FAQS ACCORDION
           ========================================================================= */}
-      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         <div className="mx-auto max-w-4xl">
-          <div className="text-center mb-8">
+          <div className="text-center mb-4">
             <span className="rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
               Frequently Asked Questions
             </span>
@@ -840,7 +840,7 @@ export function ContactPage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
+                    className="flex w-full items-center justify-between p-4 sm:p-4 text-left text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
                     aria-expanded={isOpen}
                   >
                     <span>{faq.question}</span>
@@ -851,7 +851,7 @@ export function ContactPage() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[#E2E8F0]/80 dark:border-[#334155]/90 px-4 pb-4 pt-3 sm:px-5 sm:pb-5 text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
+                    <div className="border-t border-[#E2E8F0]/80 dark:border-[#334155]/90 px-4 pb-4 pt-3 sm:px-4 sm:pb-4 text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
                       {faq.answer}
                     </div>
                   )}
@@ -867,10 +867,10 @@ export function ContactPage() {
           ========================================================================= */}
       <footer
         id="support"
-        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-12 pb-8 sm:pt-16 sm:pb-12"
+        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-4 pb-4 sm:pt-4 sm:pb-4"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12 sm:gap-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12 sm:gap-4">
             {/* Brand column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1032,7 +1032,7 @@ export function ContactPage() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} ScholoNix. All rights reserved.
             </p>

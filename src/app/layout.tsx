@@ -25,6 +25,7 @@ const montserrat = localFont({
   ],
   variable: "--font-montserrat",
   display: "swap",
+  preload: false,
   fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
 });
 

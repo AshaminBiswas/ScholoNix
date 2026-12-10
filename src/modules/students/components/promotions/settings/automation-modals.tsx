@@ -92,7 +92,7 @@ export function RunAutomationWorkflowModal({
       aria-modal="true"
       aria-label="Run Promotion Automation Workflow"
     >
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <span className="h-8 w-8 rounded-xl bg-[#F6F2FF] text-[#7A38E5] flex items-center justify-center dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -244,7 +244,7 @@ export function AddAutomationRuleModal({
       aria-modal="true"
       aria-label="Add Automation Rule"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+      <div className="w-full max-w-md rounded-2xl border border-white/85 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <Plus className="h-4 w-4 text-[#7A38E5]" />

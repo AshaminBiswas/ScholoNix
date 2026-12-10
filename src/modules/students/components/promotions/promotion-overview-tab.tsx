@@ -70,7 +70,7 @@ function PromotionTrendSvgChart({
       : "";
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Promotion Trend
@@ -206,7 +206,7 @@ export function PromotionOverviewTab({
     "h-9 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 text-xs font-semibold text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Filter Strip */}
       <div className={`${STUDENT_CARD_SURFACE} p-3.5 sm:p-4 flex flex-wrap items-end gap-3`}>
         <label className="flex flex-col gap-1 min-w-[140px] flex-1">
@@ -375,7 +375,7 @@ export function PromotionOverviewTab({
 
       {/* Readiness Checklist + Progress by Class */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Promotion Readiness{" "}
@@ -445,7 +445,7 @@ export function PromotionOverviewTab({
 
       {/* Class-wise Promotion List Matrix */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -463,7 +463,7 @@ export function PromotionOverviewTab({
                   setPage(1);
                 }}
                 placeholder="Search by class, section..."
-                className="h-8 w-56 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+                className="h-8 w-56 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
@@ -498,7 +498,7 @@ export function PromotionOverviewTab({
                 <tr>
                   <td
                     colSpan={10}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No class promotion data matches the current filters.
                   </td>
@@ -601,7 +601,7 @@ export function PromotionOverviewTab({
 
       {/* Bottom 3-Column Bento: Summary | Recent Promotions | Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Promotion Summary
           </h3>
@@ -633,7 +633,7 @@ export function PromotionOverviewTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Recent Promotions
@@ -648,7 +648,7 @@ export function PromotionOverviewTab({
             </button>
           </div>
           {data.recentPromotions.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No promotion records finalized yet for {academicYear}.
             </div>
           ) : (
@@ -686,7 +686,7 @@ export function PromotionOverviewTab({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-4 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-4 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Quick Actions
           </h3>

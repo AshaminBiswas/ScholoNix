@@ -143,7 +143,7 @@ export function StudentEnrolmentTrendChart({
       : "";
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Student Enrolment Trend
@@ -259,9 +259,9 @@ export function StudentDonutChart({
   });
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 flex flex-col justify-between gap-3`}>
       <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
-      <div className="flex flex-col sm:flex-row items-center gap-5">
+      <div className="flex flex-col sm:flex-row items-center gap-4">
         <div className="relative h-32 w-32 shrink-0">
           <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" role="img" aria-label={title}>
             <circle
@@ -339,7 +339,7 @@ export function StudentGradeBarChart({
   const max = Math.max(1, ...displayBars.map((b) => b.count));
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">{title}</h3>
         {onViewDetails && (
@@ -355,11 +355,11 @@ export function StudentGradeBarChart({
       </div>
 
       {displayBars.length === 0 ? (
-        <div className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+        <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
           No grade distribution recorded yet.
         </div>
       ) : (
-        <div className="h-44 flex items-end justify-between gap-2 sm:gap-3 pt-5 border-b border-[#E2E8F0] pb-2 dark:border-[#1E293B]">
+        <div className="h-44 flex items-end justify-between gap-2 sm:gap-3 pt-4 border-b border-[#E2E8F0] pb-2 dark:border-[#1E293B]">
           {displayBars.map((bar) => {
             const pct = Math.max(10, Math.round((bar.count / max) * 100));
             return (
@@ -509,7 +509,7 @@ export function StudentFilterStrip({
           value={filters.search || ""}
           onChange={(e) => onChange({ search: e.target.value || undefined, page: 1 })}
           placeholder="Search student name, admission no., parent..."
-          className="w-full rounded-[11px] border border-[#CBD5E1] bg-white/95 pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+          className="w-full rounded-[11px] border border-[#CBD5E1] bg-white/95 pl-4 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
         />
       </div>
     </div>

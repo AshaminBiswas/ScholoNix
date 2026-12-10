@@ -187,7 +187,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
     <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1E293B] dark:text-[#E2E8F0]">
       <AtmosphericBackground />
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0]/85 surface-glass-chrome dark:border-[#334155]/85">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 h-16">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-4 h-16">
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo imgClassName="h-7 w-auto" />
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -216,8 +216,8 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
-        <section className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-6 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
+      <main className="mx-auto max-w-7xl px-4 sm:px-4 py-4 space-y-4">
+        <section className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
@@ -238,7 +238,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[240px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
               <input
@@ -247,7 +247,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search paths, methods, summaries (e.g. /api/school/students, promote, billing)..."
-                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
 
@@ -267,7 +267,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
           </div>
         </section>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {grouped.map(([tag, rows]) => (
             <section key={tag} className="space-y-2.5">
               <div className="flex items-center justify-between px-1">

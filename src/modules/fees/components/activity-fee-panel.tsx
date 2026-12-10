@@ -392,7 +392,7 @@ export function ActivityFeePanel({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 5 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -528,7 +528,7 @@ export function ActivityFeePanel({
                     id="act-year-filter"
                     value={yearFilter}
                     onChange={(e) => setYearFilter(e.target.value)}
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   >
                     <option value={workspace.currentAcademicYear}>{workspace.currentAcademicYear}</option>
                   </select>
@@ -579,7 +579,7 @@ export function ActivityFeePanel({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by activity name..."
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -610,7 +610,7 @@ export function ActivityFeePanel({
           </section>
 
           {/* Activity Fee List Table */}
-          <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
@@ -645,7 +645,7 @@ export function ActivityFeePanel({
                 <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                   {filteredActivities.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-6 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={10} className="py-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                         No activity fees created yet.
                       </td>
                     </tr>
@@ -763,8 +763,8 @@ export function ActivityFeePanel({
 
           {/* Bottom Split: Assigned Students & Activity Details */}
           {selectedActivity && (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
@@ -800,7 +800,7 @@ export function ActivityFeePanel({
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                       {pagedStudents.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="py-6 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                          <td colSpan={7} className="py-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                             No students assigned to {selectedActivity.name} yet.
                           </td>
                         </tr>
@@ -879,7 +879,7 @@ export function ActivityFeePanel({
                 )}
               </section>
 
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
                 <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   Activity Details – {selectedActivity.name}
                 </h3>
@@ -916,7 +916,7 @@ export function ActivityFeePanel({
       )}
 
       {subTab === "assign" && canWrite && (
-        <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Assign Activity Fee to Students
           </h2>
@@ -972,7 +972,7 @@ export function ActivityFeePanel({
             <button
               type="submit"
               disabled={busy || !assignActivityId || selectedStudentIds.length === 0}
-              className="rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+              className="rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
             >
               Assign Activity Fee
             </button>
@@ -981,7 +981,7 @@ export function ActivityFeePanel({
       )}
 
       {(subTab === "collections" || subTab === "participation" || subTab === "reports") && (
-        <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             {subTab === "collections"
               ? "Activity Fee Collections Summary"
@@ -1004,7 +1004,7 @@ export function ActivityFeePanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {activities.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={6} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                       No activity fees recorded.
                     </td>
                   </tr>
@@ -1037,7 +1037,7 @@ export function ActivityFeePanel({
           aria-labelledby="act-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="act-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {editingActivity ? "Edit Activity Fee" : "Add Activity Fee"}

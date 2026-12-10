@@ -307,7 +307,7 @@ export function StudentPromotionSuite({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 6 Horizontal Sub-Tabs */}
       <nav
         aria-label="Student promotion sections"
@@ -367,7 +367,7 @@ export function StudentPromotionSuite({
           <div className="h-64 animate-pulse rounded-[18px] bg-white/70 dark:bg-[#0F172A]/70" />
         </div>
       ) : !data ? (
-        <div className={`${STUDENT_CARD_SURFACE} p-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]`}>
           Unable to load promotion data right now.
         </div>
       ) : (
@@ -497,7 +497,7 @@ export function StudentPromotionSuite({
           aria-modal="true"
           aria-label="Execute student promotion batch"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-white/80 bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-2xl border border-white/80 bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Execute Promotion Batch

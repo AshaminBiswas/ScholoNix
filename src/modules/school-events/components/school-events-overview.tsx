@@ -345,7 +345,7 @@ export function SchoolEventsOverviewTab({
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="flex flex-col items-center justify-center py-4 text-center">
               <Sparkles className="h-7 w-7 text-[#5B35F5] dark:text-[#C4B5FD]" aria-hidden="true" />
               <p className="mt-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 No Featured Events Yet
@@ -390,7 +390,7 @@ export function SchoolEventsOverviewTab({
           </div>
 
           {upcomingList.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No upcoming events scheduled yet.
             </p>
           ) : (
@@ -528,7 +528,7 @@ export function SchoolEventsOverviewTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <section
           aria-label="Recent Events"
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-5 space-y-3`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-4 space-y-3`}
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -658,7 +658,7 @@ export function SchoolEventsOverviewTab({
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-3 py-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                      className="px-3 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No school events recorded yet. Click &ldquo;Create Event&rdquo; in Quick Actions to add your first event.
                     </td>
@@ -672,7 +672,7 @@ export function SchoolEventsOverviewTab({
         {/* Quick Actions 2x3 Grid */}
         <section
           aria-label="Quick Actions"
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3`}
         >
           <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFEAFF] text-[#5B21B6] dark:bg-[#23194B] dark:text-[#C4B5FD]">

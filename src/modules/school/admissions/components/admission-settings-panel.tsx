@@ -496,7 +496,7 @@ export function AdmissionSettingsPanel({
       {showCycle && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Admission Cycle & Schedule */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-4 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-4 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
               title="Admission Cycle & Schedule"
@@ -645,7 +645,7 @@ export function AdmissionSettingsPanel({
                       onChange={(e) =>
                         patchExt({ lateFeeAmount: Math.max(0, Number(e.target.value) || 0) })
                       }
-                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -654,7 +654,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Open Classes */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Sliders className="h-4 w-4" aria-hidden="true" />}
               title="Grades Open for Admission"
@@ -762,7 +762,7 @@ export function AdmissionSettingsPanel({
       {showForms && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Application Form Settings */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<FileText className="h-4 w-4" aria-hidden="true" />}
               title="Application Form Settings"
@@ -827,7 +827,7 @@ export function AdmissionSettingsPanel({
                             applicationFeeAmount: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-7 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -857,7 +857,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Document Requirements */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
               title="Document Requirements"
@@ -924,7 +924,7 @@ export function AdmissionSettingsPanel({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Workflow & Eligibility */}
           <div className="space-y-4">
-            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<GitBranch className="h-4 w-4" aria-hidden="true" />}
                 title="Admission Approval Workflow"
@@ -976,7 +976,7 @@ export function AdmissionSettingsPanel({
             </section>
 
             {/* Admission Eligibility Criteria */}
-            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<Target className="h-4 w-4" aria-hidden="true" />}
                 title="Eligibility Criteria"
@@ -1108,7 +1108,7 @@ export function AdmissionSettingsPanel({
           </div>
 
           {/* Seat & Quota Settings */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Users className="h-4 w-4" aria-hidden="true" />}
               title="Seat & Quota Settings"
@@ -1256,14 +1256,14 @@ export function AdmissionSettingsPanel({
             onPatchExt={patchExt}
           />
 
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Bell className="h-4 w-4" aria-hidden="true" />}
               title="Admission Notifications"
               subtitle="Choose which automated updates parents receive during admission."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0 divide-[#F7F9FC] dark:divide-[#1E293B]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 divide-y md:divide-y-0 divide-[#F7F9FC] dark:divide-[#1E293B]">
               <SettingsToggle
                 id="settings-notify-confirm"
                 label="Application Received Confirmation"
@@ -1308,7 +1308,7 @@ export function AdmissionSettingsPanel({
         aria-labelledby="manage-docs-modal-title"
         className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
       >
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E293B]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <ClipboardCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <h3
@@ -1328,7 +1328,7 @@ export function AdmissionSettingsPanel({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-4 space-y-4">
           <div className="space-y-2 max-h-60 overflow-y-auto school-menu-scrollbar">
             {ext.documentRequirements.map((doc) => (
               <div
@@ -1398,7 +1398,7 @@ export function AdmissionSettingsPanel({
         aria-labelledby="custom-fields-modal-title"
         className="m-auto w-[min(95vw,520px)] rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-0 text-[#1E293B] shadow-2xl dark:border-[#334155] dark:text-[#E2E8F0]"
       >
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E293B]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-4 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
             <h3
@@ -1418,9 +1418,9 @@ export function AdmissionSettingsPanel({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-4 space-y-4">
           {ext.customFields.length === 0 ? (
-            <p className="rounded-[10px] border border-dashed border-[#E2E8F0] py-5 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <p className="rounded-[10px] border border-dashed border-[#E2E8F0] py-4 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
               No custom fields configured for {schoolName} yet.
             </p>
           ) : (

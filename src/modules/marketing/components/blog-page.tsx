@@ -109,7 +109,7 @@ function ArticleVisual({ type, className = "" }: { type: BlogPostData["visualTyp
 
   if (type === "classroom") {
     return (
-      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#E0F7FA] dark:from-[#112936] via-[#F6F2FF] dark:via-[#221A44] to-[#F3E8FF] dark:to-[#231B47] p-6 ${className}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#E0F7FA] dark:from-[#112936] via-[#F6F2FF] dark:via-[#221A44] to-[#F3E8FF] dark:to-[#231B47] p-4 ${className}`}>
         <svg viewBox="0 0 240 160" className="h-full w-full max-w-[200px] transition-transform duration-500 group-hover:scale-105" fill="none">
           {/* Blackboard */}
           <rect x="25" y="20" width="130" height="85" rx="8" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
@@ -131,7 +131,7 @@ function ArticleVisual({ type, className = "" }: { type: BlogPostData["visualTyp
 
   if (type === "books") {
     return (
-      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#FEF3C7] dark:from-[#2B2010] via-[#F6F2FF] dark:via-[#221A44] to-[#F1F5F9] dark:to-[#1B1F40] p-6 ${className}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#FEF3C7] dark:from-[#2B2010] via-[#F6F2FF] dark:via-[#221A44] to-[#F1F5F9] dark:to-[#1B1F40] p-4 ${className}`}>
         <svg viewBox="0 0 240 160" className="h-full w-full max-w-[200px] transition-transform duration-500 group-hover:scale-105" fill="none">
           {/* Stack of books */}
           <rect x="50" y="95" width="140" height="26" rx="5" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="2" />
@@ -148,7 +148,7 @@ function ArticleVisual({ type, className = "" }: { type: BlogPostData["visualTyp
 
   if (type === "family") {
     return (
-      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#F6F2FF] dark:from-[#231B47] via-[#FCE7F3] dark:via-[#2E1730] to-[#FEF3C7] dark:to-[#2E2210] p-6 ${className}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#F6F2FF] dark:from-[#231B47] via-[#FCE7F3] dark:via-[#2E1730] to-[#FEF3C7] dark:to-[#2E2210] p-4 ${className}`}>
         <svg viewBox="0 0 240 160" className="h-full w-full max-w-[200px] transition-transform duration-500 group-hover:scale-105" fill="none">
           {/* Speech bubble */}
           <path d="M40 30 C40 20, 160 20, 160 30 L160 70 C160 80, 100 80, 90 95 L80 80 L40 80 Z" fill="#7A38E5" fillOpacity="0.12" stroke="#7A38E5" strokeWidth="2" />
@@ -168,7 +168,7 @@ function ArticleVisual({ type, className = "" }: { type: BlogPostData["visualTyp
 
   // Analytics
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#DCFCE7] dark:to-[#102E25] p-6 ${className}`}>
+    <div className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#DCFCE7] dark:to-[#102E25] p-4 ${className}`}>
       <svg viewBox="0 0 240 160" className="h-full w-full max-w-[200px] transition-transform duration-500 group-hover:scale-105" fill="none">
         {/* Laptop frame */}
         <rect x="40" y="30" width="160" height="95" rx="8" fill="#1E1B4B" stroke="#312E81" strokeWidth="2" />
@@ -387,12 +387,12 @@ export function BlogPage() {
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation Menu */}
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -431,7 +431,7 @@ export function BlogPage() {
 
         {/* Mobile Dropdown Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3.5 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -470,14 +470,14 @@ export function BlogPage() {
         )}
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         {/* =========================================================================
             2. HERO SECTION (Title, Subtitle, Search, 3D Hero Artwork)
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 sm:p-10 lg:p-12 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+          <div className="grid items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Content */}
-            <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-4 lg:col-span-7">
               {/* Blog Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
                 <BookOpen className="h-3.5 w-3.5" />
@@ -553,7 +553,7 @@ export function BlogPage() {
         {/* =========================================================================
             3. CATEGORIES / FILTER TABS BAR
             ========================================================================= */}
-        <section className="mt-10 overflow-x-auto pb-2 scrollbar-none">
+        <section className="mt-4 overflow-x-auto pb-2 scrollbar-none">
           <div className="flex min-w-max items-center gap-2.5">
             {CATEGORIES.map((cat) => {
               const Icon = cat.icon;
@@ -587,11 +587,11 @@ export function BlogPage() {
         {/* =========================================================================
             4. MAIN CONTENT: 2-COLUMN GRID (Left: Articles, Right: Sidebar)
             ========================================================================= */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-4 grid gap-4 lg:grid-cols-12 lg:gap-4">
           {/* =======================================================================
               LEFT COLUMN: Featured & Latest Articles
               ======================================================================= */}
-          <div className="space-y-10 lg:col-span-8">
+          <div className="space-y-4 lg:col-span-8">
             {/* Featured Article Card */}
             {featuredPost && (
               <section className="space-y-3">
@@ -613,7 +613,7 @@ export function BlogPage() {
                     </div>
 
                     {/* Text Details */}
-                    <div className="flex flex-col justify-between p-6 md:col-span-7 sm:p-8">
+                    <div className="flex flex-col justify-between p-4 md:col-span-7 sm:p-4">
                       <div className="space-y-3">
                         <span className="inline-block rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-0.5 text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
                           {featuredPost.categoryName}
@@ -631,7 +631,7 @@ export function BlogPage() {
                       </div>
 
                       {/* Author & Read Time Footer */}
-                      <div className="mt-6 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4">
+                      <div className="mt-4 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#29D8F5] text-xs font-bold text-white shadow-xs">
                             {featuredPost.author.initials}
@@ -685,7 +685,7 @@ export function BlogPage() {
               </h2>
 
               {latestPosts.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-12 text-center">
+                <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 text-center">
                   <p className="text-sm font-semibold text-[#475569] dark:text-[#CBD5E1]">
                     No articles found matching your criteria.
                   </p>
@@ -705,9 +705,9 @@ export function BlogPage() {
                   {latestPosts.map((post) => (
                     <article
                       key={post.id}
-                      className="group relative overflow-hidden rounded-[20px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#19193D]/90 to-[#F2EDFD]/60 dark:to-[#221B48]/70 p-4 sm:p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122, 56, 229,0.14)]"
+                      className="group relative overflow-hidden rounded-[20px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#19193D]/90 to-[#F2EDFD]/60 dark:to-[#221B48]/70 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122, 56, 229,0.14)]"
                     >
-                      <div className="grid gap-4 sm:grid-cols-12 sm:gap-6">
+                      <div className="grid gap-4 sm:grid-cols-12 sm:gap-4">
                         {/* Thumbnail Graphic */}
                         <div className="sm:col-span-4 overflow-hidden rounded-xl">
                           <ArticleVisual
@@ -823,9 +823,9 @@ export function BlogPage() {
           {/* =======================================================================
               RIGHT COLUMN: Sidebar Widgets (Newsletter, Popular, Topics, CTA)
               ======================================================================= */}
-          <aside className="space-y-6 lg:col-span-4">
+          <aside className="space-y-4 lg:col-span-4">
             {/* Widget 1: Subscribe to Our Blog */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                   <Mail className="h-4 w-4" />
@@ -873,7 +873,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 2: Popular Articles */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-6 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-[#F97316] dark:text-[#FB923C]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -910,7 +910,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 3: Topics with count badges */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-6 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Topics</h3>
@@ -950,7 +950,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 4: Transform Your School Operations CTA Card */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 text-center shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-sm">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 text-center shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-sm">
               <div className="mx-auto max-w-[160px] pb-2">
                 <SchoolIllustration />
               </div>
@@ -980,9 +980,9 @@ export function BlogPage() {
       {/* =========================================================================
           5. FOOTER (Matching Site Standards)
           ========================================================================= */}
-      <footer className="mt-20 border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] pt-12 pb-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+      <footer className="mt-4 border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] pt-4 pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
             {/* Logo & Description */}
             <div className="space-y-4 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1136,7 +1136,7 @@ export function BlogPage() {
                   value={subscriberEmail}
                   onChange={(e) => setSubscriberEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-4 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
@@ -1150,7 +1150,7 @@ export function BlogPage() {
           </div>
 
           {/* Bottom Copyright */}
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

@@ -316,7 +316,7 @@ export function TeacherDetailsPage({
   return (
     <div className="space-y-4">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-4 sm:px-6 sm:py-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#0F172A] dark:to-[#0C1D36]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F6F2FF] via-white to-[#EFFAFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15,23,42,0.05)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#0F172A] dark:to-[#0C1D36]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <nav
@@ -469,7 +469,7 @@ export function TeacherDetailsPage({
       )}
 
       {/* Profile Identity Strip + 5 Colorful KPI Cards */}
-      <div className="rounded-[22px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="rounded-[22px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-center">
           <div className="xl:col-span-4 flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-lg font-black text-white shadow-md">
@@ -730,7 +730,7 @@ export function TeacherDetailsPage({
                         <tr>
                           <td
                             colSpan={4}
-                            className="py-6 text-center text-[11px] text-[#94A3B8]"
+                            className="py-4 text-center text-[11px] text-[#94A3B8]"
                           >
                             No classes assigned yet.
                           </td>
@@ -1144,7 +1144,7 @@ export function TeacherDetailsPage({
           aria-labelledby="upload-doc-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="upload-doc-title"
@@ -1224,7 +1224,7 @@ export function TeacherDetailsPage({
           aria-labelledby="teacher-acct-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="teacher-acct-modal-title"

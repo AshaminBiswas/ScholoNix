@@ -427,7 +427,7 @@ export function ParentsManagementWorkspace({
       </nav>
 
       {/* Top Header Banner */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4`}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7A38E5] to-[#4666E5] text-white shadow-sm">
@@ -605,7 +605,7 @@ export function ParentsManagementWorkspace({
                   setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
                 }
                 placeholder="Search by name, student, mobile or email..."
-                className={`${CONTROL_INPUT} pl-8`}
+                className={`${CONTROL_INPUT} pl-4`}
               />
             </div>
             <button
@@ -773,7 +773,7 @@ export function ParentsManagementWorkspace({
                 <tr>
                   <td
                     colSpan={11}
-                    className="px-4 py-10 text-center text-xs text-[#76799C] dark:text-[#7C83AA]"
+                    className="px-4 py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]"
                   >
                     No parents or guardians match your filters.
                   </td>

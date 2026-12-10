@@ -78,7 +78,7 @@ export default async function SchoolAddNewSubjectPage({
         activeNav="academics"
         activeAcademicSection="subjects"
       >
-        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-4 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -152,7 +152,7 @@ export default async function SchoolAddNewSubjectPage({
         activeNav="academics"
         activeAcademicSection="subjects"
       >
-        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#0F172A]">
+        <div className="mx-auto max-w-lg rounded-[22px] border border-amber-200 bg-white p-4 text-center shadow-xs space-y-3 dark:border-amber-800/70 dark:bg-[#0F172A]">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
             <DatabaseZap className="h-6 w-6" aria-hidden="true" />
           </div>

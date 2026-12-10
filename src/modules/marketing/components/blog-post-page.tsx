@@ -242,12 +242,12 @@ export function BlogPostPage({
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Navigation Menu */}
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -286,7 +286,7 @@ export function BlogPostPage({
 
         {/* Mobile Dropdown Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3.5 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -325,13 +325,13 @@ export function BlogPostPage({
         )}
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         {/* =========================================================================
             2. BREADCRUMBS
             ========================================================================= */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280] dark:text-[#A5ACD2] pb-6"
+          className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280] dark:text-[#A5ACD2] pb-4"
         >
           <Link
             href="/"
@@ -359,11 +359,11 @@ export function BlogPostPage({
         {/* =========================================================================
             3. MAIN ARTICLE GRID (8 cols Left / 4 cols Right)
             ========================================================================= */}
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid gap-4 lg:grid-cols-12 lg:gap-4">
           {/* =======================================================================
               LEFT CONTENT (Article Header, Cover, Content, Previous/Next, Comments)
               ======================================================================= */}
-          <article ref={articleRef} className="space-y-8 lg:col-span-8">
+          <article ref={articleRef} className="space-y-4 lg:col-span-8">
             {/* Category Tag */}
             <div>
               <span className="inline-block rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
@@ -426,7 +426,7 @@ export function BlogPostPage({
             </div>
 
             {/* Large Cover Hero Artwork */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#F5F3FF] dark:to-[#201C45] p-6 sm:p-10 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)]">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#F5F3FF] dark:to-[#201C45] p-4 sm:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)]">
               <div className="mx-auto max-w-lg">
                 <SchoolIllustration />
               </div>
@@ -501,7 +501,7 @@ export function BlogPostPage({
             {/* Key Benefits for Schools Box */}
             <section
               id="key-benefits-for-schools"
-              className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-6 sm:p-8 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm"
+              className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm"
             >
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -512,7 +512,7 @@ export function BlogPostPage({
                 </h3>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-4">
                 {post.content.benefits.map((b, idx) => (
                   <div
                     key={idx}
@@ -533,7 +533,7 @@ export function BlogPostPage({
             </section>
 
             {/* Section 2: Step-by-Step Guide */}
-            <section id="step-by-step-guide" className="space-y-5 pt-2">
+            <section id="step-by-step-guide" className="space-y-4 pt-2">
               <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {post.content.section2.heading}
               </h2>
@@ -571,7 +571,7 @@ export function BlogPostPage({
             </section>
 
             {/* Tags & Social Share Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Tags:</span>
                 {post.tags.map((tag) => (
@@ -665,7 +665,7 @@ export function BlogPostPage({
             </div>
 
             {/* Author Bio Card */}
-            <div className="flex items-start gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="flex items-start gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#29D8F5] text-base font-bold text-white shadow-md">
                 {post.author.initials}
               </div>
@@ -685,7 +685,7 @@ export function BlogPostPage({
             {/* ===================================================================
                 COMMENTS SECTION
                 =================================================================== */}
-            <section className="space-y-6 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-8">
+            <section className="space-y-4 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-4">
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-5 w-5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <h3 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -698,7 +698,7 @@ export function BlogPostPage({
                 {comments.map((comment) => (
                   <div
                     key={comment.id}
-                    className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 sm:p-5 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
+                    className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -756,7 +756,7 @@ export function BlogPostPage({
               </div>
 
               {/* Add a Comment Form */}
-              <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
                 <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Add a Comment</h4>
                 <form onSubmit={handlePostComment} className="mt-3 space-y-3">
                   <textarea
@@ -770,7 +770,7 @@ export function BlogPostPage({
                     <button
                       type="submit"
                       disabled={!newCommentText.trim()}
-                      className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-md transition hover:scale-105 active:scale-95 disabled:opacity-50"
+                      className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:scale-105 active:scale-95 disabled:opacity-50"
                     >
                       Post Comment
                     </button>
@@ -783,9 +783,9 @@ export function BlogPostPage({
           {/* =======================================================================
               RIGHT SIDEBAR: Table of Contents, Related Articles, Newsletter, CTA
               ======================================================================= */}
-          <aside ref={sidebarRef} className="space-y-6 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <aside ref={sidebarRef} className="space-y-4 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Widget 1: Table of Contents */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <ListOrdered className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -820,7 +820,7 @@ export function BlogPostPage({
             </div>
 
             {/* Widget 2: Related Articles */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <BookMarked className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -852,7 +852,7 @@ export function BlogPostPage({
             </div>
 
             {/* Widget 3: Subscribe to Our Blog */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                   <Mail className="h-4 w-4" />
@@ -900,7 +900,7 @@ export function BlogPostPage({
             </div>
 
             {/* Widget 4: See It in Action (CTA Card) */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 bg-gradient-to-b from-[#1FA2FF] via-[#7A38E5] to-[#7A38E5] p-6 text-center text-white shadow-xl shadow-[#7A38E5]/20">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 bg-gradient-to-b from-[#1FA2FF] via-[#7A38E5] to-[#7A38E5] p-4 text-center text-white shadow-xl shadow-[#7A38E5]/20">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
                 <Calendar className="h-3.5 w-3.5" />
                 <span>See It in Action</span>
@@ -913,7 +913,7 @@ export function BlogPostPage({
               <div className="mt-4">
                 <Link
                   href="/register?step=1"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105"
                 >
                   <span>Book a Demo</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -921,7 +921,7 @@ export function BlogPostPage({
               </div>
 
               {/* Laptop Graphic */}
-              <div className="mt-6 flex justify-center">
+              <div className="mt-4 flex justify-center">
                 <svg viewBox="0 0 200 120" className="w-44 h-auto drop-shadow-lg" fill="none">
                   <rect x="25" y="15" width="150" height="90" rx="8" fill="#FFFFFF" />
                   <rect x="32" y="22" width="136" height="76" rx="4" fill="#F8FAFC" />
@@ -944,9 +944,9 @@ export function BlogPostPage({
       {/* =========================================================================
           4. FOOTER (Matching Site Standards)
           ========================================================================= */}
-      <footer className="mt-20 border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] pt-12 pb-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+      <footer className="mt-4 border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] pt-4 pb-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
             {/* Logo & Description */}
             <div className="space-y-4 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1094,7 +1094,7 @@ export function BlogPostPage({
                   value={subscriberEmail}
                   onChange={(e) => setSubscriberEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-10 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
+                  className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-2 pr-4 pl-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
                 />
                 <button
                   type="submit"
@@ -1108,7 +1108,7 @@ export function BlogPostPage({
           </div>
 
           {/* Bottom Copyright */}
-          <div className="mt-8 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p>&copy; 2026 ScholoNix. All rights reserved.</p>
             <p className="mt-2 flex items-center gap-1 sm:mt-0">
               <span className="text-rose-500 dark:text-rose-400">&hearts;</span> Made for Schools

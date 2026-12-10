@@ -1451,7 +1451,7 @@ export function StudyResourcesWorkspace({
                     }}
                     placeholder="Search by title, subject, type or class..."
                     aria-label="Search study materials"
-                    className={`${INPUT} pl-8 py-1.5`}
+                    className={`${INPUT} pl-4 py-1.5`}
                   />
                 </div>
                 <button
@@ -1549,7 +1549,7 @@ export function StudyResourcesWorkspace({
                     <tr>
                       <td
                         colSpan={8}
-                        className="px-4 py-8 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No study materials match the selected filters.
                       </td>
@@ -1859,12 +1859,12 @@ export function StudyResourcesWorkspace({
             </div>
 
             {!selectedResource ? (
-              <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Select a study material to inspect its preview, storage details, and download link.
               </p>
             ) : (
               <div className="space-y-3.5">
-                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-5`}>
+                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-4`}>
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
                     {isYouTubeResource(selectedResource) ? (
                       <PlayCircle className="h-6 w-6" />
@@ -2055,13 +2055,13 @@ export function StudyResourcesWorkspace({
                   onChange={(e) => setFolderSearchQuery(e.target.value)}
                   placeholder="Search folder by name, subject or class..."
                   aria-label="Search resource folders"
-                  className={`${INPUT} pl-8 py-1.5`}
+                  className={`${INPUT} pl-4 py-1.5`}
                 />
               </div>
             </div>
 
             {filteredFolders.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 No subject folders created yet. Upload a study material to create a folder automatically.
               </div>
             ) : (
@@ -2159,12 +2159,12 @@ export function StudyResourcesWorkspace({
             </div>
 
             {!selectedFolderDetail ? (
-              <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Select a folder to inspect its contents and open materials.
               </p>
             ) : (
               <div className="space-y-3.5">
-                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-5`}>
+                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-4`}>
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0EBFE] text-[#7A38E5] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
                     <FolderOpen className="h-6 w-6" />
                   </div>
@@ -2364,7 +2364,7 @@ export function StudyResourcesWorkspace({
                   }}
                   placeholder="Search by title, subject or uploader..."
                   aria-label="Search upload history"
-                  className={`${INPUT} pl-8 py-1.5`}
+                  className={`${INPUT} pl-4 py-1.5`}
                 />
               </div>
             </div>
@@ -2396,7 +2396,7 @@ export function StudyResourcesWorkspace({
                     <tr>
                       <td
                         colSpan={8}
-                        className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No uploads match the selected filters.
                       </td>
@@ -2533,12 +2533,12 @@ export function StudyResourcesWorkspace({
             </div>
 
             {!selectedResource ? (
-              <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Select an upload record to inspect details, download, or re-upload.
               </p>
             ) : (
               <div className="space-y-3.5">
-                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-5`}>
+                <div className={`${SUBTLE} flex flex-col items-center justify-center text-center py-4`}>
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
                     <FileText className="h-6 w-6" />
                   </div>
@@ -2882,7 +2882,7 @@ export function StudyResourcesWorkspace({
 
       {/* UPLOAD MATERIAL TAB */}
       {activeTab === "upload" && workspace.canUpload && (
-        <form onSubmit={handleUploadSubmit} className={`${CARD} p-5 space-y-4`}>
+        <form onSubmit={handleUploadSubmit} className={`${CARD} p-4 space-y-4`}>
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
             <div>
               <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -3049,7 +3049,7 @@ export function StudyResourcesWorkspace({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{busy ? "Compressing & Uploading..." : "Publish Study Material"}</span>
@@ -3065,7 +3065,7 @@ export function StudyResourcesWorkspace({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs dark:bg-black/70"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl space-y-4 dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
               <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {previewResource.title}
@@ -3175,7 +3175,7 @@ export function StudyResourcesWorkspace({
               );
               if (ok) setEditingResource(null);
             }}
-            className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl space-y-3 dark:border-[#334155] dark:bg-[#0F172A]"
+            className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl space-y-3 dark:border-[#334155] dark:bg-[#0F172A]"
           >
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2 dark:border-[#1E293B]">
               <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">

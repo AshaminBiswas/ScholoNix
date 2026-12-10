@@ -142,7 +142,7 @@ export function SettingsAutomationTab({
 
       {/* 5-Step Workflow w/ vertical connectors + Automation Settings + Schedule */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
               <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -191,7 +191,7 @@ export function SettingsAutomationTab({
         </div>
 
         <div className="lg:col-span-6 space-y-4">
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-2.5 text-xs`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-2.5 text-xs`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
               Automation Settings
             </h4>
@@ -221,7 +221,7 @@ export function SettingsAutomationTab({
             ))}
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 text-xs`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3 text-xs`}>
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Schedule
             </h4>
@@ -270,7 +270,7 @@ export function SettingsAutomationTab({
 
       {/* Automation Rules + Exception Handling */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Rules
@@ -348,7 +348,7 @@ export function SettingsAutomationTab({
           </table>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             <span>Exception Handling</span>
@@ -379,7 +379,7 @@ export function SettingsAutomationTab({
 
       {/* Automation Logs (Recent Runs) + Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Automation Logs{" "}
@@ -396,7 +396,7 @@ export function SettingsAutomationTab({
             </button>
           </div>
           {data.batches.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No automation runs recorded yet. Click Run Automation Now to preview or execute.
             </p>
           ) : (
@@ -441,7 +441,7 @@ export function SettingsAutomationTab({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
           <div className="grid grid-cols-2 gap-2.5">
             {[
@@ -501,7 +501,7 @@ export function SettingsAutomationTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Automation Settings"}</span>
@@ -608,7 +608,7 @@ export function SettingsNotificationsTab({
 
       {/* Preferences + Channels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Preferences
           </h4>
@@ -640,7 +640,7 @@ export function SettingsNotificationsTab({
           ))}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Channels
           </h4>
@@ -682,7 +682,7 @@ export function SettingsNotificationsTab({
 
       {/* Templates + Triggers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Notification Templates
           </h4>
@@ -778,7 +778,7 @@ export function SettingsNotificationsTab({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-2.5 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-2.5 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#F7F9FC] pb-2 dark:border-[#1E293B]">
             Notification Triggers
           </h4>
@@ -815,7 +815,7 @@ export function SettingsNotificationsTab({
 
       {/* Live Template Preview + Schedule & Test Dispatch */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Template Preview
@@ -859,7 +859,7 @@ export function SettingsNotificationsTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-6 space-y-3 text-xs`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-6 space-y-3 text-xs`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Notification Schedule &amp; Test Dispatch
           </h4>
@@ -948,7 +948,7 @@ export function SettingsNotificationsTab({
             type="button"
             disabled={saving}
             onClick={() => void onSave()}
-            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save Notification Settings"}</span>

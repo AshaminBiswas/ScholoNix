@@ -176,8 +176,8 @@ export function AddEditTeacherModal({
       aria-modal="true"
       aria-labelledby="teacher-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
-        <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
           <div>
             <h2
               id="teacher-modal-title"
@@ -609,7 +609,7 @@ export function AssignTeacherAllocationsModal({
       aria-modal="true"
       aria-labelledby="assign-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1E293B]">
           <div>
             <h2
@@ -646,7 +646,7 @@ export function AssignTeacherAllocationsModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2.5">
             {allocations.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 No classes assigned yet. Click &ldquo;Add Class Slot&rdquo; below to assign a class & section.
               </div>
             ) : (

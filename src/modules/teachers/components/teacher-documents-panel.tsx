@@ -373,7 +373,7 @@ export function TeacherDocumentsPanel({
                     setPage(1);
                   }}
                   placeholder="Search documents..."
-                  className="w-40 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-7 pr-2.5 text-xs dark:border-[#334155] dark:bg-[#070C18]"
+                  className="w-40 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-4 pr-2.5 text-xs dark:border-[#334155] dark:bg-[#070C18]"
                 />
               </div>
               <button
@@ -402,7 +402,7 @@ export function TeacherDocumentsPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {paginatedDocs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[#94A3B8]">
+                    <td colSpan={6} className="py-4 text-center text-[#94A3B8]">
                       No documents found.
                     </td>
                   </tr>
@@ -566,7 +566,7 @@ export function TeacherDocumentsPanel({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black">{previewDoc.title}</h3>
               <button

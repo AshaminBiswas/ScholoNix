@@ -100,6 +100,7 @@ async function main() {
           passwordHash,
           role,
           status: "ACTIVE",
+          mustChangePassword: false,
           department: "Executive",
         },
         select: { id: true, name: true, email: true, role: true, status: true, createdAt: true },

@@ -31,7 +31,7 @@ import { SisUnifiedStudentView } from "./sis-unified-student-view";
 import { buildFallbackStudentSettings } from "../utils/admitted-api";
 
 const TabLoadingFallback = () => (
-  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#E3E6F4] bg-white/80 p-8 text-xs font-semibold text-[#64748B] dark:border-[#242B54] dark:bg-[#0F132A] dark:text-[#94A3B8]">
+  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#E3E6F4] bg-white/80 p-4 text-xs font-semibold text-[#64748B] dark:border-[#242B54] dark:bg-[#0F132A] dark:text-[#94A3B8]">
     Loading workspace view...
   </div>
 );

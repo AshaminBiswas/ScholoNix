@@ -81,7 +81,7 @@ export function PlatformPromotionsGlobalTab({
 
   if (error || !data) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-6 text-center space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 text-center space-y-3`}>
         <p className="text-xs font-bold text-rose-600 dark:text-rose-300">
           {error || "Unable to load global student promotions overview."}
         </p>
@@ -98,7 +98,7 @@ export function PlatformPromotionsGlobalTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -199,14 +199,14 @@ export function PlatformPromotionsGlobalTab({
           />
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <Award className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Recent Multi-Tenant Promotion Batches</span>
           </h3>
 
           {data.recentBatches.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No global promotion batches recorded yet. Select any school below to manage or execute promotion batches.
             </p>
           ) : (
@@ -248,7 +248,7 @@ export function PlatformPromotionsGlobalTab({
 
       {/* School-by-School Promotion Readiness & Management Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             School Promotion Readiness & Progress
           </h3>
@@ -259,7 +259,7 @@ export function PlatformPromotionsGlobalTab({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search school or ID..."
-              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             />
           </div>
         </div>
@@ -283,7 +283,7 @@ export function PlatformPromotionsGlobalTab({
                 <tr>
                   <td
                     colSpan={8}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No schools match the search query.
                   </td>

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Linking,
   Modal,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { MobileListSkeleton } from "./mobile-skeleton";
 
 export type HelpdeskSubScreen = "hub" | "raise" | "details" | "requests" | "contact";
 
@@ -427,17 +427,7 @@ export function HelpdeskWorkflowView({
         </View>
 
         {loading ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: palette.cardBg, borderColor: palette.border, alignItems: "center" },
-            ]}
-          >
-            <ActivityIndicator color={palette.accent} />
-            <Text style={{ color: palette.subtext, marginTop: 8, fontSize: 12 }}>
-              Loading your requests...
-            </Text>
-          </View>
+          <MobileListSkeleton isDark={isDark} rows={3} />
         ) : error ? (
           <View
             style={[
@@ -959,7 +949,7 @@ export function HelpdeskWorkflowView({
             <Text style={{ color: palette.text, fontWeight: "700" }}>No matching requests</Text>
             <Pressable
               onPress={() => setSubScreen("raise")}
-              style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 12, paddingHorizontal: 18 }]}
+              style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 12, paddingHorizontal: 16 }]}
             >
               <Text style={styles.primaryBtnText}>+ Raise New Request</Text>
             </Pressable>
@@ -1098,7 +1088,7 @@ export function HelpdeskWorkflowView({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12, paddingBottom: 24 },
+  container: { gap: 12, paddingBottom: 16 },
   heroCard: {
     borderRadius: 18,
     padding: 16,
@@ -1257,12 +1247,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(15, 23, 42, 0.55)",
     justifyContent: "center",
-    padding: 20,
+    padding: 16,
   },
   modalCard: {
     borderRadius: 18,
     borderWidth: 1,
-    padding: 18,
+    padding: 16,
   },
   modalTitle: { fontSize: 17, fontWeight: "800", marginBottom: 10 },
   guidelineItem: { fontSize: 13, lineHeight: 20, marginBottom: 6 },

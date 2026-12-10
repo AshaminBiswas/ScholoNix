@@ -44,7 +44,7 @@ import type {
 } from "@/modules/platform/types";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-4 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const LABEL_CLS =
   "mb-1.5 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]";
@@ -973,7 +973,7 @@ export function PlatformEmployeeAddWizard({
       {createdEmployee ? (
         <section
           aria-live="polite"
-          className="rounded-[22px] border border-[#F7F9FC] bg-white px-5 py-10 sm:px-10 sm:py-12 text-center shadow-[0_14px_34px_rgba(17,22,74,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_18px_42px_rgba(5,6,20,0.45)]"
+          className="rounded-[22px] border border-[#F7F9FC] bg-white px-4 py-4 sm:px-4 sm:py-4 text-center shadow-[0_14px_34px_rgba(17,22,74,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_18px_42px_rgba(5,6,20,0.45)]"
         >
           {/* Celebratory Illustration */}
           <div className="relative mx-auto flex h-28 w-56 items-center justify-center">
@@ -1011,7 +1011,7 @@ export function PlatformEmployeeAddWizard({
           </p>
 
           {/* Employee Summary Pill */}
-          <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-[#E4E7F6] bg-[#F7F6FE] px-5 py-3 text-xs shadow-xs dark:border-[#2D325D] dark:bg-[#162036]">
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-[#E4E7F6] bg-[#F7F6FE] px-4 py-3 text-xs shadow-xs dark:border-[#2D325D] dark:bg-[#162036]">
             <span className="inline-flex items-center gap-2 text-[#475569] dark:text-[#94A3B8]">
               <User className="h-4 w-4 text-[#7A38E5] dark:text-[#D8C8FE]" />
               <span>Employee ID:</span>
@@ -1033,7 +1033,7 @@ export function PlatformEmployeeAddWizard({
           </div>
 
           {/* 4 Summary Tiles */}
-          <div className="mt-8 mx-auto grid max-w-4xl grid-cols-1 gap-3.5 text-left sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 mx-auto grid max-w-4xl grid-cols-1 gap-3.5 text-left sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex items-center gap-3 rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEAFE] text-[#7A38E5] dark:bg-[#2A2258] dark:text-[#D8C8FE]">
                 <User className="h-4 w-4" />
@@ -1096,11 +1096,11 @@ export function PlatformEmployeeAddWizard({
           </div>
 
           {/* 3 Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={resetWizard}
-              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
+              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
             >
               <Plus className="h-4 w-4" />
               <span>Add Another Employee</span>
@@ -1111,7 +1111,7 @@ export function PlatformEmployeeAddWizard({
               onClick={() =>
                 onViewEmployee ? onViewEmployee(createdEmployee) : onCancel()
               }
-              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
+              className="inline-flex items-center gap-2 rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-extrabold text-[#1E293B] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#F8FAFC]"
             >
               <Eye className="h-4 w-4" />
               <span>View Employee Details</span>
@@ -1120,7 +1120,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(122, 56, 229,0.34)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(122, 56, 229,0.34)] hover:opacity-95 cursor-pointer"
             >
               <span>Go to Employees</span>
               <ArrowRight className="h-4 w-4" />
@@ -1439,7 +1439,7 @@ export function PlatformEmployeeAddWizard({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter email address"
-                      className={`${INPUT_CLS} pl-9`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                 </div>
@@ -1757,7 +1757,7 @@ export function PlatformEmployeeAddWizard({
                                 ),
                               )
                             }
-                            className={`${SELECT_CLS} pl-8`}
+                            className={`${SELECT_CLS} pl-4`}
                           >
                             <option value="">Select year</option>
                             {PASSING_YEARS.map((yr) => (
@@ -1874,7 +1874,7 @@ export function PlatformEmployeeAddWizard({
             </div>
 
             {noWorkExperience ? (
-              <div className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F6F2FF] px-4 py-6 text-center text-xs font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
+              <div className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-[#F6F2FF] px-4 py-4 text-center text-xs font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 Marked as Fresher / No prior work experience. Toggle off above to add previous employers.
               </div>
             ) : (
@@ -2379,7 +2379,7 @@ export function PlatformEmployeeAddWizard({
                     value={salaryAmount}
                     onChange={(e) => setSalaryAmount(e.target.value)}
                     placeholder="Enter amount"
-                    className={`${INPUT_CLS} pl-7`}
+                    className={`${INPUT_CLS} pl-4`}
                   />
                 </div>
               </div>
@@ -2626,7 +2626,7 @@ export function PlatformEmployeeAddWizard({
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="Enter login email"
-                      className={`${INPUT_CLS} pl-9`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                 </div>
@@ -2644,7 +2644,7 @@ export function PlatformEmployeeAddWizard({
                       value={loginUsername}
                       onChange={(e) => setLoginUsername(e.target.value)}
                       placeholder="Enter username"
-                      className={`${INPUT_CLS} pl-9`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                 </div>
@@ -2664,7 +2664,7 @@ export function PlatformEmployeeAddWizard({
                       value={temporaryPassword}
                       onChange={(e) => setTemporaryPassword(e.target.value)}
                       placeholder="Generate a secure password"
-                      className={`${INPUT_CLS} pl-9 pr-9 font-mono`}
+                      className={`${INPUT_CLS} pl-4 pr-4 font-mono`}
                     />
                     <button
                       type="button"
@@ -2931,7 +2931,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Working hours start"
                       value={workingHoursStart}
                       onChange={(e) => setWorkingHoursStart(e.target.value)}
-                      className={`${INPUT_CLS} pl-8`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                   <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">to</span>
@@ -2942,7 +2942,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Working hours end"
                       value={workingHoursEnd}
                       onChange={(e) => setWorkingHoursEnd(e.target.value)}
-                      className={`${INPUT_CLS} pl-8`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                 </div>
@@ -3428,7 +3428,7 @@ export function PlatformEmployeeAddWizard({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-[11px] border border-[#CBD5E1] bg-white px-5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
+            className="rounded-[11px] border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
           >
             Cancel
           </button>
@@ -3437,7 +3437,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <span>Next: {WIZARD_STEPS[step]!.title}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -3447,7 +3447,7 @@ export function PlatformEmployeeAddWizard({
               type="button"
               disabled={submitting || !confirmed}
               onClick={() => void handleCreateEmployee()}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

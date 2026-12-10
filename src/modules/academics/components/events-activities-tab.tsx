@@ -613,7 +613,7 @@ export function EventsActivitiesTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* LEFT COLUMN: Add / Edit Event / Activity Card */}
         <section
-          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}
+          className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3.5`}
           aria-label={editingEventId ? "Edit Event or Activity" : "Add Event or Activity"}
         >
           <div className="flex items-center justify-between gap-2">
@@ -860,7 +860,7 @@ export function EventsActivitiesTab({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g., Annual inter-house sports competition."
-                  className={`${CALENDAR_INPUT_CLS} resize-none pb-6`}
+                  className={`${CALENDAR_INPUT_CLS} resize-none pb-4`}
                 />
                 <span className="pointer-events-none absolute right-2.5 bottom-2 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {description.length} / 250
@@ -896,7 +896,7 @@ export function EventsActivitiesTab({
         <div className="xl:col-span-8 space-y-4">
           {/* Events & Activities List Card */}
           <section
-            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}
+            className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}
             aria-label="Events and Activities List"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -957,7 +957,7 @@ export function EventsActivitiesTab({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search events..."
-                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-4 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                   />
                 </div>
               </div>
@@ -1077,7 +1077,7 @@ export function EventsActivitiesTab({
                     <tr>
                       <td
                         colSpan={7}
-                        className="px-3 py-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-3 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No events or activities match the selected filters. Add an event using the form on the left.
                       </td>
@@ -1092,7 +1092,7 @@ export function EventsActivitiesTab({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             {/* Event Configuration Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-5 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-5 p-4 sm:p-4 space-y-3`}
               aria-label="Event Configuration"
             >
               <div className="flex items-center gap-2">
@@ -1199,7 +1199,7 @@ export function EventsActivitiesTab({
 
             {/* Event Categories CRUD Table Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} md:col-span-7 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} md:col-span-7 p-4 sm:p-4 space-y-3`}
               aria-label="Event Categories"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1357,7 +1357,7 @@ export function EventsActivitiesTab({
           aria-modal="true"
           aria-labelledby="cat-modal-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
               <h3
                 id="cat-modal-title"

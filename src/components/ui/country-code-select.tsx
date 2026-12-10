@@ -157,7 +157,7 @@ export function CountryCodeSelect({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search country or code..."
-              className="w-full rounded-xl border border-[#E2E6F5] bg-[#F7F8FC] py-1.5 pl-8 pr-3 text-xs font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
+              className="w-full rounded-xl border border-[#E2E6F5] bg-[#F7F8FC] py-1.5 pl-4 pr-3 text-xs font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   setIsOpen(false);

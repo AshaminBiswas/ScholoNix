@@ -210,15 +210,13 @@ export function LoginScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flexGrow: 1, justifyContent: "center", padding: 18 },
+  root: { flexGrow: 1, justifyContent: "center", padding: 16 },
   card: {
     borderRadius: 28,
     borderWidth: 1,
-    padding: 22,
+    padding: 16,
     gap: 12,
-    shadowColor: "#7A38E5",
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
+    boxShadow: "0px 8px 24px rgba(122, 56, 229, 0.08)",
     elevation: 3,
   },
   backBtn: { alignSelf: "flex-start" },

@@ -99,7 +99,7 @@ export function PlatformStudentsGlobalTab({
   const analytics = data?.analytics;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
@@ -153,12 +153,12 @@ export function PlatformStudentsGlobalTab({
       )}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center py-16 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+        <div className="flex items-center justify-center py-4 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
           <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#7A38E5]" />
           <span>Loading platform-wide student analytics...</span>
         </div>
       ) : error && !data ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-xs font-bold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-bold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
           {error}
         </div>
       ) : (
@@ -229,7 +229,7 @@ export function PlatformStudentsGlobalTab({
             </div>
 
             {/* Per-School Student Rollup */}
-            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                   <Building2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -298,7 +298,7 @@ export function PlatformStudentsGlobalTab({
             </div>
 
             {/* Cross-School Matching Students Directory */}
-            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+            <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
               <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 <UserMinus className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Matching Student Directory ({data.students.length})</span>

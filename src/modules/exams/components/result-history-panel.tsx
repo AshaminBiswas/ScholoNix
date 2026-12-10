@@ -36,7 +36,7 @@ interface ResultHistoryPanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const INPUT_CLASS =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
@@ -242,7 +242,7 @@ export function ResultHistoryPanel({
   const latestStudentExam = studentTimeline[0]?.exam ?? workspace.exams[0] ?? null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <div className={CARD_SURFACE}>
@@ -378,7 +378,7 @@ export function ResultHistoryPanel({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or admission no. ..."
-              className={`${INPUT_CLASS} pl-8`}
+              className={`${INPUT_CLASS} pl-4`}
             />
           </div>
         </div>
@@ -438,7 +438,7 @@ export function ResultHistoryPanel({
                 <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                   {historyRows.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={10} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No historical result records match the selected filters.
                       </td>
                     </tr>
@@ -525,8 +525,8 @@ export function ResultHistoryPanel({
               </h2>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="flex items-center gap-5">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex items-center gap-4">
                 <div className="relative h-24 w-24 shrink-0">
                   <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
                     <circle

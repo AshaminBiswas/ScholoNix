@@ -255,7 +255,7 @@ export function TabPerformance({
           </div>
 
           {subjectPerf.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+            <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
               No subject marks recorded yet.
             </p>
           ) : (
@@ -301,7 +301,7 @@ export function TabPerformance({
             <span>Performance Trend</span>
           </h4>
           {termTrend.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+            <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
               Performance trend will appear once exams are recorded.
             </p>
           ) : (
@@ -448,7 +448,7 @@ export function TabPerformance({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {dossier.homeworkItems.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-3 py-6 text-center text-xs text-[#76799C]">
+                    <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C]">
                       No assignments recorded.
                     </td>
                   </tr>

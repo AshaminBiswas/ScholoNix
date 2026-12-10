@@ -55,7 +55,7 @@ export function DirectAdmitModal({
       aria-label="Admit Student"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             + Admit Student Directly
@@ -220,7 +220,7 @@ export function DirectAdmitModal({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               {submitting ? "Admitting..." : "Confirm Admission"}
             </button>
@@ -257,7 +257,7 @@ export function ImportAdmittedModal({
       aria-label="Import Admitted List"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+      <div className="w-full max-w-xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Import Admitted Students CSV
@@ -328,7 +328,7 @@ export function ImportAdmittedModal({
                 setSubmitting(false);
               }
             }}
-            className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
           >
             {submitting ? "Importing..." : "Import Students"}
           </button>
@@ -356,7 +356,7 @@ export function IdCardsModal({
       aria-label="Student ID Cards Preview"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto"
     >
-      <div className="w-full max-w-3xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+      <div className="w-full max-w-3xl rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-xl dark:border-[#334155] space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -471,7 +471,7 @@ export function SetFeeLedgerModal({
       aria-label="Set Student Fee and Concession"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-xl dark:border-[#334155] space-y-4">
         <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Set Fee Assessment &amp; Concession
         </h3>
@@ -565,7 +565,7 @@ export function SetFeeLedgerModal({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white"
             >
               {busy ? "Saving..." : "Save Fee Assessment"}
             </button>
@@ -594,7 +594,7 @@ export function FeeReceiptModal({
       aria-label="Fee Receipt"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-xl dark:border-[#334155] space-y-4">
+      <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-xl dark:border-[#334155] space-y-4">
         <div className="border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <p className="text-xs font-bold text-[#6528C8] dark:text-violet-300">{schoolName}</p>
           <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">

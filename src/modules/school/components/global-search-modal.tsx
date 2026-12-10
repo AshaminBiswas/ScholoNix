@@ -298,7 +298,7 @@ export function GlobalSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 backdrop-blur-xs p-3 sm:pt-16"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 backdrop-blur-xs p-3 sm:pt-4"
       role="dialog"
       aria-modal="true"
       aria-label={`Search ${schoolName} workspace`}
@@ -373,7 +373,7 @@ export function GlobalSearchModal({
         {/* Results List */}
         <div className="max-h-[58vh] overflow-y-auto p-2">
           {flatResults.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
+            <div className="flex flex-col items-center justify-center py-4 text-center">
               <FileSearch
                 className="mb-2 h-8 w-8 text-[#94A3B8] dark:text-[#64748B]"
                 aria-hidden="true"

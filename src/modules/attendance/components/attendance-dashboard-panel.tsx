@@ -219,7 +219,7 @@ export function AttendanceDashboardPanel({
   let cumulativeOffset = 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 5-Card KPI Strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
         <div className={`${STUDENT_CARD_SURFACE} flex items-center gap-3.5 p-4`}>
@@ -314,9 +314,9 @@ export function AttendanceDashboardPanel({
       </div>
 
       {/* Main 2-Column Dashboard Grid */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left: Class-wise Attendance Table */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-8`}>
           <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B]">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
@@ -336,7 +336,7 @@ export function AttendanceDashboardPanel({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search class..."
                   aria-label="Search class"
-                  className="w-44 rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-44 rounded-xl border border-slate-200 bg-white py-1.5 pl-4 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -376,7 +376,7 @@ export function AttendanceDashboardPanel({
                   <tr>
                     <td
                       colSpan={9}
-                      className="py-8 text-center text-xs text-slate-500 dark:text-[#94A3B8]"
+                      className="py-4 text-center text-xs text-slate-500 dark:text-[#94A3B8]"
                     >
                       No classes match your filter for {snapshot.selectedDate}.
                     </td>
@@ -463,7 +463,7 @@ export function AttendanceDashboardPanel({
         {/* Right: Today's Donut + Monthly Trend + Parent Visibility */}
         <div className="space-y-4 xl:col-span-4">
           {/* Today's Attendance Donut */}
-          <section className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <section className={`${STUDENT_CARD_SURFACE} p-4`}>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <UserCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Today&apos;s Attendance
@@ -532,7 +532,7 @@ export function AttendanceDashboardPanel({
           </section>
 
           {/* Attendance Trend */}
-          <section className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <section className={`${STUDENT_CARD_SURFACE} p-4`}>
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
                 <TrendingUp className="h-4 w-4 text-violet-600 dark:text-violet-400" />

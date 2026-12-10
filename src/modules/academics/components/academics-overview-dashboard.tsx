@@ -628,11 +628,11 @@ export function AcademicsOverviewDashboard({
           </div>
 
           {loadingEvents ? (
-            <div className="flex-1 flex items-center justify-center py-8 text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <div className="flex-1 flex items-center justify-center py-4 text-xs text-[#64748B] dark:text-[#94A3B8]">
               Loading upcoming events...
             </div>
           ) : upcomingEvents.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed border-[#E2E8F0] p-5 text-center dark:border-[#334155]">
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed border-[#E2E8F0] p-4 text-center dark:border-[#334155]">
               <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 No upcoming school events scheduled yet.
               </p>

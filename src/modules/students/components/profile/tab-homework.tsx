@@ -426,7 +426,7 @@ export function TabHomework({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {pagedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={canEdit ? 7 : 6} className="px-3 py-8 text-center text-xs text-[#76799C]">
+                    <td colSpan={canEdit ? 7 : 6} className="px-3 py-4 text-center text-xs text-[#76799C]">
                       No homework items match your filters.
                     </td>
                   </tr>

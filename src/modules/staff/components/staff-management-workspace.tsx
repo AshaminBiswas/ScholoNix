@@ -400,7 +400,7 @@ export function StaffManagementWorkspace({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <StaffDirectoryCoreMicroStrip
         schoolSlug={snapshot.schoolSlug}
         mode="staff"
@@ -552,7 +552,7 @@ export function StaffManagementWorkspace({
 
       {/* SECTION 1: DIRECTORY */}
       {activeSection === "directory" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StudentKpiCard
               label="Total School Staff"
@@ -592,7 +592,7 @@ export function StaffManagementWorkspace({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <StudentDonutChart
               title="Staff by Category"
               centerTotal={analytics.kpis.totalStaff}
@@ -608,7 +608,7 @@ export function StaffManagementWorkspace({
           </div>
 
           {/* Search, Filter & Directory Table */}
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative flex-1 max-w-md">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -617,7 +617,7 @@ export function StaffManagementWorkspace({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, emp code, phone, designation..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-4 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -696,7 +696,7 @@ export function StaffManagementWorkspace({
             </div>
 
             {filteredStaff.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No staff members found. Click &ldquo;Add Staff&rdquo; or adjust your filters.
               </div>
             ) : (
@@ -878,7 +878,7 @@ export function StaffManagementWorkspace({
 
       {/* SECTION 3: QR TERMINAL + FAST BULK ATTENDANCE */}
       {activeSection === "attendance" && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <QrAttendanceTerminalCard
             branches={snapshot.branches ?? []}
             staff={snapshot.staff}
@@ -897,7 +897,7 @@ export function StaffManagementWorkspace({
               showToast(`QR ${scan.eventType} verified for ${scan.staffName}`);
             }}
           />
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1047,7 +1047,7 @@ export function StaffManagementWorkspace({
       {/* SECTION 4: LEAVE REQUESTS & IMMUTABLE LEDGER */}
       {activeSection === "leaves" && (
         <div>
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1068,7 +1068,7 @@ export function StaffManagementWorkspace({
           </div>
 
           {snapshot.leaveRequests.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
               No leave requests submitted yet.
             </div>
           ) : (
@@ -1134,8 +1134,8 @@ export function StaffManagementWorkspace({
 
       {/* SECTION 5: PAYROLL & PAYSLIPS */}
       {activeSection === "payroll" && permissions.canPayrollRead && (
-        <div className="space-y-5">
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+        <div className="space-y-4">
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1158,7 +1158,7 @@ export function StaffManagementWorkspace({
             </div>
 
             {snapshot.payrollRuns.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
                 No payroll runs created yet. Configure staff salaries below and generate a monthly run.
               </div>
             ) : (
@@ -1233,7 +1233,7 @@ export function StaffManagementWorkspace({
             )}
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Staff Compensation Templates
             </h3>

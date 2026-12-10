@@ -786,11 +786,11 @@ export function PlatformSchoolsTab({
     : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {!selectedEntry ? (
         <>
           {/* ALL SCHOOLS LIST MODE: Search, Filter & Provision Bar */}
-          <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg sm:text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -829,7 +829,7 @@ export function PlatformSchoolsTab({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search Unique ID (SNX-...), name, code, city, email..."
-                  className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
               <select
@@ -875,7 +875,7 @@ export function PlatformSchoolsTab({
 
           {/* FULL-WIDTH ALL SCHOOLS LIST */}
           {schools.length === 0 ? (
-            <div className={`${CARD_SURFACE} p-10 text-center`}>
+            <div className={`${CARD_SURFACE} p-4 text-center`}>
               <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 No matching schools found
               </p>
@@ -986,7 +986,7 @@ export function PlatformSchoolsTab({
         </>
       ) : (
         /* SELECTED SCHOOL FULL DETAILS DOSSIER MODE */
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Top Back-to-All-Schools & Export Dossier Bar */}
           <div className={`${CARD_SURFACE} px-4 py-3 flex flex-wrap items-center justify-between gap-3`}>
             <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -1026,9 +1026,9 @@ export function PlatformSchoolsTab({
             </div>
           </div>
 
-          <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-5`}>
+          <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
             {/* School Identity Hero Banner */}
-            <div className="rounded-[18px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
+            <div className="rounded-[18px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-4 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div className="min-w-0 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1241,9 +1241,9 @@ export function PlatformSchoolsTab({
 
             {/* SUB-TAB 0: ALL DETAILS (EVERYTHING ABOUT THE SELECTED SCHOOL) */}
             {subTab === "all" && (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* 1. Complete School Profile & Configuration */}
-                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
                       <Building2 className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -1309,7 +1309,7 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 2. Complete Subscription, Modules & SaaS Invoices */}
-                <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF] p-4 sm:p-5 space-y-4 dark:border-[#322960] dark:bg-[#0B1222]">
+                <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF] p-4 sm:p-4 space-y-4 dark:border-[#322960] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
                       <CreditCard className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -1449,7 +1449,7 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 3. All Users & Accounts Summary */}
-                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
                       <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -1529,7 +1529,7 @@ export function PlatformSchoolsTab({
                 </div>
 
                 {/* 4. Students & Parents Complete Directory */}
-                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-black text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
                       <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -1558,13 +1558,13 @@ export function PlatformSchoolsTab({
                       <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                         {loadingData ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-5 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
                               Loading student &amp; parent records...
                             </td>
                           </tr>
                         ) : !schoolData?.applications || schoolData.applications.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-5 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
                               No student or guardian records recorded for this school yet.
                             </td>
                           </tr>
@@ -1744,7 +1744,7 @@ export function PlatformSchoolsTab({
 
             {/* SUB-TAB 1: PROFILE & LIFECYCLE */}
               {subTab === "profile" && (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                     <div>
                       <label className="block text-xs font-bold mb-1">School Name</label>
@@ -1988,7 +1988,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 2: SUBSCRIPTION, PLAN, QUOTAS, INVOICES & MODULES */}
               {subTab === "plan" && (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {/* Current Subscription & Seat Utilization Card */}
                   <div className="rounded-[16px] border border-[#E4D8FD] bg-[#F6F2FF] p-4 space-y-4 dark:border-[#322960] dark:bg-[#0B1222]">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2214,7 +2214,7 @@ export function PlatformSchoolsTab({
                         <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                           {!schoolData?.saasInvoices || schoolData.saasInvoices.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="px-4 py-5 text-center text-[#64748B] dark:text-[#94A3B8]">
+                              <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                                 No SaaS subscription invoices issued for this school yet.
                               </td>
                             </tr>
@@ -2399,7 +2399,7 @@ export function PlatformSchoolsTab({
                   </div>
 
                   {loadingUsers ? (
-                    <div className="py-6 text-center text-xs text-[#64748B]">Loading users...</div>
+                    <div className="py-4 text-center text-xs text-[#64748B]">Loading users...</div>
                   ) : (
                     <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                       <table className="w-full text-left text-xs border-collapse">
@@ -2538,7 +2538,7 @@ export function PlatformSchoolsTab({
                     if (studentSuiteData && matchedSuiteStu) {
                       return (
                         <div className="space-y-4">
-                          <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
+                          <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                             <StudentManagementWorkspace
                               mode="platform"
                               schoolId={selectedEntry.school.id}
@@ -2612,11 +2612,11 @@ export function PlatformSchoolsTab({
                     </div>
 
                     {loadingData && !selectedStudentRecord ? (
-                      <div className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         Loading complete student &amp; parent profile...
                       </div>
                     ) : !selectedStudentRecord ? (
-                      <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-8 text-center space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                      <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 text-center space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]">
                         <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                           Student record not found
                         </p>
@@ -2640,7 +2640,7 @@ export function PlatformSchoolsTab({
                         return (
                           <div className="space-y-4">
                             {/* Student Identity Hero */}
-                            <div className="rounded-[16px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-5 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
+                            <div className="rounded-[16px] border border-[#E4D8FD] bg-gradient-to-br from-[#F7F3FF] via-white to-[#EDF6FF] p-4 sm:p-4 dark:border-[#342B63] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112038]">
                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 <div className="space-y-1">
                                   <div className="flex flex-wrap items-center gap-2">
@@ -3040,9 +3040,9 @@ export function PlatformSchoolsTab({
                     );
                   })()
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {studentSuiteData && (
-                      <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
+                      <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                         <StudentManagementWorkspace
                           mode="platform"
                           schoolId={selectedEntry.school.id}
@@ -3154,11 +3154,11 @@ export function PlatformSchoolsTab({
                     </div>
 
                     {loadingData ? (
-                      <div className="py-6 text-center text-xs text-[#64748B]">
+                      <div className="py-4 text-center text-xs text-[#64748B]">
                         Loading student &amp; parent records...
                       </div>
                     ) : filteredStudentsAndParents.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No student or guardian records found for this filter.
                       </p>
                     ) : (
@@ -3270,7 +3270,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4A: ACADEMICS TREE EXPLORER */}
               {subTab === "academics" && (
-                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   {academicsSuiteData ? (
                     <AcademicsManagementWorkspace
                       mode="platform"
@@ -3280,7 +3280,7 @@ export function PlatformSchoolsTab({
                       permissions={{ canWrite: true, canManageSettings: true }}
                     />
                   ) : (
-                    <div className="py-6 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B]">
                       Loading school Academics &amp; Curriculum Tree...
                     </div>
                   )}
@@ -3289,7 +3289,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4C: PARENTS & GUARDIANS */}
               {subTab === "parents" && (
-                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   {parentSuiteData ? (
                     <ParentsManagementWorkspace
                       mode="platform"
@@ -3307,7 +3307,7 @@ export function PlatformSchoolsTab({
                       }}
                     />
                   ) : (
-                    <div className="py-6 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B]">
                       Loading school Parents &amp; Guardians workspace...
                     </div>
                   )}
@@ -3316,7 +3316,7 @@ export function PlatformSchoolsTab({
 
               {/* SUB-TAB 4B: TENANT PROMOTION SUITE */}
               {subTab === "promotions" && (
-                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-5 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
+                <div className="rounded-[18px] border border-[#E4D8FD] bg-[#F6F2FF]/70 p-4 sm:p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]/80">
                   <StudentPromotionSuite
                     mode="platform"
                     schoolId={selectedEntry.school.id}
@@ -3337,7 +3337,7 @@ export function PlatformSchoolsTab({
               {subTab === "admissions" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-6 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B]">
                       Inspecting tenant admissions &amp; configuration...
                     </div>
                   ) : (
@@ -3394,7 +3394,7 @@ export function PlatformSchoolsTab({
                           <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.applications.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-[#64748B]">
+                                <td colSpan={5} className="px-4 py-4 text-center text-[#64748B]">
                                   No admission applications recorded for this school yet.
                                 </td>
                               </tr>
@@ -3458,7 +3458,7 @@ export function PlatformSchoolsTab({
                             <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                               {schoolData.enquiries.length === 0 ? (
                                 <tr>
-                                  <td colSpan={4} className="px-4 py-5 text-center text-[#64748B]">
+                                  <td colSpan={4} className="px-4 py-4 text-center text-[#64748B]">
                                     No enquiries recorded yet.
                                   </td>
                                 </tr>
@@ -3507,7 +3507,7 @@ export function PlatformSchoolsTab({
               {subTab === "fees" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-6 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B]">
                       Loading school fee ledgers &amp; payment receipts...
                     </div>
                   ) : (
@@ -3554,7 +3554,7 @@ export function PlatformSchoolsTab({
                           <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.feeLedgers.length === 0 ? (
                               <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-[#64748B]">
+                                <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
                                   No student fee ledgers recorded for this school yet.
                                 </td>
                               </tr>
@@ -3591,7 +3591,7 @@ export function PlatformSchoolsTab({
                       <span>Audit Trail</span>
                     </p>
                     {loadingAudit ? (
-                      <div className="py-6 text-center text-xs text-[#64748B]">Loading audit trail...</div>
+                      <div className="py-4 text-center text-xs text-[#64748B]">Loading audit trail...</div>
                     ) : schoolAuditLogs.length === 0 ? (
                       <p className="py-4 text-center text-xs text-[#64748B]">
                         No audit trail events logged for this school yet.

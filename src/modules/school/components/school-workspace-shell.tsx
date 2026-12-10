@@ -2667,7 +2667,7 @@ function SchoolWorkspaceShellInner({
             desktopSidebarOpen ? "lg:pl-[224px]" : "lg:pl-[68px]"
           }`}
         >
-          <main className="min-w-0 overflow-x-hidden p-2.5 sm:p-4 lg:p-5 space-y-3 sm:space-y-3.5 max-w-[1440px] mx-auto w-full flex flex-col justify-between">
+          <main className="min-w-0 overflow-x-hidden p-2.5 sm:p-4 lg:p-4 space-y-3 sm:space-y-3.5 max-w-[1440px] mx-auto w-full flex flex-col justify-between">
             <div className="space-y-3">{children}</div>
           </main>
         </div>
@@ -2683,7 +2683,7 @@ function SchoolWorkspaceShellInner({
           aria-labelledby="portal-support-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 dark:bg-black/65"
         >
-          <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-6 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
+          <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 mb-4 dark:border-[#1E293B]">
               <div>
                 <h3 id="portal-support-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">

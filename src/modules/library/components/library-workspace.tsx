@@ -44,7 +44,7 @@ import type {
 } from "@/modules/library/types";
 
 const CARD =
-  "rounded-2xl border border-[#E8ECF4] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#E8ECF4] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#EDF1F7] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -918,7 +918,7 @@ export function LibraryWorkspace({
                     setPage(1);
                   }}
                   placeholder="Search by book title, author, ISBN..."
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </label>
               <div className="flex items-center gap-1.5">
@@ -1006,7 +1006,7 @@ export function LibraryWorkspace({
                 <tr>
                   <td
                     colSpan={compact ? 9 : 12}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No books match the current search or category filter.
                   </td>
@@ -1251,7 +1251,7 @@ export function LibraryWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -1727,7 +1727,7 @@ export function LibraryWorkspace({
               </div>
 
               {visibleRecentBooks.length === 0 ? (
-                <div className="mt-6 rounded-xl border border-dashed border-[#CBD5E1] p-6 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+                <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                   No books added yet. Use Add New Book to build your catalogue.
                 </div>
               ) : (
@@ -1916,7 +1916,7 @@ export function LibraryWorkspace({
 
               <div className="mt-4 space-y-2.5">
                 {recentCirculations.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-[#CBD5E1] p-5 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+                  <p className="rounded-xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                     No circulation events recorded yet.
                   </p>
                 ) : (
@@ -1996,7 +1996,7 @@ export function LibraryWorkspace({
                     setPage(1);
                   }}
                   placeholder="Search by title, author, ISBN..."
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </div>
             </div>
@@ -2293,7 +2293,7 @@ export function LibraryWorkspace({
                     setMemberPage(1);
                   }}
                   placeholder="Search by name, member ID..."
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </label>
             </div>
@@ -2503,7 +2503,7 @@ export function LibraryWorkspace({
                     <tr>
                       <td
                         colSpan={8}
-                        className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No library members match the selected filters.
                       </td>
@@ -3137,7 +3137,7 @@ export function LibraryWorkspace({
                         setTxnPage(1);
                       }}
                       placeholder="Search by book title, member name or transaction ID..."
-                      className={`${INPUT} pl-8`}
+                      className={`${INPUT} pl-4`}
                     />
                   </label>
                   <select
@@ -3197,7 +3197,7 @@ export function LibraryWorkspace({
                       <tr>
                         <td
                           colSpan={10}
-                          className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                          className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                         >
                           No circulation transactions found.
                         </td>
@@ -3493,7 +3493,7 @@ export function LibraryWorkspace({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search book or member..."
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </label>
               <select
@@ -3512,7 +3512,7 @@ export function LibraryWorkspace({
 
           <div className="mt-4 overflow-x-auto">
             {filteredRegister.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#CBD5E1] p-8 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+              <p className="rounded-xl border border-dashed border-[#CBD5E1] p-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 No circulation records matching the selected filter.
               </p>
             ) : (

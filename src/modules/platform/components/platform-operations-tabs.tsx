@@ -82,7 +82,7 @@ export function PlatformUsersTab({
   };
 
   return (
-    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -103,7 +103,7 @@ export function PlatformUsersTab({
                 if (e.key === "Enter") void loadUsers(q, role);
               }}
               placeholder="Name, email, phone..."
-              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] pl-8 pr-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
             />
           </div>
           <select
@@ -135,7 +135,7 @@ export function PlatformUsersTab({
       </div>
 
       {loading ? (
-        <p className="py-8 text-center text-xs text-[#64748B]">Loading platform users...</p>
+        <p className="py-4 text-center text-xs text-[#64748B]">Loading platform users...</p>
       ) : (
         <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
           <table className="w-full text-left text-xs border-collapse">
@@ -280,9 +280,9 @@ export function PlatformBillingTab({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Create SaaS Invoice */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -409,11 +409,11 @@ export function PlatformBillingTab({
       </section>
 
       {/* Invoices List */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         {loading ? (
-          <p className="py-6 text-center text-xs text-[#64748B]">Loading SaaS invoices...</p>
+          <p className="py-4 text-center text-xs text-[#64748B]">Loading SaaS invoices...</p>
         ) : invoices.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#64748B]">
+          <p className="py-4 text-center text-xs text-[#64748B]">
             No SaaS subscription invoices issued yet.
           </p>
         ) : (
@@ -524,7 +524,7 @@ export function PlatformSupportTab({
   };
 
   return (
-    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+    <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -551,9 +551,9 @@ export function PlatformSupportTab({
       </div>
 
       {loading ? (
-        <p className="py-6 text-center text-xs text-[#64748B]">Loading tickets...</p>
+        <p className="py-4 text-center text-xs text-[#64748B]">Loading tickets...</p>
       ) : tickets.length === 0 ? (
-        <p className="py-8 text-center text-xs text-[#64748B]">
+        <p className="py-4 text-center text-xs text-[#64748B]">
           No support tickets or contact/feedback submissions in this filter.
         </p>
       ) : (
@@ -637,7 +637,7 @@ export function PlatformAuditHealthTab() {
   }, []);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {health && (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -672,7 +672,7 @@ export function PlatformAuditHealthTab() {
         </section>
       )}
 
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[#7A38E5]" />
@@ -702,7 +702,7 @@ export function PlatformAuditHealthTab() {
         </div>
 
         {loading ? (
-          <p className="py-6 text-center text-xs text-[#64748B]">Loading audit trail...</p>
+          <p className="py-4 text-center text-xs text-[#64748B]">Loading audit trail...</p>
         ) : (
           <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
             <table className="w-full text-left text-xs border-collapse">
@@ -818,8 +818,8 @@ export function PlatformAnnouncementsTab({
   };
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+    <div className="space-y-4">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2">
           <Megaphone className="h-4 w-4 text-[#7A38E5]" />
           <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -886,9 +886,9 @@ export function PlatformAnnouncementsTab({
         </form>
       </section>
 
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         {announcements.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#64748B]">
+          <p className="py-4 text-center text-xs text-[#64748B]">
             No active platform announcements.
           </p>
         ) : (

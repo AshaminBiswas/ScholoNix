@@ -70,7 +70,7 @@ export type Employee360TabKey =
   | "activity";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-5 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-4 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
 
 const SUB_CARD =
   "rounded-2xl border border-[#F7F9FC] bg-[#F6F2FF]/90 p-3.5 dark:border-[#1E293B] dark:bg-[#181C3B]";
@@ -986,7 +986,7 @@ export function PlatformEmployee360View({
                 {employee.designation} <span aria-hidden="true">•</span> {employee.department}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5 text-xs font-semibold text-[#1E293B] dark:text-[#E2E8F0]">
                 <span className="inline-flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#D8C8FE]" />
                   <span>{employee.email}</span>
@@ -2287,7 +2287,7 @@ export function PlatformEmployee360View({
           </div>
 
           {documentsList.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D8DCF2] p-8 text-center dark:border-[#334155]">
+            <div className="rounded-2xl border border-dashed border-[#D8DCF2] p-4 text-center dark:border-[#334155]">
               <FolderOpen className="mx-auto h-8 w-8 text-[#7A38E5]" />
               <p className="mt-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 No documents attached yet
@@ -2432,7 +2432,7 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Update work schedule"
         >
-          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Update Work Schedule
@@ -2565,7 +2565,7 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Reset employee password"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Reset Login Password
@@ -2646,7 +2646,7 @@ export function PlatformEmployee360View({
           aria-modal="true"
           aria-label="Add employee document"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Employee Document

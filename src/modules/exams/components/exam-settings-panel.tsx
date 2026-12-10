@@ -47,7 +47,7 @@ interface ExamSettingsPanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const INPUT_CLASS =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 const LABEL_CLASS =
@@ -269,7 +269,7 @@ export function ExamSettingsPanel({
   const bottomBand = gradingScale.bands[gradingScale.bands.length - 1]?.grade ?? "F";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <div className={CARD_SURFACE}>
@@ -826,7 +826,7 @@ export function ExamSettingsPanel({
             </h2>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-12">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
             <div className="space-y-3 text-xs sm:col-span-6">
               <div className="grid grid-cols-2 items-center gap-2">
                 <label htmlFor="es-rc-template" className="font-semibold text-[#334155] dark:text-[#CBD5E1]">
@@ -970,7 +970,7 @@ export function ExamSettingsPanel({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{busy ? "Saving..." : "Save Settings"}</span>

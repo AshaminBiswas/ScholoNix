@@ -427,9 +427,9 @@ export function ApplicationFormWizard({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header Row */}
-      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 sm:p-6 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -615,7 +615,7 @@ export function ApplicationFormWizard({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 cursor-pointer"
               >
                 <span>{nextButtonLabel}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -624,7 +624,7 @@ export function ApplicationFormWizard({
               <button
                 type="submit"
                 disabled={submitting || savingDraft}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -690,7 +690,7 @@ export function ApplicationFormWizard({
       >
         {previewDoc && (
           <div>
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5 dark:border-[#1E293B]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3.5 dark:border-[#1E293B]">
               <div>
                 <h3 id="doc-preview-title" className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {previewDoc.label}

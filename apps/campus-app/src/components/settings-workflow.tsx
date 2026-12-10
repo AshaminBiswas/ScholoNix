@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Modal,
   Pressable,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { MobileSkeletonBox } from "./mobile-skeleton";
 import type {
   MobileLocale,
   MobileParentDashboardData,
@@ -388,8 +388,9 @@ export function SettingsWorkflowView({
         </View>
 
         {loading && (
-          <View style={{ paddingVertical: 6, alignItems: "center" }}>
-            <ActivityIndicator size="small" color={palette.accent} />
+          <View style={{ gap: 8 }}>
+            <MobileSkeletonBox isDark={isDark} height={44} borderRadius={12} />
+            <MobileSkeletonBox isDark={isDark} height={44} borderRadius={12} />
           </View>
         )}
 
@@ -1390,7 +1391,7 @@ export function SettingsWorkflowView({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12, paddingBottom: 24 },
+  container: { gap: 12, paddingBottom: 16 },
   heroCard: {
     borderRadius: 18,
     padding: 16,
@@ -1490,12 +1491,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(15, 23, 42, 0.55)",
     justifyContent: "center",
-    padding: 20,
+    padding: 16,
   },
   modalCard: {
     borderRadius: 18,
     borderWidth: 1,
-    padding: 18,
+    padding: 16,
   },
   modalTitle: { fontSize: 17, fontWeight: "800", marginBottom: 12 },
   input: {

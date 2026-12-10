@@ -1293,12 +1293,12 @@ export function AcademicClassesSectionsPanel({
                 onChange={(e) => setClassSearch(e.target.value)}
                 placeholder="Search class (e.g. Class X)..."
                 aria-label="Search class"
-                className={`${INPUT_CLS} pl-8`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
 
             {filteredClasses.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E2E8F0] py-8 px-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] py-4 px-4 text-center text-xs text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
                 No classes found matching your filter.
               </div>
             ) : (
@@ -1365,9 +1365,9 @@ export function AcademicClassesSectionsPanel({
           </div>
 
           {/* Right Panel: Selected Class Header + Sections Table */}
-          <div className={`${CARD_SURFACE} xl:col-span-8 p-4 sm:p-5 space-y-4`}>
+          <div className={`${CARD_SURFACE} xl:col-span-8 p-4 sm:p-4 space-y-4`}>
             {!activeClass ? (
-              <div className="rounded-xl border border-dashed border-[#E2E8F0] p-10 text-center space-y-2 dark:border-[#334155]">
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center space-y-2 dark:border-[#334155]">
                 <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   No classes configured yet
                 </p>
@@ -1557,7 +1557,7 @@ export function AcademicClassesSectionsPanel({
                       }}
                       placeholder="Search section..."
                       aria-label="Search section"
-                      className={`${INPUT_CLS} pl-8`}
+                      className={`${INPUT_CLS} pl-4`}
                     />
                   </div>
                 </div>
@@ -1607,7 +1607,7 @@ export function AcademicClassesSectionsPanel({
                         <tr>
                           <td
                             colSpan={9}
-                            className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                            className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                           >
                             {activeClass.sections.length === 0
                               ? `No sections added to ${activeClass.name} yet. Click + Add Section above.`
@@ -1722,7 +1722,7 @@ export function AcademicClassesSectionsPanel({
           </aside>
 
           {/* Right Panel: Sections Table */}
-          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-5 space-y-3.5`}>
+          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-4 space-y-3.5`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -1755,7 +1755,7 @@ export function AcademicClassesSectionsPanel({
                   }}
                   placeholder="Search section (e.g., A, B, C...)"
                   aria-label="Search sections directory"
-                  className={`${INPUT_CLS} pl-8`}
+                  className={`${INPUT_CLS} pl-4`}
                 />
               </div>
             </div>
@@ -1807,7 +1807,7 @@ export function AcademicClassesSectionsPanel({
                     <tr>
                       <td
                         colSpan={10}
-                        className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No sections match your filter.
                       </td>
@@ -1836,7 +1836,7 @@ export function AcademicClassesSectionsPanel({
       {viewMode === "matrix" && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* Left Panel: Class-Section Matrix Table + Total Bar */}
-          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} xl:col-span-9 p-4 sm:p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -1904,7 +1904,7 @@ export function AcademicClassesSectionsPanel({
                     <tr>
                       <td
                         colSpan={8}
-                        className="px-4 py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No classes configured yet. Use Quick Actions &rarr; + Add Class to begin.
                       </td>

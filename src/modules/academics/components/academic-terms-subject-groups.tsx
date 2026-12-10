@@ -56,7 +56,7 @@ export function AcademicTermsPanel({
   };
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <CalendarRange className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -245,7 +245,7 @@ export function AcademicSubjectGroupsPanel({
   };
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />

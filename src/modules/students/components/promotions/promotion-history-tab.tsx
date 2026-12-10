@@ -58,7 +58,7 @@ function HistoryRateTrendChart({
       : "";
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
       <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
         Promotion Trend{" "}
         <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">
@@ -165,7 +165,7 @@ export function PromotionHistoryTab({
   }, [data.batches, data.trendByYear, data.kpis.promotionRatePct]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* History KPI Strip + Year Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -264,7 +264,7 @@ export function PromotionHistoryTab({
 
       {/* Promotion History Records (Year-wise) Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex items-center justify-between dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex items-center justify-between dark:border-[#1E293B]">
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <History className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion History Records (Year-wise)</span>
@@ -293,7 +293,7 @@ export function PromotionHistoryTab({
                 <tr>
                   <td
                     colSpan={11}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No finalized promotion batch history recorded yet. Execute a batch from Overview or Promotion List to populate audit history.
                   </td>
@@ -363,7 +363,7 @@ export function PromotionHistoryTab({
 
       {/* Class-wise Promotion History + Recent Promotion Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Class-wise Promotion History
           </h3>
@@ -405,12 +405,12 @@ export function PromotionHistoryTab({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3`}>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Recent Promotion Activity
           </h3>
           {data.batches.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               Activity timeline updates automatically whenever promotion batches or rules are saved.
             </p>
           ) : (

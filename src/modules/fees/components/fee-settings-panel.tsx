@@ -849,7 +849,7 @@ export function FeeSettingsPanel({
   const showCard = (cardId: SettingsSubTab) => subTab === "general" || subTab === cardId;
 
   return (
-    <form onSubmit={(e) => void handleSaveSettings(e)} className="space-y-5">
+    <form onSubmit={(e) => void handleSaveSettings(e)} className="space-y-4">
       {/* 7 Sub-Tabs */}
       <div
         role="tablist"
@@ -889,7 +889,7 @@ export function FeeSettingsPanel({
       </div>
 
       {subTab === "installments" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -921,10 +921,10 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Main 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Column: Installment Configuration + Installment Assignment */}
             <div className="space-y-4 lg:col-span-5">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                     <Settings className="h-4 w-4" aria-hidden="true" />
@@ -980,7 +980,7 @@ export function FeeSettingsPanel({
                 </div>
               </section>
 
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Installment Assignment</h2>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Assign installment plans to classes, sections or individual students.</p>
                 <div className="mt-3 space-y-3 text-xs">
@@ -1031,7 +1031,7 @@ export function FeeSettingsPanel({
 
             {/* Right Column: Installment Plans + Schedule + Additional Options */}
             <div className="space-y-4 lg:col-span-7">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1115,7 +1115,7 @@ export function FeeSettingsPanel({
                 const activePlan = installmentPlans.find((p) => p.id === selectedPlanId) ?? installmentPlans[0];
                 if (!activePlan) return null;
                 return (
-                  <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+                  <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1186,7 +1186,7 @@ export function FeeSettingsPanel({
                 );
               })()}
 
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <h3 className="mb-3 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Additional Options</h3>
                 <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                   <div className="flex items-center justify-between">
@@ -1224,7 +1224,7 @@ export function FeeSettingsPanel({
               <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               Notes
             </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
               <li>Installment plans can be assigned by class, section or individual student.</li>
               <li>Changes to an active plan will affect only future installments.</li>
               <li>Each installment creates a separate due entry in the student fee ledger.</li>
@@ -1232,7 +1232,7 @@ export function FeeSettingsPanel({
           </section>
         </div>
       ) : subTab === "late-fee" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -1266,9 +1266,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Top 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Late Fee Configuration */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Settings className="h-4 w-4" aria-hidden="true" />
@@ -1323,7 +1323,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Right: Late Fee Rules Table */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1410,9 +1410,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Bottom 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Waiver / Exemption Rules */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
               <div className="mb-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Waiver / Exemption Rules</h2>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Configure cases where late fee can be waived or exempted.</p>
@@ -1442,7 +1442,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Right: Additional Options */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
               <div className="mb-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Additional Options</h2>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Other late fee related settings.</p>
@@ -1478,7 +1478,7 @@ export function FeeSettingsPanel({
               <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               Notes
             </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
               <li>Late fee is calculated automatically after the due date and added to the student&apos;s outstanding balance.</li>
               <li>Grace period extends the due date without any additional charge.</li>
               <li>Waivers and exemptions are recorded with approval details for audit and reporting.</li>
@@ -1486,7 +1486,7 @@ export function FeeSettingsPanel({
           </section>
         </div>
       ) : subTab === "reminders" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -1559,9 +1559,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Top 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Reminder Configuration Table */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
               <div className="mb-3 flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Bell className="h-4 w-4" aria-hidden="true" />
@@ -1646,7 +1646,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Right: Notification Channels */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
               <div className="mb-3 flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Send className="h-4 w-4" aria-hidden="true" />
@@ -1690,9 +1690,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Bottom 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Reminder Schedule */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
               <div className="mb-3 flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Clock className="h-4 w-4" aria-hidden="true" />
@@ -1758,7 +1758,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Right: Message Template */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-8">
               <div className="mb-3 flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -1828,7 +1828,7 @@ export function FeeSettingsPanel({
               <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               Notes
             </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
               <li>Reminders are sent automatically based on the configured schedule and active fee dues.</li>
               <li>You can customize message templates for each reminder type.</li>
               <li>Ensure email and SMS providers are configured for successful delivery.</li>
@@ -1836,7 +1836,7 @@ export function FeeSettingsPanel({
           </section>
         </div>
       ) : subTab === "receipts" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -1864,9 +1864,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* 3-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Receipt Configuration */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Settings className="h-4 w-4" aria-hidden="true" />
@@ -1932,7 +1932,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Middle: Receipt Template Live Preview */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-4">
               <div className="mb-3 flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -1996,7 +1996,7 @@ export function FeeSettingsPanel({
 
             {/* Right: School Details + Additional Options */}
             <div className="space-y-4 lg:col-span-4">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     <Building2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
@@ -2030,7 +2030,7 @@ export function FeeSettingsPanel({
                 )}
               </section>
 
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <h2 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                   Additional Options
@@ -2067,7 +2067,7 @@ export function FeeSettingsPanel({
               <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               Notes
             </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
               <li>Receipt numbers are generated automatically based on the selected format.</li>
               <li>The number will reset as per the chosen reset rule (e.g., every academic year).</li>
               <li>Reprinted receipts will have the same receipt number and marked as &ldquo;Reprint&rdquo;.</li>
@@ -2075,7 +2075,7 @@ export function FeeSettingsPanel({
           </section>
         </div>
       ) : subTab === "payment-methods" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -2148,10 +2148,10 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Main 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Column: Payment Methods Table + Notes */}
             <div className="space-y-4 lg:col-span-7">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2295,7 +2295,7 @@ export function FeeSettingsPanel({
                   <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
                   Notes
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   <li>Enable only the payment methods you want to offer to students and parents.</li>
                   <li>Set a default payment method that will be pre-selected on the fee payment page.</li>
                   <li>Configure provider details (UPI ID, bank account, etc.) for online and offline methods.</li>
@@ -2310,7 +2310,7 @@ export function FeeSettingsPanel({
                   methodConfigs.find((m) => m.id === selectedMethodId) ?? methodConfigs[0];
                 if (!activeMethod) return null;
                 return (
-                  <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+                  <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                     <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                         <Settings className="h-4 w-4" aria-hidden="true" />
@@ -2478,7 +2478,7 @@ export function FeeSettingsPanel({
           </div>
         </div>
       ) : subTab === "reports" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -2512,9 +2512,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Top 2-Column Layout: Generate Report + Fee Collection Trend */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Generate Report */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-5">
               <div className="mb-3 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -2613,7 +2613,7 @@ export function FeeSettingsPanel({
             </section>
 
             {/* Right: Fee Collection Trend */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   <TrendingUp className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
@@ -2670,7 +2670,7 @@ export function FeeSettingsPanel({
           </div>
 
           {/* Available Reports Grid */}
-          <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Available Reports</h2>
@@ -2734,7 +2734,7 @@ export function FeeSettingsPanel({
           </section>
 
           {reportGenerated && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Preview: {reportType}
               </h3>
@@ -2768,7 +2768,7 @@ export function FeeSettingsPanel({
           )}
         </div>
       ) : subTab === "permissions" ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -2798,9 +2798,9 @@ export function FeeSettingsPanel({
           </div>
 
           {/* 2-Column Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Role & Permissions Matrix */}
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] lg:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
@@ -2881,7 +2881,7 @@ export function FeeSettingsPanel({
 
             {/* Right: Manage Roles + Custom Permission */}
             <div className="space-y-4 lg:col-span-5">
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2956,7 +2956,7 @@ export function FeeSettingsPanel({
                 </div>
               </section>
 
-              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Custom Permission</h2>
@@ -3019,7 +3019,7 @@ export function FeeSettingsPanel({
               <Info className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
               Notes
             </h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-[#475569] dark:text-[#94A3B8]">
               <li>Permissions are role-based and apply only to the Fees &amp; Payments module.</li>
               <li>You can customize or create new roles as per your school&apos;s policy.</li>
               <li>Changes in permissions take effect immediately for the selected roles.</li>
@@ -3027,10 +3027,10 @@ export function FeeSettingsPanel({
           </section>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {/* Card 1: General Settings */}
           {showCard("general") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Building2 className="h-4 w-4" aria-hidden="true" />
@@ -3146,7 +3146,7 @@ export function FeeSettingsPanel({
 
           {/* Card 2: Payment Methods */}
           {showCard("payment-methods") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4666E5] dark:bg-[#1E293B] dark:text-[#93C5FD]">
                   <CreditCard className="h-4 w-4" aria-hidden="true" />
@@ -3200,7 +3200,7 @@ export function FeeSettingsPanel({
 
           {/* Card 3: Receipt & Numbering */}
           {showCard("receipts") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -3299,7 +3299,7 @@ export function FeeSettingsPanel({
 
           {/* Card 4: Reminders & Notifications */}
           {showCard("reminders") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Bell className="h-4 w-4" aria-hidden="true" />
@@ -3406,7 +3406,7 @@ export function FeeSettingsPanel({
 
           {/* Card 5: Late Fee */}
           {showCard("late-fee") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Percent className="h-4 w-4" aria-hidden="true" />
@@ -3510,7 +3510,7 @@ export function FeeSettingsPanel({
 
           {/* Card 6: Installments */}
           {showCard("installments") && (
-            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="mb-4 flex items-start gap-2.5 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
                   <Layers className="h-4 w-4" aria-hidden="true" />
@@ -3626,7 +3626,7 @@ export function FeeSettingsPanel({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#5E28C6] px-5 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#5E28C6] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" aria-hidden="true" />
             Save Settings
@@ -3637,7 +3637,7 @@ export function FeeSettingsPanel({
       {/* Add Installment Plan Modal (Write Roles Only) */}
       {addPlanOpen && canWrite && (
         <div role="dialog" aria-modal="true" aria-labelledby="add-plan-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="add-plan-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Add Installment Plan</h3>
               <button type="button" onClick={() => setAddPlanOpen(false)} aria-label="Close add plan" className="p-1 text-[#64748B]"><X className="h-4 w-4" aria-hidden="true" /></button>
@@ -3701,7 +3701,7 @@ export function FeeSettingsPanel({
       {/* Add Role Modal (Write Roles Only) */}
       {addRoleOpen && canWrite && (
         <div role="dialog" aria-modal="true" aria-labelledby="add-role-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="add-role-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Add Custom Role</h3>
               <button type="button" onClick={() => setAddRoleOpen(false)} aria-label="Close add role" className="p-1 text-[#64748B]"><X className="h-4 w-4" aria-hidden="true" /></button>
@@ -3744,7 +3744,7 @@ export function FeeSettingsPanel({
       {/* Add Custom Permission Modal (Write Roles Only) */}
       {addPermOpen && canWrite && (
         <div role="dialog" aria-modal="true" aria-labelledby="add-perm-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="add-perm-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Add Custom Permission</h3>
               <button type="button" onClick={() => setAddPermOpen(false)} aria-label="Close add permission" className="p-1 text-[#64748B]"><X className="h-4 w-4" aria-hidden="true" /></button>
@@ -3795,7 +3795,7 @@ export function FeeSettingsPanel({
           aria-labelledby="add-lf-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="add-lf-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Add Late Fee Rule</h3>
               <button type="button" onClick={() => setAddLateRuleOpen(false)} aria-label="Close late fee rule" className="p-1 text-[#64748B]">
@@ -3868,7 +3868,7 @@ export function FeeSettingsPanel({
           aria-labelledby="add-pm-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="add-pm-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Payment Method
@@ -3952,7 +3952,7 @@ export function FeeSettingsPanel({
           aria-labelledby="pm-config-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="pm-config-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Configure {configuringMethod}

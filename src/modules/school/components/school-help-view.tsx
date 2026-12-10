@@ -95,7 +95,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
   return (
     <SchoolWorkspaceShell school={school} user={user} activeNav="help">
       {/* Breadcrumb & Header Banner */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-5 sm:p-7 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <Link
@@ -118,7 +118,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
         </p>
 
         {/* Search Input */}
-        <div className="mt-5 relative max-w-xl">
+        <div className="mt-4 relative max-w-xl">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
           <input
             id="school-help-search-input"
@@ -126,7 +126,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search guides on setup, admissions, attendance, fees..."
-            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
+            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
           />
         </div>
 
@@ -173,7 +173,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
         </div>
 
         {filteredArticles.length === 0 ? (
-          <div className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-8 text-center text-xs text-[#64748B] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:text-[#94A3B8]">
+          <div className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 text-center text-xs text-[#64748B] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:text-[#94A3B8]">
             No help guides matched &ldquo;{searchQuery}&rdquo;. Try another keyword or choose All Topics.
           </div>
         ) : (
@@ -182,7 +182,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
               <Link
                 key={article.id}
                 href={buildSchoolRoute(school.slug, `help/${article.slug}`)}
-                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_22px_rgba(15, 23, 42,0.06)] transition hover:-translate-y-0.5 hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)] flex flex-col justify-between dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:hover:border-[#1FA2FF]"
+                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15, 23, 42,0.06)] transition hover:-translate-y-0.5 hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)] flex flex-col justify-between dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:hover:border-[#1FA2FF]"
               >
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] opacity-0 transition-opacity group-hover:opacity-100" />
                 <div>
@@ -214,7 +214,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
       </section>
 
       {/* Topics Directory & Quick Video Previews */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <section className="lg:col-span-8 space-y-3">
           <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Browse by Module</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -526,18 +526,18 @@ export function ForgotPasswordWizard({
       <AtmosphericBackground />
 
       {/* Top Utility Bar */}
-      <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-end px-4 pt-4 sm:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-end px-4 pt-4 sm:px-4 lg:px-4">
         <ThemeToggle />
       </div>
 
       {/* Main Two-Column Layout */}
-      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 flex-1 flex items-center">
-        <div className="w-full grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 py-4 sm:px-4 sm:py-4 lg:px-4 flex-1 flex items-center">
+        <div className="w-full grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
           {/* =========================================================================
               LEFT COLUMN: Vector School Illustration & Badges
               (On mobile, stacked below the card for immediate input access)
               ========================================================================= */}
-          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-6">
+          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
             {/* Top Brand Logo */}
             <BrandLogo className="h-8 sm:h-9" />
 
@@ -594,7 +594,7 @@ export function ForgotPasswordWizard({
               RIGHT COLUMN: Interactive Step Form Card
               ========================================================================= */}
           <div className="order-1 lg:order-2 lg:col-span-6 w-full flex justify-center">
-            <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
+            <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 p-4 sm:p-4 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
               {/* Card Header Branding */}
               <div className="flex items-center justify-center mb-4">
                 <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
@@ -640,7 +640,7 @@ export function ForgotPasswordWizard({
                   ===================================================================== */}
               {step === 1 && (
                 <div>
-                  <div className="text-center mb-6">
+                  <div className="text-center mb-4">
                     <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Forgot Password
                     </h2>
@@ -650,7 +650,7 @@ export function ForgotPasswordWizard({
                   </div>
 
                   {/* Channel Toggle Tabs */}
-                  <div className="grid grid-cols-2 p-1 rounded-[14px] bg-[#F1F3F9] border border-[#E2E8F0] mb-5 dark:bg-[#0E1126] dark:border-[#262B4D]">
+                  <div className="grid grid-cols-2 p-1 rounded-[14px] bg-[#F1F3F9] border border-[#E2E8F0] mb-4 dark:bg-[#0E1126] dark:border-[#262B4D]">
                     <button
                       type="button"
                       onClick={() => {
@@ -745,7 +745,7 @@ export function ForgotPasswordWizard({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="principal@sunriseis.edu.in"
-                            className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                            className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                           />
                         </div>
                       </div>
@@ -783,7 +783,7 @@ export function ForgotPasswordWizard({
                   </form>
 
                   {/* Security Trust Callout */}
-                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                  <div className="mt-4 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
@@ -804,7 +804,7 @@ export function ForgotPasswordWizard({
                   ===================================================================== */}
               {step === 2 && (
                 <div>
-                  <div className="text-center mb-6">
+                  <div className="text-center mb-4">
                     <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Verify OTP
                     </h2>
@@ -901,7 +901,7 @@ export function ForgotPasswordWizard({
                   </form>
 
                   {/* Security Trust Callout */}
-                  <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                  <div className="mt-4 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-3.5 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
@@ -921,7 +921,7 @@ export function ForgotPasswordWizard({
                   STEP 3: VERIFICATION GATE OR CREATE NEW PASSWORD
                   ===================================================================== */}
               {step === 3 && !hasHydratedState && (
-                <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
+                <div className="py-4 flex flex-col items-center justify-center text-center gap-3">
                   <Loader2 className="h-7 w-7 animate-spin text-[#7A38E5] dark:text-[#29D8F5]" />
                   <p className="text-xs sm:text-sm font-semibold text-[#475569] dark:text-[#94A3B8]">
                     Checking your verification session...
@@ -931,7 +931,7 @@ export function ForgotPasswordWizard({
 
               {showUnverifiedStep3Gate && (
                 <div>
-                  <div className="text-center mb-6">
+                  <div className="text-center mb-4">
                     <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Verification Required
                     </h2>
@@ -940,7 +940,7 @@ export function ForgotPasswordWizard({
                     </p>
                   </div>
 
-                  <div className="mb-6 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
+                  <div className="mb-4 flex items-start gap-3 rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFF] p-4 dark:border-[#2E2A5C] dark:bg-[#0B1222]">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#FDE68A] dark:bg-[#2E2110] dark:text-[#FBBF24] dark:ring-[#78350F]">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
@@ -986,7 +986,7 @@ export function ForgotPasswordWizard({
 
               {showVerifiedPasswordForm && (
                 <div>
-                  <div className="text-center mb-6">
+                  <div className="text-center mb-4">
                     <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
                       Create New Password
                     </h2>
@@ -1025,7 +1025,7 @@ export function ForgotPasswordWizard({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter new password"
-                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"
@@ -1060,7 +1060,7 @@ export function ForgotPasswordWizard({
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Confirm new password"
-                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-10 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"
@@ -1207,7 +1207,7 @@ export function ForgotPasswordWizard({
               {step === 4 && (
                 <div className="text-center py-2">
                   {/* Glowing Checkmark with Festive Floating Confetti */}
-                  <div className="relative mx-auto flex h-24 w-24 items-center justify-center mb-5">
+                  <div className="relative mx-auto flex h-24 w-24 items-center justify-center mb-4">
                     {/* Glowing emerald aura */}
                     <div className="absolute inset-0 rounded-full bg-emerald-400/20 blur-xl animate-pulse" />
 
@@ -1233,7 +1233,7 @@ export function ForgotPasswordWizard({
                     to sign in.
                   </p>
 
-                  <div className="mt-8 space-y-3">
+                  <div className="mt-4 space-y-3">
                     {/* Primary CTA: Go to Login */}
                     <Link
                       href="/login"

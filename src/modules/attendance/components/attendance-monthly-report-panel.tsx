@@ -236,7 +236,7 @@ export function AttendanceMonthlyReportPanel({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Sub-tab Strip */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 dark:border-[#1E293B] dark:bg-[#070C18]">
         {subTabs.map((t) => {
@@ -450,7 +450,7 @@ export function AttendanceMonthlyReportPanel({
       {/* 3-Column Analytics Row */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Trend */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-5`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-5`}>
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <TrendingUp className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -462,7 +462,7 @@ export function AttendanceMonthlyReportPanel({
           </div>
 
           {trendPoints.length === 0 ? (
-            <p className="mt-6 text-xs text-slate-500 dark:text-[#94A3B8]">
+            <p className="mt-4 text-xs text-slate-500 dark:text-[#94A3B8]">
               Daily session trends will appear here as attendance is recorded in {month}.
             </p>
           ) : (
@@ -506,7 +506,7 @@ export function AttendanceMonthlyReportPanel({
         </section>
 
         {/* Attendance Distribution Donut */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-4`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-4`}>
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
             <PieChart className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Attendance Distribution
@@ -571,7 +571,7 @@ export function AttendanceMonthlyReportPanel({
         </section>
 
         {/* Key Insights */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-3`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-3`}>
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
             <Trophy className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             Key Insights
@@ -622,8 +622,8 @@ export function AttendanceMonthlyReportPanel({
       )}
 
       {/* Bottom 2-Column Report Table + Custom Report Builder */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-8`}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5 dark:border-[#1E293B]">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -664,7 +664,7 @@ export function AttendanceMonthlyReportPanel({
           </div>
 
           {totalItems === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               {loading ? "Loading attendance report..." : "No attendance data recorded for the selected filters."}
             </div>
           ) : showStudentTable ? (
@@ -812,7 +812,7 @@ export function AttendanceMonthlyReportPanel({
         </section>
 
         {/* Right: Generate Custom Report */}
-        <aside className={`${STUDENT_CARD_SURFACE} space-y-4 p-5 xl:col-span-4`}>
+        <aside className={`${STUDENT_CARD_SURFACE} space-y-4 p-4 xl:col-span-4`}>
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
             <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Generate Custom Report

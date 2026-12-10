@@ -31,7 +31,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
 
   return (
     <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-      <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
+      <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
             <Users className="h-4 w-4" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
         </div>
       </div>
 
-      <div className="p-5 space-y-4">
+      <div className="p-4 space-y-4">
         {/* Primary Parent / Guardian */}
         <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 space-y-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
           <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryName}
                   onChange={(e) => onChange({ primaryName: e.target.value })}
                   placeholder="Enter full name"
-                  className={`${inputClass} pl-8`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -102,7 +102,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryOccupation}
                   onChange={(e) => onChange({ primaryOccupation: e.target.value })}
                   placeholder="Enter occupation"
-                  className={`${inputClass} pl-8`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -121,7 +121,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryAnnualIncome}
                   onChange={(e) => onChange({ primaryAnnualIncome: e.target.value })}
                   placeholder="Enter annual income"
-                  className={`${inputClass} pl-7`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -139,7 +139,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryEmail}
                   onChange={(e) => onChange({ primaryEmail: e.target.value })}
                   placeholder="Enter email address"
-                  className={`${inputClass} pl-8`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -157,7 +157,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryPhone}
                   onChange={(e) => onChange({ primaryPhone: e.target.value })}
                   placeholder="Enter phone number"
-                  className={`${inputClass} pl-8`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.secondaryAnnualIncome}
                   onChange={(e) => onChange({ secondaryAnnualIncome: e.target.value })}
                   placeholder="Enter annual income"
-                  className={`${inputClass} pl-7`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>

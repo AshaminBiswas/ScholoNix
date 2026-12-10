@@ -312,7 +312,7 @@ export function TabAcademic({
                   <tr>
                     <td
                       colSpan={9}
-                      className="px-4 py-8 text-center text-xs text-[#76799C] dark:text-[#7C83AA]"
+                      className="px-4 py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]"
                     >
                       No subject marks recorded yet for {s.currentAcademicYear}.
                     </td>
@@ -405,7 +405,7 @@ export function TabAcademic({
             </h3>
 
             {subjectRows.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+              <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
                 Subject performance bars will appear once marks are recorded.
               </p>
             ) : (

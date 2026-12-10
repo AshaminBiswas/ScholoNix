@@ -131,7 +131,7 @@ export function QrAttendanceTerminalCard({
   };
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} mb-5 p-5`}>
+    <div className={`${STUDENT_CARD_SURFACE} mb-4 p-4`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -348,9 +348,9 @@ export function OrganizationBranchesPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Department & Designation Records Catalog */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-4`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -434,8 +434,8 @@ export function OrganizationBranchesPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-7`}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} p-4 lg:col-span-7`}>
           <h2 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Department Headcount Matrix
           </h2>
@@ -479,7 +479,7 @@ export function OrganizationBranchesPanel({
           </div>
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-5`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 lg:col-span-5`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">Work Shifts</h2>
@@ -523,7 +523,7 @@ export function OrganizationBranchesPanel({
       </div>
 
       {/* Multi-Branch Campuses */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4`}>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -601,7 +601,7 @@ export function LeaveLedgerPanel({
   transactions: StaffLeaveTransactionRecord[];
 }) {
   return (
-    <div className={`${STUDENT_CARD_SURFACE} mt-5 p-5`}>
+    <div className={`${STUDENT_CARD_SURFACE} mt-4 p-4`}>
       <h3 className="mb-1 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
         Immutable Leave Balance Ledger
       </h3>
@@ -759,10 +759,10 @@ export function GrowthAndFdpPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Tasks & Responsibilities */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-6`}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} p-4 lg:col-span-6`}>
           <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             <ClipboardList className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Tasks &amp; Institutional Duties
@@ -845,7 +845,7 @@ export function GrowthAndFdpPanel({
         </div>
 
         {/* Performance Appraisals */}
-        <div className={`${STUDENT_CARD_SURFACE} p-5 lg:col-span-6`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 lg:col-span-6`}>
           <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             <Star className="h-4 w-4 text-amber-500" />
             Performance Appraisals &amp; KPIs
@@ -932,7 +932,7 @@ export function GrowthAndFdpPanel({
       </div>
 
       {/* FDP, Workshops, Certifications & Publications */}
-      <div className={`${STUDENT_CARD_SURFACE} p-5`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4`}>
         <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
           <BookOpenCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           Training, FDP, Workshops &amp; Research Publications
@@ -1074,7 +1074,7 @@ export function StaffExitModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#1E293B]">
           <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
             Separation &amp; Archival Exit

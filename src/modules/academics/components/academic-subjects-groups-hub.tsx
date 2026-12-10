@@ -1678,7 +1678,7 @@ export function AcademicSubjectsGroupsHub({
                 value={groupSearch}
                 onChange={(e) => setGroupSearch(e.target.value)}
                 placeholder="Search group..."
-                className={`${INPUT_CLS} pl-8`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
 
@@ -1825,7 +1825,7 @@ export function AcademicSubjectsGroupsHub({
           </aside>
 
           {/* Right Panel: Subjects Table */}
-          <section className={`${CARD_SURFACE} lg:col-span-8 p-4 sm:p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} lg:col-span-8 p-4 sm:p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -1875,7 +1875,7 @@ export function AcademicSubjectsGroupsHub({
                       setPage(1);
                     }}
                     placeholder="Search subject..."
-                    className={`${INPUT_CLS} pl-8`}
+                    className={`${INPUT_CLS} pl-4`}
                   />
                 </div>
               </div>
@@ -1975,7 +1975,7 @@ export function AcademicSubjectsGroupsHub({
                     <tr>
                       <td
                         colSpan={8}
-                        className="px-4 py-10 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                        className="px-4 py-4 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
                         No subjects found matching your filter.
                       </td>
@@ -2187,7 +2187,7 @@ export function AcademicSubjectsGroupsHub({
         </div>
       ) : (
         /* TAB 2: REDESIGNED SUBJECT GROUPS TABLE WORKSPACE */
-        <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
           {/* Groups KPI Strip + Primary Add Group CTA */}
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
@@ -2302,7 +2302,7 @@ export function AcademicSubjectsGroupsHub({
                   setGroupsPage(1);
                 }}
                 placeholder="Search groups..."
-                className={`${INPUT_CLS} pl-8`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
 
@@ -2497,7 +2497,7 @@ export function AcademicSubjectsGroupsHub({
 
           {/* Subject Groups Data Table */}
           {filteredGroupsTabRows.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#CBD5E1] py-10 text-center space-y-3 dark:border-[#334155]">
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] py-4 text-center space-y-3 dark:border-[#334155]">
               <p className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 {subjectGroups.length === 0
                   ? `No subject groups defined for ${snapshot.activeAcademicYear}.`

@@ -135,7 +135,7 @@ export function AddEditGuardianModal({
       aria-modal="true"
       aria-labelledby="guardian-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 sm:p-4 shadow-2xl dark:border-[#334155]">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -421,7 +421,7 @@ export function AddEditGuardianModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{mode === "create" ? "Save Guardian" : "Save Changes"}</span>
@@ -507,7 +507,7 @@ export function LinkWardModal({
       aria-modal="true"
       aria-labelledby="link-ward-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 sm:p-4 shadow-2xl dark:border-[#334155]">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <h2 id="link-ward-title" className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             {editingWard ? `Edit Relationship — ${editingWard.studentName}` : `Link Ward to ${guardian.fullName}`}
@@ -613,7 +613,7 @@ export function LinkWardModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Save Link</span>
@@ -682,7 +682,7 @@ export function SendGuardianCommModal({
       aria-modal="true"
       aria-labelledby="comm-modal-title"
     >
-      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl dark:border-[#334155]">
+      <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 sm:p-4 shadow-2xl dark:border-[#334155]">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
           <div>
             <h2 id="comm-modal-title" className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -759,7 +759,7 @@ export function SendGuardianCommModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#4666E5] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Dispatch</span>

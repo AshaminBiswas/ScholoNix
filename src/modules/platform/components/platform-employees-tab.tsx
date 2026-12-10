@@ -858,7 +858,7 @@ export function PlatformEmployeesTab({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, email, or employee ID..."
-                className={`${INPUT_CLS} pl-9`}
+                className={`${INPUT_CLS} pl-4`}
               />
             </div>
 
@@ -935,12 +935,12 @@ export function PlatformEmployeesTab({
           {/* Directory Table / Grid */}
           <section className={`${CARD_SURFACE} overflow-hidden`}>
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-14 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+              <div className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
                 <Loader2 className="h-4 w-4 animate-spin text-[#7A38E5]" />
                 <span>Loading employees directory...</span>
               </div>
             ) : filteredEmployees.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
+              <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-4 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                   <Users className="h-6 w-6" />
                 </span>
@@ -1315,12 +1315,12 @@ export function PlatformEmployeesTab({
       {subView === "departments" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {departmentBreakdown.length === 0 ? (
-            <div className={`${CARD_SURFACE} col-span-full p-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
+            <div className={`${CARD_SURFACE} col-span-full p-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
               No departments found yet. Add employees to organize departments automatically.
             </div>
           ) : (
             departmentBreakdown.map((dept) => (
-              <div key={dept.name} className={`${CARD_SURFACE} p-5 space-y-3`}>
+              <div key={dept.name} className={`${CARD_SURFACE} p-4 space-y-3`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1375,7 +1375,7 @@ export function PlatformEmployeesTab({
               <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {designationBreakdown.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <td colSpan={5} className="px-4 py-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                       No designations recorded yet.
                     </td>
                   </tr>
@@ -1418,7 +1418,7 @@ export function PlatformEmployeesTab({
 
       {/* Sub-view 4: Organization Chart */}
       {subView === "org-chart" && (
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1431,7 +1431,7 @@ export function PlatformEmployeesTab({
           </div>
 
           {orgRoots.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
               Add employees to view reporting structure.
             </p>
           ) : (
@@ -1501,7 +1501,7 @@ export function PlatformEmployeesTab({
           aria-modal="true"
           aria-label={formState.id ? "Edit Employee" : "Add Employee"}
         >
-          <div className="w-full max-w-xl rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-xl rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-black text-[#0F172A] dark:text-[#F8FAFC]">

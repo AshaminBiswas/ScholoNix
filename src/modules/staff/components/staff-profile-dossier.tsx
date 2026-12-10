@@ -98,7 +98,7 @@ export function StaffProfileDossier({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -152,8 +152,8 @@ export function StaffProfileDossier({
       </div>
 
       {/* Header Dossier Card */}
-      <div className={`${STUDENT_CARD_SURFACE} p-6`}>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className={`${STUDENT_CARD_SURFACE} p-4`}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-sm dark:bg-indigo-500">
               {initials || "ST"}
@@ -245,8 +245,8 @@ export function StaffProfileDossier({
       </div>
 
       {/* Detail Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className={`${STUDENT_CARD_SURFACE} space-y-3 p-5 lg:col-span-5`}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`${STUDENT_CARD_SURFACE} space-y-3 p-4 lg:col-span-5`}>
           <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
             Contact, Credentials &amp; Banking
           </h3>
@@ -306,7 +306,7 @@ export function StaffProfileDossier({
           )}
         </div>
 
-        <div className={`${STUDENT_CARD_SURFACE} space-y-5 p-5 lg:col-span-7`}>
+        <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-4 lg:col-span-7`}>
           <div>
             <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
               Leave Quotas &amp; Utilization

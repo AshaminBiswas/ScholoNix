@@ -357,7 +357,7 @@ export function FeeHeadsPanel({
       </section>
 
       {/* Fee Heads List Table Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+      <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             <GraduationCap className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
@@ -379,7 +379,7 @@ export function FeeHeadsPanel({
                 }}
                 placeholder="Search fee head by name..."
                 aria-label="Search fee head by name"
-                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -487,7 +487,7 @@ export function FeeHeadsPanel({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paginatedHeads.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={8} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                     No fee heads match your search or filter criteria. Click &ldquo;Add Fee Head&rdquo; to create one.
                   </td>
                 </tr>
@@ -690,7 +690,7 @@ export function FeeHeadsPanel({
           aria-labelledby="fee-head-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#7A38E5] text-white shadow-xs">
@@ -718,7 +718,7 @@ export function FeeHeadsPanel({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-5 space-y-4">
+            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -735,7 +735,7 @@ export function FeeHeadsPanel({
                       placeholder="Enter fee head name"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -754,7 +754,7 @@ export function FeeHeadsPanel({
                       placeholder="e.g., TF, AF, TR"
                       value={formCode}
                       onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -772,7 +772,7 @@ export function FeeHeadsPanel({
                       id="modal-head-category"
                       value={formCategory}
                       onChange={(e) => setFormCategory(e.target.value as FeeHeadCategory)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {(Object.keys(CATEGORY_META) as FeeHeadCategory[]).map((cat) => (
                         <option key={cat} value={cat}>
@@ -796,7 +796,7 @@ export function FeeHeadsPanel({
                       id="modal-head-applicable"
                       value={formApplicableFor}
                       onChange={(e) => setFormApplicableFor(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value="ALL_CLASSES">All Classes</option>
                       <option value="NEW_ADMISSIONS">New Admissions</option>
@@ -823,7 +823,7 @@ export function FeeHeadsPanel({
                       id="modal-head-frequency"
                       value={formFrequency}
                       onChange={(e) => setFormFrequency(e.target.value as FeeHeadFrequency)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {(Object.keys(FREQUENCY_LABELS) as FeeHeadFrequency[]).map((freq) => (
                         <option key={freq} value={freq}>
@@ -847,7 +847,7 @@ export function FeeHeadsPanel({
                       id="modal-head-billing"
                       value={formBillingType}
                       onChange={(e) => setFormBillingType(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value="FIXED_AMOUNT">Fixed Amount</option>
                       <option value="VARIABLE_AMOUNT">Variable Amount</option>
@@ -875,7 +875,7 @@ export function FeeHeadsPanel({
                       placeholder="Enter amount"
                       value={formAmountRupees}
                       onChange={(e) => setFormAmountRupees(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-8 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -975,7 +975,7 @@ export function FeeHeadsPanel({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
                 >
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {editingHead ? "Save Changes" : "Save Fee Head"}

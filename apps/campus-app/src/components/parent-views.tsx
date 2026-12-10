@@ -486,7 +486,7 @@ export function MyChildrenView({
 
       {/* Link Child Modal */}
       <Modal visible={showLinkModal} transparent animationType="fade" onRequestClose={() => setShowLinkModal(false)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 16 }}>
           <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.sectionTitle, { color: textPrimary }]}>Link Another Child</Text>
             <TextInput
@@ -524,7 +524,7 @@ export function MyChildrenView({
 
       {/* Child Profile Modal */}
       <Modal visible={showProfileModal} transparent animationType="fade" onRequestClose={() => setShowProfileModal(false)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 16 }}>
           <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.sectionTitle, { color: textPrimary }]}>Child&apos;s Profile</Text>
             <Text style={{ color: textMuted, fontSize: 13 }}>
@@ -543,7 +543,7 @@ export function MyChildrenView({
 
       {/* Medical & Special Info Modal */}
       <Modal visible={showMedicalModal} transparent animationType="fade" onRequestClose={() => setShowMedicalModal(false)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 16 }}>
           <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.sectionTitle, { color: textPrimary }]}>Medical & Special Info</Text>
             <Text style={{ color: textMuted, fontSize: 13, lineHeight: 20 }}>
@@ -561,7 +561,7 @@ export function MyChildrenView({
 
       {/* Access & Permissions Modal */}
       <Modal visible={showAccessModal} transparent animationType="fade" onRequestClose={() => setShowAccessModal(false)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 16 }}>
           <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.sectionTitle, { color: textPrimary }]}>Access & Permissions</Text>
             <Text style={{ color: textMuted, fontSize: 13, lineHeight: 20 }}>
@@ -1302,7 +1302,7 @@ const styles = StyleSheet.create({
   routeMapPlaceholder: {
     borderRadius: 16,
     borderWidth: 1,
-    padding: 20,
+    padding: 16,
     alignItems: "center",
     gap: 8,
   },
@@ -1311,7 +1311,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
     borderRadius: 22,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   profileHeroAvatar: {

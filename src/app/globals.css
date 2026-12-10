@@ -48,7 +48,11 @@
     --border-focus: #4666e5;
     --border-divider: #e2e8f0;
 
-    /* 5. Radii */
+    /* 5. Radii & Spacing Scale (4px -> 8px -> 16px max) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-4: 16px;
+    --space-max: 16px;
     --radius-input: 10px;
     --radius-button: 12px;
     --radius-card: 16px;

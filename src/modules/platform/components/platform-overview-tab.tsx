@@ -447,7 +447,7 @@ export function PlatformOverviewTab({
 
       {/* Row 3: 2-Column Analytical Charts (Vertical Bars + Area Trend) */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -474,7 +474,7 @@ export function PlatformOverviewTab({
           <PlatformVerticalBarChart bars={boardBars} />
         </section>
 
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -505,7 +505,7 @@ export function PlatformOverviewTab({
 
       {/* Row 4: 2-Column Donut Overview Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -537,7 +537,7 @@ export function PlatformOverviewTab({
           />
         </section>
 
-        <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -572,7 +572,7 @@ export function PlatformOverviewTab({
 
       {/* Row 5: Recent Support Tickets & Registrations + 6-Tile Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className={`lg:col-span-7 ${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`lg:col-span-7 ${CARD_SURFACE} p-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
               <Headphones className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -651,14 +651,14 @@ export function PlatformOverviewTab({
 
             {(!recentOpenTickets || recentOpenTickets.length === 0) &&
               displayedRecentSchools.length === 0 && (
-                <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   No schools or open tickets yet.
                 </p>
               )}
           </div>
         </section>
 
-        <section className={`lg:col-span-5 ${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`lg:col-span-5 ${CARD_SURFACE} p-4 space-y-3`}>
           <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
             <Zap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
             <span>Quick Actions</span>
@@ -731,7 +731,7 @@ export function PlatformOverviewTab({
 
       {/* Row 6: Recent Activities + System Health & Trial Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2 dark:text-[#F8FAFC]">
               <Bell className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -747,7 +747,7 @@ export function PlatformOverviewTab({
           </div>
 
           {!recentAuditLogs || recentAuditLogs.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No audit events recorded yet.
             </p>
           ) : (
@@ -777,7 +777,7 @@ export function PlatformOverviewTab({
           )}
         </section>
 
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Megaphone className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -868,7 +868,7 @@ export function PlatformOverviewTab({
       </div>
 
       {/* Schools Quick Directory Table */}
-      <section className={`${CARD_SURFACE} p-5 space-y-3.5`}>
+      <section className={`${CARD_SURFACE} p-4 space-y-3.5`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -888,7 +888,7 @@ export function PlatformOverviewTab({
                 onChange={(e) => setDirSearch(e.target.value)}
                 placeholder="Search by school name or SNX ID..."
                 aria-label="Quick filter schools"
-                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-8 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
             <button
@@ -952,7 +952,7 @@ export function PlatformOverviewTab({
         )}
 
         {filteredDirectorySchools.length === 0 ? (
-          <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No registered schools match the selected filters.
           </p>
         ) : (

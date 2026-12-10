@@ -617,7 +617,7 @@ export function TeachersTimetablePanel({
       {/* Main Two-Column Timetable Workspace */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left Card: Generate / Manage Timetable */}
-        <div className="xl:col-span-3 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] space-y-3.5">
+        <div className="xl:col-span-3 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-[#F1F5F9] dark:border-[#1E293B]">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
               <Settings className="h-4 w-4" aria-hidden="true" />
@@ -766,7 +766,7 @@ export function TeachersTimetablePanel({
         </div>
 
         {/* Right Card: Weekly Timetable Grid */}
-        <div className="xl:col-span-9 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+        <div className="xl:col-span-9 rounded-[20px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F5F9] dark:border-[#1E293B]">
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -846,7 +846,7 @@ export function TeachersTimetablePanel({
 
           <div className="overflow-x-auto mt-3">
             {loading ? (
-              <div className="py-12 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Loading timetable schedule...
               </div>
             ) : (
@@ -993,7 +993,7 @@ export function TeachersTimetablePanel({
           aria-labelledby="edit-slot-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="edit-slot-modal-title"
@@ -1099,7 +1099,7 @@ export function TeachersTimetablePanel({
           aria-labelledby="copy-tt-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3
                 id="copy-tt-modal-title"

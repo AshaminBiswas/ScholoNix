@@ -46,7 +46,7 @@ interface ExamsDashboardPanelProps {
 }
 
 const CARD_SURFACE =
-  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 
 function formatDateRange(start: string, end: string): string {
   const fmt = (iso: string) => {
@@ -238,7 +238,7 @@ export function ExamsDashboardPanel({
   let gradeOffset = 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Guided 4-Step Exam Workflow */}
       <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -405,7 +405,7 @@ export function ExamsDashboardPanel({
             {latestResultExam ? `${latestResultExam.title} – ${latestResultExam.classScope === "ALL" ? "All Classes" : latestResultExam.classScope}` : "No examination created yet"}
           </p>
 
-          <div className="mt-4 flex items-center gap-5">
+          <div className="mt-4 flex items-center gap-4">
             <div className="relative h-28 w-28 shrink-0">
               <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
                 <circle
@@ -509,7 +509,7 @@ export function ExamsDashboardPanel({
 
           <div className="mt-3.5 space-y-2.5">
             {upcomingExams.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
                 No upcoming exams scheduled. Create an exam or set a timetable to get started.
               </div>
             ) : (
@@ -617,7 +617,7 @@ export function ExamsDashboardPanel({
           </div>
 
           {trendPoints.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-[#64748B] dark:border-[#1E293B] dark:text-[#94A3B8]">
               Performance trend appears once exams and marks are recorded.
             </div>
           ) : (
@@ -702,7 +702,7 @@ export function ExamsDashboardPanel({
             </h2>
           </div>
 
-          <div className="mt-4 flex items-center gap-5">
+          <div className="mt-4 flex items-center gap-4">
             <div className="relative h-28 w-28 shrink-0">
               <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
                 <circle
@@ -776,7 +776,7 @@ export function ExamsDashboardPanel({
               <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                 {classWiseSummary.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={4} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       No classes or student results yet.
                     </td>
                   </tr>
@@ -841,7 +841,7 @@ export function ExamsDashboardPanel({
             <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
               {workspace.exams.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No examinations found. Click &ldquo;Create Exam&rdquo; in Quick Actions to schedule your first exam.
                   </td>
                 </tr>

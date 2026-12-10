@@ -146,7 +146,7 @@ export function AcademicTeacherAssignmentsPanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search class, subject, teacher..."
-              className={`${INPUT_CLS} pl-8`}
+              className={`${INPUT_CLS} pl-4`}
             />
           </div>
           <select
@@ -163,7 +163,7 @@ export function AcademicTeacherAssignmentsPanel({
       </div>
 
       {/* Section Class Teachers */}
-      <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+      <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -196,7 +196,7 @@ export function AcademicTeacherAssignmentsPanel({
                 <tr>
                   <td
                     colSpan={canWrite ? 4 : 3}
-                    className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No sections match the active filter.
                   </td>
@@ -283,7 +283,7 @@ export function AcademicTeacherAssignmentsPanel({
       </section>
 
       {/* Class Subject Teacher Mappings */}
-      <section className={`${CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+      <section className={`${CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" aria-hidden="true" />
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -314,7 +314,7 @@ export function AcademicTeacherAssignmentsPanel({
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No subject-teacher allocations recorded for this filter.
                   </td>

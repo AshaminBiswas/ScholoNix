@@ -209,7 +209,7 @@ export function EnquiryFormPage({
         </button>
       </div>
 
-      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-5 text-white shadow-sm">
+      <div className="rounded-[18px] bg-gradient-to-r from-[#7A38E5] via-[#6528C8] to-[#4666E5] p-4 text-white shadow-sm">
         <h3 className="text-base font-extrabold">
           {mode === "edit" ? "Update Enquiry Profile" : "New Enquiry"}
         </h3>
@@ -229,7 +229,7 @@ export function EnquiryFormPage({
 
       {/* Row 1: Enquiry Information + Enquiry Status */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-8 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-8 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Information
           </h4>
@@ -296,7 +296,7 @@ export function EnquiryFormPage({
           </div>
         </section>
 
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Status
           </h4>
@@ -323,7 +323,7 @@ export function EnquiryFormPage({
       </div>
 
       {/* Row 2: Student Details */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           Student Details
         </h4>
@@ -355,7 +355,7 @@ export function EnquiryFormPage({
             <span className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1.5">
               Gender <span className="text-rose-500">*</span>
             </span>
-            <div className="flex items-center gap-5 py-1.5">
+            <div className="flex items-center gap-4 py-1.5">
               {(["Male", "Female", "Other"] as const).map((g) => (
                 <label
                   key={g}
@@ -396,7 +396,7 @@ export function EnquiryFormPage({
 
       {/* Row 3: Parent/Enquirer + Address */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Parent / Enquirer Details
           </h4>
@@ -456,7 +456,7 @@ export function EnquiryFormPage({
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Address</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -530,7 +530,7 @@ export function EnquiryFormPage({
 
       {/* Row 4: Enquiry Details + Follow-up Plan */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Enquiry Details
           </h4>
@@ -550,7 +550,7 @@ export function EnquiryFormPage({
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Follow-up Plan &amp; Assignment
           </h4>
@@ -617,11 +617,11 @@ export function EnquiryFormPage({
       </div>
 
       {/* Additional Information (Optional) */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
           Additional Information <span className="font-medium text-xs text-[#64748B]">(Optional)</span>
         </h4>
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-4">
           {[
             { label: "Siblings in School", checked: hasSiblings, toggle: setHasSiblings },
             {
@@ -661,7 +661,7 @@ export function EnquiryFormPage({
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
+          className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#F7F9FC] dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
         >
           Clear
         </button>
@@ -669,7 +669,7 @@ export function EnquiryFormPage({
           type="button"
           disabled={submitting}
           onClick={() => void submitForm(true)}
-          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-5 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#EAEFF9] disabled:opacity-50 dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
+          className="rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-4 py-2.5 text-xs font-bold text-[#1E293B] hover:bg-[#EAEFF9] disabled:opacity-50 dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
         >
           Save as Draft
         </button>
@@ -677,7 +677,7 @@ export function EnquiryFormPage({
           type="button"
           disabled={submitting}
           onClick={() => void submitForm(false)}
-          className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
         >
           {submitting
             ? "Saving..."

@@ -241,7 +241,7 @@ export function PlatformFeatureEngineSection({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Feature Engine Overview Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={`${CARD_SURFACE} p-4`}>
@@ -306,7 +306,7 @@ export function PlatformFeatureEngineSection({
       </div>
 
       {/* Plan Entitlements & Limits Editor */}
-      <div className={`${CARD_SURFACE} p-5`}>
+      <div className={`${CARD_SURFACE} p-4`}>
         <div className="flex flex-col gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B] sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -336,7 +336,7 @@ export function PlatformFeatureEngineSection({
         </div>
 
         {activePlan && (
-          <div className="mt-5 space-y-5">
+          <div className="mt-4 space-y-4">
             {/* Limits Grid */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div>
@@ -484,7 +484,7 @@ export function PlatformFeatureEngineSection({
       </div>
 
       {/* Per-School Tenant Custom Entitlement Override */}
-      <div className={`${CARD_SURFACE} p-5`}>
+      <div className={`${CARD_SURFACE} p-4`}>
         <div className="flex flex-col gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B] sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -517,7 +517,7 @@ export function PlatformFeatureEngineSection({
         </div>
 
         {activeSchoolEntry ? (
-          <div className="mt-5 space-y-4">
+          <div className="mt-4 space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">

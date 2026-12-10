@@ -171,7 +171,7 @@ export function SchoolShellNotificationsPopover({
                 </Link>
               ))
             ) : (
-              <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#E2E8F0] bg-[#F6F2FF]/80 py-5 px-3 text-center dark:border-[#334155] dark:bg-[#0B1222]/80">
+              <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#E2E8F0] bg-[#F6F2FF]/80 py-4 px-3 text-center dark:border-[#334155] dark:bg-[#0B1222]/80">
                 <CheckCircle2 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
                 <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   {unreadCount > 0

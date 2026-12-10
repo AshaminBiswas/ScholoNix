@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   SafeAreaView,
@@ -11,6 +10,7 @@ import {
   useColorScheme,
 } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { MobileDashboardSkeleton } from "../components/mobile-skeleton";
 import {
   createMobileApiClient,
   isMobileRtl,
@@ -220,8 +220,8 @@ export default function CampusAppEntry() {
 
   if (hydratingSession) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: bg, alignItems: "center" }]}>
-        <ActivityIndicator color="#6D28D9" size="large" />
+      <SafeAreaView style={[styles.container, { backgroundColor: bg, padding: 16 }]}>
+        <MobileDashboardSkeleton isDark={isDark} />
       </SafeAreaView>
     );
   }
@@ -370,9 +370,7 @@ export default function CampusAppEntry() {
             </Text>
           </View>
         ) : dashboardLoading && !parentData && !teacherData ? (
-          <View style={[styles.card, { backgroundColor: card, alignItems: "center", paddingVertical: 32 }]}>
-            <ActivityIndicator color="#6D28D9" />
-          </View>
+          <MobileDashboardSkeleton isDark={isDark} />
         ) : isStaffOrTeacherRole ? (
           teacherScreen === "profile" ? (
             <SettingsWorkflowView
@@ -812,9 +810,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginTop: -12,
-    shadowColor: "#6D28D9",
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
+    boxShadow: "0px 4px 12px rgba(109, 40, 217, 0.35)",
     elevation: 4,
   },
   centerFabIcon: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },

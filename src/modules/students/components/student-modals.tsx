@@ -137,7 +137,7 @@ export function AddEditStudentModal({
       aria-label={mode === "create" ? "Add New Student" : "Edit Student Profile"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#334155]">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 sm:p-4 shadow-2xl space-y-4 dark:border-[#334155]">
         <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
           <div>
             <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -634,7 +634,7 @@ export function StudentIdCardsModal({
       aria-label="Student ID Cards"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-5 sm:p-6 shadow-2xl space-y-4 dark:border-[#334155]">
+      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 sm:p-4 shadow-2xl space-y-4 dark:border-[#334155]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B] print:hidden">
           <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
             Student ID Cards ({students.length})
@@ -815,7 +815,7 @@ export function StudentIdCardsModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 gap-4">
           {students.map((s) => (
             <StudentIdCardPreview
               key={s.id}

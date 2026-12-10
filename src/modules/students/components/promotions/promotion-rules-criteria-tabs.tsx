@@ -206,7 +206,7 @@ export function PromotionRulesTab({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -262,7 +262,7 @@ export function PromotionRulesTab({
 
       {/* Promotion Rules (N) Table */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <CalendarCheck2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Rules ({indexedRules.length})</span>
@@ -279,7 +279,7 @@ export function PromotionRulesTab({
                   setPage(1);
                 }}
                 placeholder="Search by rule name, class or section..."
-                className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+                className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button
@@ -339,7 +339,7 @@ export function PromotionRulesTab({
                 <tr>
                   <td
                     colSpan={9}
-                    className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     {rules.length === 0
                       ? 'No promotion rules configured yet. Click "+ Add Rule" to create your first rule.'
@@ -496,7 +496,7 @@ export function PromotionRulesTab({
       {selectedRule && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left: Rule Details */}
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -592,7 +592,7 @@ export function PromotionRulesTab({
           </div>
 
           {/* Right: Grade Criteria (for this Rule) */}
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 lg:col-span-7 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 lg:col-span-7 space-y-3`}>
             <div className="flex items-center justify-between gap-2 border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
@@ -672,7 +672,7 @@ export function PromotionRulesTab({
 
       {/* Promotion Conditions Strip (6 Tiles) matching screenshot */}
       {selectedRule && (
-        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+        <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
           <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <span>Promotion Conditions</span>
@@ -754,7 +754,7 @@ export function PromotionRulesTab({
       )}
 
       {/* Quick Actions (5 Tiles) matching screenshot */}
-      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
         <h4 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">Quick Actions</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {[
@@ -938,7 +938,7 @@ export function PromotionSettingsTab({
   );
 
   return (
-    <div className={`${STUDENT_CARD_SURFACE} p-5 space-y-5`}>
+    <div className={`${STUDENT_CARD_SURFACE} p-4 space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F7F9FC] pb-4 dark:border-[#1E293B]">
         <div>
           <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">

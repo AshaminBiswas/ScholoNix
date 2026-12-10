@@ -573,7 +573,7 @@ export function SubjectsWorkflowView({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12, paddingBottom: 24 },
+  container: { gap: 12, paddingBottom: 16 },
   heroCard: {
     borderRadius: 18,
     padding: 16,

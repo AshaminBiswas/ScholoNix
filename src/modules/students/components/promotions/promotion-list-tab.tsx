@@ -199,7 +199,7 @@ export function PromotionListTab({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Filters matching Screenshot 1 */}
       <div className={`${STUDENT_CARD_SURFACE} p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3`}>
         <label className="flex flex-col gap-1">
@@ -421,7 +421,7 @@ export function PromotionListTab({
 
       {/* Student-level Promotion Table matching Screenshot 1 */}
       <div className={`${STUDENT_CARD_SURFACE} overflow-hidden`}>
-        <div className="p-4 sm:p-5 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
+        <div className="p-4 sm:p-4 border-b border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 dark:border-[#1E293B]">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -439,7 +439,7 @@ export function PromotionListTab({
                 onFilterChange({ search: e.target.value });
               }}
               placeholder="Search by student name, admission no..."
-              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-8 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+              className="h-8 w-64 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
             />
           </div>
         </div>
@@ -474,7 +474,7 @@ export function PromotionListTab({
                 <tr>
                   <td
                     colSpan={11}
-                    className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                    className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                   >
                     No student promotion records match the selected filters.
                   </td>

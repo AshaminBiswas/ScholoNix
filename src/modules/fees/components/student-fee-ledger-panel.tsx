@@ -385,7 +385,7 @@ export function StudentFeeLedgerPanel({
     : "#";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Filter Bar */}
       <section className="rounded-[18px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
@@ -405,7 +405,7 @@ export function StudentFeeLedgerPanel({
                 id="ledger-year-filter"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 {academicYears.map((yr) => (
                   <option key={yr} value={yr}>
@@ -461,7 +461,7 @@ export function StudentFeeLedgerPanel({
                 id="ledger-student-select"
                 value={activeStudent?.id ?? ""}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 {filteredStudents.length === 0 ? (
                   <option value="">No students available</option>
@@ -497,7 +497,7 @@ export function StudentFeeLedgerPanel({
       </section>
 
       {/* Main 2-Column Ledger Layout */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Column: Profile + KPIs + Sub-Tabs + Ledger Table */}
         <div className="space-y-4 lg:col-span-8">
           {/* Student Profile & 5 KPIs */}
@@ -682,7 +682,7 @@ export function StudentFeeLedgerPanel({
                     <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                       {ledgerTransactions.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="py-6 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                          <td colSpan={9} className="py-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                             No ledger transactions recorded for this student yet.
                           </td>
                         </tr>
@@ -784,7 +784,7 @@ export function StudentFeeLedgerPanel({
                   <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                     {studentAssignments.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                        <td colSpan={4} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                           No fee assignments for {selectedYear}.
                         </td>
                       </tr>
@@ -819,7 +819,7 @@ export function StudentFeeLedgerPanel({
                   <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                     {studentPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={canWrite ? 6 : 5} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                        <td colSpan={canWrite ? 6 : 5} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                           No payments recorded for {selectedYear}.
                         </td>
                       </tr>
@@ -874,7 +874,7 @@ export function StudentFeeLedgerPanel({
                   <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                     {studentConcessions.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                        <td colSpan={4} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                           No concessions applied for {selectedYear}.
                         </td>
                       </tr>
@@ -907,7 +907,7 @@ export function StudentFeeLedgerPanel({
                   <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                     {reversedPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                        <td colSpan={4} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                           No refunds or payment reversals recorded.
                         </td>
                       </tr>
@@ -1108,7 +1108,7 @@ export function StudentFeeLedgerPanel({
           aria-labelledby="view-txn-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 id="view-txn-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1170,7 +1170,7 @@ export function StudentFeeLedgerPanel({
           aria-labelledby="ledger-conc-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="ledger-conc-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Apply Concession – {activeStudent.studentName}
@@ -1238,7 +1238,7 @@ export function StudentFeeLedgerPanel({
           aria-labelledby="ledger-refund-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-start justify-between border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
               <h3 id="ledger-refund-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Issue Refund / Reverse Payment

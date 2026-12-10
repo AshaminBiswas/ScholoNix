@@ -401,12 +401,15 @@ export const platformAdminAuthService = {
 
   async verifySessionToken(
     token: string,
+    options?: { bypassCache?: boolean },
   ): Promise<{ admin: PlatformAdminRecord; mfaVerified: boolean } | null> {
     if (!token) return null;
     const tokenHash = hashSessionToken(token);
-    const cached = await platformCache.getCachedAdminSession(tokenHash);
-    if (cached) {
-      return cached;
+    if (!options?.bypassCache) {
+      const cached = await platformCache.getCachedAdminSession(tokenHash);
+      if (cached) {
+        return cached;
+      }
     }
 
     const now = new Date();
@@ -469,12 +472,20 @@ export const platformAdminAuthService = {
     return sess.admin;
   },
 
-  async getSessionFromRequest(req: NextRequest): Promise<PlatformSessionContext | null> {
+  async getSessionFromRequest(
+    req: NextRequest,
+    options?: { bypassCache?: boolean },
+  ): Promise<PlatformSessionContext | null> {
     const token = req.cookies.get(getPlatformAdminCookieName())?.value;
     if (!token) return null;
-    const verified = await this.verifySessionToken(token);
+    const verified = await this.verifySessionToken(token, options);
     if (!verified) return null;
     return { ...verified, token };
+  },
+
+  async invalidateSessionCache(token?: string | null): Promise<void> {
+    if (!token) return;
+    await platformCache.deleteCachedAdminSession(hashSessionToken(token));
   },
 
   async getAdminFromRequest(req: NextRequest): Promise<PlatformAdminRecord | null> {

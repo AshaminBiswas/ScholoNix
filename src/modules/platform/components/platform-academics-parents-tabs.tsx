@@ -97,7 +97,7 @@ export function PlatformAcademicsGlobalTab({
 
   if (loading && !data) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
         <Loader2 className="h-4 w-4 animate-spin" />
         <span>Loading cross-school Academics &amp; Curriculum Tree...</span>
       </div>
@@ -105,7 +105,7 @@ export function PlatformAcademicsGlobalTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -168,7 +168,7 @@ export function PlatformAcademicsGlobalTab({
             />
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Tenant School Academic Structures
             </h3>
@@ -259,7 +259,7 @@ export function PlatformParentsGlobalTab({
 
   if (loading && !data) {
     return (
-      <div className={`${STUDENT_CARD_SURFACE} p-12 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
+      <div className={`${STUDENT_CARD_SURFACE} p-4 flex items-center justify-center gap-2 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]`}>
         <Loader2 className="h-4 w-4 animate-spin" />
         <span>Loading cross-school Parents &amp; Guardians analytics...</span>
       </div>
@@ -267,7 +267,7 @@ export function PlatformParentsGlobalTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -323,7 +323,7 @@ export function PlatformParentsGlobalTab({
             />
           </div>
 
-          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3`}>
+          <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3`}>
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
               Parents &amp; Guardians by School
             </h3>

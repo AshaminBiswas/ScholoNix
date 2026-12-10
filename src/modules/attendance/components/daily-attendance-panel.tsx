@@ -244,7 +244,7 @@ export function DailyAttendancePanel({
     pagedStudents.length > 0 && pagedStudents.every((s) => selectedIds.has(s.id));
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-4">
       {/* Top Filter Toolbar */}
       <div className={`${STUDENT_CARD_SURFACE} space-y-4 p-4`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -454,9 +454,9 @@ export function DailyAttendancePanel({
       )}
 
       {/* Main 2-Column Marking Grid */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left: Students Roster Table */}
-        <section className={`${STUDENT_CARD_SURFACE} p-5 xl:col-span-8`}>
+        <section className={`${STUDENT_CARD_SURFACE} p-4 xl:col-span-8`}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5 dark:border-[#1E293B]">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -491,7 +491,7 @@ export function DailyAttendancePanel({
           </div>
 
           {classStudents.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               No active students found in {activeClassObj?.name ?? selectedClass} Section{" "}
               {selectedSection}.
             </div>
@@ -665,7 +665,7 @@ export function DailyAttendancePanel({
         {/* Right: Summary Donut + Quick Actions + Notes + Save/Reset */}
         <div className="space-y-4 xl:col-span-4">
           {/* Live Attendance Summary */}
-          <section className={`${STUDENT_CARD_SURFACE} p-5`}>
+          <section className={`${STUDENT_CARD_SURFACE} p-4`}>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-[#F8FAFC]">
               <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Attendance Summary

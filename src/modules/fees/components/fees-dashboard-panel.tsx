@@ -463,7 +463,7 @@ export function FeesDashboardPanel({
               onChange={(e) =>
                 setSelectedPeriod(e.target.value as "THIS_MONTH" | "ALL_TIME" | "TODAY")
               }
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="THIS_MONTH">This Month</option>
               <option value="ALL_TIME">All Time</option>
@@ -481,7 +481,7 @@ export function FeesDashboardPanel({
             <BarChart3 className="h-4 w-4 text-[#7A38E5]" aria-hidden="true" />
             Fee Collection Overview
           </h2>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-5">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
             <div className="relative h-32 w-32 shrink-0">
               <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle
@@ -644,7 +644,7 @@ export function FeesDashboardPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {recentCollections.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={7} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                       No fee collections recorded for this filter.
                     </td>
                   </tr>
@@ -715,7 +715,7 @@ export function FeesDashboardPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {upcomingDues.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={5} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                       No pending dues found.
                     </td>
                   </tr>
@@ -828,7 +828,7 @@ export function FeesDashboardPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 {categoryBreakdown.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                    <td colSpan={5} className="py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                       No fee assignments recorded yet.
                     </td>
                   </tr>

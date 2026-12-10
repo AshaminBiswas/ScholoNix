@@ -481,12 +481,12 @@ export function FeaturesPage() {
           1. HEADER / NAVBAR (Features active pill)
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             {/* Active Features Pill matching design */}
             <Link
               href="/features"
@@ -528,7 +528,7 @@ export function FeaturesPage() {
 
         {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -570,12 +570,12 @@ export function FeaturesPage() {
       {/* =========================================================================
           2. HERO SECTION: 2-COLUMN WITH REFINED DASHBOARD PREVIEW & CLEAN FLOW
           ========================================================================= */}
-      <section className="relative pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16 overflow-hidden">
+      <section className="relative pt-4 pb-4 sm:pt-4 sm:pb-4 lg:pt-4 lg:pb-4 overflow-hidden">
         {/* Subtle ambient backdrop light glow */}
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-gradient-to-br from-[#F6F2FF]/40 dark:from-[#231B47]/35 via-[#EFFAFF]/30 dark:via-[#0A2236]/30 to-transparent blur-3xl -z-10" />
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Content Column */}
             <div className="text-center lg:col-span-6 lg:text-left">
               {/* Refined Pill Badge with Live Pulse Indicator */}
@@ -586,7 +586,7 @@ export function FeaturesPage() {
               </div>
 
               {/* Main Headline with Animated Gradient Flow */}
-              <h1 className="animate-hero-headline mt-5 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl md:text-5xl lg:text-[50px] lg:leading-[1.14]">
+              <h1 className="animate-hero-headline mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl md:text-5xl lg:text-[50px] lg:leading-[1.14]">
                 Powerful Features for{" "}
                 <span className="inline-block bg-gradient-to-r from-[#7A38E5] dark:from-[#A98BFF] via-[#7A38E5] dark:via-[#C4B5FD] to-[#1FA2FF] dark:to-[#29D8F5] bg-clip-text text-transparent animate-gradient-flow">
                   Complete School Management
@@ -599,11 +599,11 @@ export function FeaturesPage() {
               </p>
 
               {/* Action Buttons */}
-              <div className="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+              <div className="mt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
                 <Link href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     variant="gradient"
-                    className="animate-hero-btn-primary group relative overflow-hidden w-full sm:w-auto rounded-[14px] px-6 py-3.5 text-xs font-bold shadow-[0_4px_16px_rgba(122, 56, 229,0.28)] hover:shadow-[0_8px_24px_rgba(122, 56, 229,0.36)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                    className="animate-hero-btn-primary group relative overflow-hidden w-full sm:w-auto rounded-[14px] px-4 py-3.5 text-xs font-bold shadow-[0_4px_16px_rgba(122, 56, 229,0.28)] hover:shadow-[0_8px_24px_rgba(122, 56, 229,0.36)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent animate-btn-shimmer" />
                     <span className="relative z-10 flex items-center justify-center gap-1.5">
@@ -618,7 +618,7 @@ export function FeaturesPage() {
                   type="button"
                   variant="secondary"
                   onClick={() => setDemoModalOpen(true)}
-                  className="animate-hero-btn-secondary group w-full sm:w-auto rounded-[14px] border-[1.5px] border-[#1FA2FF]/80 bg-white/95 dark:bg-[#0F172A]/95 px-5 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F8F6FF] dark:hover:bg-[#221D45] hover:shadow-[0_4px_16px_rgba(122, 56, 229,0.12)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                  className="animate-hero-btn-secondary group w-full sm:w-auto rounded-[14px] border-[1.5px] border-[#1FA2FF]/80 bg-white/95 dark:bg-[#0F172A]/95 px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F8F6FF] dark:hover:bg-[#221D45] hover:shadow-[0_4px_16px_rgba(122, 56, 229,0.12)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <Calendar className="mr-2 h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD] transition-transform duration-300 group-hover:rotate-12" />
                   <span>Book a Demo</span>
@@ -626,7 +626,7 @@ export function FeaturesPage() {
               </div>
 
               {/* 3 Core Value Checks as Clean Frosted Badges */}
-              <div className="animate-hero-checklist mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+              <div className="animate-hero-checklist mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 <div className="flex items-center gap-2 rounded-full border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-xs px-3.5 py-1.5 shadow-2xs transition-transform duration-200 hover:-translate-y-0.5">
                   <div className="flex h-4 w-4 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80]">
                     <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -679,7 +679,7 @@ export function FeaturesPage() {
               </div>
 
               {/* Clean Glass Window Container */}
-              <div className="animate-card-float relative z-10 overflow-hidden rounded-[26px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-3.5 sm:p-5 shadow-[0_24px_56px_rgba(15, 23, 42,0.14)] backdrop-blur-xl ring-1 ring-[#E2E8F0]/70 dark:ring-[#334155]/80">
+              <div className="animate-card-float relative z-10 overflow-hidden rounded-[26px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-3.5 sm:p-4 shadow-[0_24px_56px_rgba(15, 23, 42,0.14)] backdrop-blur-xl ring-1 ring-[#E2E8F0]/70 dark:ring-[#334155]/80">
                 {/* Browser/Window Header */}
                 <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-3">
                   <div className="flex items-center gap-1.5">
@@ -794,8 +794,8 @@ export function FeaturesPage() {
       {/* =========================================================================
           3. "EVERYTHING YOUR SCHOOL NEEDS" (12 FEATURE CARDS)
           ========================================================================= */}
-      <section id="features" className="py-12 sm:py-16 lg:py-20 relative">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section id="features" className="py-4 sm:py-4 lg:py-4 relative">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {/* Section Header */}
           <div
             ref={sectionHeaderRef}
@@ -817,7 +817,7 @@ export function FeaturesPage() {
           </div>
 
           {/* 12 Cards Grid (1 col on mobile, 2 on tablet, 4 on desktop) */}
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURE_MODULES.map((module, index) => {
               const IconComp = module.icon;
               const isVisible = visibleFeatureCards[index];
@@ -830,7 +830,7 @@ export function FeaturesPage() {
                     featureCardRefs.current[index] = el;
                   }}
                   data-card-index={index}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${module.borderColor} ${module.bgGradient} backdrop-blur-md p-5 ${module.shadow} ${module.hoverBorder} ${module.hoverShadow} transition-all duration-700 ease-out hover:-translate-y-2 hover:scale-[1.02] cursor-pointer will-change-transform ${
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${module.borderColor} ${module.bgGradient} backdrop-blur-md p-4 ${module.shadow} ${module.hoverBorder} ${module.hoverShadow} transition-all duration-700 ease-out hover:-translate-y-2 hover:scale-[1.02] cursor-pointer will-change-transform ${
                     isVisible
                       ? "opacity-100 translate-y-0 scale-100"
                       : "opacity-0 translate-y-12 scale-[0.94]"
@@ -902,14 +902,14 @@ export function FeaturesPage() {
       {/* =========================================================================
           4. "MORE POWERFUL CAPABILITIES" SECTION
           ========================================================================= */}
-      <section className="py-8 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F9FE]/90 dark:via-[#181B38]/90 to-[#F6F2FF]/60 dark:to-[#221B48]/70 p-6 sm:p-8 lg:p-10 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F9FE]/90 dark:via-[#181B38]/90 to-[#F6F2FF]/60 dark:to-[#221B48]/70 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
             {/* Ambient decorative glow behind container */}
             <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#7A38E5]/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#1FA2FF]/10 blur-3xl" />
 
-            <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
               {/* Left Column: Vector Laptop Graphic */}
               <div className="flex items-center justify-center lg:col-span-4">
                 <div className="relative w-full max-w-xs transition-transform duration-500 hover:scale-105">
@@ -945,7 +945,7 @@ export function FeaturesPage() {
 
               {/* Right Column: More Capabilities 4-Grid */}
               <div className="lg:col-span-8">
-                <div className="mb-6">
+                <div className="mb-4">
                   <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Enterprise Infrastructure</span>
@@ -964,7 +964,7 @@ export function FeaturesPage() {
                     return (
                       <div
                         key={idx}
-                        className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${cap.borderColor} ${cap.bgGradient} p-5 ${cap.shadow} ${cap.hoverBorder} ${cap.hoverShadow} backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] cursor-pointer`}
+                        className={`group relative flex flex-col justify-between overflow-hidden rounded-[20px] border ${cap.borderColor} ${cap.bgGradient} p-4 ${cap.shadow} ${cap.hoverBorder} ${cap.hoverShadow} backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] cursor-pointer`}
                       >
                         {/* Top Accent Stripe on hover */}
                         <div
@@ -1017,10 +1017,10 @@ export function FeaturesPage() {
       {/* =========================================================================
           5. BOTTOM CTA BANNER: READY TO EXPLORE ALL FEATURES?
           ========================================================================= */}
-      <section className="py-8 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[20px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4666E5] p-7 sm:p-10 shadow-xl shadow-[#7A38E5]/20">
-            <div className="flex flex-col items-center justify-between gap-6 lg:flex-row text-center lg:text-left">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="rounded-[20px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4666E5] p-4 sm:p-4 shadow-xl shadow-[#7A38E5]/20">
+            <div className="flex flex-col items-center justify-between gap-4 lg:flex-row text-center lg:text-left">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Ready to Explore All Features?
@@ -1036,7 +1036,7 @@ export function FeaturesPage() {
                   type="button"
                   variant="secondary"
                   onClick={() => setDemoModalOpen(true)}
-                  className="w-full sm:w-auto rounded-[12px] bg-white dark:bg-[#0F172A] px-5 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition active:scale-[0.98]"
+                  className="w-full sm:w-auto rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition active:scale-[0.98]"
                 >
                   <Calendar className="mr-2 h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                   Book a Demo
@@ -1044,7 +1044,7 @@ export function FeaturesPage() {
 
                 <Link href="/register?step=1" className="w-full sm:w-auto">
                   <Button
-                    className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
+                    className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-4 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
                   >
                     Register Now &rarr;
                   </Button>
@@ -1058,9 +1058,9 @@ export function FeaturesPage() {
       {/* =========================================================================
           6. FOOTER
           ========================================================================= */}
-      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
             {/* Brand and Description (4 cols on desktop) */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1228,7 +1228,7 @@ export function FeaturesPage() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} ScholoNix. All rights
               reserved.
@@ -1245,7 +1245,7 @@ export function FeaturesPage() {
           ========================================================================= */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 shadow-2xl">
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
@@ -1256,7 +1256,7 @@ export function FeaturesPage() {
             </button>
 
             {demoSubmitted ? (
-              <div className="text-center py-6 space-y-3">
+              <div className="text-center py-4 space-y-3">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80]">
                   <Check className="h-6 w-6 stroke-[3]" />
                 </div>
@@ -1277,7 +1277,7 @@ export function FeaturesPage() {
                   </div>
                 </div>
 
-                <form onSubmit={handleDemoSubmit} className="mt-5 space-y-3 text-xs">
+                <form onSubmit={handleDemoSubmit} className="mt-4 space-y-3 text-xs">
                   <div>
                     <label className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
                     <input

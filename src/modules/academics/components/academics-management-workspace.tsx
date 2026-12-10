@@ -297,9 +297,9 @@ export function AcademicsManagementWorkspace({
       {/* TAB 4: ACADEMIC YEARS (2-Panel Master-Detail) */}
       {section === "years" && (
         <>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* Left Panel: Academic Years List */}
-          <div className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3.5`}>
+          <div className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3.5`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
@@ -407,12 +407,12 @@ export function AcademicsManagementWorkspace({
                 value={sessionSearch}
                 onChange={(e) => setSessionSearch(e.target.value)}
                 placeholder="Search academic year..."
-                className={`${CONTROL_INPUT} w-full pl-8`}
+                className={`${CONTROL_INPUT} w-full pl-4`}
               />
             </div>
 
             {filteredSessions.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                 No academic years match &ldquo;{sessionSearch}&rdquo;.
               </p>
             ) : (
@@ -496,7 +496,7 @@ export function AcademicsManagementWorkspace({
           </div>
 
           {/* Right Panel: Selected Academic Year Details & Configuration */}
-          <div className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-5 sm:p-6 space-y-4`}>
+          <div className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-4 space-y-4`}>
             {/* Top Year Header */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -546,7 +546,7 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tabs: Overview | Terms | Date Configuration | Promotion Rules */}
             <div
-              className="flex flex-wrap items-center gap-5 border-b border-[#E2E8F0] dark:border-[#1E293B]"
+              className="flex flex-wrap items-center gap-4 border-b border-[#E2E8F0] dark:border-[#1E293B]"
               role="tablist"
               aria-label="Academic year configuration sections"
             >
@@ -584,7 +584,7 @@ export function AcademicsManagementWorkspace({
             {yearsSubTab === "overview" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* Left Card: Year Information */}
-                <div className="lg:col-span-6 rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                <div className="lg:col-span-6 rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                   <div className="flex items-center gap-2">
                     <Info className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
                     <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -645,7 +645,7 @@ export function AcademicsManagementWorkspace({
 
                 {/* Right Column: Year Summary + Year Settings */}
                 <div className="lg:col-span-6 space-y-4">
-                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center gap-2">
                       <BarChart3 className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
                       <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -713,7 +713,7 @@ export function AcademicsManagementWorkspace({
                   </div>
 
                   {/* Year Settings Card */}
-                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-5 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <div className="rounded-[18px] border border-[#E3E7F7] bg-[#FCFCFF] p-4 sm:p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
                     <div className="flex items-center gap-2">
                       <Settings className="h-4 w-4 text-[#0F172A] dark:text-[#F8FAFC]" />
                       <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -846,7 +846,7 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tab 3: Date Configuration */}
             {yearsSubTab === "dates" && (
-              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 space-y-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-4 space-y-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -899,7 +899,7 @@ export function AcademicsManagementWorkspace({
 
             {/* Sub-Tab 4: Promotion Rules */}
             {yearsSubTab === "promotion" && (
-              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
+              <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 sm:p-4 flex flex-wrap items-center justify-between gap-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <div className="space-y-1 max-w-lg">
                   <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                     Student Promotion &amp; Session Rollover Rules
@@ -920,7 +920,7 @@ export function AcademicsManagementWorkspace({
             )}
           </div>
         </div>
-        <div className="mt-5">
+        <div className="mt-4">
           <AcademicTermsPanel
             academicYear={snapshot.activeAcademicYear}
             terms={snapshot.terms ?? []}

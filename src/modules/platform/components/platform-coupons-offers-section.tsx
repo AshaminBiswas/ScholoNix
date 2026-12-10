@@ -764,7 +764,7 @@ export function PlatformCouponsOffersSection({
       {/* INNER TAB 1: COUPONS */}
       {innerTab === "coupons" && (
         <div className="space-y-4">
-          <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -773,7 +773,7 @@ export function PlatformCouponsOffersSection({
                   value={couponSearch}
                   onChange={(e) => setCouponSearch(e.target.value)}
                   placeholder="Search coupon by code, title, or description..."
-                  className={`${INPUT_CLS} pl-8`}
+                  className={`${INPUT_CLS} pl-4`}
                 />
               </div>
 
@@ -860,7 +860,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCoupons.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-xs text-[#64748B]">
+                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B]">
                         No coupons match the active filters. Create a coupon linked with your subscription plans.
                       </td>
                     </tr>
@@ -1093,7 +1093,7 @@ export function PlatformCouponsOffersSection({
       {/* INNER TAB 2: OFFERS & CAMPAIGNS */}
       {innerTab === "campaigns" && (
         <div className="space-y-4">
-          <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -1102,7 +1102,7 @@ export function PlatformCouponsOffersSection({
                   value={campaignSearch}
                   onChange={(e) => setCampaignSearch(e.target.value)}
                   placeholder="Search campaign by name, offer, or promo code..."
-                  className={`${INPUT_CLS} pl-8`}
+                  className={`${INPUT_CLS} pl-4`}
                 />
               </div>
 
@@ -1190,7 +1190,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCampaigns.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-8 text-center text-xs text-[#64748B]">
+                      <td colSpan={10} className="py-4 text-center text-xs text-[#64748B]">
                         No promotional campaigns yet. Launch a campaign to show live offer banners on your website pricing page.
                       </td>
                     </tr>
@@ -1404,7 +1404,7 @@ export function PlatformCouponsOffersSection({
       {/* INNER TAB 3: REDEMPTION HISTORY (REDEEM HISTORY) */}
       {innerTab === "history" && (
         <div className="space-y-4">
-          <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+          <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -1413,7 +1413,7 @@ export function PlatformCouponsOffersSection({
                   value={histSearch}
                   onChange={(e) => setHistSearch(e.target.value)}
                   placeholder="Search by school, coupon code, or redemption ID..."
-                  className={`${INPUT_CLS} pl-8`}
+                  className={`${INPUT_CLS} pl-4`}
                 />
               </div>
 
@@ -1477,7 +1477,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredRedemptions.length === 0 ? (
                     <tr>
-                      <td colSpan={13} className="py-8 text-center text-xs text-[#64748B]">
+                      <td colSpan={13} className="py-4 text-center text-xs text-[#64748B]">
                         No coupon or campaign redemptions recorded yet. When schools sign up with an offer code, records appear here automatically.
                       </td>
                     </tr>
@@ -1658,7 +1658,7 @@ export function PlatformCouponsOffersSection({
           aria-label={editingCouponId ? "Edit promotional coupon" : "Create promotional coupon"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1870,7 +1870,7 @@ export function PlatformCouponsOffersSection({
           aria-label={editingCampaignId ? "Edit promotional campaign" : "Create promotional campaign"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <div>
                 <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2085,7 +2085,7 @@ export function PlatformCouponsOffersSection({
           aria-label="Inspect coupon redemption"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="flex items-center justify-between border-b border-[#F7F9FC] pb-3 dark:border-[#1E293B]">
               <h3 className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Redemption {inspectRedemption.redemptionCode}

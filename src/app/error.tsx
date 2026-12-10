@@ -15,7 +15,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-main)] p-6 text-center text-[var(--text-body)]">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--bg-main)] p-4 text-center text-[var(--text-body)]">
       <h1 className="text-xl font-semibold text-[var(--text-heading)]">Something went wrong</h1>
       <p className="max-w-md text-sm text-[var(--muted-foreground)]">
         An unexpected error occurred while loading this page.

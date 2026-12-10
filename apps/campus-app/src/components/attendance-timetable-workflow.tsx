@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { MobileListSkeleton } from "./mobile-skeleton";
 import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobile-shared";
 
 type AttSubScreen =
@@ -713,9 +714,7 @@ export function AttendanceTimetableWorkflowView({
         </View>
 
         {leaveLoading ? (
-          <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center" }]}>
-            <ActivityIndicator color="#6366F1" />
-          </View>
+          <MobileListSkeleton isDark={isDark} rows={3} />
         ) : visibleLeaves.length > 0 ? (
           visibleLeaves.map((lv) => {
             const st = lv.status.toUpperCase();
@@ -844,7 +843,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     backgroundColor: "#6366F1",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "900" },

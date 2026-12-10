@@ -674,14 +674,14 @@ export function TeacherPersonalDetailsPanel({
               <button
                 type="button"
                 onClick={handleReset}
-                className="rounded-xl border border-[#DCE1F2] bg-white px-5 py-2 text-xs font-bold text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1] cursor-pointer"
+                className="rounded-xl border border-[#DCE1F2] bg-white px-4 py-2 text-xs font-bold text-[#475569] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-5 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 {saving ? "Saving..." : "Save Changes"}

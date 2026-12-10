@@ -94,7 +94,7 @@ export function Step1StudentDetails({
     <div className="space-y-4">
       {/* Main Gradient Card: Student Details */}
       <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-        <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-5 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
+        <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
               <User className="h-4 w-4" aria-hidden="true" />
@@ -108,7 +108,7 @@ export function Step1StudentDetails({
           </div>
         </div>
 
-        <div className="p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div className="p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
           {/* Left Photo Box */}
           <div className="md:col-span-4 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 flex flex-col items-center justify-center text-center dark:border-[#2A2F58] dark:bg-[#0B1222]">
             <input
@@ -204,7 +204,7 @@ export function Step1StudentDetails({
                   required
                   value={state.dateOfBirth}
                   onChange={(e) => onChange({ dateOfBirth: e.target.value })}
-                  className={`${inputClass} pl-8`}
+                  className={`${inputClass} pl-4`}
                 />
               </div>
             </div>
@@ -296,7 +296,7 @@ export function Step1StudentDetails({
       </section>
 
       {/* Contact Information Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <Phone className="h-4 w-4" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function Step1StudentDetails({
                 value={state.studentEmail}
                 onChange={(e) => onChange({ studentEmail: e.target.value })}
                 placeholder="Enter email address"
-                className={`${inputClass} pl-8`}
+                className={`${inputClass} pl-4`}
               />
             </div>
           </div>
@@ -347,7 +347,7 @@ export function Step1StudentDetails({
                 value={state.studentPhone}
                 onChange={(e) => onChange({ studentPhone: e.target.value })}
                 placeholder="Enter phone number"
-                className={`${inputClass} pl-8`}
+                className={`${inputClass} pl-4`}
               />
             </div>
           </div>
@@ -355,7 +355,7 @@ export function Step1StudentDetails({
       </section>
 
       {/* Address Card */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
             <MapPin className="h-4 w-4" aria-hidden="true" />

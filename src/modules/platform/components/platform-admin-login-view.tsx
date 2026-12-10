@@ -68,7 +68,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 space-y-5">
+      <div className="w-full max-w-md rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 space-y-4">
         <div className="flex flex-col items-center text-center">
           <BrandLogo className="h-9" asLink={false} />
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -111,7 +111,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="founder@company.com"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
           </div>

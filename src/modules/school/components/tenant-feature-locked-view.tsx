@@ -35,16 +35,16 @@ export function TenantFeatureLockedView({
   return (
     <div className="relative min-h-screen bg-[#F7F9FC] dark:bg-[#090A1A] text-[#0F172A] dark:text-[#F8FAFC] transition-colors">
       <AtmosphericBackground />
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-4">
         <Link href={`/${schoolSlug}` as Route} className="flex items-center gap-2.5">
           <BrandLogo imgClassName="h-7 w-auto" asLink={false} />
         </Link>
         <ThemeToggle />
       </header>
 
-      <main className="relative z-10 mx-auto flex min-h-[75vh] max-w-xl items-center justify-center px-4 py-12">
-        <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white/95 p-8 text-center shadow-[0_18px_48px_rgba(8,9,59,0.08)] backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_18px_48px_rgba(2, 6, 23,0.55)]">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-300">
+      <main className="relative z-10 mx-auto flex min-h-[75vh] max-w-xl items-center justify-center px-4 py-4">
+        <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white/95 p-4 text-center shadow-[0_18px_48px_rgba(8,9,59,0.08)] backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_18px_48px_rgba(2, 6, 23,0.55)]">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-300">
             <Lock className="h-7 w-7" />
           </div>
 
@@ -66,7 +66,7 @@ export function TenantFeatureLockedView({
             is locked by the ScholoNix Feature Engine.
           </p>
 
-          <div className="mt-5 rounded-2xl border border-[#F7F9FC] bg-[#F8F9FE] p-4 text-left text-xs text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
+          <div className="mt-4 rounded-2xl border border-[#F7F9FC] bg-[#F8F9FE] p-4 text-left text-xs text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
             <div className="flex items-start gap-2.5">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
               <div>
@@ -86,11 +86,11 @@ export function TenantFeatureLockedView({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             {isAdmin ? (
               <Link
                 href={`/${schoolSlug}` as Route}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Admin Portal
@@ -98,7 +98,7 @@ export function TenantFeatureLockedView({
             ) : (
               <Link
                 href={fallbackHref as Route}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Return to Portal

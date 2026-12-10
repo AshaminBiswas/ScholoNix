@@ -31,7 +31,7 @@ interface FeesManagementWorkspaceProps {
 }
 
 const SURFACE_CARD =
-  "rounded-[20px] border border-[#DCE0F4] bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
+  "rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT_CLASS =
@@ -141,7 +141,7 @@ export function FeesManagementWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Breadcrumb & Page Header matching Fees & Payments UI */}
       <div className="space-y-3">
         <nav
@@ -244,7 +244,7 @@ export function FeesManagementWorkspace({
 
       {/* TAB 2: DUES & SEQUENTIAL RECEIPTS */}
       {activeTab === "dues" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
@@ -500,7 +500,7 @@ export function FeesManagementWorkspace({
 
       {/* TAB 5: DAILY SUMMARY & BASIC FEE REPORTS */}
       {activeTab === "reports" && canWrite && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section className={SURFACE_CARD}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -572,7 +572,7 @@ export function FeesManagementWorkspace({
               </div>
             )}
 
-            <div className="mt-5 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">

@@ -427,7 +427,7 @@ export function TabAttendance({
             <span>Attendance Trend</span>
           </h4>
           {monthlyStats.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
+            <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#7C83AA]">
               Monthly attendance trend will appear once attendance is recorded.
             </p>
           ) : (
@@ -536,7 +536,7 @@ export function TabAttendance({
                 <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                   {monthlyStats.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#76799C]">
+                      <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C]">
                         No monthly records yet.
                       </td>
                     </tr>
@@ -568,7 +568,7 @@ export function TabAttendance({
           ) : (
             <div className="max-h-72 overflow-y-auto space-y-1.5">
               {records.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#76799C]">No daily records yet.</p>
+                <p className="py-4 text-center text-xs text-[#76799C]">No daily records yet.</p>
               ) : (
                 records.slice(0, 30).map((r) => (
                   <div

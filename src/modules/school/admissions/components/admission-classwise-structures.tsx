@@ -457,7 +457,7 @@ export function AdmissionClasswiseFeeCard({
   return (
     <section
       aria-label="Classwise Fee Structure"
-      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
@@ -703,7 +703,7 @@ export function AdmissionClasswiseFeeCard({
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No fee heads configured for <strong>{activeGrade}</strong> yet. Add custom fee heads or load a starter template below.
                     </td>
@@ -746,7 +746,7 @@ export function AdmissionClasswiseFeeCard({
                                   amountPaise: parseRupeesToPaise(e.target.value),
                                 })
                               }
-                              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-6 pr-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-4 pr-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                             />
                           </div>
                         </td>
@@ -1062,7 +1062,7 @@ export function AdmissionClasswiseSubjectCard({
   return (
     <section
       aria-label="Classwise Subject Structure"
-      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
@@ -1335,7 +1335,7 @@ export function AdmissionClasswiseSubjectCard({
                   <tr>
                     <td
                       colSpan={8}
-                      className="px-4 py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
+                      className="px-4 py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]"
                     >
                       No subjects configured for <strong>{activeGrade}</strong>
                       {streamFilter !== "ALL" ? ` (${streamFilter})` : ""} yet. Add custom subjects or load a starter curriculum below.

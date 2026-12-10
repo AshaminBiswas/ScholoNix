@@ -563,7 +563,7 @@ export function SchoolAcademicsHubClient({
           (activeModule === "students" && !studentsLoaded) ||
           (activeModule === "parents" && !parentsLoaded)) &&
         (activeError && loadingMod !== activeModule ? (
-          <div className="mx-auto max-w-lg rounded-[20px] border border-rose-200 bg-white p-6 text-center shadow-xs space-y-3 dark:border-rose-800/60 dark:bg-[#0F172A]">
+          <div className="mx-auto max-w-lg rounded-[20px] border border-rose-200 bg-white p-4 text-center shadow-xs space-y-3 dark:border-rose-800/60 dark:bg-[#0F172A]">
             <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">{activeError}</p>
             <button
               type="button"
@@ -587,7 +587,7 @@ function AcademicsContentSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="Loading module content"
-      className="space-y-5"
+      className="space-y-4"
     >
       <div className="space-y-2">
         <Skeleton className="h-7 w-64" />
@@ -597,7 +597,7 @@ function AcademicsContentSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+            className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
           >
             <Skeleton className="h-9 w-9 rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538]" />
             <Skeleton className="h-3 w-24" />
@@ -605,7 +605,7 @@ function AcademicsContentSkeleton() {
           </div>
         ))}
       </div>
-      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-5 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <div className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 space-y-3 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-10 w-full rounded-xl" />
         <Skeleton className="h-10 w-full rounded-xl" />
@@ -625,7 +625,7 @@ function RestrictedModuleCard({
   schoolName: string;
 }) {
   return (
-    <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-8 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
+    <div className="mx-auto max-w-lg rounded-[22px] border border-rose-200 bg-white p-4 text-center shadow-xs space-y-3 dark:border-rose-800/70 dark:bg-[#0F172A]">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
         <ShieldAlert className="h-6 w-6" aria-hidden="true" />
       </div>

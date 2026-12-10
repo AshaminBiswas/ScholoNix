@@ -41,6 +41,32 @@ interface GateAdminState {
   passkeyCount: number;
 }
 
+type SafePlatformJson = {
+  success?: boolean;
+  error?: { message?: string };
+  requiresContactVerification?: boolean;
+  cooldownSeconds?: number;
+  phone?: string;
+  destinationMasked?: string;
+  admin?: {
+    mustChangePassword?: boolean;
+    phone?: string | null;
+    emailVerifiedAt?: string | null;
+    phoneVerifiedAt?: string | null;
+    twoFactorEnabled?: boolean;
+    passkeyCount?: number;
+  };
+};
+
+async function parseSafeJson(res: Response): Promise<SafePlatformJson | null> {
+  const rawText = await res.text();
+  try {
+    return JSON.parse(rawText) as SafePlatformJson;
+  } catch {
+    return null;
+  }
+}
+
 export function PlatformAdminSecurityGate({
   admin,
   mfaVerified: initialMfaVerified,
@@ -170,17 +196,19 @@ export function PlatformAdminSecurityGate({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Password change failed.");
+      const json = await parseSafeJson(res);
+      if (!res.ok || !json?.success) {
+        throw new Error(
+          json?.error?.message || `Password change failed (HTTP ${res.status}).`,
+        );
       }
       setStateAdmin((prev) => ({
         ...prev,
-        mustChangePassword: Boolean(json.admin.mustChangePassword),
-        emailVerifiedAt: json.admin.emailVerifiedAt ?? prev.emailVerifiedAt,
-        phoneVerifiedAt: json.admin.phoneVerifiedAt ?? prev.phoneVerifiedAt,
-        twoFactorEnabled: Boolean(json.admin.twoFactorEnabled),
-        passkeyCount: Number(json.admin.passkeyCount ?? prev.passkeyCount),
+        mustChangePassword: Boolean(json.admin?.mustChangePassword ?? prev.mustChangePassword),
+        emailVerifiedAt: json.admin?.emailVerifiedAt ?? prev.emailVerifiedAt,
+        phoneVerifiedAt: json.admin?.phoneVerifiedAt ?? prev.phoneVerifiedAt,
+        twoFactorEnabled: Boolean(json.admin?.twoFactorEnabled ?? prev.twoFactorEnabled),
+        passkeyCount: Number(json.admin?.passkeyCount ?? prev.passkeyCount),
       }));
       setCurrentPassword("");
       setNewPassword("");
@@ -220,9 +248,11 @@ export function PlatformAdminSecurityGate({
           channel === "EMAIL" ? { channel } : { channel, phone: phoneInput.trim() },
         ),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        const errMsg = json?.error?.message || "Failed to send verification OTP.";
+      const json = await parseSafeJson(res);
+      if (!res.ok || !json?.success) {
+        const errMsg =
+          json?.error?.message ||
+          `Server returned an unexpected response (HTTP ${res.status}). Please retry.`;
         if (errMsg.toLowerCase().includes("already verified")) {
           router.refresh();
         }
@@ -235,8 +265,9 @@ export function PlatformAdminSecurityGate({
         setPhoneOtpSent(true);
         setPhoneCooldown(Number(json.cooldownSeconds || 60));
         if (json.phone) {
-          setPhoneInput(json.phone);
-          setStateAdmin((prev) => ({ ...prev, phone: json.phone }));
+          const nextPhone = json.phone;
+          setPhoneInput(nextPhone);
+          setStateAdmin((prev) => ({ ...prev, phone: nextPhone }));
         }
       }
       setNotice(`6-digit verification code sent to ${json.destinationMasked}.`);
@@ -264,17 +295,20 @@ export function PlatformAdminSecurityGate({
             : { channel, code: phoneOtpCode.trim(), phone: phoneInput.trim() },
         ),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json?.error?.message || "Verification failed.");
+      const json = await parseSafeJson(res);
+      if (!res.ok || !json?.success) {
+        throw new Error(
+          json?.error?.message ||
+            `Verification failed (HTTP ${res.status}). Please retry.`,
+        );
       }
       setStateAdmin((prev) => ({
         ...prev,
-        phone: json.admin.phone ?? prev.phone,
-        emailVerifiedAt: json.admin.emailVerifiedAt ?? prev.emailVerifiedAt,
-        phoneVerifiedAt: json.admin.phoneVerifiedAt ?? prev.phoneVerifiedAt,
-        twoFactorEnabled: Boolean(json.admin.twoFactorEnabled),
-        passkeyCount: Number(json.admin.passkeyCount ?? prev.passkeyCount),
+        phone: json.admin?.phone ?? prev.phone,
+        emailVerifiedAt: json.admin?.emailVerifiedAt ?? prev.emailVerifiedAt,
+        phoneVerifiedAt: json.admin?.phoneVerifiedAt ?? prev.phoneVerifiedAt,
+        twoFactorEnabled: Boolean(json.admin?.twoFactorEnabled ?? prev.twoFactorEnabled),
+        passkeyCount: Number(json.admin?.passkeyCount ?? prev.passkeyCount),
       }));
       if (channel === "EMAIL") setEmailOtpCode("");
       else setPhoneOtpCode("");
@@ -420,7 +454,7 @@ export function PlatformAdminSecurityGate({
         </button>
       </div>
 
-      <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 space-y-5">
+      <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_20px_48px_rgba(79,39,232,0.14)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 space-y-4">
         <div className="flex flex-col items-center text-center">
           <BrandLogo className="h-9" asLink={false} />
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] px-3 py-1 text-[11px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">

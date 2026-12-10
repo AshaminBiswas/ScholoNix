@@ -382,12 +382,12 @@ export function PricingPage({
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -429,7 +429,7 @@ export function PricingPage({
 
         {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -471,8 +471,8 @@ export function PricingPage({
       {/* =========================================================================
           2. HERO SECTION: SIMPLE & TRANSPARENT PRICING
           ========================================================================= */}
-      <section className="pt-10 pb-6 sm:pt-14 sm:pb-8 lg:pt-16 lg:pb-10">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      <section className="pt-4 pb-4 sm:pt-4 sm:pb-4 lg:pt-4 lg:pb-4">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-4 lg:px-4">
           {/* Top Pill Badge */}
           <div className="animate-hero-badge inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
             <Sparkles className="h-3.5 w-3.5" />
@@ -493,7 +493,7 @@ export function PricingPage({
           </p>
 
           {/* 3 Core Trust Values */}
-          <div className="animate-hero-checklist mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] sm:gap-8 sm:text-sm">
+          <div className="animate-hero-checklist mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] sm:gap-4 sm:text-sm">
             <div className="flex items-center gap-1.5">
               <Check className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" strokeWidth={2.5} />
               <span>Full Feature Access</span>
@@ -509,7 +509,7 @@ export function PricingPage({
           </div>
 
           {/* Monthly / Yearly Billing Toggle with Smooth Sliding Pill */}
-          <div className="mt-8 flex items-center justify-center">
+          <div className="mt-4 flex items-center justify-center">
             <div className="relative inline-flex items-center rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-1.5 shadow-xs backdrop-blur-md">
               {/* Smooth Animated Sliding Indicator Pill */}
               <div
@@ -557,10 +557,10 @@ export function PricingPage({
       {/* =========================================================================
           3. PRICING CARDS (LIVE FROM PLAN MANAGEMENT SYSTEM)
           ========================================================================= */}
-      <section className="py-6 sm:py-8 lg:py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           {liveCampaigns.length > 0 && (
-            <div className="mb-6 space-y-2.5">
+            <div className="mb-4 space-y-2.5">
               {liveCampaigns.slice(0, 2).map((campaign) => {
                 const targetPlanParam = campaign.applicablePlanCodes[0]
                   ? `&plan=${encodeURIComponent(campaign.applicablePlanCodes[0])}`
@@ -571,7 +571,7 @@ export function PricingPage({
                 return (
                   <div
                     key={campaign.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] bg-gradient-to-r from-[#F5F1FF] via-[#F6F2FF] to-[#EEF7FF] px-5 py-3.5 shadow-xs dark:border-[#4C2C96] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112238]"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] bg-gradient-to-r from-[#F5F1FF] via-[#F6F2FF] to-[#EEF7FF] px-4 py-3.5 shadow-xs dark:border-[#4C2C96] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112238]"
                   >
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#7A38E5] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
@@ -601,21 +601,21 @@ export function PricingPage({
           )}
 
           {!showPricing ? (
-            <div className="rounded-[24px] border border-[#E2E8F0] bg-white/95 p-8 text-center shadow-sm dark:border-[#334155] dark:bg-[#0F172A]">
+            <div className="rounded-[24px] border border-[#E2E8F0] bg-white/95 p-4 text-center shadow-sm dark:border-[#334155] dark:bg-[#0F172A]">
               <h2 className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Custom Institutional Plans
               </h2>
               <p className="mx-auto mt-2 max-w-xl text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
                 Public pricing cards are currently disabled by the Company Administrator. Register your school for a {planSettings?.defaultTrialDays ?? 14}-day free trial or contact sales.
               </p>
-              <div className="mt-5 flex justify-center gap-3">
+              <div className="mt-4 flex justify-center gap-3">
                 <Link href={"/register?step=1" as Route}>
-                  <Button variant="gradient" className="rounded-[12px] px-6 py-2.5 text-xs font-bold">
+                  <Button variant="gradient" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
                     Register Now &rarr;
                   </Button>
                 </Link>
                 <Link href={"/contact" as Route}>
-                  <Button variant="secondary" className="rounded-[12px] px-6 py-2.5 text-xs font-bold">
+                  <Button variant="secondary" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
                     Contact Sales
                   </Button>
                 </Link>
@@ -623,8 +623,8 @@ export function PricingPage({
             </div>
           ) : (
             <div
-              className={`grid grid-cols-1 items-stretch gap-6 ${
-                displayedTiers.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3 lg:gap-8"
+              className={`grid grid-cols-1 items-stretch gap-4 ${
+                displayedTiers.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3 lg:gap-4"
               }`}
             >
               {displayedTiers.map((tier) => {
@@ -655,7 +655,7 @@ export function PricingPage({
                   <div
                     key={tier.id}
                     onClick={() => setSelectedPlan(tier.id)}
-                    className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-6 sm:p-8 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
+                    className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-4 sm:p-4 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
                       isSelected
                         ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_22px_50px_rgba(122, 56, 229,0.22)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.02] -translate-y-1.5"
                         : `border ${tier.borderColor} ${tier.shadow} hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:shadow-[0_16px_36px_rgba(15, 23, 42,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
@@ -762,7 +762,7 @@ export function PricingPage({
                         )}
                       </div>
 
-                      <div className="mt-5">
+                      <div className="mt-4">
                         <Link href={registerUrl} className="block w-full">
                           <Button
                             variant={isSelected ? "gradient" : "secondary"}
@@ -778,7 +778,7 @@ export function PricingPage({
                         </Link>
                       </div>
 
-                      <div className="mt-5 space-y-2.5">
+                      <div className="mt-4 space-y-2.5">
                         {tier.features.map((feature, idx) => {
                           const isPriority = feature.includes("Priority Support");
                           return (
@@ -811,9 +811,9 @@ export function PricingPage({
       {/* =========================================================================
           4. FEATURE COMPARISON TABLE
           ========================================================================= */}
-      <section className="py-10 sm:py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-6 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)] sm:p-8 lg:p-10">
+      <section className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)] sm:p-4 lg:p-4">
             {/* Top decorative gradient bar */}
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#29D8F5] to-[#10B981]" />
 
@@ -834,7 +834,7 @@ export function PricingPage({
             </div>
 
             {/* Responsive Table Container with horizontal scrolling on mobile */}
-            <div className="mt-8 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] dark:border-[#334155]">
@@ -969,15 +969,15 @@ export function PricingPage({
       {/* =========================================================================
           5. FOUR TRUST BADGES STRIP
           ========================================================================= */}
-      <section className="py-6 sm:py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRUST_BADGES.map((badge, idx) => {
               const IconComp = badge.icon;
               return (
                 <div
                   key={idx}
-                  className={`group relative flex items-center gap-3.5 rounded-[18px] border ${badge.borderColor} ${badge.bgGradient} p-4.5 sm:p-5 shadow-[0_8px_24px_rgba(15, 23, 42,0.04)] ${badge.hoverShadow} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
+                  className={`group relative flex items-center gap-3.5 rounded-[18px] border ${badge.borderColor} ${badge.bgGradient} p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.04)] ${badge.hoverShadow} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
                 >
                   {/* Top glowing accent stripe */}
                   <div
@@ -1009,13 +1009,13 @@ export function PricingPage({
       {/* =========================================================================
           6. FREQUENTLY ASKED QUESTIONS (FAQ)
           ========================================================================= */}
-      <section className="py-10 sm:py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-6 shadow-[0_16px_40px_rgba(15, 23, 42,0.05)] sm:p-8 lg:p-10">
+      <section className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.05)] sm:p-4 lg:p-4">
             {/* Top decorative gradient bar */}
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#A855F7] to-[#EC4899]" />
 
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
               {/* Left Column: Icon & Title */}
               <div className="lg:col-span-4 space-y-4">
                 <div className="relative flex h-14 w-14 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#F6F2FF] dark:from-[#231B47] to-[#E4D8FD] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96]">
@@ -1052,7 +1052,7 @@ export function PricingPage({
                       <button
                         type="button"
                         onClick={() => toggleFaq(index)}
-                        className="flex w-full items-center justify-between p-4.5 sm:p-5 text-left text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors gap-3"
+                        className="flex w-full items-center justify-between p-4.5 sm:p-4 text-left text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors gap-3"
                         aria-expanded={isOpen}
                       >
                         <span>{faq.question}</span>
@@ -1072,7 +1072,7 @@ export function PricingPage({
                       </button>
 
                       {isOpen && (
-                        <div className="px-4.5 pb-5 sm:px-5 text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1] font-medium border-t border-[#E9D5FF]/60 dark:border-[#4A326E]/70 pt-3.5">
+                        <div className="px-4.5 pb-4 sm:px-4 text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1] font-medium border-t border-[#E9D5FF]/60 dark:border-[#4A326E]/70 pt-3.5">
                           {faq.answer}
                         </div>
                       )}
@@ -1088,14 +1088,14 @@ export function PricingPage({
       {/* =========================================================================
           7. BOTTOM CTA BANNER: READY TO GET STARTED?
           ========================================================================= */}
-      <section className="py-6 sm:py-8 lg:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4318D1] p-8 sm:p-12 shadow-2xl shadow-[#7A38E5]/25 border border-white/20">
+      <section className="py-4 sm:py-4 lg:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4318D1] p-4 sm:p-4 shadow-2xl shadow-[#7A38E5]/25 border border-white/20">
             {/* Ambient decorative blobs */}
             <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
             <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-[#29D8F5]/20 blur-2xl" />
 
-            <div className="relative z-10 flex flex-col items-center justify-between gap-6 md:flex-row text-center md:text-left">
+            <div className="relative z-10 flex flex-col items-center justify-between gap-4 md:flex-row text-center md:text-left">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Ready to Get Started?
@@ -1107,7 +1107,7 @@ export function PricingPage({
 
               <Link href="/register?step=1">
                 <Button
-                  className="rounded-[12px] bg-white dark:bg-[#0F172A] px-7 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition-all duration-300 hover:scale-105 active:scale-[0.98]"
+                  className="rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition-all duration-300 hover:scale-105 active:scale-[0.98]"
                 >
                   Register Now &rarr;
                 </Button>
@@ -1120,9 +1120,9 @@ export function PricingPage({
       {/* =========================================================================
           8. FOOTER
           ========================================================================= */}
-      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-4 sm:py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
             {/* Brand and Description (4 cols on desktop) */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -1290,7 +1290,7 @@ export function PricingPage({
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} ScholoNix. All rights
               reserved.

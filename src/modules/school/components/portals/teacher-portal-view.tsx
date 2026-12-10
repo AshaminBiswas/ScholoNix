@@ -29,7 +29,7 @@ import {
 } from "./teacher-portal-interactive-panels";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const SUBTLE =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#0B1222]";
 const INPUT =
@@ -100,9 +100,9 @@ export function TeacherPortalView({
 
   if (!data.linked || !data.teacher) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
-        <div className={`${CARD} text-center py-12`}>
+        <div className={`${CARD} text-center py-4`}>
           <BookOpen className="mx-auto h-10 w-10 text-[#7A38E5] dark:text-[#29D8F5]" />
           <h2 className="mt-3 text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             No Teacher Profile Linked Yet
@@ -122,7 +122,7 @@ export function TeacherPortalView({
   const pendingLeavesCount = (data.leaveRequests ?? []).filter((l) => l.status === "PENDING").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
 
       {data.isPreviewMode && data.teacherOptions && data.teacherOptions.length > 1 && (
@@ -242,7 +242,7 @@ export function TeacherPortalView({
 
       {/* Active Micro-View */}
       {activeTab === "overview" && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <section className={CARD}>
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -295,7 +295,7 @@ export function TeacherPortalView({
                   placeholder="Search name or admission no..."
                   value={rosterSearch}
                   onChange={(e) => setRosterSearch(e.target.value)}
-                  className={`${INPUT} pl-8`}
+                  className={`${INPUT} pl-4`}
                 />
               </div>
               <select
@@ -380,7 +380,7 @@ export function TeacherPortalView({
       )}
 
       {activeTab === "timetable" && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <PortalTimetableWidget
             title="My Personal Teaching Timetable"
             slots={data.timetableSlots ?? []}
@@ -407,7 +407,7 @@ export function TeacherPortalView({
       )}
 
       {activeTab === "notices" && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <TeacherLeaveAndNoticesPanel
             teacherId={t.id}
             defaultDate={defaultDate}

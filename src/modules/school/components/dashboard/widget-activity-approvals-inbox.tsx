@@ -173,7 +173,7 @@ export function WidgetActivityApprovalsInbox({
               No recent operational events recorded today.
             </p>
           ) : (
-            <div className="relative space-y-2.5 pl-5 before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-px before:bg-[#E3E6F4] dark:before:bg-[#334155]">
+            <div className="relative space-y-2.5 pl-4 before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-px before:bg-[#E3E6F4] dark:before:bg-[#334155]">
               {recentActivities.slice(0, 4).map((act, index) => (
                 <div key={act.id} className="relative">
                   <span

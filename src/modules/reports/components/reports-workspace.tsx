@@ -14,7 +14,7 @@ import {
 import type { ReportDomain, ReportsWorkspaceSnapshot } from "@/modules/reports/types";
 
 const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
+  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
 const INPUT =
   "rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]";
 
@@ -62,7 +62,7 @@ export function ReportsWorkspace({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-4`}>
         <div>
@@ -174,7 +174,7 @@ export function ReportsWorkspace({
             </div>
 
             {activeSection.rows.length === 0 ? (
-              <p className="mt-6 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
+              <p className="mt-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
                 No records found for this report category yet.
               </p>
             ) : (
@@ -209,7 +209,7 @@ export function ReportsWorkspace({
           </section>
         </>
       ) : (
-        <div className={`${CARD} py-10 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
+        <div className={`${CARD} py-4 text-center text-xs text-[#475569] dark:text-[#94A3B8]`}>
           You do not have permission to view any operational report domain.
         </div>
       )}

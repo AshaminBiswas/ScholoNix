@@ -663,7 +663,7 @@ export function AcademicCalendarHub({
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             {/* Left Interactive Month / Week / List Card */}
             <section
-              className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-5 space-y-4`}
+              className={`${STUDENT_CARD_SURFACE} xl:col-span-8 p-4 sm:p-4 space-y-4`}
               aria-label="Academic Calendar Monthly Grid"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-100 bg-gradient-to-r from-[#F6F1FF] via-[#EFF6FF] to-[#ECFEFF] p-3 dark:border-[#23194B] dark:from-[#1B1336] dark:via-[#0F1B33] dark:to-[#0C2430]">
@@ -895,7 +895,7 @@ export function AcademicCalendarHub({
               {viewMode === "list" && (
                 <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
                   {monthFilteredEvents.length === 0 ? (
-                    <p className="py-8 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="py-4 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       No events scheduled in this month.
                     </p>
                   ) : (
@@ -941,7 +941,7 @@ export function AcademicCalendarHub({
 
             {/* Right Sidebar: Upcoming Events */}
             <aside
-              className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-5 space-y-3`}
+              className={`${STUDENT_CARD_SURFACE} xl:col-span-4 p-4 sm:p-4 space-y-3`}
               aria-label="Upcoming Events"
             >
               <div className="flex items-center justify-between gap-2 rounded-2xl border border-violet-100 bg-gradient-to-r from-[#F6F1FF] to-[#EFF6FF] p-3 dark:border-[#23194B] dark:from-[#1B1336] dark:to-[#0F1B33]">
@@ -961,11 +961,11 @@ export function AcademicCalendarHub({
               </div>
 
               {loadingEvents ? (
-                <p className="py-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Loading school events...
                 </p>
               ) : upcomingEventsList.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-6 text-center dark:border-[#334155]">
+                <div className="rounded-2xl border border-dashed border-[#CBD5E1] p-4 text-center dark:border-[#334155]">
                   <p className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">
                     No upcoming events or holidays scheduled yet.
                   </p>
@@ -1220,7 +1220,7 @@ export function AcademicCalendarHub({
           aria-modal="true"
           aria-labelledby="cal-modal-title"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
             <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
               <h3
                 id="cal-modal-title"

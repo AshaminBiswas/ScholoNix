@@ -270,12 +270,12 @@ export function PlatformCompanyOpsTab({
           </div>
         </div>
 
-        <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+        <section className={`${CARD_SURFACE} p-4 space-y-3`}>
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Client Subscription Pipeline ({schools.length})
           </h3>
           {schools.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No client schools registered yet.
             </p>
           ) : (
@@ -359,7 +359,7 @@ export function PlatformCompanyOpsTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+          <div className={`${CARD_SURFACE} p-4 space-y-3`}>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <BarChart3 className="h-5 w-5" />
             </span>
@@ -379,7 +379,7 @@ export function PlatformCompanyOpsTab({
             </button>
           </div>
 
-          <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+          <div className={`${CARD_SURFACE} p-4 space-y-3`}>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <Briefcase className="h-5 w-5" />
             </span>
@@ -399,7 +399,7 @@ export function PlatformCompanyOpsTab({
             </button>
           </div>
 
-          <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+          <div className={`${CARD_SURFACE} p-4 space-y-3`}>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
               <IndianRupee className="h-5 w-5" />
             </span>
@@ -489,7 +489,7 @@ export function PlatformCompanyOpsTab({
       </div>
 
       {/* Interactive Create Form */}
-      <form onSubmit={handleAddRecord} className={`${CARD_SURFACE} p-5 space-y-3`}>
+      <form onSubmit={handleAddRecord} className={`${CARD_SURFACE} p-4 space-y-3`}>
         <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           {cfg.addLabel}
         </h3>
@@ -542,7 +542,7 @@ export function PlatformCompanyOpsTab({
       </form>
 
       {/* Records List */}
-      <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+      <section className={`${CARD_SURFACE} p-4 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Records ({filteredRecords.length})
@@ -566,7 +566,7 @@ export function PlatformCompanyOpsTab({
         </div>
 
         {filteredRecords.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#E2E8F0] p-8 text-center space-y-1 dark:border-[#1E293B]">
+          <div className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center space-y-1 dark:border-[#1E293B]">
             <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               {cfg.emptyTitle}
             </p>

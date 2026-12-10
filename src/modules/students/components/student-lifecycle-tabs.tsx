@@ -94,7 +94,7 @@ export function StudentPromotionPanel({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-4 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
@@ -135,7 +135,7 @@ export function StudentPromotionPanel({
 
         <div className="max-h-96 overflow-y-auto divide-y divide-[#F7F9FC] rounded-xl border border-[#F7F9FC] dark:divide-[#1E293B] dark:border-[#1E293B]">
           {eligible.length === 0 ? (
-            <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               No active students found in this filter.
             </p>
           ) : (
@@ -170,7 +170,7 @@ export function StudentPromotionPanel({
         </div>
       </div>
 
-      <form onSubmit={handleRun} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
+      <form onSubmit={handleRun} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3 h-fit`}>
         <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Promotion Rules ({selectedIds.length} selected)</span>
@@ -333,7 +333,7 @@ export function StudentTransferPanel({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <form onSubmit={handleSubmit} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
+      <form onSubmit={handleSubmit} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3 h-fit`}>
         <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           <ArrowRightLeft className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Process Student Transfer</span>
@@ -447,12 +447,12 @@ export function StudentTransferPanel({
         </button>
       </form>
 
-      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-4 space-y-3`}>
         <h3 className="text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           Transfer Certificate & Registry ({transferLogs.length})
         </h3>
         {transferLogs.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No student transfers recorded yet.
           </p>
         ) : (
@@ -556,7 +556,7 @@ export function StudentGroupsPanel({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <form onSubmit={handleCreate} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-5 space-y-3 h-fit`}>
+      <form onSubmit={handleCreate} className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-3 h-fit`}>
         <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           <Plus className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Create Student Group / Cohort</span>
@@ -635,13 +635,13 @@ export function StudentGroupsPanel({
         </button>
       </form>
 
-      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-5 space-y-3`}>
+      <div className={`${STUDENT_CARD_SURFACE} lg:col-span-2 p-4 sm:p-4 space-y-3`}>
         <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
           <Layers className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
           <span>Active Cohorts & Houses ({groups.length})</span>
         </h3>
         {groups.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             No student groups configured yet. Create houses, transport cohorts, or clubs on the left.
           </p>
         ) : (
@@ -747,7 +747,7 @@ export function StudentSettingsPanel({
   };
 
   return (
-    <form onSubmit={handleSave} className={`${STUDENT_CARD_SURFACE} p-5 max-w-2xl space-y-4`}>
+    <form onSubmit={handleSave} className={`${STUDENT_CARD_SURFACE} p-4 max-w-2xl space-y-4`}>
       <h3 className="flex items-center gap-2 text-sm font-black text-[#0F172A] dark:text-[#F8FAFC]">
         <Settings className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
         <span>Student Lifecycle & ID Card Configuration</span>

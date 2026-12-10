@@ -546,7 +546,7 @@ export function AddSubjectGroupPage({
           {/* LEFT COLUMN (8 cols) */}
           <div className="lg:col-span-8 space-y-4">
             {/* Section 1: Group Details */}
-            <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+            <section className={`${CARD_SURFACE} p-4 space-y-4`}>
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <Layers className="h-4 w-4" aria-hidden="true" />
@@ -662,7 +662,7 @@ export function AddSubjectGroupPage({
             </section>
 
             {/* Section 2: Applicable Classes */}
-            <section className={`${CARD_SURFACE} p-5 space-y-3.5`}>
+            <section className={`${CARD_SURFACE} p-4 space-y-3.5`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5] dark:bg-[#1E1B4B] dark:text-[#818CF8]">
@@ -730,7 +730,7 @@ export function AddSubjectGroupPage({
             </section>
 
             {/* Section 3: Default Teacher Assignment (Optional) */}
-            <section className={`${CARD_SURFACE} p-5 space-y-3`}>
+            <section className={`${CARD_SURFACE} p-4 space-y-3`}>
               <div className="flex items-start gap-2.5">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB] dark:bg-[#1E3A8A]/40 dark:text-[#60A5FA]">
                   <User className="h-4 w-4" aria-hidden="true" />
@@ -768,7 +768,7 @@ export function AddSubjectGroupPage({
           {/* RIGHT COLUMN (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
             {/* Group Icon & Color Card */}
-            <section className={`${CARD_SURFACE} p-5 space-y-4`}>
+            <section className={`${CARD_SURFACE} p-4 space-y-4`}>
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -915,7 +915,7 @@ export function AddSubjectGroupPage({
             </section>
 
             {/* Group Settings Card */}
-            <section className={`${CARD_SURFACE} p-5 space-y-3.5`}>
+            <section className={`${CARD_SURFACE} p-4 space-y-3.5`}>
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#EDE9FE] text-[#6D35F5] dark:bg-[#2E1065]/60 dark:text-[#C4B5FD]">
                   <Settings className="h-3.5 w-3.5" aria-hidden="true" />
@@ -962,7 +962,7 @@ export function AddSubjectGroupPage({
                   </label>
 
                   {enableMarksSettings && (
-                    <div className="ml-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2.5 dark:border-[#334155] dark:bg-[#0B1222]">
+                    <div className="ml-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2.5 dark:border-[#334155] dark:bg-[#0B1222]">
                       <div className="space-y-1">
                         <label
                           htmlFor="group-assessment-select"
@@ -1048,7 +1048,7 @@ export function AddSubjectGroupPage({
 
         {/* Bottom Sticky-feeling Footer Actions */}
         <footer
-          className={`${CARD_SURFACE} px-5 py-3.5 flex flex-wrap items-center justify-between gap-3`}
+          className={`${CARD_SURFACE} px-4 py-3.5 flex flex-wrap items-center justify-between gap-3`}
         >
           <button
             type="button"
@@ -1074,7 +1074,7 @@ export function AddSubjectGroupPage({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(109,53,245,0.3)] hover:brightness-110 cursor-pointer disabled:opacity-60 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-[#5B35F5] via-[#6D35F5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(109,53,245,0.3)] hover:brightness-110 cursor-pointer disabled:opacity-60 transition-all"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

@@ -104,7 +104,7 @@ export default async function StudentPortalPage({
           activePortal="student"
           planName={access.entitlements.planName}
         >
-          <div className="mx-auto max-w-lg rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-xs dark:border-amber-800/60 dark:bg-[#0F172A]">
+          <div className="mx-auto max-w-lg rounded-2xl border border-amber-200 bg-white p-4 text-center shadow-xs dark:border-amber-800/60 dark:bg-[#0F172A]">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
               <ShieldAlert className="h-6 w-6" aria-hidden="true" />
             </div>
@@ -120,7 +120,7 @@ export default async function StudentPortalPage({
                 Registered Parent / Guardian: {studentDob.guardianName}
               </p>
             )}
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-4 flex justify-center gap-2">
               <Link
                 href={`/${access.school.slug}/login`}
                 className="inline-flex items-center justify-center rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white hover:bg-[#552AE2]"

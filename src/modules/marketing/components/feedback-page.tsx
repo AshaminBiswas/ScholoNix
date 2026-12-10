@@ -242,12 +242,12 @@ export function FeedbackPage() {
           1. HEADER / NAVBAR
           ========================================================================= */}
       <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
           {/* Logo */}
           <BrandLogo className="h-8 sm:h-9" />
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
             <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
               Features
             </Link>
@@ -285,7 +285,7 @@ export function FeedbackPage() {
 
         {/* Mobile Nav Drawer */}
         {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-6 shadow-xl backdrop-blur-lg md:hidden">
+          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
             <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
               <Link
                 href="/features"
@@ -331,7 +331,7 @@ export function FeedbackPage() {
       {/* =========================================================================
           2. HERO SECTION
           ========================================================================= */}
-      <section className="relative px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-12 lg:px-8">
+      <section className="relative px-4 pt-4 pb-4 sm:px-4 sm:pt-4 sm:pb-4 lg:px-4">
         <div className="mx-auto max-w-3xl text-center">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#231B47] via-[#F6F2FF] dark:via-[#1D1538] to-[#F6F2FF] dark:to-[#1D1538] px-3.5 py-1.5 shadow-xs transition-all duration-300 hover:scale-105">
@@ -360,7 +360,7 @@ export function FeedbackPage() {
       {/* =========================================================================
           3. CATEGORY SELECTION CARDS
           ========================================================================= */}
-      <section className="px-4 py-4 sm:px-6 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 lg:px-4">
         <div className="mx-auto max-w-5xl">
           <div className="text-center mb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#CBD5E1]">
@@ -408,14 +408,14 @@ export function FeedbackPage() {
       {/* =========================================================================
           4. MAIN FEEDBACK FORM
           ========================================================================= */}
-      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 sm:p-8 md:p-10 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)]">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)]">
             {/* Top Stripe */}
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
 
             {submitSuccess ? (
-              <div className="py-12 text-center space-y-4">
+              <div className="py-4 text-center space-y-4">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] ring-8 ring-[#DCFCE7]/40 dark:ring-[#164234]/50 animate-bounce">
                   <CheckCircle2 className="h-9 w-9" />
                 </div>
@@ -431,7 +431,7 @@ export function FeedbackPage() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-2 rounded-[12px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538]"
+                    className="inline-flex items-center gap-2 rounded-[12px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD] shadow-xs transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538]"
                   >
                     Submit Additional Feedback
                   </button>
@@ -439,7 +439,7 @@ export function FeedbackPage() {
               </div>
             ) : (
               <div>
-                <div className="mb-6 border-b border-[#E2E8F0]/80 dark:border-[#334155]/90 pb-5">
+                <div className="mb-4 border-b border-[#E2E8F0]/80 dark:border-[#334155]/90 pb-4">
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                       {category}
@@ -487,13 +487,13 @@ export function FeedbackPage() {
                 </div>
 
                 {serverError && (
-                  <div className="mb-5 flex items-start gap-2.5 rounded-[12px] border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs text-red-700 dark:text-rose-300">
+                  <div className="mb-4 flex items-start gap-2.5 rounded-[12px] border border-red-200 dark:border-rose-800/70 bg-red-50 dark:bg-red-950/45 p-3.5 text-xs text-red-700 dark:text-rose-300">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500 dark:text-rose-400" />
                     <span>{serverError}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+                <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-4">
                   {/* Module & Role Row */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -653,7 +653,7 @@ export function FeedbackPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all duration-300 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-lg disabled:opacity-70 active:scale-[0.99] cursor-pointer"
+                      className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all duration-300 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-lg disabled:opacity-70 active:scale-[0.99] cursor-pointer"
                     >
                       {isSubmitting ? (
                         <>
@@ -681,9 +681,9 @@ export function FeedbackPage() {
       {/* =========================================================================
           5. COMMUNITY ROADMAP / YOU SPOKE, WE BUILT
           ========================================================================= */}
-      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-8">
+          <div className="text-center mb-4">
             <span className="rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] px-3.5 py-1 text-xs font-bold text-[#15803D] dark:text-[#4ADE80]">
               You Spoke, We Built
             </span>
@@ -696,13 +696,13 @@ export function FeedbackPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:gap-4 md:grid-cols-3">
             {COMMUNITY_CHANGELOG.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={idx}
-                  className="rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#C4B5FD] hover:shadow-md"
+                  className="rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#C4B5FD] hover:shadow-md"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${item.badgeBg}`}>
@@ -731,10 +731,10 @@ export function FeedbackPage() {
           ========================================================================= */}
       <footer
         id="support"
-        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-12 pb-8 sm:pt-16 sm:pb-12"
+        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-4 pb-4 sm:pt-4 sm:pb-4"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12 sm:gap-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12 sm:gap-4">
             {/* Brand column */}
             <div className="space-y-4 sm:col-span-2 md:col-span-4">
               <BrandLogo className="h-8 sm:h-9" />
@@ -896,7 +896,7 @@ export function FeedbackPage() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-8 sm:mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-6 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
+          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
             <p className="font-medium">
               &copy; {new Date().getFullYear()} ScholoNix. All rights reserved.
             </p>
