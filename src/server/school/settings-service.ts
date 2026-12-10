@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "crypto";
 import {
   ALL_SCHOOL_PERMISSIONS,
   authorize,
@@ -17,6 +18,7 @@ import {
 } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { hashPassword } from "@/server/security/crypto";
 import { DEFAULT_WORKING_DAYS_CONFIG } from "@/modules/academics/calendar-utils";
 import type {
   SchoolSettingsWorkspaceSnapshot,
@@ -213,7 +215,11 @@ export const settingsService = {
   async applyAction(
     actor: SettingsActorContext,
     input: SettingsActionInput,
-  ): Promise<{ snapshot: SchoolSettingsWorkspaceSnapshot }> {
+  ): Promise<{
+    snapshot: SchoolSettingsWorkspaceSnapshot;
+    temporaryPassword?: string;
+    resetUserName?: string;
+  }> {
     const authActor = { id: actor.userId, role: actor.role, schoolId: actor.schoolId };
     authorize(authActor, "settings:write");
 
@@ -406,6 +412,48 @@ export const settingsService = {
 
       const snapshot = await this.getWorkspace(actor);
       return { snapshot };
+    }
+
+    if (input.action === "RESET_USER_PASSWORD") {
+      authorize(authActor, "users:write");
+      if (
+        actor.role !== "SCHOOL_ADMIN" &&
+        !["PLATFORM_ADMIN", "SUPER_ADMIN"].includes(actor.role)
+      ) {
+        throw new ValidationError("Only the School Super Admin can reset user passwords.");
+      }
+
+      const targetUser = await authRepository.findUserById(input.userId);
+      if (!targetUser || targetUser.schoolId !== actor.schoolId) {
+        throw new NotFoundError("School user");
+      }
+
+      const temporaryPassword =
+        input.newPassword?.trim() || `Snx@${randomBytes(4).toString("hex")}`;
+      const passwordHash = await hashPassword(temporaryPassword);
+      await authRepository.updateUserPassword(targetUser.id, passwordHash);
+      await authRepository.revokeAllUserSessions(targetUser.id);
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "SCHOOL_ADMIN_PASSWORD_RESET",
+        entityType: "User",
+        entityId: targetUser.id,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        details: {
+          targetRole: targetUser.role,
+          targetName: targetUser.name,
+        },
+      });
+
+      const snapshot = await this.getWorkspace(actor);
+      return {
+        snapshot,
+        temporaryPassword,
+        resetUserName: targetUser.name,
+      };
     }
 
     // UPDATE_SCHOOL_USER (role / status lifecycle / session revocation)

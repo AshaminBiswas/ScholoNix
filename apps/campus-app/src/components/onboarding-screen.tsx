@@ -1,140 +1,258 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import { isMobileRtl, type MobileLocale } from "@scholonix/mobile-shared";
+import {
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+  StitchGradientButton,
+} from "../theme/stitch-theme";
 
 interface OnboardingScreenProps {
   locale: MobileLocale;
-  onChangeLocale: (locale: MobileLocale) => void;
+  onChangeLocale?: (locale: MobileLocale) => void;
   onGetStarted: () => void;
   isDark: boolean;
 }
 
 export function OnboardingScreen({
   locale,
-  onChangeLocale,
   onGetStarted,
-  isDark,
 }: OnboardingScreenProps) {
   const rtl = isMobileRtl(locale);
-  const bg = isDark ? "#0A0F1F" : "#F3F0FF";
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
-  const chipBg = isDark ? "#1E293B" : "#EDE9FE";
 
   return (
-    <View style={[styles.root, { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" }]}>
-      <View style={styles.topRow}>
-        {(["en", "hi", "ar"] as const).map((lang) => (
-          <Pressable
-            key={lang}
-            onPress={() => onChangeLocale(lang)}
-            style={[
-              styles.langChip,
-              { backgroundColor: locale === lang ? "#7A38E5" : chipBg },
-            ]}
-          >
-            <Text
-              style={[
-                styles.langChipText,
-                { color: locale === lang ? "#FFFFFF" : textPrimary },
-              ]}
-            >
-              {lang.toUpperCase()}
-            </Text>
-          </Pressable>
-        ))}
+    <LinearGradient
+      colors={STITCH_GRADIENTS.hero}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.root, { direction: rtl ? "rtl" : "ltr" }]}
+    >
+      {/* Brand Lockup */}
+      <View style={styles.headerSection}>
+        <View style={styles.brandLockup}>
+          <Image
+            source={require("../../assets/images/scholonix-logo.png")}
+            style={styles.emblemImage}
+            resizeMode="contain"
+            accessibilityLabel="ScholoNix emblem"
+          />
+          <View style={styles.brandTextGroup}>
+            <Text style={styles.brandTitle}>ScholoNix</Text>
+            <Text style={styles.brandSub}>Student &amp; Parent App</Text>
+          </View>
+        </View>
       </View>
 
-      <View style={[styles.heroCard, { backgroundColor: card }]}>
-        <View style={styles.logoBadge}>
-          <Text style={styles.logoEmoji}>📖✨</Text>
+      {/* Hero Illustration + Copy + Step Indicator */}
+      <View style={styles.heroSection}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.illustrationCard}
+        >
+          <View style={styles.illustrationInner}>
+            <View style={styles.heroBadgeRow}>
+              <View style={styles.heroIconPill}>
+                <MaterialIcons
+                  name="school"
+                  size={34}
+                  color={STITCH_COLORS.gradientStart}
+                />
+              </View>
+              <View style={[styles.heroIconPill, styles.heroIconPillCenter]}>
+                <MaterialIcons
+                  name="tablet-mac"
+                  size={40}
+                  color={STITCH_COLORS.gradientMid}
+                />
+              </View>
+              <View style={styles.heroIconPill}>
+                <MaterialIcons
+                  name="groups"
+                  size={34}
+                  color={STITCH_COLORS.gradientEnd}
+                />
+              </View>
+            </View>
+            <View style={styles.taglinePill}>
+              <MaterialIcons
+                name="auto-awesome"
+                size={14}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={styles.taglineText}>Learn · Track · Engage</Text>
+            </View>
+          </View>
+        </LinearGradient>
+
+        <View style={styles.copyBlock}>
+          <Text style={styles.headline}>Stay Connected with Your School</Text>
+          <Text style={styles.body}>All in One App.</Text>
         </View>
-        <Text style={[styles.brandTitle, { color: "#7A38E5" }]}>ScholoNix</Text>
-        <Text style={[styles.brandSub, { color: textPrimary }]}>
-          Student &amp; Parent App
-        </Text>
 
         <View
-          style={[
-            styles.illustrationBox,
-            { backgroundColor: isDark ? "#162038" : "#EEF2FF" },
-          ]}
+          style={styles.dotsRow}
+          accessibilityLabel="Onboarding step 1 of 3"
         >
-          <Text style={styles.illustrationEmoji}>🎒👩‍🎓👨‍💻</Text>
-          <Text style={[styles.illustrationTag, { color: "#4F46E5" }]}>
-            Learn · Track · Engage
-          </Text>
-        </View>
-
-        <Text style={[styles.headline, { color: textPrimary }]}>
-          Stay Connected{"\n"}with Your School
-        </Text>
-        <Text style={[styles.body, { color: textMuted }]}>
-          Academics, Attendance, Fees, Notices and More — All in One App.
-        </Text>
-
-        <View style={styles.dotsRow}>
           <View style={[styles.dot, styles.dotActive]} />
-          <View style={[styles.dot, { backgroundColor: isDark ? "#334155" : "#CBD5E1" }]} />
-          <View style={[styles.dot, { backgroundColor: isDark ? "#334155" : "#CBD5E1" }]} />
+          <View style={styles.dot} />
+          <View style={styles.dot} />
         </View>
       </View>
 
-      <Pressable onPress={onGetStarted} style={styles.ctaButton}>
-        <Text style={styles.ctaText}>Get Started  →</Text>
-      </Pressable>
-    </View>
+      {/* Primary Gradient CTA */}
+      <View style={styles.footerSection}>
+        <StitchGradientButton
+          label="Get Started"
+          onPress={onGetStarted}
+          icon={<MaterialIcons name="arrow-forward" size={18} color="#FFFFFF" />}
+        />
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "space-between", padding: 16, paddingBottom: 16 },
-  topRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 6 },
-  langChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
-  langChipText: { fontSize: 11, fontWeight: "800" },
-  heroCard: {
-    borderRadius: 28,
+  root: {
+    flex: 1,
+    justifyContent: "space-between",
     padding: 16,
-    alignItems: "center",
-    gap: 10,
-    boxShadow: "0px 8px 24px rgba(122, 56, 229, 0.1)",
-    elevation: 3,
+    gap: 16,
   },
-  logoBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    backgroundColor: "#7A38E5",
-    alignItems: "center",
-    justifyContent: "center",
+  headerSection: {
+    gap: 12,
+    paddingTop: 8,
   },
-  logoEmoji: { fontSize: 24 },
-  brandTitle: { fontSize: 28, fontWeight: "900", letterSpacing: -0.6 },
-  brandSub: { fontSize: 13.5, fontWeight: "700", marginTop: -4 },
-  illustrationBox: {
-    width: "100%",
-    borderRadius: 20,
-    paddingVertical: 16,
+  brandLockup: {
     alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 8,
     gap: 8,
   },
-  illustrationEmoji: { fontSize: 40 },
-  illustrationTag: { fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
-  headline: { fontSize: 20, fontWeight: "900", textAlign: "center", lineHeight: 26 },
-  body: { fontSize: 13, lineHeight: 19, textAlign: "center" },
-  dotsRow: { flexDirection: "row", gap: 6, marginTop: 6 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  dotActive: { width: 22, backgroundColor: "#7A38E5" },
-  ctaButton: {
-    backgroundColor: "#6366F1",
-    borderRadius: 24,
-    paddingVertical: 16,
-    alignItems: "center",
-    boxShadow: "0px 6px 16px rgba(99, 102, 241, 0.35)",
-    elevation: 4,
+  emblemImage: {
+    width: 68,
+    height: 68,
   },
-  ctaText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  brandTextGroup: {
+    alignItems: "center",
+    gap: 4,
+  },
+  brandTitle: {
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.25,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+  },
+  brandSub: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+    color: "rgba(255, 255, 255, 0.9)",
+  },
+  heroSection: {
+    alignItems: "center",
+    gap: 16,
+  },
+  illustrationCard: {
+    width: "100%",
+    maxWidth: 320,
+    borderRadius: 24,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.45)",
+    boxShadow: "0px 12px 24px rgba(15, 12, 41, 0.3)",
+    elevation: 6,
+  },
+  illustrationInner: {
+    height: 180,
+    borderRadius: 16,
+    backgroundColor: "rgba(255, 255, 255, 0.65)",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 16,
+    padding: 16,
+  },
+  heroBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
+  heroIconPill: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(109, 40, 217, 0.16)",
+  },
+  heroIconPillCenter: {
+    width: 72,
+    height: 72,
+    borderRadius: 20,
+    borderColor: "rgba(34, 211, 238, 0.55)",
+    boxShadow: "0px 6px 14px rgba(37, 99, 235, 0.18)",
+  },
+  taglinePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "rgba(109, 40, 217, 0.16)",
+  },
+  taglineText: {
+    fontSize: 12,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: STITCH_COLORS.gradientStart,
+  },
+  copyBlock: {
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 8,
+  },
+  headline: {
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.25,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+  body: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "rgba(255, 255, 255, 0.9)",
+    textAlign: "center",
+  },
+  dotsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
+  },
+  dotActive: {
+    width: 24,
+    backgroundColor: STITCH_COLORS.neonCyan,
+  },
+  footerSection: {
+    width: "100%",
+    paddingTop: 4,
+  },
 });

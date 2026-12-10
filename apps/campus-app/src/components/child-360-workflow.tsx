@@ -8,11 +8,14 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import type {
   MobileParentDashboardData,
   MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 export type Child360Tab = "overview" | "academics" | "attendance" | "more";
 
@@ -128,33 +131,63 @@ export function Child360WorkflowView({
 
   return (
     <View style={styles.container}>
-      {/* Child 360 Gradient Hero */}
-      <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-        <View style={styles.avatarLarge}>
-          <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "800" }}>
-            {studentName.slice(0, 1).toUpperCase()}
-          </Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heroName}>{studentName}</Text>
-          <Text style={styles.heroSub}>{classSection}</Text>
-          <Text style={styles.heroSub}>Admission No: {admissionNo}</Text>
-          <View style={styles.activePill}>
-            <Text style={{ color: "#065F46", fontSize: 11, fontWeight: "800" }}>
-              {child?.status || "Active"}
-            </Text>
+      {/* Glowing Gradient Student Identity Hero Card */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.cta}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchProfileHero}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+          <View style={{ position: "relative" }}>
+            <View style={styles.stitchProfileAvatar}>
+              <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "800" }}>
+                {studentName.slice(0, 1).toUpperCase()}
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => setShowEditModal(true)}
+              style={styles.stitchCameraBadge}
+              accessibilityLabel="Update profile photo"
+            >
+              <MaterialIcons
+                name="photo-camera"
+                size={15}
+                color={STITCH_COLORS.gradientStart}
+              />
+            </Pressable>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.heroName}>{studentName}</Text>
+            <Text style={styles.heroSub}>{classSection}</Text>
+            <Text style={styles.heroSub}>ID: {admissionNo}</Text>
           </View>
         </View>
-      </View>
 
-      {/* 4 Sub-tabs */}
-      <View style={styles.tabRow}>
+        <View style={styles.stitchHeroPillBar}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <MaterialIcons name="verified" size={18} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchHeroPillText}>
+              Attendance: {Math.round(attPct)}%
+            </Text>
+          </View>
+          <Text style={styles.stitchHeroPillText}>Roll No. {rollNo}</Text>
+        </View>
+      </LinearGradient>
+
+      {/* Apple-style Segmented Control */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
         {(
           [
-            { id: "overview", label: "Overview" },
-            { id: "academics", label: "Academics" },
+            { id: "overview", label: "Personal" },
+            { id: "academics", label: "Academic" },
             { id: "attendance", label: "Attendance" },
-            { id: "more", label: "More" },
+            { id: "more", label: "Documents" },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -163,16 +196,13 @@ export function Child360WorkflowView({
               key={tab.id}
               onPress={() => setActiveTab(tab.id)}
               style={[
-                styles.tabPill,
-                {
-                  backgroundColor: active ? palette.accent : palette.card,
-                  borderColor: active ? palette.accent : palette.border,
-                },
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
               ]}
             >
               <Text
                 style={{
-                  color: active ? "#FFFFFF" : palette.text,
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
                   fontSize: 12,
                   fontWeight: "700",
                 }}
@@ -183,37 +213,64 @@ export function Child360WorkflowView({
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
-      {/* TAB 1: Overview */}
+      {/* TAB 1: Personal */}
       {activeTab === "overview" && (
-        <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
-          {[
-            { icon: "🏫", label: "Class & Section", value: classSection },
-            { icon: "🪪", label: "Roll Number", value: String(rollNo) },
-            { icon: "🎂", label: "Admission No.", value: admissionNo },
-            { icon: "🩸", label: "Status", value: child?.status || "Active" },
-            {
-              icon: "📱",
-              label: "Guardian Contact",
-              value: data?.guardian?.phone || session.user.phone || "On file",
-            },
-            { icon: "🏠", label: "School", value: session.school.name },
-          ].map((row, idx, arr) => (
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchInfoCard}
+        >
+          {(
+            [
+              { icon: "person" as const, label: "Full Name", value: studentName },
+              { icon: "school" as const, label: "Class & Section", value: classSection },
+              { icon: "badge" as const, label: "Roll Number", value: String(rollNo) },
+              { icon: "confirmation-number" as const, label: "Admission No.", value: admissionNo },
+              { icon: "verified-user" as const, label: "Status", value: child?.status || "Active" },
+              {
+                icon: "call" as const,
+                label: "Mobile Number",
+                value: data?.guardian?.phone || session.user.phone || "On file",
+              },
+              {
+                icon: "mail" as const,
+                label: "Email Address",
+                value: data?.guardian?.email || session.user.email || "On file",
+              },
+              { icon: "location-on" as const, label: "School", value: session.school.name },
+            ] as const
+          ).map((row, idx, arr) => (
             <View
               key={row.label}
               style={[
                 styles.infoRow,
                 idx < arr.length - 1 && {
                   borderBottomWidth: 1,
-                  borderBottomColor: palette.border,
+                  borderBottomColor: "rgba(148, 163, 184, 0.4)",
                 },
               ]}
             >
-              <Text style={{ color: palette.muted, fontSize: 13 }}>
-                {row.icon}  {row.label}
-              </Text>
-              <Text style={{ color: palette.text, fontSize: 13, fontWeight: "700", maxWidth: "55%", textAlign: "right" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <MaterialIcons
+                  name={row.icon}
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
+                <Text style={{ color: "#334155", fontSize: 12.5 }}>{row.label}</Text>
+              </View>
+              <Text
+                style={{
+                  color: "#0F172A",
+                  fontSize: 12.5,
+                  fontWeight: "700",
+                  maxWidth: "52%",
+                  textAlign: "right",
+                }}
+                numberOfLines={1}
+              >
                 {row.value}
               </Text>
             </View>
@@ -223,14 +280,18 @@ export function Child360WorkflowView({
             onPress={() => setShowEditModal(true)}
             style={[
               styles.outlineBtn,
-              { borderColor: palette.accent, backgroundColor: palette.accentSoft, marginTop: 8 },
+              {
+                borderColor: STITCH_COLORS.gradientStart,
+                backgroundColor: "#FFFFFF",
+                marginTop: 8,
+              },
             ]}
           >
-            <Text style={{ color: palette.accentText, fontWeight: "800", fontSize: 13 }}>
-              ✏️ Edit Child Details
+            <Text style={{ color: STITCH_COLORS.gradientStart, fontWeight: "800", fontSize: 13 }}>
+              Edit Child Details
             </Text>
           </Pressable>
-        </View>
+        </LinearGradient>
       )}
 
       {/* TAB 2: Academics */}
@@ -498,6 +559,60 @@ export function Child360WorkflowView({
         </View>
       )}
 
+      {/* 4-Column Quick Profile Actions */}
+      <View style={styles.stitchQuickActionsGrid}>
+        {(
+          [
+            {
+              key: "idcard",
+              icon: "badge" as const,
+              color: STITCH_COLORS.gradientStart,
+              label: "ID Card",
+              onPress: () => setShowDocsModal(true),
+            },
+            {
+              key: "reports",
+              icon: "description" as const,
+              color: STITCH_COLORS.skyAccent,
+              label: "Reports",
+              onPress: () => onNavigate("exams"),
+            },
+            {
+              key: "receipts",
+              icon: "receipt-long" as const,
+              color: STITCH_COLORS.emeraldAccent,
+              label: "Receipts",
+              onPress: () => onNavigate("fees"),
+            },
+            {
+              key: "support",
+              icon: "support-agent" as const,
+              color: STITCH_COLORS.roseAccent,
+              label: "Support",
+              onPress: () => onNavigate("support"),
+            },
+          ] as const
+        ).map((item) => (
+          <Pressable
+            key={item.key}
+            onPress={item.onPress}
+            style={{ flex: 1 }}
+          >
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.stitchQuickActionTile}
+            >
+              <MaterialIcons name={item.icon} size={26} color={item.color} />
+              <Text style={styles.stitchQuickActionLabel} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </LinearGradient>
+          </Pressable>
+        ))}
+      </View>
+
       {/* Edit Child Details Modal */}
       <Modal visible={showEditModal} transparent animationType="fade" onRequestClose={() => setShowEditModal(false)}>
         <View style={styles.modalBackdrop}>
@@ -716,4 +831,92 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   primaryBtnText: { color: "#FFFFFF", fontWeight: "800", fontSize: 14 },
+  stitchProfileHero: {
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
+    padding: 16,
+    gap: 12,
+    boxShadow: "0px 10px 24px rgba(15, 12, 41, 0.25)",
+    elevation: 6,
+  },
+  stitchProfileAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 9999,
+    borderWidth: 2,
+    borderColor: STITCH_COLORS.neonCyan,
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchCameraBadge: {
+    position: "absolute",
+    bottom: -2,
+    right: -2,
+    width: 26,
+    height: 26,
+    borderRadius: 9999,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchHeroPillBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(15, 12, 41, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  stitchHeroPillText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  stitchSegmentedTrack: {
+    flexDirection: "row",
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
+  },
+  stitchSegmentedPill: {
+    flex: 1,
+    borderRadius: 9999,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    alignItems: "center",
+  },
+  stitchSegmentedPillActive: {
+    backgroundColor: "#FFFFFF",
+  },
+  stitchInfoCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    padding: 14,
+  },
+  stitchQuickActionsGrid: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  stitchQuickActionTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  stitchQuickActionLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
 });

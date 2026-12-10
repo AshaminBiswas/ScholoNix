@@ -1,10 +1,17 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import type {
   MobileParentDashboardData,
   MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
+import {
+  getStitchPalette,
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+} from "../theme/stitch-theme";
 
 export type StudentScreenTarget = ParentMobileScreen | "timetable";
 
@@ -16,92 +23,100 @@ interface StudentViewProps {
 }
 
 export function StudentHomeDashboardView({
-  isDark,
   session,
   data,
   onNavigate,
 }: StudentViewProps) {
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const tileBg = isDark ? "#162038" : "#FFFFFF";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
-
-  const attPct = data?.attendanceSummary
-    ? `${Math.round(data.attendanceSummary.attendancePercentage)}%`
+  const attSummary = data?.attendanceSummary;
+  const attPct = attSummary
+    ? `${Math.round(attSummary.attendancePercentage)}%`
     : "—";
-  const pendingHw = (data?.homework ?? []).filter(
-    (h) => (h.status || "").toUpperCase() !== "COMPLETED",
-  ).length;
-  const upcomingEvent = data?.upcomingEvents?.[0];
-  const latestExam = data?.examResults?.[0];
+  const presentDays = attSummary?.presentDays ?? 0;
+  const totalDays = attSummary?.totalDays ?? 0;
 
-  const gridItems: Array<{
+  const pendingHomeworkList = (data?.homework ?? []).filter(
+    (h) => (h.status || "").toUpperCase() !== "COMPLETED",
+  );
+  const pendingHw = pendingHomeworkList.length;
+  const hwSubjectsText =
+    pendingHomeworkList
+      .slice(0, 2)
+      .map((h) => h.subjectName)
+      .filter(Boolean)
+      .join(" & ") || "All caught up";
+
+  const slots = data?.timetableSlots ?? [];
+  const nextSlot = slots[0];
+  const classesCount = slots.length;
+
+  const quickModules: Array<{
     key: string;
-    icon: string;
+    icon: keyof typeof MaterialIcons.glyphMap;
+    iconColor: string;
     label: string;
     target: StudentScreenTarget;
     enabled: boolean;
   }> = [
     {
-      key: "academics",
-      icon: "📖",
-      label: "Study Material",
-      target: "resources",
-      enabled: session.entitlements.modules.resources !== false,
-    },
-    {
-      key: "attendance",
-      icon: "📅",
-      label: "Attendance",
-      target: "attendance",
-      enabled: session.entitlements.modules.attendance !== false,
-    },
-    {
-      key: "homework",
-      icon: "📁",
-      label: "Homework",
-      target: "homework",
-      enabled: session.entitlements.modules.academics !== false,
-    },
-    {
       key: "exams",
-      icon: "🅰️",
+      icon: "assignment",
+      iconColor: STITCH_COLORS.roseAccent,
       label: "Exams",
       target: "exams",
       enabled: session.entitlements.modules.examsResults !== false,
     },
     {
+      key: "results",
+      icon: "bar-chart",
+      iconColor: STITCH_COLORS.skyAccent,
+      label: "Results",
+      target: "academics",
+      enabled: session.entitlements.modules.academics !== false,
+    },
+    {
       key: "fees",
-      icon: "💳",
+      icon: "credit-card",
+      iconColor: STITCH_COLORS.gradientStart,
       label: "Fees",
       target: "fees",
       enabled: session.entitlements.modules.feeLedgers !== false,
     },
     {
-      key: "transport",
-      icon: "🚌",
-      label: "Transport",
-      target: "transport",
-      enabled: session.entitlements.modules.transportLiveGps !== false,
+      key: "timetable",
+      icon: "calendar-today",
+      iconColor: STITCH_COLORS.emeraldAccent,
+      label: "Timetable",
+      target: "timetable",
+      enabled: session.entitlements.modules.academics !== false,
+    },
+    {
+      key: "materials",
+      icon: "folder-open",
+      iconColor: STITCH_COLORS.amberAccent,
+      label: "Materials",
+      target: "resources",
+      enabled: session.entitlements.modules.resources !== false,
     },
     {
       key: "notice",
-      icon: "📣",
+      icon: "campaign",
+      iconColor: STITCH_COLORS.roseAccent,
       label: "Notice",
       target: "notices",
       enabled: session.entitlements.modules.communications !== false,
     },
     {
-      key: "calendar",
-      icon: "🗓️",
-      label: "Calendar",
-      target: "timetable",
-      enabled: session.entitlements.modules.academics !== false,
+      key: "transport",
+      icon: "directions-bus",
+      iconColor: STITCH_COLORS.gradientStart,
+      label: "Transport",
+      target: "transport",
+      enabled: session.entitlements.modules.transportLiveGps !== false,
     },
     {
-      key: "more",
-      icon: "🎧",
+      key: "support",
+      icon: "support-agent",
+      iconColor: STITCH_COLORS.skyAccent,
       label: "Helpdesk",
       target: "support",
       enabled: true,
@@ -109,113 +124,231 @@ export function StudentHomeDashboardView({
   ];
 
   return (
-    <View style={{ gap: 14 }}>
-      {/* Good Morning Hero Card */}
-      <View style={styles.heroCard}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heroTitle}>Good Morning!</Text>
-          <Text style={styles.heroSub}>Keep learning and doing your best!</Text>
-        </View>
-        <View style={styles.heroIconWrap}>
-          <Text style={{ fontSize: 28 }}>🎓</Text>
-        </View>
+    <View style={{ gap: 16 }}>
+      {/* Hero Schedule & Next Class Card */}
+      <Pressable onPress={() => onNavigate("timetable")}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.stitchHeroScheduleCard}
+        >
+          <View style={styles.stitchScheduleTopRow}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+              <MaterialIcons name="calendar-month" size={28} color="#FFFFFF" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stitchHeroTitle}>Today&apos;s Schedule</Text>
+                <Text style={styles.stitchHeroSub}>
+                  {classesCount} Classes • {pendingHw} Assignments
+                </Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+          </View>
+
+          <View style={styles.stitchNextClassPill}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
+              <MaterialIcons name="schedule" size={18} color={STITCH_COLORS.neonCyan} />
+              <Text style={styles.stitchNextClassText} numberOfLines={1}>
+                {nextSlot ? `Next: ${nextSlot.subjectName}` : "View Class Timetable"}
+              </Text>
+            </View>
+            <Text style={styles.stitchNextClassTime}>
+              {nextSlot?.startTime || "Schedule"}
+            </Text>
+          </View>
+        </LinearGradient>
+      </Pressable>
+
+      {/* Bento Featured 2-Column Highlight Cards */}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Pressable onPress={() => onNavigate("attendance")} style={{ flex: 1 }}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.stitchBentoCard}
+          >
+            <View style={styles.rowBetween}>
+              <MaterialIcons
+                name="event-available"
+                size={26}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <View
+                style={[
+                  styles.stitchStatusPill,
+                  { backgroundColor: STITCH_COLORS.emeraldContainer },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.stitchStatusPillText,
+                    { color: STITCH_COLORS.emeraldAccent },
+                  ]}
+                >
+                  {attPct !== "—" ? attPct : "Present"}
+                </Text>
+              </View>
+            </View>
+            <View>
+              <Text style={styles.stitchBentoTitle}>Attendance</Text>
+              <Text style={styles.stitchBentoSub}>
+                {totalDays > 0 ? `${presentDays} / ${totalDays} Days` : "View attendance"}
+              </Text>
+            </View>
+          </LinearGradient>
+        </Pressable>
+
+        <Pressable onPress={() => onNavigate("homework")} style={{ flex: 1 }}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.stitchBentoCard}
+          >
+            <View style={styles.rowBetween}>
+              <MaterialIcons
+                name="menu-book"
+                size={26}
+                color={STITCH_COLORS.skyAccent}
+              />
+              <View
+                style={[
+                  styles.stitchStatusPill,
+                  { backgroundColor: STITCH_COLORS.amberContainer },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.stitchStatusPillText,
+                    { color: STITCH_COLORS.amberAccent },
+                  ]}
+                >
+                  {pendingHw} Due
+                </Text>
+              </View>
+            </View>
+            <View>
+              <Text style={styles.stitchBentoTitle}>Homework</Text>
+              <Text style={styles.stitchBentoSub} numberOfLines={1}>
+                {hwSubjectsText}
+              </Text>
+            </View>
+          </LinearGradient>
+        </Pressable>
       </View>
 
-      {/* 3x3 Quick Action Grid */}
-      <View style={styles.gridWrap}>
-        {gridItems.map((item) => (
-          <Pressable
-            key={item.key}
-            onPress={() => onNavigate(item.target)}
-            style={[
-              styles.gridTile,
-              {
-                backgroundColor: tileBg,
-                borderColor: border,
-                opacity: item.enabled ? 1 : 0.45,
-              },
-            ]}
-          >
-            <View
+      {/* Compact 4-Column Quick Modules */}
+      <View style={{ gap: 8 }}>
+        <View style={styles.rowBetween}>
+          <Text style={styles.stitchSectionTitleWhite}>Quick Modules</Text>
+          <Pressable onPress={() => onNavigate("academics")}>
+            <Text style={styles.stitchSectionLinkWhite}>All {quickModules.length}</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.stitchQuickGrid}>
+          {quickModules.map((item) => (
+            <Pressable
+              key={item.key}
+              onPress={() => onNavigate(item.target)}
               style={[
-                styles.gridIconCircle,
-                { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" },
+                styles.stitchQuickTileWrap,
+                { opacity: item.enabled ? 1 : 0.45 },
               ]}
             >
-              <Text style={{ fontSize: 20 }}>{item.icon}</Text>
-            </View>
-            <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-              {item.label}
-            </Text>
-          </Pressable>
-        ))}
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.stitchQuickTile}
+              >
+                <MaterialIcons name={item.icon} size={26} color={item.iconColor} />
+                <Text style={styles.stitchQuickTileLabel} numberOfLines={1}>
+                  {item.label}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
-      {/* This Week at a Glance */}
-      <Text style={[styles.sectionTitle, { color: textPrimary }]}>
-        This Week at a Glance
-      </Text>
-      <View style={styles.glanceRow}>
-        <Pressable
-          onPress={() => onNavigate("attendance")}
-          style={[styles.glanceCard, { backgroundColor: card, borderColor: border }]}
-        >
-          <View style={styles.ringBadge}>
-            <Text style={styles.ringBadgeText}>{attPct}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>Attendance</Text>
-            <Text style={styles.greenVal}>{attPct}</Text>
-          </View>
-        </Pressable>
-
-        <Pressable
-          onPress={() => onNavigate("homework")}
-          style={[styles.glanceCard, { backgroundColor: card, borderColor: border }]}
-        >
-          <View style={[styles.ringBadge, { borderColor: "#6366F1" }]}>
-            <Text style={[styles.ringBadgeText, { color: "#6366F1" }]}>
-              {pendingHw}
-            </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>Homework</Text>
-            <Text style={styles.roseVal}>{pendingHw} Pending</Text>
-          </View>
-        </Pressable>
-      </View>
-
-      {/* Upcoming */}
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
+      {/* Apple Grouped Inset List: Today's Classes */}
+      <View style={{ gap: 8 }}>
         <View style={styles.rowBetween}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Upcoming</Text>
+          <Text style={styles.stitchSectionTitleWhite}>Today&apos;s Classes</Text>
           <Pressable onPress={() => onNavigate("timetable")}>
-            <Text style={styles.linkText}>View All</Text>
+            <Text style={styles.stitchSectionLinkWhite}>View All</Text>
           </Pressable>
         </View>
-        <Pressable
-          onPress={() => onNavigate("academics")}
-          style={[styles.upcomingRow, { borderTopColor: border }]}
+
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
         >
-          <View
-            style={[
-              styles.smallIconBox,
-              { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" },
-            ]}
-          >
-            <Text style={{ fontSize: 18 }}>📅</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>
-              {upcomingEvent?.title ||
-                (latestExam ? `Exam: ${latestExam.examTitle}` : "Class Timetable & Schedule")}
-            </Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              {upcomingEvent?.startDate || "Check upcoming classes and assignments"}
-            </Text>
-          </View>
-          <Text style={{ fontSize: 18, color: textMuted }}>›</Text>
-        </Pressable>
+          {(slots.length > 0 ? slots.slice(0, 3) : []).map((slot, idx) => (
+            <Pressable
+              key={`${slot.day}-${slot.periodNumber}-${slot.subjectName}-${idx}`}
+              onPress={() => onNavigate("timetable")}
+              style={[
+                styles.stitchClassRow,
+                idx > 0 && {
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                },
+              ]}
+            >
+              <MaterialIcons
+                name={idx === 0 ? "calculate" : "science"}
+                size={26}
+                color={idx === 0 ? STITCH_COLORS.gradientStart : STITCH_COLORS.amberAccent}
+              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                    {slot.subjectName}
+                  </Text>
+                  {idx === 0 ? (
+                    <View style={styles.stitchUpNextBadge}>
+                      <Text style={styles.stitchUpNextText}>Up Next</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={styles.stitchClassSub} numberOfLines={1}>
+                  {slot.startTime || `Period ${slot.periodNumber}`}
+                  {slot.endTime ? ` – ${slot.endTime}` : ""}
+                  {slot.teacherName ? ` • ${slot.teacherName}` : ""}
+                </Text>
+              </View>
+              <MaterialIcons name="chevron-right" size={22} color="#334155" />
+            </Pressable>
+          ))}
+
+          {slots.length === 0 ? (
+            <Pressable
+              onPress={() => onNavigate("timetable")}
+              style={styles.stitchClassRow}
+            >
+              <MaterialIcons
+                name="calendar-today"
+                size={24}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stitchClassTitle}>
+                  Class Timetable &amp; Schedule
+                </Text>
+                <Text style={styles.stitchClassSub}>
+                  Tap to view your full weekly timetable
+                </Text>
+              </View>
+              <MaterialIcons name="chevron-right" size={22} color="#334155" />
+            </Pressable>
+          ) : null}
+        </LinearGradient>
       </View>
     </View>
   );
@@ -864,5 +997,148 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     backgroundColor: "#6366F1",
+  },
+  stitchHeroScheduleCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
+    padding: 16,
+    gap: 12,
+    boxShadow: "0px 10px 24px rgba(15, 12, 41, 0.3)",
+    elevation: 6,
+  },
+  stitchScheduleTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  stitchHeroTitle: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
+  stitchHeroSub: {
+    color: "rgba(255, 255, 255, 0.92)",
+    fontSize: 12,
+  },
+  stitchNextClassPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(15, 12, 41, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  stitchNextClassText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  stitchNextClassTime: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  stitchBentoCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    padding: 12,
+    gap: 8,
+  },
+  stitchStatusPill: {
+    borderRadius: 9999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  stitchStatusPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  stitchBentoTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchBentoSub: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchSectionTitleWhite: {
+    fontSize: 16,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+  },
+  stitchSectionLinkWhite: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "rgba(255, 255, 255, 0.95)",
+  },
+  stitchQuickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  stitchQuickTileWrap: {
+    width: "23%",
+    flexGrow: 1,
+    minWidth: 72,
+  },
+  stitchQuickTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  stitchQuickTileLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#0F172A",
+    textAlign: "center",
+  },
+  stitchGroupedListCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    overflow: "hidden",
+  },
+  stitchClassRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+  },
+  stitchClassTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchClassSub: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchUpNextBadge: {
+    backgroundColor: "#E9D5FF",
+    borderRadius: 9999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  stitchUpNextText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: STITCH_COLORS.gradientStart,
   },
 });

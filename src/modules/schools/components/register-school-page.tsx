@@ -4049,7 +4049,7 @@ export function RegisterSchoolPage() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#29D8F5]">
-                      Unique School ID
+                      School Code (Mobile App Login &amp; Unique ID)
                     </p>
                     <p className="text-sm font-black tracking-wide text-[#0F172A] dark:text-[#F8FAFC] font-mono">
                       {registrationSuccess.uniqueId}

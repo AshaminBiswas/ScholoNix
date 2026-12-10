@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "crypto";
 import { authorize } from "@/server/authorization/permissions";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
@@ -155,22 +156,44 @@ export const teacherService = {
       });
     }
 
+    let finalTeacher = teacher;
+    if ((teacher.phone || teacher.email) && teacher.portalStatus !== "ACTIVE") {
+      try {
+        const autoPassword = `Snx@${randomBytes(4).toString("hex")}`;
+        finalTeacher = await teacherRepository.updatePortalAccess(
+          actor.schoolId,
+          teacher.id,
+          "ACTIVATE",
+          {
+            asPlatformAdmin: isPlatformRole(actor.role),
+            password: autoPassword,
+          },
+        );
+      } catch (portalErr) {
+        logger.warn(
+          { err: portalErr, schoolId: actor.schoolId, teacherId: teacher.id },
+          "Auto-provisioning teacher portal account failed",
+        );
+      }
+    }
+
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
       action: "TEACHER_CREATED",
       entityType: "teachers",
-      entityId: teacher.id,
+      entityId: finalTeacher.id,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
       details: {
-        employeeCode: teacher.employeeCode,
-        fullName: teacher.fullName,
-        department: teacher.department,
+        employeeCode: finalTeacher.employeeCode,
+        fullName: finalTeacher.fullName,
+        department: finalTeacher.department,
+        portalStatus: finalTeacher.portalStatus,
       },
     });
 
-    return teacher;
+    return finalTeacher;
   },
 
   async updateTeacher(

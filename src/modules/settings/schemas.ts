@@ -115,6 +115,15 @@ export const settingsActionSchema = z.discriminatedUnion("action", [
     status: z.enum(["ACTIVE", "SUSPENDED", "INACTIVE"]).optional(),
     revokeSessions: z.boolean().optional(),
   }),
+  z.object({
+    action: z.literal("RESET_USER_PASSWORD"),
+    userId: z.string().trim().min(1),
+    newPassword: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .max(128)
+      .optional(),
+  }),
 ]);
 
 export type SettingsActionInput = z.infer<typeof settingsActionSchema>;

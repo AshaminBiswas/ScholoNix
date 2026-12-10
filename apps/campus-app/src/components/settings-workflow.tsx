@@ -11,12 +11,17 @@ import {
   View,
 } from "react-native";
 import { MobileSkeletonBox } from "./mobile-skeleton";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import type {
   MobileLocale,
   MobileParentDashboardData,
   MobileSessionPayload,
+  MobileTeacherDashboardData,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
+import type { TeacherMobileScreen } from "./teacher-views";
 
 export type SettingsSubScreen =
   | "hub"
@@ -77,6 +82,8 @@ interface SettingsWorkflowViewProps {
   fontSize: AppFontSize;
   session: MobileSessionPayload;
   parentData: MobileParentDashboardData | null;
+  teacherData?: MobileTeacherDashboardData | null;
+  onNavigateTeacher?: (screen: TeacherMobileScreen) => void;
   onChangeLocale: (lang: MobileLocale) => void;
   onChangeThemeMode: (mode: AppThemeMode) => void;
   onChangeFontSize: (size: AppFontSize) => void;
@@ -138,6 +145,8 @@ export function SettingsWorkflowView({
   fontSize,
   session,
   parentData,
+  teacherData,
+  onNavigateTeacher,
   onChangeLocale,
   onChangeThemeMode,
   onChangeFontSize,
@@ -1064,109 +1073,410 @@ export function SettingsWorkflowView({
     );
   }
 
-  // 5. My Profile & Privacy
+  // 5. My Profile & Privacy (Stitch Parent / Student / Teacher Profile)
+  const isParentAccount = session.user.role.toUpperCase() === "PARENT";
+  const isTeacherAccount = ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(
+    session.user.role.toUpperCase(),
+  );
+  const teacherProfile = teacherData?.teacher;
+  const teacherAssignments = teacherData?.classAssignments ?? [];
+  const classTeacherAssignment = teacherAssignments.find((a) => a.isClassTeacher);
+  const linkedChildren = parentData?.children ?? [];
+  const heroDisplayName = isTeacherAccount
+    ? teacherProfile?.fullName || displayName
+    : displayName;
+  const profileIdLabel = isTeacherAccount
+    ? `ID: ${teacherProfile?.employeeCode || session.user.id.slice(0, 10).toUpperCase()}`
+    : child?.admissionNumber
+      ? `ID: ${child.admissionNumber}`
+      : `ID: ${session.user.id.slice(0, 10).toUpperCase()}`;
+
   return (
     <View style={styles.container}>
-      {renderSubHeader("My Profile & Privacy")}
+      {renderSubHeader("My Profile")}
 
-      {/* Profile Header Card */}
-      <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14 }]}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <View style={[styles.avatarCircle, { backgroundColor: palette.accent }]}>
-            <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}>
-              {displayName.slice(0, 1).toUpperCase()}
-            </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.text, fontSize: 16, fontWeight: "800" }}>
-              {displayName}
-            </Text>
-            <Text style={{ color: palette.muted, fontSize: 12 }}>
-              {child ? `${child.grade} – Section ${child.section}` : `${session.user.role} · ${session.school.name}`}
-            </Text>
-            {child?.admissionNumber ? (
-              <Text style={{ color: palette.accentText, fontSize: 11, fontWeight: "700", marginTop: 2 }}>
-                Student ID: {child.admissionNumber}
+      {/* Glowing Gradient Identity Hero Card */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.cta}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchProfileHero}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+          <View style={{ position: "relative" }}>
+            <View style={styles.stitchProfileAvatar}>
+              <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "800" }}>
+                {heroDisplayName.slice(0, 1).toUpperCase()}
               </Text>
-            ) : null}
+            </View>
+            <Pressable
+              onPress={() => {
+                setEditName(heroDisplayName);
+                setEditPhone(displayPhone);
+                setEditEmail(displayEmail);
+                setShowEditProfileModal(true);
+              }}
+              style={styles.stitchCameraBadge}
+              accessibilityLabel="Update profile photo"
+            >
+              <MaterialIcons
+                name="photo-camera"
+                size={15}
+                color={STITCH_COLORS.gradientStart}
+              />
+            </Pressable>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 18, fontWeight: "800" }}>
+              {heroDisplayName}
+            </Text>
+            <Text style={{ color: "rgba(255, 255, 255, 0.95)", fontSize: 12.5 }}>
+              {isTeacherAccount
+                ? `${teacherProfile?.designation || session.user.role}${
+                    teacherProfile?.department ? ` · ${teacherProfile.department}` : ""
+                  }`
+                : isParentAccount
+                  ? `Parent • ${linkedChildren.length} ${linkedChildren.length === 1 ? "Child" : "Children"}`
+                  : child
+                    ? `${child.grade} – Section ${child.section}`
+                    : `${session.user.role} • ${session.school.name}`}
+            </Text>
+            <Text style={{ color: "rgba(255, 255, 255, 0.9)", fontSize: 11.5 }}>
+              {profileIdLabel}
+            </Text>
           </View>
         </View>
 
-        {/* Personal / Academic / Documents Quick Tabs */}
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
-          {(
-            [
-              { id: "personal", label: "Personal" },
-              { id: "academic", label: "Academic" },
-              { id: "documents", label: "Documents" },
-            ] as const
-          ).map((tab) => {
-            const active = profileTab === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => setProfileTab(tab.id)}
+        <View style={styles.stitchHeroPillBar}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <MaterialIcons name="verified" size={18} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchHeroPillText}>
+              {isTeacherAccount
+                ? classTeacherAssignment
+                  ? `Class Teacher: ${classTeacherAssignment.className}${
+                      classTeacherAssignment.sectionName
+                        ? `-${classTeacherAssignment.sectionName}`
+                        : ""
+                    }`
+                  : `Dept: ${teacherProfile?.department || "Faculty"}`
+                : isParentAccount
+                  ? "Verified Guardian"
+                  : "Verified Account"}
+            </Text>
+          </View>
+          <Text style={styles.stitchHeroPillText}>
+            {isTeacherAccount
+              ? `${teacherProfile?.weeklyLoadPeriods ?? 0} Periods/Wk`
+              : isParentAccount
+                ? `${linkedChildren.length} Linked ${linkedChildren.length === 1 ? "Ward" : "Wards"}`
+                : session.entitlements.planName}
+          </Text>
+        </View>
+      </LinearGradient>
+
+      {/* Apple-style Segmented Control */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
+        {(
+          [
+            { id: "personal", label: "Personal" },
+            { id: "academic", label: isParentAccount ? "Children" : "Academic" },
+            { id: "documents", label: "Documents" },
+          ] as const
+        ).map((tab) => {
+          const active = profileTab === tab.id;
+          return (
+            <Pressable
+              key={tab.id}
+              onPress={() => setProfileTab(tab.id)}
+              style={[
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
+              ]}
+            >
+              <Text
+                style={{
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  fontSize: 12,
+                  fontWeight: "700",
+                }}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </LinearGradient>
+
+      {/* Segmented Panel */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.stitchInfoCard}
+      >
+        {profileTab === "personal" ? (
+          <View>
+            {(
+              isTeacherAccount
+                ? ([
+                    { icon: "person" as const, label: "Full Name", value: heroDisplayName },
+                    {
+                      icon: "school" as const,
+                      label: "Department",
+                      value: teacherProfile?.department || "General",
+                    },
+                    {
+                      icon: "workspace-premium" as const,
+                      label: "Designation",
+                      value: teacherProfile?.designation || session.user.role,
+                    },
+                    {
+                      icon: "call" as const,
+                      label: "Mobile Number",
+                      value: teacherProfile?.phone || displayPhone,
+                    },
+                    {
+                      icon: "mail" as const,
+                      label: "Email Address",
+                      value: teacherProfile?.email || displayEmail,
+                    },
+                    { icon: "location-on" as const, label: "School", value: session.school.name },
+                  ] as const)
+                : ([
+                    { icon: "person" as const, label: "Full Name", value: displayName },
+                    {
+                      icon: "family-restroom" as const,
+                      label: isParentAccount ? "Relation" : "Role",
+                      value: isParentAccount ? "Parent / Guardian" : session.user.role,
+                    },
+                    { icon: "call" as const, label: "Mobile Number", value: displayPhone },
+                    { icon: "mail" as const, label: "Email Address", value: displayEmail },
+                    { icon: "location-on" as const, label: "School", value: session.school.name },
+                  ] as const)
+            ).map((row, idx, arr) => (
+              <View
+                key={row.label}
                 style={[
-                  styles.segmentBtn,
-                  {
-                    backgroundColor: active ? palette.accent : palette.subCard,
-                    borderColor: active ? palette.accent : palette.border,
+                  styles.stitchInfoRow,
+                  idx < arr.length - 1 && {
+                    borderBottomWidth: 1,
+                    borderBottomColor: "rgba(148, 163, 184, 0.4)",
                   },
                 ]}
               >
-                <Text style={{ color: active ? "#FFFFFF" : palette.text, fontSize: 12, fontWeight: "700" }}>
-                  {tab.label}
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <MaterialIcons
+                    name={row.icon}
+                    size={20}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>{row.label}</Text>
+                </View>
+                <Text
+                  style={{
+                    color: "#0F172A",
+                    fontSize: 12.5,
+                    fontWeight: "700",
+                    maxWidth: "55%",
+                    textAlign: "right",
+                  }}
+                  numberOfLines={1}
+                >
+                  {row.value}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <View style={{ marginTop: 12, gap: 6 }}>
-          {profileTab === "personal" ? (
-            <>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                Email: <Text style={{ color: palette.text, fontWeight: "700" }}>{displayEmail}</Text>
+              </View>
+            ))}
+          </View>
+        ) : profileTab === "academic" ? (
+          <View style={{ gap: 10 }}>
+            {isTeacherAccount ? (
+              <>
+                <View style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Assigned Classes</Text>
+                  <Text
+                    style={{
+                      color: "#0F172A",
+                      fontSize: 12.5,
+                      fontWeight: "700",
+                      maxWidth: "55%",
+                      textAlign: "right",
+                    }}
+                    numberOfLines={1}
+                  >
+                    {teacherAssignments.length > 0
+                      ? teacherAssignments
+                          .map((a) => `${a.className}${a.sectionName ? `-${a.sectionName}` : ""}`)
+                          .join(", ")
+                      : "Unassigned"}
+                  </Text>
+                </View>
+                <View style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Class Teacher</Text>
+                  <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                    {classTeacherAssignment
+                      ? `${classTeacherAssignment.className}${
+                          classTeacherAssignment.sectionName
+                            ? ` – Sec ${classTeacherAssignment.sectionName}`
+                            : ""
+                        }`
+                      : "—"}
+                  </Text>
+                </View>
+                <View style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Weekly Load</Text>
+                  <Text
+                    style={{
+                      color: STITCH_COLORS.emeraldAccent,
+                      fontSize: 12.5,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {teacherProfile?.weeklyLoadPeriods ?? 0} Periods
+                  </Text>
+                </View>
+              </>
+            ) : isParentAccount && linkedChildren.length > 0 ? (
+              linkedChildren.map((c) => (
+                <View key={c.studentId} style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>{c.studentName}</Text>
+                  <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                    {c.grade} – Sec {c.section}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <>
+                <View style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Class</Text>
+                  <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                    {child ? `${child.grade} – ${child.section}` : session.user.role}
+                  </Text>
+                </View>
+                <View style={styles.stitchInfoRow}>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Roll No.</Text>
+                  <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                    {child?.rollNumber || "—"}
+                  </Text>
+                </View>
+              </>
+            )}
+            <View style={styles.stitchInfoRow}>
+              <Text style={{ color: "#334155", fontSize: 12.5 }}>Plan</Text>
+              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12.5, fontWeight: "700" }}>
+                {session.entitlements.planName}
               </Text>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                Phone: <Text style={{ color: palette.text, fontWeight: "700" }}>{displayPhone}</Text>
-              </Text>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                School: <Text style={{ color: palette.text, fontWeight: "700" }}>{session.school.name}</Text>
-              </Text>
-            </>
-          ) : profileTab === "academic" ? (
-            <>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                Class:{" "}
-                <Text style={{ color: palette.text, fontWeight: "700" }}>
-                  {child ? `${child.grade} - ${child.section}` : session.user.role}
-                </Text>
-              </Text>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                Roll No.: <Text style={{ color: palette.text, fontWeight: "700" }}>{child?.rollNumber || "—"}</Text>
-              </Text>
-              <Text style={{ color: palette.muted, fontSize: 12 }}>
-                Plan: <Text style={{ color: palette.text, fontWeight: "700" }}>{session.entitlements.planName}</Text>
-              </Text>
-            </>
-          ) : (
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              <Pressable
-                onPress={() => onNavigate?.("academics")}
-                style={[styles.segmentBtn, { backgroundColor: palette.subCard, borderColor: palette.border }]}
-              >
-                <Text style={{ color: palette.text, fontWeight: "700", fontSize: 12 }}>🪪 ID Card</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => onNavigate?.("exams")}
-                style={[styles.segmentBtn, { backgroundColor: palette.subCard, borderColor: palette.border }]}
-              >
-                <Text style={{ color: palette.text, fontWeight: "700", fontSize: 12 }}>📄 Report Card</Text>
-              </Pressable>
             </View>
-          )}
-        </View>
+          </View>
+        ) : (
+          <View style={{ gap: 10 }}>
+            <View style={styles.stitchInfoRow}>
+              <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                {isTeacherAccount
+                  ? "Teaching License.pdf"
+                  : isParentAccount
+                    ? "Guardian ID Proof.pdf"
+                    : "Student ID Card.pdf"}
+              </Text>
+              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12, fontWeight: "700" }}>
+                Verified
+              </Text>
+            </View>
+            <View style={styles.stitchInfoRow}>
+              <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
+                {isTeacherAccount ? "Degree Certificate.pdf" : "Address Proof.pdf"}
+              </Text>
+              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12, fontWeight: "700" }}>
+                Verified
+              </Text>
+            </View>
+          </View>
+        )}
+      </LinearGradient>
+
+      {/* 4-Column Quick Profile Actions */}
+      <View style={styles.stitchQuickActionsGrid}>
+        {(
+          isTeacherAccount
+            ? ([
+                {
+                  key: "idcard",
+                  icon: "badge" as const,
+                  color: STITCH_COLORS.gradientStart,
+                  label: "ID Card",
+                  onPress: () => onNavigateTeacher?.("classes"),
+                },
+                {
+                  key: "timetable",
+                  icon: "calendar-today" as const,
+                  color: STITCH_COLORS.skyAccent,
+                  label: "Timetable",
+                  onPress: () => onNavigateTeacher?.("timetable"),
+                },
+                {
+                  key: "payslips",
+                  icon: "receipt-long" as const,
+                  color: STITCH_COLORS.emeraldAccent,
+                  label: "Payslips",
+                  onPress: () => onNavigateTeacher?.("tasks"),
+                },
+                {
+                  key: "support",
+                  icon: "support-agent" as const,
+                  color: STITCH_COLORS.roseAccent,
+                  label: "Support",
+                  onPress: () => onNavigateTeacher?.("tasks"),
+                },
+              ] as const)
+            : ([
+                {
+                  key: "idcard",
+                  icon: "badge" as const,
+                  color: STITCH_COLORS.gradientStart,
+                  label: "ID Card",
+                  onPress: () => onNavigate?.("child360"),
+                },
+                {
+                  key: "children",
+                  icon: "group" as const,
+                  color: STITCH_COLORS.skyAccent,
+                  label: isParentAccount ? "Children" : "Academics",
+                  onPress: () => onNavigate?.(isParentAccount ? "children" : "academics"),
+                },
+                {
+                  key: "receipts",
+                  icon: "receipt-long" as const,
+                  color: STITCH_COLORS.emeraldAccent,
+                  label: "Receipts",
+                  onPress: () => onNavigate?.("fees"),
+                },
+                {
+                  key: "support",
+                  icon: "support-agent" as const,
+                  color: STITCH_COLORS.roseAccent,
+                  label: "Support",
+                  onPress: () => onNavigate?.("support"),
+                },
+              ] as const)
+        ).map((item) => (
+          <Pressable key={item.key} onPress={item.onPress} style={{ flex: 1 }}>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.stitchQuickActionTile}
+            >
+              <MaterialIcons name={item.icon} size={26} color={item.color} />
+              <Text style={styles.stitchQuickActionLabel} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </LinearGradient>
+          </Pressable>
+        ))}
       </View>
 
       {/* Profile & Privacy Actions */}
@@ -1520,5 +1830,99 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
+  },
+  stitchProfileHero: {
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
+    padding: 16,
+    gap: 12,
+    boxShadow: "0px 10px 24px rgba(15, 12, 41, 0.25)",
+    elevation: 6,
+  },
+  stitchProfileAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 9999,
+    borderWidth: 2,
+    borderColor: STITCH_COLORS.neonCyan,
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchCameraBadge: {
+    position: "absolute",
+    bottom: -2,
+    right: -2,
+    width: 26,
+    height: 26,
+    borderRadius: 9999,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchHeroPillBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(15, 12, 41, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  stitchHeroPillText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  stitchSegmentedTrack: {
+    flexDirection: "row",
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
+  },
+  stitchSegmentedPill: {
+    flex: 1,
+    borderRadius: 9999,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    alignItems: "center",
+  },
+  stitchSegmentedPillActive: {
+    backgroundColor: "#FFFFFF",
+  },
+  stitchInfoCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    padding: 14,
+  },
+  stitchInfoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+  stitchQuickActionsGrid: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  stitchQuickActionTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  stitchQuickActionLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#0F172A",
   },
 });

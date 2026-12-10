@@ -42,7 +42,7 @@ export function MobileSkeletonBox({
           width,
           height,
           borderRadius,
-          backgroundColor: isDark ? "#1E293B" : "#E2E8F0",
+          backgroundColor: isDark ? "#2C2833" : "#C7D2FE",
           opacity,
         },
         style,

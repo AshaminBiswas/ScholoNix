@@ -20,6 +20,7 @@ import type {
 } from "@/modules/students/schemas";
 import { studentRepository } from "./student-repository";
 import { schoolJobsService } from "@/server/jobs/school-jobs";
+import { provisionExistingStudentPortal } from "./student-portal-provisioning";
 
 export interface StudentActorContext {
   userId: string;
@@ -127,6 +128,17 @@ export const studentService = {
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
     });
+
+    try {
+      await provisionExistingStudentPortal(actor.schoolId, created.id, {
+        target: "BOTH",
+      });
+    } catch (portalErr) {
+      logger.warn(
+        { err: portalErr, schoolId: actor.schoolId, studentId: created.id },
+        "Auto-provisioning student/parent portal accounts failed",
+      );
+    }
 
     try {
       const snap = await studentRepository.getSnapshot(actor.schoolId, {

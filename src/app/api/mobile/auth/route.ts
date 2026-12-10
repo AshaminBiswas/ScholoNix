@@ -97,10 +97,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (
-      parsed.schoolSlug &&
-      school.slug.toLowerCase() !== parsed.schoolSlug.trim().toLowerCase()
-    ) {
+    const requestedCode = parsed.schoolSlug?.trim().toLowerCase();
+    const slugMatch = school.slug.toLowerCase() === requestedCode;
+    const uniqueIdMatch = (school.uniqueId || "").trim().toLowerCase() === requestedCode;
+    if (requestedCode && !slugMatch && !uniqueIdMatch) {
       return NextResponse.json(
         {
           error: {

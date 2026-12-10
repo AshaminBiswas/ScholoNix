@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { toErrorResponse, RateLimitExceededError } from "@/lib/errors";
-import { otpService, OtpChannel } from "@/server/auth/otp-service";
+import {
+  checkMonthlyOtpPasswordResetLimit,
+  otpService,
+  OtpChannel,
+  recordMonthlyOtpPasswordReset,
+} from "@/server/auth/otp-service";
 import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
 import { hashPassword, maskEmail, maskPhone, normalizePhone } from "@/server/security/crypto";
@@ -152,6 +157,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const monthlyCheck = await checkMonthlyOtpPasswordResetLimit(
+      user.id,
+      normalizedRecipient,
+    );
+    if (!monthlyCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "MONTHLY_OTP_RESET_LIMIT",
+            message: `Monthly OTP password reset limit reached. You can only reset your password via OTP once every 30 days${
+              monthlyCheck.nextAvailableDate
+                ? ` (next available: ${monthlyCheck.nextAvailableDate})`
+                : ""
+            }. Please contact your School Super Admin to reset your password and collect it from them.`,
+          },
+        },
+        { status: 429 },
+      );
+    }
+
     // 3. Atomically consume the verification token so concurrent or repeated resets cannot replay it
     if (tokenToConsume) {
       const consumed = await otpService.consumeVerificationToken(tokenToConsume);
@@ -177,6 +203,7 @@ export async function POST(req: NextRequest) {
     // 4. Hash new password, update user record, and revoke existing sessions (DB + cache)
     const newHash = await hashPassword(data.password);
     await authRepository.updateUserPassword(user.id, newHash);
+    recordMonthlyOtpPasswordReset(user.id, normalizedRecipient);
     const revokedTokenHashes = await authRepository.revokeAllUserSessions(user.id);
     await sessionService.invalidateSessionsByTokenHashes(revokedTokenHashes);
 

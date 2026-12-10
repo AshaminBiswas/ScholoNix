@@ -199,7 +199,14 @@ export function SchoolSettingsWorkspace({
       if (json?.snapshot) {
         setSnapshot(json.snapshot as SchoolSettingsWorkspaceSnapshot);
       }
-      setFeedback({ ok: true, text: okText });
+      if (json?.temporaryPassword) {
+        setFeedback({
+          ok: true,
+          text: `${okText} Temporary password for ${json.resetUserName ?? "user"}: ${json.temporaryPassword} — share this password with them to log in.`,
+        });
+      } else {
+        setFeedback({ ok: true, text: okText });
+      }
     } catch {
       setFeedback({ ok: false, text: "Network error communicating with settings service." });
     } finally {
@@ -1348,6 +1355,19 @@ export function SchoolSettingsWorkspace({
                       className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
                     >
                       {u.status === "ACTIVE" ? "Suspend" : "Activate"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        saveSettings(
+                          { action: "RESET_USER_PASSWORD", userId: u.id },
+                          `Password reset completed for ${u.name}.`,
+                        )
+                      }
+                      className="rounded-xl border border-[#7A38E5]/40 bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-bold text-[#7A38E5] dark:border-[#29D8F5]/40 dark:bg-[#1B1638] dark:text-[#29D8F5]"
+                    >
+                      Reset Password
                     </button>
                     <button
                       type="button"

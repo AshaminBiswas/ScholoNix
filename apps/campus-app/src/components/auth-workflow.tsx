@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,6 +9,15 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { OnboardingScreen } from "./onboarding-screen";
+import {
+  getStitchPalette,
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+  StitchGradientButton,
+} from "../theme/stitch-theme";
 import {
   isMobileRtl,
   MobileApiError,
@@ -90,6 +100,7 @@ export function AuthWorkflow({
 
   const [otpChannel, setOtpChannel] = useState<"SMS" | "EMAIL">("SMS");
   const [otpCode, setOtpCode] = useState("");
+  const otpInputRef = useRef<TextInput>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
   const [pendingSession, setPendingSession] = useState<MobileSessionPayload | null>(null);
 
@@ -108,12 +119,12 @@ export function AuthWorkflow({
   }, [resendSeconds]);
 
   const rtl = isMobileRtl(locale);
-  const bg = isDark ? "#0A0F1F" : "#F3F0FF";
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
+  const stitch = getStitchPalette(isDark);
+  const card = "#FFFFFF";
+  const subCard = "#FFFFFF";
+  const border = "rgba(148, 163, 184, 0.4)";
+  const textPrimary = "#0F172A";
+  const textMuted = "#334155";
 
   const hasMinLen = newPassword.length >= 8;
   const hasUpper = /[A-Z]/.test(newPassword);
@@ -122,12 +133,21 @@ export function AuthWorkflow({
 
   const handlePasswordLogin = async () => {
     setErrorMsg(null);
+    const cleanSchoolSlug = schoolSlug.trim();
+    if (!cleanSchoolSlug) {
+      setErrorMsg("Please enter your School Code.");
+      return;
+    }
+    if (!identifier.trim()) {
+      setErrorMsg("Please enter your Email or Mobile Number.");
+      return;
+    }
     setLoading(true);
     try {
       const nextSession = await api.login({
         identifier: identifier.trim(),
         password,
-        schoolSlug: schoolSlug.trim() || undefined,
+        schoolSlug: cleanSchoolSlug,
         appSurface: "campus",
       });
       onAuthenticated(nextSession, rememberMe);
@@ -261,92 +281,85 @@ export function AuthWorkflow({
     }
   };
 
-  // STEP 1: Splash Screen
+  // STEP 1: Splash Screen (Stitch Gradient Onboarding)
   if (step === "splash") {
     return (
-      <View style={[styles.splashRoot, { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" }]}>
-        <View style={styles.topLangRow}>
-          {(["en", "hi", "ar"] as const).map((lang) => (
-            <Pressable
-              key={lang}
-              onPress={() => onChangeLocale(lang)}
-              style={[
-                styles.langChip,
-                { backgroundColor: locale === lang ? "#7A38E5" : card },
-              ]}
-            >
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: "800",
-                  color: locale === lang ? "#FFFFFF" : textPrimary,
-                }}
-              >
-                {lang.toUpperCase()}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center" }]}>
-          <View style={styles.logoBadge}>
-            <Text style={{ fontSize: 28 }}>📖✨</Text>
-          </View>
-          <Text style={styles.brandTitle}>ScholoNix</Text>
-          <Text style={[styles.subtitle, { color: textPrimary, fontWeight: "700" }]}>
-            Student &amp; Parent App
-          </Text>
-          <View style={[styles.illustrationBox, { backgroundColor: subCard }]}>
-            <Text style={{ fontSize: 44 }}>🎓📚</Text>
-            <Text style={[styles.tagline, { color: "#6366F1" }]}>
-              Learn  ·  Track  ·  Engage
-            </Text>
-          </View>
-        </View>
-
-        <Pressable
-          onPress={() => {
-            setErrorMsg(null);
-            setStep("role");
-          }}
-          style={styles.primaryBtn}
-        >
-          <Text style={styles.primaryBtnText}>Get Started  →</Text>
-        </Pressable>
-      </View>
+      <OnboardingScreen
+        locale={locale}
+        onChangeLocale={onChangeLocale}
+        onGetStarted={() => {
+          setErrorMsg(null);
+          setStep("role");
+        }}
+        isDark={isDark}
+      />
     );
   }
 
-  return (
-    <ScrollView
-      contentContainerStyle={[
-        styles.scrollRoot,
-        { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" },
-      ]}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        {/* STEP 2: Role Selection */}
-        {step === "role" && (
-          <>
-            <Pressable onPress={() => setStep("splash")} style={styles.backBtn}>
-              <Text style={[styles.backText, { color: textMuted }]}>← Back</Text>
+  // STEP 2: Stitch Role Selection Screen
+  if (step === "role") {
+    const roleCards = [
+      {
+        id: "STUDENT" as const,
+        icon: "school" as const,
+        title: "Student",
+        sub: "Classes, homework & results",
+        accentBorder: STITCH_COLORS.neonCyan,
+        highlight: true,
+      },
+      {
+        id: "PARENT" as const,
+        icon: "group" as const,
+        title: "Parent",
+        sub: "Track children, fees & notices",
+        accentBorder: "rgba(157, 77, 255, 0.55)",
+        highlight: false,
+      },
+      {
+        id: "TEACHER" as const,
+        icon: "badge" as const,
+        title: "Teacher",
+        sub: "Attendance, classes & grading",
+        accentBorder: "rgba(157, 77, 255, 0.55)",
+        highlight: false,
+      },
+    ];
+
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchRoleScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Top Brand Emblem */}
+          <View style={styles.stitchSignInHeader}>
+            <Pressable
+              onPress={() => setStep("splash")}
+              style={styles.stitchBackChip}
+              accessibilityLabel="Back to onboarding"
+            >
+              <MaterialIcons name="arrow-back" size={18} color="#FFFFFF" />
             </Pressable>
-            <View style={[styles.iconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 24 }}>📖</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Get Started</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
+            <Image
+              source={require("../../assets/images/scholonix-logo.png")}
+              style={{ width: 64, height: 64 }}
+              resizeMode="contain"
+              accessibilityLabel="ScholoNix emblem"
+            />
+            <Text style={styles.stitchSignInTitle}>Get Started</Text>
+            <Text style={styles.stitchPortalKicker}>
               Choose your role to continue
             </Text>
+          </View>
 
-            {(
-              [
-                { id: "STUDENT" as const, icon: "🎓", title: "I'm a Student", sub: "Class 9+ standalone portal" },
-                { id: "PARENT" as const, icon: "👨‍👩‍👧", title: "I'm a Parent", sub: "Track children, fees & transport" },
-                { id: "TEACHER" as const, icon: "👩‍🏫", title: "I'm a Teacher / Staff", sub: "Classes, timetable & duties" },
-              ] as const
-            ).map((item) => (
+          {/* Role Cards */}
+          <View style={styles.stitchRoleList}>
+            {roleCards.map((item) => (
               <Pressable
                 key={item.id}
                 onPress={() => {
@@ -354,87 +367,272 @@ export function AuthWorkflow({
                   setErrorMsg(null);
                   setStep("login");
                 }}
-                style={[styles.roleOptionCard, { backgroundColor: subCard, borderColor: border }]}
+                style={({ pressed }) => [
+                  styles.stitchRoleCardOuter,
+                  {
+                    borderColor: item.highlight
+                      ? STITCH_COLORS.neonCyan
+                      : "rgba(34, 211, 238, 0.4)",
+                    borderWidth: item.highlight ? 2 : 1,
+                    opacity: pressed ? 0.92 : 1,
+                  },
+                ]}
               >
-                <View style={styles.roleEmojiBox}>
-                  <Text style={{ fontSize: 22 }}>{item.icon}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.roleOptionTitle, { color: textPrimary }]}>{item.title}</Text>
-                  <Text style={[styles.roleOptionSub, { color: textMuted }]}>{item.sub}</Text>
-                </View>
-                <Text style={[styles.chevron, { color: "#6366F1" }]}>›</Text>
+                <LinearGradient
+                  colors={STITCH_GRADIENTS.pastelCard}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.stitchRoleCardInner}
+                >
+                  <View style={styles.stitchRoleLeft}>
+                    <View
+                      style={[
+                        styles.stitchRoleAvatarBox,
+                        { borderColor: item.accentBorder },
+                      ]}
+                    >
+                      <MaterialIcons
+                        name={item.icon}
+                        size={30}
+                        color={STITCH_COLORS.gradientStart}
+                      />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.stitchRoleKicker}>I&apos;m a</Text>
+                      <Text style={styles.stitchRoleTitle}>{item.title}</Text>
+                      <Text style={styles.stitchRoleSub}>{item.sub}</Text>
+                    </View>
+                  </View>
+                  <LinearGradient
+                    colors={[STITCH_COLORS.gradientStart, STITCH_COLORS.gradientMid]}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={styles.stitchRoleChevronCircle}
+                  >
+                    <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+                  </LinearGradient>
+                </LinearGradient>
               </Pressable>
             ))}
-          </>
-        )}
+          </View>
 
-        {/* STEP 3: Login */}
-        {step === "login" && (
-          <>
-            <Pressable onPress={() => setStep("role")} style={styles.backBtn}>
-              <Text style={[styles.backText, { color: textMuted }]}>← Role ({roleChoice})</Text>
-            </Pressable>
-            <Text style={styles.brandTitleSmall}>ScholoNix</Text>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Welcome Back</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              Sign in to your {roleChoice.toLowerCase()} account
+          {/* Footer Step Indicator */}
+          <View style={styles.stitchRoleFooter}>
+            <View
+              style={styles.stitchRoleDotsRow}
+              accessibilityLabel="Step 2 of 3"
+            >
+              <View style={styles.stitchRoleDot} />
+              <View style={[styles.stitchRoleDot, styles.stitchRoleDotActive]} />
+              <View style={styles.stitchRoleDot} />
+            </View>
+            <Text style={styles.stitchSupportText}>
+              Secure • OTP Verified • Role Based
             </Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  // STEP 3: Stitch Portal Sign-In Screen (exact luminous Stitch light sheet, never black)
+  if (step === "login") {
+    const inputBg = "#FFFFFF";
+    const inputDivider = "rgba(148, 163, 184, 0.4)";
+    const sheetIconColor = STITCH_COLORS.gradientStart;
+    const sheetTextPrimary = "#0F172A";
+    const sheetTextMuted = "#334155";
+    const sheetPlaceholder = "rgba(51, 65, 85, 0.65)";
+
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Top Brand & Welcome Hero */}
+          <View style={styles.stitchSignInHeader}>
+            <Pressable
+              onPress={() => setStep("role")}
+              style={styles.stitchBackChip}
+              accessibilityLabel="Back to role selection"
+            >
+              <MaterialIcons name="arrow-back" size={18} color="#FFFFFF" />
+            </Pressable>
+            <Image
+              source={require("../../assets/images/scholonix-logo.png")}
+              style={{ width: 64, height: 64 }}
+              resizeMode="contain"
+              accessibilityLabel="ScholoNix emblem"
+            />
+            <Text style={styles.stitchPortalKicker}>ScholoNix Portal</Text>
+            <Text style={styles.stitchSignInTitle}>Sign In to Your School</Text>
+          </View>
+
+          {/* Luminous Apple-Style Grouped Sign-In Sheet */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+          >
+            {/* Segmented Role Switcher */}
+            <View
+              style={[
+                styles.segmentedWrap,
+                { backgroundColor: "rgba(255, 255, 255, 0.6)" },
+              ]}
+            >
+              {(
+                [
+                  { id: "STUDENT" as const, icon: "school" as const, label: "Student" },
+                  { id: "PARENT" as const, icon: "group" as const, label: "Parent" },
+                  { id: "TEACHER" as const, icon: "badge" as const, label: "Staff" },
+                ] as const
+              ).map((item) => {
+                const active = roleChoice === item.id;
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => setRoleChoice(item.id)}
+                    style={[
+                      styles.segmentedTab,
+                      active && {
+                        backgroundColor: "#FFFFFF",
+                        boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.08)",
+                        elevation: 2,
+                      },
+                    ]}
+                  >
+                    <MaterialIcons
+                      name={item.icon}
+                      size={18}
+                      color={active ? sheetIconColor : sheetTextMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.segmentedTabText,
+                        { color: active ? sheetIconColor : sheetTextMuted },
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
             {roleChoice === "STUDENT" && (
-              <View style={[styles.warnBox, { backgroundColor: isDark ? "#1E1B4B" : "#FEF3C7" }]}>
-                <Text style={{ fontSize: 11.5, fontWeight: "600", color: isDark ? "#E0E7FF" : "#92400E" }}>
+              <View
+                style={[
+                  styles.warnBox,
+                  { backgroundColor: STITCH_COLORS.amberContainer },
+                ]}
+              >
+                <Text
+                  style={{
+                    fontSize: 11.5,
+                    fontWeight: "600",
+                    color: STITCH_COLORS.amberAccent,
+                  }}
+                >
                   Students in Nursery–Class 8 (or aged 5–16) must sign in via the Parent role.
                 </Text>
               </View>
             )}
 
-            <TextInput
-              value={schoolSlug}
-              onChangeText={setSchoolSlug}
-              placeholder="School Code / Slug (optional)"
-              placeholderTextColor={textMuted}
-              autoCapitalize="none"
-              style={[styles.input, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
-            />
-            <TextInput
-              value={identifier}
-              onChangeText={setIdentifier}
-              placeholder="Email or Mobile Number"
-              placeholderTextColor={textMuted}
-              autoCapitalize="none"
-              style={[styles.input, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
-            />
-            <View style={[styles.passwordWrap, { borderColor: border, backgroundColor: subCard }]}>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Password"
-                placeholderTextColor={textMuted}
-                secureTextEntry={!showPassword}
-                style={[styles.passwordInput, { color: textPrimary }]}
-              />
-              <Pressable onPress={() => setShowPassword((prev) => !prev)}>
-                <Text style={{ fontSize: 12, fontWeight: "700", color: textMuted }}>
-                  {showPassword ? "Hide" : "Show"}
-                </Text>
-              </Pressable>
+            {/* Apple Grouped Input Stack */}
+            <View
+              style={[
+                styles.groupedInputCard,
+                { backgroundColor: inputBg, borderColor: inputDivider },
+              ]}
+            >
+              <View style={[styles.groupedInputRow, { borderBottomColor: inputDivider, borderBottomWidth: 1 }]}>
+                <MaterialIcons name="domain" size={20} color={sheetIconColor} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
+                    School Code *
+                  </Text>
+                  <TextInput
+                    value={schoolSlug}
+                    onChangeText={setSchoolSlug}
+                    placeholder="Enter school code (e.g. demo-school)"
+                    placeholderTextColor={sheetPlaceholder}
+                    autoCapitalize="none"
+                    style={[styles.groupedTextInput, { color: sheetTextPrimary }]}
+                  />
+                </View>
+              </View>
+
+              <View style={[styles.groupedInputRow, { borderBottomColor: inputDivider, borderBottomWidth: 1 }]}>
+                <MaterialIcons name="mail" size={20} color={sheetIconColor} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
+                    Email or Mobile
+                  </Text>
+                  <TextInput
+                    value={identifier}
+                    onChangeText={setIdentifier}
+                    placeholder="arjun.roy@scholonix.com"
+                    placeholderTextColor={sheetPlaceholder}
+                    autoCapitalize="none"
+                    style={[styles.groupedTextInput, { color: sheetTextPrimary }]}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.groupedInputRow}>
+                <MaterialIcons name="lock" size={20} color={sheetIconColor} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
+                    Password
+                  </Text>
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="Enter your password"
+                    placeholderTextColor={sheetPlaceholder}
+                    secureTextEntry={!showPassword}
+                    style={[styles.groupedTextInput, { color: sheetTextPrimary }]}
+                  />
+                </View>
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  hitSlop={8}
+                  accessibilityLabel="Toggle password visibility"
+                >
+                  <MaterialIcons
+                    name={showPassword ? "visibility" : "visibility-off"}
+                    size={20}
+                    color={sheetTextMuted}
+                  />
+                </Pressable>
+              </View>
             </View>
 
+            {/* Keep me signed in + Forgot Password */}
             <View style={styles.loginMetaRow}>
               <Pressable onPress={() => setRememberMe((prev) => !prev)} style={styles.rememberRow}>
                 <View
                   style={[
                     styles.checkbox,
                     {
-                      borderColor: rememberMe ? "#6366F1" : border,
-                      backgroundColor: rememberMe ? "#6366F1" : "transparent",
+                      borderColor: rememberMe ? sheetIconColor : "#94A3B8",
+                      backgroundColor: rememberMe ? sheetIconColor : "#FFFFFF",
                     },
                   ]}
                 >
-                  {rememberMe ? <Text style={{ color: "#FFFFFF", fontSize: 10 }}>✓</Text> : null}
+                  {rememberMe ? <MaterialIcons name="check" size={12} color="#FFFFFF" /> : null}
                 </View>
-                <Text style={{ fontSize: 12, color: textMuted, fontWeight: "600" }}>Remember me</Text>
+                <Text style={{ fontSize: 12, color: sheetTextPrimary, fontWeight: "500" }}>
+                  Keep me signed in
+                </Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -442,7 +640,7 @@ export function AuthWorkflow({
                   setStep("fp_input");
                 }}
               >
-                <Text style={{ fontSize: 12, fontWeight: "700", color: "#6366F1" }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: sheetIconColor }}>
                   Forgot Password?
                 </Text>
               </Pressable>
@@ -450,243 +648,530 @@ export function AuthWorkflow({
 
             {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
 
-            <Pressable onPress={handlePasswordLogin} disabled={loading} style={styles.primaryBtn}>
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryBtnText}>Login</Text>
-              )}
-            </Pressable>
+            {/* Primary Gradient Sign In Button */}
+            <StitchGradientButton
+              label={loading ? "Signing In..." : "Sign In"}
+              onPress={handlePasswordLogin}
+              disabled={loading}
+              icon={
+                loading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <MaterialIcons name="arrow-forward" size={18} color="#FFFFFF" />
+                )
+              }
+            />
 
+            {/* Divider */}
             <View style={styles.dividerRow}>
-              <View style={[styles.dividerLine, { backgroundColor: border }]} />
-              <Text style={{ fontSize: 12, color: textMuted }}>or</Text>
-              <View style={[styles.dividerLine, { backgroundColor: border }]} />
+              <View style={[styles.dividerLine, { backgroundColor: inputDivider }]} />
+              <Text style={{ fontSize: 12, color: sheetTextMuted }}>or</Text>
+              <View style={[styles.dividerLine, { backgroundColor: inputDivider }]} />
             </View>
 
+            {/* Continue with OTP Secondary Pill */}
             <Pressable
               onPress={() => {
+                if (!schoolSlug.trim()) {
+                  setErrorMsg("Please enter your School Code before continuing with OTP.");
+                  return;
+                }
                 setErrorMsg(null);
                 setStep("otp_channel");
               }}
-              style={[styles.secondaryBtn, { borderColor: border, backgroundColor: subCard }]}
-            >
-              <Text style={{ fontSize: 13.5, fontWeight: "800", color: textPrimary }}>
-                📱  Login with OTP
-              </Text>
-            </Pressable>
-          </>
-        )}
-
-        {/* STEP 4: Choose Verification Channel */}
-        {step === "otp_channel" && (
-          <>
-            <Pressable onPress={() => setStep("login")} style={styles.backBtn}>
-              <Text style={[styles.backText, { color: textMuted }]}>← Back</Text>
-            </Pressable>
-            <View style={[styles.iconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 24 }}>🛡️</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Verify Your Identity</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              Choose how you want to receive the verification code
-            </Text>
-
-            <TextInput
-              value={identifier}
-              onChangeText={setIdentifier}
-              placeholder={otpChannel === "SMS" ? "Mobile Number (+91...)" : "Email Address"}
-              placeholderTextColor={textMuted}
-              autoCapitalize="none"
-              style={[styles.input, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
-            />
-
-            {(
-              [
-                {
-                  id: "SMS" as const,
-                  icon: "📱",
-                  title: "Verify Mobile Number",
-                  sub: "Get OTP on your mobile",
-                },
-                {
-                  id: "EMAIL" as const,
-                  icon: "✉️",
-                  title: "Verify Email Address",
-                  sub: "Get OTP on your email",
-                },
-              ] as const
-            ).map((opt) => {
-              const active = otpChannel === opt.id;
-              return (
-                <Pressable
-                  key={opt.id}
-                  onPress={() => setOtpChannel(opt.id)}
-                  style={[
-                    styles.roleOptionCard,
-                    {
-                      backgroundColor: subCard,
-                      borderColor: active ? "#6366F1" : border,
-                      borderWidth: active ? 1.5 : 1,
-                    },
-                  ]}
-                >
-                  <Text style={{ fontSize: 20 }}>{opt.icon}</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.roleOptionTitle, { color: textPrimary }]}>{opt.title}</Text>
-                    <Text style={[styles.roleOptionSub, { color: textMuted }]}>{opt.sub}</Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.radioOuter,
-                      { borderColor: active ? "#6366F1" : border },
-                    ]}
-                  >
-                    {active ? <View style={styles.radioInner} /> : null}
-                  </View>
-                </Pressable>
-              );
-            })}
-
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
-
-            <Pressable
-              onPress={() => void handleSendOtp("LOGIN", "otp_enter")}
-              disabled={loading}
-              style={styles.primaryBtn}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryBtnText}>Continue</Text>
-              )}
-            </Pressable>
-          </>
-        )}
-
-        {/* STEP 5 & FP STEP 2: Enter 6-Digit OTP */}
-        {(step === "otp_enter" || step === "fp_otp") && (
-          <>
-            <Pressable
-              onPress={() => setStep(step === "otp_enter" ? "otp_channel" : "fp_input")}
-              style={styles.backBtn}
-            >
-              <Text style={[styles.backText, { color: textMuted }]}>← Back</Text>
-            </Pressable>
-            <View style={[styles.iconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 24 }}>📩</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>
-              Enter Verification Code
-            </Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              We&apos;ve sent a 6-digit OTP to {identifier.trim()}
-            </Text>
-
-            <View style={styles.otpBoxesRow}>
-              {[0, 1, 2, 3, 4, 5].map((idx) => (
-                <View
-                  key={idx}
-                  style={[
-                    styles.otpBox,
-                    {
-                      backgroundColor: subCard,
-                      borderColor: otpCode[idx] ? "#6366F1" : border,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.otpDigit, { color: textPrimary }]}>
-                    {otpCode[idx] || "•"}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            <TextInput
-              value={otpCode}
-              onChangeText={(val) => setOtpCode(val.replace(/[^0-9]/g, "").slice(0, 6))}
-              keyboardType="number-pad"
-              maxLength={6}
-              placeholder="Enter 6-digit OTP"
-              placeholderTextColor={textMuted}
               style={[
-                styles.input,
+                styles.otpPillBtn,
                 {
-                  color: textPrimary,
-                  borderColor: border,
-                  backgroundColor: subCard,
-                  textAlign: "center",
-                  letterSpacing: 6,
-                  fontWeight: "800",
+                  backgroundColor: inputBg,
+                  borderColor: "#94A3B8",
                 },
               ]}
-            />
-
-            <Pressable
-              disabled={resendSeconds > 0 || loading}
-              onPress={() =>
-                void handleSendOtp(step === "otp_enter" ? "LOGIN" : "PASSWORD_RESET", step)
-              }
             >
-              <Text style={{ fontSize: 12, fontWeight: "700", textAlign: "center", color: "#6366F1" }}>
-                {resendSeconds > 0
-                  ? `Resend OTP in 00:${String(resendSeconds).padStart(2, "0")}`
-                  : "Resend OTP"}
+              <MaterialIcons name="smartphone" size={18} color={sheetIconColor} />
+              <Text style={[styles.otpPillText, { color: sheetIconColor }]}>
+                Continue with OTP
               </Text>
             </Pressable>
+          </LinearGradient>
 
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+          {/* Support Footer */}
+          <View style={styles.stitchSupportFooter}>
+            <MaterialIcons name="support-agent" size={16} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchSupportText}>
+              Need help? Contact your school admin
+            </Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
 
+  // STEP 4: Stitch Verification Method Screen ("Verify Your Identity")
+  if (step === "otp_channel") {
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Contextual Header */}
+          <View style={styles.stitchContextHeader}>
             <Pressable
-              onPress={() =>
-                void (step === "otp_enter" ? handleVerifyLoginOtp() : handleVerifyResetOtp())
-              }
-              disabled={loading}
-              style={styles.primaryBtn}
+              onPress={() => setStep("login")}
+              style={styles.stitchCircleBackBtn}
+              accessibilityLabel="Go back"
             >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryBtnText}>Verify</Text>
-              )}
+              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
             </Pressable>
-          </>
-        )}
+            <Text style={styles.stitchContextTitle}>Verification</Text>
+            <View style={{ width: 40 }} />
+          </View>
 
-        {/* STEP 6: Verification Successful */}
-        {step === "otp_success" && (
-          <>
-            <View style={styles.successCircle}>
-              <Text style={{ fontSize: 30, color: "#FFFFFF" }}>✓</Text>
+          {/* Centered Content Group */}
+          <View style={styles.stitchCenteredGroup}>
+            <View style={styles.stitchVerifyHero}>
+              <MaterialIcons
+                name="verified-user"
+                size={48}
+                color={STITCH_COLORS.neonCyan}
+              />
+              <Text style={styles.stitchSignInTitle}>Verify Your Identity</Text>
+              <Text style={styles.stitchVerifySub}>
+                Choose how you want to receive the verification code
+              </Text>
             </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>
-              Verification Successful
-            </Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              Your identity has been verified successfully.
-            </Text>
-            <View style={[styles.roleOptionCard, { backgroundColor: subCard, borderColor: border }]}>
-              <Text style={{ fontSize: 18 }}>✅</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.roleOptionTitle, { color: textPrimary }]}>
-                  {otpChannel === "EMAIL" ? "Email Verified" : "Mobile Number Verified"}
-                </Text>
-                <Text style={[styles.roleOptionSub, { color: textMuted }]}>{identifier.trim()}</Text>
+
+            {/* Verification Method Sheet */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+            >
+              {/* Identifier Input */}
+              <View
+                style={[
+                  styles.groupedInputCard,
+                  { backgroundColor: "#FFFFFF", borderColor: "rgba(148, 163, 184, 0.4)" },
+                ]}
+              >
+                <View style={styles.groupedInputRow}>
+                  <MaterialIcons
+                    name={otpChannel === "SMS" ? "smartphone" : "mail"}
+                    size={20}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.groupedLabel, { color: "#334155" }]}>
+                      {otpChannel === "SMS" ? "Mobile Number" : "Email Address"}
+                    </Text>
+                    <TextInput
+                      value={identifier}
+                      onChangeText={setIdentifier}
+                      placeholder={otpChannel === "SMS" ? "+91 98765 43210" : "arjun.roy@scholonix.com"}
+                      placeholderTextColor="rgba(51, 65, 85, 0.6)"
+                      autoCapitalize="none"
+                      style={[styles.groupedTextInput, { color: "#0F172A" }]}
+                    />
+                  </View>
+                </View>
               </View>
-            </View>
-            <Pressable
-              onPress={() => {
-                if (pendingSession) {
-                  onAuthenticated(pendingSession, rememberMe);
-                }
-              }}
-              style={styles.primaryBtn}
-            >
-              <Text style={styles.primaryBtnText}>Continue to App</Text>
-            </Pressable>
-          </>
-        )}
 
+              {/* Radio Options */}
+              <View style={{ gap: 12 }}>
+                {(
+                  [
+                    {
+                      id: "SMS" as const,
+                      icon: "smartphone" as const,
+                      iconColor: STITCH_COLORS.gradientStart,
+                      title: "Verify Mobile Number",
+                      sub: "Get OTP on your mobile",
+                    },
+                    {
+                      id: "EMAIL" as const,
+                      icon: "mail" as const,
+                      iconColor: STITCH_COLORS.skyAccent,
+                      title: "Verify Email Address",
+                      sub: "Get OTP on your email",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const active = otpChannel === opt.id;
+                  return (
+                    <Pressable
+                      key={opt.id}
+                      onPress={() => setOtpChannel(opt.id)}
+                      style={[
+                        styles.stitchVerifyOption,
+                        {
+                          backgroundColor: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)",
+                          borderColor: active
+                            ? STITCH_COLORS.gradientStart
+                            : "rgba(148, 163, 184, 0.5)",
+                          borderWidth: active ? 2 : 1,
+                        },
+                      ]}
+                    >
+                      <View style={styles.stitchVerifyOptionLeft}>
+                        <MaterialIcons name={opt.icon} size={28} color={opt.iconColor} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.stitchVerifyOptionTitle}>{opt.title}</Text>
+                          <Text style={styles.stitchVerifyOptionSub}>{opt.sub}</Text>
+                        </View>
+                      </View>
+                      <View
+                        style={[
+                          styles.radioOuter,
+                          {
+                            borderColor: active ? STITCH_COLORS.gradientStart : "#64748B",
+                          },
+                        ]}
+                      >
+                        {active ? (
+                          <View
+                            style={[
+                              styles.radioInner,
+                              { backgroundColor: STITCH_COLORS.gradientStart },
+                            ]}
+                          />
+                        ) : null}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+              <StitchGradientButton
+                label={loading ? "Sending OTP..." : "Continue"}
+                onPress={() => void handleSendOtp("LOGIN", "otp_enter")}
+                disabled={loading}
+                icon={
+                  loading ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <MaterialIcons name="arrow-forward" size={20} color="#FFFFFF" />
+                  )
+                }
+              />
+            </LinearGradient>
+          </View>
+
+          <View style={styles.stitchSupportFooter}>
+            <MaterialIcons name="lock" size={18} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchSupportText}>
+              6-digit one-time passcode protection
+            </Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  // STEP 5 & FP STEP 2: Stitch OTP Verification Screen ("Enter Verification Code")
+  if (step === "otp_enter" || step === "fp_otp") {
+    const activeIndex = Math.min(otpCode.length, 5);
+
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Contextual Header */}
+          <View style={styles.stitchContextHeader}>
+            <Pressable
+              onPress={() => setStep(step === "otp_enter" ? "otp_channel" : "fp_input")}
+              style={styles.stitchCircleBackBtn}
+              accessibilityLabel="Go back"
+            >
+              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+            </Pressable>
+            <Text style={styles.stitchContextTitle}>OTP Verification</Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {/* Centered Content Group */}
+          <View style={styles.stitchCenteredGroup}>
+            <View style={styles.stitchVerifyHero}>
+              <MaterialIcons
+                name="mark-email-read"
+                size={48}
+                color={STITCH_COLORS.neonCyan}
+              />
+              <Text style={styles.stitchSignInTitle}>Enter Verification Code</Text>
+              <Text style={styles.stitchVerifySub}>
+                We&apos;ve sent a 6-digit OTP to{"\n"}
+                {identifier.trim() || "your registered contact"}
+              </Text>
+            </View>
+
+            {/* OTP Entry Sheet */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+            >
+              {/* 6-Digit OTP Boxes (tap anywhere to type) */}
+              <Pressable
+                onPress={() => otpInputRef.current?.focus()}
+                style={styles.stitchOtpGrid}
+                accessibilityLabel="6-digit verification code"
+              >
+                {[0, 1, 2, 3, 4, 5].map((idx) => {
+                  const char = otpCode[idx] || "";
+                  const isFocused = idx === activeIndex;
+                  return (
+                    <View
+                      key={idx}
+                      style={[
+                        styles.stitchOtpCell,
+                        {
+                          borderColor:
+                            isFocused || char
+                              ? STITCH_COLORS.gradientStart
+                              : "#94A3B8",
+                          borderWidth: isFocused ? 2 : 1,
+                        },
+                      ]}
+                    >
+                      <Text style={styles.stitchOtpCellText}>{char}</Text>
+                    </View>
+                  );
+                })}
+                <TextInput
+                  ref={otpInputRef}
+                  value={otpCode}
+                  onChangeText={(val) =>
+                    setOtpCode(val.replace(/[^0-9]/g, "").slice(0, 6))
+                  }
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  autoFocus
+                  caretHidden
+                  style={styles.stitchHiddenOtpInput}
+                  accessibilityLabel="Enter 6-digit OTP"
+                />
+              </Pressable>
+
+              {/* Resend Timer */}
+              <Pressable
+                disabled={resendSeconds > 0 || loading}
+                onPress={() =>
+                  void handleSendOtp(
+                    step === "otp_enter" ? "LOGIN" : "PASSWORD_RESET",
+                    step,
+                  )
+                }
+                style={styles.stitchResendRow}
+              >
+                {resendSeconds > 0 ? (
+                  <>
+                    <Text style={styles.stitchResendMuted}>Resend OTP in </Text>
+                    <Text style={styles.stitchResendTimer}>
+                      00:{String(resendSeconds).padStart(2, "0")}
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={styles.stitchResendTimer}>Resend OTP</Text>
+                )}
+              </Pressable>
+
+              {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+              <StitchGradientButton
+                label={loading ? "Verifying..." : "Verify"}
+                onPress={() =>
+                  void (step === "otp_enter"
+                    ? handleVerifyLoginOtp()
+                    : handleVerifyResetOtp())
+                }
+                disabled={loading}
+                icon={
+                  loading ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <MaterialIcons name="check-circle" size={20} color="#FFFFFF" />
+                  )
+                }
+              />
+            </LinearGradient>
+          </View>
+
+          <View style={styles.stitchSupportFooter}>
+            <MaterialIcons
+              name="support-agent"
+              size={18}
+              color={STITCH_COLORS.neonCyan}
+            />
+            <Text style={styles.stitchSupportText}>
+              Didn&apos;t receive a code? Check SMS or Spam
+            </Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  // STEP 6: Stitch Verification Successful Screen ("Account Verified")
+  if (step === "otp_success") {
+    const verifiedPhone =
+      pendingSession?.user?.phone || (otpChannel === "SMS" ? identifier.trim() : null);
+    const verifiedEmail =
+      pendingSession?.user?.email || (otpChannel === "EMAIL" ? identifier.trim() : null);
+
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Top Label */}
+          <View style={styles.stitchTopLabelRow}>
+            <Text style={styles.stitchContextTitle}>Account Verified</Text>
+          </View>
+
+          {/* Centered Content Group */}
+          <View style={styles.stitchCenteredGroup}>
+            <View style={styles.stitchVerifyHero}>
+              <MaterialIcons
+                name="check-circle"
+                size={56}
+                color={STITCH_COLORS.neonCyan}
+              />
+              <Text style={styles.stitchSignInTitle}>Verification Successful</Text>
+              <Text style={styles.stitchVerifySub}>
+                {otpChannel === "EMAIL"
+                  ? "Your email address has been verified successfully."
+                  : "Your mobile number has been verified successfully."}
+              </Text>
+            </View>
+
+            {/* Verified Details Sheet */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+            >
+              <View
+                style={[
+                  styles.groupedInputCard,
+                  { backgroundColor: "#FFFFFF", borderColor: "rgba(148, 163, 184, 0.4)" },
+                ]}
+              >
+                {verifiedPhone ? (
+                  <View
+                    style={[
+                      styles.stitchVerifiedRow,
+                      verifiedEmail
+                        ? {
+                            borderBottomColor: "rgba(148, 163, 184, 0.4)",
+                            borderBottomWidth: 1,
+                          }
+                        : undefined,
+                    ]}
+                  >
+                    <MaterialIcons
+                      name="check-circle"
+                      size={28}
+                      color={STITCH_COLORS.emeraldAccent}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.stitchVerifyOptionTitle}>
+                        Mobile Number Verified
+                      </Text>
+                      <Text style={styles.stitchVerifyOptionSub}>{verifiedPhone}</Text>
+                    </View>
+                  </View>
+                ) : null}
+
+                {verifiedEmail ? (
+                  <View style={styles.stitchVerifiedRow}>
+                    <MaterialIcons
+                      name="check-circle"
+                      size={28}
+                      color={STITCH_COLORS.emeraldAccent}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.stitchVerifyOptionTitle}>
+                        Email Verified
+                      </Text>
+                      <Text style={styles.stitchVerifyOptionSub}>{verifiedEmail}</Text>
+                    </View>
+                  </View>
+                ) : null}
+              </View>
+
+              <StitchGradientButton
+                label="Continue to App"
+                onPress={() => {
+                  if (pendingSession) {
+                    onAuthenticated(pendingSession, rememberMe);
+                  }
+                }}
+                icon={
+                  <MaterialIcons name="arrow-forward" size={20} color="#FFFFFF" />
+                }
+              />
+            </LinearGradient>
+          </View>
+
+          <View style={styles.stitchSupportFooter}>
+            <MaterialIcons name="shield" size={18} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchSupportText}>
+              Protected by ScholoNix Identity
+            </Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  return (
+    <LinearGradient
+      colors={STITCH_GRADIENTS.hero}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+    >
+      <ScrollView
+        contentContainerStyle={styles.stitchSignInScroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.stitchSignInHeader}>
+          <Image
+            source={require("../../assets/images/scholonix-logo.png")}
+            style={{ width: 56, height: 56 }}
+            resizeMode="contain"
+            accessibilityLabel="ScholoNix emblem"
+          />
+          <Text style={styles.stitchPortalKicker}>ScholoNix Portal</Text>
+        </View>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+        >
         {/* FORGOT PASSWORD STEP 1 */}
         {step === "fp_input" && (
           <>
@@ -812,8 +1297,15 @@ export function AuthWorkflow({
             </Pressable>
           </>
         )}
-      </View>
-    </ScrollView>
+        </LinearGradient>
+        <View style={styles.stitchSupportFooter}>
+          <MaterialIcons name="support-agent" size={16} color={STITCH_COLORS.neonCyan} />
+          <Text style={styles.stitchSupportText}>
+            Need help? Contact your school admin
+          </Text>
+        </View>
+      </ScrollView>
+    </LinearGradient>
   );
 }
 
@@ -880,12 +1372,58 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   roleEmojiBox: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 14,
-    backgroundColor: "#EDE9FE",
+    backgroundColor: STITCH_COLORS.cardGradStart,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  stitchBanner: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: 20,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+  },
+  stitchBannerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  stitchMiniLogo: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "#E9D5FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchBannerTitle: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
+  stitchBannerSub: {
+    color: "rgba(255, 255, 255, 0.85)",
+    fontSize: 12,
+  },
+  stitchAccentPill: {
+    backgroundColor: "rgba(34, 211, 238, 0.2)",
+    borderColor: STITCH_COLORS.neonCyan,
+    borderWidth: 1,
+    borderRadius: 9999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  stitchAccentText: {
+    color: STITCH_COLORS.neonCyan,
+    fontSize: 11,
+    fontWeight: "700",
   },
   roleOptionTitle: { fontSize: 14, fontWeight: "800" },
   roleOptionSub: { fontSize: 11.5, marginTop: 1 },
@@ -912,17 +1450,21 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#E11D48", fontSize: 12, fontWeight: "700" },
   primaryBtn: {
-    backgroundColor: "#6366F1",
-    borderRadius: 24,
+    backgroundColor: STITCH_COLORS.gradientStart,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.45)",
     paddingVertical: 14,
     alignItems: "center",
+    boxShadow: "0px 6px 16px rgba(109, 40, 217, 0.28)",
+    elevation: 4,
   },
-  primaryBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  primaryBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", fontFamily: "Archivo-Bold" },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   dividerLine: { flex: 1, height: 1 },
   secondaryBtn: {
     borderWidth: 1,
-    borderRadius: 24,
+    borderRadius: 9999,
     paddingVertical: 13,
     alignItems: "center",
   },
@@ -934,7 +1476,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#6366F1" },
+  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: STITCH_COLORS.gradientMid },
   otpBoxesRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
   otpBox: {
     flex: 1,
@@ -945,4 +1487,331 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   otpDigit: { fontSize: 18, fontWeight: "900" },
+  stitchSignInScroll: {
+    flexGrow: 1,
+    justifyContent: "space-between",
+    padding: 16,
+    gap: 16,
+  },
+  stitchSignInHeader: {
+    alignItems: "center",
+    gap: 8,
+    paddingTop: 8,
+    position: "relative",
+  },
+  stitchBackChip: {
+    position: "absolute",
+    left: 0,
+    top: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchSignInEmblem: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0px 6px 16px rgba(15, 12, 41, 0.25)",
+    elevation: 4,
+  },
+  stitchPortalKicker: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "rgba(255, 255, 255, 0.9)",
+  },
+  stitchSignInTitle: {
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.25,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+  stitchSignInSheet: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
+    boxShadow: "0px 10px 24px rgba(15, 12, 41, 0.25)",
+    elevation: 6,
+  },
+  segmentedWrap: {
+    flexDirection: "row",
+    borderRadius: 12,
+    padding: 4,
+    gap: 4,
+  },
+  segmentedTab: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+  },
+  segmentedTabText: {
+    fontSize: 13,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
+  groupedInputCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  groupedInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  groupedLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  groupedTextInput: {
+    fontSize: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 0,
+    ...(typeof window !== "undefined" ? ({ outlineStyle: "none" } as object) : {}),
+  },
+  otpPillBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+  },
+  otpPillText: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
+  stitchSupportFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingBottom: 4,
+  },
+  stitchSupportText: {
+    fontSize: 12,
+    color: "rgba(255, 255, 255, 0.9)",
+  },
+  stitchRoleScroll: {
+    flexGrow: 1,
+    justifyContent: "space-between",
+    padding: 16,
+    gap: 16,
+  },
+  stitchRoleList: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    gap: 12,
+  },
+  stitchRoleCardOuter: {
+    borderRadius: 16,
+    overflow: "hidden",
+    boxShadow: "0px 10px 20px rgba(15, 12, 41, 0.25)",
+    elevation: 6,
+  },
+  stitchRoleCardInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 16,
+    gap: 16,
+  },
+  stitchRoleLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  stitchRoleAvatarBox: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchRoleKicker: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500",
+    color: "#334155",
+  },
+  stitchRoleTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.2,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchRoleSub: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500",
+    color: "#334155",
+  },
+  stitchRoleChevronCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 9999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchRoleFooter: {
+    alignItems: "center",
+    gap: 12,
+    paddingBottom: 8,
+  },
+  stitchRoleDotsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  stitchRoleDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
+  },
+  stitchRoleDotActive: {
+    width: 24,
+    backgroundColor: STITCH_COLORS.neonCyan,
+  },
+  stitchContextHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  stitchCircleBackBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "rgba(157, 77, 255, 0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchContextTitle: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "rgba(255, 255, 255, 0.9)",
+  },
+  stitchCenteredGroup: {
+    gap: 16,
+    marginVertical: "auto",
+  },
+  stitchVerifyHero: {
+    alignItems: "center",
+    gap: 8,
+  },
+  stitchVerifySub: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "rgba(255, 255, 255, 0.9)",
+    textAlign: "center",
+    maxWidth: 280,
+  },
+  stitchVerifyOption: {
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  stitchVerifyOptionLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  stitchVerifyOptionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchVerifyOptionSub: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchOtpGrid: {
+    flexDirection: "row",
+    gap: 8,
+    position: "relative",
+  },
+  stitchOtpCell: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchOtpCellText: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  stitchHiddenOtpInput: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.01,
+    color: "transparent",
+  },
+  stitchResendRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stitchResendMuted: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchResendTimer: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: STITCH_COLORS.gradientStart,
+  },
+  stitchTopLabelRow: {
+    alignItems: "center",
+    paddingTop: 8,
+  },
+  stitchVerifiedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+  },
 });

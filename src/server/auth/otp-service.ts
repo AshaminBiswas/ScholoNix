@@ -9,6 +9,7 @@ import {
   normalizePhone,
 } from "@/server/security/crypto";
 import { authRepository } from "./auth-repository";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { sendOtpEmail } from "@/server/notifications/email-service";
 import { sendOtpSms } from "@/server/notifications/sms-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
@@ -71,6 +72,57 @@ export interface VerifyOtpResult {
 const OTP_EXPIRY_MINUTES = 5;
 const RESEND_COOLDOWN_SECONDS = 60;
 const MAX_ATTEMPTS = 5;
+const MONTHLY_PASSWORD_RESET_DAYS = 30;
+const inMemoryPasswordResetHistory = new Map<string, number>();
+
+export async function checkMonthlyOtpPasswordResetLimit(
+  userId: string | null | undefined,
+  identifier: string,
+): Promise<{ allowed: boolean; nextAvailableDate?: string }> {
+  const cutoffMs = Date.now() - MONTHLY_PASSWORD_RESET_DAYS * 24 * 60 * 60 * 1000;
+  const cutoff = new Date(cutoffMs);
+
+  if (userId && process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
+    try {
+      const recent = await db.auditLog.findFirst({
+        where: {
+          action: "PASSWORD_RESET_SUCCESS",
+          entityType: "User",
+          entityId: userId,
+          createdAt: { gte: cutoff },
+        },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      });
+      if (recent) {
+        const nextDate = new Date(
+          recent.createdAt.getTime() + MONTHLY_PASSWORD_RESET_DAYS * 24 * 60 * 60 * 1000,
+        );
+        return { allowed: false, nextAvailableDate: nextDate.toISOString().slice(0, 10) };
+      }
+    } catch {
+      // Fallback to in-memory check if auditLog query is unavailable
+    }
+  }
+
+  const key = userId || identifier.trim().toLowerCase();
+  const lastAt = inMemoryPasswordResetHistory.get(key);
+  if (lastAt && lastAt >= cutoffMs) {
+    const nextDate = new Date(lastAt + MONTHLY_PASSWORD_RESET_DAYS * 24 * 60 * 60 * 1000);
+    return { allowed: false, nextAvailableDate: nextDate.toISOString().slice(0, 10) };
+  }
+
+  return { allowed: true };
+}
+
+export function recordMonthlyOtpPasswordReset(
+  userId: string | null | undefined,
+  identifier: string,
+): void {
+  const now = Date.now();
+  if (userId) inMemoryPasswordResetHistory.set(userId, now);
+  inMemoryPasswordResetHistory.set(identifier.trim().toLowerCase(), now);
+}
 
 /**
  * In-flight request locks keyed by (purpose, channel, identifier) to prevent duplicate OTP creation
@@ -127,6 +179,23 @@ export const otpService = {
       const now = new Date();
       const verificationType = channelToType(channel);
       const masked = maskDestination(identifier, channel);
+
+      if (purpose === "PASSWORD_RESET") {
+        const matchedUser = await authRepository.findUserByIdentifier(identifier);
+        const monthlyCheck = await checkMonthlyOtpPasswordResetLimit(
+          matchedUser?.id,
+          identifier,
+        );
+        if (!monthlyCheck.allowed) {
+          throw new Error(
+            `Monthly OTP password reset limit reached. You can only reset your password via OTP once every 30 days${
+              monthlyCheck.nextAvailableDate
+                ? ` (next available: ${monthlyCheck.nextAvailableDate})`
+                : ""
+            }. Please contact your School Super Admin to reset your password and collect it from them.`,
+          );
+        }
+      }
 
       // 1. Check if an active OTP already exists and enforce resend cooldown
       const activeOtp = await authRepository.findActiveOtp(

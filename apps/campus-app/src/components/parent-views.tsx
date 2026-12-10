@@ -1,5 +1,12 @@
 import React, { useState } from "react";
 import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import {
+  getStitchPalette,
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+} from "../theme/stitch-theme";
 import {
   tMobile,
   type MobileLocale,
@@ -44,12 +51,13 @@ export function ParentHomeView({
   onNavigate,
 }: SharedViewProps) {
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const tileBg = isDark ? "#162038" : "#FFFFFF";
-  const subCard = isDark ? "#1E293B" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
+  const stitch = getStitchPalette(isDark);
+  const card = stitch.surfaceContainerLowest;
+  const tileBg = isDark ? stitch.surfaceContainerLow : "#FFFFFF";
+  const subCard = isDark ? stitch.surfaceContainer : "#F8FAFC";
+  const border = isDark ? stitch.border : "rgba(109, 40, 217, 0.14)";
+  const textPrimary = stitch.textPrimary;
+  const textMuted = stitch.textMuted;
 
   const children = parentData?.children ?? [];
   const activeChildId =
@@ -135,159 +143,276 @@ export function ParentHomeView({
     },
   ];
 
-  return (
-    <View style={{ gap: 14 }}>
-      {/* Selected Child Switcher Card */}
-      {selectedChild ? (
-        <Pressable
-          onPress={() => (children.length > 1 ? setSwitcherOpen((v) => !v) : onNavigate("children"))}
-          style={[
-            styles.childRowCard,
-            {
-              backgroundColor: card,
-              borderColor: "#6366F1",
-              borderWidth: 1.5,
-            },
-          ]}
-        >
-          <View style={styles.childAvatar}>
-            <Text style={styles.childAvatarText}>
-              {selectedChild.studentName.slice(0, 1).toUpperCase()}
-            </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>
-              {selectedChild.studentName}
-            </Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              {selectedChild.grade} – Section {selectedChild.section}
-            </Text>
-          </View>
-          <Text style={[styles.chevron, { color: "#6366F1" }]}>
-            {children.length > 1 ? (switcherOpen ? "⌃" : "⌄") : "›"}
-          </Text>
-        </Pressable>
-      ) : (
-        <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.itemSub, { color: textMuted }]}>
-            {tMobile(locale, "parent.noChild")}
-          </Text>
-        </View>
-      )}
+  const pendingFeeAmount = parentData?.feeSummary?.dueAmount ?? 0;
+  const pendingFeeCount = parentData?.feeSummary?.pendingCount ?? 0;
+  const upcomingEvent = parentData?.upcomingEvents?.[0];
+  const latestNotices = (parentData?.communications ?? []).slice(0, 2);
 
-      {/* Expandable Multi-Child Dropdown */}
-      {switcherOpen && children.length > 1 && (
-        <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border, gap: 8 }]}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>Switch Child</Text>
-            <Pressable onPress={() => { setSwitcherOpen(false); onNavigate("children"); }}>
-              <Text style={styles.viewAllText}>Manage</Text>
-            </Pressable>
+  return (
+    <View style={{ gap: 16 }}>
+      {/* Bento 2-Column Children Switcher */}
+      <View style={{ gap: 8 }}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.stitchSectionTitleWhite}>My Children</Text>
+          <Pressable onPress={() => onNavigate("children")}>
+            <Text style={styles.stitchSectionLinkWhite}>Manage</Text>
+          </Pressable>
+        </View>
+
+        {children.length > 0 ? (
+          <View style={styles.stitchChildrenGrid}>
+            {children.map((child) => {
+              const active = child.studentId === activeChildId;
+              return (
+                <Pressable
+                  key={child.studentId}
+                  onPress={() => onSelectChild?.(child.studentId)}
+                  style={[
+                    styles.stitchChildCardWrap,
+                    children.length === 1 && { width: "100%" },
+                  ]}
+                >
+                  <LinearGradient
+                    colors={STITCH_GRADIENTS.pastelCard}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[
+                      styles.stitchChildCard,
+                      {
+                        borderColor: active
+                          ? STITCH_COLORS.neonCyan
+                          : "rgba(34, 211, 238, 0.4)",
+                        borderWidth: active ? 2 : 1,
+                      },
+                    ]}
+                  >
+                    <View style={styles.sectionHeaderRow}>
+                      <View
+                        style={[
+                          styles.stitchChildAvatarCircle,
+                          { backgroundColor: STITCH_COLORS.gradientStart },
+                        ]}
+                      >
+                        <Text style={styles.childAvatarText}>
+                          {child.studentName.slice(0, 1).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.stitchStatusPill,
+                          { backgroundColor: STITCH_COLORS.emeraldContainer },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.stitchStatusPillText,
+                            { color: STITCH_COLORS.emeraldAccent },
+                          ]}
+                        >
+                          {active && typeof attendancePct === "number"
+                            ? `${Math.round(attendancePct)}%`
+                            : "Present"}
+                        </Text>
+                      </View>
+                    </View>
+                    <View>
+                      <Text style={styles.stitchBentoTitle} numberOfLines={1}>
+                        {child.studentName}
+                      </Text>
+                      <Text style={styles.stitchBentoSub} numberOfLines={1}>
+                        {child.grade} – Sec {child.section}
+                      </Text>
+                    </View>
+                  </LinearGradient>
+                </Pressable>
+              );
+            })}
           </View>
-          {children.map((child) => {
-            const active = child.studentId === activeChildId;
+        ) : (
+          <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
+            <Text style={[styles.itemSub, { color: textMuted }]}>
+              {tMobile(locale, "parent.noChild")}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Hero Fee & Upcoming Event Card */}
+      <Pressable onPress={() => onNavigate("fees")}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.stitchHeroScheduleCard}
+        >
+          <View style={styles.stitchScheduleTopRow}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+              <MaterialIcons name="account-balance-wallet" size={28} color="#FFFFFF" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stitchHeroTitle}>Term Fee Summary</Text>
+                <Text style={styles.stitchHeroSub}>
+                  {pendingFeeAmount > 0
+                    ? `₹${pendingFeeAmount.toLocaleString("en-IN")} Due${
+                        pendingFeeCount > 0 ? ` • ${pendingFeeCount} Invoice${pendingFeeCount > 1 ? "s" : ""}` : ""
+                      }`
+                    : "All school fees paid"}
+                </Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+          </View>
+
+          <View style={styles.stitchNextClassPill}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
+              <MaterialIcons name="event" size={18} color={STITCH_COLORS.neonCyan} />
+              <Text style={styles.stitchNextClassText} numberOfLines={1}>
+                {upcomingEvent ? `Next: ${upcomingEvent.title}` : "View School Calendar"}
+              </Text>
+            </View>
+            <Text style={styles.stitchNextClassTime}>
+              {upcomingEvent?.startDate || "Events"}
+            </Text>
+          </View>
+        </LinearGradient>
+      </Pressable>
+
+      {/* Compact 4-Column Quick Modules */}
+      <View style={{ gap: 8 }}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.stitchSectionTitleWhite}>Quick Modules</Text>
+          <Pressable onPress={() => onNavigate("child360")}>
+            <Text style={styles.stitchSectionLinkWhite}>All 8</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.stitchQuickGrid}>
+          {(
+            [
+              { key: "attendance", icon: "event-available" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.attendance"), target: "attendance" as const },
+              { key: "academics", icon: "menu-book" as const, color: STITCH_COLORS.skyAccent, label: "Academics", target: "academics" as const },
+              { key: "results", icon: "bar-chart" as const, color: STITCH_COLORS.emeraldAccent, label: "Results", target: "exams" as const },
+              { key: "fees", icon: "credit-card" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.fees"), target: "fees" as const },
+              { key: "homework", icon: "edit-note" as const, color: STITCH_COLORS.amberAccent, label: "Homework", target: "homework" as const },
+              { key: "transport", icon: "directions-bus" as const, color: STITCH_COLORS.gradientStart, label: "Transport", target: "transport" as const },
+              { key: "notices", icon: "campaign" as const, color: STITCH_COLORS.roseAccent, label: "Notice", target: "notices" as const },
+              { key: "calendar", icon: "calendar-month" as const, color: STITCH_COLORS.skyAccent, label: "Calendar", target: "timetable" as const },
+            ] as const
+          ).map((item) => {
+            const match = gridItems.find((g) => g.target === item.target);
+            const enabled = match ? match.enabled !== false : true;
             return (
               <Pressable
-                key={child.studentId}
-                onPress={() => {
-                  setSwitcherOpen(false);
-                  onSelectChild?.(child.studentId);
-                }}
-                style={[
-                  styles.childRowCard,
-                  {
-                    backgroundColor: active ? (isDark ? "#1E1B4B" : "#EEF2FF") : subCard,
-                    borderColor: active ? "#6366F1" : border,
-                  },
-                ]}
+                key={item.key}
+                onPress={() => onNavigate(item.target)}
+                style={[styles.stitchQuickTileWrap, { opacity: enabled ? 1 : 0.45 }]}
               >
-                <View style={styles.childAvatar}>
-                  <Text style={styles.childAvatarText}>
-                    {child.studentName.slice(0, 1).toUpperCase()}
+                <LinearGradient
+                  colors={STITCH_GRADIENTS.pastelCard}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.stitchQuickTile}
+                >
+                  <MaterialIcons name={item.icon} size={26} color={item.color} />
+                  <Text style={styles.stitchQuickTileLabel} numberOfLines={1}>
+                    {item.label}
                   </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                    {child.studentName}
-                  </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
-                    {child.grade} – Section {child.section}
-                  </Text>
-                </View>
-                <Text style={{ color: active ? "#6366F1" : textMuted, fontWeight: "800" }}>
-                  {active ? "✓" : "○"}
-                </Text>
+                </LinearGradient>
               </Pressable>
             );
           })}
         </View>
-      )}
+      </View>
 
-      {/* 3x3 Quick Action Grid */}
-      <View style={styles.gridWrap}>
-        {gridItems.map((item) => (
+      {/* Apple Grouped Inset List: Recent Updates */}
+      <View style={{ gap: 8 }}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.stitchSectionTitleWhite}>Recent Updates</Text>
+          <Pressable onPress={() => onNavigate("notices")}>
+            <Text style={styles.stitchSectionLinkWhite}>View All</Text>
+          </Pressable>
+        </View>
+
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
+        >
+          {latestNotices.map((notice, idx) => (
+            <Pressable
+              key={notice.id}
+              onPress={() => onNavigate("notices")}
+              style={[
+                styles.stitchClassRow,
+                idx > 0 && {
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                },
+              ]}
+            >
+              <MaterialIcons
+                name="campaign"
+                size={26}
+                color={STITCH_COLORS.roseAccent}
+              />
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                    {notice.subject || notice.senderName}
+                  </Text>
+                  {idx === 0 ? (
+                    <View
+                      style={[
+                        styles.stitchStatusPill,
+                        { backgroundColor: STITCH_COLORS.roseContainer },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.stitchStatusPillText,
+                          { color: STITCH_COLORS.roseAccent },
+                        ]}
+                      >
+                        New
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={styles.stitchClassSub} numberOfLines={1}>
+                  {notice.createdAt ? `${notice.createdAt} • ` : ""}
+                  {notice.channel || "School Notice"}
+                </Text>
+              </View>
+              <MaterialIcons name="chevron-right" size={22} color="#334155" />
+            </Pressable>
+          ))}
+
           <Pressable
-            key={item.key}
-            onPress={() => onNavigate(item.target)}
+            onPress={() => onNavigate("transport")}
             style={[
-              styles.gridTile,
-              {
-                backgroundColor: tileBg,
-                borderColor: border,
-                opacity: item.enabled === false ? 0.45 : 1,
+              styles.stitchClassRow,
+              latestNotices.length > 0 && {
+                borderTopWidth: 1,
+                borderTopColor: "rgba(148, 163, 184, 0.4)",
               },
             ]}
           >
-            <View
-              style={[
-                styles.gridIconCircle,
-                { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" },
-              ]}
-            >
-              <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+            <MaterialIcons
+              name="directions-bus"
+              size={26}
+              color={STITCH_COLORS.gradientStart}
+            />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                Live Bus Tracking &amp; Route
+              </Text>
+              <Text style={styles.stitchClassSub} numberOfLines={1}>
+                Tap to view bus route, stops &amp; live ETA
+              </Text>
             </View>
-            <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-              {item.label}
-            </Text>
+            <MaterialIcons name="chevron-right" size={22} color="#334155" />
           </Pressable>
-        ))}
-      </View>
-
-      {/* Today at a Glance */}
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, { color: textPrimary }]}>Today at a Glance</Text>
-        <Pressable onPress={() => onNavigate("child360")}>
-          <Text style={styles.viewAllText}>Child 360° Profile ›</Text>
-        </Pressable>
-      </View>
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <Pressable
-          onPress={() => onNavigate("attendance")}
-          style={[styles.gridTile, { backgroundColor: card, borderColor: border, paddingVertical: 12 }]}
-        >
-          <Text style={{ fontSize: 18 }}>✅</Text>
-          <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-            {typeof attendancePct === "number" ? `${attendancePct}%` : "Present"}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => onNavigate("homework")}
-          style={[styles.gridTile, { backgroundColor: card, borderColor: border, paddingVertical: 12 }]}
-        >
-          <Text style={{ fontSize: 18 }}>📘</Text>
-          <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-            {homeworkCount} Assignments
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => onNavigate("notices")}
-          style={[styles.gridTile, { backgroundColor: card, borderColor: border, paddingVertical: 12 }]}
-        >
-          <Text style={{ fontSize: 18 }}>📅</Text>
-          <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-            {eventsCount} Events
-          </Text>
-        </Pressable>
+        </LinearGradient>
       </View>
     </View>
   );
@@ -709,7 +834,7 @@ export function HomeDashboardView({
             <View
               style={[
                 styles.gridIconCircle,
-                { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" },
+                { backgroundColor: isDark ? "#2C2833" : STITCH_COLORS.cardGradStart },
               ]}
             >
               <Text style={{ fontSize: 20 }}>{item.icon}</Text>
@@ -1312,7 +1437,9 @@ const styles = StyleSheet.create({
     gap: 14,
     borderRadius: 22,
     padding: 16,
-    backgroundColor: "#6366F1",
+    backgroundColor: STITCH_COLORS.gradientStart,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
   },
   profileHeroAvatar: {
     width: 56,
@@ -1354,4 +1481,170 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   signOutBtnText: { color: "#E11D48", fontSize: 14, fontWeight: "800" },
+  stitchHeroScheduleCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
+    padding: 16,
+    gap: 12,
+    boxShadow: "0px 10px 24px rgba(15, 12, 41, 0.3)",
+    elevation: 6,
+  },
+  stitchScheduleTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  stitchHeroTitle: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
+  stitchHeroSub: {
+    color: "rgba(255, 255, 255, 0.92)",
+    fontSize: 12,
+  },
+  stitchNextClassPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    borderRadius: 9999,
+    backgroundColor: "rgba(15, 12, 41, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  stitchNextClassText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  stitchNextClassTime: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  stitchBentoCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    padding: 12,
+    gap: 8,
+  },
+  stitchStatusPill: {
+    borderRadius: 9999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  stitchStatusPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  stitchBentoTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchBentoSub: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchSectionTitleWhite: {
+    fontSize: 16,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+  },
+  stitchSectionLinkWhite: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "rgba(255, 255, 255, 0.95)",
+  },
+  stitchQuickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  stitchQuickTileWrap: {
+    width: "23%",
+    flexGrow: 1,
+    minWidth: 72,
+  },
+  stitchQuickTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  stitchQuickTileLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#0F172A",
+    textAlign: "center",
+  },
+  stitchGroupedListCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    overflow: "hidden",
+  },
+  stitchClassRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+  },
+  stitchClassTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#0F172A",
+  },
+  stitchClassSub: {
+    fontSize: 12,
+    color: "#334155",
+  },
+  stitchUpNextBadge: {
+    backgroundColor: "#E9D5FF",
+    borderRadius: 9999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  stitchUpNextText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: STITCH_COLORS.gradientStart,
+  },
+  stitchChildrenGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  stitchChildCardWrap: {
+    width: "48%",
+    flexGrow: 1,
+  },
+  stitchChildCard: {
+    borderRadius: 16,
+    padding: 12,
+    gap: 8,
+  },
+  stitchChildAvatarCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

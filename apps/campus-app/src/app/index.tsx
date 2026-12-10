@@ -10,7 +10,14 @@ import {
   useColorScheme,
 } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import { MobileDashboardSkeleton } from "../components/mobile-skeleton";
+import {
+  getStitchPalette,
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+} from "../theme/stitch-theme";
 import {
   createMobileApiClient,
   isMobileRtl,
@@ -211,12 +218,13 @@ export default function CampusAppEntry() {
   );
 
   const rtl = isMobileRtl(locale);
-  const bg = isDark ? "#0A0F1F" : "#F5F3FF";
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
+  const stitch = getStitchPalette(isDark);
+  const bg = stitch.background;
+  const card = stitch.surfaceContainerLowest;
+  const subCard = isDark ? stitch.surfaceContainerLow : "#F8FAFC";
+  const border = isDark ? stitch.border : "rgba(109, 40, 217, 0.14)";
+  const textPrimary = stitch.textPrimary;
+  const textMuted = stitch.textMuted;
 
   if (hydratingSession) {
     return (
@@ -249,25 +257,30 @@ export default function CampusAppEntry() {
   const isScreenHeaderSubPage = isStaffOrTeacherRole
     ? teacherScreen !== "home"
     : activeScreen !== "home";
+  const unreadNoticesCount = parentData?.communications?.length ?? 0;
+  const attBadgeText =
+    typeof att?.attendancePercentage === "number"
+      ? `${att.attendancePercentage.toFixed(1)}%`
+      : null;
 
-  return (
-    <SafeAreaView style={[styles.container, { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" }]}>
+  const contentArea = (
+    <>
       {/* Top Header */}
-      <View
-        style={[
-          styles.header,
-          { backgroundColor: card, borderBottomColor: border, borderBottomWidth: 1 },
-        ]}
-      >
-        {isScreenHeaderSubPage ? (
+      {isScreenHeaderSubPage ? (
+        <View
+          style={[
+            styles.header,
+            { backgroundColor: card, borderBottomColor: border, borderBottomWidth: 1 },
+          ]}
+        >
           <View style={styles.subHeaderRow}>
             <Pressable
               onPress={() =>
                 isStaffOrTeacherRole ? setTeacherScreen("home") : setActiveScreen("home")
               }
-              style={styles.backBtn}
+              style={[styles.backBtn, { backgroundColor: subCard, borderColor: border }]}
             >
-              <Text style={[styles.backBtnText, { color: textPrimary }]}>←</Text>
+              <MaterialIcons name="arrow-back" size={20} color={textPrimary} />
             </Pressable>
             <Text style={[styles.subHeaderTitle, { color: textPrimary }]}>
               {isStaffOrTeacherRole
@@ -309,9 +322,16 @@ export default function CampusAppEntry() {
                                   : "My Profile"}
             </Text>
           </View>
-        ) : (
+        </View>
+      ) : (
+        <View style={styles.stitchHeader}>
           <View style={styles.homeHeaderRow}>
-            <View style={styles.avatarCircle}>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.avatarCircle}
+            >
               <Text style={styles.avatarText}>
                 {(isStaffOrTeacherRole
                   ? teacherData?.teacher?.fullName || session.user.name
@@ -320,38 +340,63 @@ export default function CampusAppEntry() {
                   .slice(0, 1)
                   .toUpperCase()}
               </Text>
-            </View>
+            </LinearGradient>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.greetingText, { color: textPrimary }]} numberOfLines={1}>
-                Hi,{" "}
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={styles.greetingTextWhite} numberOfLines={1}>
+                  Hi,{" "}
+                  {isStaffOrTeacherRole
+                    ? teacherData?.teacher?.fullName || session.user.name
+                    : (isParentRole
+                        ? session.user.name
+                        : selectedChild?.studentName || session.user.name
+                      ).split(" ")[0]}
+                </Text>
+                <MaterialIcons name="waving-hand" size={20} color={STITCH_COLORS.neonCyan} />
+              </View>
+              <Text style={styles.headerMetaWhite} numberOfLines={1}>
                 {isStaffOrTeacherRole
-                  ? teacherData?.teacher?.fullName || session.user.name
+                  ? teacherData?.classAssignments?.[0]
+                    ? `${teacherData.classAssignments[0].subjectName} • ${teacherData.classAssignments[0].className}${
+                        teacherData.classAssignments[0].sectionName
+                          ? `-${teacherData.classAssignments[0].sectionName}`
+                          : ""
+                      }`
+                    : `${teacherData?.teacher?.designation || session.user.role} • ${session.school.name}`
                   : isParentRole
-                    ? session.user.name
-                    : selectedChild?.studentName || session.user.name}{" "}
-                👋
-              </Text>
-              <Text style={[styles.headerMeta, { color: textMuted }]} numberOfLines={1}>
-                {isStaffOrTeacherRole
-                  ? `${teacherData?.teacher?.designation || session.user.role} · ${session.school.name}`
-                  : isParentRole
-                    ? `Parent · ${session.school.name}`
+                    ? `Parent • ${(parentData?.children ?? []).length} ${(parentData?.children ?? []).length === 1 ? "Child" : "Children"}`
                     : selectedChild
                       ? `${selectedChild.grade} – Section ${selectedChild.section}`
                       : session.school.name}
               </Text>
             </View>
+            {!isParentRole && attBadgeText ? (
+              <Pressable
+                onPress={() => setActiveScreen("attendance")}
+                style={styles.stitchAttPill}
+              >
+                <View style={styles.stitchAttDot} />
+                <Text style={styles.stitchAttText}>{attBadgeText}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={() =>
                 isStaffOrTeacherRole ? setTeacherScreen("tasks") : setActiveScreen("notices")
               }
-              style={[styles.bellBtn, { backgroundColor: subCard, borderColor: border }]}
+              style={styles.bellBtnGlass}
             >
-              <Text style={{ fontSize: 16 }}>🔔</Text>
+              <MaterialIcons name="notifications" size={22} color="#FFFFFF" />
+              {unreadNoticesCount > 0 ? (
+                <View style={styles.bellBadge}>
+                  <Text style={styles.bellBadgeText}>
+                    {unreadNoticesCount > 9 ? "9+" : unreadNoticesCount}
+                  </Text>
+                </View>
+              ) : null}
             </Pressable>
           </View>
-        )}
-      </View>
+        </View>
+      )}
 
       {/* Main Content */}
       <ScrollView
@@ -380,6 +425,8 @@ export default function CampusAppEntry() {
               fontSize={fontSize}
               session={session}
               parentData={null}
+              teacherData={teacherData}
+              onNavigateTeacher={setTeacherScreen}
               onChangeLocale={setLocale}
               onChangeThemeMode={setThemeMode}
               onChangeFontSize={setFontSize}
@@ -627,124 +674,132 @@ export default function CampusAppEntry() {
         )}
       </ScrollView>
 
-      {/* Role-Based Bottom 5-Item Navigation Bar */}
+      {/* Glowing Dark Tab Bar */}
       {isStaffOrTeacherRole ? (
-        <View style={[styles.tabBar, { backgroundColor: card, borderTopColor: border }]}>
-          <Pressable onPress={() => setTeacherScreen("home")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>🏠</Text>
-            <Text style={[styles.tabLabel, { color: teacherScreen === "home" ? "#6D28D9" : textMuted }]}>
-              {tMobile(locale, "tabs.home")}
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setTeacherScreen("classes")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>🏫</Text>
-            <Text style={[styles.tabLabel, { color: teacherScreen === "classes" ? "#6D28D9" : textMuted }]}>
-              Classes
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setTeacherScreen("home")} style={styles.centerFab}>
-            <Text style={styles.centerFabIcon}>⊞</Text>
-          </Pressable>
-          <Pressable onPress={() => setTeacherScreen("timetable")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>🗓️</Text>
-            <Text style={[styles.tabLabel, { color: teacherScreen === "timetable" ? "#6D28D9" : textMuted }]}>
-              Timetable
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setTeacherScreen("profile")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>👤</Text>
-            <Text style={[styles.tabLabel, { color: teacherScreen === "profile" ? "#6D28D9" : textMuted }]}>
-              Profile
-            </Text>
-          </Pressable>
+        <View style={styles.stitchTabBar}>
+          {(
+            [
+              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
+              { id: "classes" as const, icon: "menu-book" as const, label: "Classes" },
+              { id: "students" as const, icon: "fact-check" as const, label: "Attendance" },
+              { id: "tasks" as const, icon: "grading" as const, label: "Grading" },
+              { id: "profile" as const, icon: "person" as const, label: "Profile" },
+            ] as const
+          ).map((tab) => {
+            const active = teacherScreen === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => setTeacherScreen(tab.id)}
+                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+              >
+                <MaterialIcons
+                  name={tab.icon}
+                  size={22}
+                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : isParentRole ? (
-        <View style={[styles.tabBar, { backgroundColor: card, borderTopColor: border }]}>
-          <Pressable onPress={() => setActiveScreen("home")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>🏠</Text>
-            <Text style={[styles.tabLabel, { color: activeScreen === "home" ? "#6366F1" : textMuted }]}>
-              {tMobile(locale, "tabs.home")}
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setActiveScreen("children")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>👨‍👩‍👧</Text>
-            <Text style={[styles.tabLabel, { color: activeScreen === "children" ? "#6366F1" : textMuted }]}>
-              Children
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setActiveScreen("fees")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>💳</Text>
-            <Text style={[styles.tabLabel, { color: activeScreen === "fees" ? "#6366F1" : textMuted }]}>
-              {tMobile(locale, "tabs.fees")}
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setActiveScreen("notices")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>🔔</Text>
-            <Text style={[styles.tabLabel, { color: activeScreen === "notices" ? "#6366F1" : textMuted }]}>
-              Updates
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => setActiveScreen("profile")} style={styles.tabItem}>
-            <Text style={styles.tabIcon}>👤</Text>
-            <Text style={[styles.tabLabel, { color: activeScreen === "profile" ? "#6366F1" : textMuted }]}>
-              Profile
-            </Text>
-          </Pressable>
+        <View style={styles.stitchTabBar}>
+          {(
+            [
+              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
+              { id: "children" as const, icon: "groups" as const, label: "Children" },
+              { id: "fees" as const, icon: "credit-card" as const, label: tMobile(locale, "tabs.fees") },
+              { id: "notices" as const, icon: "notifications" as const, label: "Notice" },
+              { id: "profile" as const, icon: "person" as const, label: "Profile" },
+            ] as const
+          ).map((tab) => {
+            const active = activeScreen === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => setActiveScreen(tab.id)}
+                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+              >
+                <MaterialIcons
+                  name={tab.icon}
+                  size={22}
+                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : (
-        <View style={[styles.tabBar, { backgroundColor: card, borderTopColor: border }]}>
-        <Pressable onPress={() => setActiveScreen("home")} style={styles.tabItem}>
-          <Text style={styles.tabIcon}>🏠</Text>
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: activeScreen === "home" ? "#6D28D9" : textMuted },
-            ]}
-          >
-            {tMobile(locale, "tabs.home")}
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={() => setActiveScreen("academics")} style={styles.tabItem}>
-          <Text style={styles.tabIcon}>📖</Text>
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: activeScreen === "academics" ? "#6D28D9" : textMuted },
-            ]}
-          >
-            Academics
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={() => setActiveScreen("home")} style={styles.centerFab}>
-          <Text style={styles.centerFabIcon}>⊞</Text>
-        </Pressable>
-
-        <Pressable onPress={() => setActiveScreen("fees")} style={styles.tabItem}>
-          <Text style={styles.tabIcon}>💳</Text>
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: activeScreen === "fees" ? "#6D28D9" : textMuted },
-            ]}
-          >
-            {tMobile(locale, "tabs.fees")}
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={() => setActiveScreen("profile")} style={styles.tabItem}>
-          <Text style={styles.tabIcon}>👤</Text>
-          <Text
-            style={[
-              styles.tabLabel,
-              { color: activeScreen === "profile" ? "#6D28D9" : textMuted },
-            ]}
-          >
-            Profile
-          </Text>
-        </Pressable>
+        <View style={styles.stitchTabBar}>
+          {(
+            [
+              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
+              { id: "academics" as const, icon: "menu-book" as const, label: "Academics" },
+              { id: "subjects" as const, icon: "grid-view" as const, label: "Modules" },
+              { id: "fees" as const, icon: "credit-card" as const, label: tMobile(locale, "tabs.fees") },
+              { id: "profile" as const, icon: "person" as const, label: "Profile" },
+            ] as const
+          ).map((tab) => {
+            const active = activeScreen === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => setActiveScreen(tab.id)}
+                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+              >
+                <MaterialIcons
+                  name={tab.icon}
+                  size={22}
+                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
+                />
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
+      )}
+    </>
+  );
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" }]}>
+      {isScreenHeaderSubPage ? (
+        contentArea
+      ) : (
+        <LinearGradient
+          colors={STITCH_GRADIENTS.hero}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ flex: 1 }}
+        >
+          {contentArea}
+        </LinearGradient>
       )}
     </SafeAreaView>
   );
@@ -753,31 +808,116 @@ export default function CampusAppEntry() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 16, paddingVertical: 12 },
-  homeHeaderRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  stitchHeader: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(34, 211, 238, 0.3)",
+  },
+  homeHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#6D28D9",
+    width: 44,
+    height: 44,
+    borderRadius: 9999,
+    borderWidth: 2,
+    borderColor: STITCH_COLORS.neonCyan,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
-  greetingText: { fontSize: 15, fontWeight: "800" },
-  headerMeta: { fontSize: 11.5, fontWeight: "600", marginTop: 1 },
-  bellBtn: {
+  avatarText: { color: STITCH_COLORS.gradientStart, fontSize: 16, fontWeight: "900" },
+  greetingTextWhite: {
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+    color: "#FFFFFF",
+  },
+  headerMetaWhite: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "rgba(255, 255, 255, 0.9)",
+    marginTop: 1,
+  },
+  stitchAttPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 9999,
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.45)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  stitchAttDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 9999,
+    backgroundColor: STITCH_COLORS.neonCyan,
+  },
+  stitchAttText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  bellBtnGlass: {
+    width: 40,
+    height: 40,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "rgba(157, 77, 255, 0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  bellBadge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 9999,
+    backgroundColor: "#DC2626",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  bellBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  stitchTabBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    backgroundColor: "rgba(15, 12, 41, 0.95)",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(157, 77, 255, 0.4)",
+  },
+  stitchTabItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  stitchTabItemActive: {
+    backgroundColor: STITCH_COLORS.gradientStart,
+  },
+  subHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  subHeaderRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  backBtn: { paddingVertical: 4, paddingRight: 8 },
-  backBtnText: { fontSize: 20, fontWeight: "800" },
-  subHeaderTitle: { fontSize: 17, fontWeight: "800" },
-  body: { padding: 14, flexGrow: 1 },
+  subHeaderTitle: { fontSize: 17, fontWeight: "700", fontFamily: "Archivo-Bold" },
+  body: { padding: 16, flexGrow: 1 },
   card: { padding: 16, borderRadius: 18, borderWidth: 1, gap: 10 },
   cardTitle: { fontSize: 15, fontWeight: "800" },
   subtitle: { fontSize: 12.5, lineHeight: 18 },
@@ -802,16 +942,18 @@ const styles = StyleSheet.create({
   tabItem: { flex: 1, alignItems: "center", gap: 2 },
   tabIcon: { fontSize: 17 },
   tabLabel: { fontSize: 10.5, fontWeight: "700" },
+  centerFabWrap: {
+    marginTop: -16,
+  },
   centerFab: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#6D28D9",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: -12,
-    boxShadow: "0px 4px 12px rgba(109, 40, 217, 0.35)",
-    elevation: 4,
+    boxShadow: "0px 6px 16px rgba(37, 99, 235, 0.35)",
+    elevation: 6,
   },
-  centerFabIcon: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
 });

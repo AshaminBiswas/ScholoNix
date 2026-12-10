@@ -85,6 +85,15 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
+    if (error instanceof Error && error.message.includes("Monthly OTP password reset limit")) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: "MONTHLY_OTP_RESET_LIMIT", message: error.message },
+        },
+        { status: 429 },
+      );
+    }
     if (error instanceof Error && error.message.includes("Please wait")) {
       return NextResponse.json(
         { success: false, error: { message: error.message } },
