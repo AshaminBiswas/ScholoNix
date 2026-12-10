@@ -23,7 +23,6 @@ import {
   PortalLeaderboardSummaryCard,
   PortalLibraryBooksCard,
   PortalNotificationsAndHelpdeskPanel,
-  PortalSchoolInfoBanner,
   PortalStudyResourcesCard,
   PortalTransportCard,
 } from "./portal-core-widgets";
@@ -62,7 +61,6 @@ export function StudentPortalView({
 
   return (
     <div className="space-y-4">
-      <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
       <section className={`${CARD} overflow-hidden border-violet-200 bg-gradient-to-br from-white via-violet-50 to-indigo-50 dark:border-violet-900/70 dark:from-slate-950 dark:via-violet-950/40 dark:to-indigo-950/30`} aria-labelledby="student-portal-title">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">

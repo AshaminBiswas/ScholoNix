@@ -83,16 +83,20 @@ export function TenantPortalShell({
                 <span className="truncate text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {school.name}
                 </span>
-                <span className="hidden md:inline-flex rounded-full border border-[#E4D8FD] bg-[#F4F0FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:border-[#403275] dark:bg-[#241B4C] dark:text-[#C4B5FD]">
-                  {planName} Plan
-                </span>
-                <span className="hidden sm:inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]">
-                  School ID: {school.uniqueId || school.slug}
-                </span>
+                {activePortal !== "student" && (
+                  <>
+                    <span className="hidden md:inline-flex rounded-full border border-[#E4D8FD] bg-[#F4F0FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:border-[#403275] dark:bg-[#241B4C] dark:text-[#C4B5FD]">
+                      {planName} Plan
+                    </span>
+                    <span className="hidden sm:inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]">
+                      School ID: {school.uniqueId || school.slug}
+                    </span>
+                  </>
+                )}
               </div>
               <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                 {portalDef.name}
-                {school.uniqueId ? ` · ${school.uniqueId}` : ""}
+                {activePortal !== "student" && school.uniqueId ? ` · ${school.uniqueId}` : ""}
               </p>
             </div>
           </div>
@@ -158,29 +162,31 @@ export function TenantPortalShell({
       </header>
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-4 sm:px-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white/90 px-4 py-3 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/90">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
-              <Building2 className="h-4.5 w-4.5" />
-            </span>
-            <div>
-              <h1 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                {portalDef.name}
-              </h1>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{portalDef.description}</p>
+        {activePortal !== "student" && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F7F9FC] bg-white/90 px-4 py-3 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/90">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+                <Building2 className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h1 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  {portalDef.name}
+                </h1>
+                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{portalDef.description}</p>
+              </div>
             </div>
-          </div>
 
-          {isLeadership && (
-            <Link
-              href={`/${school.slug}` as Route}
-              className="inline-flex lg:hidden items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Admin Portal
-            </Link>
-          )}
-        </div>
+            {isLeadership && (
+              <Link
+                href={`/${school.slug}` as Route}
+                className="inline-flex lg:hidden items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Admin Portal
+              </Link>
+            )}
+          </div>
+        )}
 
         {children}
       </main>
