@@ -32,6 +32,33 @@ export function generateSecureOtp(): string {
 }
 
 /**
+ * Generates a cryptographically random temporary password that satisfies
+ * uppercase, lowercase, digit, and symbol complexity without fixed prefixes.
+ */
+export function generateTemporaryPassword(length: number = 12): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#$%*";
+  const all = upper + lower + digits + symbols;
+
+  const chars = [
+    upper[crypto.randomInt(0, upper.length)],
+    lower[crypto.randomInt(0, lower.length)],
+    digits[crypto.randomInt(0, digits.length)],
+    symbols[crypto.randomInt(0, symbols.length)],
+  ];
+  while (chars.length < Math.max(8, length)) {
+    chars.push(all[crypto.randomInt(0, all.length)]);
+  }
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+
+/**
  * Creates an HMAC-SHA256 hash of an OTP code using the system secret.
  * Plaintext OTPs should NEVER be stored in the database.
  */

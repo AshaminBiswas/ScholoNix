@@ -108,6 +108,7 @@ export function AuthWorkflow({
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1146,6 +1147,298 @@ export function AuthWorkflow({
     );
   }
 
+  // FORGOT PASSWORD STEP 1: Stitch Account Recovery Screen
+  if (step === "fp_input") {
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Contextual Header */}
+          <View style={styles.stitchContextHeader}>
+            <Pressable
+              onPress={() => {
+                setErrorMsg(null);
+                setStep("login");
+              }}
+              style={styles.stitchCircleBackBtn}
+              accessibilityLabel="Go back"
+            >
+              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+            </Pressable>
+            <Text style={styles.stitchContextTitle}>Account Recovery</Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {/* Centered Content Group */}
+          <View style={styles.stitchCenteredGroup}>
+            <View style={styles.stitchVerifyHero}>
+              <MaterialIcons
+                name="lock-reset"
+                size={48}
+                color={STITCH_COLORS.neonCyan}
+              />
+              <Text style={styles.stitchSignInTitle}>Forgot Password?</Text>
+              <Text style={styles.stitchVerifySub}>
+                No worries! Enter your registered email or mobile number.
+              </Text>
+            </View>
+
+            {/* Recovery Form Sheet */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+            >
+              <View
+                style={[
+                  styles.groupedInputCard,
+                  { backgroundColor: "#FFFFFF", borderColor: "rgba(148, 163, 184, 0.4)" },
+                ]}
+              >
+                <View style={styles.groupedInputRow}>
+                  <MaterialIcons
+                    name="mail"
+                    size={22}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.groupedLabel, { color: "#334155" }]}>
+                      Email or Mobile Number
+                    </Text>
+                    <TextInput
+                      value={identifier}
+                      onChangeText={setIdentifier}
+                      placeholder="arjun.roy@scholonix.com"
+                      placeholderTextColor="rgba(51, 65, 85, 0.65)"
+                      autoCapitalize="none"
+                      style={[styles.groupedTextInput, { color: "#0F172A" }]}
+                    />
+                  </View>
+                </View>
+              </View>
+
+              {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+              <StitchGradientButton
+                label={loading ? "Sending OTP..." : "Send OTP"}
+                onPress={() => void handleSendOtp("PASSWORD_RESET", "fp_otp")}
+                disabled={loading}
+                icon={
+                  loading ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <MaterialIcons name="send" size={20} color="#FFFFFF" />
+                  )
+                }
+              />
+            </LinearGradient>
+          </View>
+
+          <Pressable
+            onPress={() => {
+              setErrorMsg(null);
+              setStep("login");
+            }}
+            style={styles.stitchSupportFooter}
+          >
+            <MaterialIcons
+              name="support-agent"
+              size={18}
+              color={STITCH_COLORS.neonCyan}
+            />
+            <Text style={styles.stitchSupportText}>
+              Remember your password? Back to Sign In
+            </Text>
+          </Pressable>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  // FORGOT PASSWORD STEP 3: Stitch Set New Password Screen ("Reset Password")
+  if (step === "fp_reset") {
+    return (
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, direction: rtl ? "rtl" : "ltr" }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.stitchSignInScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Contextual Header */}
+          <View style={styles.stitchContextHeader}>
+            <Pressable
+              onPress={() => {
+                setErrorMsg(null);
+                setStep("fp_otp");
+              }}
+              style={styles.stitchCircleBackBtn}
+              accessibilityLabel="Go back"
+            >
+              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+            </Pressable>
+            <Text style={styles.stitchContextTitle}>Set New Password</Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {/* Centered Content Group */}
+          <View style={styles.stitchCenteredGroup}>
+            <View style={styles.stitchVerifyHero}>
+              <MaterialIcons
+                name="vpn-key"
+                size={48}
+                color={STITCH_COLORS.neonCyan}
+              />
+              <Text style={styles.stitchSignInTitle}>Reset Password</Text>
+              <Text style={styles.stitchVerifySub}>
+                Create a new password for your account.
+              </Text>
+            </View>
+
+            {/* Reset Form Sheet */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+            >
+              {/* Grouped Password Stack */}
+              <View
+                style={[
+                  styles.groupedInputCard,
+                  { backgroundColor: "#FFFFFF", borderColor: "rgba(148, 163, 184, 0.4)" },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.groupedInputRow,
+                    { borderBottomColor: "rgba(148, 163, 184, 0.4)", borderBottomWidth: 1 },
+                  ]}
+                >
+                  <MaterialIcons
+                    name="lock"
+                    size={22}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.groupedLabel, { color: "#334155" }]}>
+                      New Password
+                    </Text>
+                    <TextInput
+                      value={newPassword}
+                      onChangeText={setNewPassword}
+                      placeholder="Enter new password"
+                      placeholderTextColor="rgba(51, 65, 85, 0.65)"
+                      secureTextEntry={!showNewPassword}
+                      style={[styles.groupedTextInput, { color: "#0F172A" }]}
+                    />
+                  </View>
+                  <Pressable
+                    onPress={() => setShowNewPassword((prev) => !prev)}
+                    hitSlop={8}
+                    accessibilityLabel="Toggle new password visibility"
+                  >
+                    <MaterialIcons
+                      name={showNewPassword ? "visibility" : "visibility-off"}
+                      size={22}
+                      color="#334155"
+                    />
+                  </Pressable>
+                </View>
+
+                <View style={styles.groupedInputRow}>
+                  <MaterialIcons
+                    name="verified-user"
+                    size={22}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.groupedLabel, { color: "#334155" }]}>
+                      Confirm Password
+                    </Text>
+                    <TextInput
+                      value={confirmPassword}
+                      onChangeText={setConfirmPassword}
+                      placeholder="Re-enter new password"
+                      placeholderTextColor="rgba(51, 65, 85, 0.65)"
+                      secureTextEntry={!showConfirmPassword}
+                      style={[styles.groupedTextInput, { color: "#0F172A" }]}
+                    />
+                  </View>
+                  <Pressable
+                    onPress={() => setShowConfirmPassword((prev) => !prev)}
+                    hitSlop={8}
+                    accessibilityLabel="Toggle confirm password visibility"
+                  >
+                    <MaterialIcons
+                      name={showConfirmPassword ? "visibility" : "visibility-off"}
+                      size={22}
+                      color="#334155"
+                    />
+                  </Pressable>
+                </View>
+              </View>
+
+              {/* Password Requirements */}
+              <View style={{ gap: 6, paddingHorizontal: 4 }}>
+                {(
+                  [
+                    { met: hasMinLen, label: "At least 8 characters" },
+                    { met: hasUpper, label: "One uppercase letter (A–Z)" },
+                    { met: hasNumber, label: "One number (0–9)" },
+                  ] as const
+                ).map((req) => (
+                  <View key={req.label} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <MaterialIcons
+                      name={req.met ? "check" : "radio-button-unchecked"}
+                      size={18}
+                      color={req.met ? STITCH_COLORS.emeraldAccent : "#64748B"}
+                    />
+                    <Text style={{ fontSize: 12, color: "#0F172A", fontWeight: "500" }}>
+                      {req.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+
+              {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+              <StitchGradientButton
+                label={loading ? "Updating..." : "Update Password"}
+                onPress={() => void handleResetPassword()}
+                disabled={loading}
+                icon={
+                  loading ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <MaterialIcons name="arrow-forward" size={20} color="#FFFFFF" />
+                  )
+                }
+              />
+            </LinearGradient>
+          </View>
+
+          <View style={styles.stitchSupportFooter}>
+            <MaterialIcons name="shield" size={18} color={STITCH_COLORS.neonCyan} />
+            <Text style={styles.stitchSupportText}>Encrypted end-to-end</Text>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
+  }
+
+  // FORGOT PASSWORD STEP 4: Stitch Reset Complete Screen ("Password Updated!")
   return (
     <LinearGradient
       colors={STITCH_GRADIENTS.hero}
@@ -1157,152 +1450,71 @@ export function AuthWorkflow({
         contentContainerStyle={styles.stitchSignInScroll}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.stitchSignInHeader}>
-          <Image
-            source={require("../../assets/images/scholonix-logo.png")}
-            style={{ width: 56, height: 56 }}
-            resizeMode="contain"
-            accessibilityLabel="ScholoNix emblem"
-          />
-          <Text style={styles.stitchPortalKicker}>ScholoNix Portal</Text>
+        {/* Top Label */}
+        <View style={styles.stitchTopLabelRow}>
+          <Text style={styles.stitchContextTitle}>Reset Complete</Text>
         </View>
-        <LinearGradient
-          colors={STITCH_GRADIENTS.pastelCard}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
-        >
-        {/* FORGOT PASSWORD STEP 1 */}
-        {step === "fp_input" && (
-          <>
-            <Pressable onPress={() => setStep("login")} style={styles.backBtn}>
-              <Text style={[styles.backText, { color: textMuted }]}>← Back to Login</Text>
-            </Pressable>
-            <View style={[styles.iconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 24 }}>🔒</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Forgot Password?</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              No worries! Enter your registered email or mobile number.
-            </Text>
-            <TextInput
-              value={identifier}
-              onChangeText={setIdentifier}
-              placeholder="Email or Mobile Number"
-              placeholderTextColor={textMuted}
-              autoCapitalize="none"
-              style={[styles.input, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
+
+        {/* Centered Content Group */}
+        <View style={styles.stitchCenteredGroup}>
+          <View style={styles.stitchVerifyHero}>
+            <MaterialIcons
+              name="check-circle"
+              size={56}
+              color={STITCH_COLORS.neonCyan}
             />
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
-            <Pressable
-              onPress={() => void handleSendOtp("PASSWORD_RESET", "fp_otp")}
-              disabled={loading}
-              style={styles.primaryBtn}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryBtnText}>Send OTP</Text>
-              )}
-            </Pressable>
-          </>
-        )}
-
-        {/* FORGOT PASSWORD STEP 3: Reset Password */}
-        {step === "fp_reset" && (
-          <>
-            <Pressable onPress={() => setStep("fp_otp")} style={styles.backBtn}>
-              <Text style={[styles.backText, { color: textMuted }]}>← Back</Text>
-            </Pressable>
-            <View style={[styles.iconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 24 }}>🔑</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Reset Password</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
-              Create a new password for your account.
-            </Text>
-
-            <View style={[styles.passwordWrap, { borderColor: border, backgroundColor: subCard }]}>
-              <TextInput
-                value={newPassword}
-                onChangeText={setNewPassword}
-                placeholder="New Password"
-                placeholderTextColor={textMuted}
-                secureTextEntry={!showNewPassword}
-                style={[styles.passwordInput, { color: textPrimary }]}
-              />
-              <Pressable onPress={() => setShowNewPassword((prev) => !prev)}>
-                <Text style={{ fontSize: 12, fontWeight: "700", color: textMuted }}>
-                  {showNewPassword ? "Hide" : "Show"}
-                </Text>
-              </Pressable>
-            </View>
-
-            <TextInput
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Confirm Password"
-              placeholderTextColor={textMuted}
-              secureTextEntry={!showNewPassword}
-              style={[styles.input, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
-            />
-
-            <View style={{ gap: 4 }}>
-              <Text style={{ fontSize: 11.5, color: hasMinLen ? "#10B981" : textMuted, fontWeight: "600" }}>
-                {hasMinLen ? "✓" : "•"} At least 8 characters
-              </Text>
-              <Text style={{ fontSize: 11.5, color: hasUpper ? "#10B981" : textMuted, fontWeight: "600" }}>
-                {hasUpper ? "✓" : "•"} One uppercase letter (A-Z)
-              </Text>
-              <Text style={{ fontSize: 11.5, color: hasNumber ? "#10B981" : textMuted, fontWeight: "600" }}>
-                {hasNumber ? "✓" : "•"} One number (0-9)
-              </Text>
-            </View>
-
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
-
-            <Pressable
-              onPress={() => void handleResetPassword()}
-              disabled={loading}
-              style={styles.primaryBtn}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryBtnText}>Update Password</Text>
-              )}
-            </Pressable>
-          </>
-        )}
-
-        {/* FORGOT PASSWORD STEP 4: Reset Success */}
-        {step === "fp_success" && (
-          <>
-            <View style={styles.successCircle}>
-              <Text style={{ fontSize: 30, color: "#FFFFFF" }}>✓</Text>
-            </View>
-            <Text style={[styles.stepTitle, { color: textPrimary }]}>Password Updated!</Text>
-            <Text style={[styles.subtitle, { color: textMuted }]}>
+            <Text style={styles.stitchSignInTitle}>Password Updated!</Text>
+            <Text style={styles.stitchVerifySub}>
               Your password has been reset successfully.
             </Text>
-            <Pressable
-              onPress={() => {
-                setPassword("");
-                setErrorMsg(null);
-                setStep("login");
+          </View>
+
+          {/* Action Sheet */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              styles.stitchSignInSheet,
+              { borderColor: "rgba(34, 211, 238, 0.4)", alignItems: "center" },
+            ]}
+          >
+            <Text
+              style={{
+                fontSize: 14,
+                lineHeight: 20,
+                color: "#334155",
+                textAlign: "center",
               }}
-              style={styles.primaryBtn}
             >
-              <Text style={styles.primaryBtnText}>Login Now</Text>
-            </Pressable>
-          </>
-        )}
-        </LinearGradient>
+              You can now sign in with your new credentials.
+            </Text>
+
+            <View style={{ width: "100%" }}>
+              <StitchGradientButton
+                label="Login Now"
+                onPress={() => {
+                  setPassword("");
+                  setNewPassword("");
+                  setConfirmPassword("");
+                  setErrorMsg(null);
+                  setStep("login");
+                }}
+                icon={
+                  <MaterialIcons name="login" size={20} color="#FFFFFF" />
+                }
+              />
+            </View>
+          </LinearGradient>
+        </View>
+
         <View style={styles.stitchSupportFooter}>
-          <MaterialIcons name="support-agent" size={16} color={STITCH_COLORS.neonCyan} />
-          <Text style={styles.stitchSupportText}>
-            Need help? Contact your school admin
-          </Text>
+          <MaterialIcons
+            name="verified-user"
+            size={18}
+            color={STITCH_COLORS.neonCyan}
+          />
+          <Text style={styles.stitchSupportText}>ScholoNix Portal Security</Text>
         </View>
       </ScrollView>
     </LinearGradient>

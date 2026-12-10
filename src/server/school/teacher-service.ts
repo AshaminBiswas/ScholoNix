@@ -1,6 +1,6 @@
 import "server-only";
-import { randomBytes } from "crypto";
 import { authorize } from "@/server/authorization/permissions";
+import { generateTemporaryPassword } from "@/server/security/crypto";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import {
@@ -159,7 +159,7 @@ export const teacherService = {
     let finalTeacher = teacher;
     if ((teacher.phone || teacher.email) && teacher.portalStatus !== "ACTIVE") {
       try {
-        const autoPassword = `Snx@${randomBytes(4).toString("hex")}`;
+        const autoPassword = generateTemporaryPassword();
         finalTeacher = await teacherRepository.updatePortalAccess(
           actor.schoolId,
           teacher.id,

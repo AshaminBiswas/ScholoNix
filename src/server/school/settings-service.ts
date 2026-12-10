@@ -1,5 +1,4 @@
 import "server-only";
-import { randomBytes } from "crypto";
 import {
   ALL_SCHOOL_PERMISSIONS,
   authorize,
@@ -18,7 +17,7 @@ import {
 } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import { NotFoundError, ValidationError } from "@/lib/errors";
-import { hashPassword } from "@/server/security/crypto";
+import { generateTemporaryPassword, hashPassword } from "@/server/security/crypto";
 import { DEFAULT_WORKING_DAYS_CONFIG } from "@/modules/academics/calendar-utils";
 import type {
   SchoolSettingsWorkspaceSnapshot,
@@ -429,7 +428,7 @@ export const settingsService = {
       }
 
       const temporaryPassword =
-        input.newPassword?.trim() || `Snx@${randomBytes(4).toString("hex")}`;
+        input.newPassword?.trim() || generateTemporaryPassword();
       const passwordHash = await hashPassword(temporaryPassword);
       await authRepository.updateUserPassword(targetUser.id, passwordHash);
       await authRepository.revokeAllUserSessions(targetUser.id);
