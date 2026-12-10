@@ -301,7 +301,14 @@ export function StudentAcademicsScreen({
       ) : null}
 
       <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        <Text style={[styles.sectionTitle, { color: textPrimary }]}>Academic Overview</Text>
+        <View style={styles.rowBetween}>
+          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Academic Overview</Text>
+          {onNavigate ? (
+            <Pressable onPress={() => onNavigate("subjects")}>
+              <Text style={styles.linkText}>Subjects &amp; Progress ›</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <View style={styles.glanceRow}>
           <View style={[styles.glanceCard, { backgroundColor: subCard, borderColor: border }]}>
             <View style={styles.ringBadge}>

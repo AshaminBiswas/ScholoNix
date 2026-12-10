@@ -411,7 +411,7 @@ export const billingLifecycleRepository = {
   },
 
   async findWebhookEvent(
-    provider: "RAZORPAY" | "STRIPE",
+    provider: "RAZORPAY" | "STRIPE" | "UPIPAY",
     providerEventId: string,
   ): Promise<BillingWebhookEventRecord | null> {
     if (await canUseBillingTables()) {

@@ -12,6 +12,7 @@ export type ParentMobileScreen =
   | "children"
   | "child360"
   | "academics"
+  | "subjects"
   | "homework"
   | "resources"
   | "exams"

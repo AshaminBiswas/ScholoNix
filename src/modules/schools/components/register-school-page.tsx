@@ -50,9 +50,11 @@ import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { CountryCodeSelect, COUNTRIES } from "@/components/ui/country-code-select";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import type {
-  RegistrationDocumentType,
-  SchoolRegistrationDocumentInput,
+import {
+  SCHOOL_CLASS_LEVELS,
+  type RegistrationDocumentType,
+  type SchoolClassLevel,
+  type SchoolRegistrationDocumentInput,
 } from "@/modules/schools/schemas/registration";
 import type {
   PlatformCampaignRecord,
@@ -446,6 +448,8 @@ export function RegisterSchoolPage() {
     name: "",
     category: "Co-Educational School",
     affiliationBoard: "CBSE",
+    starterClass: "Nursery" as SchoolClassLevel,
+    highestClass: "Class XII" as SchoolClassLevel,
     govtRegistrationNo: "",
     udiseCode: "",
     contactPhone: "",
@@ -1640,6 +1644,65 @@ export function RegisterSchoolPage() {
                             }))}
                           />
                         </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        {/* Starter Class */}
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                            Starter Class (Lowest Class){" "}
+                            <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
+                          </Label>
+                          <Select
+                            value={institution.starterClass}
+                            onChange={(e) => {
+                              const nextStarter = e.target.value as SchoolClassLevel;
+                              const starterIdx = SCHOOL_CLASS_LEVELS.indexOf(nextStarter);
+                              const highestIdx = SCHOOL_CLASS_LEVELS.indexOf(institution.highestClass);
+                              setInstitution({
+                                ...institution,
+                                starterClass: nextStarter,
+                                highestClass:
+                                  highestIdx < starterIdx ? nextStarter : institution.highestClass,
+                              });
+                            }}
+                            options={SCHOOL_CLASS_LEVELS.map((cls) => ({
+                              label: cls,
+                              value: cls,
+                            }))}
+                          />
+                        </div>
+
+                        {/* Highest Class */}
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                            Highest Class of Education{" "}
+                            <span className="text-red-500 dark:text-rose-400 font-bold">*</span>
+                          </Label>
+                          <Select
+                            value={institution.highestClass}
+                            onChange={(e) =>
+                              setInstitution({
+                                ...institution,
+                                highestClass: e.target.value as SchoolClassLevel,
+                              })
+                            }
+                            options={SCHOOL_CLASS_LEVELS.filter(
+                              (_, idx) =>
+                                idx >= SCHOOL_CLASS_LEVELS.indexOf(institution.starterClass),
+                            ).map((cls) => ({
+                              label: cls,
+                              value: cls,
+                            }))}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#CBD5E1]">
+                        Present Class Range:{" "}
+                        <strong className="text-[#7A38E5] dark:text-[#38BDF8]">
+                          {institution.starterClass} to {institution.highestClass}
+                        </strong>
                       </div>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -3330,6 +3393,12 @@ export function RegisterSchoolPage() {
                               <span>Board / Affiliation</span>
                               <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
                                 {institution.affiliationBoard}
+                              </strong>
+                            </div>
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">
+                              <span>Present Class Range</span>
+                              <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-bold">
+                                {institution.starterClass} to {institution.highestClass}
                               </strong>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-2">

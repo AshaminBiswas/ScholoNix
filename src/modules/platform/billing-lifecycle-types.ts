@@ -43,7 +43,7 @@ export interface TenantUsageCounterRecord {
 
 export interface BillingWebhookEventRecord {
   id: string;
-  provider: "RAZORPAY" | "STRIPE";
+  provider: "RAZORPAY" | "STRIPE" | "UPIPAY";
   providerEventId: string;
   eventType: string;
   schoolId: string | null;

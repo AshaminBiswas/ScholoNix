@@ -4,6 +4,27 @@ const phoneRegex = /^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/;
 const pinCodeRegex = /^[1-9][0-9]{5}$/;
 const udiseCodeRegex = /^\d{11}$/;
 
+export const SCHOOL_CLASS_LEVELS = [
+  "Play Group",
+  "Nursery",
+  "LKG",
+  "UKG",
+  "Class I",
+  "Class II",
+  "Class III",
+  "Class IV",
+  "Class V",
+  "Class VI",
+  "Class VII",
+  "Class VIII",
+  "Class IX",
+  "Class X",
+  "Class XI",
+  "Class XII",
+] as const;
+
+export type SchoolClassLevel = (typeof SCHOOL_CLASS_LEVELS)[number];
+
 export const REGISTRATION_DOCUMENT_TYPES = [
   "GOVT_REGISTRATION_CERTIFICATE",
   "UDISE_CERTIFICATE",
@@ -48,6 +69,8 @@ export const institutionDetailsSchema = z.object({
     .min(1, "Please select a school type or category")
     .default("Co-Educational School"),
   affiliationBoard: z.string().optional().default("CBSE"),
+  starterClass: z.enum(SCHOOL_CLASS_LEVELS).optional(),
+  highestClass: z.enum(SCHOOL_CLASS_LEVELS).optional(),
   govtRegistrationNo: z
     .string()
     .trim()
@@ -81,7 +104,15 @@ export const institutionDetailsSchema = z.object({
   country: z.string().default("India"),
   logoUrl: z.string().optional().nullable(),
   registrationDocuments: z.array(schoolRegistrationDocumentSchema).max(6).optional(),
-});
+}).refine(
+  (val) =>
+    SCHOOL_CLASS_LEVELS.indexOf(val.highestClass ?? "Class XII") >=
+    SCHOOL_CLASS_LEVELS.indexOf(val.starterClass ?? "Nursery"),
+  {
+    message: "Highest class must be the same or higher than Starter class",
+    path: ["highestClass"],
+  },
+);
 
 export const administratorDetailsSchema = z
   .object({

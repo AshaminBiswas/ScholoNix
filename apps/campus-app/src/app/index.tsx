@@ -45,6 +45,7 @@ import {
   type AppThemeMode,
 } from "../components/settings-workflow";
 import { Child360WorkflowView } from "../components/child-360-workflow";
+import { SubjectsWorkflowView } from "../components/subjects-workflow";
 import {
   TeacherDashboardView,
   type TeacherMobileScreen,
@@ -303,7 +304,9 @@ export default function CampusAppEntry() {
                               ? "Helpdesk & Support"
                               : activeScreen === "child360"
                                 ? "Child 360° Profile"
-                                : "My Profile"}
+                                : activeScreen === "subjects"
+                                  ? "Subjects & Progress"
+                                  : "My Profile"}
             </Text>
           </View>
         ) : (
@@ -497,6 +500,15 @@ export default function CampusAppEntry() {
             {activeScreen === "academics" && (
               <StudentAcademicsScreen
                 isDark={isDark}
+                data={parentData}
+                onNavigate={setActiveScreen}
+              />
+            )}
+
+            {activeScreen === "subjects" && (
+              <SubjectsWorkflowView
+                isDark={isDark}
+                session={session}
                 data={parentData}
                 onNavigate={setActiveScreen}
               />

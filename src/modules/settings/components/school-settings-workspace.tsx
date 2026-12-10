@@ -9,6 +9,7 @@ import {
   KeyRound,
   Lock,
   Pencil,
+  QrCode,
   Search,
   Settings,
   ShieldAlert,
@@ -16,6 +17,7 @@ import {
   Upload,
   UserCog,
 } from "lucide-react";
+import { UpiPayBillingPanel } from "@/modules/settings/components/upipay-billing-panel";
 import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { TIMETABLE_DAYS, type AcademicWeekdayKey } from "@/modules/academics/calendar-utils";
 import type { RoundingMode } from "@/modules/exams/types";
@@ -33,7 +35,7 @@ const SUBTLE =
 const INPUT =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
 
-type SettingsTab = "profile" | "academic" | "grading" | "roles" | "security";
+type SettingsTab = "profile" | "academic" | "grading" | "roles" | "billing" | "security";
 
 export function SchoolSettingsWorkspace({
   initialSnapshot,
@@ -48,7 +50,7 @@ export function SchoolSettingsWorkspace({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const raw = new URLSearchParams(window.location.search).get("tab");
-    if (raw === "profile" || raw === "academic" || raw === "grading" || raw === "security") {
+    if (raw === "profile" || raw === "academic" || raw === "grading" || raw === "security" || raw === "billing") {
       setActiveTab(raw);
     } else if (raw === "roles" && snapshot.canManageUsersAndRbac) {
       setActiveTab("roles");
@@ -271,6 +273,7 @@ export function SchoolSettingsWorkspace({
             icon: UserCog,
             show: snapshot.canManageUsersAndRbac,
           },
+          { id: "billing" as const, label: "Billing & UPIPay", icon: QrCode, show: true },
           { id: "security" as const, label: "Security & Audit", icon: ShieldCheck, show: true },
         ]
           .filter((t) => t.show)
@@ -1368,6 +1371,8 @@ export function SchoolSettingsWorkspace({
       )}
 
       {/* TAB 5: Security & Audit */}
+      {activeTab === "billing" && <UpiPayBillingPanel />}
+
       {activeTab === "security" && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
