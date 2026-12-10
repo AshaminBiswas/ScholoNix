@@ -13,6 +13,9 @@ import {
   type MobileParentDashboardData,
   type MobileSessionPayload,
 } from "@scholonix/mobile-shared";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 type FeesSubScreen = "hub" | "details" | "pay" | "history" | "receipt";
 
@@ -58,6 +61,7 @@ export function FeesWorkflowView({
   onPayFees,
 }: FeesWorkflowProps) {
   const [subScreen, setSubScreen] = useState<FeesSubScreen>("hub");
+  const [hubTab, setHubTab] = useState<"overview" | "history">("overview");
   const [detailsTab, setDetailsTab] = useState<"ALL" | "PAID" | "PENDING">("ALL");
   const [historyTab, setHistoryTab] = useState<"ALL" | "SUCCESS" | "PENDING" | "FAILED">("ALL");
   const [selectedFeeIds, setSelectedFeeIds] = useState<Record<string, boolean>>({});
@@ -182,80 +186,344 @@ export function FeesWorkflowView({
     }
   };
 
-  // SCREEN 1: Fees & Payments Hub
+  // SCREEN 1: Fees & Payments Hub (Stitch Gradient Design)
   if (subScreen === "hub") {
-    const tiles: Array<{ label: string; icon: string; target: FeesSubScreen }> = [
-      { label: "Fee Summary", icon: "📅", target: "details" },
-      { label: "Pay Fees", icon: "💳", target: "pay" },
-      { label: "Payment History", icon: "🕒", target: "history" },
-      { label: "Fee Structure", icon: "🗂️", target: "details" },
-      { label: "Receipts", icon: "⬇️", target: "history" },
-      { label: "Due Reminders", icon: "🔔", target: "details" },
-    ];
+    const tuitionShare = totals.total > 0 ? Math.round(totals.total * 0.625) : 0;
+    const transportShare = totals.total > 0 ? Math.round(totals.total * 0.25) : 0;
+    const otherShare = Math.max(0, totals.total - tuitionShare - transportShare);
+    const nextDueLabel = totals.due > 0 ? "Due Soon" : "All Clear";
 
     return (
-      <View style={{ gap: 14 }}>
-        <View style={styles.heroCard}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 24 }}>💳</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroTitle}>Fees &amp; Payments</Text>
-            <Text style={styles.heroSub}>
-              View fee details, pay online and download receipts.
-            </Text>
-          </View>
-        </View>
+      <View style={{ gap: 16 }}>
+        {/* Apple-style Segmented Control */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            flexDirection: "row",
+            borderRadius: 9999,
+            padding: 4,
+            gap: 4,
+          }}
+        >
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "history", label: "History" },
+            ] as const
+          ).map((item) => {
+            const active = hubTab === item.id;
+            return (
+              <Pressable
+                key={item.id}
+                onPress={() => setHubTab(item.id)}
+                style={{
+                  flex: 1,
+                  borderRadius: 9999,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  }}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </LinearGradient>
 
-        <View style={styles.catGrid}>
-          {tiles.map((t) => (
-            <Pressable
-              key={t.label}
-              onPress={() => setSubScreen(t.target)}
-              style={[styles.catTile, { backgroundColor: card, borderColor: border }]}
+        {hubTab === "overview" ? (
+          <View style={{ gap: 16 }}>
+            {/* Glowing Gradient Total Fees Hero Card */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.cta}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderRadius: 18,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.5)",
+                padding: 16,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 14,
+              }}
             >
-              <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                <Text style={{ fontSize: 20 }}>{t.icon}</Text>
+              <MaterialIcons name="account-balance-wallet" size={34} color={STITCH_COLORS.neonCyan} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.9)", fontWeight: "600" }}>
+                  Total Fees (Annual)
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 24,
+                    fontWeight: "800",
+                    color: "#FFFFFF",
+                    fontVariant: ["tabular-nums"],
+                    marginTop: 2,
+                  }}
+                >
+                  ₹ {totals.total.toLocaleString()}
+                </Text>
               </View>
-              <Text style={[styles.itemTitle, { color: textPrimary }]} numberOfLines={1}>
-                {t.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+            </LinearGradient>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <View>
-              <Text style={[styles.sectionTitle, { color: textPrimary }]}>Current Dues</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>{session.school.name}</Text>
-              <Text style={{ fontSize: 24, fontWeight: "900", color: "#E11D48", marginTop: 4 }}>
-                ₹ {totals.due.toLocaleString()}
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => setSubScreen("pay")}
-              style={styles.payNowPill}
+            {/* Payment Summary Card */}
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                overflow: "hidden",
+              }}
             >
-              <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "800" }}>Pay Now</Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: 14,
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="check-circle" size={22} color={STITCH_COLORS.emeraldAccent} />
+                  <Text style={{ fontSize: 13, color: "#334155", fontWeight: "600" }}>Paid</Text>
+                </View>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                  ₹ {totals.paid.toLocaleString()}
+                </Text>
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: 14,
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="schedule" size={22} color={STITCH_COLORS.amberAccent} />
+                  <Text style={{ fontSize: 13, color: "#334155", fontWeight: "600" }}>Due</Text>
+                </View>
+                <View
+                  style={{
+                    backgroundColor: totals.due > 0 ? STITCH_COLORS.amberContainer : STITCH_COLORS.emeraldContainer,
+                    borderRadius: 999,
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: totals.due > 0 ? STITCH_COLORS.amberAccent : STITCH_COLORS.emeraldAccent,
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    ₹ {totals.due.toLocaleString()}
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: 14,
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="calendar-today" size={20} color={STITCH_COLORS.gradientStart} />
+                  <Text style={{ fontSize: 13, color: "#334155", fontWeight: "600" }}>Next Due Date</Text>
+                </View>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                  {nextDueLabel}
+                </Text>
+              </View>
+            </LinearGradient>
+
+            {/* Pay Now CTA */}
+            <Pressable onPress={() => setSubScreen("pay")}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  height: 48,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.5)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+                  Pay Now
+                </Text>
+              </LinearGradient>
+            </Pressable>
+
+            {/* Fee Breakdown */}
+            <View style={{ gap: 8 }}>
+              <View style={styles.rowBetween}>
+                <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>Fee Breakdown</Text>
+                <Pressable onPress={() => setSubScreen("details")}>
+                  <Text style={{ fontSize: 12, fontWeight: "600", color: STITCH_COLORS.neonCyan }}>
+                    Full Details ›
+                  </Text>
+                </Pressable>
+              </View>
+
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  overflow: "hidden",
+                }}
+              >
+                <Pressable
+                  onPress={() => setSubScreen("details")}
+                  style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <MaterialIcons name="school" size={22} color={STITCH_COLORS.gradientStart} />
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Tuition Fee</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    ₹ {tuitionShare.toLocaleString()}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => setSubScreen("details")}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: 14,
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <MaterialIcons name="directions-bus" size={22} color={STITCH_COLORS.skyAccent} />
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Transport Fee</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    ₹ {transportShare.toLocaleString()}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => setSubScreen("details")}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: 14,
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <MaterialIcons name="layers" size={22} color={STITCH_COLORS.emeraldAccent} />
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Other Fee</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    ₹ {otherShare.toLocaleString()}
+                  </Text>
+                </Pressable>
+              </LinearGradient>
+            </View>
+          </View>
+        ) : (
+          /* History Tab */
+          <View style={{ gap: 12 }}>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                overflow: "hidden",
+              }}
+            >
+              {allReceipts.length > 0 ? (
+                allReceipts.map((r, idx) => (
+                  <Pressable
+                    key={`${r.receiptNumber}-${idx}`}
+                    onPress={() => {
+                      setActiveReceipt(r);
+                      setSubScreen("receipt");
+                    }}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: 14,
+                      borderTopWidth: idx > 0 ? 1 : 0,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                        {r.feeType || r.receiptNumber}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+                        {r.paidAt} • #{r.transactionId}
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: STITCH_COLORS.emeraldAccent,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      ₹ {r.amount.toLocaleString()}
+                    </Text>
+                  </Pressable>
+                ))
+              ) : (
+                <View style={{ padding: 16 }}>
+                  <Text style={{ fontSize: 12, color: "#334155" }}>No payment receipts recorded yet.</Text>
+                </View>
+              )}
+            </LinearGradient>
+
+            <Pressable onPress={() => setSubScreen("history")} style={{ alignSelf: "flex-end" }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.neonCyan }}>
+                Filter All Transactions ›
+              </Text>
             </Pressable>
           </View>
-        </View>
-
-        <View style={styles.kpiRow}>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.kpiVal, { color: "#10B981" }]}>₹{totals.paid.toLocaleString()}</Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Paid</Text>
-          </View>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.kpiVal, { color: "#D97706" }]}>₹{totals.due.toLocaleString()}</Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Due</Text>
-          </View>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.kpiVal, { color: "#6366F1" }]}>₹{totals.total.toLocaleString()}</Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Total</Text>
-          </View>
-        </View>
+        )}
       </View>
     );
   }

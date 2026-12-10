@@ -9,6 +9,9 @@ import {
 } from "react-native";
 import { MobileListSkeleton } from "./mobile-skeleton";
 import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobile-shared";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 type AttSubScreen =
   | "hub"
@@ -56,7 +59,7 @@ const MONTH_NAMES = [
   "December",
 ];
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 export function AttendanceTimetableWorkflowView({
   isDark,
@@ -740,14 +743,47 @@ export function AttendanceTimetableWorkflowView({
     );
   }
 
-  // SCREEN 4 & 5: Timetable & Class Timetable
+  // SCREEN 4 & 5: Timetable & Class Timetable (Stitch Gradient Design)
+  const subjectIconMeta = (subject: string, idx: number): {
+    icon: keyof typeof MaterialIcons.glyphMap;
+    color: string;
+  } => {
+    const s = subject.toLowerCase();
+    if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+    if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+    if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+    if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+      return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+    if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+      return { icon: "translate", color: STITCH_COLORS.roseAccent };
+    if (s.includes("comp") || s.includes("it"))
+      return { icon: "computer", color: STITCH_COLORS.gradientStart };
+    const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+      { icon: "functions", color: STITCH_COLORS.gradientStart },
+      { icon: "science", color: STITCH_COLORS.amberAccent },
+      { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+      { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      { icon: "translate", color: STITCH_COLORS.roseAccent },
+      { icon: "computer", color: STITCH_COLORS.gradientStart },
+    ];
+    return palette[idx % palette.length];
+  };
+
   return (
     <View style={{ gap: 12 }}>
-      <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-        <Text style={[styles.backText, { color: textPrimary }]}>← Class Timetable</Text>
-      </Pressable>
+      {initialMode !== "timetable" && (
+        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
+          <Text style={[styles.backText, { color: "#FFFFFF" }]}>← Class Timetable</Text>
+        </Pressable>
+      )}
 
-      <View style={styles.segmentRow}>
+      {/* Mode Switcher */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+      >
         {(
           [
             { id: "today", label: "Today" },
@@ -760,78 +796,180 @@ export function AttendanceTimetableWorkflowView({
             <Pressable
               key={t.id}
               onPress={() => setTtTab(t.id)}
-              style={[
-                styles.segmentBtn,
-                {
-                  backgroundColor: active ? "#6366F1" : subCard,
-                  borderColor: active ? "#6366F1" : border,
-                },
-              ]}
+              style={{
+                flex: 1,
+                borderRadius: 9999,
+                paddingVertical: 7,
+                paddingHorizontal: 8,
+                alignItems: "center",
+                backgroundColor: active ? "#FFFFFF" : "transparent",
+              }}
             >
-              <Text style={{ fontSize: 11.5, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}>
+              <Text
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: "700",
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
+                }}
+              >
                 {t.label}
               </Text>
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
+      {/* Day Selector Pill Bar */}
       {ttTab !== "full" ? (
-        <View style={styles.segmentRow}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+        >
           {WEEKDAYS.map((day) => {
             const active = selectedWeekday === day;
             return (
               <Pressable
                 key={day}
                 onPress={() => setSelectedWeekday(day)}
-                style={[
-                  styles.segmentBtn,
-                  {
-                    backgroundColor: active ? "#6366F1" : subCard,
-                    borderColor: active ? "#6366F1" : border,
-                  },
-                ]}
+                style={{
+                  flex: 1,
+                  borderRadius: 9999,
+                  paddingVertical: 6,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  }}
+                >
                   {day}
                 </Text>
               </Pressable>
             );
           })}
-        </View>
+        </LinearGradient>
       ) : null}
 
+      {/* Daily Timetable Schedule */}
       {timetableSlots.length > 0 ? (
-        timetableSlots.map((slot, idx) => (
-          <View
-            key={`${slot.day}-${slot.periodNumber}-${idx}`}
-            style={[styles.subjectCard, { backgroundColor: card, borderColor: border }]}
-          >
-            <View style={{ width: 82 }}>
-              <Text style={[styles.itemSub, { color: textMuted, fontWeight: "700" }]}>
-                {slot.startTime || `Period ${slot.periodNumber}`}
-              </Text>
-              {slot.endTime ? (
-                <Text style={[styles.itemSub, { color: textMuted }]}>{slot.endTime}</Text>
-              ) : null}
-            </View>
-            <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 18 }}>📘</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{slot.subjectName}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>
-                {slot.teacherName || "Class Teacher"} · {slot.day}
-              </Text>
-            </View>
-          </View>
-        ))
+        <View style={{ gap: 8 }}>
+          {timetableSlots.map((slot, idx) => {
+            const lower = (slot.subjectName || "").toLowerCase();
+            const isBreak = lower.includes("break") || lower.includes("recess") || lower.includes("lunch");
+
+            if (isBreak) {
+              return (
+                <LinearGradient
+                  key={`${slot.day}-${slot.periodNumber}-${idx}`}
+                  colors={STITCH_GRADIENTS.cta}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: "rgba(34, 211, 238, 0.5)",
+                    paddingHorizontal: 16,
+                    paddingVertical: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "600",
+                      color: "rgba(255, 255, 255, 0.95)",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {slot.startTime && slot.endTime
+                      ? `${slot.startTime} – ${slot.endTime}`
+                      : slot.startTime || `Period ${slot.periodNumber}`}
+                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <MaterialIcons name="local-cafe" size={18} color={STITCH_COLORS.neonCyan} />
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>
+                      {slot.subjectName || "Break"}
+                    </Text>
+                  </View>
+                </LinearGradient>
+              );
+            }
+
+            const meta = subjectIconMeta(slot.subjectName || "", idx);
+            return (
+              <LinearGradient
+                key={`${slot.day}-${slot.periodNumber}-${idx}`}
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  padding: 12,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                }}
+              >
+                <View style={{ width: 78 }}>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: "#0F172A",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {slot.startTime || `Period ${slot.periodNumber}`}
+                  </Text>
+                  {slot.endTime ? (
+                    <Text style={{ fontSize: 11, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                      {slot.endTime}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                    {slot.subjectName}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                    {slot.teacherName || "Class Teacher"}
+                    {ttTab === "full" ? ` · ${slot.day}` : ""}
+                  </Text>
+                </View>
+              </LinearGradient>
+            );
+          })}
+        </View>
       ) : (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.itemSub, { color: textMuted }]}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 16,
+          }}
+        >
+          <Text style={{ fontSize: 12, color: "#334155" }}>
             No classes scheduled for {selectedWeekday}.
           </Text>
-        </View>
+        </LinearGradient>
       )}
     </View>
   );

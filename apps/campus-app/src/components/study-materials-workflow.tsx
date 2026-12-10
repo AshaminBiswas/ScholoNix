@@ -9,7 +9,10 @@ import {
   View,
 } from "react-native";
 import type { MobileStudyResourceItem } from "@scholonix/mobile-shared";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import { MobileListSkeleton } from "./mobile-skeleton";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 type StudySubScreen = "hub" | "subjects" | "subject_items" | "reader" | "video";
 type TypeFilter = "ALL" | "NOTES" | "WORKSHEET" | "VIDEO" | "PDF" | "PRESENTATION";
@@ -151,18 +154,21 @@ export function StudyMaterialsWorkflowView({
     ];
 
     return (
-      <View style={{ gap: 14 }}>
-        <View style={styles.heroCard}>
-          <View style={{ flex: 1 }}>
+      <View style={{ gap: 16 }}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.stitchBannerCard}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.heroTitle}>Study Materials</Text>
             <Text style={styles.heroSub}>
               Access notes, e-books, worksheets and video lessons for all your subjects.
             </Text>
           </View>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 28 }}>📚</Text>
-          </View>
-        </View>
+          <MaterialIcons name="school" size={36} color={STITCH_COLORS.neonCyan} />
+        </LinearGradient>
 
         <View style={styles.catGrid}>
           {categories.map((cat) => (
@@ -173,57 +179,96 @@ export function StudyMaterialsWorkflowView({
                 setTypeFilter(cat.filter);
                 setSubScreen("subject_items");
               }}
-              style={[styles.catTile, { backgroundColor: card, borderColor: border }]}
+              style={{ width: "48%", flexGrow: 1 }}
             >
-              <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.stitchCatTile}
+              >
                 <Text style={{ fontSize: 20 }}>{cat.icon}</Text>
-              </View>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{cat.label}</Text>
+                <Text style={[styles.itemTitle, { color: "#0F172A" }]}>{cat.label}</Text>
+              </LinearGradient>
             </Pressable>
           ))}
         </View>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.sectionTitle, { color: textPrimary }]}>Recently Added</Text>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedCard}
+        >
+          <View style={[styles.rowBetween, { padding: 14, paddingBottom: 8 }]}>
+            <Text style={[styles.sectionTitle, { color: "#0F172A" }]}>Recently Added</Text>
             <Pressable
               onPress={() => {
                 setSubjectTab("all");
                 setSubScreen("subjects");
               }}
             >
-              <Text style={styles.linkText}>View All</Text>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                View All
+              </Text>
             </Pressable>
           </View>
           {items.length > 0 ? (
-            items.slice(0, 4).map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => openResource(item)}
-                style={[styles.listRow, { borderTopColor: border }]}
-              >
-                <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                  <Text style={{ fontSize: 18 }}>{getResourceIcon(item)}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]} numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
-                    {item.subjectName} · {formatBytes(item.fileSizeBytes)}
-                  </Text>
-                </View>
-                <Pressable onPress={() => handleDownloadOrOpen(item)}>
-                  <Text style={{ fontSize: 16, color: "#6366F1" }}>⬇️</Text>
+            items.slice(0, 4).map((item, idx) => {
+              const t = item.resourceType.toUpperCase();
+              const iconName: keyof typeof MaterialIcons.glyphMap = isVideoResource(item)
+                ? "play-circle-outline"
+                : t === "PRESENTATION"
+                  ? "slideshow"
+                  : t === "WORKSHEET"
+                    ? "description"
+                    : "picture-as-pdf";
+              const iconColor = isVideoResource(item)
+                ? STITCH_COLORS.gradientStart
+                : t === "PRESENTATION"
+                  ? STITCH_COLORS.amberAccent
+                  : t === "WORKSHEET"
+                    ? STITCH_COLORS.skyAccent
+                    : STITCH_COLORS.roseAccent;
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => openResource(item)}
+                  style={[
+                    styles.stitchListRow,
+                    idx > 0 && {
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    },
+                  ]}
+                >
+                  <MaterialIcons name={iconName} size={26} color={iconColor} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.itemTitle, { color: "#0F172A" }]} numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.itemSub, { color: "#334155" }]} numberOfLines={1}>
+                      {item.subjectName} • {item.resourceType} • {formatBytes(item.fileSizeBytes)}
+                    </Text>
+                  </View>
+                  <Pressable onPress={() => handleDownloadOrOpen(item)} hitSlop={8}>
+                    <MaterialIcons
+                      name="download"
+                      size={22}
+                      color={STITCH_COLORS.gradientStart}
+                    />
+                  </Pressable>
                 </Pressable>
-              </Pressable>
-            ))
+              );
+            })
           ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              No study materials published for your class yet.
-            </Text>
+            <View style={{ padding: 14, paddingTop: 4 }}>
+              <Text style={[styles.itemSub, { color: "#334155" }]}>
+                No study materials published for your class yet.
+              </Text>
+            </View>
           )}
-        </View>
+        </LinearGradient>
       </View>
     );
   }
@@ -665,5 +710,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#6366F1",
     alignItems: "center",
     justifyContent: "center",
+  },
+  stitchBannerCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.5)",
+    padding: 16,
+  },
+  stitchCatTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: "center",
+    gap: 8,
+  },
+  stitchGroupedCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.4)",
+    overflow: "hidden",
+  },
+  stitchListRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
   },
 });

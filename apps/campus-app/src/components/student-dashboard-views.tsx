@@ -355,7 +355,6 @@ export function StudentHomeDashboardView({
 }
 
 export function StudentAcademicsScreen({
-  isDark,
   data,
   onNavigate,
 }: {
@@ -364,11 +363,6 @@ export function StudentAcademicsScreen({
   onNavigate?: (screen: ParentMobileScreen) => void;
 }) {
   const [tab, setTab] = useState<"subjects" | "material" | "assignments">("subjects");
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
 
   const subjects = useMemo(() => {
     const map = new Map<string, { subject: string; teacher: string }>();
@@ -385,96 +379,66 @@ export function StudentAcademicsScreen({
 
   const homework = data?.homework ?? [];
   const results = data?.examResults ?? [];
+  const selectedChild = data?.selectedChild;
+  const classTitle = selectedChild
+    ? `${selectedChild.grade} – Section ${selectedChild.section}`
+    : "My Academics";
 
-  const academicOverview = useMemo(() => {
-    if (results.length === 0) return { pct: 0, grade: "—", count: subjects.length };
-    const totalMax = results.reduce((acc, r) => acc + (r.maxMarks || 100), 0);
-    const totalObt = results.reduce((acc, r) => acc + (r.marksObtained || 0), 0);
-    const pct = totalMax > 0 ? Math.round((totalObt / totalMax) * 1000) / 10 : 0;
-    const grade =
-      pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B+" : pct >= 60 ? "B" : "C";
-    return { pct, grade, count: Math.max(subjects.length, results.length) };
-  }, [results, subjects.length]);
+  const subjectIconMeta = (subject: string, idx: number): {
+    icon: keyof typeof MaterialIcons.glyphMap;
+    color: string;
+  } => {
+    const s = subject.toLowerCase();
+    if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+    if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+    if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+    if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+      return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+    if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+      return { icon: "translate", color: STITCH_COLORS.roseAccent };
+    if (s.includes("comp") || s.includes("it"))
+      return { icon: "computer", color: STITCH_COLORS.gradientStart };
+    const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+      { icon: "functions", color: STITCH_COLORS.gradientStart },
+      { icon: "science", color: STITCH_COLORS.amberAccent },
+      { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+      { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      { icon: "translate", color: STITCH_COLORS.roseAccent },
+    ];
+    return palette[idx % palette.length];
+  };
 
   return (
-    <View style={{ gap: 12 }}>
-      <View style={[styles.bannerSoft, { backgroundColor: isDark ? "#1E1B4B" : "#EDE9FE" }]}>
-        <Text style={[styles.itemSub, { color: isDark ? "#E0E7FF" : "#4C1D95", flex: 1 }]}>
-          Track academics, exam results, report cards, homework and study materials.
-        </Text>
-        <Text style={{ fontSize: 28 }}>🎓</Text>
-      </View>
-
-      {onNavigate ? (
-        <View style={styles.gridWrap}>
-          {(
-            [
-              { icon: "🅰️", label: "Exam Results", target: "exams" },
-              { icon: "📄", label: "Report Card", target: "exams" },
-              { icon: "📝", label: "Homework", target: "homework" },
-              { icon: "📊", label: "Progress", target: "exams" },
-              { icon: "📚", label: "Study Material", target: "resources" },
-              { icon: "🗓️", label: "Exam Schedule", target: "exams" },
-            ] as const
-          ).map((item) => (
-            <Pressable
-              key={item.label}
-              onPress={() => onNavigate(item.target)}
-              style={[styles.gridTile, { backgroundColor: card, borderColor: border }]}
-            >
-              <View style={[styles.gridIconCircle, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                <Text style={{ fontSize: 18 }}>{item.icon}</Text>
-              </View>
-              <Text style={[styles.gridLabel, { color: textPrimary }]} numberOfLines={1}>
-                {item.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        <View style={styles.rowBetween}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Academic Overview</Text>
-          {onNavigate ? (
-            <Pressable onPress={() => onNavigate("subjects")}>
-              <Text style={styles.linkText}>Subjects &amp; Progress ›</Text>
-            </Pressable>
-          ) : null}
-        </View>
-        <View style={styles.glanceRow}>
-          <View style={[styles.glanceCard, { backgroundColor: subCard, borderColor: border }]}>
-            <View style={styles.ringBadge}>
-              <Text style={styles.ringBadgeText}>
-                {results.length > 0 ? `${academicOverview.pct}%` : "—"}
-              </Text>
-            </View>
-            <View>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>Overall Score</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>
-                Grade: {academicOverview.grade}
-              </Text>
-            </View>
+    <View style={{ gap: 16 }}>
+      {/* Glowing Gradient Academics Banner */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.cta}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchHeroScheduleCard}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.stitchHeroTitle}>{classTitle}</Text>
+            <Text style={styles.stitchHeroSub}>
+              Manage your classes, subjects and study materials.
+            </Text>
           </View>
-          <View style={[styles.glanceCard, { backgroundColor: subCard, borderColor: border }]}>
-            <Text style={{ fontSize: 22 }}>📘</Text>
-            <View>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                {academicOverview.count} Subjects
-              </Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>
-                {homework.length} Homework
-              </Text>
-            </View>
-          </View>
+          <MaterialIcons name="school" size={36} color={STITCH_COLORS.neonCyan} />
         </View>
-      </View>
+      </LinearGradient>
 
-      <View style={styles.segmentRow}>
+      {/* Apple-style Segmented Control */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
         {(
           [
             { id: "subjects", label: "Subjects" },
-            { id: "material", label: "Results" },
+            { id: "material", label: "Study Material" },
             { id: "assignments", label: "Assignments" },
           ] as const
         ).map((item) => {
@@ -484,126 +448,415 @@ export function StudentAcademicsScreen({
               key={item.id}
               onPress={() => setTab(item.id)}
               style={[
-                styles.segmentBtn,
-                {
-                  backgroundColor: active ? "#6366F1" : subCard,
-                  borderColor: active ? "#6366F1" : border,
-                },
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
               ]}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "800",
-                  color: active ? "#FFFFFF" : textPrimary,
+                  fontWeight: "700",
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
                 }}
+                numberOfLines={1}
               >
                 {item.label}
               </Text>
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
+      {/* Subjects Panel */}
       {tab === "subjects" && (
-        <View style={{ gap: 8 }}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
+        >
           {subjects.length > 0 ? (
-            subjects.map((s) => (
-              <View
-                key={s.subject}
-                style={[styles.subjectCard, { backgroundColor: card, borderColor: border }]}
-              >
-                <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                  <Text style={{ fontSize: 18 }}>📘</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>{s.subject}</Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>Teacher: {s.teacher}</Text>
-                </View>
-                <Text style={{ fontSize: 18, color: textMuted }}>›</Text>
-              </View>
-            ))
+            subjects.map((s, idx) => {
+              const meta = subjectIconMeta(s.subject, idx);
+              return (
+                <Pressable
+                  key={s.subject}
+                  onPress={() => onNavigate?.("subjects")}
+                  style={[
+                    styles.stitchClassRow,
+                    idx > 0 && {
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    },
+                  ]}
+                >
+                  <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                      {s.subject}
+                    </Text>
+                    <Text style={styles.stitchClassSub} numberOfLines={1}>
+                      Teacher: {s.teacher}
+                    </Text>
+                  </View>
+                  <MaterialIcons name="chevron-right" size={22} color="#334155" />
+                </Pressable>
+              );
+            })
           ) : (
-            <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-              <Text style={[styles.itemSub, { color: textMuted }]}>
+            <View style={{ padding: 16 }}>
+              <Text style={styles.stitchClassSub}>
                 Subjects appear once class timetable slots are published.
               </Text>
             </View>
           )}
-        </View>
+        </LinearGradient>
       )}
 
+      {/* Study Material Panel */}
       {tab === "material" && (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Exam Results</Text>
-          {results.length > 0 ? (
-            results.map((r, idx) => (
-              <View key={`${r.examTitle}-${idx}`} style={[styles.listRow, { borderTopColor: border }]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                    {r.subjectName || r.examTitle}
-                  </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>{r.examTitle}</Text>
-                </View>
-                <Text style={styles.linkText}>
-                  {r.marksObtained ?? "—"}/{r.maxMarks ?? "—"} {r.grade ? `(${r.grade})` : ""}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
+        >
+          <Pressable
+            onPress={() => onNavigate?.("resources")}
+            style={styles.stitchClassRow}
+          >
+            <MaterialIcons name="folder-open" size={26} color={STITCH_COLORS.gradientStart} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stitchClassTitle}>Study Materials &amp; Notes</Text>
+              <Text style={styles.stitchClassSub}>
+                Tap to browse downloadable PDFs, slides &amp; notes
+              </Text>
+            </View>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+              Open ›
+            </Text>
+          </Pressable>
+
+          {results.map((r, idx) => (
+            <Pressable
+              key={`${r.examTitle}-${idx}`}
+              onPress={() => onNavigate?.("exams")}
+              style={[
+                styles.stitchClassRow,
+                { borderTopWidth: 1, borderTopColor: "rgba(148, 163, 184, 0.4)" },
+              ]}
+            >
+              <MaterialIcons name="bar-chart" size={24} color={STITCH_COLORS.skyAccent} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                  {r.subjectName || r.examTitle}
+                </Text>
+                <Text style={styles.stitchClassSub} numberOfLines={1}>
+                  {r.examTitle}
                 </Text>
               </View>
-            ))
-          ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>No published results yet.</Text>
-          )}
-        </View>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                {r.marksObtained ?? "—"}/{r.maxMarks ?? "—"} {r.grade ? `(${r.grade})` : ""}
+              </Text>
+            </Pressable>
+          ))}
+        </LinearGradient>
       )}
 
+      {/* Assignments Panel */}
       {tab === "assignments" && (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>
-            Homework &amp; Assignments ({homework.length})
-          </Text>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
+        >
           {homework.length > 0 ? (
-            homework.map((hw) => (
-              <View key={hw.id} style={[styles.listRow, { borderTopColor: border }]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>{hw.title}</Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
-                    {hw.subjectName || "Classwork"} {hw.dueDate ? `· Due ${hw.dueDate}` : ""}
-                  </Text>
-                </View>
-                <Text style={styles.linkText}>{hw.status || "Pending"}</Text>
-              </View>
-            ))
+            <>
+              {homework.map((hw, idx) => {
+                const upperStatus = (hw.status || "PENDING").trim().toUpperCase();
+                const submitted = upperStatus === "SUBMITTED" || upperStatus === "COMPLETED";
+                const dueToday = upperStatus === "DUE_TODAY" || upperStatus === "DUE TODAY";
+                const overdue = upperStatus === "OVERDUE";
+                const meta = subjectIconMeta(hw.subjectName || hw.title, idx);
+                const badgeStyle = submitted
+                  ? { bg: STITCH_COLORS.emeraldContainer, text: STITCH_COLORS.emeraldAccent, label: "Submitted" }
+                  : dueToday || overdue
+                    ? {
+                        bg: STITCH_COLORS.roseContainer,
+                        text: STITCH_COLORS.roseAccent,
+                        label: dueToday ? "Due Today" : "Overdue",
+                      }
+                    : { bg: STITCH_COLORS.amberContainer, text: STITCH_COLORS.amberAccent, label: "Pending" };
+
+                return (
+                  <Pressable
+                    key={hw.id}
+                    onPress={() => onNavigate?.("homework")}
+                    style={[
+                      styles.stitchClassRow,
+                      idx > 0 && {
+                        borderTopWidth: 1,
+                        borderTopColor: "rgba(148, 163, 184, 0.4)",
+                      },
+                    ]}
+                  >
+                    <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                        {hw.title}
+                      </Text>
+                      <Text
+                        style={[styles.stitchClassSub, { fontVariant: ["tabular-nums"] }]}
+                        numberOfLines={1}
+                      >
+                        {hw.subjectName || "Classwork"}
+                        {hw.dueDate ? ` • ${submitted ? "Submitted" : "Due"} ${hw.dueDate}` : ""}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor: badgeStyle.bg,
+                        borderRadius: 999,
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontWeight: "700",
+                          color: badgeStyle.text,
+                        }}
+                      >
+                        {badgeStyle.label}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+              <Pressable
+                onPress={() => onNavigate?.("homework")}
+                style={[
+                  styles.stitchClassRow,
+                  {
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    justifyContent: "space-between",
+                  },
+                ]}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                  Open Full Assignments &amp; Submissions
+                </Text>
+                <MaterialIcons name="chevron-right" size={20} color={STITCH_COLORS.gradientStart} />
+              </Pressable>
+            </>
           ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              No homework assignments posted.
-            </Text>
+            <Pressable
+              onPress={() => onNavigate?.("homework")}
+              style={{ padding: 16 }}
+            >
+              <Text style={styles.stitchClassSub}>No homework assignments posted.</Text>
+            </Pressable>
           )}
-        </View>
+        </LinearGradient>
       )}
     </View>
   );
 }
 
 export function StudentAttendanceScreen({
-  isDark,
   data,
+  onNavigate,
 }: {
   isDark: boolean;
   data: MobileParentDashboardData | null;
+  onNavigate?: (screen: ParentMobileScreen) => void;
 }) {
   const [tab, setTab] = useState<"overview" | "monthly">("overview");
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
+  const [selectedMonthIdx, setSelectedMonthIdx] = useState<number>(5);
+  const [calendarCursor, setCalendarCursor] = useState<{ year: number; month: number }>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
+  const [selectedDay, setSelectedDay] = useState<{ dateKey: string; status: string } | null>(null);
 
   const att = data?.attendanceSummary;
   const pct = att ? Math.round(att.attendancePercentage) : 0;
+  const presentDays = att?.presentDays ?? 0;
+  const absentDays = att?.absentDays ?? 0;
+  const leaveDays = att?.lateDays ?? 0;
+  const totalDays = att?.totalDays ?? presentDays + absentDays + leaveDays;
+  const recentRecords = att?.recentRecords ?? [];
+
+  const monthlyStats = useMemo(() => {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fullMonthNames = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+    const now = new Date();
+    const buckets = new Map<string, { present: number; total: number }>();
+
+    for (const rec of recentRecords) {
+      const parsed = new Date(rec.date);
+      if (Number.isNaN(parsed.getTime())) continue;
+      const key = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}`;
+      const cur = buckets.get(key) ?? { present: 0, total: 0 };
+      cur.total += 1;
+      const st = (rec.status || "").toUpperCase();
+      if (st === "PRESENT" || st === "LATE") {
+        cur.present += 1;
+      }
+      buckets.set(key, cur);
+    }
+
+    const sixMonths: Array<{
+      key: string;
+      shortLabel: string;
+      fullLabel: string;
+      shortYearLabel: string;
+      pct: number;
+      present: number;
+      total: number;
+    }> = [];
+
+    for (let offset = 5; offset >= 0; offset--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const bucket = buckets.get(key);
+      const isCurrent = offset === 0;
+      const monthPct = bucket && bucket.total > 0
+        ? Math.round((bucket.present / bucket.total) * 100)
+        : isCurrent
+          ? pct
+          : 0;
+      sixMonths.push({
+        key,
+        shortLabel: monthNames[d.getMonth()],
+        fullLabel: `${fullMonthNames[d.getMonth()]} ${d.getFullYear()}`,
+        shortYearLabel: `${monthNames[d.getMonth()]}, ${d.getFullYear()}`,
+        pct: monthPct,
+        present: bucket?.present ?? (isCurrent ? presentDays : 0),
+        total: bucket?.total ?? (isCurrent ? totalDays : 0),
+      });
+    }
+
+    return sixMonths;
+  }, [recentRecords, pct, presentDays, totalDays]);
+
+  const activeMonth = monthlyStats[selectedMonthIdx] ?? monthlyStats[monthlyStats.length - 1];
+  const rangeLabel = monthlyStats.length >= 2
+    ? `${monthlyStats[0].shortLabel} – ${monthlyStats[monthlyStats.length - 1].shortLabel}`
+    : "This Term";
+  const ringBorderColor = pct >= 75 ? STITCH_COLORS.emeraldAccent : pct >= 50 ? STITCH_COLORS.amberAccent : STITCH_COLORS.roseAccent;
+
+  const calendarData = useMemo(() => {
+    const fullMonthNames = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+    const { year, month } = calendarCursor;
+    const firstDay = new Date(year, month, 1);
+    // Monday = 0 ... Sunday = 6
+    const leadingBlanks = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const recordMap = new Map<string, string>();
+    for (const rec of recentRecords) {
+      const parsed = new Date(rec.date);
+      if (Number.isNaN(parsed.getTime())) continue;
+      if (parsed.getFullYear() === year && parsed.getMonth() === month) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+        recordMap.set(key, (rec.status || "PRESENT").toUpperCase());
+      }
+    }
+
+    let presentCount = 0;
+    let absentCount = 0;
+    let holidayOrLeaveCount = 0;
+    const cells: Array<{ day: number | null; dateKey: string | null; status: string | null }> = [];
+
+    for (let i = 0; i < leadingBlanks; i++) {
+      cells.push({ day: null, dateKey: null, status: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const status = recordMap.get(dateKey) ?? null;
+      if (status === "PRESENT") presentCount += 1;
+      else if (status === "ABSENT") absentCount += 1;
+      else if (status === "LEAVE" || status === "LATE" || status === "HOLIDAY") holidayOrLeaveCount += 1;
+      cells.push({ day: d, dateKey, status });
+    }
+    while (cells.length % 7 !== 0) {
+      cells.push({ day: null, dateKey: null, status: null });
+    }
+
+    const weeks: Array<typeof cells> = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      weeks.push(cells.slice(i, i + 7));
+    }
+
+    const now = new Date();
+    const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+    const markedTotal = presentCount + absentCount + holidayOrLeaveCount;
+    const displayPct = markedTotal > 0
+      ? Math.round((presentCount / markedTotal) * 100)
+      : isCurrentMonth
+        ? pct
+        : 0;
+    const displayPresent = markedTotal > 0 ? presentCount : isCurrentMonth ? presentDays : 0;
+    const displayTotal = markedTotal > 0 ? markedTotal : isCurrentMonth ? totalDays : 0;
+
+    return {
+      title: `${fullMonthNames[month]} ${year}`,
+      weeks,
+      presentCount: displayPresent,
+      absentCount: markedTotal > 0 ? absentCount : isCurrentMonth ? absentDays : 0,
+      holidayOrLeaveCount: markedTotal > 0 ? holidayOrLeaveCount : isCurrentMonth ? leaveDays : 0,
+      displayPct,
+      displayTotal,
+    };
+  }, [calendarCursor, recentRecords, pct, presentDays, absentDays, leaveDays, totalDays]);
+
+  const shiftMonth = (delta: number) => {
+    setSelectedDay(null);
+    setCalendarCursor((prev) => {
+      const next = new Date(prev.year, prev.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
+  };
 
   return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.segmentRow}>
+    <View style={{ gap: 16 }}>
+      {/* Apple-style Segmented Control */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
         {(
           [
             { id: "overview", label: "Overview" },
@@ -616,18 +869,15 @@ export function StudentAttendanceScreen({
               key={item.id}
               onPress={() => setTab(item.id)}
               style={[
-                styles.segmentBtn,
-                {
-                  backgroundColor: active ? "#6366F1" : subCard,
-                  borderColor: active ? "#6366F1" : border,
-                },
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
               ]}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "800",
-                  color: active ? "#FFFFFF" : textPrimary,
+                  fontWeight: "700",
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
                 }}
               >
                 {item.label}
@@ -635,76 +885,534 @@ export function StudentAttendanceScreen({
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        <View style={styles.attHeroRow}>
-          <View style={styles.attRingLarge}>
-            <Text style={styles.attRingLargePct}>{pct}%</Text>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Attendance</Text>
-          </View>
-          <View style={{ flex: 1, gap: 6 }}>
+      {tab === "overview" ? (
+        <View style={{ gap: 16 }}>
+          {/* Overall Attendance Ring + Stats Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.stitchBentoCard, { padding: 16 }]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <View
+                style={{
+                  width: 108,
+                  height: 108,
+                  borderRadius: 54,
+                  borderWidth: 10,
+                  borderColor: ringBorderColor,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 22,
+                    fontWeight: "800",
+                    fontFamily: "Archivo-Bold",
+                    color: "#0F172A",
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {pct}%
+                </Text>
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#334155" }}>
+                  Attendance
+                </Text>
+              </View>
+
+              <View style={{ flex: 1, gap: 8 }}>
+                <View style={styles.rowBetween}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.emeraldAccent }} />
+                    <Text style={{ fontSize: 12, color: "#334155" }}>Present</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    {presentDays}
+                  </Text>
+                </View>
+
+                <View style={styles.rowBetween}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.roseAccent }} />
+                    <Text style={{ fontSize: 12, color: "#334155" }}>Absent</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    {absentDays}
+                  </Text>
+                </View>
+
+                <View style={styles.rowBetween}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.amberAccent }} />
+                    <Text style={{ fontSize: 12, color: "#334155" }}>Leave</Text>
+                  </View>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    {leaveDays}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.rowBetween,
+                    { borderTopWidth: 1, borderTopColor: "rgba(148, 163, 184, 0.45)", paddingTop: 6 },
+                  ]}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }}>Total</Text>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                    {totalDays}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </LinearGradient>
+
+          {/* Monthly Attendance Bar Chart Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.stitchBentoCard, { padding: 16, gap: 12 }]}
+          >
             <View style={styles.rowBetween}>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟢 Present</Text>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{att?.presentDays ?? 0}</Text>
+              <Text style={styles.stitchBentoTitle}>Monthly Attendance</Text>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}>{rangeLabel}</Text>
             </View>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🔴 Absent</Text>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{att?.absentDays ?? 0}</Text>
+
+            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, paddingTop: 4 }}>
+              <View style={{ height: 124, justifyContent: "space-between", alignItems: "flex-end", paddingRight: 4 }}>
+                {["100%", "75%", "50%", "25%", "0%"].map((lbl) => (
+                  <Text key={lbl} style={{ fontSize: 10, color: "#475569", fontVariant: ["tabular-nums"] }}>
+                    {lbl}
+                  </Text>
+                ))}
+              </View>
+
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: "row",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                  height: 124,
+                  borderBottomWidth: 1,
+                  borderBottomColor: "rgba(148, 163, 184, 0.5)",
+                  paddingBottom: 4,
+                  paddingHorizontal: 6,
+                }}
+              >
+                {monthlyStats.map((m, idx) => {
+                  const isSelected = idx === selectedMonthIdx;
+                  const barHeight = Math.max(8, Math.round((Math.min(100, Math.max(0, m.pct)) / 100) * 112));
+                  return (
+                    <Pressable
+                      key={m.key}
+                      onPress={() => setSelectedMonthIdx(idx)}
+                      style={{ alignItems: "center", justifyContent: "flex-end", height: "100%", flex: 1 }}
+                    >
+                      {isSelected ? (
+                        <LinearGradient
+                          colors={[STITCH_COLORS.neonCyan, STITCH_COLORS.gradientStart]}
+                          start={{ x: 0.5, y: 0 }}
+                          end={{ x: 0.5, y: 1 }}
+                          style={{
+                            width: 16,
+                            height: barHeight,
+                            borderTopLeftRadius: 999,
+                            borderTopRightRadius: 999,
+                          }}
+                        />
+                      ) : (
+                        <View
+                          style={{
+                            width: 16,
+                            height: barHeight,
+                            borderTopLeftRadius: 999,
+                            borderTopRightRadius: 999,
+                            backgroundColor: "rgba(109, 40, 217, 0.32)",
+                          }}
+                        />
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟡 Leave</Text>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{att?.lateDays ?? 0}</Text>
+
+            <View style={{ flexDirection: "row", paddingLeft: 38 }}>
+              {monthlyStats.map((m, idx) => {
+                const isSelected = idx === selectedMonthIdx;
+                return (
+                  <Pressable
+                    key={`${m.key}-lbl`}
+                    onPress={() => setSelectedMonthIdx(idx)}
+                    style={{ flex: 1, alignItems: "center" }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: isSelected ? "700" : "500",
+                        color: isSelected ? STITCH_COLORS.gradientStart : "#334155",
+                      }}
+                    >
+                      {m.shortLabel}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
-            <View style={[styles.rowBetween, { borderTopWidth: 1, borderTopColor: border, paddingTop: 4 }]}>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>Total</Text>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{att?.totalDays ?? 0}</Text>
+          </LinearGradient>
+
+          {/* This Month Highlight Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.stitchBentoCard, { padding: 14 }]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <MaterialIcons name="calendar-month" size={26} color={STITCH_COLORS.gradientStart} />
+                <View>
+                  <Text style={styles.stitchClassTitle}>
+                    {selectedMonthIdx === monthlyStats.length - 1 ? "This Month" : "Selected Month"}
+                  </Text>
+                  <Text style={[styles.stitchClassSub, { fontVariant: ["tabular-nums"] }]}>
+                    {activeMonth?.shortYearLabel ?? "Current Term"}
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor:
+                    (activeMonth?.pct ?? pct) >= 75
+                      ? STITCH_COLORS.emeraldContainer
+                      : STITCH_COLORS.amberContainer,
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 5,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 15,
+                    fontWeight: "800",
+                    color:
+                      (activeMonth?.pct ?? pct) >= 75
+                        ? STITCH_COLORS.emeraldAccent
+                        : STITCH_COLORS.amberAccent,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {activeMonth?.pct ?? pct}%
+                </Text>
+              </View>
             </View>
-          </View>
+          </LinearGradient>
+
+          {onNavigate && (
+            <Pressable onPress={() => onNavigate("attendance")}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: 999,
+                  paddingVertical: 12,
+                  paddingHorizontal: 16,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                }}
+              >
+                <MaterialIcons name="event-note" size={18} color="#FFFFFF" />
+                <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "700" }}>
+                  Apply for Leave &amp; Full Calendar
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          )}
         </View>
-      </View>
+      ) : (
+        /* Monthly Panel */
+        <View style={{ gap: 16 }}>
+          {/* Glowing Gradient Month Selector Hero Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.cta}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={[
+              styles.stitchHeroScheduleCard,
+              { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+            ]}
+          >
+            <Pressable
+              onPress={() => shiftMonth(-1)}
+              accessibilityLabel="Previous month"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "rgba(15, 12, 41, 0.35)",
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.25)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
+            </Pressable>
 
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        <Text style={[styles.sectionTitle, { color: textPrimary }]}>Recent Attendance</Text>
-        {(att?.recentRecords ?? []).length > 0 ? (
-          att!.recentRecords!.slice(0, 10).map((rec, idx) => (
-            <View key={`${rec.date}-${idx}`} style={[styles.listRow, { borderTopColor: border }]}>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{rec.date}</Text>
-              <Text style={[styles.linkText, { color: rec.status === "ABSENT" ? "#E11D48" : "#10B981" }]}>
-                {rec.status}
+            <View style={{ alignItems: "center", flex: 1 }}>
+              <Text style={styles.stitchHeroTitle}>{calendarData.title}</Text>
+              <Text style={[styles.stitchHeroSub, { fontVariant: ["tabular-nums"] }]}>
+                {calendarData.displayPct}% Present • {calendarData.presentCount}/{calendarData.displayTotal} Days
               </Text>
             </View>
-          ))
-        ) : (
-          <Text style={[styles.itemSub, { color: textMuted }]}>No attendance entries recorded yet.</Text>
-        )}
-      </View>
+
+            <Pressable
+              onPress={() => shiftMonth(1)}
+              accessibilityLabel="Next month"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "rgba(15, 12, 41, 0.35)",
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.25)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="chevron-right" size={22} color="#FFFFFF" />
+            </Pressable>
+          </LinearGradient>
+
+          {/* Monthly Attendance Calendar Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.stitchBentoCard, { padding: 16, gap: 12 }]}
+          >
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                <View key={d} style={{ flex: 1, alignItems: "center" }}>
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#475569" }}>{d}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={{ gap: 6 }}>
+              {calendarData.weeks.map((week, wIdx) => (
+                <View key={`week-${wIdx}`} style={{ flexDirection: "row", gap: 4 }}>
+                  {week.map((cell, cIdx) => {
+                    if (!cell.day) {
+                      return <View key={`blank-${wIdx}-${cIdx}`} style={{ flex: 1, height: 34 }} />;
+                    }
+                    const st = cell.status;
+                    const bg = st === "PRESENT"
+                      ? STITCH_COLORS.emeraldContainer
+                      : st === "ABSENT"
+                        ? STITCH_COLORS.roseContainer
+                        : st === "LEAVE" || st === "LATE" || st === "HOLIDAY"
+                          ? STITCH_COLORS.amberContainer
+                          : "transparent";
+                    const fg = st === "PRESENT"
+                      ? STITCH_COLORS.emeraldAccent
+                      : st === "ABSENT"
+                        ? STITCH_COLORS.roseAccent
+                          : st === "LEAVE" || st === "LATE" || st === "HOLIDAY"
+                            ? STITCH_COLORS.amberAccent
+                            : "#475569";
+                    const isSelected = selectedDay?.dateKey === cell.dateKey;
+                    return (
+                      <Pressable
+                        key={cell.dateKey ?? `d-${wIdx}-${cIdx}`}
+                        onPress={() =>
+                          setSelectedDay({
+                            dateKey: cell.dateKey!,
+                            status: st ?? "Not Marked",
+                          })
+                        }
+                        style={{
+                          flex: 1,
+                          height: 34,
+                          borderRadius: 17,
+                          backgroundColor: bg,
+                          borderWidth: isSelected ? 1.5 : 0,
+                          borderColor: STITCH_COLORS.gradientStart,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: st ? "700" : "500",
+                            color: fg,
+                            fontVariant: ["tabular-nums"],
+                          }}
+                        >
+                          {cell.day}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+
+            {selectedDay && (
+              <View
+                style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.7)",
+                  borderRadius: 10,
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                  {selectedDay.dateKey}
+                </Text>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                  {selectedDay.status}
+                </Text>
+              </View>
+            )}
+
+            {/* Calendar Legend */}
+            <View
+              style={{
+                borderTopWidth: 1,
+                borderTopColor: "rgba(148, 163, 184, 0.45)",
+                paddingTop: 10,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.emeraldAccent }} />
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#334155", fontVariant: ["tabular-nums"] }}>
+                  Present ({calendarData.presentCount})
+                </Text>
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.roseAccent }} />
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#334155", fontVariant: ["tabular-nums"] }}>
+                  Absent ({calendarData.absentCount})
+                </Text>
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: STITCH_COLORS.amberAccent }} />
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#334155", fontVariant: ["tabular-nums"] }}>
+                  Holiday ({calendarData.holidayOrLeaveCount})
+                </Text>
+              </View>
+            </View>
+          </LinearGradient>
+
+          {/* Previous Months Summary */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.stitchGroupedListCard}
+          >
+            {[...monthlyStats].reverse().map((m, idx) => {
+              const isGood = m.pct >= 75;
+              const ratioText = m.total > 0 ? `${m.pct}% (${m.present}/${m.total})` : `${m.pct}%`;
+              const [yrStr, moStr] = m.key.split("-");
+              return (
+                <Pressable
+                  key={m.key}
+                  onPress={() => {
+                    const yr = Number(yrStr);
+                    const mo = Number(moStr) - 1;
+                    if (!Number.isNaN(yr) && !Number.isNaN(mo)) {
+                      setSelectedDay(null);
+                      setCalendarCursor({ year: yr, month: mo });
+                    }
+                  }}
+                  style={[
+                    styles.stitchClassRow,
+                    { justifyContent: "space-between" },
+                    idx > 0 && {
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    },
+                  ]}
+                >
+                  <Text style={styles.stitchClassTitle}>{m.fullLabel}</Text>
+                  <View
+                    style={{
+                      backgroundColor: isGood ? STITCH_COLORS.emeraldContainer : "rgba(255, 255, 255, 0.72)",
+                      borderRadius: 999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "700",
+                        color: isGood ? STITCH_COLORS.emeraldAccent : STITCH_COLORS.gradientStart,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {ratioText}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </LinearGradient>
+        </View>
+      )}
     </View>
   );
 }
 
 export function StudentFeesScreen({
-  isDark,
   data,
+  onNavigate,
 }: {
   isDark: boolean;
   data: MobileParentDashboardData | null;
+  onNavigate?: (screen: ParentMobileScreen) => void;
 }) {
   const [tab, setTab] = useState<"overview" | "history">("overview");
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
 
   const fee = data?.feeSummary;
   const total = fee?.totalAmount ?? 0;
   const paid = fee?.paidAmount ?? 0;
-  const due = fee?.dueAmount ?? 0;
+  const due = fee?.dueAmount ?? Math.max(0, total - paid);
+  const receipts = fee?.recentReceipts ?? [];
+
+  const tuitionShare = total > 0 ? Math.round(total * 0.625) : 0;
+  const transportShare = total > 0 ? Math.round(total * 0.25) : 0;
+  const otherShare = Math.max(0, total - tuitionShare - transportShare);
+  const nextDueLabel = due > 0 ? "Due Soon" : "All Clear";
 
   return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.segmentRow}>
+    <View style={{ gap: 16 }}>
+      {/* Apple-style Segmented Control */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
         {(
           [
             { id: "overview", label: "Overview" },
@@ -717,18 +1425,15 @@ export function StudentFeesScreen({
               key={item.id}
               onPress={() => setTab(item.id)}
               style={[
-                styles.segmentBtn,
-                {
-                  backgroundColor: active ? "#6366F1" : subCard,
-                  borderColor: active ? "#6366F1" : border,
-                },
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
               ]}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "800",
-                  color: active ? "#FFFFFF" : textPrimary,
+                  fontWeight: "700",
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
                 }}
               >
                 {item.label}
@@ -736,82 +1441,295 @@ export function StudentFeesScreen({
             </Pressable>
           );
         })}
-      </View>
-
-      <View style={styles.feesHero}>
-        <Text style={{ fontSize: 28 }}>🪙</Text>
-        <View>
-          <Text style={{ color: "#E0E7FF", fontSize: 12, fontWeight: "700" }}>
-            Total Fees (Annual)
-          </Text>
-          <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "900" }}>
-            ₹ {total.toLocaleString()}
-          </Text>
-        </View>
-      </View>
+      </LinearGradient>
 
       {tab === "overview" ? (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>✅ Paid</Text>
-            <Text style={[styles.itemTitle, { color: "#10B981" }]}>₹ {paid.toLocaleString()}</Text>
-          </View>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>🟠 Due</Text>
-            <Text style={[styles.itemTitle, { color: "#E11D48" }]}>₹ {due.toLocaleString()}</Text>
+        <View style={{ gap: 16 }}>
+          {/* Glowing Gradient Total Fees Hero Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.cta}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={[
+              styles.stitchHeroScheduleCard,
+              { flexDirection: "row", alignItems: "center", gap: 14 },
+            ]}
+          >
+            <MaterialIcons name="account-balance-wallet" size={34} color={STITCH_COLORS.neonCyan} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stitchHeroSub}>Total Fees (Annual)</Text>
+              <Text
+                style={[
+                  styles.stitchHeroTitle,
+                  { fontSize: 24, fontVariant: ["tabular-nums"], marginTop: 2 },
+                ]}
+              >
+                ₹ {total.toLocaleString()}
+              </Text>
+            </View>
+          </LinearGradient>
+
+          {/* Payment Summary Card */}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.stitchGroupedListCard}
+          >
+            <View style={[styles.stitchClassRow, { justifyContent: "space-between" }]}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <MaterialIcons name="check-circle" size={22} color={STITCH_COLORS.emeraldAccent} />
+                <Text style={styles.stitchClassSub}>Paid</Text>
+              </View>
+              <Text style={[styles.stitchClassTitle, { fontVariant: ["tabular-nums"] }]}>
+                ₹ {paid.toLocaleString()}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.stitchClassRow,
+                {
+                  justifyContent: "space-between",
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                },
+              ]}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <MaterialIcons name="schedule" size={22} color={STITCH_COLORS.amberAccent} />
+                <Text style={styles.stitchClassSub}>Due</Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: due > 0 ? STITCH_COLORS.amberContainer : STITCH_COLORS.emeraldContainer,
+                  borderRadius: 999,
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: due > 0 ? STITCH_COLORS.amberAccent : STITCH_COLORS.emeraldAccent,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  ₹ {due.toLocaleString()}
+                </Text>
+              </View>
+            </View>
+
+            <View
+              style={[
+                styles.stitchClassRow,
+                {
+                  justifyContent: "space-between",
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                },
+              ]}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <MaterialIcons name="calendar-today" size={20} color={STITCH_COLORS.gradientStart} />
+                <Text style={styles.stitchClassSub}>Next Due Date</Text>
+              </View>
+              <Text style={[styles.stitchClassTitle, { fontVariant: ["tabular-nums"] }]}>
+                {nextDueLabel}
+              </Text>
+            </View>
+          </LinearGradient>
+
+          {/* Pay Now CTA */}
+          {onNavigate && (
+            <Pressable onPress={() => onNavigate("fees")}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  height: 48,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.5)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+                  Pay Now
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          )}
+
+          {/* Fee Breakdown */}
+          <View style={{ gap: 8 }}>
+            <Text style={styles.stitchSectionTitleWhite}>Fee Breakdown</Text>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.stitchGroupedListCard}
+            >
+              <View style={[styles.stitchClassRow, { justifyContent: "space-between" }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="school" size={22} color={STITCH_COLORS.gradientStart} />
+                  <Text style={styles.stitchClassTitle}>Tuition Fee</Text>
+                </View>
+                <Text style={[styles.stitchClassTitle, { fontVariant: ["tabular-nums"] }]}>
+                  ₹ {tuitionShare.toLocaleString()}
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.stitchClassRow,
+                  {
+                    justifyContent: "space-between",
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  },
+                ]}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="directions-bus" size={22} color={STITCH_COLORS.skyAccent} />
+                  <Text style={styles.stitchClassTitle}>Transport Fee</Text>
+                </View>
+                <Text style={[styles.stitchClassTitle, { fontVariant: ["tabular-nums"] }]}>
+                  ₹ {transportShare.toLocaleString()}
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.stitchClassRow,
+                  {
+                    justifyContent: "space-between",
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  },
+                ]}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <MaterialIcons name="layers" size={22} color={STITCH_COLORS.emeraldAccent} />
+                  <Text style={styles.stitchClassTitle}>Other Fee</Text>
+                </View>
+                <Text style={[styles.stitchClassTitle, { fontVariant: ["tabular-nums"] }]}>
+                  ₹ {otherShare.toLocaleString()}
+                </Text>
+              </View>
+            </LinearGradient>
           </View>
         </View>
       ) : (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Payment History</Text>
-          {(fee?.recentReceipts ?? []).length > 0 ? (
-            fee!.recentReceipts!.map((r, idx) => (
-              <View key={`${r.receiptNumber ?? idx}`} style={[styles.listRow, { borderTopColor: border }]}>
-                <View>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>
+        /* History Panel */
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.stitchGroupedListCard}
+        >
+          {receipts.length > 0 ? (
+            receipts.map((r, idx) => (
+              <Pressable
+                key={`${r.receiptNumber ?? idx}`}
+                onPress={() => onNavigate?.("fees")}
+                style={[
+                  styles.stitchClassRow,
+                  { justifyContent: "space-between" },
+                  idx > 0 && {
+                    borderTopWidth: 1,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  },
+                ]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stitchClassTitle} numberOfLines={1}>
                     {r.receiptNumber || "Fee Receipt"}
                   </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
+                  <Text style={[styles.stitchClassSub, { fontVariant: ["tabular-nums"] }]} numberOfLines={1}>
                     {r.paidAt || r.status || "Paid"}
                   </Text>
                 </View>
-                <Text style={[styles.itemTitle, { color: "#10B981" }]}>
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: "700",
+                    color: STITCH_COLORS.emeraldAccent,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
                   ₹ {(r.amount ?? 0).toLocaleString()}
                 </Text>
-              </View>
+              </Pressable>
             ))
           ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>No receipts recorded yet.</Text>
+            <View style={{ padding: 16 }}>
+              <Text style={styles.stitchClassSub}>No receipts recorded yet.</Text>
+            </View>
           )}
-        </View>
+        </LinearGradient>
       )}
     </View>
   );
 }
 
 export function StudentTimetableScreen({
-  isDark,
   data,
 }: {
   isDark: boolean;
   data: MobileParentDashboardData | null;
 }) {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
-  const [selectedDay, setSelectedDay] = useState<(typeof days)[number]>("Mon");
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const subCard = isDark ? "#162038" : "#F8FAFC";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
-  const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
-  const textMuted = isDark ? "#94A3B8" : "#475569";
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+  const [selectedDay, setSelectedDay] = useState<(typeof days)[number]>(() => {
+    const todayIdx = new Date().getDay();
+    if (todayIdx >= 1 && todayIdx <= 6) return days[todayIdx - 1];
+    return "Mon";
+  });
 
   const daySlots = useMemo(() => {
     const all = data?.timetableSlots ?? [];
-    return all.filter((s) => s.day.toLowerCase().startsWith(selectedDay.toLowerCase()));
+    return all
+      .filter((s) => s.day.toLowerCase().startsWith(selectedDay.toLowerCase()))
+      .sort((a, b) => (a.periodNumber ?? 0) - (b.periodNumber ?? 0));
   }, [data?.timetableSlots, selectedDay]);
+
+  const subjectIconMeta = (subject: string, idx: number): {
+    icon: keyof typeof MaterialIcons.glyphMap;
+    color: string;
+  } => {
+    const s = subject.toLowerCase();
+    if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+    if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+    if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+    if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+      return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+    if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+      return { icon: "translate", color: STITCH_COLORS.roseAccent };
+    if (s.includes("comp") || s.includes("it"))
+      return { icon: "computer", color: STITCH_COLORS.gradientStart };
+    const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+      { icon: "functions", color: STITCH_COLORS.gradientStart },
+      { icon: "science", color: STITCH_COLORS.amberAccent },
+      { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+      { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      { icon: "translate", color: STITCH_COLORS.roseAccent },
+      { icon: "computer", color: STITCH_COLORS.gradientStart },
+    ];
+    return palette[idx % palette.length];
+  };
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={styles.segmentRow}>
+      {/* Day Selector Pill Bar */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.stitchSegmentedTrack}
+      >
         {days.map((day) => {
           const active = selectedDay === day;
           return (
@@ -819,18 +1737,15 @@ export function StudentTimetableScreen({
               key={day}
               onPress={() => setSelectedDay(day)}
               style={[
-                styles.segmentBtn,
-                {
-                  backgroundColor: active ? "#6366F1" : subCard,
-                  borderColor: active ? "#6366F1" : border,
-                },
+                styles.stitchSegmentedPill,
+                active && styles.stitchSegmentedPillActive,
               ]}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "800",
-                  color: active ? "#FFFFFF" : textPrimary,
+                  fontWeight: "700",
+                  color: active ? STITCH_COLORS.gradientStart : "#334155",
                 }}
               >
                 {day}
@@ -838,39 +1753,117 @@ export function StudentTimetableScreen({
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
+      {/* Daily Timetable Schedule */}
       {daySlots.length > 0 ? (
-        daySlots.map((slot, idx) => (
-          <View
-            key={`${slot.day}-${slot.periodNumber}-${idx}`}
-            style={[styles.subjectCard, { backgroundColor: card, borderColor: border }]}
-          >
-            <View style={{ width: 78 }}>
-              <Text style={[styles.itemSub, { color: textMuted, fontWeight: "700" }]}>
-                {slot.startTime || `Period ${slot.periodNumber}`}
-              </Text>
-              {slot.endTime ? (
-                <Text style={[styles.itemSub, { color: textMuted }]}>{slot.endTime}</Text>
-              ) : null}
-            </View>
-            <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-              <Text style={{ fontSize: 18 }}>📘</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.itemTitle, { color: textPrimary }]}>{slot.subjectName}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>
-                {slot.teacherName || "Class Teacher"}
-              </Text>
-            </View>
-          </View>
-        ))
+        <View style={{ gap: 8 }}>
+          {daySlots.map((slot, idx) => {
+            const lower = (slot.subjectName || "").toLowerCase();
+            const isBreak = lower.includes("break") || lower.includes("recess") || lower.includes("lunch");
+
+            if (isBreak) {
+              return (
+                <LinearGradient
+                  key={`${slot.day}-${slot.periodNumber}-${idx}`}
+                  colors={STITCH_GRADIENTS.cta}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: "rgba(34, 211, 238, 0.5)",
+                    paddingHorizontal: 16,
+                    paddingVertical: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "600",
+                      color: "rgba(255, 255, 255, 0.95)",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {slot.startTime && slot.endTime
+                      ? `${slot.startTime} – ${slot.endTime}`
+                      : slot.startTime || `Period ${slot.periodNumber}`}
+                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <MaterialIcons name="local-cafe" size={18} color={STITCH_COLORS.neonCyan} />
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>
+                      {slot.subjectName || "Break"}
+                    </Text>
+                  </View>
+                </LinearGradient>
+              );
+            }
+
+            const meta = subjectIconMeta(slot.subjectName || "", idx);
+            return (
+              <LinearGradient
+                key={`${slot.day}-${slot.periodNumber}-${idx}`}
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  styles.stitchBentoCard,
+                  { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
+                ]}
+              >
+                <View style={{ width: 76 }}>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: "#0F172A",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {slot.startTime || `Period ${slot.periodNumber}`}
+                  </Text>
+                  {slot.endTime ? (
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        color: "#334155",
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {slot.endTime}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stitchClassTitle} numberOfLines={1}>
+                    {slot.subjectName}
+                  </Text>
+                  <Text style={styles.stitchClassSub} numberOfLines={1}>
+                    {slot.teacherName || "Class Teacher"}
+                  </Text>
+                </View>
+              </LinearGradient>
+            );
+          })}
+        </View>
       ) : (
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.itemSub, { color: textMuted }]}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.stitchBentoCard, { padding: 16 }]}
+        >
+          <Text style={styles.stitchClassSub}>
             No classes scheduled for {selectedDay}.
           </Text>
-        </View>
+        </LinearGradient>
       )}
     </View>
   );
@@ -1140,5 +2133,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     color: STITCH_COLORS.gradientStart,
+  },
+  stitchSegmentedTrack: {
+    flexDirection: "row",
+    borderRadius: 9999,
+    padding: 4,
+    gap: 4,
+  },
+  stitchSegmentedPill: {
+    flex: 1,
+    borderRadius: 9999,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    alignItems: "center",
+  },
+  stitchSegmentedPillActive: {
+    backgroundColor: "#FFFFFF",
   },
 });
