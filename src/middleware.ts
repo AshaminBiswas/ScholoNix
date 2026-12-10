@@ -15,7 +15,35 @@ import {
  * - Authoritative authentication, tenant membership resolution, and RBAC enforcement
  *   still happen inside server-side services and route handlers.
  */
+function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
+  const allowedOrigin =
+    origin &&
+    (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
+      /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin))
+      ? origin
+      : "*";
+  headers.set("Access-Control-Allow-Origin", allowedOrigin);
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  headers.set(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, x-scholonix-tenant-slug, x-request-id",
+  );
+  headers.set("Access-Control-Max-Age", "86400");
+  if (allowedOrigin !== "*") {
+    headers.set("Vary", "Origin");
+  }
+}
+
 export async function middleware(request: NextRequest) {
+  const isMobileApi = request.nextUrl.pathname.startsWith("/api/mobile");
+  const requestOrigin = request.headers.get("origin");
+
+  if (isMobileApi && request.method === "OPTIONS") {
+    const preflightHeaders = new Headers();
+    applyMobileCorsHeaders(preflightHeaders, requestOrigin);
+    return new NextResponse(null, { status: 204, headers: preflightHeaders });
+  }
+
   const requestHeaders = new Headers(request.headers);
 
   if (!requestHeaders.has("x-request-id")) {
@@ -78,6 +106,9 @@ export async function middleware(request: NextRequest) {
   response.headers.set("x-scholonix-surface", resolved.surface);
   if (resolved.schoolSlug) {
     response.headers.set("x-scholonix-tenant-slug", resolved.schoolSlug);
+  }
+  if (isMobileApi) {
+    applyMobileCorsHeaders(response.headers, requestOrigin);
   }
 
   return response;

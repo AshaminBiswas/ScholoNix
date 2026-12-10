@@ -58,7 +58,7 @@ import {
   type TeacherMobileScreen,
 } from "../components/teacher-views";
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://scholonix.com";
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://www.scholonix.com";
 const SESSION_STORAGE_KEY = "scholonix_campus_session_v1";
 
 export default function CampusAppEntry() {
