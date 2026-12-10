@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Linking, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import type { MobileParentDashboardData, MobileSessionPayload } from "@scholonix/mobile-shared";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 type ExamsSubScreen = "hub" | "schedule" | "results" | "performance" | "report_card" | "admit_card";
 type ScheduleFilter = "UPCOMING" | "ONGOING" | "COMPLETED";
@@ -99,104 +102,230 @@ export function ExamsWorkflowView({
     void Linking.openURL(`${root}${path}`).catch(() => {});
   };
 
-  // SCREEN 1: Examinations Hub
+  // SCREEN 1: Examinations Hub (Stitch Gradient Design)
   if (subScreen === "hub") {
-    const tiles: Array<{ label: string; icon: string; target: ExamsSubScreen }> = [
-      { label: "Exam Schedule", icon: "📅", target: "schedule" },
-      { label: "Admit Card", icon: "🪪", target: "admit_card" },
-      { label: "Results", icon: "📊", target: "results" },
-      { label: "Report Card", icon: "📄", target: "report_card" },
-      { label: "Performance", icon: "📈", target: "performance" },
-      { label: "Previous Results", icon: "🕒", target: "results" },
+    const tiles: Array<{
+      label: string;
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+      target: ExamsSubScreen;
+    }> = [
+      { label: "Exam Schedule", icon: "calendar-month", color: STITCH_COLORS.gradientStart, target: "schedule" },
+      { label: "Admit Card", icon: "badge", color: STITCH_COLORS.skyAccent, target: "admit_card" },
+      { label: "Results", icon: "bar-chart", color: STITCH_COLORS.emeraldAccent, target: "results" },
+      { label: "Report Card", icon: "description", color: STITCH_COLORS.amberAccent, target: "report_card" },
+      { label: "Performance", icon: "trending-up", color: STITCH_COLORS.gradientStart, target: "performance" },
+      { label: "Past Results", icon: "history", color: STITCH_COLORS.roseAccent, target: "results" },
     ];
 
     return (
-      <View style={{ gap: 14 }}>
-        <View style={styles.heroCard}>
-          <View style={{ flex: 1 }}>
+      <View style={{ gap: 16 }}>
+        {/* Glowing Gradient Examinations Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.heroTitle}>Examinations</Text>
             <Text style={styles.heroSub}>
               Track your exams, view results and download report cards.
             </Text>
           </View>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 28 }}>📋</Text>
-          </View>
-        </View>
+          <MaterialIcons name="fact-check" size={36} color={STITCH_COLORS.neonCyan} />
+        </LinearGradient>
 
-        <View style={styles.catGrid}>
+        {/* 3x2 Bento Exam Modules */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {tiles.map((t) => (
             <Pressable
               key={t.label}
               onPress={() => setSubScreen(t.target)}
-              style={[styles.catTile, { backgroundColor: card, borderColor: border }]}
+              style={{ width: "31%", flexGrow: 1, minWidth: 96 }}
             >
-              <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                <Text style={{ fontSize: 20 }}>{t.icon}</Text>
-              </View>
-              <Text style={[styles.itemTitle, { color: textPrimary }]} numberOfLines={1}>
-                {t.label}
-              </Text>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  paddingVertical: 14,
+                  paddingHorizontal: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                }}
+              >
+                <MaterialIcons name={t.icon} size={26} color={t.color} />
+                <Text
+                  style={{ fontSize: 11, fontWeight: "700", color: "#0F172A", textAlign: "center" }}
+                  numberOfLines={1}
+                >
+                  {t.label}
+                </Text>
+              </LinearGradient>
             </Pressable>
           ))}
         </View>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
+        {/* Upcoming Exams */}
+        <View style={{ gap: 8 }}>
           <View style={styles.rowBetween}>
-            <Text style={[styles.sectionTitle, { color: textPrimary }]}>Upcoming Exams</Text>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
+              Upcoming Exams
+            </Text>
             <Pressable onPress={() => setSubScreen("schedule")}>
-              <Text style={styles.linkText}>View All</Text>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: "#FFFFFF" }}>View All</Text>
             </Pressable>
           </View>
-          {schedules.length > 0 ? (
-            schedules.slice(0, 3).map((ex) => (
-              <Pressable
-                key={ex.id}
-                onPress={() => setSubScreen("schedule")}
-                style={[styles.listRow, { borderTopColor: border }]}
-              >
-                <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                  <Text style={{ fontSize: 18 }}>📝</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>{ex.title}</Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
-                    {ex.startDate} to {ex.endDate}
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 18, color: textMuted }}>›</Text>
-              </Pressable>
-            ))
-          ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              No upcoming exams scheduled yet.
-            </Text>
-          )}
+
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              overflow: "hidden",
+            }}
+          >
+            {schedules.length > 0 ? (
+              schedules.slice(0, 4).map((ex, idx) => (
+                <Pressable
+                  key={ex.id}
+                  onPress={() => setSubScreen("schedule")}
+                  style={{
+                    padding: 14,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    borderTopWidth: idx > 0 ? 1 : 0,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                    <MaterialIcons
+                      name={idx % 2 === 0 ? "science" : "functions"}
+                      size={26}
+                      color={idx % 2 === 0 ? STITCH_COLORS.amberAccent : STITCH_COLORS.gradientStart}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                        {ex.title}
+                      </Text>
+                      <Text
+                        style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}
+                        numberOfLines={1}
+                      >
+                        {ex.startDate} to {ex.endDate}
+                      </Text>
+                    </View>
+                  </View>
+                  <MaterialIcons name="chevron-right" size={22} color="#334155" />
+                </Pressable>
+              ))
+            ) : (
+              <View style={{ padding: 16 }}>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  No upcoming exams scheduled yet.
+                </Text>
+              </View>
+            )}
+          </LinearGradient>
         </View>
       </View>
     );
   }
 
-  // SCREEN 2: Exam Schedule
+  // SCREEN 2: Exam Schedule (Stitch Gradient Design)
   if (subScreen === "schedule") {
+    const subjectIconMeta = (subject: string, idx: number): {
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+    } => {
+      const s = subject.toLowerCase();
+      if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+      if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+      if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+      if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+        return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+      if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+        return { icon: "translate", color: STITCH_COLORS.roseAccent };
+      if (s.includes("comp") || s.includes("it"))
+        return { icon: "computer", color: STITCH_COLORS.gradientStart };
+      const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+        { icon: "science", color: STITCH_COLORS.amberAccent },
+        { icon: "functions", color: STITCH_COLORS.gradientStart },
+        { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+        { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      ];
+      return palette[idx % palette.length];
+    };
+
     return (
-      <View style={{ gap: 12 }}>
-        <View style={styles.rowBetween}>
-          <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-            <Text style={[styles.backText, { color: textPrimary }]}>← Exam Schedule</Text>
+      <View style={{ gap: 14 }}>
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
           </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Exam Schedule</Text>
           {schedules[0] ? (
             <Pressable
               onPress={() =>
                 openPdfUrl(`/api/school/exams/timetable/pdf?examId=${encodeURIComponent(schedules[0]!.id)}`)
               }
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                borderWidth: 1,
+                borderColor: "rgba(157, 77, 255, 0.45)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              accessibilityLabel="Download schedule"
             >
-              <Text style={styles.linkText}>⬇️ PDF</Text>
+              <MaterialIcons name="download" size={20} color="#FFFFFF" />
             </Pressable>
-          ) : null}
+          ) : (
+            <View style={{ width: 38 }} />
+          )}
         </View>
 
-        <View style={styles.segmentRow}>
+        {/* 3-Tab Segmented Control */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+        >
           {(
             [
               { id: "UPCOMING", label: "Upcoming" },
@@ -209,55 +338,129 @@ export function ExamsWorkflowView({
               <Pressable
                 key={f.id}
                 onPress={() => setScheduleFilter(f.id)}
-                style={[
-                  styles.segmentBtn,
-                  {
-                    backgroundColor: active ? "#6366F1" : subCard,
-                    borderColor: active ? "#6366F1" : border,
-                  },
-                ]}
+                style={{
+                  flex: 1,
+                  borderRadius: 9999,
+                  paddingVertical: 7,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
               >
-                <Text style={{ fontSize: 12, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  }}
+                >
                   {f.label}
                 </Text>
               </Pressable>
             );
           })}
-        </View>
+        </LinearGradient>
 
         {filteredSchedules.length > 0 ? (
           filteredSchedules.map((exam) => (
-            <View key={exam.id} style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-              <View style={[styles.bannerSoft, { backgroundColor: isDark ? "#1E1B4B" : "#EDE9FE" }]}>
-                <Text style={{ fontSize: 20 }}>📅</Text>
+            <View key={exam.id} style={{ gap: 12 }}>
+              {/* Term Hero Banner */}
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: 18,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.5)",
+                  padding: 14,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                }}
+              >
+                <MaterialIcons name="calendar-month" size={28} color={STITCH_COLORS.neonCyan} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>{exam.title}</Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
+                  <Text style={styles.heroTitle}>{exam.title}</Text>
+                  <Text style={[styles.heroSub, { fontVariant: ["tabular-nums"] }]}>
                     {exam.startDate} – {exam.endDate}
                   </Text>
                 </View>
-              </View>
-              {(exam.papers ?? []).map((p, idx) => (
-                <View key={`${p.subjectName}-${idx}`} style={[styles.listRow, { borderTopColor: border }]}>
-                  <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                    <Text style={{ fontSize: 16 }}>📘</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.itemTitle, { color: textPrimary }]}>{p.subjectName}</Text>
-                    <Text style={[styles.itemSub, { color: textMuted }]}>
-                      📅 {p.examDate} {p.startTime ? `· ⏰ ${p.startTime}` : ""}
+              </LinearGradient>
+
+              {/* Exam Datesheet List */}
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  overflow: "hidden",
+                }}
+              >
+                {(exam.papers ?? []).length > 0 ? (
+                  (exam.papers ?? []).map((p, idx) => {
+                    const meta = subjectIconMeta(p.subjectName, idx);
+                    return (
+                      <Pressable
+                        key={`${p.subjectName}-${idx}`}
+                        onPress={() => setSubScreen("admit_card")}
+                        style={{
+                          padding: 12,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 12,
+                          borderTopWidth: idx > 0 ? 1 : 0,
+                          borderTopColor: "rgba(148, 163, 184, 0.4)",
+                        }}
+                      >
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                          <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                              {p.subjectName}
+                            </Text>
+                            <Text
+                              style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}
+                              numberOfLines={1}
+                            >
+                              {p.examDate}
+                              {p.startTime ? ` • ${p.startTime}` : ""}
+                            </Text>
+                          </View>
+                        </View>
+                        <MaterialIcons name="chevron-right" size={22} color="#334155" />
+                      </Pressable>
+                    );
+                  })
+                ) : (
+                  <View style={{ padding: 14 }}>
+                    <Text style={{ fontSize: 12, color: "#334155" }}>
+                      Paper-wise datesheet will appear once published.
                     </Text>
                   </View>
-                </View>
-              ))}
+                )}
+              </LinearGradient>
             </View>
           ))
         ) : (
-          <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 16,
+            }}
+          >
+            <Text style={{ fontSize: 12, color: "#334155" }}>
               No {scheduleFilter.toLowerCase()} exams found.
             </Text>
-          </View>
+          </LinearGradient>
         )}
       </View>
     );
@@ -304,106 +507,315 @@ export function ExamsWorkflowView({
   }
 
   // SCREEN 3: Results
+  // SCREEN 3: Results (Stitch Gradient Design)
   if (subScreen === "results") {
+    const subjectIconMeta = (subject: string, idx: number): {
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+    } => {
+      const s = subject.toLowerCase();
+      if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+      if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+      if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+      if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+        return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+      if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+        return { icon: "translate", color: STITCH_COLORS.roseAccent };
+      if (s.includes("comp") || s.includes("it"))
+        return { icon: "computer", color: STITCH_COLORS.gradientStart };
+      const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+        { icon: "functions", color: STITCH_COLORS.gradientStart },
+        { icon: "science", color: STITCH_COLORS.amberAccent },
+        { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+        { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      ];
+      return palette[idx % palette.length];
+    };
+
+    const cycleExam = () => {
+      if (examTitles.length <= 1) return;
+      const curIdx = examTitles.indexOf(activeExamTitle);
+      const nextIdx = (curIdx + 1) % examTitles.length;
+      setSelectedExamTitle(examTitles[nextIdx]!);
+    };
+
     return (
-      <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Results</Text>
+      <View style={{ gap: 14 }}>
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Results</Text>
+          <View style={{ width: 38 }} />
+        </View>
+
+        {/* Exam Selector Pill */}
+        <Pressable onPress={cycleExam}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              paddingHorizontal: 16,
+              paddingVertical: 10,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+              <MaterialIcons name="calendar-today" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                {activeExamTitle}
+              </Text>
+            </View>
+            <MaterialIcons name="expand-more" size={22} color="#334155" />
+          </LinearGradient>
         </Pressable>
 
-        {examTitles.length > 1 ? (
-          <View style={styles.segmentRow}>
-            {examTitles.slice(0, 3).map((title) => {
-              const active = title === activeExamTitle;
-              return (
-                <Pressable
-                  key={title}
-                  onPress={() => setSelectedExamTitle(title)}
-                  style={[
-                    styles.segmentBtn,
-                    {
-                      backgroundColor: active ? "#6366F1" : subCard,
-                      borderColor: active ? "#6366F1" : border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{ fontSize: 11, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}
-                    numberOfLines={1}
-                  >
-                    {title}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        {/* Glowing Gradient Overall Result Hero Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <MaterialIcons name="emoji-events" size={36} color={STITCH_COLORS.neonCyan} />
+            <View>
+              <Text style={styles.heroSub}>Overall Result</Text>
+              <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800", fontVariant: ["tabular-nums"] }}>
+                {summary.pct}%
+              </Text>
+            </View>
           </View>
-        ) : null}
-
-        <View style={styles.heroCard}>
-          <Text style={{ fontSize: 30 }}>🏆</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroSub}>Overall Result · {activeExamTitle}</Text>
-            <Text style={{ color: "#FFFFFF", fontSize: 26, fontWeight: "900" }}>
-              {summary.pct}%
-            </Text>
-          </View>
-          <View style={styles.gradeBadge}>
-            <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "900" }}>
+          <View
+            style={{
+              backgroundColor: STITCH_COLORS.emeraldContainer,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+            }}
+          >
+            <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12, fontWeight: "700" }}>
               {summary.grade} Grade
             </Text>
           </View>
+        </LinearGradient>
+
+        {/* 3-Column Metrics Summary */}
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flex: 1,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 12,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ fontSize: 11, color: "#334155", fontWeight: "600" }}>Total Marks</Text>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: "#0F172A", fontVariant: ["tabular-nums"], marginTop: 2 }}>
+              {summary.totalMax}
+            </Text>
+          </LinearGradient>
+
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flex: 1,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 12,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ fontSize: 11, color: "#334155", fontWeight: "600" }}>Obtained</Text>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: "#0F172A", fontVariant: ["tabular-nums"], marginTop: 2 }}>
+              {summary.totalObtained}
+            </Text>
+          </LinearGradient>
+
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flex: 1,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 12,
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ fontSize: 11, color: "#334155", fontWeight: "600" }}>Percentage</Text>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: STITCH_COLORS.gradientStart, fontVariant: ["tabular-nums"], marginTop: 2 }}>
+              {summary.pct}%
+            </Text>
+          </LinearGradient>
         </View>
 
-        <View style={styles.kpiRow}>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Total Marks</Text>
-            <Text style={[styles.kpiValue, { color: textPrimary }]}>{summary.totalMax}</Text>
-          </View>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Obtained</Text>
-            <Text style={[styles.kpiValue, { color: "#6366F1" }]}>{summary.totalObtained}</Text>
-          </View>
-          <View style={[styles.kpiBox, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>Percentage</Text>
-            <Text style={[styles.kpiValue, { color: "#10B981" }]}>{summary.pct}%</Text>
-          </View>
-        </View>
-
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Subject-wise Marks</Text>
-          {activeResults.length > 0 ? (
-            activeResults.map((r, idx) => (
-              <View key={`${r.subjectName ?? idx}`} style={[styles.listRow, { borderTopColor: border }]}>
-                <Text style={[styles.itemTitle, { color: textPrimary, flex: 1 }]}>
-                  {r.subjectName || r.examTitle}
-                </Text>
-                <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                  {r.marksObtained ?? "—"} / {r.maxMarks ?? 100}
-                </Text>
-                <View style={[styles.gradePill, { backgroundColor: isDark ? "#064E3B" : "#DCFCE7" }]}>
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: isDark ? "#6EE7B7" : "#15803D" }}>
-                    {r.grade || computeOverallGrade(((r.marksObtained ?? 0) / (r.maxMarks ?? 100)) * 100)}
-                  </Text>
-                </View>
+        {/* Subject-wise Marks */}
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+            Subject-wise Marks
+          </Text>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              overflow: "hidden",
+            }}
+          >
+            {activeResults.length > 0 ? (
+              activeResults.map((r, idx) => {
+                const subjName = r.subjectName || r.examTitle || "Subject";
+                const meta = subjectIconMeta(subjName, idx);
+                const gradeLabel =
+                  r.grade || computeOverallGrade(((r.marksObtained ?? 0) / (r.maxMarks ?? 100)) * 100);
+                return (
+                  <View
+                    key={`${subjName}-${idx}`}
+                    style={{
+                      padding: 12,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      borderTopWidth: idx > 0 ? 1 : 0,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                      <MaterialIcons name={meta.icon} size={22} color={meta.color} />
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }} numberOfLines={1}>
+                        {subjName}
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                        {r.marksObtained ?? "—"} / {r.maxMarks ?? 100}
+                      </Text>
+                      <View
+                        style={{
+                          minWidth: 32,
+                          alignItems: "center",
+                          borderRadius: 999,
+                          backgroundColor: STITCH_COLORS.emeraldContainer,
+                          paddingHorizontal: 8,
+                          paddingVertical: 3,
+                        }}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+                          {gradeLabel}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })
+            ) : (
+              <View style={{ padding: 16 }}>
+                <Text style={{ fontSize: 12, color: "#334155" }}>No published marks yet.</Text>
               </View>
-            ))
-          ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>No published marks yet.</Text>
-          )}
+            )}
+          </LinearGradient>
         </View>
       </View>
     );
   }
 
   // SCREEN 4: Performance
+  // SCREEN 4: Performance (Stitch Gradient Design)
   if (subScreen === "performance") {
-    return (
-      <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Performance</Text>
-        </Pressable>
+    const examComparisons = examTitles.map((title) => {
+      const rows = results.filter((r) => r.examTitle === title);
+      let maxSum = 0;
+      let obtSum = 0;
+      for (const r of rows) {
+        maxSum += r.maxMarks ?? 100;
+        obtSum += r.marksObtained ?? 0;
+      }
+      const examPct = maxSum > 0 ? Math.round((obtSum / maxSum) * 1000) / 10 : 0;
+      return { title, pct: examPct };
+    });
 
-        <View style={styles.segmentRow}>
+    const curCompIdx = examComparisons.findIndex((e) => e.title === activeExamTitle);
+    const prevExam =
+      curCompIdx >= 0 && curCompIdx + 1 < examComparisons.length
+        ? examComparisons[curCompIdx + 1]
+        : curCompIdx > 0
+          ? examComparisons[curCompIdx - 1]
+          : null;
+    const delta = prevExam ? Math.round((summary.pct - prevExam.pct) * 10) / 10 : null;
+
+    return (
+      <View style={{ gap: 14 }}>
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Performance</Text>
+          <View style={{ width: 38 }} />
+        </View>
+
+        {/* 3-Tab Segmented Control */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+        >
           {(
             [
               { id: "overview", label: "Overview" },
@@ -416,136 +828,442 @@ export function ExamsWorkflowView({
               <Pressable
                 key={t.id}
                 onPress={() => setPerfTab(t.id)}
-                style={[
-                  styles.segmentBtn,
-                  {
-                    backgroundColor: active ? "#6366F1" : subCard,
-                    borderColor: active ? "#6366F1" : border,
-                  },
-                ]}
+                style={{
+                  flex: 1,
+                  borderRadius: 9999,
+                  paddingVertical: 7,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}>
+                <Text
+                  style={{
+                    fontSize: 11.5,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  }}
+                  numberOfLines={1}
+                >
                   {t.label}
                 </Text>
               </Pressable>
             );
           })}
-        </View>
+        </LinearGradient>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>
-            Your Performance · {activeExamTitle}
+        {/* Overall Performance & Grade Distribution Card */}
+        {perfTab === "overview" && (
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 16,
+              gap: 12,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="bar-chart" size={24} color={STITCH_COLORS.gradientStart} />
+              <View>
+                <Text style={{ fontSize: 15, fontWeight: "700", color: "#0F172A" }}>
+                  Your Performance
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>{activeExamTitle}</Text>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <View
+                style={{
+                  width: 94,
+                  height: 94,
+                  borderRadius: 47,
+                  borderWidth: 9,
+                  borderColor: STITCH_COLORS.emeraldAccent,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ fontSize: 17, fontWeight: "800", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                  {summary.pct}%
+                </Text>
+                <Text style={{ fontSize: 10, fontWeight: "600", color: "#334155" }}>Overall</Text>
+              </View>
+
+              <View style={{ flex: 1, gap: 6 }}>
+                {[
+                  { label: "A+ (90–100)", count: summary.dist["A+"], color: STITCH_COLORS.emeraldAccent },
+                  { label: "A (80–89)", count: summary.dist.A, color: STITCH_COLORS.skyAccent },
+                  { label: "B+ (70–79)", count: summary.dist["B+"], color: STITCH_COLORS.amberAccent },
+                  { label: "B / C (<70)", count: summary.dist.B + summary.dist.C, color: STITCH_COLORS.roseAccent },
+                ].map((row) => (
+                  <View key={row.label} style={styles.rowBetween}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: row.color }} />
+                      <Text style={{ fontSize: 12, color: "#334155" }}>{row.label}</Text>
+                    </View>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                      {row.count}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </LinearGradient>
+        )}
+
+        {/* Subject Performance / Comparison Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <Text style={{ fontSize: 15, fontWeight: "700", color: "#0F172A" }}>
+            {perfTab === "comparison" ? "Exam Comparison" : "Subject Performance"}
           </Text>
-          <View style={styles.attHeroRow}>
-            <View style={styles.perfRing}>
-              <Text style={styles.perfRingPct}>{summary.pct}%</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>Overall</Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟢 A+ (90-100): {summary.dist["A+"]}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟢 A (80-89): {summary.dist.A}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟡 B+ (70-79): {summary.dist["B+"]}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🟠 B (60-69): {summary.dist.B}</Text>
-              <Text style={[styles.itemSub, { color: textMuted }]}>🔴 C (&lt;60): {summary.dist.C}</Text>
-            </View>
-          </View>
-        </View>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Subject Performance</Text>
-          {activeResults.length > 0 ? (
+          {perfTab === "comparison" ? (
+            examComparisons.length > 0 ? (
+              examComparisons.map((ex) => (
+                <View key={ex.title} style={{ gap: 5 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }}>{ex.title}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart, fontVariant: ["tabular-nums"] }}>
+                      {ex.pct}%
+                    </Text>
+                  </View>
+                  <View style={{ height: 8, borderRadius: 4, backgroundColor: "rgba(255, 255, 255, 0.7)", overflow: "hidden" }}>
+                    <LinearGradient
+                      colors={[STITCH_COLORS.gradientStart, STITCH_COLORS.neonCyan]}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={{ height: 8, borderRadius: 4, width: `${Math.min(100, Math.round(ex.pct))}%` }}
+                    />
+                  </View>
+                </View>
+              ))
+            ) : (
+              <Text style={{ fontSize: 12, color: "#334155" }}>No exam terms to compare yet.</Text>
+            )
+          ) : activeResults.length > 0 ? (
             activeResults.map((r, idx) => {
-              const pct = Math.min(
+              const subjPct = Math.min(
                 100,
                 Math.round(((r.marksObtained ?? 0) / Math.max(1, r.maxMarks ?? 100)) * 100),
               );
               return (
-                <View key={`${r.subjectName ?? idx}`} style={{ gap: 4 }}>
+                <View key={`${r.subjectName ?? idx}`} style={{ gap: 5 }}>
                   <View style={styles.rowBetween}>
-                    <Text style={[styles.itemTitle, { color: textPrimary }]}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }}>
                       {r.subjectName || r.examTitle}
                     </Text>
-                    <Text style={styles.linkText}>{pct}%</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart, fontVariant: ["tabular-nums"] }}>
+                      {subjPct}%
+                    </Text>
                   </View>
-                  <View style={[styles.barTrack, { backgroundColor: subCard }]}>
-                    <View style={[styles.barFill, { width: `${pct}%` }]} />
+                  <View style={{ height: 8, borderRadius: 4, backgroundColor: "rgba(255, 255, 255, 0.7)", overflow: "hidden" }}>
+                    <LinearGradient
+                      colors={[STITCH_COLORS.gradientStart, STITCH_COLORS.neonCyan]}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={{ height: 8, borderRadius: 4, width: `${subjPct}%` }}
+                    />
                   </View>
                 </View>
               );
             })
           ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>No subject performance data yet.</Text>
+            <Text style={{ fontSize: 12, color: "#334155" }}>No subject performance data yet.</Text>
           )}
-        </View>
+        </LinearGradient>
+
+        {/* Improvement Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+            <MaterialIcons name="trending-up" size={26} color={STITCH_COLORS.gradientStart} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }}>Improvement</Text>
+              <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+                {prevExam ? `vs. ${prevExam.title} (${prevExam.pct}%)` : `Current Term (${activeExamTitle})`}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={{
+              backgroundColor: delta !== null && delta < 0 ? STITCH_COLORS.amberContainer : STITCH_COLORS.emeraldContainer,
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: "700",
+                color: delta !== null && delta < 0 ? STITCH_COLORS.amberAccent : STITCH_COLORS.emeraldAccent,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
+              {delta !== null
+                ? `${delta >= 0 ? "+" : ""}${delta}% ${delta >= 0 ? "↑" : "↓"}`
+                : `${summary.grade} Grade`}
+            </Text>
+          </View>
+        </LinearGradient>
       </View>
     );
   }
 
-  // SCREEN 5: Report Card
+  // SCREEN 5: Report Card (Stitch Gradient Design)
+  const studentDisplayName = child?.studentName || session.user.name;
+  const studentInitials = studentDisplayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "S";
+
   return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.rowBetween}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Report Card</Text>
-        </Pressable>
+    <View style={{ gap: 14 }}>
+      {/* Contextual Header */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Pressable
-          onPress={() =>
-            void Share.share({
-              message: `${session.school.name} Report Card — ${child?.studentName || session.user.name} (${activeExamTitle}): ${summary.pct}% (${summary.grade})`,
-            }).catch(() => {})
-          }
+          onPress={() => setSubScreen("hub")}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            borderWidth: 1,
+            borderColor: "rgba(157, 77, 255, 0.45)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityLabel="Go back"
         >
-          <Text style={styles.linkText}>Share</Text>
+          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Report Card</Text>
+        <Pressable
+          onPress={() => {
+            if (child?.id) {
+              openPdfUrl(`/api/school/exams/report-card/pdf?studentId=${encodeURIComponent(child.id)}`);
+            } else {
+              void Share.share({
+                message: `${session.school.name} Report Card — ${studentDisplayName} (${activeExamTitle}): ${summary.pct}% (${summary.grade})`,
+              }).catch(() => {});
+            }
+          }}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            borderWidth: 1,
+            borderColor: "rgba(157, 77, 255, 0.45)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityLabel="Download report card"
+        >
+          <MaterialIcons name="download" size={20} color="#FFFFFF" />
         </Pressable>
       </View>
 
-      <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-        <Text style={[styles.sectionTitle, { color: "#6366F1", textAlign: "center" }]}>
-          {session.school.name}
-        </Text>
-        <Text style={[styles.itemTitle, { color: textPrimary, textAlign: "center" }]}>
-          {activeExamTitle} — Report Card
-        </Text>
-
-        <View style={[styles.bannerSoft, { backgroundColor: subCard, flexDirection: "column", alignItems: "flex-start", gap: 4 }]}>
-          <Text style={[styles.itemTitle, { color: textPrimary }]}>
-            Name: {child?.studentName || session.user.name}
-          </Text>
-          <Text style={[styles.itemSub, { color: textMuted }]}>
-            Class: {child ? `${child.grade} · Section ${child.section}` : "—"} · Roll No: {child?.rollNumber || "—"}
-          </Text>
-        </View>
-
-        <View style={[styles.tableHeader, { backgroundColor: isDark ? "#1E293B" : "#EEF2FF" }]}>
-          <Text style={[styles.th, { color: textPrimary, flex: 2 }]}>Subject</Text>
-          <Text style={[styles.th, { color: textPrimary, flex: 1, textAlign: "right" }]}>Max</Text>
-          <Text style={[styles.th, { color: textPrimary, flex: 1, textAlign: "right" }]}>Obt</Text>
-          <Text style={[styles.th, { color: textPrimary, flex: 1, textAlign: "right" }]}>Grade</Text>
-        </View>
-
-        {activeResults.map((r, idx) => (
-          <View key={`${r.subjectName ?? idx}`} style={[styles.tableRow, { borderTopColor: border }]}>
-            <Text style={[styles.itemSub, { color: textPrimary, flex: 2, fontWeight: "700" }]}>
-              {r.subjectName || r.examTitle}
-            </Text>
-            <Text style={[styles.itemSub, { color: textMuted, flex: 1, textAlign: "right" }]}>
-              {r.maxMarks ?? 100}
-            </Text>
-            <Text style={[styles.itemSub, { color: textPrimary, flex: 1, textAlign: "right", fontWeight: "700" }]}>
-              {r.marksObtained ?? "—"}
-            </Text>
-            <Text style={[styles.itemSub, { color: "#10B981", flex: 1, textAlign: "right", fontWeight: "800" }]}>
-              {r.grade || computeOverallGrade(((r.marksObtained ?? 0) / (r.maxMarks ?? 100)) * 100)}
+      {/* Official Report Card Sheet */}
+      <View
+        style={{
+          borderRadius: 20,
+          backgroundColor: "#FFFFFF",
+          borderWidth: 1,
+          borderColor: "rgba(34, 211, 238, 0.5)",
+          padding: 16,
+          gap: 12,
+        }}
+      >
+        {/* School Header */}
+        <View
+          style={{
+            alignItems: "center",
+            gap: 2,
+            paddingBottom: 10,
+            borderBottomWidth: 1,
+            borderBottomColor: "#CBD5E1",
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <MaterialIcons name="school" size={24} color={STITCH_COLORS.gradientStart} />
+            <Text style={{ fontSize: 16, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+              {session.school.name}
             </Text>
           </View>
-        ))}
+          <Text style={{ fontSize: 12, fontWeight: "600", color: "#334155" }}>
+            {activeExamTitle} Report Card
+          </Text>
+        </View>
 
-        <View style={[styles.rowBetween, { borderTopWidth: 1, borderTopColor: border, paddingTop: 10 }]}>
-          <Text style={[styles.itemTitle, { color: textPrimary }]}>
+        {/* Student Identity Row */}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            borderRadius: 14,
+            backgroundColor: "#E0E7FF",
+            padding: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 46,
+              height: 46,
+              borderRadius: 23,
+              backgroundColor: STITCH_COLORS.gradientStart,
+              borderWidth: 1.5,
+              borderColor: STITCH_COLORS.neonCyan,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
+              {studentInitials}
+            </Text>
+          </View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+              <Text style={{ fontSize: 12, color: "#334155", flex: 1 }} numberOfLines={1}>
+                Name: <Text style={{ fontWeight: "700", color: "#0F172A" }}>{studentDisplayName}</Text>
+              </Text>
+              <Text style={{ fontSize: 12, color: "#334155" }}>
+                Class: <Text style={{ fontWeight: "700", color: "#0F172A" }}>{child?.grade || "—"}</Text>
+              </Text>
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+              <Text style={{ fontSize: 12, color: "#334155", flex: 1 }}>
+                Section: <Text style={{ fontWeight: "700", color: "#0F172A" }}>{child?.section || "—"}</Text>
+              </Text>
+              <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                Roll: <Text style={{ fontWeight: "700", color: "#0F172A" }}>{child?.rollNumber || "—"}</Text>
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Marks Table */}
+        <View
+          style={{
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: "#94A3B8",
+            overflow: "hidden",
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              backgroundColor: "#C7D2FE",
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+            }}
+          >
+            <Text style={{ flex: 2, fontSize: 11, fontWeight: "700", color: "#0F172A" }}>Subject</Text>
+            <Text style={{ flex: 1, fontSize: 11, fontWeight: "700", color: "#0F172A", textAlign: "center" }}>Max</Text>
+            <Text style={{ flex: 1, fontSize: 11, fontWeight: "700", color: "#0F172A", textAlign: "center" }}>Obt.</Text>
+            <Text style={{ flex: 1, fontSize: 11, fontWeight: "700", color: "#0F172A", textAlign: "center" }}>Grade</Text>
+          </View>
+
+          {activeResults.length > 0 ? (
+            activeResults.map((r, idx) => (
+              <View
+                key={`${r.subjectName ?? idx}`}
+                style={{
+                  flexDirection: "row",
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.55)",
+                }}
+              >
+                <Text style={{ flex: 2, fontSize: 12, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                  {r.subjectName || r.examTitle}
+                </Text>
+                <Text style={{ flex: 1, fontSize: 12, color: "#334155", textAlign: "center", fontVariant: ["tabular-nums"] }}>
+                  {r.maxMarks ?? 100}
+                </Text>
+                <Text style={{ flex: 1, fontSize: 12, fontWeight: "700", color: "#0F172A", textAlign: "center", fontVariant: ["tabular-nums"] }}>
+                  {r.marksObtained ?? "—"}
+                </Text>
+                <Text style={{ flex: 1, fontSize: 12, fontWeight: "700", color: STITCH_COLORS.emeraldAccent, textAlign: "center" }}>
+                  {r.grade || computeOverallGrade(((r.marksObtained ?? 0) / (r.maxMarks ?? 100)) * 100)}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <View style={{ padding: 12 }}>
+              <Text style={{ fontSize: 12, color: "#475569", textAlign: "center" }}>
+                No published marks for {activeExamTitle} yet.
+              </Text>
+            </View>
+          )}
+
+          {/* Total Row */}
+          <View
+            style={{
+              flexDirection: "row",
+              backgroundColor: "#C7D2FE",
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+              borderTopWidth: 1,
+              borderTopColor: "#94A3B8",
+            }}
+          >
+            <Text style={{ flex: 2, fontSize: 12, fontWeight: "700", color: "#0F172A" }}>Total</Text>
+            <Text style={{ flex: 1, fontSize: 12, fontWeight: "700", color: "#0F172A", textAlign: "center", fontVariant: ["tabular-nums"] }}>
+              {summary.totalMax}
+            </Text>
+            <Text style={{ flex: 1, fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart, textAlign: "center", fontVariant: ["tabular-nums"] }}>
+              {summary.totalObtained}
+            </Text>
+            <Text style={{ flex: 1, fontSize: 12, color: "#334155", textAlign: "center" }}>—</Text>
+          </View>
+        </View>
+
+        {/* Footer Result Summary */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 4 }}>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
             Percentage: {summary.pct}%
           </Text>
-          <View style={[styles.gradePill, { backgroundColor: isDark ? "#064E3B" : "#DCFCE7" }]}>
-            <Text style={{ fontSize: 12, fontWeight: "900", color: isDark ? "#6EE7B7" : "#15803D" }}>
+          <View
+            style={{
+              backgroundColor: STITCH_COLORS.emeraldContainer,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+            }}
+          >
+            <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
               Grade: {summary.grade}
             </Text>
           </View>

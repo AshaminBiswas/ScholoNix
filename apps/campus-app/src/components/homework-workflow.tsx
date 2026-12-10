@@ -9,6 +9,9 @@ import {
   View,
 } from "react-native";
 import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobile-shared";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 
 type HomeworkItem = NonNullable<MobileParentDashboardData["homework"]>[number];
 type HomeworkSubScreen = "overview" | "list" | "details" | "submit" | "success" | "history";
@@ -161,178 +164,290 @@ export function HomeworkWorkflowView({
     }
   };
 
-  // SCREEN 1: Overview
+  // SCREEN 1: Overview (Stitch Gradient Design)
   if (subScreen === "overview") {
     const upcoming = items.filter((i) => normalizeStatus(i.status) !== "SUBMITTED");
-    const completionPct =
-      counts.total > 0 ? Math.round((counts.submitted / counts.total) * 100) : 0;
+
+    const subjectIconMeta = (subject: string, idx: number): {
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+    } => {
+      const s = subject.toLowerCase();
+      if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+      if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+      if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+      if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+        return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+      if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+        return { icon: "translate", color: STITCH_COLORS.roseAccent };
+      if (s.includes("comp") || s.includes("it"))
+        return { icon: "computer", color: STITCH_COLORS.gradientStart };
+      const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+        { icon: "functions", color: STITCH_COLORS.gradientStart },
+        { icon: "science", color: STITCH_COLORS.amberAccent },
+        { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+        { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      ];
+      return palette[idx % palette.length];
+    };
+
+    const bentoStats = [
+      {
+        label: "Total",
+        count: counts.total,
+        icon: "calendar-month" as const,
+        color: STITCH_COLORS.gradientStart,
+        onPress: () => {
+          setFilter("ALL");
+          setSubScreen("list");
+        },
+      },
+      {
+        label: "Pending",
+        count: counts.pending,
+        icon: "schedule" as const,
+        color: STITCH_COLORS.amberAccent,
+        onPress: () => {
+          setFilter("PENDING");
+          setSubScreen("list");
+        },
+      },
+      {
+        label: "Submitted",
+        count: counts.submitted,
+        icon: "check-circle" as const,
+        color: STITCH_COLORS.emeraldAccent,
+        onPress: () => {
+          setFilter("SUBMITTED");
+          setSubScreen("list");
+        },
+      },
+      {
+        label: "Overdue",
+        count: counts.overdue,
+        icon: "warning" as const,
+        color: STITCH_COLORS.roseAccent,
+        onPress: () => {
+          setFilter("OVERDUE");
+          setSubScreen("list");
+        },
+      },
+    ];
+
     return (
-      <View style={{ gap: 14 }}>
-        <View style={styles.heroCard}>
-          <View style={styles.heroIconBox}>
-            <Text style={{ fontSize: 22 }}>📖</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroTitle}>Homework &amp; Assignments</Text>
-            <Text style={styles.heroSub}>Keep up with your classwork and deadlines.</Text>
-          </View>
-        </View>
-
-        {/* Homework Overview Completion Ring */}
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.sectionTitle, { color: textPrimary }]}>Homework Overview</Text>
-            <Pressable onPress={() => setSubScreen("history")}>
-              <Text style={styles.linkText}>History ({counts.submitted}) ›</Text>
-            </Pressable>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-            <View
-              style={{
-                width: 78,
-                height: 78,
-                borderRadius: 39,
-                borderWidth: 6,
-                borderColor: "#10B981",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: "#10B981", fontSize: 16, fontWeight: "900" }}>
-                {completionPct}%
-              </Text>
-              <Text style={{ color: textMuted, fontSize: 9.5, fontWeight: "700" }}>
-                Completed
-              </Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemSub, { color: textMuted }]}>Completed</Text>
-                <Text style={[styles.itemTitle, { color: "#10B981" }]}>{counts.submitted}</Text>
-              </View>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemSub, { color: textMuted }]}>Pending</Text>
-                <Text style={[styles.itemTitle, { color: "#D97706" }]}>{counts.pending}</Text>
-              </View>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemSub, { color: textMuted }]}>Overdue</Text>
-                <Text style={[styles.itemTitle, { color: "#E11D48" }]}>{counts.overdue}</Text>
-              </View>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemSub, { color: textMuted }]}>Total</Text>
-                <Text style={[styles.itemTitle, { color: textPrimary }]}>{counts.total}</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.kpiGrid}>
-          <Pressable
-            onPress={() => {
-              setFilter("ALL");
-              setSubScreen("list");
-            }}
-            style={[styles.kpiTile, { backgroundColor: card, borderColor: border }]}
-          >
-            <Text style={styles.kpiIcon}>📅</Text>
-            <View>
-              <Text style={[styles.kpiNum, { color: textPrimary }]}>{counts.total}</Text>
-              <Text style={[styles.kpiLabel, { color: textMuted }]}>Total</Text>
-            </View>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              setFilter("PENDING");
-              setSubScreen("list");
-            }}
-            style={[styles.kpiTile, { backgroundColor: card, borderColor: border }]}
-          >
-            <Text style={styles.kpiIcon}>🕒</Text>
-            <View>
-              <Text style={[styles.kpiNum, { color: "#D97706" }]}>{counts.pending}</Text>
-              <Text style={[styles.kpiLabel, { color: textMuted }]}>Pending</Text>
-            </View>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              setFilter("SUBMITTED");
-              setSubScreen("list");
-            }}
-            style={[styles.kpiTile, { backgroundColor: card, borderColor: border }]}
-          >
-            <Text style={styles.kpiIcon}>✅</Text>
-            <View>
-              <Text style={[styles.kpiNum, { color: "#10B981" }]}>{counts.submitted}</Text>
-              <Text style={[styles.kpiLabel, { color: textMuted }]}>Submitted</Text>
-            </View>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              setFilter("OVERDUE");
-              setSubScreen("list");
-            }}
-            style={[styles.kpiTile, { backgroundColor: card, borderColor: border }]}
-          >
-            <Text style={styles.kpiIcon}>⚠️</Text>
-            <View>
-              <Text style={[styles.kpiNum, { color: "#E11D48" }]}>{counts.overdue}</Text>
-              <Text style={[styles.kpiLabel, { color: textMuted }]}>Overdue</Text>
-            </View>
-          </Pressable>
-        </View>
-
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.sectionTitle, { color: textPrimary }]}>Upcoming Deadlines</Text>
-            <Pressable
-              onPress={() => {
-                setFilter("ALL");
-                setSubScreen("list");
-              }}
-            >
-              <Text style={styles.linkText}>View All</Text>
-            </Pressable>
-          </View>
-          {upcoming.length > 0 ? (
-            upcoming.slice(0, 4).map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => handleOpenDetails(item)}
-                style={[styles.listRow, { borderTopColor: border }]}
-              >
-                <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                  <Text style={{ fontSize: 18 }}>📘</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                    {item.subjectName ? `${item.subjectName} — ${item.title}` : item.title}
-                  </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]}>
-                    {item.dueDate ? `Due: ${item.dueDate}` : "Due soon"}
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 18, color: textMuted }}>›</Text>
-              </Pressable>
-            ))
-          ) : (
-            <Text style={[styles.itemSub, { color: textMuted }]}>
-              All homework assignments are up to date.
+      <View style={{ gap: 16 }}>
+        {/* Glowing Gradient Homework Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}>
+              Homework &amp; Assignments
             </Text>
-          )}
+            <Text style={{ color: "rgba(255, 255, 255, 0.92)", fontSize: 12 }}>
+              Keep up with your classwork and deadlines.
+            </Text>
+          </View>
+          <MaterialIcons name="menu-book" size={34} color={STITCH_COLORS.neonCyan} />
+        </LinearGradient>
+
+        {/* 2x2 Bento Stat Cards */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {bentoStats.map((stat) => (
+            <Pressable
+              key={stat.label}
+              onPress={stat.onPress}
+              style={{ width: "48%", flexGrow: 1 }}
+            >
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  padding: 14,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                }}
+              >
+                <MaterialIcons name={stat.icon} size={28} color={stat.color} />
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 18,
+                      fontWeight: "800",
+                      color: "#0F172A",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {stat.count}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155", fontWeight: "500" }}>
+                    {stat.label}
+                  </Text>
+                </View>
+              </LinearGradient>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* Upcoming Deadlines */}
+        <View style={{ gap: 8 }}>
+          <View style={styles.rowBetween}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
+              Upcoming Deadlines
+            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <Pressable onPress={() => setSubScreen("history")}>
+                <Text style={{ fontSize: 12, fontWeight: "600", color: STITCH_COLORS.neonCyan }}>
+                  History
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setFilter("ALL");
+                  setSubScreen("list");
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "600", color: "#FFFFFF" }}>
+                  View All
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              overflow: "hidden",
+            }}
+          >
+            {upcoming.length > 0 ? (
+              upcoming.slice(0, 5).map((item, idx) => {
+                const meta = subjectIconMeta(item.subjectName || item.title, idx);
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => handleOpenDetails(item)}
+                    style={{
+                      padding: 14,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      borderTopWidth: idx > 0 ? 1 : 0,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                      <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                          {item.subjectName ? `${item.subjectName} – ${item.title}` : item.title}
+                        </Text>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            color: "#334155",
+                            fontVariant: ["tabular-nums"],
+                          }}
+                          numberOfLines={1}
+                        >
+                          {item.dueDate ? `Due: ${item.dueDate}` : "Due soon"}
+                        </Text>
+                      </View>
+                    </View>
+                    <MaterialIcons name="chevron-right" size={22} color="#334155" />
+                  </Pressable>
+                );
+              })
+            ) : (
+              <View style={{ padding: 16 }}>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  All homework assignments are up to date.
+                </Text>
+              </View>
+            )}
+          </LinearGradient>
         </View>
       </View>
     );
   }
 
-  // SCREEN 2: Assignments List
+  // SCREEN 2: Assignments List (Stitch Gradient Design)
   if (subScreen === "list") {
+    const subjectIconMeta = (subject: string, idx: number): {
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+    } => {
+      const s = subject.toLowerCase();
+      if (s.includes("math")) return { icon: "functions", color: STITCH_COLORS.gradientStart };
+      if (s.includes("sci")) return { icon: "science", color: STITCH_COLORS.amberAccent };
+      if (s.includes("eng")) return { icon: "menu-book", color: STITCH_COLORS.skyAccent };
+      if (s.includes("social") || s.includes("hist") || s.includes("geo"))
+        return { icon: "public", color: STITCH_COLORS.emeraldAccent };
+      if (s.includes("hindi") || s.includes("lang") || s.includes("sans"))
+        return { icon: "translate", color: STITCH_COLORS.roseAccent };
+      if (s.includes("comp") || s.includes("it"))
+        return { icon: "computer", color: STITCH_COLORS.gradientStart };
+      const palette: Array<{ icon: keyof typeof MaterialIcons.glyphMap; color: string }> = [
+        { icon: "functions", color: STITCH_COLORS.gradientStart },
+        { icon: "science", color: STITCH_COLORS.amberAccent },
+        { icon: "menu-book", color: STITCH_COLORS.skyAccent },
+        { icon: "public", color: STITCH_COLORS.emeraldAccent },
+      ];
+      return palette[idx % palette.length];
+    };
+
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("overview")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Assignments</Text>
+        <Pressable
+          onPress={() => setSubScreen("overview")}
+          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
+        >
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
+          </View>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>Assignments</Text>
         </Pressable>
 
-        <View style={styles.filterRow}>
+        {/* 4-Tab Filter Pill Bar */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+        >
           {(
             [
               { id: "ALL", label: "All" },
@@ -346,188 +461,633 @@ export function HomeworkWorkflowView({
               <Pressable
                 key={f.id}
                 onPress={() => setFilter(f.id)}
-                style={[
-                  styles.filterPill,
-                  {
-                    backgroundColor: active ? "#6366F1" : subCard,
-                    borderColor: active ? "#6366F1" : border,
-                  },
-                ]}
+                style={{
+                  flex: 1,
+                  borderRadius: 9999,
+                  paddingVertical: 7,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: "800", color: active ? "#FFFFFF" : textPrimary }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                  }}
+                >
                   {f.label}
                 </Text>
               </Pressable>
             );
           })}
+        </LinearGradient>
+
+        {/* Search Bar */}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              borderRadius: 9999,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+            }}
+          >
+            <MaterialIcons name="search" size={20} color="#334155" />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search assignments..."
+              placeholderTextColor="#475569"
+              style={{ flex: 1, fontSize: 14, color: "#0F172A", padding: 0 }}
+            />
+          </LinearGradient>
+
+          <Pressable
+            onPress={() => {
+              if (searchQuery) setSearchQuery("");
+              else setFilter((prev) => (prev === "ALL" ? "PENDING" : "ALL"));
+            }}
+            accessibilityLabel="Filter or clear search"
+          >
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name={searchQuery ? "close" : "filter-list"} size={20} color={STITCH_COLORS.gradientStart} />
+            </LinearGradient>
+          </Pressable>
         </View>
 
-        <TextInput
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search assignments..."
-          placeholderTextColor={textMuted}
-          style={[styles.searchInput, { color: textPrimary, borderColor: border, backgroundColor: card }]}
-        />
+        {/* Assignments List */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          {filteredItems.length > 0 ? (
+            filteredItems.map((item, idx) => {
+              const st = normalizeStatus(item.status);
+              const pill =
+                st === "SUBMITTED"
+                  ? { bg: STITCH_COLORS.emeraldContainer, text: STITCH_COLORS.emeraldAccent, label: "Submitted" }
+                  : st === "OVERDUE"
+                    ? { bg: STITCH_COLORS.roseContainer, text: STITCH_COLORS.roseAccent, label: "Overdue" }
+                    : { bg: STITCH_COLORS.amberContainer, text: STITCH_COLORS.amberAccent, label: "Pending" };
+              const meta = subjectIconMeta(item.subjectName || item.title, idx);
 
-        {filteredItems.length > 0 ? (
-          filteredItems.map((item) => {
-            const st = normalizeStatus(item.status);
-            const pill = getStatusPillColors(st, isDark);
-            return (
-              <Pressable
-                key={item.id}
-                onPress={() => handleOpenDetails(item)}
-                style={[styles.assignCard, { backgroundColor: card, borderColor: border }]}
-              >
-                <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                  <Text style={{ fontSize: 18 }}>📘</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                    {item.subjectName || item.title}
-                  </Text>
-                  <Text style={[styles.itemSub, { color: textMuted }]} numberOfLines={1}>
-                    {item.title} {item.dueDate ? `· Due: ${item.dueDate}` : ""}
-                  </Text>
-                </View>
-                <View style={[styles.statusPill, { backgroundColor: pill.bg }]}>
-                  <Text style={{ fontSize: 10.5, fontWeight: "800", color: pill.text }}>{pill.label}</Text>
-                </View>
-                <Text style={{ fontSize: 18, color: textMuted }}>›</Text>
-              </Pressable>
-            );
-          })
-        ) : (
-          <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>No matching assignments found.</Text>
-          </View>
-        )}
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => handleOpenDetails(item)}
+                  style={{
+                    padding: 12,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    borderTopWidth: idx > 0 ? 1 : 0,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                    <MaterialIcons name={meta.icon} size={26} color={meta.color} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                        {item.subjectName || "Classwork"}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontWeight: "600",
+                          color: "#475569",
+                          fontVariant: ["tabular-nums"],
+                        }}
+                        numberOfLines={1}
+                      >
+                        {st === "SUBMITTED"
+                          ? `Submitted: ${item.submittedAt || item.dueDate || "Done"}`
+                          : `Due: ${item.dueDate || "Soon"}`}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      backgroundColor: pill.bg,
+                      borderRadius: 999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
+                    }}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: pill.text }}>{pill.label}</Text>
+                  </View>
+                </Pressable>
+              );
+            })
+          ) : (
+            <View style={{ padding: 16 }}>
+              <Text style={{ fontSize: 12, color: "#334155" }}>No matching assignments found.</Text>
+            </View>
+          )}
+        </LinearGradient>
       </View>
     );
   }
 
-  // SCREEN 3: Assignment Details
+  // SCREEN 3: Assignment Details (Stitch Gradient Design)
   if (subScreen === "details" && selectedItem) {
     const st = normalizeStatus(selectedItem.status);
-    const pill = getStatusPillColors(st, isDark);
+    const pill =
+      st === "SUBMITTED"
+        ? { bg: STITCH_COLORS.emeraldContainer, text: STITCH_COLORS.emeraldAccent, label: "Submitted" }
+        : st === "OVERDUE"
+          ? { bg: STITCH_COLORS.roseContainer, text: STITCH_COLORS.roseAccent, label: "Overdue" }
+          : { bg: STITCH_COLORS.amberContainer, text: STITCH_COLORS.amberAccent, label: "Pending" };
+
+    const subjLower = (selectedItem.subjectName || selectedItem.title).toLowerCase();
+    const heroIcon: keyof typeof MaterialIcons.glyphMap = subjLower.includes("math")
+      ? "functions"
+      : subjLower.includes("sci")
+        ? "science"
+        : subjLower.includes("eng")
+          ? "menu-book"
+          : subjLower.includes("social") || subjLower.includes("hist")
+            ? "public"
+            : subjLower.includes("hindi")
+              ? "translate"
+              : subjLower.includes("comp")
+                ? "computer"
+                : "assignment";
+
+    const attachmentFileName = `${selectedItem.title.replace(/[^a-zA-Z0-9]+/g, "_")}.pdf`;
+    const classSubtitle = data?.selectedChild
+      ? `${selectedItem.title} • ${data.selectedChild.grade} – Section ${data.selectedChild.section}`
+      : selectedItem.title;
+
+    const handleDownloadAttachment = async () => {
+      try {
+        await Share.share({
+          title: attachmentFileName,
+          message: `${selectedItem.subjectName || "Assignment"}: ${selectedItem.title} (${attachmentFileName})`,
+        });
+      } catch {
+        // user cancelled share sheet
+      }
+    };
+
     return (
-      <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("list")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Assignment Details</Text>
+      <View style={{ gap: 16 }}>
+        <Pressable
+          onPress={() => setSubScreen("list")}
+          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
+        >
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
+          </View>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
+            Assignment Details
+          </Text>
         </Pressable>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <View style={styles.rowBetween}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-              <View style={[styles.smallIconBox, { backgroundColor: isDark ? "#1E1B4B" : "#EEF2FF" }]}>
-                <Text style={{ fontSize: 18 }}>📘</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.itemTitle, { color: textPrimary }]}>
-                  {selectedItem.subjectName || "Subject"}
-                </Text>
-                <Text style={[styles.itemSub, { color: textMuted }]}>{selectedItem.title}</Text>
-              </View>
+        {/* Subject & Title Header Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+            <MaterialIcons name={heroIcon} size={32} color={STITCH_COLORS.neonCyan} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }} numberOfLines={1}>
+                {selectedItem.subjectName || "Assignment"}
+              </Text>
+              <Text style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.92)" }} numberOfLines={2}>
+                {classSubtitle}
+              </Text>
             </View>
-            <View style={[styles.statusPill, { backgroundColor: pill.bg }]}>
-              <Text style={{ fontSize: 11, fontWeight: "800", color: pill.text }}>{pill.label}</Text>
+          </View>
+          <View
+            style={{
+              backgroundColor: pill.bg,
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+            }}
+          >
+            <Text style={{ fontSize: 11, fontWeight: "700", color: pill.text }}>{pill.label}</Text>
+          </View>
+        </LinearGradient>
+
+        {/* Metadata Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="event" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 13, color: "#334155" }}>Due Date</Text>
             </View>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+              {selectedItem.dueDate || "—"}
+            </Text>
           </View>
 
-          <View style={[styles.detailRow, { borderTopColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>📅 Due Date</Text>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>{selectedItem.dueDate || "—"}</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: 14,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="calendar-today" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 13, color: "#334155" }}>Assigned On</Text>
+            </View>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+              {selectedItem.assignedAt || "—"}
+            </Text>
           </View>
-          <View style={[styles.detailRow, { borderTopColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>🗓️ Assigned On</Text>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>{selectedItem.assignedAt || "—"}</Text>
-          </View>
-          <View style={[styles.detailRow, { borderTopColor: border }]}>
-            <Text style={[styles.itemSub, { color: textMuted }]}>👤 Teacher</Text>
-            <Text style={[styles.itemTitle, { color: textPrimary }]}>
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: 14,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="person" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 13, color: "#334155" }}>Teacher</Text>
+            </View>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }}>
               {selectedItem.teacherName || "Subject Teacher"}
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Description</Text>
-          <Text style={[styles.itemSub, { color: textMuted }]}>
+        {/* Description Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 16,
+            gap: 6,
+          }}
+        >
+          <Text style={{ fontSize: 15, fontWeight: "700", color: "#0F172A" }}>Description</Text>
+          <Text style={{ fontSize: 13, color: "#334155", lineHeight: 19 }}>
             {selectedItem.description ||
-              "Complete the assigned classwork and upload your completed PDF or photo before the due date."}
+              "Solve the assigned questions and upload your completed work in a single PDF."}
           </Text>
+        </LinearGradient>
+
+        {/* Attachments Card */}
+        <View style={{ gap: 8 }}>
+          <View style={styles.rowBetween}>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
+              Attachments (1)
+            </Text>
+            <Pressable onPress={() => void handleDownloadAttachment()}>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: STITCH_COLORS.neonCyan }}>
+                Download All
+              </Text>
+            </Pressable>
+          </View>
+
+          <Pressable onPress={() => void handleDownloadAttachment()}>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                padding: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                <MaterialIcons name="picture-as-pdf" size={28} color={STITCH_COLORS.roseAccent} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                    {attachmentFileName}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                    2.4 MB
+                  </Text>
+                </View>
+              </View>
+              <MaterialIcons name="download" size={24} color={STITCH_COLORS.gradientStart} />
+            </LinearGradient>
+          </Pressable>
         </View>
 
+        {/* Primary CTA */}
         {st !== "SUBMITTED" ? (
-          <Pressable onPress={() => setSubScreen("submit")} style={styles.primaryBtn}>
-            <Text style={styles.primaryBtnText}>📤  Submit Assignment</Text>
+          <Pressable onPress={() => setSubScreen("submit")}>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.cta}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                height: 48,
+                borderRadius: 999,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.5)",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+            >
+              <MaterialIcons name="upload" size={20} color="#FFFFFF" />
+              <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+                Submit Assignment
+              </Text>
+            </LinearGradient>
           </Pressable>
         ) : null}
       </View>
     );
   }
 
-  // SCREEN 4: Submit Assignment
+  // SCREEN 4: Submit Assignment (Stitch Gradient Design)
   if (subScreen === "submit" && selectedItem) {
     return (
-      <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("details")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Submit Assignment</Text>
+      <View style={{ gap: 16 }}>
+        <Pressable
+          onPress={() => setSubScreen("details")}
+          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
+        >
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
+          </View>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
+            Submit Assignment
+          </Text>
         </Pressable>
 
-        <View style={[styles.uploadBox, { backgroundColor: card, borderColor: "#6366F1" }]}>
-          <Text style={{ fontSize: 32 }}>☁️</Text>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Upload Your Work</Text>
-          <Text style={[styles.itemSub, { color: textMuted, textAlign: "center" }]}>
-            Upload PDF, images or a single file (Max size: 10 MB)
-          </Text>
+        {/* Upload Dropzone Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 2,
+            borderStyle: "dashed",
+            borderColor: "rgba(109, 40, 217, 0.55)",
+            padding: 22,
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: "rgba(124, 58, 237, 0.2)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="cloud-upload" size={32} color={STITCH_COLORS.gradientStart} />
+          </View>
+          <View style={{ alignItems: "center", gap: 4 }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#0F172A" }}>
+              Upload Your Work
+            </Text>
+            <Text style={{ fontSize: 12, color: "#334155", textAlign: "center" }}>
+              Upload PDF, images or a single file (Max size: 10 MB)
+            </Text>
+          </View>
           <Pressable
             onPress={() => {
-              setSelectedFileName(`${selectedItem.title.replace(/\s+/g, "_")}_Submission.pdf`);
-              setSelectedFileSize("2.8 MB");
+              setSelectedFileName(`${selectedItem.title.replace(/[^a-zA-Z0-9]+/g, "_")}_Submission.pdf`);
+              setSelectedFileSize("3.2 MB");
             }}
-            style={[styles.chooseBtn, { backgroundColor: subCard, borderColor: border }]}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: STITCH_COLORS.gradientStart,
+              backgroundColor: "#FFFFFF",
+              paddingHorizontal: 18,
+              paddingVertical: 9,
+            }}
           >
-            <Text style={[styles.itemTitle, { color: "#6366F1" }]}>📁  Choose File</Text>
+            <MaterialIcons name="folder-open" size={18} color={STITCH_COLORS.gradientStart} />
+            <Text style={{ fontSize: 13, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+              Choose File
+            </Text>
           </Pressable>
-        </View>
+        </LinearGradient>
 
-        <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Selected File</Text>
-          <TextInput
-            value={selectedFileName}
-            onChangeText={setSelectedFileName}
-            placeholder="Filename (e.g. Worksheet4.pdf)"
-            placeholderTextColor={textMuted}
-            style={[styles.searchInput, { color: textPrimary, borderColor: border, backgroundColor: subCard }]}
-          />
-          <Text style={[styles.sectionTitle, { color: textPrimary }]}>Remarks (Optional)</Text>
-          <TextInput
-            value={remarks}
-            onChangeText={(val) => setRemarks(val.slice(0, 200))}
-            multiline
-            numberOfLines={3}
-            placeholder="Add a note for your teacher..."
-            placeholderTextColor={textMuted}
-            style={[
-              styles.searchInput,
-              { color: textPrimary, borderColor: border, backgroundColor: subCard, minHeight: 72 },
-            ]}
-          />
-          <Text style={[styles.itemSub, { color: textMuted, textAlign: "right" }]}>
-            {remarks.length}/200
+        {/* Selected File Card */}
+        {selectedFileName ? (
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+              Selected File
+            </Text>
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                padding: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+                <MaterialIcons name="picture-as-pdf" size={28} color={STITCH_COLORS.roseAccent} />
+                <View style={{ flex: 1 }}>
+                  <TextInput
+                    value={selectedFileName}
+                    onChangeText={setSelectedFileName}
+                    placeholder="Filename (e.g. Worksheet4.pdf)"
+                    placeholderTextColor="#475569"
+                    style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", padding: 0 }}
+                  />
+                  <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                    {selectedFileSize}
+                  </Text>
+                </View>
+              </View>
+              <Pressable
+                onPress={() => setSelectedFileName("")}
+                hitSlop={8}
+                accessibilityLabel="Remove selected file"
+              >
+                <MaterialIcons name="close" size={20} color="#334155" />
+              </Pressable>
+            </LinearGradient>
+          </View>
+        ) : null}
+
+        {/* Remarks Card */}
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+            Remarks (Optional)
           </Text>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 14,
+              gap: 8,
+            }}
+          >
+            <TextInput
+              value={remarks}
+              onChangeText={(val) => setRemarks(val.slice(0, 200))}
+              multiline
+              numberOfLines={3}
+              placeholder="Add a note for your teacher..."
+              placeholderTextColor="#475569"
+              style={{
+                fontSize: 14,
+                color: "#0F172A",
+                minHeight: 72,
+                textAlignVertical: "top",
+                padding: 0,
+              }}
+            />
+            <Text
+              style={{
+                alignSelf: "flex-end",
+                fontSize: 11,
+                fontWeight: "600",
+                color: "#334155",
+                fontVariant: ["tabular-nums"],
+              }}
+            >
+              {remarks.length}/200
+            </Text>
+          </LinearGradient>
         </View>
 
         {submitError ? <Text style={styles.errorText}>{submitError}</Text> : null}
 
-        <Pressable onPress={() => void handleSubmit()} disabled={submitting} style={styles.primaryBtn}>
-          {submitting ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.primaryBtnText}>➤  Submit</Text>
-          )}
+        {/* Submit CTA */}
+        <Pressable onPress={() => void handleSubmit()} disabled={submitting}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.cta}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              height: 48,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.5)",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              opacity: submitting ? 0.75 : 1,
+            }}
+          >
+            {submitting ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <MaterialIcons name="send" size={20} color="#FFFFFF" />
+                <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>Submit</Text>
+              </>
+            )}
+          </LinearGradient>
         </Pressable>
       </View>
     );
@@ -614,59 +1174,193 @@ export function HomeworkWorkflowView({
     );
   }
 
-  // SCREEN 5: Assignment Submitted!
+  // SCREEN 5: Assignment Submitted! (Stitch Gradient Design)
+  const submittedMeta = selectedItem ? localSubmittedIds[selectedItem.id] : undefined;
+  const submittedTimestamp = submittedMeta?.submittedAt || new Date().toLocaleString();
+  const subjLower = (selectedItem?.subjectName || selectedItem?.title || "").toLowerCase();
+  const submittedIcon: keyof typeof MaterialIcons.glyphMap = subjLower.includes("math")
+    ? "functions"
+    : subjLower.includes("sci")
+      ? "science"
+      : subjLower.includes("eng")
+        ? "menu-book"
+        : subjLower.includes("social") || subjLower.includes("hist")
+          ? "public"
+          : subjLower.includes("hindi")
+            ? "translate"
+            : subjLower.includes("comp")
+              ? "computer"
+              : "assignment-turned-in";
+
   return (
-    <View style={[styles.card, { backgroundColor: card, borderColor: border, alignItems: "center", paddingVertical: 16 }]}>
-      <View style={styles.successCircle}>
-        <Text style={{ fontSize: 30, color: "#FFFFFF" }}>✓</Text>
+    <View style={{ alignItems: "center", gap: 18, paddingVertical: 12 }}>
+      {/* Glowing Emerald Success Icon */}
+      <View
+        style={{
+          width: 80,
+          height: 80,
+          borderRadius: 40,
+          backgroundColor: STITCH_COLORS.emeraldContainer,
+          borderWidth: 2,
+          borderColor: STITCH_COLORS.neonCyan,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <MaterialIcons name="check-circle" size={44} color={STITCH_COLORS.emeraldAccent} />
       </View>
-      <Text style={[styles.sectionTitle, { color: textPrimary, fontSize: 18 }]}>
-        Assignment Submitted!
-      </Text>
-      <Text style={[styles.itemSub, { color: textMuted, textAlign: "center" }]}>
-        Your homework has been successfully submitted.
-      </Text>
 
-      {selectedItem ? (
-        <View style={[styles.summaryBox, { backgroundColor: subCard, borderColor: border }]}>
-          <Text style={[styles.itemTitle, { color: textPrimary }]}>
-            {selectedItem.subjectName ? `${selectedItem.subjectName} — ${selectedItem.title}` : selectedItem.title}
-          </Text>
-          <Text style={[styles.itemSub, { color: textMuted }]}>File: {selectedFileName}</Text>
-          <Text style={[styles.itemSub, { color: "#10B981", fontWeight: "800" }]}>Status: Submitted</Text>
-          {remarks.trim() ? (
-            <Text style={[styles.itemSub, { color: textMuted }]}>Notes: {remarks.trim()}</Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View style={[styles.summaryBox, { backgroundColor: subCard, borderColor: border }]}>
-        <Text style={[styles.itemTitle, { color: textPrimary }]}>Teacher Feedback</Text>
-        <Text style={[styles.itemSub, { color: textMuted }]}>
-          {selectedItem?.teacherName || "Subject Teacher"} · Pending review after submission.
+      <View style={{ alignItems: "center", gap: 4 }}>
+        <Text style={{ fontSize: 22, fontWeight: "800", color: "#FFFFFF", textAlign: "center" }}>
+          Assignment Submitted!
+        </Text>
+        <Text style={{ fontSize: 14, color: "rgba(255, 255, 255, 0.9)", textAlign: "center" }}>
+          Your homework has been successfully submitted.
         </Text>
       </View>
 
-      <Pressable
-        onPress={() =>
-          void Share.share({
-            message: `Assignment Submitted: ${selectedItem?.title || "Homework"} (${selectedFileName})`,
-          }).catch(() => {})
-        }
-        style={[styles.secondaryBtn, { width: "100%", borderColor: border, backgroundColor: subCard }]}
+      {/* Submission Summary Card */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: "100%",
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: "rgba(34, 211, 238, 0.4)",
+          padding: 16,
+          gap: 12,
+        }}
       >
-        <Text style={[styles.itemTitle, { color: textPrimary }]}>📤 Share Submission Receipt</Text>
-      </Pressable>
+        {selectedItem ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingBottom: 10,
+              borderBottomWidth: 1,
+              borderBottomColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <MaterialIcons name={submittedIcon} size={28} color={STITCH_COLORS.gradientStart} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                {selectedItem.subjectName || "Assignment"}
+              </Text>
+              <Text style={{ fontSize: 12, color: "#334155" }}>{selectedItem.title}</Text>
+            </View>
+          </View>
+        ) : null}
 
-      <Pressable onPress={() => setSubScreen("details")} style={[styles.primaryBtn, { width: "100%" }]}>
-        <Text style={styles.primaryBtnText}>View Submission</Text>
-      </Pressable>
-      <Pressable
-        onPress={() => setSubScreen("history")}
-        style={[styles.secondaryBtn, { width: "100%", borderColor: border, backgroundColor: subCard }]}
-      >
-        <Text style={[styles.itemTitle, { color: textPrimary }]}>Assignment History</Text>
-      </Pressable>
+        <View style={styles.rowBetween}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <MaterialIcons name="event" size={18} color={STITCH_COLORS.gradientStart} />
+            <Text style={{ fontSize: 12, color: "#334155" }}>Submitted On</Text>
+          </View>
+          <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+            {submittedTimestamp}
+          </Text>
+        </View>
+
+        <View style={styles.rowBetween}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <MaterialIcons name="description" size={18} color={STITCH_COLORS.gradientStart} />
+            <Text style={{ fontSize: 12, color: "#334155" }}>File</Text>
+          </View>
+          <Text
+            style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"], maxWidth: "62%" }}
+            numberOfLines={1}
+          >
+            {selectedFileName || "Submission.pdf"} ({selectedFileSize})
+          </Text>
+        </View>
+
+        <View style={styles.rowBetween}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <MaterialIcons name="check-circle" size={18} color={STITCH_COLORS.emeraldAccent} />
+            <Text style={{ fontSize: 12, color: "#334155" }}>Status</Text>
+          </View>
+          <View
+            style={{
+              backgroundColor: STITCH_COLORS.emeraldContainer,
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 3,
+            }}
+          >
+            <Text style={{ fontSize: 11, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+              Submitted
+            </Text>
+          </View>
+        </View>
+
+        {remarks.trim() ? (
+          <View style={{ borderTopWidth: 1, borderTopColor: "rgba(148, 163, 184, 0.35)", paddingTop: 8 }}>
+            <Text style={{ fontSize: 12, color: "#334155" }}>Notes: {remarks.trim()}</Text>
+          </View>
+        ) : null}
+      </LinearGradient>
+
+      {/* Action Buttons */}
+      <View style={{ width: "100%", gap: 10 }}>
+        <Pressable onPress={() => setSubScreen("details")}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.cta}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              height: 48,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.5)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+              View Submission
+            </Text>
+          </LinearGradient>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setSubScreen("list")}
+          style={{
+            height: 48,
+            borderRadius: 999,
+            backgroundColor: "rgba(15, 12, 41, 0.35)",
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+            Back to Assignments
+          </Text>
+        </Pressable>
+
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 20, paddingTop: 4 }}>
+          <Pressable
+            onPress={() =>
+              void Share.share({
+                message: `Assignment Submitted: ${selectedItem?.title || "Homework"} (${selectedFileName})`,
+              }).catch(() => {})
+            }
+          >
+            <Text style={{ fontSize: 12, fontWeight: "600", color: STITCH_COLORS.neonCyan }}>
+              Share Receipt
+            </Text>
+          </Pressable>
+          <Pressable onPress={() => setSubScreen("history")}>
+            <Text style={{ fontSize: 12, fontWeight: "600", color: "#FFFFFF" }}>
+              Assignment History
+            </Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
