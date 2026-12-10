@@ -25,6 +25,7 @@ import { TabDocuments } from "@/modules/students/components/profile/tab-document
 import { TabCommunication } from "@/modules/students/components/profile/tab-communication";
 import { TabActivities } from "@/modules/students/components/profile/tab-activities-history";
 import { TabHistory } from "@/modules/students/components/profile/tab-history";
+import { TabAccountManagement } from "@/modules/students/components/profile/tab-account-management";
 
 function buildFallbackDossier(
   student: StudentRecord,
@@ -338,6 +339,9 @@ export function StudentProfileDossier({
       )}
       {activeTab === "history" && (
         <TabHistory dossier={dossier} canEdit={canEdit} onMutate={handleMutate} />
+      )}
+      {activeTab === "account-management" && (
+        <TabAccountManagement dossier={dossier} />
       )}
     </div>
   );

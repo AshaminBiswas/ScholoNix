@@ -134,13 +134,8 @@ export function AuthWorkflow({
 
   const handlePasswordLogin = async () => {
     setErrorMsg(null);
-    const cleanSchoolSlug = schoolSlug.trim();
-    if (!cleanSchoolSlug) {
-      setErrorMsg("Please enter your School Code.");
-      return;
-    }
     if (!identifier.trim()) {
-      setErrorMsg("Please enter your Email or Mobile Number.");
+      setErrorMsg("Please enter your Login ID, Email, or Mobile Number.");
       return;
     }
     setLoading(true);
@@ -148,7 +143,6 @@ export function AuthWorkflow({
       const nextSession = await api.login({
         identifier: identifier.trim(),
         password,
-        schoolSlug: cleanSchoolSlug,
         appSurface: "campus",
       });
       onAuthenticated(nextSession, rememberMe);
@@ -555,32 +549,15 @@ export function AuthWorkflow({
               ]}
             >
               <View style={[styles.groupedInputRow, { borderBottomColor: inputDivider, borderBottomWidth: 1 }]}>
-                <MaterialIcons name="domain" size={20} color={sheetIconColor} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
-                    School Code *
-                  </Text>
-                  <TextInput
-                    value={schoolSlug}
-                    onChangeText={setSchoolSlug}
-                    placeholder="Enter school code (e.g. demo-school)"
-                    placeholderTextColor={sheetPlaceholder}
-                    autoCapitalize="none"
-                    style={[styles.groupedTextInput, { color: sheetTextPrimary }]}
-                  />
-                </View>
-              </View>
-
-              <View style={[styles.groupedInputRow, { borderBottomColor: inputDivider, borderBottomWidth: 1 }]}>
                 <MaterialIcons name="mail" size={20} color={sheetIconColor} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
-                    Email or Mobile
+                    Login ID, Email or Mobile
                   </Text>
                   <TextInput
                     value={identifier}
                     onChangeText={setIdentifier}
-                    placeholder="arjun.roy@scholonix.com"
+                    placeholder="SNX-S-... / email / mobile"
                     placeholderTextColor={sheetPlaceholder}
                     autoCapitalize="none"
                     style={[styles.groupedTextInput, { color: sheetTextPrimary }]}
@@ -673,10 +650,6 @@ export function AuthWorkflow({
             {/* Continue with OTP Secondary Pill */}
             <Pressable
               onPress={() => {
-                if (!schoolSlug.trim()) {
-                  setErrorMsg("Please enter your School Code before continuing with OTP.");
-                  return;
-                }
                 setErrorMsg(null);
                 setStep("otp_channel");
               }}
@@ -1515,6 +1488,245 @@ export function AuthWorkflow({
             color={STITCH_COLORS.neonCyan}
           />
           <Text style={styles.stitchSupportText}>ScholoNix Portal Security</Text>
+        </View>
+      </ScrollView>
+    </LinearGradient>
+  );
+}
+
+export function MandatoryPasswordChangeView({
+  session,
+  api,
+  onPasswordUpdated,
+  onSignOut,
+}: {
+  session: MobileSessionPayload;
+  api: {
+    changePassword: (payload: {
+      currentPassword?: string;
+      newPassword: string;
+    }) => Promise<{ success: boolean; mustChangePassword: boolean; passwordStatus: string }>;
+  };
+  onPasswordUpdated: (updatedSession: MobileSessionPayload) => void;
+  onSignOut: () => void;
+}) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPwd, setShowPwd] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const hasMinLen = newPassword.length >= 8;
+  const hasUpper = /[A-Z]/.test(newPassword);
+  const hasLower = /[a-z]/.test(newPassword);
+  const hasDigit = /[0-9]/.test(newPassword);
+  const hasSpecial = /[^A-Za-z0-9]/.test(newPassword);
+  const matches = newPassword.length > 0 && newPassword === confirmPassword;
+  const allValid = hasMinLen && hasUpper && hasLower && hasDigit && hasSpecial && matches;
+
+  const handleSubmit = async () => {
+    setErrorMsg(null);
+    if (!allValid) {
+      setErrorMsg("Please meet all password strength requirements and confirm your new password.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await api.changePassword({
+        currentPassword: currentPassword.trim() || undefined,
+        newPassword,
+      });
+      onPasswordUpdated({
+        ...session,
+        user: {
+          ...session.user,
+          mustChangePassword: false,
+          passwordStatus: "UPDATED",
+        },
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof MobileApiError ? err.message : "Could not update your password.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <LinearGradient
+      colors={STITCH_GRADIENTS.hero}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ flex: 1 }}
+    >
+      <ScrollView
+        contentContainerStyle={styles.stitchSignInScroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.stitchSignInHeader}>
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: "rgba(34, 211, 238, 0.16)",
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.5)",
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 4,
+            }}
+          >
+            <MaterialIcons name="lock-reset" size={28} color={STITCH_COLORS.neonCyan} />
+          </View>
+          <Text style={styles.stitchSignInTitle}>Update Temporary Password</Text>
+          <Text style={styles.stitchPortalKicker}>
+            {session.user.name} · {session.school.name}
+          </Text>
+          <Text
+            style={{
+              fontSize: 12,
+              color: "rgba(255,255,255,0.86)",
+              textAlign: "center",
+              marginTop: 4,
+              lineHeight: 18,
+            }}
+          >
+            For your security, you must set a strong personal password before accessing your dashboard.
+          </Text>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: "#FFFFFF", borderColor: "rgba(34, 211, 238, 0.45)" }]}>
+          <View style={{ gap: 10 }}>
+            <View style={{ gap: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                Temporary / Current Password (optional if OTP login)
+              </Text>
+              <TextInput
+                value={currentPassword}
+                onChangeText={setCurrentPassword}
+                secureTextEntry={!showPwd}
+                placeholder="Enter temporary password"
+                placeholderTextColor="#64748B"
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: "#CBD5E1",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  color: "#0F172A",
+                  backgroundColor: "#F8FAFC",
+                }}
+              />
+            </View>
+
+            <View style={{ gap: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                New Strong Password *
+              </Text>
+              <TextInput
+                value={newPassword}
+                onChangeText={setNewPassword}
+                secureTextEntry={!showPwd}
+                placeholder="Create a strong password"
+                placeholderTextColor="#64748B"
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: "#CBD5E1",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  color: "#0F172A",
+                  backgroundColor: "#F8FAFC",
+                }}
+              />
+            </View>
+
+            <View style={{ gap: 4 }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                Confirm New Password *
+              </Text>
+              <TextInput
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showPwd}
+                placeholder="Re-enter new password"
+                placeholderTextColor="#64748B"
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: "#CBD5E1",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                  color: "#0F172A",
+                  backgroundColor: "#F8FAFC",
+                }}
+              />
+            </View>
+
+            <Pressable
+              onPress={() => setShowPwd((v) => !v)}
+              style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" }}
+            >
+              <MaterialIcons
+                name={showPwd ? "visibility-off" : "visibility"}
+                size={18}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                {showPwd ? "Hide passwords" : "Show passwords"}
+              </Text>
+            </Pressable>
+
+            <View style={{ gap: 4, paddingTop: 4 }}>
+              {[
+                { ok: hasMinLen, label: "At least 8 characters" },
+                { ok: hasUpper && hasLower, label: "Uppercase & lowercase letters" },
+                { ok: hasDigit && hasSpecial, label: "At least one number & special character" },
+                { ok: matches, label: "Passwords match" },
+              ].map((rule) => (
+                <View key={rule.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <MaterialIcons
+                    name={rule.ok ? "check-circle" : "radio-button-unchecked"}
+                    size={16}
+                    color={rule.ok ? STITCH_COLORS.emeraldAccent : "#64748B"}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: rule.ok ? STITCH_COLORS.emeraldAccent : "#475569",
+                      fontWeight: rule.ok ? "700" : "500",
+                    }}
+                  >
+                    {rule.label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+
+            {errorMsg ? (
+              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.roseAccent }}>
+                {errorMsg}
+              </Text>
+            ) : null}
+
+            <StitchGradientButton
+              label={saving ? "Updating Password..." : "Update Password & Continue"}
+              onPress={() => void handleSubmit()}
+              disabled={saving}
+            />
+
+            <Pressable onPress={onSignOut} style={{ alignItems: "center", paddingVertical: 6 }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#64748B" }}>
+                Sign out and switch account
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </LinearGradient>

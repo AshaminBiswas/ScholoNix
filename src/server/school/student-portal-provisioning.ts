@@ -13,6 +13,7 @@ export interface StudentPortalStatusSummary {
   grade: string;
   section: string;
   admissionNumber: string;
+  schoolCode: string | null;
   studentUserLinked: boolean;
   studentUserId: string | null;
   studentUserStatus: string | null;
@@ -46,6 +47,7 @@ export async function getStudentPortalStatus(
       grade: "Class 8",
       section: "A",
       admissionNumber: "ADM-001",
+      schoolCode: "SNX-DEMO",
       studentUserLinked: false,
       studentUserId: null,
       studentUserStatus: null,
@@ -64,39 +66,45 @@ export async function getStudentPortalStatus(
 
   const data = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-    const student = await tx.student.findFirst({
-      where: { id: studentId, schoolId },
-      select: {
-        id: true,
-        studentName: true,
-        currentGrade: true,
-        currentSection: true,
-        admissionNumber: true,
-        dateOfBirth: true,
-        phone: true,
-        email: true,
-        guardianName: true,
-        guardianPhone: true,
-        guardianEmail: true,
-        userId: true,
-        guardianLinks: {
-          orderBy: { isPrimary: "desc" },
-          take: 1,
-          select: {
-            guardian: {
-              select: {
-                id: true,
-                fullName: true,
-                phone: true,
-                email: true,
-                userId: true,
-                portalStatus: true,
+    const [student, school] = await Promise.all([
+      tx.student.findFirst({
+        where: { id: studentId, schoolId },
+        select: {
+          id: true,
+          studentName: true,
+          currentGrade: true,
+          currentSection: true,
+          admissionNumber: true,
+          dateOfBirth: true,
+          phone: true,
+          email: true,
+          guardianName: true,
+          guardianPhone: true,
+          guardianEmail: true,
+          userId: true,
+          guardianLinks: {
+            orderBy: { isPrimary: "desc" },
+            take: 1,
+            select: {
+              guardian: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  phone: true,
+                  email: true,
+                  userId: true,
+                  portalStatus: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      }),
+      tx.school.findUnique({
+        where: { id: schoolId },
+        select: { uniqueId: true, slug: true },
+      }),
+    ]);
 
     if (!student) return null;
 
@@ -107,14 +115,14 @@ export async function getStudentPortalStatus(
         })
       : null;
 
-    return { student, studentUser };
+    return { student, studentUser, school };
   });
 
   if (!data) {
     throw new NotFoundError(`Student ${studentId} was not found.`);
   }
 
-  const { student, studentUser } = data;
+  const { student, studentUser, school } = data;
   const restricted = isStudentPortalRestricted({
     dateOfBirth: student.dateOfBirth,
     grade: student.currentGrade,
@@ -127,6 +135,7 @@ export async function getStudentPortalStatus(
     grade: student.currentGrade,
     section: student.currentSection,
     admissionNumber: student.admissionNumber,
+    schoolCode: school?.uniqueId || school?.slug || null,
     studentUserLinked: Boolean(student.userId),
     studentUserId: student.userId ?? null,
     studentUserStatus: studentUser?.status ?? null,

@@ -6,7 +6,9 @@ import {
   ArrowLeft,
   BadgeCheck,
   Briefcase,
+  Check,
   CheckCircle2,
+  Copy,
   Edit3,
   ExternalLink,
   Languages,
@@ -50,6 +52,7 @@ const PREF_ITEMS: Array<{ key: keyof GuardianCommunicationPrefs; label: string; 
 
 export function GuardianProfileDossier({
   schoolSlug,
+  schoolCode,
   guardian,
   communications,
   availableStudents,
@@ -62,6 +65,7 @@ export function GuardianProfileDossier({
   onSendMessage,
 }: {
   schoolSlug: string;
+  schoolCode?: string | null;
   guardian: GuardianRecord;
   communications: GuardianCommunicationRecord[];
   availableStudents: GuardianStudentCandidate[];
@@ -85,6 +89,15 @@ export function GuardianProfileDossier({
   }) => Promise<void>;
 }) {
   const [subTab, setSubTab] = useState<ProfileSubTab>("wards");
+  const [copiedSchoolId, setCopiedSchoolId] = useState(false);
+  const mobileSchoolId = schoolCode || schoolSlug || "";
+  const handleCopySchoolId = () => {
+    if (!mobileSchoolId || typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(mobileSchoolId).then(() => {
+      setCopiedSchoolId(true);
+      setTimeout(() => setCopiedSchoolId(false), 1800);
+    });
+  };
   const [editOpen, setEditOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [editingWard, setEditingWard] = useState<LinkedWardSummary | null>(null);
@@ -431,6 +444,27 @@ export function GuardianProfileDossier({
 
       {subTab === "portal" && (
         <div className={`${STUDENT_CARD_SURFACE} p-4 sm:p-4 space-y-4`}>
+          {mobileSchoolId && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-2 text-xs dark:border-[#4C1D95]/60 dark:bg-[#1E1B4B]/40">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-[#5B21B6] dark:text-[#C4B5FD]">
+                  Mobile App School ID:
+                </span>
+                <code className="rounded-md bg-white px-2 py-0.5 font-mono font-extrabold text-[#0F172A] shadow-2xs dark:bg-[#0D1025] dark:text-[#F8FAFC]">
+                  {mobileSchoolId}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopySchoolId}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C4B5FD] bg-white px-2 py-1 text-[11px] font-bold text-[#5B21B6] hover:bg-[#EDE9FE] dark:border-[#5B21B6] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
+              >
+                {copiedSchoolId ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                <span>{copiedSchoolId ? "Copied" : "Copy School ID"}</span>
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F6F2FF] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div>
               <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">

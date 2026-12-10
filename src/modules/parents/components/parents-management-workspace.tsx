@@ -101,6 +101,7 @@ export function ParentsManagementWorkspace({
   mode = "school",
   schoolId,
   schoolSlug,
+  schoolCode,
   initialSnapshot,
   initialSection = "directory",
   initialGuardianId = null,
@@ -110,6 +111,7 @@ export function ParentsManagementWorkspace({
   mode?: "school" | "platform";
   schoolId: string;
   schoolSlug?: string;
+  schoolCode?: string | null;
   initialSnapshot: ParentWorkspaceSnapshot;
   initialAnalytics?: ParentDashboardAnalytics;
   initialHouseholds?: HouseholdCluster[];
@@ -387,6 +389,7 @@ export function ParentsManagementWorkspace({
         )}
         <GuardianProfileDossier
           schoolSlug={schoolSlug || ""}
+          schoolCode={schoolCode}
           guardian={activeGuardian}
           communications={snapshot.communications.filter((c) => c.guardianId === activeGuardian.id)}
           availableStudents={snapshot.students}

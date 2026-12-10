@@ -62,6 +62,7 @@ export type TeacherDetailTab =
 
 export interface TeacherDetailsPageProps {
   schoolSlug: string;
+  schoolCode?: string | null;
   schoolName: string;
   initialTeacher: TeacherRecord;
   availableClasses: string[];
@@ -131,6 +132,7 @@ const TIMETABLE_TIMES = [
 
 export function TeacherDetailsPage({
   schoolSlug,
+  schoolCode,
   schoolName,
   initialTeacher,
   availableClasses,
@@ -1092,6 +1094,7 @@ export function TeacherDetailsPage({
       {activeTab === "account" && (
         <TeacherAccountAccessPanel
           teacher={teacher}
+          schoolCode={schoolCode || schoolSlug}
           canPortal={permissions.canPortal}
           onUpdated={(updated) => setTeacher((prev) => ({ ...prev, ...updated }))}
           onOpenPasswordModal={() => {

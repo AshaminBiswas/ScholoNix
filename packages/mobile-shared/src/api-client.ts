@@ -88,6 +88,17 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       });
     },
 
+    changePassword(payload: {
+      currentPassword?: string;
+      activateToken?: string;
+      newPassword: string;
+    }): Promise<{ success: boolean; mustChangePassword: boolean; passwordStatus: string }> {
+      return request("/api/mobile/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
     sendOtp(payload: {
       identifier: string;
       channel: "EMAIL" | "SMS";

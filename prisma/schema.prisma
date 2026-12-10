@@ -310,6 +310,11 @@ model User {
   phoneVerifiedAt DateTime?   @map("phone_verified_at") @db.Timestamptz(6)
   emailVerifiedAt DateTime?   @map("email_verified_at") @db.Timestamptz(6)
   phoneVerificationProvider String? @default("SMS_OTP") @map("phone_verification_provider") @db.VarChar(50)
+  loginId            String?     @unique @map("login_id") @db.VarChar(60)
+  mustChangePassword Boolean     @default(false) @map("must_change_password")
+  passwordStatus     String      @default("UPDATED") @map("password_status") @db.VarChar(20)
+  tempPasswordExpiresAt DateTime? @map("temp_password_expires_at") @db.Timestamptz(6)
+  lastLoginAt        DateTime?   @map("last_login_at") @db.Timestamptz(6)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -321,6 +326,7 @@ model User {
   passwordResets   PasswordResetRequest[]
 
   @@unique([phone, schoolId])
+  @@index([loginId])
   @@index([email])
   @@index([phone])
   @@index([schoolId])

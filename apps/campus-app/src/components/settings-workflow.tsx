@@ -325,11 +325,16 @@ export function SettingsWorkflowView({
     </View>
   );
 
-  // 1. Settings Hub
+  // 1. Settings Hub (Stitch Gradient Design)
   if (subScreen === "hub") {
-    const menuItems = [
+    const menuItems: Array<{
+      icon: keyof typeof MaterialIcons.glyphMap;
+      title: string;
+      sub: string;
+      onPress: () => void;
+    }> = [
       {
-        icon: "👤",
+        icon: "person",
         title: "My Profile",
         sub: "View and update your details",
         onPress: () => setSubScreen("profilePrivacy"),
@@ -337,7 +342,7 @@ export function SettingsWorkflowView({
       ...(session.user.role === "PARENT"
         ? [
             {
-              icon: "👨‍👩‍👧",
+              icon: "groups" as const,
               title: "Linked Children",
               sub: `Manage linked children (${parentData?.children.length ?? 0})`,
               onPress: () => onNavigate?.("children"),
@@ -345,37 +350,37 @@ export function SettingsWorkflowView({
           ]
         : []),
       {
-        icon: "🛡️",
+        icon: "verified-user",
         title: "Account & Security",
         sub: "Password, 2FA and login activity",
         onPress: () => setSubScreen("security"),
       },
       {
-        icon: "🔔",
+        icon: "notifications",
         title: "Notifications",
         sub: "Manage alerts and updates",
         onPress: () => setSubScreen("notifications"),
       },
       {
-        icon: "🎛️",
+        icon: "tune",
         title: "App Preferences",
         sub: "Language, theme and more",
         onPress: () => setSubScreen("appPrefs"),
       },
       {
-        icon: "🔒",
+        icon: "lock",
         title: "Privacy & Data",
         sub: "Control your data and visibility",
         onPress: () => setSubScreen("profilePrivacy"),
       },
       {
-        icon: "🎧",
+        icon: "help",
         title: "Help & Support",
         sub: "Get help or raise a request",
         onPress: () => onNavigate?.("support"),
       },
       {
-        icon: "ℹ️",
+        icon: "info",
         title: "About ScholoNix",
         sub: "App version and legal info",
         onPress: () => setShowAboutModal(true),
@@ -384,17 +389,40 @@ export function SettingsWorkflowView({
 
     return (
       <View style={styles.container}>
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 26 }}>⚙️</Text>
+        {/* Glowing Gradient Settings Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 12,
+              backgroundColor: "rgba(15, 12, 41, 0.3)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="settings" size={30} color={STITCH_COLORS.neonCyan} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Settings</Text>
             <Text style={styles.heroSub}>
               Manage your account, security, notifications and app preferences.
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
         {loading && (
           <View style={{ gap: 8 }}>
@@ -403,41 +431,81 @@ export function SettingsWorkflowView({
           </View>
         )}
 
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        {/* Settings Menu List */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
           {menuItems.map((item, idx) => (
             <Pressable
               key={item.title}
               onPress={item.onPress}
-              style={[
-                styles.menuRow,
-                idx < menuItems.length - 1 && {
-                  borderBottomWidth: 1,
-                  borderBottomColor: palette.border,
-                },
-              ]}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                borderTopWidth: idx > 0 ? 1 : 0,
+                borderTopColor: "rgba(148, 163, 184, 0.4)",
+              }}
             >
-              <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-                <Text style={{ fontSize: 18 }}>{item.icon}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 12,
+                    backgroundColor: "rgba(255, 255, 255, 0.72)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <MaterialIcons name={item.icon} size={22} color={STITCH_COLORS.gradientStart} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                    {item.sub}
+                  </Text>
+                </View>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: palette.text }]}>{item.title}</Text>
-                <Text style={[styles.menuSub, { color: palette.muted }]}>{item.sub}</Text>
-              </View>
-              <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
+              <MaterialIcons name="chevron-right" size={22} color="#334155" />
             </Pressable>
           ))}
-        </View>
+        </LinearGradient>
 
         {/* Account Overview */}
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14, gap: 8 }]}>
-          <Text style={[styles.menuTitle, { color: palette.text }]}>Account Overview</Text>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 14,
+            gap: 8,
+          }}
+        >
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Account Overview</Text>
           {session.user.role === "PARENT" ? (
             <Pressable
               onPress={() => onNavigate?.("children")}
               style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
             >
-              <Text style={{ color: palette.muted, fontSize: 13 }}>👨‍👩‍👧 Linked Children</Text>
-              <Text style={{ color: palette.text, fontWeight: "800", fontSize: 13 }}>
+              <Text style={{ color: "#334155", fontSize: 13 }}>Linked Children</Text>
+              <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 13, fontVariant: ["tabular-nums"] }}>
                 {parentData?.children.length ?? 0} ›
               </Text>
             </Pressable>
@@ -446,29 +514,38 @@ export function SettingsWorkflowView({
             onPress={() => setSubScreen("security")}
             style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
           >
-            <Text style={{ color: palette.muted, fontSize: 13 }}>💻 Active Sessions</Text>
-            <Text style={{ color: palette.text, fontWeight: "800", fontSize: 13 }}>
+            <Text style={{ color: "#334155", fontSize: 13 }}>Active Sessions</Text>
+            <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 13, fontVariant: ["tabular-nums"] }}>
               {settings.security.devices.length} ›
             </Text>
           </Pressable>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={{ color: palette.muted, fontSize: 13 }}>🏫 Workspace</Text>
-            <Text style={{ color: palette.text, fontWeight: "700", fontSize: 12 }}>
+            <Text style={{ color: "#334155", fontSize: 13 }}>Workspace</Text>
+            <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 12 }}>
               {session.school.name}
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Log Out */}
         <Pressable
           onPress={onSignOut}
-          style={[styles.logoutCard, { backgroundColor: palette.dangerBg, borderColor: palette.border }]}
+          style={{
+            borderRadius: 16,
+            backgroundColor: STITCH_COLORS.roseContainer,
+            borderWidth: 1,
+            borderColor: "rgba(190, 18, 60, 0.25)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+          }}
         >
-          <Text style={{ fontSize: 18 }}>🚪</Text>
-          <Text style={{ color: palette.dangerText, fontSize: 14, fontWeight: "800", flex: 1 }}>
+          <MaterialIcons name="logout" size={20} color={STITCH_COLORS.roseAccent} />
+          <Text style={{ color: STITCH_COLORS.roseAccent, fontSize: 14, fontWeight: "700", flex: 1 }}>
             Log Out
           </Text>
-          <Text style={{ color: palette.dangerText, fontSize: 18 }}>›</Text>
+          <MaterialIcons name="chevron-right" size={20} color={STITCH_COLORS.roseAccent} />
         </Pressable>
 
         <Modal
@@ -502,48 +579,147 @@ export function SettingsWorkflowView({
   if (subScreen === "security") {
     return (
       <View style={styles.container}>
-        {renderSubHeader("Account & Security")}
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
+            Account &amp; Security
+          </Text>
+          <View style={{ width: 38 }} />
+        </View>
 
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 24 }}>🛡️</Text>
+        {/* Glowing Gradient Security Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: "rgba(15, 12, 41, 0.3)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="verified-user" size={28} color={STITCH_COLORS.neonCyan} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Keep Your Account Secure</Text>
             <Text style={styles.heroSub}>
               Manage your password, verification and login activity.
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        {/* Security Controls Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          {/* Change Password */}
           <Pressable
             onPress={() => setShowPasswordModal(true)}
-            style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-              <Text style={{ fontSize: 18 }}>🔑</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="vpn-key" size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                  Change Password
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  Update your account password
+                </Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>Change Password</Text>
-              <Text style={[styles.menuSub, { color: palette.muted }]}>
-                Update your account password
-              </Text>
-            </View>
-            <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
+            <MaterialIcons name="chevron-right" size={22} color="#334155" />
           </Pressable>
 
-          <View style={styles.menuRow}>
-            <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-              <Text style={{ fontSize: 18 }}>🔐</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>
-                Two-Factor Authentication
-              </Text>
-              <Text style={[styles.menuSub, { color: palette.muted }]}>
-                Add an extra layer of security
-              </Text>
+          {/* Two-Factor Authentication */}
+          <View
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="security" size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                  Two-Factor Authentication
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  Add an extra layer of security
+                </Text>
+              </View>
             </View>
             <Switch
               value={settings.security.twoFactorEnabled}
@@ -554,70 +730,203 @@ export function SettingsWorkflowView({
                 }));
                 void persistUpdate({ action: "UPDATE_SECURITY", twoFactorEnabled: val });
               }}
-              trackColor={{ false: "#94A3B8", true: palette.accent }}
+              trackColor={{ false: "#94A3B8", true: STITCH_COLORS.gradientStart }}
             />
           </View>
-        </View>
 
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14, gap: 10 }]}>
-          <Text style={[styles.menuTitle, { color: palette.text }]}>Linked Contact Details</Text>
-          <Text style={[styles.menuSub, { color: palette.muted }]}>
-            Manage your verified email and mobile number
-          </Text>
+          {/* Linked Contact Details */}
+          <View
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              gap: 10,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <Pressable
+              onPress={() => setSubScreen("profilePrivacy")}
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 12,
+                    backgroundColor: "rgba(255, 255, 255, 0.72)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <MaterialIcons name="contact-phone" size={20} color={STITCH_COLORS.gradientStart} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                    Linked Contact Details
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155" }}>
+                    Manage your email and mobile number
+                  </Text>
+                </View>
+              </View>
+              <MaterialIcons name="chevron-right" size={22} color="#334155" />
+            </Pressable>
 
-          <View style={[styles.contactPill, { backgroundColor: palette.subCard, borderColor: palette.border }]}>
-            <Text style={{ color: palette.text, fontSize: 13, flex: 1 }} numberOfLines={1}>
-              ✉️ {displayEmail}
-            </Text>
-            <View style={[styles.verifiedBadge, { backgroundColor: palette.successBg }]}>
-              <Text style={{ color: palette.successText, fontSize: 11, fontWeight: "700" }}>
-                Verified
-              </Text>
+            <View
+              style={{
+                borderRadius: 12,
+                backgroundColor: "rgba(255, 255, 255, 0.78)",
+                borderWidth: 1,
+                borderColor: "rgba(148, 163, 184, 0.4)",
+                overflow: "hidden",
+              }}
+            >
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+                  <MaterialIcons name="mail" size={18} color={STITCH_COLORS.gradientStart} />
+                  <Text style={{ fontSize: 12, color: "#0F172A", flex: 1 }} numberOfLines={1}>
+                    {displayEmail}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    borderRadius: 999,
+                    backgroundColor: STITCH_COLORS.emeraldContainer,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                  }}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+                    Verified
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  borderTopWidth: 1,
+                  borderTopColor: "rgba(148, 163, 184, 0.3)",
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+                  <MaterialIcons name="call" size={18} color={STITCH_COLORS.gradientStart} />
+                  <Text
+                    style={{ fontSize: 12, color: "#0F172A", fontVariant: ["tabular-nums"], flex: 1 }}
+                    numberOfLines={1}
+                  >
+                    {displayPhone}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    borderRadius: 999,
+                    backgroundColor: STITCH_COLORS.emeraldContainer,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                  }}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+                    Verified
+                  </Text>
+                </View>
+              </View>
             </View>
           </View>
 
-          <View style={[styles.contactPill, { backgroundColor: palette.subCard, borderColor: palette.border }]}>
-            <Text style={{ color: palette.text, fontSize: 13, flex: 1 }} numberOfLines={1}>
-              📞 {displayPhone}
-            </Text>
-            <View style={[styles.verifiedBadge, { backgroundColor: palette.successBg }]}>
-              <Text style={{ color: palette.successText, fontSize: 11, fontWeight: "700" }}>
-                Verified
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          {/* Login Activity */}
           <Pressable
             onPress={() => setShowActivityModal(true)}
-            style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-              <Text style={{ fontSize: 18 }}>💻</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="devices" size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                  Login Activity
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  View recent login devices and sessions
+                </Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>Login Activity</Text>
-              <Text style={[styles.menuSub, { color: palette.muted }]}>
-                View recent login devices and sessions
-              </Text>
-            </View>
-            <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
+            <MaterialIcons name="chevron-right" size={22} color="#334155" />
           </Pressable>
 
-          <Pressable onPress={() => setShowDevicesModal(true)} style={styles.menuRow}>
-            <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-              <Text style={{ fontSize: 18 }}>📱</Text>
+          {/* Manage Devices */}
+          <Pressable
+            onPress={() => setShowDevicesModal(true)}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="phonelink" size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                  Manage Devices
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>
+                  See and remove trusted devices ({settings.security.devices.length})
+                </Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>Manage Devices</Text>
-              <Text style={[styles.menuSub, { color: palette.muted }]}>
-                See and remove trusted devices ({settings.security.devices.length})
-              </Text>
-            </View>
-            <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
+            <MaterialIcons name="chevron-right" size={22} color="#334155" />
           </Pressable>
-        </View>
+        </LinearGradient>
 
         {/* Change Password Modal */}
         <Modal
@@ -767,47 +1076,47 @@ export function SettingsWorkflowView({
     );
   }
 
-  // 3. Notification Preferences
+  // 3. Notification Preferences (Stitch Gradient Design)
   if (subScreen === "notifications") {
     const alertItems: Array<{
       key: keyof SettingsStatePayload["notifications"];
-      icon: string;
+      icon: keyof typeof MaterialIcons.glyphMap;
       title: string;
       sub: string;
     }> = [
       {
         key: "academicUpdates",
-        icon: "📖",
+        icon: "menu-book",
         title: "Academic Updates",
         sub: "Homework, assignments, results",
       },
       {
         key: "feeAlerts",
-        icon: "💳",
+        icon: "credit-card",
         title: "Fee & Payment Alerts",
         sub: "Due dates, payment confirmation",
       },
       {
         key: "attendanceAlerts",
-        icon: "📅",
+        icon: "event-available",
         title: "Attendance Alerts",
         sub: "Daily attendance and leave updates",
       },
       {
         key: "noticesAlerts",
-        icon: "📣",
+        icon: "campaign",
         title: "Notices & Announcements",
         sub: "School notices, circulars and events",
       },
       {
         key: "transportAlerts",
-        icon: "🚌",
+        icon: "directions-bus",
         title: "Transport Alerts",
         sub: "Pickup, drop and delay updates",
       },
       {
         key: "supportUpdates",
-        icon: "🎧",
+        icon: "support-agent",
         title: "Support Updates",
         sub: "Request status and responses",
       },
@@ -821,254 +1130,485 @@ export function SettingsWorkflowView({
 
     return (
       <View style={styles.container}>
-        {renderSubHeader("Notification Preferences")}
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
+            Notification Preferences
+          </Text>
+          <View style={{ width: 38 }} />
+        </View>
 
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 24 }}>🔔</Text>
+        {/* Glowing Gradient Notifications Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: "rgba(15, 12, 41, 0.3)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="notifications" size={28} color={STITCH_COLORS.neonCyan} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Notifications</Text>
             <Text style={styles.heroSub}>Choose what updates you want to receive.</Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        {/* Alert Categories Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
           {alertItems.map((item, idx) => (
             <View
               key={item.key}
-              style={[
-                styles.menuRow,
-                idx < alertItems.length - 1 && {
-                  borderBottomWidth: 1,
-                  borderBottomColor: palette.border,
-                },
-              ]}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 12,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                borderTopWidth: idx > 0 ? 1 : 0,
+                borderTopColor: "rgba(148, 163, 184, 0.4)",
+              }}
             >
-              <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-                <Text style={{ fontSize: 18 }}>{item.icon}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: palette.text }]}>{item.title}</Text>
-                <Text style={[styles.menuSub, { color: palette.muted }]}>{item.sub}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 12,
+                    backgroundColor: "rgba(255, 255, 255, 0.72)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <MaterialIcons name={item.icon} size={20} color={STITCH_COLORS.gradientStart} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                    {item.sub}
+                  </Text>
+                </View>
               </View>
               <Switch
                 value={settings.notifications[item.key]}
                 onValueChange={(val) => toggleNotif(item.key, val)}
-                trackColor={{ false: "#94A3B8", true: palette.accent }}
+                trackColor={{ false: "#94A3B8", true: STITCH_COLORS.gradientStart }}
               />
             </View>
           ))}
-        </View>
+        </LinearGradient>
 
-        <Text style={[styles.sectionTitle, { color: palette.text }]}>Notification Channels</Text>
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-          <Pressable
-            onPress={() => toggleNotif("pushChannel", !settings.notifications.pushChannel)}
-            style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
+        {/* Notification Channels */}
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+            Notification Channels
+          </Text>
+
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              overflow: "hidden",
+            }}
           >
-            <Text style={{ fontSize: 18 }}>
-              {settings.notifications.pushChannel ? "☑️" : "⬜"}
-            </Text>
-            <Text style={[styles.menuTitle, { color: palette.text, flex: 1 }]}>
-              Push Notification (App)
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => toggleNotif("emailChannel", !settings.notifications.emailChannel)}
-            style={styles.menuRow}
-          >
-            <Text style={{ fontSize: 18 }}>
-              {settings.notifications.emailChannel ? "☑️" : "⬜"}
-            </Text>
-            <Text style={[styles.menuTitle, { color: palette.text, flex: 1 }]}>
-              Email Notification
-            </Text>
-          </Pressable>
+            <Pressable
+              onPress={() => toggleNotif("pushChannel", !settings.notifications.pushChannel)}
+              style={{
+                padding: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+              }}
+            >
+              <MaterialIcons
+                name={settings.notifications.pushChannel ? "check-box" : "check-box-outline-blank"}
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <MaterialIcons name="smartphone" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}>
+                Push Notification (App)
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => toggleNotif("emailChannel", !settings.notifications.emailChannel)}
+              style={{
+                padding: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                borderTopWidth: 1,
+                borderTopColor: "rgba(148, 163, 184, 0.4)",
+              }}
+            >
+              <MaterialIcons
+                name={settings.notifications.emailChannel ? "check-box" : "check-box-outline-blank"}
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <MaterialIcons name="mail" size={20} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}>
+                Email Notification
+              </Text>
+            </Pressable>
+          </LinearGradient>
         </View>
       </View>
     );
   }
 
-  // 4. App Preferences
+  // 4. App Preferences (Stitch Gradient Design)
   if (subScreen === "appPrefs") {
     return (
       <View style={styles.container}>
-        {renderSubHeader("App Preferences")}
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>App Preferences</Text>
+          <View style={{ width: 38 }} />
+        </View>
 
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 24 }}>🎛️</Text>
+        {/* Glowing Gradient App Preferences Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: "rgba(15, 12, 41, 0.3)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="tune" size={28} color={STITCH_COLORS.neonCyan} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>App Preferences</Text>
             <Text style={styles.heroSub}>Personalize your app experience.</Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        {/* Language */}
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14, gap: 10 }]}>
-          <Text style={[styles.menuTitle, { color: palette.text }]}>🌐 Language</Text>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {(
-              [
-                { code: "en", label: "English" },
-                { code: "hi", label: "हिन्दी" },
-                { code: "ar", label: "العربية" },
-              ] as const
-            ).map((lang) => {
-              const active = locale === lang.code;
-              return (
-                <Pressable
-                  key={lang.code}
-                  onPress={() => {
-                    onChangeLocale(lang.code);
-                    void persistUpdate({ action: "UPDATE_PREFERENCES", locale: lang.code });
-                  }}
-                  style={[
-                    styles.segmentBtn,
-                    {
-                      backgroundColor: active ? palette.accent : palette.subCard,
-                      borderColor: active ? palette.accent : palette.border,
-                    },
-                  ]}
-                >
-                  <Text
+        {/* Preferences Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          {/* Language */}
+          <View style={{ padding: 14, gap: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="language" size={22} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Language</Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(
+                [
+                  { code: "en", label: "English" },
+                  { code: "hi", label: "हिन्दी" },
+                  { code: "ar", label: "العربية" },
+                ] as const
+              ).map((lang) => {
+                const active = locale === lang.code;
+                return (
+                  <Pressable
+                    key={lang.code}
+                    onPress={() => {
+                      onChangeLocale(lang.code);
+                      void persistUpdate({ action: "UPDATE_PREFERENCES", locale: lang.code });
+                    }}
                     style={{
-                      color: active ? "#FFFFFF" : palette.text,
-                      fontWeight: "700",
-                      fontSize: 12,
+                      flex: 1,
+                      borderRadius: 999,
+                      paddingVertical: 8,
+                      alignItems: "center",
+                      borderWidth: 1,
+                      borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
+                      backgroundColor: active ? STITCH_COLORS.gradientStart : "rgba(255, 255, 255, 0.8)",
                     }}
                   >
-                    {lang.label}
-                  </Text>
+                    <Text
+                      style={{
+                        color: active ? "#FFFFFF" : "#0F172A",
+                        fontWeight: "700",
+                        fontSize: 12,
+                      }}
+                    >
+                      {lang.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Theme */}
+          <View
+            style={{
+              padding: 14,
+              gap: 8,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="dark-mode" size={22} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Theme</Text>
+            </View>
+
+            {(
+              [
+                { id: "light", label: "Light", icon: "light-mode", iconColor: STITCH_COLORS.amberAccent },
+                { id: "dark", label: "Dark", icon: "dark-mode", iconColor: STITCH_COLORS.gradientStart },
+                { id: "system", label: "System Default", icon: "desktop-windows", iconColor: STITCH_COLORS.skyAccent },
+              ] as const
+            ).map((opt) => {
+              const active = themeMode === opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => {
+                    onChangeThemeMode(opt.id);
+                    void persistUpdate({ action: "UPDATE_PREFERENCES", themeMode: opt.id });
+                  }}
+                  style={{
+                    borderRadius: 12,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    backgroundColor: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.75)",
+                    borderWidth: active ? 2 : 1,
+                    borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <MaterialIcons name={opt.icon} size={20} color={opt.iconColor} />
+                    <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 13 }}>
+                      {opt.label}
+                    </Text>
+                  </View>
+                  <MaterialIcons
+                    name={active ? "radio-button-checked" : "radio-button-unchecked"}
+                    size={20}
+                    color={active ? STITCH_COLORS.gradientStart : "#64748B"}
+                  />
                 </Pressable>
               );
             })}
           </View>
-        </View>
 
-        {/* Theme */}
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14, gap: 8 }]}>
-          <Text style={[styles.menuTitle, { color: palette.text }]}>🌙 Theme</Text>
-          {(
-            [
-              { id: "light", label: "☀️ Light" },
-              { id: "dark", label: "🌙 Dark" },
-              { id: "system", label: "🖥️ System Default" },
-            ] as const
-          ).map((opt) => {
-            const active = themeMode === opt.id;
-            return (
-              <Pressable
-                key={opt.id}
-                onPress={() => {
-                  onChangeThemeMode(opt.id);
-                  void persistUpdate({ action: "UPDATE_PREFERENCES", themeMode: opt.id });
-                }}
-                style={[
-                  styles.radioRow,
-                  {
-                    backgroundColor: active ? palette.accentSoft : palette.subCard,
-                    borderColor: active ? palette.accent : palette.border,
-                  },
-                ]}
-              >
-                <Text style={{ color: palette.text, fontWeight: "700", fontSize: 13 }}>
-                  {opt.label}
-                </Text>
-                <Text style={{ color: palette.accentText, fontSize: 16 }}>
-                  {active ? "◉" : "○"}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          {/* Font Size */}
+          <View
+            style={{
+              padding: 14,
+              gap: 10,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="format-size" size={22} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Font Size</Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(
+                [
+                  { id: "small", label: "A Small" },
+                  { id: "medium", label: "A Medium" },
+                  { id: "large", label: "A Large" },
+                ] as const
+              ).map((sz) => {
+                const active = fontSize === sz.id;
+                if (active) {
+                  return (
+                    <Pressable
+                      key={sz.id}
+                      onPress={() => {
+                        onChangeFontSize(sz.id);
+                        void persistUpdate({ action: "UPDATE_PREFERENCES", fontSize: sz.id });
+                      }}
+                      style={{ flex: 1 }}
+                    >
+                      <LinearGradient
+                        colors={STITCH_GRADIENTS.cta}
+                        start={{ x: 0, y: 0.5 }}
+                        end={{ x: 1, y: 0.5 }}
+                        style={{
+                          borderRadius: 999,
+                          paddingVertical: 9,
+                          alignItems: "center",
+                        }}
+                      >
+                        <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 12 }}>
+                          {sz.label}
+                        </Text>
+                      </LinearGradient>
+                    </Pressable>
+                  );
+                }
 
-        {/* Font Size */}
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border, padding: 14, gap: 10 }]}>
-          <Text style={[styles.menuTitle, { color: palette.text }]}>🔤 Font Size</Text>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {(
-              [
-                { id: "small", label: "A Small" },
-                { id: "medium", label: "A Medium" },
-                { id: "large", label: "A Large" },
-              ] as const
-            ).map((sz) => {
-              const active = fontSize === sz.id;
-              return (
-                <Pressable
-                  key={sz.id}
-                  onPress={() => {
-                    onChangeFontSize(sz.id);
-                    void persistUpdate({ action: "UPDATE_PREFERENCES", fontSize: sz.id });
-                  }}
-                  style={[
-                    styles.segmentBtn,
-                    {
-                      backgroundColor: active ? palette.accent : palette.subCard,
-                      borderColor: active ? palette.accent : palette.border,
-                    },
-                  ]}
-                >
-                  <Text
+                return (
+                  <Pressable
+                    key={sz.id}
+                    onPress={() => {
+                      onChangeFontSize(sz.id);
+                      void persistUpdate({ action: "UPDATE_PREFERENCES", fontSize: sz.id });
+                    }}
                     style={{
-                      color: active ? "#FFFFFF" : palette.text,
-                      fontWeight: "700",
-                      fontSize: 12,
+                      flex: 1,
+                      borderRadius: 999,
+                      paddingVertical: 8,
+                      alignItems: "center",
+                      borderWidth: 1,
+                      borderColor: "rgba(148, 163, 184, 0.5)",
+                      backgroundColor: "rgba(255, 255, 255, 0.8)",
                     }}
                   >
-                    {sz.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                    <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 12 }}>
+                      {sz.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </View>
 
-        {/* Data Usage */}
-        <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-          <View style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>
+          {/* Data Usage */}
+          <View
+            style={{
+              padding: 14,
+              gap: 10,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <MaterialIcons name="bar-chart" size={22} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Data Usage</Text>
+            </View>
+
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <Text style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}>
                 Auto-play videos on Wi-Fi only
               </Text>
+              <Switch
+                value={settings.preferences.wifiOnlyVideo}
+                onValueChange={(val) => {
+                  setSettings((prev) => ({
+                    ...prev,
+                    preferences: { ...prev.preferences, wifiOnlyVideo: val },
+                  }));
+                  void persistUpdate({ action: "UPDATE_PREFERENCES", wifiOnlyVideo: val });
+                }}
+                trackColor={{ false: "#94A3B8", true: STITCH_COLORS.gradientStart }}
+              />
             </View>
-            <Switch
-              value={settings.preferences.wifiOnlyVideo}
-              onValueChange={(val) => {
-                setSettings((prev) => ({
-                  ...prev,
-                  preferences: { ...prev.preferences, wifiOnlyVideo: val },
-                }));
-                void persistUpdate({ action: "UPDATE_PREFERENCES", wifiOnlyVideo: val });
-              }}
-              trackColor={{ false: "#94A3B8", true: palette.accent }}
-            />
-          </View>
-          <View style={styles.menuRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.menuTitle, { color: palette.text }]}>
+
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <Text style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}>
                 Download over mobile data
               </Text>
+              <Switch
+                value={settings.preferences.downloadOverMobileData}
+                onValueChange={(val) => {
+                  setSettings((prev) => ({
+                    ...prev,
+                    preferences: { ...prev.preferences, downloadOverMobileData: val },
+                  }));
+                  void persistUpdate({
+                    action: "UPDATE_PREFERENCES",
+                    downloadOverMobileData: val,
+                  });
+                }}
+                trackColor={{ false: "#94A3B8", true: STITCH_COLORS.gradientStart }}
+              />
             </View>
-            <Switch
-              value={settings.preferences.downloadOverMobileData}
-              onValueChange={(val) => {
-                setSettings((prev) => ({
-                  ...prev,
-                  preferences: { ...prev.preferences, downloadOverMobileData: val },
-                }));
-                void persistUpdate({
-                  action: "UPDATE_PREFERENCES",
-                  downloadOverMobileData: val,
-                });
-              }}
-              trackColor={{ false: "#94A3B8", true: palette.accent }}
-            />
           </View>
-        </View>
+        </LinearGradient>
       </View>
     );
   }
@@ -1093,7 +1633,28 @@ export function SettingsWorkflowView({
 
   return (
     <View style={styles.container}>
-      {renderSubHeader("My Profile")}
+      {/* Contextual Header */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Pressable
+          onPress={() => setSubScreen("hub")}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            borderWidth: 1,
+            borderColor: "rgba(157, 77, 255, 0.45)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityLabel="Go back"
+        >
+          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
+          My Profile &amp; Privacy
+        </Text>
+        <View style={{ width: 38 }} />
+      </View>
 
       {/* Glowing Gradient Identity Hero Card */}
       <LinearGradient
@@ -1480,86 +2041,159 @@ export function SettingsWorkflowView({
       </View>
 
       {/* Profile & Privacy Actions */}
-      <View style={[styles.menuCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-        <Pressable
-          onPress={() => {
-            setEditName(displayName);
-            setEditPhone(displayPhone);
-            setEditEmail(displayEmail);
-            setShowEditProfileModal(true);
-          }}
-          style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
-        >
-          <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-            <Text style={{ fontSize: 18 }}>✏️</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.menuTitle, { color: palette.text }]}>Edit Profile</Text>
-            <Text style={[styles.menuSub, { color: palette.muted }]}>Update your personal details</Text>
-          </View>
-          <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
-        </Pressable>
+      <LinearGradient
+        colors={STITCH_GRADIENTS.pastelCard}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          borderRadius: 20,
+          borderWidth: 1,
+          borderColor: "rgba(34, 211, 238, 0.4)",
+          overflow: "hidden",
+        }}
+      >
+        {(
+          [
+            {
+              icon: "edit" as const,
+              title: "Edit Profile",
+              sub: "Update your personal details",
+              onPress: () => {
+                setEditName(displayName);
+                setEditPhone(displayPhone);
+                setEditEmail(displayEmail);
+                setShowEditProfileModal(true);
+              },
+            },
+            {
+              icon: "lock" as const,
+              title: "Privacy Settings",
+              sub: "Manage your data and visibility",
+              onPress: () => setShowPrivacyModal(true),
+            },
+            {
+              icon: "storage" as const,
+              title: "Data & Usage",
+              sub: "See how your data is used",
+              onPress: () => setShowDataUsageModal(true),
+            },
+            {
+              icon: "download" as const,
+              title: "Download My Data",
+              sub: "Get a copy of your account data",
+              onPress: handleExportData,
+            },
+            {
+              icon: "policy" as const,
+              title: "Privacy Policy",
+              sub: "How we protect and handle your data",
+              onPress: () =>
+                Alert.alert(
+                  "Privacy Policy",
+                  `${session.school.name} and ScholoNix protect student, parent, and staff records with strict tenant isolation and encrypted transport.`,
+                ),
+            },
+            {
+              icon: "gavel" as const,
+              title: "Terms & Conditions",
+              sub: "App usage terms and guidelines",
+              onPress: () =>
+                Alert.alert(
+                  "Terms & Conditions",
+                  `Use of the ScholoNix Campus App is governed by ${session.school.name} policies and applicable academic guidelines.`,
+                ),
+            },
+          ] as const
+        ).map((item, idx) => (
+          <Pressable
+            key={item.title}
+            onPress={item.onPress}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: idx > 0 ? 1 : 0,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name={item.icon} size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                  {item.sub}
+                </Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={22} color="#334155" />
+          </Pressable>
+        ))}
+      </LinearGradient>
 
-        <Pressable
-          onPress={() => setShowPrivacyModal(true)}
-          style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
-        >
-          <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-            <Text style={{ fontSize: 18 }}>🔒</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.menuTitle, { color: palette.text }]}>Privacy Settings</Text>
-            <Text style={[styles.menuSub, { color: palette.muted }]}>
-              Manage your data and visibility
-            </Text>
-          </View>
-          <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => setShowDataUsageModal(true)}
-          style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: palette.border }]}
-        >
-          <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-            <Text style={{ fontSize: 18 }}>🗄️</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.menuTitle, { color: palette.text }]}>Data & Usage</Text>
-            <Text style={[styles.menuSub, { color: palette.muted }]}>See how your data is used</Text>
-          </View>
-          <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
-        </Pressable>
-
-        <Pressable onPress={handleExportData} style={styles.menuRow}>
-          <View style={[styles.menuIconBox, { backgroundColor: palette.accentSoft }]}>
-            <Text style={{ fontSize: 18 }}>⬇️</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.menuTitle, { color: palette.text }]}>Download My Data</Text>
-            <Text style={[styles.menuSub, { color: palette.muted }]}>Get a copy of your account data</Text>
-          </View>
-          <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
-        </Pressable>
-      </View>
-
-      {/* Logout Button */}
+      {/* Destructive Logout Action */}
       <Pressable
         onPress={onSignOut}
-        style={[styles.logoutCard, { backgroundColor: palette.dangerBg, borderColor: palette.border }]}
+        style={{
+          borderRadius: 20,
+          backgroundColor: STITCH_COLORS.roseContainer,
+          borderWidth: 1,
+          borderColor: "rgba(190, 18, 60, 0.3)",
+          padding: 14,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+        }}
       >
-        <Text style={{ fontSize: 18 }}>🚪</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.dangerText, fontSize: 14, fontWeight: "800" }}>Logout</Text>
-          <Text style={{ color: palette.dangerText, fontSize: 12, opacity: 0.85 }}>
-            Sign out from your account
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 12,
+              backgroundColor: "#FFFFFF",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="logout" size={20} color={STITCH_COLORS.roseAccent} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+            <Text style={{ color: STITCH_COLORS.roseAccent, fontSize: 14, fontWeight: "700" }}>
+              Logout
+            </Text>
+            <Text style={{ color: "#334155", fontSize: 12 }}>Sign out from your account</Text>
+          </View>
         </View>
-        <Text style={{ color: palette.dangerText, fontSize: 18 }}>›</Text>
+        <MaterialIcons name="chevron-right" size={22} color={STITCH_COLORS.roseAccent} />
       </Pressable>
 
-      <Text style={{ color: palette.muted, fontSize: 11, textAlign: "center", marginTop: 4 }}>
-        ScholoNix Student App · Version 1.0.0
-      </Text>
+      {/* App Version Footer */}
+      <View style={{ alignItems: "center", gap: 3, paddingTop: 6 }}>
+        <MaterialIcons name="school" size={28} color={STITCH_COLORS.neonCyan} />
+        <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>
+          ScholoNix {isTeacherAccount ? "Teacher" : isParentAccount ? "Parent" : "Student"} App
+        </Text>
+        <Text style={{ color: "rgba(255, 255, 255, 0.85)", fontSize: 11, fontVariant: ["tabular-nums"] }}>
+          Version 1.0.0
+        </Text>
+      </View>
 
       {/* Edit Profile Modal */}
       <Modal

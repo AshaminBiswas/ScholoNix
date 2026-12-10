@@ -16,6 +16,7 @@ import {
   FileText,
   History,
   IdCard,
+  KeyRound,
   Mail,
   MoreHorizontal,
   Phone,
@@ -43,6 +44,7 @@ const PROFILE_TABS: Array<{
   { key: "performance", label: "Performance", icon: <TrendingUp className="h-3.5 w-3.5" /> },
   { key: "homework", label: "Homework", icon: <BookOpen className="h-3.5 w-3.5" /> },
   { key: "parent", label: "Parent & Guardian", icon: <Users className="h-3.5 w-3.5" /> },
+  { key: "account-management", label: "Account Management", icon: <KeyRound className="h-3.5 w-3.5" /> },
   { key: "documents", label: "Documents", icon: <FileText className="h-3.5 w-3.5" /> },
   { key: "history", label: "History", icon: <History className="h-3.5 w-3.5" /> },
 ];

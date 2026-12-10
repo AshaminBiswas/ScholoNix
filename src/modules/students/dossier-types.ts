@@ -13,6 +13,7 @@ export type StudentProfileTab =
   | "performance"
   | "homework"
   | "parent"
+  | "account-management"
   | "documents"
   | "communication"
   | "activities"

@@ -523,6 +523,7 @@ export function SchoolAcademicsHubClient({
             mode="school"
             schoolId={school.id}
             schoolSlug={school.slug}
+            schoolCode={school.uniqueId || school.slug}
             initialSnapshot={parentsLoaded.snapshot}
             initialAnalytics={parentsLoaded.analytics}
             initialSection={parentSection}

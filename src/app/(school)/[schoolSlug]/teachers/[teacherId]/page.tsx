@@ -93,6 +93,7 @@ export default async function SchoolTeacherProfilePage({
       <SchoolWorkspaceShell school={school} user={user} activeNav="staff">
         <TeacherDetailsPage
           schoolSlug={school.slug}
+          schoolCode={school.uniqueId || school.slug}
           schoolName={school.name}
           initialTeacher={teacher}
           availableClasses={dash.snapshot.availableClasses}

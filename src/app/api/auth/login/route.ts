@@ -9,6 +9,7 @@ import { sessionService } from "@/server/auth/session-service";
 import { otpService, OtpChannel } from "@/server/auth/otp-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { buildPortalPath, resolvePrimaryPortalForRole } from "@/modules/school/portals";
+import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 
 export const dynamic = "force-dynamic";
 
@@ -341,6 +342,15 @@ export async function POST(req: NextRequest) {
       userAgent,
     });
 
+    if (hasConfiguredDatabaseUrl()) {
+      await db.user
+        .update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date() },
+        })
+        .catch(() => {});
+    }
+
     await logAuditEvent({
       action: "LOGIN_SUCCESS",
       entityType: "User",
@@ -365,7 +375,9 @@ export async function POST(req: NextRequest) {
           name: user.name,
           email: user.email,
           phone: user.phone,
+          loginId: user.loginId ?? null,
           role: user.role,
+          mustChangePassword: Boolean(user.mustChangePassword),
         },
         school: activeSchool
           ? {

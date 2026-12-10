@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Check,
+  Copy,
   Edit3,
   KeyRound,
   Mail,
@@ -64,6 +66,7 @@ export function TabParentGuardian({
 
   // Portal account provisioning state for previously admitted students
   const [portalStatus, setPortalStatus] = useState<{
+    schoolCode?: string | null;
     studentUserLinked: boolean;
     studentUserStatus: string | null;
     studentPhone: string | null;
@@ -82,6 +85,16 @@ export function TabParentGuardian({
   const [portalGuardianPhone, setPortalGuardianPhone] = useState("");
   const [portalGuardianEmail, setPortalGuardianEmail] = useState("");
   const [portalFeedback, setPortalFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [copiedSchoolId, setCopiedSchoolId] = useState(false);
+
+  const mobileSchoolId = portalStatus?.schoolCode || schoolSlug || "";
+  const handleCopySchoolId = () => {
+    if (!mobileSchoolId || typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(mobileSchoolId).then(() => {
+      setCopiedSchoolId(true);
+      setTimeout(() => setCopiedSchoolId(false), 1800);
+    });
+  };
 
   const loadPortalStatus = useCallback(async () => {
     setPortalLoading(true);
@@ -267,6 +280,27 @@ export function TabParentGuardian({
             </span>
           </div>
         </div>
+
+        {mobileSchoolId && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-2 text-xs dark:border-[#4C1D95]/60 dark:bg-[#1E1B4B]/40">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[#5B21B6] dark:text-[#C4B5FD]">
+                Mobile App School ID:
+              </span>
+              <code className="rounded-md bg-white px-2 py-0.5 font-mono font-extrabold text-[#0F172A] shadow-2xs dark:bg-[#0D1025] dark:text-[#F8FAFC]">
+                {mobileSchoolId}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopySchoolId}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#C4B5FD] bg-white px-2 py-1 text-[11px] font-bold text-[#5B21B6] hover:bg-[#EDE9FE] dark:border-[#5B21B6] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
+            >
+              {copiedSchoolId ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              <span>{copiedSchoolId ? "Copied" : "Copy School ID"}</span>
+            </button>
+          </div>
+        )}
 
         {portalStatus?.studentPortalRestricted && (
           <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">

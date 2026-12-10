@@ -3,7 +3,10 @@
 import React, { useState } from "react";
 import {
   Bell,
+  Building2,
+  Check,
   CheckCircle2,
+  Copy,
   Edit3,
   KeyRound,
   Lock,
@@ -21,6 +24,7 @@ import type { TeacherRecord } from "../types";
 
 export interface TeacherAccountAccessPanelProps {
   teacher: TeacherRecord;
+  schoolCode?: string | null;
   canPortal: boolean;
   onUpdated: (teacher: TeacherRecord) => void;
   onOpenPasswordModal: () => void;
@@ -73,6 +77,7 @@ function statusLabel(portalStatus: string): string {
 
 export function TeacherAccountAccessPanel({
   teacher,
+  schoolCode,
   canPortal,
   onUpdated,
   onOpenPasswordModal,
@@ -86,6 +91,15 @@ export function TeacherAccountAccessPanel({
   );
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [copiedSchoolId, setCopiedSchoolId] = useState(false);
+
+  const handleCopySchoolId = () => {
+    if (!schoolCode || typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(schoolCode).then(() => {
+      setCopiedSchoolId(true);
+      setTimeout(() => setCopiedSchoolId(false), 1800);
+    });
+  };
 
   const username = teacher.email
     ? teacher.email.split("@")[0]
@@ -206,6 +220,29 @@ export function TeacherAccountAccessPanel({
                 {teacher.employeeCode}
               </dd>
             </div>
+
+            {schoolCode && (
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-2 text-[#64748B] dark:text-[#94A3B8]">
+                  <Building2 className="h-3.5 w-3.5" />
+                  School ID (Mobile)
+                </dt>
+                <dd className="flex items-center gap-1.5">
+                  <code className="rounded-md bg-[#F5F3FF] px-2 py-0.5 font-mono font-extrabold text-[#5B21B6] dark:bg-[#1E1B4B]/60 dark:text-[#C4B5FD]">
+                    {schoolCode}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopySchoolId}
+                    aria-label="Copy School ID"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#DCE1F2] bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#5B21B6] hover:bg-[#FAF9FE] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
+                  >
+                    {copiedSchoolId ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    <span>{copiedSchoolId ? "Copied" : "Copy"}</span>
+                  </button>
+                </dd>
+              </div>
+            )}
 
             <div className="flex items-center justify-between">
               <dt className="flex items-center gap-2 text-[#64748B] dark:text-[#94A3B8]">

@@ -89,6 +89,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      !parsed.verificationToken &&
+      user.mustChangePassword &&
+      user.passwordStatus === "TEMPORARY" &&
+      user.tempPasswordExpiresAt &&
+      new Date(user.tempPasswordExpiresAt).getTime() < Date.now()
+    ) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "TEMP_PASSWORD_EXPIRED",
+            message: "Your temporary password has expired. Please request a new activation link from your school.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+
     const school = user.school ?? (await authRepository.findSchoolById(user.schoolId));
     if (!school) {
       return NextResponse.json(
@@ -180,6 +198,15 @@ export async function POST(req: NextRequest) {
     const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
     const lifecycle = entitlementService.getSubscriptionLifecycle(school);
 
+    if (hasConfiguredDatabaseUrl() && process.env.NODE_ENV !== "test") {
+      await db.user
+        .update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date() },
+        })
+        .catch(() => {});
+    }
+
     await logAuditEvent({
       schoolId: school.id,
       actorId: user.id,
@@ -196,11 +223,14 @@ export async function POST(req: NextRequest) {
       expiresAt: session.expiresAt.toISOString(),
       user: {
         id: user.id,
+        loginId: user.loginId ?? null,
         name: user.name,
         email: user.email,
         phone: user.phone,
         role: user.role,
         schoolId: school.id,
+        mustChangePassword: Boolean(user.mustChangePassword),
+        passwordStatus: user.passwordStatus || "UPDATED",
       },
       school: {
         id: school.id,

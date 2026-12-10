@@ -26,11 +26,14 @@ export interface MobileSessionPayload {
   expiresAt: string;
   user: {
     id: string;
+    loginId?: string | null;
     name: string;
     email: string | null;
     phone: string | null;
     role: string;
     schoolId: string;
+    mustChangePassword?: boolean;
+    passwordStatus?: string;
   };
   school: {
     id: string;

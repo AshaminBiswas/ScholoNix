@@ -10,6 +10,9 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
+import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { MobileListSkeleton } from "./mobile-skeleton";
 
 export type HelpdeskSubScreen = "hub" | "raise" | "details" | "requests" | "contact";
@@ -339,147 +342,243 @@ export function HelpdeskWorkflowView({
     </View>
   );
 
-  // 1. Helpdesk Hub
+  // 1. Helpdesk Hub (Stitch Gradient Design)
   if (subScreen === "hub") {
-    const hubTiles = [
-      {
-        label: "Raise Request",
-        icon: "➕",
-        tint: "#ede9fe",
-        onPress: () => setSubScreen("raise"),
-      },
-      {
-        label: "My Requests",
-        icon: "📋",
-        tint: "#dbeafe",
-        onPress: () => setSubScreen("requests"),
-      },
-      {
-        label: "FAQs",
-        icon: "❓",
-        tint: "#fce7f3",
-        onPress: () => setSubScreen("contact"),
-      },
-      {
-        label: "Contact School",
-        icon: "📞",
-        tint: "#dcfce7",
-        onPress: () => setSubScreen("contact"),
-      },
-      {
-        label: "Guidelines",
-        icon: "📖",
-        tint: "#fef3c7",
-        onPress: () => setShowGuidelinesModal(true),
-      },
-      {
-        label: "Feedback",
-        icon: "⭐",
-        tint: "#ffedd5",
-        onPress: () => setShowFeedbackModal(true),
-      },
+    const hubTiles: Array<{
+      label: string;
+      icon: keyof typeof MaterialIcons.glyphMap;
+      color: string;
+      onPress: () => void;
+    }> = [
+      { label: "Raise Request", icon: "add-box", color: STITCH_COLORS.gradientStart, onPress: () => setSubScreen("raise") },
+      { label: "My Requests", icon: "list-alt", color: STITCH_COLORS.skyAccent, onPress: () => setSubScreen("requests") },
+      { label: "FAQs", icon: "help", color: STITCH_COLORS.gradientStart, onPress: () => setSubScreen("contact") },
+      { label: "Contact School", icon: "call", color: STITCH_COLORS.skyAccent, onPress: () => setSubScreen("contact") },
+      { label: "Guidelines", icon: "menu-book", color: STITCH_COLORS.gradientStart, onPress: () => setShowGuidelinesModal(true) },
+      { label: "Feedback", icon: "star", color: STITCH_COLORS.roseAccent, onPress: () => setShowFeedbackModal(true) },
     ];
 
     return (
       <View style={styles.container}>
-        {/* Hero Banner */}
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 26 }}>🎧</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.heroTitle}>Helpdesk & Support</Text>
+        {/* Glowing Gradient Helpdesk Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.heroTitle}>Helpdesk &amp; Support</Text>
             <Text style={styles.heroSubtitle}>
               Need help? Raise a request, get support and track updates.
             </Text>
           </View>
-        </View>
+          <MaterialIcons name="support-agent" size={36} color={STITCH_COLORS.neonCyan} />
+        </LinearGradient>
 
-        {/* 2x3 Grid */}
-        <View style={styles.gridWrap}>
+        {/* 3x2 Bento Helpdesk Modules */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {hubTiles.map((tile) => (
             <Pressable
               key={tile.label}
               onPress={tile.onPress}
-              style={[
-                styles.hubTile,
-                { backgroundColor: palette.cardBg, borderColor: palette.border },
-              ]}
+              style={{ width: "31%", flexGrow: 1 }}
             >
-              <View style={[styles.hubIconCircle, { backgroundColor: tile.tint }]}>
-                <Text style={{ fontSize: 18 }}>{tile.icon}</Text>
-              </View>
-              <Text style={[styles.hubLabel, { color: palette.text }]} numberOfLines={1}>
-                {tile.label}
-              </Text>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: "rgba(34, 211, 238, 0.4)",
+                  paddingVertical: 12,
+                  paddingHorizontal: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                }}
+              >
+                <MaterialIcons name={tile.icon} size={26} color={tile.color} />
+                <Text
+                  style={{ fontSize: 11, fontWeight: "600", color: "#0F172A", textAlign: "center" }}
+                  numberOfLines={1}
+                >
+                  {tile.label}
+                </Text>
+              </LinearGradient>
             </Pressable>
           ))}
         </View>
 
         {/* My Requests Preview */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionTitle, { color: palette.text }]}>My Requests</Text>
-          <Pressable onPress={() => setSubScreen("requests")}>
-            <Text style={{ color: palette.accentText, fontWeight: "700", fontSize: 13 }}>
-              View All ({counts.all})
-            </Text>
-          </Pressable>
-        </View>
+        <View style={{ gap: 8 }}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>My Requests</Text>
+            <Pressable onPress={() => setSubScreen("requests")}>
+              <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 12 }}>
+                View All ({counts.all})
+              </Text>
+            </Pressable>
+          </View>
 
-        {loading ? (
-          <MobileListSkeleton isDark={isDark} rows={3} />
-        ) : error ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: palette.cardBg, borderColor: palette.border },
-            ]}
-          >
-            <Text style={{ color: "#ef4444", fontWeight: "600" }}>{error}</Text>
-            <Pressable onPress={loadTickets} style={{ marginTop: 8 }}>
-              <Text style={{ color: palette.accentText, fontWeight: "700" }}>Retry</Text>
-            </Pressable>
-          </View>
-        ) : tickets.length === 0 ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: palette.cardBg, borderColor: palette.border, alignItems: "center" },
-            ]}
-          >
-            <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>
-              No support requests yet
-            </Text>
-            <Text style={{ color: palette.subtext, fontSize: 12, marginTop: 4, textAlign: "center" }}>
-              Tap "Raise Request" above if you need assistance with fees, transport, ID cards, or academics.
-            </Text>
-          </View>
-        ) : (
-          tickets.slice(0, 3).map((ticket) => (
-            <Pressable
-              key={ticket.ticketCode}
-              onPress={() => handleOpenDetails(ticket.ticketCode)}
-              style={[
-                styles.ticketRowCard,
-                { backgroundColor: palette.cardBg, borderColor: palette.border },
-              ]}
+          {loading ? (
+            <MobileListSkeleton isDark={isDark} rows={3} />
+          ) : error ? (
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                padding: 16,
+                gap: 8,
+              }}
             >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.ticketTitle, { color: palette.text }]} numberOfLines={1}>
-                  {ticket.subject}
+              <Text style={{ color: STITCH_COLORS.roseAccent, fontWeight: "700", fontSize: 13 }}>
+                {error}
+              </Text>
+              <Pressable onPress={loadTickets}>
+                <Text style={{ color: STITCH_COLORS.gradientStart, fontWeight: "700", fontSize: 13 }}>
+                  Retry
                 </Text>
-                <View style={styles.ticketMetaRow}>
-                  <Text style={{ color: palette.subtext, fontSize: 12 }}>
-                    {ticket.ticketCode}
-                  </Text>
-                  <Text style={{ color: palette.subtext, fontSize: 12 }}>•</Text>
-                  {renderStatusBadge(ticket.status)}
-                </View>
-              </View>
-              <Text style={{ color: palette.subtext, fontSize: 18 }}>›</Text>
-            </Pressable>
-          ))
-        )}
+              </Pressable>
+            </LinearGradient>
+          ) : tickets.length === 0 ? (
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                padding: 16,
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 14 }}>
+                No support requests yet
+              </Text>
+              <Text style={{ color: "#334155", fontSize: 12, textAlign: "center" }}>
+                Tap &quot;Raise Request&quot; above if you need assistance with fees, transport, ID cards, or academics.
+              </Text>
+            </LinearGradient>
+          ) : (
+            <LinearGradient
+              colors={STITCH_GRADIENTS.pastelCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: "rgba(34, 211, 238, 0.4)",
+                overflow: "hidden",
+              }}
+            >
+              {tickets.slice(0, 3).map((ticket, idx) => {
+                const isResolved = ticket.status === "RESOLVED";
+                const isProgress = ticket.status === "IN_PROGRESS";
+                const iconBg = isResolved
+                  ? STITCH_COLORS.emeraldContainer
+                  : isProgress
+                    ? STITCH_COLORS.amberContainer
+                    : "#E9D5FF";
+                const iconFg = isResolved
+                  ? STITCH_COLORS.emeraldAccent
+                  : isProgress
+                    ? STITCH_COLORS.amberAccent
+                    : "#3B0764";
+                const iconName: keyof typeof MaterialIcons.glyphMap = isResolved
+                  ? "check-circle"
+                  : isProgress
+                    ? "schedule"
+                    : "chat-bubble";
+                const statusLabel = isResolved
+                  ? "Resolved"
+                  : isProgress
+                    ? "In Progress"
+                    : ticket.messages.length > 1
+                      ? "Replied"
+                      : "Open";
+
+                return (
+                  <Pressable
+                    key={ticket.ticketCode}
+                    onPress={() => handleOpenDetails(ticket.ticketCode)}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 12,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      borderTopWidth: idx > 0 ? 1 : 0,
+                      borderTopColor: "rgba(148, 163, 184, 0.4)",
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+                      <View
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 18,
+                          backgroundColor: iconBg,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <MaterialIcons name={iconName} size={20} color={iconFg} />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                        <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                          {ticket.subject}
+                        </Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: "600",
+                              color: "#334155",
+                              fontVariant: ["tabular-nums"],
+                            }}
+                          >
+                            {ticket.ticketCode}
+                          </Text>
+                          <View
+                            style={{
+                              borderRadius: 999,
+                              backgroundColor: iconBg,
+                              paddingHorizontal: 8,
+                              paddingVertical: 1,
+                            }}
+                          >
+                            <Text style={{ fontSize: 10, fontWeight: "700", color: iconFg }}>
+                              {statusLabel}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                    <MaterialIcons name="chevron-right" size={22} color="#334155" />
+                  </Pressable>
+                );
+              })}
+            </LinearGradient>
+          )}
+        </View>
 
         {/* Guidelines Modal */}
         <Modal
@@ -579,324 +678,569 @@ export function HelpdeskWorkflowView({
     );
   }
 
-  // 2. Raise Request
+  // 2. Raise Request (Stitch Gradient Design)
   if (subScreen === "raise") {
     return (
       <View style={styles.container}>
-        {renderSubHeader("Raise Request")}
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-          <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 22 }}>📝</Text>
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Raise Request</Text>
+          <View style={{ width: 38 }} />
+        </View>
+
+        {/* Create Request Hero Banner */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.5)",
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: "rgba(15, 12, 41, 0.3)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <MaterialIcons name="note-add" size={26} color={STITCH_COLORS.neonCyan} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Create a Support Request</Text>
             <Text style={styles.heroSubtitle}>
               Tell us your issue and our team will get back to you soon.
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: palette.cardBg, borderColor: palette.border },
-          ]}
+        {/* Support Request Form Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 16,
+            gap: 12,
+          }}
         >
-          <Text style={[styles.fieldLabel, { color: palette.text }]}>Request Category *</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+              Request Category *
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {CATEGORIES.map((cat) => {
+                  const active = category === cat.id;
+                  return (
+                    <Pressable
+                      key={cat.id}
+                      onPress={() => setCategory(cat.id)}
+                      style={{
+                        borderRadius: 999,
+                        paddingHorizontal: 12,
+                        paddingVertical: 7,
+                        borderWidth: 1,
+                        borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
+                        backgroundColor: active ? STITCH_COLORS.gradientStart : "#FFFFFF",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: active ? "#FFFFFF" : "#0F172A",
+                          fontSize: 12,
+                          fontWeight: "700",
+                        }}
+                      >
+                        {cat.id}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+
+          <View style={{ gap: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>Subject *</Text>
+            <TextInput
+              value={subject}
+              onChangeText={setSubject}
+              placeholder="e.g., Fee receipt not received"
+              placeholderTextColor="#64748B"
+              style={{
+                borderRadius: 12,
+                backgroundColor: "#FFFFFF",
+                borderWidth: 1,
+                borderColor: "rgba(148, 163, 184, 0.6)",
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                color: "#0F172A",
+              }}
+            />
+          </View>
+
+          <View style={{ gap: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>Description *</Text>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Describe your issue clearly with dates or reference numbers..."
+              placeholderTextColor="#64748B"
+              multiline
+              textAlignVertical="top"
+              style={{
+                borderRadius: 12,
+                backgroundColor: "#FFFFFF",
+                borderWidth: 1,
+                borderColor: "rgba(148, 163, 184, 0.6)",
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                color: "#0F172A",
+                minHeight: 96,
+              }}
+            />
+          </View>
+
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>Priority</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              {CATEGORIES.map((cat) => {
-                const active = category === cat.id;
+              {(["LOW", "MEDIUM", "HIGH"] as const).map((p) => {
+                const active = priority === p;
                 return (
                   <Pressable
-                    key={cat.id}
-                    onPress={() => setCategory(cat.id)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? palette.accent : palette.cardSoft,
-                        borderColor: active ? palette.accent : palette.border,
-                      },
-                    ]}
+                    key={p}
+                    onPress={() => setPriority(p)}
+                    style={{
+                      flex: 1,
+                      alignItems: "center",
+                      borderRadius: 999,
+                      paddingVertical: 7,
+                      borderWidth: 1,
+                      borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
+                      backgroundColor: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.55)",
+                    }}
                   >
                     <Text
                       style={{
-                        color: active ? "#ffffff" : palette.text,
+                        color: active ? STITCH_COLORS.gradientStart : "#334155",
+                        fontWeight: "700",
                         fontSize: 12,
-                        fontWeight: "600",
                       }}
                     >
-                      {cat.icon} {cat.id}
+                      {p}
                     </Text>
                   </Pressable>
                 );
               })}
             </View>
-          </ScrollView>
-
-          <Text style={[styles.fieldLabel, { color: palette.text }]}>Subject *</Text>
-          <TextInput
-            value={subject}
-            onChangeText={setSubject}
-            placeholder="e.g., Fee receipt not received"
-            placeholderTextColor={palette.subtext}
-            style={[
-              styles.input,
-              {
-                backgroundColor: palette.cardSoft,
-                borderColor: palette.border,
-                color: palette.text,
-              },
-            ]}
-          />
-
-          <Text style={[styles.fieldLabel, { color: palette.text }]}>Description *</Text>
-          <TextInput
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Describe your issue clearly with dates or reference numbers..."
-            placeholderTextColor={palette.subtext}
-            multiline
-            textAlignVertical="top"
-            style={[
-              styles.textArea,
-              {
-                backgroundColor: palette.cardSoft,
-                borderColor: palette.border,
-                color: palette.text,
-              },
-            ]}
-          />
-
-          <Text style={[styles.fieldLabel, { color: palette.text }]}>Priority</Text>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
-            {(["LOW", "MEDIUM", "HIGH"] as const).map((p) => {
-              const active = priority === p;
-              return (
-                <Pressable
-                  key={p}
-                  onPress={() => setPriority(p)}
-                  style={[
-                    styles.chip,
-                    {
-                      flex: 1,
-                      alignItems: "center",
-                      backgroundColor: active ? palette.accentLight : palette.cardSoft,
-                      borderColor: active ? palette.accent : palette.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      color: active ? palette.accentText : palette.text,
-                      fontWeight: "700",
-                      fontSize: 12,
-                    }}
-                  >
-                    {p}
-                  </Text>
-                </Pressable>
-              );
-            })}
           </View>
 
-          <Text style={[styles.fieldLabel, { color: palette.text }]}>
-            Add Attachment (Optional)
-          </Text>
-          {attachmentLabel ? (
-            <View
-              style={[
-                styles.attachmentBox,
-                { backgroundColor: palette.cardSoft, borderColor: palette.border },
-              ]}
-            >
-              <Text style={{ color: palette.text, fontSize: 13, fontWeight: "600" }}>
-                📎 {attachmentLabel}
+          <View style={{ gap: 6 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <MaterialIcons name="attach-file" size={18} color={STITCH_COLORS.gradientStart} />
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                Add Attachment (Optional)
               </Text>
-              <Pressable onPress={() => setAttachmentLabel(null)}>
-                <Text style={{ color: "#ef4444", fontWeight: "700", fontSize: 13 }}>✕</Text>
-              </Pressable>
             </View>
-          ) : (
-            <Pressable
-              onPress={() => setAttachmentLabel("Supporting_Document.pdf")}
-              style={[
-                styles.attachmentBox,
-                { backgroundColor: palette.cardSoft, borderColor: palette.border },
-              ]}
-            >
-              <Text style={{ color: palette.accentText, fontSize: 13, fontWeight: "600" }}>
-                📎 Attach reference file note (e.g. Receipt.pdf)
-              </Text>
-            </Pressable>
-          )}
+            {attachmentLabel ? (
+              <View
+                style={{
+                  borderRadius: 12,
+                  backgroundColor: "#FFFFFF",
+                  borderWidth: 1,
+                  borderColor: "rgba(148, 163, 184, 0.5)",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
+                  <MaterialIcons name="description" size={20} color={STITCH_COLORS.gradientStart} />
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                    {attachmentLabel}
+                  </Text>
+                </View>
+                <Pressable onPress={() => setAttachmentLabel(null)} hitSlop={8}>
+                  <MaterialIcons name="close" size={18} color="#334155" />
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable
+                onPress={() => setAttachmentLabel("Receipt.pdf")}
+                style={{
+                  borderRadius: 12,
+                  backgroundColor: "#FFFFFF",
+                  borderWidth: 1,
+                  borderColor: "rgba(148, 163, 184, 0.5)",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <MaterialIcons name="note-add" size={18} color={STITCH_COLORS.gradientStart} />
+                <Text style={{ color: STITCH_COLORS.gradientStart, fontSize: 13, fontWeight: "600" }}>
+                  Attach reference file note (e.g. Receipt.pdf)
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        </LinearGradient>
 
-          <Pressable
-            disabled={submitting}
-            onPress={handleCreateTicket}
-            style={[
-              styles.primaryBtn,
-              {
-                backgroundColor: palette.accent,
-                marginTop: 16,
-                opacity: submitting ? 0.6 : 1,
-              },
-            ]}
+        {/* Submit CTA */}
+        <Pressable disabled={submitting} onPress={handleCreateTicket} style={{ opacity: submitting ? 0.6 : 1 }}>
+          <LinearGradient
+            colors={STITCH_GRADIENTS.cta}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.5)",
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
           >
+            <MaterialIcons name="send" size={20} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>
-              {submitting ? "Submitting..." : "➤ Submit Request"}
+              {submitting ? "Submitting..." : "Submit Request"}
             </Text>
-          </Pressable>
-        </View>
+          </LinearGradient>
+        </Pressable>
       </View>
     );
   }
 
-  // 3. Request Details
+  // 3. Request Details (Stitch Gradient Design)
   if (subScreen === "details" && selectedTicket) {
+    const isResolved = selectedTicket.status === "RESOLVED";
+    const isProgress = selectedTicket.status === "IN_PROGRESS";
+    const badgeBg = isResolved
+      ? STITCH_COLORS.emeraldContainer
+      : isProgress
+        ? STITCH_COLORS.amberContainer
+        : STITCH_COLORS.skyContainer;
+    const badgeFg = isResolved
+      ? STITCH_COLORS.emeraldAccent
+      : isProgress
+        ? STITCH_COLORS.amberAccent
+        : STITCH_COLORS.skyAccent;
+    const badgeLabel = isResolved
+      ? "Resolved"
+      : isProgress
+        ? "In Progress"
+        : "Open";
+
     return (
       <View style={styles.container}>
-        {renderSubHeader("Request Details", "requests")}
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("requests")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Request Details</Text>
+          <View style={{ width: 38 }} />
+        </View>
 
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: palette.cardBg, borderColor: palette.border },
-          ]}
+        {/* Ticket Summary Card */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            padding: 16,
+            gap: 12,
+          }}
         >
-          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.text, fontSize: 16, fontWeight: "800" }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: "#0F172A" }}>
                 {selectedTicket.subject}
               </Text>
-              <Text style={{ color: palette.subtext, fontSize: 12, marginTop: 2 }}>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: "#334155", fontVariant: ["tabular-nums"] }}>
                 {selectedTicket.ticketCode}
               </Text>
             </View>
-            {renderStatusBadge(selectedTicket.status)}
+            <View style={{ borderRadius: 999, backgroundColor: badgeBg, paddingHorizontal: 10, paddingVertical: 3 }}>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: badgeFg }}>{badgeLabel}</Text>
+            </View>
           </View>
 
           <View
-            style={[
-              styles.metaGrid,
-              { borderTopColor: palette.border, borderBottomColor: palette.border },
-            ]}
+            style={{
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+              paddingTop: 10,
+              flexDirection: "row",
+              flexWrap: "wrap",
+              gap: 12,
+            }}
           >
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.subtext, fontSize: 11 }}>Raised On</Text>
-              <Text style={{ color: palette.text, fontSize: 12, fontWeight: "700" }}>
-                {formatDate(selectedTicket.createdAt)}
-              </Text>
+            <View style={{ width: "46%", flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+              <MaterialIcons name="calendar-today" size={18} color={STITCH_COLORS.gradientStart} />
+              <View>
+                <Text style={{ fontSize: 11, color: "#334155" }}>Raised On</Text>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
+                  {formatDate(selectedTicket.createdAt)}
+                </Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.subtext, fontSize: 11 }}>Department</Text>
-              <Text style={{ color: palette.text, fontSize: 12, fontWeight: "700" }}>
-                {departmentForCategory(selectedTicket.category)}
-              </Text>
+
+            <View style={{ width: "46%", flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+              <MaterialIcons name="groups" size={18} color={STITCH_COLORS.gradientStart} />
+              <View>
+                <Text style={{ fontSize: 11, color: "#334155" }}>Department</Text>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                  {departmentForCategory(selectedTicket.category)}
+                </Text>
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.subtext, fontSize: 11 }}>Priority</Text>
-              <Text style={{ color: palette.text, fontSize: 12, fontWeight: "700" }}>
-                {selectedTicket.priority}
-              </Text>
+
+            <View style={{ width: "46%", flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+              <MaterialIcons name="flag" size={18} color={STITCH_COLORS.roseAccent} />
+              <View>
+                <Text style={{ fontSize: 11, color: "#334155" }}>Priority</Text>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                  {selectedTicket.priority}
+                </Text>
+              </View>
             </View>
           </View>
 
-          <Text style={{ color: palette.subtext, fontSize: 12, marginTop: 8 }}>
-            {selectedTicket.description}
+          {selectedTicket.description ? (
+            <Text style={{ fontSize: 13, lineHeight: 19, color: "#334155" }}>
+              {selectedTicket.description}
+            </Text>
+          ) : null}
+        </LinearGradient>
+
+        {/* Conversation Thread */}
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+            Conversation
           </Text>
-        </View>
 
-        <Text style={[styles.sectionTitle, { color: palette.text, marginTop: 6 }]}>
-          Conversation
-        </Text>
+          <View style={{ gap: 8 }}>
+            {selectedTicket.messages.map((msg) => {
+              const isSchoolTeam =
+                msg.senderName.toLowerCase().includes("team") ||
+                msg.senderName.toLowerCase().includes("admin") ||
+                msg.senderName.toLowerCase().includes("support");
 
-        {selectedTicket.messages.map((msg) => {
-          const isSchoolTeam = msg.senderName.toLowerCase().includes("team") ||
-            msg.senderName.toLowerCase().includes("admin") ||
-            msg.senderName.toLowerCase().includes("support");
-          return (
-            <View
-              key={msg.id}
-              style={[
-                styles.messageCard,
-                {
-                  backgroundColor: isSchoolTeam ? palette.accentLight : palette.cardBg,
-                  borderColor: palette.border,
-                },
-              ]}
-            >
-              <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
-                <Text
+              if (isSchoolTeam) {
+                return (
+                  <View
+                    key={msg.id}
+                    style={{
+                      borderRadius: 16,
+                      backgroundColor: "#FFFFFF",
+                      borderWidth: 1,
+                      borderColor: "rgba(34, 211, 238, 0.4)",
+                      padding: 12,
+                      flexDirection: "row",
+                      alignItems: "flex-start",
+                      gap: 10,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: "#E9D5FF",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <MaterialIcons name="support-agent" size={18} color={STITCH_COLORS.gradientStart} />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+                          {msg.senderName}
+                        </Text>
+                        <Text style={{ fontSize: 11, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                          {formatDate(msg.createdAt)}
+                        </Text>
+                      </View>
+                      <Text style={{ fontSize: 13, lineHeight: 18, color: "#0F172A" }}>{msg.body}</Text>
+                    </View>
+                  </View>
+                );
+              }
+
+              return (
+                <LinearGradient
+                  key={msg.id}
+                  colors={STITCH_GRADIENTS.pastelCard}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
                   style={{
-                    color: isSchoolTeam ? palette.accentText : palette.text,
-                    fontWeight: "700",
-                    fontSize: 13,
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: "rgba(34, 211, 238, 0.4)",
+                    padding: 12,
+                    flexDirection: "row",
+                    alignItems: "flex-start",
+                    gap: 10,
                   }}
                 >
-                  {msg.senderName}
-                </Text>
-                <Text style={{ color: palette.subtext, fontSize: 11 }}>
-                  {formatDate(msg.createdAt)}
-                </Text>
-              </View>
-              <Text style={{ color: palette.text, fontSize: 13, lineHeight: 18 }}>
-                {msg.body}
-              </Text>
-            </View>
-          );
-        })}
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: "#FFFFFF",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <MaterialIcons name="person" size={18} color={STITCH_COLORS.gradientStart} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
+                        {msg.senderName}
+                      </Text>
+                      <Text style={{ fontSize: 11, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                        {formatDate(msg.createdAt)}
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 13, lineHeight: 18, color: "#334155" }}>{msg.body}</Text>
+                  </View>
+                </LinearGradient>
+              );
+            })}
+          </View>
+        </View>
 
-        {selectedTicket.status === "RESOLVED" ? (
-          <View style={[styles.resolvedBanner, { backgroundColor: palette.successBg }]}>
-            <Text style={{ color: palette.successText, fontWeight: "700", fontSize: 13 }}>
-              ✓ This request has been resolved.
+        {isResolved ? (
+          <View
+            style={{
+              borderRadius: 999,
+              backgroundColor: STITCH_COLORS.emeraldContainer,
+              paddingHorizontal: 16,
+              paddingVertical: 11,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
+          >
+            <MaterialIcons name="check-circle" size={20} color={STITCH_COLORS.emeraldAccent} />
+            <Text style={{ color: STITCH_COLORS.emeraldAccent, fontWeight: "700", fontSize: 13 }}>
+              This request has been resolved.
             </Text>
           </View>
         ) : (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: palette.cardBg, borderColor: palette.border },
-            ]}
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 14,
+              gap: 10,
+            }}
           >
-            <Text style={[styles.fieldLabel, { color: palette.text }]}>Add Reply</Text>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>Add Reply</Text>
             <TextInput
               value={replyText}
               onChangeText={setReplyText}
               placeholder="Write a follow-up message..."
-              placeholderTextColor={palette.subtext}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: palette.cardSoft,
-                  borderColor: palette.border,
-                  color: palette.text,
-                },
-              ]}
+              placeholderTextColor="#64748B"
+              style={{
+                borderRadius: 12,
+                backgroundColor: "#FFFFFF",
+                borderWidth: 1,
+                borderColor: "rgba(148, 163, 184, 0.6)",
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 14,
+                color: "#0F172A",
+              }}
             />
             <Pressable
               disabled={sendingReply || !replyText.trim()}
               onPress={handleSendReply}
-              style={[
-                styles.primaryBtn,
-                {
-                  backgroundColor: palette.accent,
-                  opacity: sendingReply || !replyText.trim() ? 0.6 : 1,
-                },
-              ]}
+              style={{ opacity: sendingReply || !replyText.trim() ? 0.6 : 1 }}
             >
-              <Text style={styles.primaryBtnText}>
-                {sendingReply ? "Sending..." : "Send Reply"}
-              </Text>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: 999,
+                  paddingVertical: 12,
+                  alignItems: "center",
+                }}
+              >
+                <Text style={styles.primaryBtnText}>
+                  {sendingReply ? "Sending..." : "Send Reply"}
+                </Text>
+              </LinearGradient>
             </Pressable>
-          </View>
+          </LinearGradient>
         )}
       </View>
     );
   }
 
-  // 4. My Requests
+  // 4. My Requests (Stitch Gradient Design)
   if (subScreen === "requests") {
     const tabs: Array<{ key: "ALL" | SupportTicketStatus; label: string }> = [
       { key: "ALL", label: `All (${counts.all})` },
@@ -907,182 +1251,487 @@ export function HelpdeskWorkflowView({
 
     return (
       <View style={styles.container}>
-        {renderSubHeader("My Requests")}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {tabs.map((tab) => {
-              const active = statusFilter === tab.key;
+        {/* Contextual Header */}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => setSubScreen("hub")}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              borderWidth: 1,
+              borderColor: "rgba(157, 77, 255, 0.45)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            accessibilityLabel="Go back"
+          >
+            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+          </Pressable>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>My Requests</Text>
+          <View style={{ width: 38 }} />
+        </View>
+
+        {/* 4-Tab Filter Row */}
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{ flexDirection: "row", borderRadius: 9999, padding: 4, gap: 4 }}
+        >
+          {tabs.map((tab) => {
+            const active = statusFilter === tab.key;
+            return (
+              <Pressable
+                key={tab.key}
+                onPress={() => setStatusFilter(tab.key)}
+                style={{
+                  flex: tab.key === "IN_PROGRESS" ? 1.35 : 1,
+                  borderRadius: 9999,
+                  paddingVertical: 7,
+                  paddingHorizontal: 6,
+                  alignItems: "center",
+                  backgroundColor: active ? "#FFFFFF" : "transparent",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: "700",
+                    color: active ? STITCH_COLORS.gradientStart : "#334155",
+                    fontVariant: ["tabular-nums"],
+                  }}
+                  numberOfLines={1}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </LinearGradient>
+
+        {/* Requests List Card */}
+        {filteredTickets.length === 0 ? (
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              padding: 16,
+              alignItems: "center",
+              gap: 12,
+            }}
+          >
+            <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 14 }}>
+              No matching requests
+            </Text>
+            <Pressable onPress={() => setSubScreen("raise")}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{ borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 }}
+              >
+                <Text style={styles.primaryBtnText}>+ Raise New Request</Text>
+              </LinearGradient>
+            </Pressable>
+          </LinearGradient>
+        ) : (
+          <LinearGradient
+            colors={STITCH_GRADIENTS.pastelCard}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: "rgba(34, 211, 238, 0.4)",
+              overflow: "hidden",
+            }}
+          >
+            {filteredTickets.map((ticket, idx) => {
+              const isResolved = ticket.status === "RESOLVED";
+              const isProgress = ticket.status === "IN_PROGRESS";
+              const iconBg = isResolved
+                ? STITCH_COLORS.emeraldContainer
+                : isProgress
+                  ? STITCH_COLORS.amberContainer
+                  : "#E9D5FF";
+              const iconFg = isResolved
+                ? STITCH_COLORS.emeraldAccent
+                : isProgress
+                  ? STITCH_COLORS.amberAccent
+                  : "#3B0764";
+              const iconName: keyof typeof MaterialIcons.glyphMap = isResolved
+                ? "check-circle"
+                : isProgress
+                  ? "schedule"
+                  : "reply";
+              const statusLabel = isResolved
+                ? "Resolved"
+                : isProgress
+                  ? "In Progress"
+                  : ticket.messages.length > 1
+                    ? "Replied"
+                    : "Open";
+
               return (
                 <Pressable
-                  key={tab.key}
-                  onPress={() => setStatusFilter(tab.key)}
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor: active ? palette.accent : palette.cardBg,
-                      borderColor: active ? palette.accent : palette.border,
-                    },
-                  ]}
+                  key={ticket.ticketCode}
+                  onPress={() => handleOpenDetails(ticket.ticketCode)}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 14,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    borderTopWidth: idx > 0 ? 1 : 0,
+                    borderTopColor: "rgba(148, 163, 184, 0.4)",
+                  }}
                 >
-                  <Text
-                    style={{
-                      color: active ? "#ffffff" : palette.text,
-                      fontSize: 12,
-                      fontWeight: "700",
-                    }}
-                  >
-                    {tab.label}
-                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 18,
+                        backgroundColor: iconBg,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <MaterialIcons name={iconName} size={20} color={iconFg} />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                        {ticket.subject}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: "600",
+                          color: "#334155",
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {ticket.ticketCode}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          color: "#334155",
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {formatDate(ticket.createdAt)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <View
+                      style={{
+                        borderRadius: 999,
+                        backgroundColor: iconBg,
+                        paddingHorizontal: 10,
+                        paddingVertical: 3,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: "700", color: iconFg }}>
+                        {statusLabel}
+                      </Text>
+                    </View>
+                    <MaterialIcons name="chevron-right" size={20} color="#334155" />
+                  </View>
                 </Pressable>
               );
             })}
-          </View>
-        </ScrollView>
-
-        {filteredTickets.length === 0 ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: palette.cardBg, borderColor: palette.border, alignItems: "center" },
-            ]}
-          >
-            <Text style={{ color: palette.text, fontWeight: "700" }}>No matching requests</Text>
-            <Pressable
-              onPress={() => setSubScreen("raise")}
-              style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 12, paddingHorizontal: 16 }]}
-            >
-              <Text style={styles.primaryBtnText}>+ Raise New Request</Text>
-            </Pressable>
-          </View>
-        ) : (
-          filteredTickets.map((ticket) => (
-            <Pressable
-              key={ticket.ticketCode}
-              onPress={() => handleOpenDetails(ticket.ticketCode)}
-              style={[
-                styles.ticketRowCard,
-                { backgroundColor: palette.cardBg, borderColor: palette.border },
-              ]}
-            >
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={[styles.ticketTitle, { color: palette.text }]} numberOfLines={1}>
-                    {ticket.subject}
-                  </Text>
-                  {renderStatusBadge(ticket.status)}
-                </View>
-                <Text style={{ color: palette.subtext, fontSize: 12, marginTop: 4 }}>
-                  {ticket.ticketCode} • {ticket.category} • {formatDate(ticket.createdAt)}
-                </Text>
-              </View>
-            </Pressable>
-          ))
+          </LinearGradient>
         )}
       </View>
     );
   }
 
-  // 5. Contact & Support + FAQs
+  // 5. Contact & Support + FAQs (Stitch Gradient Design)
   return (
     <View style={styles.container}>
-      {renderSubHeader("Contact & Support")}
+      {/* Contextual Header */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Pressable
+          onPress={() => setSubScreen("hub")}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            borderWidth: 1,
+            borderColor: "rgba(157, 77, 255, 0.45)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityLabel="Go back"
+        >
+          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
+        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Contact &amp; Support</Text>
+        <View style={{ width: 38 }} />
+      </View>
 
-      <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
-        <View style={styles.heroIconWrap}>
-          <Text style={{ fontSize: 24 }}>🎧</Text>
+      {/* Need More Help Hero Banner */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.cta}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={{
+          borderRadius: 18,
+          borderWidth: 1,
+          borderColor: "rgba(34, 211, 238, 0.5)",
+          padding: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 16,
+        }}
+      >
+        <View
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 12,
+            backgroundColor: "rgba(15, 12, 41, 0.3)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <MaterialIcons name="support-agent" size={30} color={STITCH_COLORS.neonCyan} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.heroTitle}>Need More Help?</Text>
           <Text style={styles.heroSubtitle}>
             Get in touch with the right department at your school.
           </Text>
         </View>
-      </View>
+      </LinearGradient>
 
-      <Text style={[styles.sectionTitle, { color: palette.text }]}>Contact School</Text>
+      {/* Contact School */}
+      <View style={{ gap: 8 }}>
+        <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+          Contact School
+        </Text>
 
-      <Pressable
-        onPress={() => void Linking.openURL(`tel:${phone.replace(/\s+/g, "")}`)}
-        style={[
-          styles.contactRow,
-          { backgroundColor: palette.cardBg, borderColor: palette.border },
-        ]}
-      >
-        <View style={[styles.hubIconCircle, { backgroundColor: "#dcfce7" }]}>
-          <Text style={{ fontSize: 18 }}>📞</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>Call School</Text>
-          <Text style={{ color: palette.subtext, fontSize: 12 }}>{phone}</Text>
-        </View>
-        <Text style={{ color: palette.accentText, fontWeight: "700" }}>Call</Text>
-      </Pressable>
-
-      <Pressable
-        onPress={() => void Linking.openURL(`mailto:${email}`)}
-        style={[
-          styles.contactRow,
-          { backgroundColor: palette.cardBg, borderColor: palette.border },
-        ]}
-      >
-        <View style={[styles.hubIconCircle, { backgroundColor: "#dbeafe" }]}>
-          <Text style={{ fontSize: 18 }}>✉️</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>Email Us</Text>
-          <Text style={{ color: palette.subtext, fontSize: 12 }}>{email}</Text>
-        </View>
-        <Text style={{ color: palette.accentText, fontWeight: "700" }}>Email</Text>
-      </Pressable>
-
-      <View
-        style={[
-          styles.contactRow,
-          { backgroundColor: palette.cardBg, borderColor: palette.border },
-        ]}
-      >
-        <View style={[styles.hubIconCircle, { backgroundColor: "#f3e8ff" }]}>
-          <Text style={{ fontSize: 18 }}>📍</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>
-            School Address
-          </Text>
-          <Text style={{ color: palette.subtext, fontSize: 12 }}>{address}</Text>
-        </View>
-      </View>
-
-      <Text style={[styles.sectionTitle, { color: palette.text, marginTop: 10 }]}>
-        Frequently Asked Questions
-      </Text>
-
-      {FAQ_ITEMS.map((faq, idx) => {
-        const expanded = openFaqIndex === idx;
-        return (
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          {/* Call School */}
           <Pressable
-            key={faq.q}
-            onPress={() => setOpenFaqIndex(expanded ? null : idx)}
-            style={[
-              styles.faqCard,
-              { backgroundColor: palette.cardBg, borderColor: palette.border },
-            ]}
+            onPress={() => void Linking.openURL(`tel:${phone.replace(/\s+/g, "")}`).catch(() => {})}
+            style={{
+              padding: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
           >
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ color: palette.text, fontWeight: "700", fontSize: 13, flex: 1 }}>
-                {faq.q}
-              </Text>
-              <Text style={{ color: palette.subtext, fontSize: 16 }}>
-                {expanded ? "⌄" : "›"}
-              </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: STITCH_COLORS.emeraldContainer,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="call" size={20} color={STITCH_COLORS.emeraldAccent} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Call School</Text>
+                <Text style={{ fontSize: 12, color: "#334155", fontVariant: ["tabular-nums"] }}>
+                  {phone}
+                </Text>
+              </View>
             </View>
-            {expanded && (
-              <Text style={{ color: palette.subtext, fontSize: 12, marginTop: 8, lineHeight: 18 }}>
-                {faq.a}
-              </Text>
-            )}
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "#FFFFFF",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="call" size={18} color={STITCH_COLORS.gradientStart} />
+            </View>
           </Pressable>
-        );
-      })}
+
+          {/* Email Us */}
+          <Pressable
+            onPress={() => void Linking.openURL(`mailto:${email}`).catch(() => {})}
+            style={{
+              padding: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: STITCH_COLORS.skyContainer,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="mail" size={20} color={STITCH_COLORS.skyAccent} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Email Us</Text>
+                <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
+                  {email}
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "#FFFFFF",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="mail" size={18} color={STITCH_COLORS.gradientStart} />
+            </View>
+          </Pressable>
+
+          {/* School Address */}
+          <Pressable
+            onPress={() =>
+              void Linking.openURL(
+                `https://maps.google.com/?q=${encodeURIComponent(address)}`,
+              ).catch(() => {})
+            }
+            style={{
+              padding: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(148, 163, 184, 0.4)",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: "#E9D5FF",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <MaterialIcons name="location-on" size={20} color={STITCH_COLORS.gradientStart} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                  School Address
+                </Text>
+                <Text style={{ fontSize: 12, color: "#334155" }}>{address}</Text>
+              </View>
+            </View>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "#FFFFFF",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="near-me" size={18} color={STITCH_COLORS.gradientStart} />
+            </View>
+          </Pressable>
+        </LinearGradient>
+      </View>
+
+      {/* Frequently Asked Questions */}
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 }}>
+          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
+            Frequently Asked Questions
+          </Text>
+          <Pressable onPress={() => setOpenFaqIndex(openFaqIndex === null ? 0 : null)}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF" }}>
+              {openFaqIndex === null ? "Expand" : "Collapse"}
+            </Text>
+          </Pressable>
+        </View>
+
+        <LinearGradient
+          colors={STITCH_GRADIENTS.pastelCard}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            overflow: "hidden",
+          }}
+        >
+          {FAQ_ITEMS.map((faq, idx) => {
+            const expanded = openFaqIndex === idx;
+            return (
+              <Pressable
+                key={faq.q}
+                onPress={() => setOpenFaqIndex(expanded ? null : idx)}
+                style={{
+                  padding: 14,
+                  borderTopWidth: idx > 0 ? 1 : 0,
+                  borderTopColor: "rgba(148, 163, 184, 0.4)",
+                }}
+              >
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                  <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 14, flex: 1 }}>
+                    {faq.q}
+                  </Text>
+                  <MaterialIcons
+                    name={expanded ? "expand-more" : "chevron-right"}
+                    size={22}
+                    color="#334155"
+                  />
+                </View>
+                {expanded && (
+                  <Text style={{ color: "#334155", fontSize: 12, marginTop: 8, lineHeight: 18 }}>
+                    {faq.a}
+                  </Text>
+                )}
+              </Pressable>
+            );
+          })}
+        </LinearGradient>
+      </View>
     </View>
   );
 }

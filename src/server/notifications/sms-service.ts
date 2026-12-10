@@ -486,3 +486,65 @@ export async function resendMsg91Otp(
     };
   }
 }
+
+/**
+ * Dispatches a transactional notification SMS (e.g. account activation notice)
+ * using configured SMS provider credentials or safe dev/test simulation.
+ */
+export async function sendNotificationSms(params: {
+  phone: string;
+  message: string;
+}): Promise<SmsSendResult> {
+  const normalized = normalizePhone(params.phone);
+  if (!normalized || normalized.replace(/\D/g, "").length < 8) {
+    return { success: false };
+  }
+
+  if (process.env.NODE_ENV === "test") {
+    return {
+      success: true,
+      messageId: `test_notif_sms_${Date.now()}`,
+      simulated: true,
+    };
+  }
+
+  const provider = (process.env.SMS_PROVIDER || "console").toLowerCase();
+  const twilioSid = process.env.TWILIO_ACCOUNT_SID;
+  const twilioToken = process.env.TWILIO_AUTH_TOKEN;
+  const twilioFrom = process.env.TWILIO_FROM_NUMBER;
+
+  if (provider === "twilio" && twilioSid && twilioToken && twilioFrom) {
+    try {
+      const creds = Buffer.from(`${twilioSid}:${twilioToken}`).toString("base64");
+      const form = new URLSearchParams({
+        To: normalized,
+        From: twilioFrom,
+        Body: params.message,
+      });
+      const res = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(twilioSid)}/Messages.json`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${creds}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: form.toString(),
+        },
+      );
+      const data = await res.json();
+      if (res.ok && data?.sid) {
+        return { success: true, messageId: String(data.sid) };
+      }
+    } catch {
+      // Fall through to safe result
+    }
+  }
+
+  console.info(`[SmsService:Notification] Dispatched notification SMS to ${maskPhone(normalized)}`);
+  return {
+    success: true,
+    messageId: `sim_notif_sms_${Date.now()}`,
+    simulated: true,
+  };
+}

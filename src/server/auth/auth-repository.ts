@@ -43,6 +43,11 @@ export interface UserRecord {
   phoneVerifiedAt: Date | null;
   emailVerifiedAt: Date | null;
   phoneVerificationProvider?: string | null;
+  loginId?: string | null;
+  mustChangePassword?: boolean;
+  passwordStatus?: string;
+  tempPasswordExpiresAt?: Date | null;
+  lastLoginAt?: Date | null;
   createdAt: Date;
   school?: SchoolRecord | null;
 }
@@ -926,6 +931,10 @@ export const authRepository = {
     if (await isPrismaWorking()) {
       try {
         const orConditions: any[] = [];
+        const rawTrimmed = identifier.trim();
+        if (rawTrimmed.length >= 3 && !isEmail) {
+          orConditions.push({ loginId: { equals: rawTrimmed, mode: "insensitive" } });
+        }
         if (isEmail) {
           orConditions.push({ email: { equals: clean, mode: "insensitive" } });
         } else if (phoneClean.length >= 4) {

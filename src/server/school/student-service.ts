@@ -20,7 +20,7 @@ import type {
 } from "@/modules/students/schemas";
 import { studentRepository } from "./student-repository";
 import { schoolJobsService } from "@/server/jobs/school-jobs";
-import { provisionExistingStudentPortal } from "./student-portal-provisioning";
+import { autoProvisionAccountsOnAdmission } from "./student-account-management";
 
 export interface StudentActorContext {
   userId: string;
@@ -130,8 +130,13 @@ export const studentService = {
     });
 
     try {
-      await provisionExistingStudentPortal(actor.schoolId, created.id, {
-        target: "BOTH",
+      await autoProvisionAccountsOnAdmission({
+        schoolId: actor.schoolId,
+        studentId: created.id,
+        actorUserId: actor.userId,
+        actorName: actor.userName,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
       });
     } catch (portalErr) {
       logger.warn(

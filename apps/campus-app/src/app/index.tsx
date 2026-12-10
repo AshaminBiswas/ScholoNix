@@ -28,7 +28,7 @@ import {
   type MobileSessionPayload,
   type MobileTeacherDashboardData,
 } from "@scholonix/mobile-shared";
-import { AuthWorkflow } from "../components/auth-workflow";
+import { AuthWorkflow, MandatoryPasswordChangeView } from "../components/auth-workflow";
 import {
   MyChildrenView,
   ParentHomeView,
@@ -245,6 +245,21 @@ export default function CampusAppEntry() {
           onAuthenticated={(nextSession, rememberMe) => {
             void handleAuthenticated(nextSession, rememberMe);
           }}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (session.user.mustChangePassword) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: bg }]}>
+        <MandatoryPasswordChangeView
+          session={session}
+          api={api}
+          onPasswordUpdated={(updatedSession) => {
+            void handleAuthenticated(updatedSession, true);
+          }}
+          onSignOut={() => void api.logout().finally(() => void clearStoredSession())}
         />
       </SafeAreaView>
     );
