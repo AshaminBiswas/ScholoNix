@@ -5,13 +5,23 @@
     "version": "1.0.0",
     "scheme": "scholonix-campus",
     "orientation": "portrait",
+    "icon": "./assets/images/scholonix-logo.png",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/scholonix-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#7A38E5"
+    },
     "ios": {
       "bundleIdentifier": "com.scholonix.campus",
       "supportsTablet": true
     },
     "android": {
       "package": "com.scholonix.campus",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/scholonix-logo.png",
+        "backgroundColor": "#7A38E5"
+      },
       "permissions": [
         "INTERNET",
         "POST_NOTIFICATIONS"
@@ -26,6 +36,15 @@
       "expo-router",
       "expo-secure-store",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "f1fc023f-2a77-4850-b3c2-e3186f56b6cf"
+      }
+    },
+    "owner": "ashaminbiswas"
   }
 }
