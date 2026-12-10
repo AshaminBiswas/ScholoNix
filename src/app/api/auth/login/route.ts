@@ -272,7 +272,13 @@ export async function POST(req: NextRequest) {
     }
 
     // Check account status and verification
-    if (user.status === "PENDING_VERIFICATION" || (!user.emailVerified && !user.phoneVerified)) {
+    // School-provisioned accounts with an assigned loginId and ACTIVE status can sign in directly
+    // (they are prompted to update their temporary password on first login).
+    const isSchoolProvisionedActive = user.status === "ACTIVE" && Boolean(user.loginId);
+    if (
+      user.status === "PENDING_VERIFICATION" ||
+      (!isSchoolProvisionedActive && !user.emailVerified && !user.phoneVerified)
+    ) {
       return NextResponse.json(
         {
           success: false,
