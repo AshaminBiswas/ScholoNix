@@ -16,4 +16,20 @@ config.resolver.extraNodeModules = {
   "@scholonix/mobile-shared": mobileSharedPath,
 };
 
+config.transformer = {
+  ...config.transformer,
+  getTransformOptions: async () => ({
+    transform: {
+      experimentalImportSupport: false,
+      inlineRequires: true,
+    },
+  }),
+  minifierConfig: {
+    ...config.transformer?.minifierConfig,
+    compress: {
+      drop_console: process.env.NODE_ENV === "production",
+    },
+  },
+};
+
 module.exports = config;

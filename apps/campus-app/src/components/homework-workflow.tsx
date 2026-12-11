@@ -9,10 +9,12 @@ import {
   View,
 } from "react-native";
 import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobile-shared";
+import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { useHardwareBack } from "../services/back-navigation";
+import { requestMediaLibraryPermission } from "../services/permissions";
 
 type HomeworkItem = NonNullable<MobileParentDashboardData["homework"]>[number];
 type HomeworkSubScreen = "overview" | "list" | "details" | "submit" | "success" | "history";
@@ -905,9 +907,23 @@ export function HomeworkWorkflowView({
             </Text>
           </View>
           <Pressable
-            onPress={() => {
-              setSelectedFileName(`${selectedItem.title.replace(/[^a-zA-Z0-9]+/g, "_")}_Submission.pdf`);
-              setSelectedFileSize("3.2 MB");
+            onPress={async () => {
+              const granted = await requestMediaLibraryPermission();
+              if (!granted) return;
+              const picked = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                quality: 0.85,
+              });
+              if (picked.canceled || !picked.assets?.[0]) return;
+              const asset = picked.assets[0];
+              setSelectedFileName(
+                asset.fileName ||
+                  `${selectedItem.title.replace(/[^a-zA-Z0-9]+/g, "_")}_Submission.jpg`,
+              );
+              const sizeMb = asset.fileSize
+                ? `${Math.max(0.1, asset.fileSize / (1024 * 1024)).toFixed(1)} MB`
+                : "Ready to upload";
+              setSelectedFileSize(sizeMb);
             }}
             style={{
               flexDirection: "row",

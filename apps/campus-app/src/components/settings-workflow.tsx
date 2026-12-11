@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { useHardwareBack } from "../services/back-navigation";
+import { requestMediaLibraryPermission } from "../services/permissions";
 import type {
   MobileLocale,
   MobileParentDashboardData,
@@ -195,11 +196,8 @@ export function SettingsWorkflowView({
       return;
     }
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert("Permission Required", "Please allow photo library access to update your profile picture.");
-        return;
-      }
+      const granted = await requestMediaLibraryPermission();
+      if (!granted) return;
       const picked = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsEditing: true,
@@ -680,7 +678,13 @@ export function SettingsWorkflowView({
               </Text>
               <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20 }}>
                 ScholoNix Campus App · Version 1.0.0{"\n"}
-                Workspace: {session.school.name} ({session.entitlements.planName}){"\n\n"}
+                Workspace: {session.school.name}
+                {["PLATFORM_SUPER_ADMIN", "SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"].includes(
+                  (session.user.role || "").toUpperCase(),
+                )
+                  ? ` (${session.entitlements.planName})`
+                  : ""}
+                {"\n\n"}
                 Tenant-isolated student, parent, and teacher companion portal with
                 real-time academic, fee, transport, and helpdesk sync.
               </Text>
@@ -2132,7 +2136,13 @@ export function SettingsWorkflowView({
               ? `${teacherProfile?.weeklyLoadPeriods ?? 0} Periods/Wk`
               : isParentAccount
                 ? `${linkedChildren.length} Linked ${linkedChildren.length === 1 ? "Ward" : "Wards"}`
-                : session.entitlements.planName}
+                : ["PLATFORM_SUPER_ADMIN", "SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"].includes(
+                      (session.user.role || "").toUpperCase(),
+                    )
+                  ? session.entitlements.planName
+                  : child?.admissionNumber
+                    ? `ID: ${child.admissionNumber}`
+                    : "Active Student"}
           </Text>
         </View>
       </LinearGradient>
@@ -2342,18 +2352,22 @@ export function SettingsWorkflowView({
                 </View>
               </>
             )}
-            <View style={styles.stitchInfoRow}>
-              <Text style={{ color: "#334155", fontSize: 12.5 }}>Plan</Text>
-              <Text
-                style={{
-                  color: STITCH_COLORS.emeraldAccent,
-                  fontSize: 12.5,
-                  fontWeight: "700",
-                }}
-              >
-                {session.entitlements.planName}
-              </Text>
-            </View>
+            {["PLATFORM_SUPER_ADMIN", "SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"].includes(
+              (session.user.role || "").toUpperCase(),
+            ) ? (
+              <View style={styles.stitchInfoRow}>
+                <Text style={{ color: "#334155", fontSize: 12.5 }}>Plan</Text>
+                <Text
+                  style={{
+                    color: STITCH_COLORS.emeraldAccent,
+                    fontSize: 12.5,
+                    fontWeight: "700",
+                  }}
+                >
+                  {session.entitlements.planName}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ) : (
           <View style={{ gap: 10 }}>

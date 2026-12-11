@@ -8,6 +8,7 @@ import {
   STITCH_GRADIENTS,
 } from "../theme/stitch-theme";
 import {
+  getSafeAttendancePct,
   tMobile,
   type MobileLocale,
   type MobileParentDashboardData,
@@ -67,7 +68,9 @@ export function ParentHomeView({
     children.find((c) => c.studentId === selectedStudentId) ||
     children[0];
 
-  const attendancePct = parentData?.attendanceSummary?.attendancePercentage;
+  const attendancePct = parentData?.attendanceSummary
+    ? getSafeAttendancePct(parentData.attendanceSummary)
+    : undefined;
   const homeworkCount = parentData?.homework?.filter((h) => h.status !== "SUBMITTED").length ?? 0;
   const eventsCount = parentData?.communications?.length ?? 0;
 
@@ -691,8 +694,7 @@ export function MyChildrenView({
             <Text style={[styles.sectionTitle, { color: textPrimary }]}>Access & Permissions</Text>
             <Text style={{ color: textMuted, fontSize: 13, lineHeight: 20 }}>
               • Parent Portal Access: Active for {activeChild?.studentName || "linked children"}{"\n"}
-              • Minor Student Policy: Students in Nursery–Class 8 (or ages 5–16) are managed exclusively through the Parent Portal without standalone student credentials.{"\n"}
-              • Plan: {session.entitlements.planName}
+              • Minor Student Policy: Students in Nursery–Class 8 (or ages 5–16) are managed exclusively through the Parent Portal without standalone student credentials.
             </Text>
             <Pressable onPress={() => setShowAccessModal(false)} style={[styles.segmentBtn, { borderColor: "#6D28D9", backgroundColor: "#6D28D9" }]}>
               <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>Close</Text>
@@ -805,7 +807,7 @@ export function HomeDashboardView({
         <View style={{ flex: 1 }}>
           <Text style={styles.heroBannerTitle}>Today&apos;s Schedule</Text>
           <Text style={styles.heroBannerSub}>
-            {att ? `Attendance ${Math.round(att.attendancePercentage)}%` : "Synced"} •{" "}
+            {att ? `Attendance ${Math.round(getSafeAttendancePct(att))}%` : "Synced"} •{" "}
             {fee?.dueAmount ? `₹${fee.dueAmount.toLocaleString()} Due` : "Fees Up to Date"}
           </Text>
         </View>
@@ -893,7 +895,7 @@ export function AcademicsOverviewView({
   const textMuted = isDark ? "#94A3B8" : "#475569";
 
   const attPct = parentData?.attendanceSummary
-    ? `${Math.round(parentData.attendanceSummary.attendancePercentage)}%`
+    ? `${Math.round(getSafeAttendancePct(parentData.attendanceSummary))}%`
     : "—";
   const latestExam = parentData?.examResults?.[0];
 
@@ -1239,12 +1241,6 @@ export function ProfileSettingsView({
               <Text style={[styles.detailLabel, { color: textMuted }]}>🪪 Roll No.</Text>
               <Text style={[styles.detailValue, { color: textPrimary }]}>
                 {child?.rollNumber || "—"}
-              </Text>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={[styles.detailLabel, { color: textMuted }]}>🛡️ Plan</Text>
-              <Text style={[styles.detailValue, { color: textPrimary }]}>
-                {session.entitlements.planName}
               </Text>
             </View>
           </>

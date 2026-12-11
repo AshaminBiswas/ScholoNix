@@ -25,12 +25,14 @@
       },
       "permissions": [
         "INTERNET",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE"
       ],
       "blockedPermissions": [
-        "ACCESS_BACKGROUND_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "plugins": [
@@ -38,7 +40,31 @@
       "expo-secure-store",
       "expo-font",
       "expo-sqlite",
-      "@maplibre/maplibre-react-native"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ScholoNix needs photo library access to upload student profile pictures and homework attachments."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ScholoNix uses your location to show your current position on the live school bus map."
+        }
+      ],
+      "expo-notifications",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enablePngCrunchInReleaseBuilds": true,
+            "useLegacyPackaging": true
+          }
+        }
+      ]
     ],
     "extra": {
       "router": {

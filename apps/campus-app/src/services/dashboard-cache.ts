@@ -1,17 +1,27 @@
 import { Platform } from "react-native";
-import * as SQLite from "expo-sqlite";
 
 interface CacheRow {
   payload: string;
   updated_at: number;
 }
 
-let dbInstance: SQLite.SQLiteDatabase | null = null;
+interface SqliteDbLike {
+  execSync: (sql: string) => void;
+  getFirstSync: <T>(sql: string, params?: unknown[]) => T | null;
+  runSync: (sql: string, params?: unknown[]) => void;
+}
 
-function getDb(): SQLite.SQLiteDatabase | null {
+let dbInstance: SqliteDbLike | null = null;
+
+function getDb(): SqliteDbLike | null {
   if (Platform.OS === "web") return null;
   if (dbInstance) return dbInstance;
   try {
+    // Lazy-require so web bundler never evaluates native ExpoSQLite module
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const SQLite = require("expo-sqlite") as {
+      openDatabaseSync: (name: string) => SqliteDbLike;
+    };
     const db = SQLite.openDatabaseSync("scholonix_campus_cache.db");
     db.execSync(
       "CREATE TABLE IF NOT EXISTS kv_cache (cache_key TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, updated_at INTEGER NOT NULL);",

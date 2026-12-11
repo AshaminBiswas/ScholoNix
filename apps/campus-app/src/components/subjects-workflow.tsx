@@ -1,11 +1,17 @@
 import React, { useMemo, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialIcons } from "@expo/vector-icons";
 import type {
   MobileParentDashboardData,
   MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
 import { useHardwareBack } from "../services/back-navigation";
+import {
+  STITCH_COLORS,
+  STITCH_GRADIENTS,
+} from "../theme/stitch-theme";
 
 type SubjectsSubScreen = "list" | "details";
 type SubjectDetailTab = "overview" | "teacher" | "syllabus" | "progress";
@@ -76,18 +82,23 @@ export function SubjectsWorkflowView({
 
   const palette = useMemo(
     () => ({
-      card: isDark ? "#0F172A" : "#FFFFFF",
-      subCard: isDark ? "#162038" : "#F8FAFC",
-      border: isDark ? "#1E293B" : "#E2E8F0",
-      text: isDark ? "#F8FAFC" : "#0F172A",
-      muted: isDark ? "#94A3B8" : "#475569",
-      accent: "#6D28D9",
-      accentSoft: isDark ? "#3B0764" : "#F3E8FF",
-      accentText: isDark ? "#D8B4FE" : "#6D28D9",
-      successBg: isDark ? "#064E3B" : "#DCFCE7",
-      successText: isDark ? "#6EE7B7" : "#15803D",
+      card: "#FFFFFF",
+      cardGrad: STITCH_GRADIENTS.pastelCard,
+      subCard: "rgba(255, 255, 255, 0.72)",
+      border: "rgba(109, 40, 217, 0.16)",
+      text: "#0F172A",
+      muted: "#334155",
+      accent: STITCH_COLORS.gradientStart,
+      accentSoft: STITCH_COLORS.cardGradStart,
+      accentText: STITCH_COLORS.gradientStart,
+      successBg: STITCH_COLORS.emeraldContainer,
+      successText: STITCH_COLORS.emeraldAccent,
+      skyBg: STITCH_COLORS.skyContainer,
+      skyText: STITCH_COLORS.skyAccent,
+      activeTabBg: "#FFFFFF",
+      activeTabText: STITCH_COLORS.gradientStart,
     }),
-    [isDark],
+    [],
   );
 
   const child = data?.selectedChild;
@@ -190,9 +201,14 @@ export function SubjectsWorkflowView({
   if (subScreen === "list") {
     return (
       <View style={styles.container}>
-        <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
+        <LinearGradient
+          colors={STITCH_GRADIENTS.cta}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.heroCard}
+        >
           <View style={styles.heroIconWrap}>
-            <Text style={{ fontSize: 24 }}>📚</Text>
+            <MaterialIcons name="menu-book" size={26} color={STITCH_COLORS.neonCyan} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>{classLabel}</Text>
@@ -200,12 +216,17 @@ export function SubjectsWorkflowView({
               {subjects.length} Subjects · {session.school.name}
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
-        <View style={styles.tabRow}>
+        <LinearGradient
+          colors={palette.cardGrad}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.tabRow, { borderColor: palette.border }]}
+        >
           {(
             [
-              { id: "ALL", label: `All Subjects (${counts.all})` },
+              { id: "ALL", label: `All (${counts.all})` },
               { id: "CORE", label: `Core (${counts.core})` },
               { id: "OPTIONAL", label: `Optional (${counts.optional})` },
             ] as const
@@ -217,16 +238,15 @@ export function SubjectsWorkflowView({
                 onPress={() => setFilter(t.id)}
                 style={[
                   styles.tabPill,
-                  {
-                    backgroundColor: active ? palette.accent : palette.card,
-                    borderColor: active ? palette.accent : palette.border,
+                  active && {
+                    backgroundColor: palette.activeTabBg,
                   },
                 ]}
               >
                 <Text
                   style={{
-                    color: active ? "#FFFFFF" : palette.text,
-                    fontSize: 11.5,
+                    color: active ? palette.activeTabText : palette.muted,
+                    fontSize: 12,
                     fontWeight: "700",
                   }}
                   numberOfLines={1}
@@ -236,14 +256,19 @@ export function SubjectsWorkflowView({
               </Pressable>
             );
           })}
-        </View>
+        </LinearGradient>
 
         {filteredSubjects.length === 0 ? (
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={{ color: palette.muted, fontSize: 13 }}>
               No subjects found in this category yet.
             </Text>
-          </View>
+          </LinearGradient>
         ) : (
           filteredSubjects.map((subj) => (
             <Pressable
@@ -253,25 +278,32 @@ export function SubjectsWorkflowView({
                 setDetailTab("overview");
                 setSubScreen("details");
               }}
-              style={[styles.subjectRow, { backgroundColor: palette.card, borderColor: palette.border }]}
+              style={({ pressed }) => [pressed && { opacity: 0.88 }]}
             >
-              <View style={[styles.iconBox, { backgroundColor: palette.accentSoft }]}>
-                <Text style={{ fontSize: 20 }}>{subjectIcon(subj.name)}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>
-                  {subj.name}
-                </Text>
-                <Text style={{ color: palette.muted, fontSize: 12 }}>
-                  {subj.type} · {subj.teacherName}
-                </Text>
-              </View>
-              <View style={[styles.gradePill, { backgroundColor: palette.successBg }]}>
-                <Text style={{ color: palette.successText, fontWeight: "800", fontSize: 12 }}>
-                  {subj.grade}
-                </Text>
-              </View>
-              <Text style={{ color: palette.muted, fontSize: 18 }}>›</Text>
+              <LinearGradient
+                colors={palette.cardGrad}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.subjectRow, { borderColor: palette.border }]}
+              >
+                <View style={[styles.iconBox, { backgroundColor: palette.subCard }]}>
+                  <Text style={{ fontSize: 20 }}>{subjectIcon(subj.name)}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: palette.text, fontWeight: "800", fontSize: 14 }}>
+                    {subj.name}
+                  </Text>
+                  <Text style={{ color: palette.muted, fontSize: 12 }}>
+                    {subj.type} · {subj.teacherName}
+                  </Text>
+                </View>
+                <View style={[styles.gradePill, { backgroundColor: palette.successBg }]}>
+                  <Text style={{ color: palette.successText, fontWeight: "800", fontSize: 12 }}>
+                    {subj.grade}
+                  </Text>
+                </View>
+                <MaterialIcons name="chevron-right" size={20} color={palette.muted} />
+              </LinearGradient>
             </Pressable>
           ))
         )}
@@ -294,7 +326,12 @@ export function SubjectsWorkflowView({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
+      <LinearGradient
+        colors={STITCH_GRADIENTS.cta}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.heroCard}
+      >
         <View style={styles.heroIconWrap}>
           <Text style={{ fontSize: 24 }}>{subjectIcon(selectedSubject.name)}</Text>
         </View>
@@ -304,10 +341,15 @@ export function SubjectsWorkflowView({
             {selectedSubject.type} · {classLabel}
           </Text>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* 4 Sub-Tabs */}
-      <View style={styles.tabRow}>
+      <LinearGradient
+        colors={palette.cardGrad}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={[styles.tabRow, { borderColor: palette.border }]}
+      >
         {(
           [
             { id: "overview", label: "Overview" },
@@ -323,15 +365,14 @@ export function SubjectsWorkflowView({
               onPress={() => setDetailTab(tab.id)}
               style={[
                 styles.tabPill,
-                {
-                  backgroundColor: active ? palette.accent : palette.card,
-                  borderColor: active ? palette.accent : palette.border,
+                active && {
+                  backgroundColor: palette.activeTabBg,
                 },
               ]}
             >
               <Text
                 style={{
-                  color: active ? "#FFFFFF" : palette.text,
+                  color: active ? palette.activeTabText : palette.muted,
                   fontSize: 11.5,
                   fontWeight: "700",
                 }}
@@ -341,12 +382,17 @@ export function SubjectsWorkflowView({
             </Pressable>
           );
         })}
-      </View>
+      </LinearGradient>
 
       {/* TAB 1: Overview */}
       {detailTab === "overview" && (
         <View style={{ gap: 12 }}>
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Subject Information</Text>
             {[
               { label: "Class", value: classLabel },
@@ -367,49 +413,49 @@ export function SubjectsWorkflowView({
                 </Text>
               </View>
             ))}
-          </View>
+          </LinearGradient>
 
           <View style={styles.kpiRow}>
-            <View style={[styles.kpiBox, { backgroundColor: palette.accentSoft }]}>
+            <View style={[styles.kpiBox, { backgroundColor: palette.accentSoft, borderWidth: 1, borderColor: palette.border }]}>
               <Text style={{ color: palette.accentText, fontSize: 20, fontWeight: "900" }}>
                 {selectedSubject.grade}
               </Text>
-              <Text style={{ color: palette.muted, fontSize: 11 }}>Current Grade</Text>
+              <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "600" }}>Current Grade</Text>
             </View>
-            <View style={[styles.kpiBox, { backgroundColor: palette.successBg }]}>
+            <View style={[styles.kpiBox, { backgroundColor: palette.successBg, borderWidth: 1, borderColor: palette.border }]}>
               <Text style={{ color: palette.successText, fontSize: 20, fontWeight: "900" }}>
                 {selectedSubject.assessments.length > 0 ? `${selectedSubject.latestPct}%` : "—"}
               </Text>
-              <Text style={{ color: palette.muted, fontSize: 11 }}>Marks Score</Text>
+              <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "600" }}>Marks Score</Text>
             </View>
-            <View style={[styles.kpiBox, { backgroundColor: palette.subCard, borderWidth: 1, borderColor: palette.border }]}>
-              <Text style={{ color: palette.text, fontSize: 20, fontWeight: "900" }}>
+            <View style={[styles.kpiBox, { backgroundColor: palette.skyBg, borderWidth: 1, borderColor: palette.border }]}>
+              <Text style={{ color: palette.skyText, fontSize: 20, fontWeight: "900" }}>
                 {selectedSubject.assessments.length}
               </Text>
-              <Text style={{ color: palette.muted, fontSize: 11 }}>Assessments</Text>
+              <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "600" }}>Assessments</Text>
             </View>
           </View>
 
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Pressable
               onPress={() => setDetailTab("syllabus")}
-              style={[styles.quickBtn, { backgroundColor: palette.card, borderColor: palette.border }]}
+              style={[styles.quickBtn, { backgroundColor: palette.subCard, borderColor: palette.border }]}
             >
-              <Text style={{ fontSize: 16 }}>📄</Text>
+              <MaterialIcons name="description" size={18} color={palette.accentText} />
               <Text style={{ color: palette.text, fontSize: 11, fontWeight: "700" }}>Syllabus</Text>
             </Pressable>
             <Pressable
               onPress={() => onNavigate("resources")}
-              style={[styles.quickBtn, { backgroundColor: palette.card, borderColor: palette.border }]}
+              style={[styles.quickBtn, { backgroundColor: palette.subCard, borderColor: palette.border }]}
             >
-              <Text style={{ fontSize: 16 }}>📚</Text>
+              <MaterialIcons name="library-books" size={18} color={palette.skyText} />
               <Text style={{ color: palette.text, fontSize: 11, fontWeight: "700" }}>Study Material</Text>
             </Pressable>
             <Pressable
               onPress={() => setDetailTab("progress")}
-              style={[styles.quickBtn, { backgroundColor: palette.card, borderColor: palette.border }]}
+              style={[styles.quickBtn, { backgroundColor: palette.subCard, borderColor: palette.border }]}
             >
-              <Text style={{ fontSize: 16 }}>📊</Text>
+              <MaterialIcons name="insights" size={18} color={palette.successText} />
               <Text style={{ color: palette.text, fontSize: 11, fontWeight: "700" }}>Progress</Text>
             </Pressable>
           </View>
@@ -419,14 +465,24 @@ export function SubjectsWorkflowView({
       {/* TAB 2: Subject Teacher */}
       {detailTab === "teacher" && (
         <View style={{ gap: 12 }}>
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border, gap: 10 }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border, gap: 10 }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Subject Teacher</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <View style={[styles.avatarCircle, { backgroundColor: palette.accent }]}>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.avatarCircle}
+              >
                 <Text style={{ color: "#FFFFFF", fontSize: 18, fontWeight: "800" }}>
                   {selectedSubject.teacherName.slice(0, 1).toUpperCase()}
                 </Text>
-              </View>
+              </LinearGradient>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: palette.text, fontWeight: "800", fontSize: 15 }}>
                   {selectedSubject.teacherName}
@@ -442,12 +498,17 @@ export function SubjectsWorkflowView({
                 onPress={() => onNavigate("support")}
                 style={[styles.iconBtn, { backgroundColor: palette.accentSoft }]}
               >
-                <Text style={{ fontSize: 16 }}>💬</Text>
+                <MaterialIcons name="chat" size={18} color={palette.accentText} />
               </Pressable>
             </View>
-          </View>
+          </LinearGradient>
 
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Teacher Information</Text>
             <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22 }}>
               🏫 School: {session.school.name}{"\n"}
@@ -462,14 +523,19 @@ export function SubjectsWorkflowView({
                 ✉️ Contact Faculty via School Desk
               </Text>
             </Pressable>
-          </View>
+          </LinearGradient>
         </View>
       )}
 
       {/* TAB 3: Syllabus & Homework */}
       {detailTab === "syllabus" && (
         <View style={{ gap: 12 }}>
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>
               {selectedSubject.name} Syllabus &amp; Topics
             </Text>
@@ -484,9 +550,14 @@ export function SubjectsWorkflowView({
                 📚 Open {selectedSubject.name} Study Materials
               </Text>
             </Pressable>
-          </View>
+          </LinearGradient>
 
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>
               Subject Homework ({subjectHomework.length})
             </Text>
@@ -508,32 +579,42 @@ export function SubjectsWorkflowView({
                 </Pressable>
               ))
             )}
-          </View>
+          </LinearGradient>
         </View>
       )}
 
       {/* TAB 4: Academic Progress */}
       {detailTab === "progress" && (
         <View style={{ gap: 12 }}>
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Subject Performance</Text>
             <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
-              <View style={[styles.kpiBox, { backgroundColor: palette.successBg }]}>
+              <View style={[styles.kpiBox, { backgroundColor: palette.successBg, borderWidth: 1, borderColor: palette.border }]}>
                 <Text style={{ color: palette.successText, fontSize: 20, fontWeight: "900" }}>
                   {selectedSubject.assessments.length > 0 ? `${selectedSubject.latestPct}%` : "—"}
                 </Text>
-                <Text style={{ color: palette.muted, fontSize: 11 }}>Overall Score</Text>
+                <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "600" }}>Overall Score</Text>
               </View>
-              <View style={[styles.kpiBox, { backgroundColor: palette.accentSoft }]}>
+              <View style={[styles.kpiBox, { backgroundColor: palette.accentSoft, borderWidth: 1, borderColor: palette.border }]}>
                 <Text style={{ color: palette.accentText, fontSize: 20, fontWeight: "900" }}>
                   {selectedSubject.grade}
                 </Text>
-                <Text style={{ color: palette.muted, fontSize: 11 }}>Current Grade</Text>
+                <Text style={{ color: palette.muted, fontSize: 11, fontWeight: "600" }}>Current Grade</Text>
               </View>
             </View>
-          </View>
+          </LinearGradient>
 
-          <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <LinearGradient
+            colors={palette.cardGrad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.card, { borderColor: palette.border }]}
+          >
             <Text style={[styles.sectionTitle, { color: palette.text }]}>Assessment Details</Text>
             {selectedSubject.assessments.length === 0 ? (
               <Text style={{ color: palette.muted, fontSize: 12 }}>
@@ -566,7 +647,7 @@ export function SubjectsWorkflowView({
                 </View>
               ))
             )}
-          </View>
+          </LinearGradient>
         </View>
       )}
     </View>
@@ -581,21 +662,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
+    borderWidth: 1,
+    borderColor: "rgba(34, 211, 238, 0.35)",
   },
   heroIconWrap: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
   heroTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "800" },
   heroSub: { color: "rgba(255,255,255,0.9)", fontSize: 12, marginTop: 2 },
-  tabRow: { flexDirection: "row", gap: 6 },
+  tabRow: {
+    flexDirection: "row",
+    borderRadius: 999,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
   tabPill: {
     flex: 1,
-    borderWidth: 1,
     borderRadius: 999,
     paddingVertical: 8,
     alignItems: "center",

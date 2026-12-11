@@ -8,7 +8,11 @@ import {
   View,
 } from "react-native";
 import { MobileListSkeleton } from "./mobile-skeleton";
-import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobile-shared";
+import {
+  MobileApiError,
+  normalizeAttendanceSummary,
+  type MobileParentDashboardData,
+} from "@scholonix/mobile-shared";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
@@ -138,11 +142,11 @@ export function AttendanceTimetableWorkflowView({
   const textPrimary = isDark ? "#F8FAFC" : "#0F172A";
   const textMuted = isDark ? "#94A3B8" : "#475569";
 
-  const att = data?.attendanceSummary;
+  const att = normalizeAttendanceSummary(data?.attendanceSummary);
   const pct = att ? Math.round(att.attendancePercentage) : 0;
   const present = att?.presentDays ?? 0;
   const absent = att?.absentDays ?? 0;
-  const leave = att?.lateDays ?? 0;
+  const leave = att?.leaveDays ?? att?.lateDays ?? 0;
   const total = att?.totalDays ?? 0;
 
   const statusByDay = useMemo(() => {

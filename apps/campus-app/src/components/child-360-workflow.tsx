@@ -10,9 +10,10 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
-import type {
-  MobileParentDashboardData,
-  MobileSessionPayload,
+import {
+  normalizeAttendanceSummary,
+  type MobileParentDashboardData,
+  type MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
@@ -77,7 +78,7 @@ export function Child360WorkflowView({
   const admissionNo = child?.admissionNumber || "ADM-10234";
   const rollNo = child?.rollNumber || "—";
 
-  const att = data?.attendanceSummary;
+  const att = normalizeAttendanceSummary(data?.attendanceSummary);
   const attPct = att?.attendancePercentage ?? 0;
   const presentDays = att?.presentDays ?? 0;
   const absentDays = att?.absentDays ?? 0;

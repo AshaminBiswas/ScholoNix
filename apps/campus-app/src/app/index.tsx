@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   BackHandler,
+  LayoutAnimation,
   Pressable,
   Platform,
   RefreshControl,
@@ -10,6 +11,7 @@ import {
   StyleSheet,
   Text,
   ToastAndroid,
+  UIManager,
   View,
   useColorScheme,
 } from "react-native";
@@ -18,9 +20,10 @@ import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { MaterialIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useCampusAuthStore } from "../store/auth-store";
 import { useHardwareBack } from "../services/back-navigation";
+import { requestNotificationPermission } from "../services/permissions";
 import {
   clearCachedDashboards,
   readCachedDashboard,
@@ -31,8 +34,10 @@ import { StudentAvatar } from "../components/student-avatar";
 import { getStitchPalette, STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import {
   createMobileApiClient,
+  getSafeAttendancePct,
   isMobileRtl,
   MobileApiError,
+  normalizeAttendanceSummary,
   tMobile,
   type MobileLocale,
   type MobileParentDashboardData,
@@ -76,6 +81,19 @@ const DASHBOARD_QUERY_KEY = "campus-dashboard";
 type CampusDashboardResult =
   | { surface: "teacher"; data: MobileTeacherDashboardData }
   | { surface: "campus"; data: MobileParentDashboardData };
+
+if (
+  Platform.OS === "android" &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+function animateTabTransition() {
+  if (Platform.OS !== "web") {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  }
+}
 
 export default function CampusAppEntry() {
   const router = useRouter();
@@ -129,6 +147,11 @@ export default function CampusAppEntry() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!session?.user?.id || Platform.OS === "web") return;
+    void requestNotificationPermission();
+  }, [session?.user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -263,7 +286,7 @@ export default function CampusAppEntry() {
                 ]
               : [],
             selectedChild: studentData.student,
-            attendanceSummary: studentData.attendanceSummary,
+            attendanceSummary: normalizeAttendanceSummary(studentData.attendanceSummary),
             examResults: studentData.examResults,
             feeSummary: studentData.feeSummary,
             communications: studentData.communications,
@@ -274,7 +297,13 @@ export default function CampusAppEntry() {
         };
       } else {
         const res = await api.getParentDashboard(requestedStudentId, signal);
-        result = { surface: "campus", data: res.data };
+        result = {
+          surface: "campus",
+          data: {
+            ...res.data,
+            attendanceSummary: normalizeAttendanceSummary(res.data.attendanceSummary),
+          },
+        };
       }
       if (dashboardCacheKey) {
         writeCachedDashboard(dashboardCacheKey, result);
@@ -329,6 +358,7 @@ export default function CampusAppEntry() {
   const navigateCampusScreen = useCallback(
     (screen: ParentMobileScreen) => {
       if (activeScreen !== screen) {
+        animateTabTransition();
         screenHistory.current.push({ surface: "campus", screen: activeScreen });
         setActiveScreen(screen);
       }
@@ -339,6 +369,7 @@ export default function CampusAppEntry() {
   const navigateTeacherScreen = useCallback(
     (screen: TeacherMobileScreen) => {
       if (teacherScreen !== screen) {
+        animateTabTransition();
         screenHistory.current.push({ surface: "teacher", screen: teacherScreen });
         setTeacherScreen(screen);
       }
@@ -347,11 +378,13 @@ export default function CampusAppEntry() {
   );
 
   const selectCampusTab = useCallback((screen: ParentMobileScreen) => {
+    animateTabTransition();
     screenHistory.current = [];
     setActiveScreen(screen);
   }, []);
 
   const selectTeacherTab = useCallback((screen: TeacherMobileScreen) => {
+    animateTabTransition();
     screenHistory.current = [];
     setTeacherScreen(screen);
   }, []);
@@ -375,6 +408,7 @@ export default function CampusAppEntry() {
     if (!current.hasSession) return false;
     const previous = screenHistory.current.pop();
     if (previous) {
+      animateTabTransition();
       if (previous.surface === "teacher")
         setTeacherScreen(previous.screen as TeacherMobileScreen);
       else setActiveScreen(previous.screen as ParentMobileScreen);
@@ -501,10 +535,7 @@ export default function CampusAppEntry() {
     ? teacherScreen !== "home"
     : activeScreen !== "home";
   const unreadNoticesCount = parentData?.communications?.length ?? 0;
-  const attBadgeText =
-    typeof att?.attendancePercentage === "number"
-      ? `${att.attendancePercentage.toFixed(1)}%`
-      : null;
+  const attBadgeText = att ? `${getSafeAttendancePct(att).toFixed(1)}%` : null;
 
   const contentArea = (
     <>
@@ -556,26 +587,37 @@ export default function CampusAppEntry() {
       ) : (
         <View style={styles.stitchHeader}>
           <View style={styles.homeHeaderRow}>
-            <LinearGradient
-              colors={STITCH_GRADIENTS.pastelCard}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.avatarCircle, { overflow: "hidden" }]}
+            <Pressable
+              onPress={() =>
+                isStaffOrTeacherRole
+                  ? navigateTeacherScreen("profile")
+                  : navigateCampusScreen("profile")
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+              style={({ pressed }) => [pressed && styles.pressed]}
             >
-              <StudentAvatar
-                photoUrl={isStaffOrTeacherRole ? null : selectedChild?.photoUrl}
-                name={
-                  isStaffOrTeacherRole
-                    ? teacherData?.teacher?.fullName || session.user.name
-                    : selectedChild?.studentName || session.user.name
-                }
-                size={44}
-                apiBaseUrl={API_BASE_URL}
-                token={session.token}
-                containerStyle={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}
-                textStyle={styles.avatarText}
-              />
-            </LinearGradient>
+              <LinearGradient
+                colors={STITCH_GRADIENTS.pastelCard}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.avatarCircle, { overflow: "hidden" }]}
+              >
+                <StudentAvatar
+                  photoUrl={isStaffOrTeacherRole ? null : selectedChild?.photoUrl}
+                  name={
+                    isStaffOrTeacherRole
+                      ? teacherData?.teacher?.fullName || session.user.name
+                      : selectedChild?.studentName || session.user.name
+                  }
+                  size={44}
+                  apiBaseUrl={API_BASE_URL}
+                  token={session.token}
+                  containerStyle={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}
+                  textStyle={styles.avatarText}
+                />
+              </LinearGradient>
+            </Pressable>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text style={styles.greetingTextWhite} numberOfLines={1}>
@@ -643,6 +685,7 @@ export default function CampusAppEntry() {
       <Animated.ScrollView
         style={{ opacity: contentOpacity }}
         contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -946,156 +989,162 @@ export default function CampusAppEntry() {
         )}
       </Animated.ScrollView>
 
-      {/* Glowing Dark Tab Bar */}
-      {isStaffOrTeacherRole ? (
-        <View style={styles.stitchTabBar}>
-          {(
-            [
+      {/* Expanding Horizontal Pill Menubar */}
+      {(() => {
+        const dockItems = isStaffOrTeacherRole
+          ? ([
               {
-                id: "home" as const,
-                icon: "home" as const,
+                id: "home",
+                iconActive: "home" as const,
+                iconIdle: "home-outline" as const,
                 label: tMobile(locale, "tabs.home"),
               },
-              { id: "classes" as const, icon: "menu-book" as const, label: "Classes" },
               {
-                id: "students" as const,
-                icon: "fact-check" as const,
+                id: "classes",
+                iconActive: "book" as const,
+                iconIdle: "book-outline" as const,
+                label: "Classes",
+              },
+              {
+                id: "tasks",
+                iconActive: "chatbubbles" as const,
+                iconIdle: "chatbubbles-outline" as const,
+                label: "Messages",
+              },
+              {
+                id: "students",
+                iconActive: "checkmark-circle" as const,
+                iconIdle: "checkmark-circle-outline" as const,
                 label: "Attendance",
               },
-              { id: "tasks" as const, icon: "grading" as const, label: "Grading" },
-              { id: "profile" as const, icon: "person" as const, label: "Profile" },
-            ] as const
-          ).map((tab) => {
-            const active = teacherScreen === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => selectTeacherTab(tab.id)}
-                style={({ pressed }) => [
-                  styles.stitchTabItem,
-                  active && styles.stitchTabItemActive,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <MaterialIcons
-                  name={tab.icon}
-                  size={22}
-                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
-                />
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
-                  ]}
-                  numberOfLines={1}
+              {
+                id: "timetable",
+                iconActive: "calendar" as const,
+                iconIdle: "calendar-outline" as const,
+                label: "Timetable",
+              },
+            ] as const)
+          : isParentRole
+            ? ([
+                {
+                  id: "home",
+                  iconActive: "home" as const,
+                  iconIdle: "home-outline" as const,
+                  label: tMobile(locale, "tabs.home"),
+                },
+                {
+                  id: "children",
+                  iconActive: "people" as const,
+                  iconIdle: "people-outline" as const,
+                  label: "Children",
+                },
+                {
+                  id: "notices",
+                  iconActive: "chatbubbles" as const,
+                  iconIdle: "chatbubbles-outline" as const,
+                  label: "Messages",
+                },
+                {
+                  id: "fees",
+                  iconActive: "card" as const,
+                  iconIdle: "card-outline" as const,
+                  label: tMobile(locale, "tabs.fees"),
+                },
+                {
+                  id: "support",
+                  iconActive: "help-circle" as const,
+                  iconIdle: "help-circle-outline" as const,
+                  label: "Help",
+                },
+              ] as const)
+            : ([
+                {
+                  id: "home",
+                  iconActive: "home" as const,
+                  iconIdle: "home-outline" as const,
+                  label: tMobile(locale, "tabs.home"),
+                },
+                {
+                  id: "academics",
+                  iconActive: "book" as const,
+                  iconIdle: "book-outline" as const,
+                  label: "Academics",
+                },
+                {
+                  id: "notices",
+                  iconActive: "chatbubbles" as const,
+                  iconIdle: "chatbubbles-outline" as const,
+                  label: "Messages",
+                },
+                {
+                  id: "subjects",
+                  iconActive: "grid" as const,
+                  iconIdle: "grid-outline" as const,
+                  label: "Modules",
+                },
+                {
+                  id: "fees",
+                  iconActive: "card" as const,
+                  iconIdle: "card-outline" as const,
+                  label: tMobile(locale, "tabs.fees"),
+                },
+              ] as const);
+
+        const currentTabId = isStaffOrTeacherRole ? teacherScreen : activeScreen;
+
+        return (
+          <View
+            style={[
+              styles.stitchTabBar,
+              {
+                backgroundColor: isDark
+                  ? "rgba(15, 16, 40, 0.96)"
+                  : "rgba(255, 255, 255, 0.97)",
+                borderColor: isDark
+                  ? "rgba(168, 85, 247, 0.35)"
+                  : "rgba(168, 85, 247, 0.22)",
+              },
+            ]}
+          >
+            {dockItems.map((tab) => {
+              const active = currentTabId === tab.id;
+              return (
+                <Pressable
+                  key={tab.id}
+                  onPress={() =>
+                    isStaffOrTeacherRole
+                      ? selectTeacherTab(tab.id as TeacherMobileScreen)
+                      : selectCampusTab(tab.id as ParentMobileScreen)
+                  }
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={tab.label}
+                  style={({ pressed }) => [pressed && styles.pressed]}
                 >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : isParentRole ? (
-        <View style={styles.stitchTabBar}>
-          {(
-            [
-              {
-                id: "home" as const,
-                icon: "home" as const,
-                label: tMobile(locale, "tabs.home"),
-              },
-              { id: "children" as const, icon: "groups" as const, label: "Children" },
-              {
-                id: "fees" as const,
-                icon: "credit-card" as const,
-                label: tMobile(locale, "tabs.fees"),
-              },
-              { id: "notices" as const, icon: "notifications" as const, label: "Notice" },
-              { id: "profile" as const, icon: "person" as const, label: "Profile" },
-            ] as const
-          ).map((tab) => {
-            const active = activeScreen === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => selectCampusTab(tab.id)}
-                style={({ pressed }) => [
-                  styles.stitchTabItem,
-                  active && styles.stitchTabItemActive,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <MaterialIcons
-                  name={tab.icon}
-                  size={22}
-                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
-                />
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : (
-        <View style={styles.stitchTabBar}>
-          {(
-            [
-              {
-                id: "home" as const,
-                icon: "home" as const,
-                label: tMobile(locale, "tabs.home"),
-              },
-              {
-                id: "academics" as const,
-                icon: "menu-book" as const,
-                label: "Academics",
-              },
-              { id: "subjects" as const, icon: "grid-view" as const, label: "Modules" },
-              {
-                id: "fees" as const,
-                icon: "credit-card" as const,
-                label: tMobile(locale, "tabs.fees"),
-              },
-              { id: "profile" as const, icon: "person" as const, label: "Profile" },
-            ] as const
-          ).map((tab) => {
-            const active = activeScreen === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => selectCampusTab(tab.id)}
-                style={({ pressed }) => [
-                  styles.stitchTabItem,
-                  active && styles.stitchTabItemActive,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <MaterialIcons
-                  name={tab.icon}
-                  size={22}
-                  color={active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)"}
-                />
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    { color: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.78)" },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+                  {active ? (
+                    <LinearGradient
+                      colors={["#A855F7", "#6366F1", "#22D3EE"]}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={styles.stitchTabPillActive}
+                    >
+                      <Ionicons name={tab.iconActive} size={21} color="#FFFFFF" />
+                    </LinearGradient>
+                  ) : (
+                    <View style={styles.stitchTabPillIdle}>
+                      <Ionicons
+                        name={tab.iconIdle}
+                        size={21}
+                        color={isDark ? "#CBD5E1" : "#475569"}
+                      />
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        );
+      })()}
     </>
   );
 
@@ -1197,23 +1246,35 @@ const styles = StyleSheet.create({
   stitchTabBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    justifyContent: "space-between",
+    marginHorizontal: 14,
+    marginBottom: 10,
+    marginTop: 4,
     paddingHorizontal: 8,
-    paddingVertical: 8,
-    backgroundColor: "rgba(15, 12, 41, 0.95)",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(157, 77, 255, 0.4)",
+    paddingVertical: 7,
+    borderRadius: 9999,
+    borderWidth: 1,
+    boxShadow: "0px 10px 26px rgba(15, 23, 42, 0.22)",
+    elevation: 10,
   },
-  stitchTabItem: {
-    flex: 1,
+  stitchTabPillActive: {
+    width: 48,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
-    paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 9999,
   },
-  stitchTabItemActive: {
-    backgroundColor: STITCH_COLORS.gradientStart,
+  stitchTabPillIdle: {
+    width: 44,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9999,
+  },
+  tabLabelActive: {
+    color: "#FFFFFF",
+    fontSize: 12.5,
+    fontWeight: "800",
   },
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
   retryButton: {

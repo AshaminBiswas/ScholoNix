@@ -97,12 +97,18 @@ export interface MobileParentDashboardData {
     photoUrl?: string | null;
   } | null;
   attendanceSummary?: {
-    totalDays: number;
+    totalDays?: number;
     presentDays: number;
     absentDays: number;
-    lateDays: number;
-    attendancePercentage: number;
+    lateDays?: number;
+    leaveDays?: number;
+    attendancePercentage?: number;
+    attendancePct?: number;
     recentRecords?: Array<{
+      date: string;
+      status: string;
+    }>;
+    recent?: Array<{
       date: string;
       status: string;
     }>;
@@ -317,4 +323,69 @@ export interface MobileTransportData {
     speedKmh: number | null;
     updatedAt: string;
   } | null;
+}
+
+export type RawAttendanceSummary = MobileParentDashboardData["attendanceSummary"];
+
+export interface NormalizedAttendanceSummary {
+  totalDays: number;
+  presentDays: number;
+  absentDays: number;
+  lateDays: number;
+  leaveDays: number;
+  attendancePercentage: number;
+  recentRecords: Array<{ date: string; status: string }>;
+}
+
+/** Returns a finite attendance percentage (0-100), handling backend `attendancePct` and avoiding `NaN`. */
+export function getSafeAttendancePct(raw: RawAttendanceSummary | undefined): number {
+  if (!raw) return 0;
+  const candidate =
+    typeof raw.attendancePercentage === "number" && Number.isFinite(raw.attendancePercentage)
+      ? raw.attendancePercentage
+      : typeof raw.attendancePct === "number" && Number.isFinite(raw.attendancePct)
+        ? raw.attendancePct
+        : null;
+  if (candidate !== null) return Math.max(0, Math.min(100, candidate));
+
+  const present = Number.isFinite(Number(raw.presentDays)) ? Number(raw.presentDays) : 0;
+  const absent = Number.isFinite(Number(raw.absentDays)) ? Number(raw.absentDays) : 0;
+  const late = Number.isFinite(Number(raw.lateDays)) ? Number(raw.lateDays) : 0;
+  const leave = Number.isFinite(Number(raw.leaveDays)) ? Number(raw.leaveDays) : 0;
+  const total =
+    typeof raw.totalDays === "number" && Number.isFinite(raw.totalDays)
+      ? raw.totalDays
+      : present + absent + late + leave;
+  if (total <= 0) return 0;
+  return Math.round(((present + late) / total) * 100);
+}
+
+/** Normalizes `StudentPortalPayload` / `ParentPortalPayload` attendanceSummary into the mobile shape. */
+export function normalizeAttendanceSummary(
+  raw: RawAttendanceSummary | undefined,
+): NormalizedAttendanceSummary | null {
+  if (!raw) return null;
+  const presentDays = Number.isFinite(Number(raw.presentDays)) ? Number(raw.presentDays) : 0;
+  const absentDays = Number.isFinite(Number(raw.absentDays)) ? Number(raw.absentDays) : 0;
+  const lateDays = Number.isFinite(Number(raw.lateDays)) ? Number(raw.lateDays) : 0;
+  const leaveDays = Number.isFinite(Number(raw.leaveDays)) ? Number(raw.leaveDays) : 0;
+  const totalDays =
+    typeof raw.totalDays === "number" && Number.isFinite(raw.totalDays)
+      ? raw.totalDays
+      : presentDays + absentDays + lateDays + leaveDays;
+  const recentRecords = Array.isArray(raw.recentRecords)
+    ? raw.recentRecords
+    : Array.isArray(raw.recent)
+      ? raw.recent
+      : [];
+
+  return {
+    totalDays,
+    presentDays,
+    absentDays,
+    lateDays,
+    leaveDays,
+    attendancePercentage: getSafeAttendancePct(raw),
+    recentRecords,
+  };
 }

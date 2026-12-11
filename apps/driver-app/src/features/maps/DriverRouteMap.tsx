@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import * as Location from "expo-location";
 
 const LIGHT_STYLE =
   process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() ||
@@ -35,8 +36,28 @@ export function DriverRouteMap({
   tripActive: boolean;
 }) {
   const MapLibre = useMemo(() => tryLoadMapLibre(), []);
+  const [manualCoord, setManualCoord] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const handleLocateMe = async () => {
+    setLocating(true);
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert("Location Permission", "Allow location access to center on your current position.");
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setManualCoord([pos.coords.longitude, pos.coords.latitude]);
+    } catch {
+      Alert.alert("Location Unavailable", "Unable to read your current GPS location.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
   const center: [number, number] =
-    lat != null && lng != null ? [lng, lat] : [88.3639, 22.5726];
+    manualCoord ?? (lat != null && lng != null ? [lng, lat] : [88.3639, 22.5726]);
 
   if (!MapLibre) {
     return (
@@ -53,10 +74,15 @@ export function DriverRouteMap({
           {tripActive ? "Live GPS Broadcasting" : "Driver Route Map"}
         </Text>
         <Text style={[styles.fallbackSub, { color: isDark ? "#94A3B8" : "#475569" }]}>
-          {lat != null && lng != null
-            ? `Current GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)} · ${Math.round(speedKmh ?? 0)} km/h`
-            : "Start a trip to acquire and broadcast real device GPS coordinates."}
+          {manualCoord
+            ? `Current GPS: ${manualCoord[1].toFixed(5)}, ${manualCoord[0].toFixed(5)}`
+            : lat != null && lng != null
+              ? `Current GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)} · ${Math.round(speedKmh ?? 0)} km/h`
+              : "Start a trip to acquire and broadcast real device GPS coordinates."}
         </Text>
+        <Pressable onPress={() => void handleLocateMe()} disabled={locating} style={styles.locateBtn}>
+          <Text style={styles.locateBtnText}>{locating ? "Locating..." : "Current Location"}</Text>
+        </Pressable>
         <Text style={styles.attr}>{ATTRIBUTION}</Text>
       </View>
     );
@@ -75,6 +101,11 @@ export function DriverRouteMap({
         logoEnabled={false}
       >
         <CameraComp zoomLevel={14} centerCoordinate={center} animationDuration={400} />
+        {manualCoord ? (
+          <PointAnnotationComp id="driver-manual-loc" coordinate={manualCoord}>
+            <View style={styles.userPin} />
+          </PointAnnotationComp>
+        ) : null}
         {lat != null && lng != null ? (
           <PointAnnotationComp id="driver-bus" coordinate={[lng, lat]}>
             <View
@@ -86,6 +117,13 @@ export function DriverRouteMap({
           </PointAnnotationComp>
         ) : null}
       </MapViewComp>
+      <Pressable
+        onPress={() => void handleLocateMe()}
+        disabled={locating}
+        style={styles.mapLocateBtn}
+      >
+        <Text style={styles.locateBtnText}>{locating ? "..." : "My GPS"}</Text>
+      </Pressable>
       <View style={styles.attrPill}>
         <Text style={styles.attrPillText}>{ATTRIBUTION}</Text>
       </View>
@@ -130,4 +168,29 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: "#FFFFFF",
   },
+  userPin: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#2563EB",
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
+  },
+  locateBtn: {
+    marginTop: 4,
+    backgroundColor: "#7A38E5",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  mapLocateBtn: {
+    position: "absolute",
+    right: 10,
+    bottom: 10,
+    backgroundColor: "#7A38E5",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  locateBtnText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
 });

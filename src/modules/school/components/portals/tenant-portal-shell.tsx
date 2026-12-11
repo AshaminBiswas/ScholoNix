@@ -83,15 +83,15 @@ export function TenantPortalShell({
                 <span className="truncate text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {school.name}
                 </span>
+                {isLeadership && (
+                  <span className="hidden md:inline-flex rounded-full border border-[#E4D8FD] bg-[#F4F0FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:border-[#403275] dark:bg-[#241B4C] dark:text-[#C4B5FD]">
+                    {planName} Plan
+                  </span>
+                )}
                 {activePortal !== "student" && (
-                  <>
-                    <span className="hidden md:inline-flex rounded-full border border-[#E4D8FD] bg-[#F4F0FF] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:border-[#403275] dark:bg-[#241B4C] dark:text-[#C4B5FD]">
-                      {planName} Plan
-                    </span>
-                    <span className="hidden sm:inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]">
-                      School ID: {school.uniqueId || school.slug}
-                    </span>
-                  </>
+                  <span className="hidden sm:inline-flex rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#E2E8F0]">
+                    School ID: {school.uniqueId || school.slug}
+                  </span>
                 )}
               </div>
               <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">

@@ -2,9 +2,10 @@ import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
-import type {
-  MobileParentDashboardData,
-  MobileSessionPayload,
+import {
+  normalizeAttendanceSummary,
+  type MobileParentDashboardData,
+  type MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
 import {
@@ -27,10 +28,8 @@ export function StudentHomeDashboardView({
   data,
   onNavigate,
 }: StudentViewProps) {
-  const attSummary = data?.attendanceSummary;
-  const attPct = attSummary
-    ? `${Math.round(attSummary.attendancePercentage)}%`
-    : "—";
+  const attSummary = normalizeAttendanceSummary(data?.attendanceSummary);
+  const attPct = attSummary ? `${Math.round(attSummary.attendancePercentage)}%` : "—";
   const presentDays = attSummary?.presentDays ?? 0;
   const totalDays = attSummary?.totalDays ?? 0;
 
@@ -679,12 +678,12 @@ export function StudentAttendanceScreen({
   });
   const [selectedDay, setSelectedDay] = useState<{ dateKey: string; status: string } | null>(null);
 
-  const att = data?.attendanceSummary;
+  const att = normalizeAttendanceSummary(data?.attendanceSummary);
   const pct = att ? Math.round(att.attendancePercentage) : 0;
   const presentDays = att?.presentDays ?? 0;
   const absentDays = att?.absentDays ?? 0;
-  const leaveDays = att?.lateDays ?? 0;
-  const totalDays = att?.totalDays ?? presentDays + absentDays + leaveDays;
+  const leaveDays = att?.leaveDays ?? att?.lateDays ?? 0;
+  const totalDays = att?.totalDays ?? 0;
   const recentRecords = att?.recentRecords ?? [];
 
   const monthlyStats = useMemo(() => {

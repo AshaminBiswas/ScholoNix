@@ -1,7 +1,9 @@
-import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import * as Location from "expo-location";
 import { MaterialIcons } from "@expo/vector-icons";
 import { MOBILE_MAP_CONFIG } from "../map-config";
+import { requestLocationPermission } from "../../../services/permissions";
 
 export interface MobileMapBusPoint {
   id: string;
@@ -51,10 +53,33 @@ export function MobileBaseMap({
 }: MobileBaseMapProps) {
   const MapLibre = useMemo(() => tryLoadMapLibre(), []);
   const styleUrl = isDark ? MOBILE_MAP_CONFIG.darkStyleUrl : MOBILE_MAP_CONFIG.lightStyleUrl;
+  const [userCoord, setUserCoord] = useState<[number, number] | null>(null);
+  const [focusMode, setFocusMode] = useState<"bus" | "user">("bus");
+  const [locating, setLocating] = useState(false);
 
-  const centerCoord: [number, number] = bus
-    ? [bus.lng, bus.lat]
-    : [MOBILE_MAP_CONFIG.defaultCenter.lng, MOBILE_MAP_CONFIG.defaultCenter.lat];
+  const handleLocateMe = async () => {
+    setLocating(true);
+    try {
+      const granted = await requestLocationPermission();
+      if (!granted) return;
+      const pos = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setUserCoord([pos.coords.longitude, pos.coords.latitude]);
+      setFocusMode("user");
+    } catch {
+      Alert.alert("Location Unavailable", "Unable to read your current GPS location right now.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const centerCoord: [number, number] =
+    focusMode === "user" && userCoord
+      ? userCoord
+      : bus
+        ? [bus.lng, bus.lat]
+        : userCoord ?? [MOBILE_MAP_CONFIG.defaultCenter.lng, MOBILE_MAP_CONFIG.defaultCenter.lat];
 
   const routeShape = useMemo(() => {
     if (routeCoordinates.length < 2) return null;
@@ -90,12 +115,24 @@ export function MobileBaseMap({
           {bus ? `Live Bus: ${bus.label}` : "MapLibre Vector Map"}
         </Text>
         <Text style={[styles.fallbackSub, { color: isDark ? "#94A3B8" : "#475569" }]}>
-          {bus
-            ? `GPS: ${bus.lat.toFixed(4)}, ${bus.lng.toFixed(4)} · ${
-                bus.speedKmh != null ? `${Math.round(bus.speedKmh)} km/h` : "Speed —"
-              }`
-            : "Awaiting live GPS coordinates from assigned bus trip."}
+          {focusMode === "user" && userCoord
+            ? `Your Location: ${userCoord[1].toFixed(5)}, ${userCoord[0].toFixed(5)}`
+            : bus
+              ? `GPS: ${bus.lat.toFixed(4)}, ${bus.lng.toFixed(4)} · ${
+                  bus.speedKmh != null ? `${Math.round(bus.speedKmh)} km/h` : "Speed —"
+                }`
+              : "Awaiting live GPS coordinates from assigned bus trip."}
         </Text>
+        <Pressable
+          onPress={() => void handleLocateMe()}
+          disabled={locating}
+          style={styles.locateBtnInline}
+        >
+          <MaterialIcons name="my-location" size={16} color="#FFFFFF" />
+          <Text style={styles.locateBtnInlineText}>
+            {locating ? "Locating..." : "Current Location"}
+          </Text>
+        </Pressable>
         <Text style={[styles.attrText, { color: isDark ? "#64748B" : "#64748B" }]}>
           {MOBILE_MAP_CONFIG.attribution}
         </Text>
@@ -162,6 +199,12 @@ export function MobileBaseMap({
             </PointAnnotationComp>
           ))}
 
+        {userCoord ? (
+          <PointAnnotationComp id="user-current-loc" coordinate={userCoord}>
+            <View style={styles.userPin} />
+          </PointAnnotationComp>
+        ) : null}
+
         {bus ? (
           <PointAnnotationComp id={`bus-${bus.id}`} coordinate={[bus.lng, bus.lat]}>
             <View style={[styles.busPin, { backgroundColor: pinColor }]}>
@@ -170,6 +213,34 @@ export function MobileBaseMap({
           </PointAnnotationComp>
         ) : null}
       </MapViewComp>
+
+      <View style={styles.mapControls}>
+        {bus ? (
+          <Pressable
+            onPress={() => setFocusMode("bus")}
+            style={[styles.controlBtn, focusMode === "bus" && styles.controlBtnActive]}
+            accessibilityLabel="Center on bus"
+          >
+            <MaterialIcons
+              name="directions-bus"
+              size={18}
+              color={focusMode === "bus" ? "#FFFFFF" : "#0F172A"}
+            />
+          </Pressable>
+        ) : null}
+        <Pressable
+          onPress={() => void handleLocateMe()}
+          disabled={locating}
+          style={[styles.controlBtn, focusMode === "user" && styles.controlBtnActive]}
+          accessibilityLabel="My current location"
+        >
+          <MaterialIcons
+            name="my-location"
+            size={18}
+            color={focusMode === "user" ? "#FFFFFF" : "#0F172A"}
+          />
+        </Pressable>
+      </View>
 
       <View style={styles.attrPill}>
         <Text style={styles.attrPillText}>{MOBILE_MAP_CONFIG.attribution}</Text>
@@ -222,5 +293,48 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderWidth: 2.5,
     borderColor: "#7A38E5",
+  },
+  userPin: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#2563EB",
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
+  },
+  mapControls: {
+    position: "absolute",
+    right: 10,
+    bottom: 10,
+    gap: 8,
+  },
+  controlBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "rgba(255, 255, 255, 0.94)",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  controlBtnActive: {
+    backgroundColor: "#7A38E5",
+    borderColor: "#FFFFFF",
+  },
+  locateBtnInline: {
+    marginTop: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#7A38E5",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  locateBtnInlineText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
   },
 });
