@@ -34,8 +34,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      "expo-sqlite",
-      "@sentry/react-native"
+      "expo-sqlite"
     ],
     "extra": {
       "router": {
