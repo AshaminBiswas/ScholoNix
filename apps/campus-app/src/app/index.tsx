@@ -21,7 +21,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useCampusAuthStore } from "../store/auth-store";
 import { useHardwareBack } from "../services/back-navigation";
+import {
+  clearCachedDashboards,
+  readCachedDashboard,
+  writeCachedDashboard,
+} from "../services/dashboard-cache";
 import { MobileDashboardSkeleton } from "../components/mobile-skeleton";
+import { StudentAvatar } from "../components/student-avatar";
 import { getStitchPalette, STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import {
   createMobileApiClient,
@@ -168,6 +174,7 @@ export default function CampusAppEntry() {
     setActiveScreen("home");
     setTeacherScreen("home");
     screenHistory.current = [];
+    clearCachedDashboards();
     await useCampusAuthStore.getState().clearSession();
     await SecureStore.deleteItemAsync(SESSION_STORAGE_KEY).catch(() => {});
   }, [session?.token]);
@@ -204,6 +211,10 @@ export default function CampusAppEntry() {
     return effectiveRole === "PARENT" || effectiveRole === "GUARDIAN";
   }, [effectiveRole]);
 
+  const dashboardCacheKey = session
+    ? `${session.school.id}:${session.user.id}:${effectiveRole}:${requestedStudentId ?? "default"}`
+    : null;
+
   const dashboardQuery = useQuery<CampusDashboardResult>({
     queryKey: [
       DASHBOARD_QUERY_KEY,
@@ -213,19 +224,28 @@ export default function CampusAppEntry() {
       requestedStudentId ?? null,
     ],
     enabled: Boolean(session && !session.user.mustChangePassword),
+    initialData: () =>
+      dashboardCacheKey
+        ? readCachedDashboard<CampusDashboardResult>(dashboardCacheKey)?.data
+        : undefined,
+    initialDataUpdatedAt: () =>
+      dashboardCacheKey
+        ? readCachedDashboard<CampusDashboardResult>(dashboardCacheKey)?.updatedAt
+        : undefined,
+    placeholderData: (prev) => prev,
     queryFn: async ({ signal }) => {
       if (!session) throw new Error("Sign in to load the school workspace.");
       const role = effectiveRole || session.user.role.toUpperCase();
+      let result: CampusDashboardResult;
       if (
         ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(role)
       ) {
         const res = await api.getTeacherDashboard(undefined, signal);
-        return { surface: "teacher", data: res.data };
-      }
-      if (role === "STUDENT") {
+        result = { surface: "teacher", data: res.data };
+      } else if (role === "STUDENT") {
         const res = await api.getStudentDashboard(requestedStudentId, signal);
         const studentData = res.data;
-        return {
+        result = {
           surface: "campus",
           data: {
             linked: studentData.linked,
@@ -252,9 +272,14 @@ export default function CampusAppEntry() {
             publishedExamSchedules: studentData.publishedExamSchedules,
           },
         };
+      } else {
+        const res = await api.getParentDashboard(requestedStudentId, signal);
+        result = { surface: "campus", data: res.data };
       }
-      const res = await api.getParentDashboard(requestedStudentId, signal);
-      return { surface: "campus", data: res.data };
+      if (dashboardCacheKey) {
+        writeCachedDashboard(dashboardCacheKey, result);
+      }
+      return result;
     },
   });
 
@@ -535,16 +560,21 @@ export default function CampusAppEntry() {
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={styles.avatarCircle}
+              style={[styles.avatarCircle, { overflow: "hidden" }]}
             >
-              <Text style={styles.avatarText}>
-                {(isStaffOrTeacherRole
-                  ? teacherData?.teacher?.fullName || session.user.name
-                  : selectedChild?.studentName || session.user.name
-                )
-                  .slice(0, 1)
-                  .toUpperCase()}
-              </Text>
+              <StudentAvatar
+                photoUrl={isStaffOrTeacherRole ? null : selectedChild?.photoUrl}
+                name={
+                  isStaffOrTeacherRole
+                    ? teacherData?.teacher?.fullName || session.user.name
+                    : selectedChild?.studentName || session.user.name
+                }
+                size={44}
+                apiBaseUrl={API_BASE_URL}
+                token={session.token}
+                containerStyle={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}
+                textStyle={styles.avatarText}
+              />
             </LinearGradient>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -900,6 +930,12 @@ export default function CampusAppEntry() {
                 onChangeFontSize={setFontSize}
                 onLoadSettings={() => api.getMobileSettings()}
                 onUpdateSettings={(payload) => api.updateMobileSettings(payload)}
+                apiBaseUrl={API_BASE_URL}
+                onUpdatePhoto={async (payload) => {
+                  const res = await api.updateStudentPhoto(payload);
+                  await loadRoleDashboard(selectedStudentId, true);
+                  return res;
+                }}
                 onNavigate={navigateCampusScreen}
                 onSignOut={() =>
                   void api.logout().finally(() => void clearStoredSession())

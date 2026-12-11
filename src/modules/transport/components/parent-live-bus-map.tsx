@@ -11,6 +11,9 @@ import {
   Radio,
   RefreshCw,
 } from "lucide-react";
+import { BaseMap } from "@/features/maps/components/BaseMap";
+import { GPSStatusIndicator } from "@/features/maps/components/GPSStatusIndicator";
+import { MAP_CONFIG } from "@/features/maps/services/map-config";
 import type {
   BusTripRecord,
   LiveBusPosition,
@@ -204,39 +207,53 @@ export function ParentLiveBusMap({
         </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {/* Interactive Visual Telemetry Map Canvas */}
-          <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#ECFEFF] p-4 dark:border-[#1E293B] dark:from-[#0B1222] dark:via-[#0F172A] dark:to-[#111C33]">
-            <svg
-              viewBox="0 0 420 110"
-              className="h-28 w-full"
-              role="img"
-              aria-label="Live bus route telemetry map"
-            >
-              <path
-                d="M 30 75 Q 140 20, 220 60 T 390 40"
-                fill="none"
-                stroke="#818CF8"
-                strokeWidth="3"
-                strokeDasharray="6 4"
-              />
-              <circle cx="30" cy="75" r="6" fill="#5B35F5" />
-              <circle cx="220" cy="60" r="6" fill="#0EA5E9" />
-              <circle cx="390" cy="40" r="7" fill="#10B981" />
-              {/* Live Bus Marker */}
-              <g transform={`translate(${displayPos ? 220 : 120}, ${displayPos ? 56 : 52})`}>
-                <circle
-                  r="13"
-                  fill={activeTrip.status === "SOS_ALERT" ? "#F43F5E" : "#5B35F5"}
-                  opacity="0.22"
-                />
-                <circle
-                  r="7"
-                  fill={activeTrip.status === "SOS_ALERT" ? "#E11D48" : "#5B35F5"}
-                />
-              </g>
-            </svg>
-
-            <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+          {/* Interactive MapLibre Map */}
+          <GPSStatusIndicator
+            connected={Boolean(
+              displayPos &&
+                Date.now() - new Date(displayPos.recordedAt).getTime() <= MAP_CONFIG.staleThresholdMs,
+            )}
+            isStale={Boolean(
+              displayPos &&
+                Date.now() - new Date(displayPos.recordedAt).getTime() > MAP_CONFIG.staleThresholdMs,
+            )}
+            streamConnected={streamConnected}
+            lastUpdateIso={displayPos?.recordedAt ?? null}
+          />
+          <BaseMap
+            vehicles={
+              displayPos
+                ? [
+                    {
+                      id: activeTrip.vehicleId,
+                      registrationNumber: activeTrip.vehicleCode || activeTrip.vehicleId,
+                      label: activeTrip.routeName || "School Bus",
+                      lat: displayPos.lat,
+                      lng: displayPos.lng,
+                      heading: displayPos.heading,
+                      speedKmh: displayPos.speedKmh,
+                      status:
+                        activeTrip.status === "SOS_ALERT"
+                          ? "DELAYED"
+                          : Date.now() - new Date(displayPos.recordedAt).getTime() >
+                              MAP_CONFIG.staleThresholdMs
+                            ? "STALE"
+                            : (displayPos.speedKmh ?? 0) > 2
+                              ? "MOVING"
+                              : "STOPPED",
+                      lastUpdateIso: displayPos.recordedAt,
+                      routeName: activeTrip.routeName,
+                      driverName: activeTrip.driverName,
+                    },
+                  ]
+                : []
+            }
+            selectedVehicleId={activeTrip.vehicleId}
+            heightClassName="h-[260px]"
+            showRouteToggle={false}
+          />
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+            <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
               <div className="rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-[#0F172A]/85">
                 <span className="block text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   Coordinates

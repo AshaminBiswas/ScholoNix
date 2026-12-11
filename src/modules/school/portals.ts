@@ -164,6 +164,7 @@ export interface StudentPortalPayload {
     status: string;
     guardianName: string;
     guardianPhone: string;
+    photoUrl?: string | null;
   } | null;
   attendanceSummary: {
     presentDays: number;

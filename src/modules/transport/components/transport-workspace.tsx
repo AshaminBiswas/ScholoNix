@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -61,6 +61,8 @@ import type {
   LiveBusPosition,
   LiveBusWorkspaceSnapshot,
 } from "@/modules/transport/live-gps-types";
+import { AdminLiveBusTrackingPanel } from "@/modules/transport/components/admin-live-bus-tracking";
+import { AdminTripHistoryPanel } from "@/modules/transport/components/admin-trip-history-panel";
 
 const CARD =
   "rounded-2xl border border-[#E8ECF4] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
@@ -72,8 +74,10 @@ const INPUT =
 export type TransportTab =
   | "dashboard"
   | "vehicles"
+  | "drivers"
   | "routes"
   | "allocations"
+  | "trips"
   | "live-tracking"
   | "records"
   | "reports"
@@ -82,8 +86,10 @@ export type TransportTab =
 const VALID_TABS = new Set<TransportTab>([
   "dashboard",
   "vehicles",
+  "drivers",
   "routes",
   "allocations",
+  "trips",
   "live-tracking",
   "records",
   "reports",
@@ -473,16 +479,21 @@ export function TransportWorkspace({
     return liveSnapshot?.livePositions[selectedLiveTrip.id] ?? null;
   }, [selectedLiveTrip, liveSnapshot]);
 
-  // Subscribe to real-time SSE stream for the selected active trip
+  // Subscribe to real-time SSE stream (fleet-wide on live-tracking, single-trip on dashboard)
   useEffect(() => {
-    if (!selectedLiveTrip || (activeTab !== "dashboard" && activeTab !== "live-tracking")) {
+    if (activeTab !== "dashboard" && activeTab !== "live-tracking") {
       setSseConnected(false);
       return;
     }
-    const tripId = selectedLiveTrip.id;
-    const es = new EventSource(
-      `/api/school/transport/live/stream?tripId=${encodeURIComponent(tripId)}`,
-    );
+    const isFleetStream = activeTab === "live-tracking";
+    if (!isFleetStream && !selectedLiveTrip) {
+      setSseConnected(false);
+      return;
+    }
+    const streamUrl = isFleetStream
+      ? "/api/school/transport/live/stream"
+      : `/api/school/transport/live/stream?tripId=${encodeURIComponent(selectedLiveTrip!.id)}`;
+    const es = new EventSource(streamUrl);
     es.onopen = () => setSseConnected(true);
     es.onerror = () => setSseConnected(false);
     es.onmessage = (event) => {
@@ -491,17 +502,32 @@ export function TransportWorkspace({
           type: string;
           position?: LiveBusPosition | null;
           trip?: BusTripRecord;
+          activeTrips?: BusTripRecord[];
+          livePositions?: Record<string, LiveBusPosition>;
           payload?: Record<string, unknown>;
         };
-        if (msg.position) {
-          const pos = msg.position;
+        if (msg.type === "FLEET_SNAPSHOT" && msg.activeTrips && msg.livePositions) {
           setLiveSnapshot((prev) =>
             prev
               ? {
                   ...prev,
-                  livePositions: { ...prev.livePositions, [tripId]: pos },
+                  activeTrips: msg.activeTrips!,
+                  livePositions: msg.livePositions!,
+                }
+              : prev,
+          );
+          return;
+        }
+        if (msg.position) {
+          const pos = msg.position;
+          const posTripId = pos.tripId;
+          setLiveSnapshot((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  livePositions: { ...prev.livePositions, [posTripId]: pos },
                   activeTrips: prev.activeTrips.map((t) =>
-                    t.id === tripId
+                    t.id === posTripId
                       ? {
                           ...t,
                           lastLat: pos.lat,
@@ -520,7 +546,7 @@ export function TransportWorkspace({
         if (msg.type === "SOS") {
           setFeedback({
             ok: false,
-            text: `SOS Alert on ${selectedLiveTrip.vehicleCode ?? "Bus"}: ${String(
+            text: `SOS Alert on Bus: ${String(
               msg.payload?.reason ?? "Emergency triggered",
             )}`,
           });
@@ -768,9 +794,9 @@ export function TransportWorkspace({
     const rows = source.map((a) => [
       `"${a.allocationRef}"`,
       a.allocatedAt,
-      `"${a.vehicleCode ?? "—"}"`,
+      `"${a.vehicleCode ?? "â€”"}"`,
       `"${a.routeCode} (${a.routeName})"`,
-      `"${a.driverName ?? "—"}"`,
+      `"${a.driverName ?? "â€”"}"`,
       `"${a.studentName.replace(/"/g, '""')}"`,
       a.tripMode,
       a.status,
@@ -1275,7 +1301,7 @@ export function TransportWorkspace({
       `"${a.className}"`,
       `"${a.sectionName}"`,
       `"${a.routeCode} (${a.routeName})"`,
-      `"${a.vehicleCode ?? "—"}"`,
+      `"${a.vehicleCode ?? "â€”"}"`,
       `"${a.stopName}"`,
       a.tripMode,
       a.status,
@@ -1608,7 +1634,7 @@ export function TransportWorkspace({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#475569] dark:text-[#CBD5E1]">
           <span className="flex items-center gap-1.5">
             <span className="h-1 w-5 rounded bg-[#7A38E5]" />
-            Route ({selectedVehicleRoute?.routeCode ?? "—"})
+            Route ({selectedVehicleRoute?.routeCode ?? "â€”"})
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full border-2 border-[#7A38E5] bg-white" />
@@ -1692,12 +1718,13 @@ export function TransportWorkspace({
       >
         {(
           [
-            { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+            { id: "dashboard", label: "Transport Dashboard", icon: LayoutDashboard },
             {
               id: "vehicles",
               label: `Vehicles (${workspace.summary.totalVehicles})`,
               icon: Bus,
             },
+            { id: "drivers", label: "Drivers", icon: UserCheck },
             {
               id: "routes",
               label: `Routes & Stops (${workspace.summary.totalRoutes})`,
@@ -1705,12 +1732,13 @@ export function TransportWorkspace({
             },
             {
               id: "allocations",
-              label: `Student Allocation (${workspace.summary.activeAllocatedStudents})`,
+              label: `Student Transport Allocation (${workspace.summary.activeAllocatedStudents})`,
               icon: Users,
             },
-            { id: "live-tracking", label: "Live Tracking", icon: MapPin },
-            { id: "records", label: "Transport Records", icon: ClipboardList },
-            { id: "reports", label: "Reports", icon: BarChart3 },
+            { id: "trips", label: "Trip Management", icon: Play },
+            { id: "live-tracking", label: "Live Bus Tracking", icon: MapPin },
+            { id: "records", label: "Trip History", icon: ClipboardList },
+            { id: "reports", label: "Transport Reports", icon: BarChart3 },
             { id: "settings", label: "Settings", icon: Settings },
           ] as const
         ).map((tab) => {
@@ -2032,103 +2060,7 @@ export function TransportWorkspace({
           </div>
         </div>
       ) : activeTab === "live-tracking" ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className={`${CARD} border-emerald-100/90 p-3.5 dark:border-emerald-900/40`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Bus className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Vehicles on Trip
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {liveCounts.onRoute}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${CARD} p-3.5`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-[#7A38E5] dark:bg-violet-950/60 dark:text-[#C4B5FD]">
-                <Users className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Students On Board
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {onBoardCount}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${CARD} p-3.5`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Pickups Completed
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {onBoardCount}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${CARD} p-3.5`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
-                <Navigation className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Drops Completed
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {droppingStudents}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${CARD} border-amber-100/90 p-3.5 dark:border-amber-900/40`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-                <Clock className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  On Schedule
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {Math.max(0, liveCounts.onRoute - liveCounts.delayed)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${CARD} border-rose-100/90 p-3.5 dark:border-rose-900/40`}>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                  Delayed
-                </p>
-                <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {liveCounts.delayed}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        null
       ) : activeTab === "records" ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className={`${CARD} p-3.5`}>
@@ -2525,7 +2457,7 @@ export function TransportWorkspace({
                 onClick={() => handleTabChange("vehicles")}
                 className="mt-3 w-full rounded-xl border border-[#E2E8F0] py-2 text-xs font-bold text-[#4666E5] hover:bg-slate-50 dark:border-[#334155] dark:text-[#29D8F5] dark:hover:bg-[#1E293B]"
               >
-                View All Vehicles →
+                View All Vehicles â†’
               </button>
             </div>
 
@@ -2538,7 +2470,7 @@ export function TransportWorkspace({
                 <div className="flex items-center gap-2">
                   <Bus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
                   <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Vehicle Details – {selectedVehicle?.vehicleCode ?? "—"}
+                    Vehicle Details â€“ {selectedVehicle?.vehicleCode ?? "â€”"}
                   </h2>
                 </div>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -2555,7 +2487,7 @@ export function TransportWorkspace({
                       </div>
                       <div>
                         <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {selectedVehicle.vehicleCode} · {selectedVehicle.vehicleType}
+                          {selectedVehicle.vehicleCode} Â· {selectedVehicle.vehicleType}
                         </p>
                         <p className="font-mono text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                           {selectedVehicle.registrationNumber}
@@ -2591,7 +2523,7 @@ export function TransportWorkspace({
                     <div className="flex justify-between gap-2">
                       <span className="text-[#64748B] dark:text-[#94A3B8]">Attendant</span>
                       <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {selectedVehicle.attendantName ?? "—"}
+                        {selectedVehicle.attendantName ?? "â€”"}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -2606,7 +2538,7 @@ export function TransportWorkspace({
                       <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {selectedVehicleRoute?.stops.find(
                           (s) => s.stopOrder === (selectedTelemetry?.currentStopOrder ?? 1),
-                        )?.stopName ?? "—"}
+                        )?.stopName ?? "â€”"}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -3138,7 +3070,7 @@ export function TransportWorkspace({
                 <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   {filteredVehicles.length === 0
                     ? "0 of 0"
-                    : `${(safeVehiclePage - 1) * vehicleRowsPerPage + 1}–${Math.min(
+                    : `${(safeVehiclePage - 1) * vehicleRowsPerPage + 1}â€“${Math.min(
                         safeVehiclePage * vehicleRowsPerPage,
                         filteredVehicles.length,
                       )} of ${filteredVehicles.length}`}
@@ -3175,7 +3107,7 @@ export function TransportWorkspace({
             <div className={CARD}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Vehicle Details – {selectedVehicle?.vehicleCode ?? "—"}
+                  Vehicle Details â€“ {selectedVehicle?.vehicleCode ?? "â€”"}
                 </h2>
                 {selectedVehicle && (
                   <span
@@ -3197,10 +3129,10 @@ export function TransportWorkspace({
                       </div>
                       <div className="text-xs">
                         <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {selectedVehicle.vehicleCode} · {selectedVehicle.vehicleType}
+                          {selectedVehicle.vehicleCode} Â· {selectedVehicle.vehicleType}
                         </p>
                         <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                          {selectedVehicle.seatingCapacity} Seats ·{" "}
+                          {selectedVehicle.seatingCapacity} Seats Â·{" "}
                           {selectedVehicleRoute
                             ? `${selectedVehicleRoute.routeCode} (${selectedVehicleRoute.routeName})`
                             : "Unassigned"}
@@ -3246,7 +3178,7 @@ export function TransportWorkspace({
                         <div className="flex justify-between gap-2">
                           <span className="text-[#64748B] dark:text-[#94A3B8]">Attendant</span>
                           <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {selectedVehicle.attendantName ?? "—"}
+                            {selectedVehicle.attendantName ?? "â€”"}
                           </span>
                         </div>
                         <div className="flex justify-between gap-2">
@@ -3352,7 +3284,7 @@ export function TransportWorkspace({
                     <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       {selectedVehicleRoute?.stops.find(
                         (s) => s.stopOrder === (selectedTelemetry?.currentStopOrder ?? 1),
-                      )?.stopName ?? "—"}
+                      )?.stopName ?? "â€”"}
                     </span>
                   </div>
                   <div className="flex justify-between text-[#475569] dark:text-[#CBD5E1]">
@@ -3707,7 +3639,7 @@ export function TransportWorkspace({
                   <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {filteredRoutes.length === 0
                       ? "0 of 0"
-                      : `${(safeRoutePage - 1) * routeRowsPerPage + 1}–${Math.min(
+                      : `${(safeRoutePage - 1) * routeRowsPerPage + 1}â€“${Math.min(
                           safeRoutePage * routeRowsPerPage,
                           filteredRoutes.length,
                         )} of ${filteredRoutes.length}`}
@@ -3720,7 +3652,7 @@ export function TransportWorkspace({
             <div className={`${CARD} lg:col-span-4 space-y-3`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Route Details – {inspectedRoute?.routeCode ?? "—"}
+                  Route Details â€“ {inspectedRoute?.routeCode ?? "â€”"}
                 </h2>
                 {inspectedRoute && (
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -3783,11 +3715,11 @@ export function TransportWorkspace({
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#64748B] dark:text-[#94A3B8]">Driver</span>
-                        <span className="font-bold">{inspectedRoute.driverName ?? "—"}</span>
+                        <span className="font-bold">{inspectedRoute.driverName ?? "â€”"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#64748B] dark:text-[#94A3B8]">Attendant</span>
-                        <span className="font-bold">{inspectedRoute.attendantName ?? "—"}</span>
+                        <span className="font-bold">{inspectedRoute.attendantName ?? "â€”"}</span>
                       </div>
                     </div>
                   )}
@@ -3837,14 +3769,14 @@ export function TransportWorkspace({
             <div className={`${CARD} lg:col-span-4`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Stops – {inspectedRoute?.routeCode ?? "—"} ({inspectedRoute?.stops.length ?? 0})
+                  Stops â€“ {inspectedRoute?.routeCode ?? "â€”"} ({inspectedRoute?.stops.length ?? 0})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setRouteDetailTab("stops")}
                   className="text-xs font-bold text-[#4666E5] hover:underline dark:text-[#29D8F5]"
                 >
-                  View All Stops →
+                  View All Stops â†’
                 </button>
               </div>
               <div className="mt-3 overflow-x-auto">
@@ -4230,7 +4162,7 @@ export function TransportWorkspace({
                               </span>
                             </td>
                             <td className="py-2.5 pr-3 font-semibold text-[#7A38E5] dark:text-[#29D8F5]">
-                              {alloc.vehicleCode ?? "—"}
+                              {alloc.vehicleCode ?? "â€”"}
                             </td>
                             <td className="py-2.5 pr-3">{alloc.stopName}</td>
                             <td className="py-2.5 pr-3 text-[11px]">{alloc.tripMode}</td>
@@ -4315,7 +4247,7 @@ export function TransportWorkspace({
                   <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {filteredStudentAllocs.length === 0
                       ? "0 of 0"
-                      : `${(safeAllocPage - 1) * allocRowsPerPage + 1}–${Math.min(
+                      : `${(safeAllocPage - 1) * allocRowsPerPage + 1}â€“${Math.min(
                           safeAllocPage * allocRowsPerPage,
                           filteredStudentAllocs.length,
                         )} of ${filteredStudentAllocs.length}`}
@@ -4488,476 +4420,95 @@ export function TransportWorkspace({
         </div>
       )}
 
-      {/* TAB 5: LIVE TRACKING */}
-      {activeTab === "live-tracking" && (
-        <div className="space-y-4">
-          {/* Middle 3-Column Row: Live Vehicles + Live Tracking Map + Vehicle & Trip Details */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            {/* Live Vehicles List */}
-            <div className={`${CARD} lg:col-span-3 space-y-3`}>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Live Vehicles ({workspace.vehicles.length})
-                </h2>
-                {workspace.canManageTransport && selectedVehicle && (
-                  <button
-                    type="button"
-                    onClick={() => setSimulatingTrip((s) => !s)}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold text-white ${
-                      simulatingTrip
-                        ? "bg-rose-600"
-                        : "bg-gradient-to-r from-[#7A38E5] to-[#4666E5]"
-                    }`}
-                  >
-                    {simulatingTrip ? (
-                      <>
-                        <Square className="h-2.5 w-2.5" aria-hidden="true" />
-                        Stop
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-2.5 w-2.5" aria-hidden="true" />
-                        Simulate
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-
-              <label className="relative block">
-                <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={liveVehicleSearch}
-                  onChange={(e) => setLiveVehicleSearch(e.target.value)}
-                  placeholder="Search vehicle no. or route..."
-                  className={`${INPUT} pl-4`}
-                />
-              </label>
-
-              <div className="space-y-2 max-h-72 overflow-y-auto">
-                {workspace.vehicles
-                  .filter((v) => {
-                    const q = liveVehicleSearch.trim().toLowerCase();
-                    if (!q) return true;
-                    const rt = workspace.routes.find((r) => r.vehicleId === v.id);
-                    return (
-                      v.vehicleCode.toLowerCase().includes(q) ||
-                      v.registrationNumber.toLowerCase().includes(q) ||
-                      (rt?.routeCode.toLowerCase().includes(q) ?? false) ||
-                      (rt?.routeName.toLowerCase().includes(q) ?? false)
-                    );
-                  })
-                  .map((v) => {
-                    const route = workspace.routes.find((r) => r.vehicleId === v.id);
-                    const t = telemetryMap.get(v.id);
-                    const meta = LIVE_STATE_META[t?.tripState ?? "IDLE"];
-                    const active = selectedVehicle?.id === v.id;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setSelectedVehicleId(v.id)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
-                          active
-                            ? "border-[#7A38E5] bg-violet-50/70 dark:border-[#29D8F5] dark:bg-violet-950/30"
-                            : "border-[#EDF1F7] bg-[#F8FAFC] hover:border-[#7A38E5]/40 dark:border-[#1E293B] dark:bg-[#0B1222]"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {v.vehicleCode}
-                          </p>
-                          <p className="truncate text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                            {route ? `${route.routeCode} (${route.routeName})` : "Unassigned"}
-                          </p>
-                        </div>
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${meta.badge}`}
-                        >
-                          <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                          {meta.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
+      {/* TAB: DRIVERS */}
+      {activeTab === "drivers" && (
+        <div className={`${CARD} space-y-4`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                Assigned Drivers &amp; Attendants
+              </h2>
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Manage driver assignments across authorized school vehicles.
+              </p>
             </div>
-
-            {/* Live Map */}
-            <div className="lg:col-span-6">{renderLiveMapCard(true)}</div>
-
-            {/* Vehicle & Trip Details */}
-            <div className={`${CARD} lg:col-span-3 space-y-3`}>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Vehicle &amp; Trip Details
-                </h2>
-                {selectedVehicle && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      LIVE_STATE_META[selectedTelemetry?.tripState ?? "IDLE"].badge
-                    }`}
-                  >
-                    {LIVE_STATE_META[selectedTelemetry?.tripState ?? "IDLE"].label}
-                  </span>
-                )}
-              </div>
-
-              {selectedVehicle ? (
-                <>
-                  <div className={`${SUBTLE} space-y-1.5 text-[11px]`}>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Vehicle No.</span>
-                      <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {selectedVehicle.vehicleCode}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Route</span>
-                      <span className="font-bold">
-                        {selectedVehicleRoute
-                          ? `${selectedVehicleRoute.routeCode} (${selectedVehicleRoute.routeName})`
-                          : "Unassigned"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Driver</span>
-                      <span className="font-bold">{selectedVehicle.driverName}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Attendant</span>
-                      <span className="font-bold">{selectedVehicle.attendantName ?? "—"}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Students</span>
-                      <span className="font-bold">
-                        {selectedVehicleRoute?.allocatedSeats ?? 0} /{" "}
-                        {selectedVehicle.seatingCapacity}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Current Stop</span>
-                      <span className="font-bold">
-                        {selectedVehicleRoute?.stops.find(
-                          (s) => s.stopOrder === (selectedTelemetry?.currentStopOrder ?? 1),
-                        )?.stopName ?? "—"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">ETA (Next Stop)</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                        {selectedTelemetry?.etaMinutes ?? 0} min
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Trip Start</span>
-                      <span className="font-bold">
-                        {selectedVehicleRoute?.stops[0]?.pickupTime ?? "07:00"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64748B] dark:text-[#94A3B8]">Expected Drop</span>
-                      <span className="font-bold">
-                        {selectedVehicleRoute?.stops[selectedVehicleRoute.stops.length - 1]
-                          ?.dropTime ?? "14:15"}
-                      </span>
-                    </div>
-                    {selectedLiveTrip && (
-                      <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 text-[11px] space-y-1 dark:border-emerald-800/60 dark:bg-emerald-950/40">
-                        <div className="flex items-center justify-between font-bold text-emerald-800 dark:text-emerald-300">
-                          <span className="flex items-center gap-1.5">
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                sseConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-                              }`}
-                            />
-                            {sseConnected ? "Real-Time SSE Live" : "Connecting SSE..."}
-                          </span>
-                          <span>
-                            {liveSnapshot?.activeViewerCounts[selectedLiveTrip.id] ?? 1} watching
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-[#475569] dark:text-[#CBD5E1]">
-                          <span>GPS Coordinates</span>
-                          <span className="font-mono font-semibold">
-                            {(selectedLivePosition?.lat ?? selectedLiveTrip.lastLat) !== null
-                              ? `${(selectedLivePosition?.lat ?? selectedLiveTrip.lastLat)?.toFixed(4)}, ${(selectedLivePosition?.lng ?? selectedLiveTrip.lastLng)?.toFixed(4)}`
-                              : "Awaiting GPS ping"}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {workspace.canManageTransport && selectedVehicle && selectedVehicleRoute && (
-                    <div className="space-y-2">
-                      {!selectedLiveTrip ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void postLiveGpsAction(
-                              {
-                                action: "START_TRIP",
-                                routeId: selectedVehicleRoute.id,
-                                routeName: selectedVehicleRoute.routeName,
-                                vehicleId: selectedVehicle.id,
-                                vehicleCode: selectedVehicle.vehicleCode,
-                                driverName: selectedVehicle.driverName,
-                                tripMode: "PICKUP",
-                              },
-                              `Real-time GPS trip started for ${selectedVehicle.vehicleCode}.`,
-                            )
-                          }
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-2 text-xs font-bold text-white"
-                        >
-                          <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-                          Start Real-Time GPS Trip
-                        </button>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSharingDeviceGps((v) => !v)}
-                            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-bold text-white ${
-                              sharingDeviceGps ? "bg-emerald-600" : "bg-[#7A38E5]"
-                            }`}
-                          >
-                            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-                            {sharingDeviceGps ? "Stop Device GPS" : "Share Device GPS"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSharingDeviceGps(false);
-                              void postLiveGpsAction(
-                                { action: "END_TRIP", tripId: selectedLiveTrip.id },
-                                `Live GPS trip ended for ${selectedVehicle.vehicleCode}.`,
-                              );
-                            }}
-                            className="inline-flex items-center justify-center gap-1 rounded-xl bg-rose-600 py-2 text-[11px] font-bold text-white"
-                          >
-                            <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                            End GPS Trip
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleTabChange("routes")}
-                      className="rounded-xl border border-[#E2E8F0] py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:text-[#F8FAFC]"
-                    >
-                      View Route
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleTabChange("records")}
-                      className="rounded-xl border border-[#E2E8F0] py-2 text-xs font-bold text-[#0F172A] hover:bg-slate-50 dark:border-[#334155] dark:text-[#F8FAFC]"
-                    >
-                      Trip Log
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="text-xs text-[#64748B]">Select a vehicle to view trip details.</p>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => handleTabChange("vehicles")}
+              className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white"
+            >
+              Assign in Vehicles
+            </button>
           </div>
-
-          {/* Bottom 3-Column Row: Route Progress + Student Onboard + Recent Activity / GPS Push */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            {/* Route Progress */}
-            <div className={`${CARD} lg:col-span-4`}>
-              <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                Route Progress – {selectedVehicleRoute?.routeCode ?? "—"}
-              </h2>
-              <div className="mt-4 space-y-2.5">
-                {(selectedVehicleRoute?.stops ?? []).map((stop) => {
-                  const currOrder = selectedTelemetry?.currentStopOrder ?? 1;
-                  const done = stop.stopOrder < currOrder;
-                  const active = stop.stopOrder === currOrder;
-                  return (
-                    <div key={stop.id} className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white ${
-                            done
-                              ? "bg-emerald-500"
-                              : active
-                                ? "bg-[#7A38E5]"
-                                : "bg-slate-300 dark:bg-slate-700"
-                          }`}
-                        >
-                          {done ? "✓" : stop.stopOrder}
-                        </span>
-                        <div>
-                          <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {stop.stopName}
-                          </p>
-                          <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                            {active ? "Current Stop" : done ? "Completed" : "Upcoming"}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-mono text-[11px] font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                        {stop.pickupTime}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Student Onboard */}
-            <div className={`${CARD} lg:col-span-4`}>
-              <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                Student Onboard ({selectedVehicle?.vehicleCode ?? "—"})
-              </h2>
-              <div className="mt-4 flex items-center gap-4">
-                <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full border-8 border-emerald-500 text-center">
-                  <span className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {selectedVehicleRoute?.allocatedSeats ?? 0}
-                  </span>
-                  <span className="text-[9.5px] font-semibold text-[#64748B]">Students</span>
-                </div>
-                <div className="flex-1 space-y-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B] dark:text-[#94A3B8]">Picked Up</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {selectedVehicleRoute?.allocatedSeats ?? 0}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {workspace.vehicles.map((v) => {
+              const rt = workspace.routes.find((r) => r.vehicleId === v.id);
+              return (
+                <div key={v.id} className={`${SUBTLE} space-y-1.5`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                      {v.driverName || "Unassigned Driver"}
+                    </span>
+                    <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] dark:bg-violet-950/60 dark:text-[#C4B5FD]">
+                      {v.registrationNumber}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B] dark:text-[#94A3B8]">Yet to Pick</span>
-                    <span className="font-bold">0</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B] dark:text-[#94A3B8]">Dropped</span>
-                    <span className="font-bold">
-                      {(selectedTelemetry?.progressPct ?? 0) > 85
-                        ? selectedVehicleRoute?.allocatedSeats ?? 0
-                        : 0}
-                    </span>
-                  </div>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    Phone: {v.driverPhone || "â€”"} Â· Attendant: {v.attendantName || "â€”"}
+                  </p>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    Route: {rt ? `${rt.routeCode} Â· ${rt.routeName}` : "Unassigned"}
+                  </p>
                 </div>
-              </div>
-            </div>
-
-            {/* Recent Activity + Push GPS Telemetry */}
-            <div className="lg:col-span-4 space-y-4">
-              {workspace.canManageTransport && selectedVehicle && (
-                <div className={CARD}>
-                  <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Push GPS Telemetry ({selectedVehicle.vehicleCode})
-                  </h2>
-                  <form onSubmit={handlePushTelemetry} className="mt-3 space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        aria-label="Trip State"
-                        value={pingTripState}
-                        onChange={(e) => setPingTripState(e.target.value as TransportLiveTripState)}
-                        className={INPUT}
-                      >
-                        {TRANSPORT_LIVE_TRIP_STATES.map((st) => (
-                          <option key={st} value={st}>
-                            {LIVE_STATE_META[st].label}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        min={0}
-                        max={120}
-                        aria-label="Speed km/h"
-                        value={pingSpeed}
-                        onChange={(e) => setPingSpeed(e.target.value)}
-                        placeholder="Speed km/h"
-                        className={INPUT}
-                      />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        aria-label="Current Stop Order"
-                        value={pingStopOrder}
-                        onChange={(e) => setPingStopOrder(e.target.value)}
-                        placeholder="Stop #"
-                        className={INPUT}
-                      />
-                      <input
-                        type="number"
-                        min={0}
-                        max={100}
-                        aria-label="Progress Percent"
-                        value={pingProgress}
-                        onChange={(e) => setPingProgress(e.target.value)}
-                        placeholder="%"
-                        className={INPUT}
-                      />
-                      <input
-                        type="number"
-                        min={0}
-                        aria-label="Delay Minutes"
-                        value={pingDelay}
-                        onChange={(e) => setPingDelay(e.target.value)}
-                        placeholder="Delay min"
-                        className={INPUT}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50"
-                    >
-                      <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-                      Update Live Location
-                    </button>
-                  </form>
-                </div>
-              )}
-
-              <div className={CARD}>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Recent Activity
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("records")}
-                    className="text-xs font-bold text-[#4666E5] hover:underline dark:text-[#29D8F5]"
-                  >
-                    View All
-                  </button>
-                </div>
-                <div className="mt-3 space-y-2 max-h-40 overflow-y-auto">
-                  {liveAlertsFeed.slice(0, 4).map((al) => (
-                    <div key={al.id} className={`${SUBTLE} flex items-center justify-between gap-2 py-2`}>
-                      <span className="truncate text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {al.message}
-                      </span>
-                      <span className="shrink-0 text-[10px] text-[#64748B]">
-                        {formatTimeOnly(al.createdAt)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* TAB 6: TRANSPORT RECORDS */}
+      {/* TAB: TRIP MANAGEMENT */}
+      {activeTab === "trips" && (
+        <div className="space-y-4">
+          <div className={`${CARD} space-y-3`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Trip Management
+                </h2>
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  Monitor active trips or switch to Live Bus Tracking for real-time fleet telemetry.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleTabChange("live-tracking")}
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                Open Live Bus Tracking
+              </button>
+            </div>
+            <AdminTripHistoryPanel liveSnapshot={liveSnapshot} />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: LIVE TRACKING */}
+      {activeTab === "live-tracking" && (
+        <AdminLiveBusTrackingPanel
+          workspace={workspace}
+          liveSnapshot={liveSnapshot}
+          sseConnected={sseConnected}
+          selectedVehicleId={selectedVehicle?.id ?? ""}
+          onSelectVehicleId={(id) => setSelectedVehicleId(id)}
+          onRefresh={() => void refreshLiveGps()}
+        />
+      )}
+
+
+      {/* TAB 6: TRANSPORT RECORDS & TRIP HISTORY */}
       {activeTab === "records" && (
         <div className="space-y-4">
+          <AdminTripHistoryPanel liveSnapshot={liveSnapshot} />
           <div className="grid gap-4 lg:grid-cols-12">
             {/* Left: Filter Records */}
             <div className={`${CARD} lg:col-span-3 space-y-3`}>
@@ -5272,12 +4823,12 @@ export function TransportWorkspace({
                             {a.allocatedAt}
                           </td>
                           <td className="py-2.5 pr-3 font-semibold text-[#7A38E5] dark:text-[#29D8F5]">
-                            {a.vehicleCode ?? "—"}
+                            {a.vehicleCode ?? "â€”"}
                           </td>
                           <td className="py-2.5 pr-3">
                             {a.routeCode} ({a.routeName})
                           </td>
-                          <td className="py-2.5 pr-3">{a.driverName ?? "—"}</td>
+                          <td className="py-2.5 pr-3">{a.driverName ?? "â€”"}</td>
                           <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                             {a.studentName}
                           </td>
@@ -5337,7 +4888,7 @@ export function TransportWorkspace({
                   <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     {filteredRecords.length === 0
                       ? "0 of 0"
-                      : `${(safeRecordPage - 1) * recordsRowsPerPage + 1}–${Math.min(
+                      : `${(safeRecordPage - 1) * recordsRowsPerPage + 1}â€“${Math.min(
                           safeRecordPage * recordsRowsPerPage,
                           filteredRecords.length,
                         )} of ${filteredRecords.length}`}
@@ -5760,7 +5311,7 @@ export function TransportWorkspace({
                         <div key={r.id} className="space-y-1">
                           <div className="flex justify-between text-xs font-semibold">
                             <span>
-                              {r.routeCode} · {r.routeName}
+                              {r.routeCode} Â· {r.routeName}
                             </span>
                             <span>
                               {r.allocatedSeats} / {r.seatingCapacity} ({pct}%)
@@ -5787,7 +5338,7 @@ export function TransportWorkspace({
                       <div key={v.id} className={`${SUBTLE} flex items-center justify-between gap-3`}>
                         <div>
                           <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {v.vehicleCode} · {v.driverName}
+                            {v.vehicleCode} Â· {v.driverName}
                           </p>
                           <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                             Reg: {v.registrationNumber}
@@ -6368,7 +5919,7 @@ export function TransportWorkspace({
                 >
                   {(workspace.studentOptions ?? []).map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.studentName} ({s.admissionNumber} · {s.className} {s.sectionName})
+                      {s.studentName} ({s.admissionNumber} Â· {s.className} {s.sectionName})
                     </option>
                   ))}
                 </select>
@@ -6393,7 +5944,7 @@ export function TransportWorkspace({
                 >
                   {workspace.routes.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.routeCode} – {r.routeName}
+                      {r.routeCode} â€“ {r.routeName}
                     </option>
                   ))}
                 </select>

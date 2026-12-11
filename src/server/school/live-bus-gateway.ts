@@ -30,6 +30,10 @@ function channelKey(schoolId: string, tripId: string): string {
   return `${schoolId}:${tripId}`;
 }
 
+function schoolChannelKey(schoolId: string): string {
+  return `${schoolId}:*`;
+}
+
 function getLocalPositions(): Record<string, LiveBusPosition> {
   if (!globalForLiveBus.__scholonixLiveBusPositions) {
     globalForLiveBus.__scholonixLiveBusPositions = {};
@@ -57,6 +61,24 @@ export const liveBusGateway = {
   ): () => void {
     const map = getListenersMap();
     const key = channelKey(schoolId, tripId);
+    if (!map[key]) {
+      map[key] = new Set();
+    }
+    map[key]!.add(listener);
+
+    return () => {
+      const current = map[key];
+      if (!current) return;
+      current.delete(listener);
+      if (current.size === 0) {
+        delete map[key];
+      }
+    };
+  },
+
+  subscribeSchoolUpdates(schoolId: string, listener: TripListener): () => void {
+    const map = getListenersMap();
+    const key = schoolChannelKey(schoolId);
     if (!map[key]) {
       map[key] = new Set();
     }
@@ -101,8 +123,10 @@ export const liveBusGateway = {
     }
 
     // Cost-control invariant: only fan out real-time stream events when >= 1 viewer is watching
-    const listeners = getListenersMap()[channelKey(schoolId, tripId)];
-    if (!listeners || listeners.size === 0) {
+    const tripListeners = getListenersMap()[channelKey(schoolId, tripId)];
+    const schoolListeners = getListenersMap()[schoolChannelKey(schoolId)];
+    const totalWatchers = (tripListeners?.size ?? 0) + (schoolListeners?.size ?? 0);
+    if (totalWatchers === 0) {
       return { fannedOutTo: 0 };
     }
 
@@ -113,27 +137,35 @@ export const liveBusGateway = {
       timestamp: position.recordedAt,
       position,
     };
-    for (const fn of listeners) {
-      try {
-        fn(event);
-      } catch {
-        // Isolate individual listener errors
+    for (const set of [tripListeners, schoolListeners]) {
+      if (!set) continue;
+      for (const fn of set) {
+        try {
+          fn(event);
+        } catch {
+          // Isolate individual listener errors
+        }
       }
     }
-    return { fannedOutTo: listeners.size };
+    return { fannedOutTo: totalWatchers };
   },
 
   publishTripEvent(event: TripRealtimeEvent): number {
-    const listeners = getListenersMap()[channelKey(event.schoolId, event.tripId)];
-    if (!listeners || listeners.size === 0) return 0;
-    for (const fn of listeners) {
-      try {
-        fn(event);
-      } catch {
-        // Isolate listener error
+    const tripListeners = getListenersMap()[channelKey(event.schoolId, event.tripId)];
+    const schoolListeners = getListenersMap()[schoolChannelKey(event.schoolId)];
+    const total = (tripListeners?.size ?? 0) + (schoolListeners?.size ?? 0);
+    if (total === 0) return 0;
+    for (const set of [tripListeners, schoolListeners]) {
+      if (!set) continue;
+      for (const fn of set) {
+        try {
+          fn(event);
+        } catch {
+          // Isolate listener error
+        }
       }
     }
-    return listeners.size;
+    return total;
   },
 
   async getLatestBusLocation(

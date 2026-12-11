@@ -28,7 +28,8 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-location"
+      "expo-location",
+      "@maplibre/maplibre-react-native"
     ]
   }
 }

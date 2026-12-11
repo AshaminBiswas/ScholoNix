@@ -111,7 +111,7 @@ export function StudentHomeDashboardView({
       iconColor: STITCH_COLORS.gradientStart,
       label: "Transport",
       target: "transport",
-      enabled: session.entitlements.modules.transportLiveGps !== false,
+      enabled: true,
     },
     {
       key: "support",
@@ -253,10 +253,7 @@ export function StudentHomeDashboardView({
             <Pressable
               key={item.key}
               onPress={() => onNavigate(item.target)}
-              style={[
-                styles.stitchQuickTileWrap,
-                { opacity: item.enabled ? 1 : 0.45 },
-              ]}
+              style={styles.stitchQuickTileWrap}
             >
               <LinearGradient
                 colors={STITCH_GRADIENTS.pastelCard}

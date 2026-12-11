@@ -20,9 +20,31 @@ import { teacherRepository } from "@/server/school/teacher-repository";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
+import { getObjectStorageAdapter } from "@/server/storage/storage-registry";
 import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 import { academicStructureStore } from "./academic-structure-store";
 import type { StudentMarkStatus } from "@/modules/attendance/types";
+
+async function resolveStudentPhotoUrl(
+  studentId: string,
+  photoKey?: string | null,
+): Promise<string | null> {
+  const clean = photoKey?.trim();
+  if (!clean) return null;
+  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("/")) {
+    return clean;
+  }
+  try {
+    const adapter = getObjectStorageAdapter();
+    if (adapter.getSignedUrl) {
+      const signed = await adapter.getSignedUrl(clean, { expiresInSeconds: 3600 });
+      if (signed) return signed;
+    }
+  } catch {
+    // Fallback to authenticated mobile photo route
+  }
+  return `/api/mobile/student/photo?studentId=${encodeURIComponent(studentId)}`;
+}
 import type {
   ParentPortalPayload,
   PortalExamScheduleItem,
@@ -1163,6 +1185,7 @@ export const portalService = {
           status: student.status,
           guardianName: student.guardianName,
           guardianPhone: student.guardianPhone,
+          photoUrl: await resolveStudentPhotoUrl(student.id, student.photoKey),
         },
         attendanceSummary: dossier
           ? summarizeAttendanceRecords(dossier.attendanceRecords)
@@ -1283,6 +1306,7 @@ export const portalService = {
             status: student.status,
             guardianName: student.guardianName,
             guardianPhone: student.guardianPhone,
+            photoUrl: await resolveStudentPhotoUrl(student.id, student.photoKey),
           },
           attendanceSummary: subDetails.attendanceSummary,
           subjects: subDetails.subjects,
@@ -1666,6 +1690,10 @@ export const portalService = {
             status: activeLink.student.status,
             guardianName: activeLink.student.guardianName,
             guardianPhone: activeLink.student.guardianPhone,
+            photoUrl: await resolveStudentPhotoUrl(
+              activeLink.student.id,
+              activeLink.student.photoKey,
+            ),
           },
           attendanceSummary: subDetails.attendanceSummary,
           examResults: enrichment.examResults,

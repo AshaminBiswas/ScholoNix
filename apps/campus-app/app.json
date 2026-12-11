@@ -23,7 +23,10 @@
         "foregroundImage": "./assets/images/scholonix-adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "permissions": ["INTERNET", "POST_NOTIFICATIONS"],
+      "permissions": [
+        "INTERNET",
+        "POST_NOTIFICATIONS"
+      ],
       "blockedPermissions": [
         "ACCESS_BACKGROUND_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -34,7 +37,8 @@
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      "@maplibre/maplibre-react-native"
     ],
     "extra": {
       "router": {

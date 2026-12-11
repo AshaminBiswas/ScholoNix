@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 import { MobileSkeletonBox } from "./mobile-skeleton";
+import { StudentAvatar } from "./student-avatar";
+import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
@@ -93,6 +95,13 @@ interface SettingsWorkflowViewProps {
   }>;
   onNavigate?: (screen: ParentMobileScreen) => void;
   onSignOut: () => void;
+  apiBaseUrl?: string;
+  onUpdatePhoto?: (payload: {
+    studentId?: string;
+    fileName: string;
+    mimeType: string;
+    contentBase64: string;
+  }) => Promise<{ success: boolean; photoUrl: string }>;
 }
 
 const DEFAULT_STATE: SettingsStatePayload = {
@@ -151,6 +160,8 @@ export function SettingsWorkflowView({
   onUpdateSettings,
   onNavigate,
   onSignOut,
+  apiBaseUrl = "https://www.scholonix.com",
+  onUpdatePhoto,
 }: SettingsWorkflowViewProps) {
   const [subScreen, setSubScreen] = useState<SettingsSubScreen>("hub");
   useHardwareBack(() => {
@@ -172,6 +183,57 @@ export function SettingsWorkflowView({
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showDataUsageModal, setShowDataUsageModal] = useState(false);
   const [exportPreview, setExportPreview] = useState<string | null>(null);
+  const [localPhotoUrl, setLocalPhotoUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const handlePickAndUploadPhoto = async () => {
+    if (!onUpdatePhoto || isTeacherAccount) {
+      setEditName(heroDisplayName);
+      setEditPhone(displayPhone);
+      setEditEmail(displayEmail);
+      setShowEditProfileModal(true);
+      return;
+    }
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert("Permission Required", "Please allow photo library access to update your profile picture.");
+        return;
+      }
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.75,
+        base64: true,
+      });
+      if (picked.canceled || !picked.assets?.[0]) return;
+      const asset = picked.assets[0];
+      if (!asset.base64) {
+        Alert.alert("Upload Failed", "Could not read selected image.");
+        return;
+      }
+      setUploadingPhoto(true);
+      const ext = asset.mimeType?.includes("png") ? "png" : "jpg";
+      const res = await onUpdatePhoto({
+        studentId: child?.id,
+        fileName: asset.fileName || `student-avatar.${ext}`,
+        mimeType: asset.mimeType || (ext === "png" ? "image/png" : "image/jpeg"),
+        contentBase64: asset.base64,
+      });
+      if (res?.photoUrl) {
+        setLocalPhotoUrl(res.photoUrl);
+      }
+      Alert.alert("Photo Updated", "Your profile picture has been updated.");
+    } catch (err) {
+      Alert.alert(
+        "Upload Failed",
+        err instanceof Error ? err.message : "Could not update profile picture.",
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   // Form states
   const [currentPassword, setCurrentPassword] = useState("");
@@ -2003,23 +2065,25 @@ export function SettingsWorkflowView({
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
           <View style={{ position: "relative" }}>
-            <View style={styles.stitchProfileAvatar}>
-              <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "800" }}>
-                {heroDisplayName.slice(0, 1).toUpperCase()}
-              </Text>
+            <View style={[styles.stitchProfileAvatar, { overflow: "hidden" }]}>
+              <StudentAvatar
+                photoUrl={isTeacherAccount ? null : localPhotoUrl || child?.photoUrl}
+                name={heroDisplayName}
+                size={68}
+                apiBaseUrl={apiBaseUrl}
+                token={session.token}
+                containerStyle={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}
+                textStyle={{ color: "#FFFFFF", fontSize: 24, fontWeight: "800" }}
+              />
             </View>
             <Pressable
-              onPress={() => {
-                setEditName(heroDisplayName);
-                setEditPhone(displayPhone);
-                setEditEmail(displayEmail);
-                setShowEditProfileModal(true);
-              }}
+              onPress={() => void handlePickAndUploadPhoto()}
+              disabled={uploadingPhoto}
               style={styles.stitchCameraBadge}
               accessibilityLabel="Update profile photo"
             >
               <MaterialIcons
-                name="photo-camera"
+                name={uploadingPhoto ? "hourglass-top" : "photo-camera"}
                 size={15}
                 color={STITCH_COLORS.gradientStart}
               />

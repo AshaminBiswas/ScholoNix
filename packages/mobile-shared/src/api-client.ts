@@ -480,6 +480,95 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       });
     },
 
+    updateStudentPhoto(payload: {
+      studentId?: string;
+      fileName: string;
+      mimeType: string;
+      contentBase64: string;
+    }): Promise<{
+      success: boolean;
+      photoKey: string;
+      photoUrl: string;
+    }> {
+      return request("/api/mobile/student/photo", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    getRouteGeometry(points: Array<{ lat: number; lng: number }>): Promise<{
+      success: boolean;
+      route: {
+        coordinates: Array<[number, number]>;
+        distanceMeters: number;
+        durationSeconds: number;
+        isTrafficAware: false;
+        provider: "osrm" | "straight-line-fallback";
+      };
+    }> {
+      const waypoints = points.map((p) => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join(";");
+      return request(`/api/school/transport/route-geometry?waypoints=${encodeURIComponent(waypoints)}`);
+    },
+
+    getLiveTransportWorkspace(): Promise<{
+      success: boolean;
+      snapshot: {
+        activeTrips: Array<{
+          id: string;
+          routeId: string;
+          routeName: string;
+          vehicleId: string;
+          vehicleCode: string | null;
+          driverName: string | null;
+          tripMode: "PICKUP" | "DROP";
+          status: "IN_PROGRESS" | "COMPLETED" | "SOS_ALERT";
+          startedAt: string;
+          endedAt: string | null;
+          lastLat: number | null;
+          lastLng: number | null;
+          lastSpeedKmh: number | null;
+          lastHeading: number | null;
+          lastPingAt: string | null;
+          sosReason: string | null;
+        }>;
+        recentTrips: Array<{
+          id: string;
+          routeId: string;
+          routeName: string;
+          vehicleId: string;
+          vehicleCode: string | null;
+          driverName: string | null;
+          tripMode: "PICKUP" | "DROP";
+          status: "IN_PROGRESS" | "COMPLETED" | "SOS_ALERT";
+          startedAt: string;
+          endedAt: string | null;
+        }>;
+        livePositions: Record<
+          string,
+          {
+            tripId: string;
+            schoolId: string;
+            vehicleId: string;
+            lat: number;
+            lng: number;
+            speedKmh: number | null;
+            heading: number | null;
+            recordedAt: string;
+            status: "IN_PROGRESS" | "COMPLETED" | "SOS_ALERT";
+          }
+        >;
+      };
+    }> {
+      return request("/api/school/transport/live");
+    },
+
+    mutateLiveBusTrip(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+      return request("/api/school/transport/live", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
     request,
   };
 }

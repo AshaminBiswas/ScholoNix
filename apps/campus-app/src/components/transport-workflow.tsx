@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import {
   Linking,
   Pressable,
@@ -12,6 +12,8 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { MobileListSkeleton } from "./mobile-skeleton";
 import { useHardwareBack } from "../services/back-navigation";
+import { MobileBaseMap } from "../features/maps/components/MobileBaseMap";
+import { MOBILE_MAP_CONFIG } from "../features/maps/map-config";
 
 type TransportSubScreen = "hub" | "my_bus" | "live" | "stops" | "info";
 
@@ -41,6 +43,7 @@ export function TransportWorkflowView({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setTransport(null);
     if (session.entitlements?.modules?.transportLiveGps === false) {
       setLoading(false);
       return;
@@ -60,7 +63,27 @@ export function TransportWorkflowView({
     return () => {
       mounted = false;
     };
-  }, [loadTransport, session.entitlements?.modules?.transportLiveGps]);
+  }, [loadTransport, studentName, session.entitlements?.modules?.transportLiveGps]);
+
+  useEffect(() => {
+    if (subScreen !== "live" || session.entitlements?.modules?.transportLiveGps === false) {
+      return;
+    }
+    let active = true;
+    const id = setInterval(() => {
+      loadTransport()
+        .then((res) => {
+          if (active && res?.transport) {
+            setTransport(res.transport);
+          }
+        })
+        .catch(() => {});
+    }, 10_000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [subScreen, loadTransport, session.entitlements?.modules?.transportLiveGps]);
 
   const card = isDark ? "#0F172A" : "#FFFFFF";
   const subCard = isDark ? "#162038" : "#F8FAFC";
@@ -236,7 +259,7 @@ export function TransportWorkflowView({
                     numberOfLines={1}
                   >
                     {isLive
-                      ? `Speed ${Math.round(transport?.activeTrip?.speedKmh ?? 25)} km/h · Tap for live map`
+                      ? `Speed ${Math.round(transport?.activeTrip?.speedKmh ?? 25)} km/h Â· Tap for live map`
                       : `Pickup scheduled at ${pickupTime}`}
                   </Text>
                 </View>
@@ -335,7 +358,7 @@ export function TransportWorkflowView({
       { label: "Drop Time", value: dropTime, icon: "schedule", color: STITCH_COLORS.gradientStart, tabular: true },
       { label: "Nearby Stop", value: `${yourStop} (Your Stop)`, icon: "location-on", color: STITCH_COLORS.skyAccent },
       { label: "Seats", value: String(transport?.capacity ?? 40), icon: "airline-seat-recline-normal", color: STITCH_COLORS.gradientStart, tabular: true },
-      { label: "Registration No.", value: transport?.registrationNumber || "—", icon: "assignment", color: STITCH_COLORS.skyAccent, tabular: true },
+      { label: "Registration No.", value: transport?.registrationNumber || "â€”", icon: "assignment", color: STITCH_COLORS.skyAccent, tabular: true },
     ];
 
     const isAssigned = Boolean(transport?.assigned);
@@ -477,242 +500,35 @@ export function TransportWorkflowView({
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Live Tracking</Text>
         </View>
 
-        {/* Route Map Canvas */}
-        <View
-          style={{
-            height: 270,
-            borderRadius: 20,
-            overflow: "hidden",
-            backgroundColor: "#E2E8F0",
-            borderWidth: 1,
-            borderColor: "rgba(34, 211, 238, 0.4)",
-            position: "relative",
-          }}
-        >
-          {/* Stylized Map Grid & River/Route Accents */}
-          <View
-            style={{
-              position: "absolute",
-              top: 86,
-              left: -20,
-              right: -20,
-              height: 36,
-              backgroundColor: "#BAE6FD",
-              transform: [{ rotate: "6deg" }],
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 52,
-              left: 0,
-              right: 0,
-              height: 5,
-              backgroundColor: "#F8FAFC",
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 180,
-              left: 0,
-              right: 0,
-              height: 5,
-              backgroundColor: "#F8FAFC",
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              bottom: 0,
-              left: 84,
-              width: 5,
-              backgroundColor: "#F8FAFC",
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              bottom: 0,
-              right: 84,
-              width: 5,
-              backgroundColor: "#F8FAFC",
-            }}
-          />
-          {/* Route Path Line */}
-          <View
-            style={{
-              position: "absolute",
-              top: 52,
-              left: 84,
-              width: 5,
-              height: 185,
-              backgroundColor: STITCH_COLORS.gradientStart,
-              borderRadius: 3,
-            }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              top: 140,
-              left: 84,
-              width: 110,
-              height: 5,
-              backgroundColor: STITCH_COLORS.gradientStart,
-              borderRadius: 3,
-            }}
-          />
-
-          {/* Map Controls */}
-          <View style={{ position: "absolute", top: 12, right: 12, gap: 8 }}>
-            <Pressable
-              onPress={() => {
-                if (session.entitlements?.modules?.transportLiveGps !== false) {
-                  void loadTransport()
-                    .then((res) => {
-                      if (res?.transport) setTransport(res.transport);
-                    })
-                    .catch(() => {});
+        {/* Interactive MapLibre Vector Map */}
+        <MobileBaseMap
+          isDark={isDark}
+          bus={
+            hasCoords && transport?.activeTrip?.currentLat != null && transport?.activeTrip?.currentLng != null
+              ? {
+                  id: busNo || "bus",
+                  label: busNo,
+                  lat: transport.activeTrip.currentLat,
+                  lng: transport.activeTrip.currentLng,
+                  speedKmh: transport.activeTrip.speedKmh,
+                  recordedAt: transport.activeTrip.updatedAt,
+                  status:
+                    transport.activeTrip.updatedAt &&
+                    Date.now() - new Date(transport.activeTrip.updatedAt).getTime() >
+                      MOBILE_MAP_CONFIG.staleThresholdMs
+                      ? "STALE"
+                      : (transport.activeTrip.speedKmh ?? 0) > 2
+                        ? "MOVING"
+                        : "STOPPED",
                 }
-              }}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: "#FFFFFF",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.18)",
-              }}
-              accessibilityLabel="Refresh bus location"
-            >
-              <MaterialIcons name="my-location" size={18} color={STITCH_COLORS.gradientStart} />
-            </Pressable>
-            <Pressable
-              onPress={() => setSubScreen("stops")}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: "#FFFFFF",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.18)",
-              }}
-              accessibilityLabel="View stops"
-            >
-              <MaterialIcons name="layers" size={18} color="#0F172A" />
-            </Pressable>
-          </View>
-
-          {/* School Marker */}
-          <View
-            style={{
-              position: "absolute",
-              top: 24,
-              left: 24,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-              borderRadius: 999,
-              backgroundColor: STITCH_COLORS.gradientStart,
-              paddingHorizontal: 12,
-              paddingVertical: 5,
-              boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.2)",
-            }}
-          >
-            <MaterialIcons name="school" size={16} color="#FFFFFF" />
-            <Text style={{ fontSize: 11, fontWeight: "700", color: "#FFFFFF" }}>School</Text>
-          </View>
-
-          {/* Live Bus Marker */}
-          <View
-            style={{
-              position: "absolute",
-              top: 116,
-              left: 96,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: STITCH_COLORS.amberContainer,
-                borderWidth: 2,
-                borderColor: "#FFFFFF",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.2)",
-              }}
-            >
-              <MaterialIcons name="directions-bus" size={22} color={STITCH_COLORS.amberAccent} />
-            </View>
-            <View
-              style={{
-                borderRadius: 12,
-                backgroundColor: "#FFFFFF",
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.18)",
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "700",
-                  color: "#0F172A",
-                  fontVariant: ["tabular-nums"],
-                }}
-              >
-                {busNo}
-              </Text>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "700",
-                  color: isLive ? STITCH_COLORS.emeraldAccent : STITCH_COLORS.amberAccent,
-                }}
-              >
-                {isLive ? "Live" : "Standby"}
-              </Text>
-              {hasCoords ? (
-                <Text style={{ fontSize: 9, color: "#475569", fontVariant: ["tabular-nums"] }}>
-                  {transport?.activeTrip?.currentLat?.toFixed(4)}, {transport?.activeTrip?.currentLng?.toFixed(4)}
-                </Text>
-              ) : null}
-            </View>
-          </View>
-
-          {/* Your Stop Marker */}
-          <View
-            style={{
-              position: "absolute",
-              bottom: 18,
-              left: 56,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              borderRadius: 999,
-              backgroundColor: "#FFFFFF",
-              borderWidth: 1,
-              borderColor: "rgba(109, 40, 217, 0.4)",
-              paddingHorizontal: 12,
-              paddingVertical: 5,
-              boxShadow: "0px 2px 6px rgba(15, 23, 42, 0.18)",
-            }}
-          >
-            <MaterialIcons name="location-on" size={16} color={STITCH_COLORS.gradientStart} />
-            <Text style={{ fontSize: 11, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
-              {yourStop} ({pickupTime})
-            </Text>
-          </View>
-        </View>
+              : null
+          }
+          stops={(transport?.stops ?? []).map((s) => ({
+            name: s.stopName,
+            highlighted: s.stopName === yourStop,
+          }))}
+          height={270}
+        />
 
         {/* Live ETA & Route Progress Card */}
         <LinearGradient
@@ -838,8 +654,8 @@ export function TransportWorkflowView({
   // SCREEN 4: Route & Stops (Stitch Gradient Design)
   if (subScreen === "stops") {
     const stops = transport?.stops ?? [];
-    const estDistanceLabel = stops.length > 0 ? `${(stops.length * 2.1).toFixed(1)} km` : "—";
-    const estTimeLabel = stops.length > 0 ? `${stops.length * 10} min` : "—";
+    const estDistanceLabel = stops.length > 0 ? `${(stops.length * 2.1).toFixed(1)} km` : "â€”";
+    const estTimeLabel = stops.length > 0 ? `${stops.length * 10} min` : "â€”";
 
     return (
       <View style={{ gap: 12 }}>
@@ -882,7 +698,7 @@ export function TransportWorkflowView({
                 {routeName}
               </Text>
               <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.9)" }} numberOfLines={1}>
-                {transport?.routeCode || "R-01"} · {stops.length} stops
+                {transport?.routeCode || "R-01"} Â· {stops.length} stops
               </Text>
             </View>
           </View>
@@ -1266,7 +1082,7 @@ export function TransportWorkflowView({
                   <Text style={{ fontSize: 12, color: "#334155" }}>Registration No.</Text>
                 </View>
                 <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
-                  {transport?.registrationNumber || "—"}
+                  {transport?.registrationNumber || "â€”"}
                 </Text>
               </View>
 
@@ -1393,7 +1209,7 @@ export function TransportWorkflowView({
           <View style={styles.rowBetween}>
             <Text style={{ fontSize: 12, color: "#334155" }}>Registration</Text>
             <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A", fontVariant: ["tabular-nums"] }}>
-              {transport?.registrationNumber || "—"}
+              {transport?.registrationNumber || "â€”"}
             </Text>
           </View>
           <View style={styles.rowBetween}>

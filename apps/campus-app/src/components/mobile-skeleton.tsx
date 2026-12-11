@@ -14,19 +14,19 @@ export function MobileSkeletonBox({
   borderRadius?: number;
   style?: ViewStyle;
 }) {
-  const opacity = useRef(new Animated.Value(0.45)).current;
+  const opacity = useRef(new Animated.Value(0.65)).current;
 
   useEffect(() => {
     const anim = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
-          toValue: 0.95,
-          duration: 750,
+          toValue: 1,
+          duration: 700,
           useNativeDriver: true,
         }),
         Animated.timing(opacity, {
-          toValue: 0.45,
-          duration: 750,
+          toValue: 0.65,
+          duration: 700,
           useNativeDriver: true,
         }),
       ]),
@@ -42,7 +42,7 @@ export function MobileSkeletonBox({
           width,
           height,
           borderRadius,
-          backgroundColor: isDark ? "#2C2833" : "#C7D2FE",
+          backgroundColor: isDark ? "rgba(255, 255, 255, 0.28)" : "#EEF2FF",
           opacity,
         },
         style,
@@ -52,8 +52,8 @@ export function MobileSkeletonBox({
 }
 
 export function MobileDashboardSkeleton({ isDark = false }: { isDark?: boolean }) {
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
+  const card = isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0.9)";
+  const border = isDark ? "rgba(255, 255, 255, 0.24)" : "rgba(255, 255, 255, 0.98)";
 
   return (
     <View style={styles.wrap}>
@@ -95,8 +95,8 @@ export function MobileListSkeleton({
   isDark?: boolean;
   rows?: number;
 }) {
-  const card = isDark ? "#0F172A" : "#FFFFFF";
-  const border = isDark ? "#1E293B" : "#E2E8F0";
+  const card = isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0.9)";
+  const border = isDark ? "rgba(255, 255, 255, 0.24)" : "rgba(255, 255, 255, 0.98)";
 
   return (
     <View style={styles.wrap}>

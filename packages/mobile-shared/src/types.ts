@@ -94,6 +94,7 @@ export interface MobileParentDashboardData {
     section: string;
     rollNumber?: string | null;
     status: string;
+    photoUrl?: string | null;
   } | null;
   attendanceSummary?: {
     totalDays: number;
@@ -250,6 +251,7 @@ export interface MobileStudentDashboardData {
     section: string;
     rollNumber?: string | null;
     status: string;
+    photoUrl?: string | null;
   } | null;
   attendanceSummary?: MobileParentDashboardData["attendanceSummary"];
   examResults?: MobileParentDashboardData["examResults"];

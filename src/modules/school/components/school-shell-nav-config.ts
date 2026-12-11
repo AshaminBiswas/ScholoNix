@@ -188,13 +188,15 @@ export const LIBRARY_SUB_ITEMS = [
 ] as const;
 
 export const TRANSPORT_SUB_ITEMS = [
-  { label: "Dashboard", subPath: "transport" },
+  { label: "Transport Dashboard", subPath: "transport" },
   { label: "Vehicles", subPath: "transport?tab=vehicles" },
+  { label: "Drivers", subPath: "transport?tab=drivers" },
   { label: "Routes & Stops", subPath: "transport?tab=routes" },
-  { label: "Student Allocation", subPath: "transport?tab=allocations" },
-  { label: "Live Tracking", subPath: "transport?tab=live-tracking" },
-  { label: "Transport Records", subPath: "transport?tab=records" },
-  { label: "Reports", subPath: "transport?tab=reports" },
+  { label: "Student Transport Allocation", subPath: "transport?tab=allocations" },
+  { label: "Trip Management", subPath: "transport?tab=trips" },
+  { label: "Live Bus Tracking", subPath: "transport?tab=live-tracking" },
+  { label: "Trip History", subPath: "transport?tab=records" },
+  { label: "Transport Reports", subPath: "transport?tab=reports" },
 ] as const;
 
 export const COMMUNICATIONS_SUB_ITEMS = [
