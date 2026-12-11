@@ -4,6 +4,7 @@ import type { MobileParentDashboardData, MobileSessionPayload } from "@scholonix
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type ExamsSubScreen = "hub" | "schedule" | "results" | "performance" | "report_card" | "admit_card";
 type ScheduleFilter = "UPCOMING" | "ONGOING" | "COMPLETED";
@@ -31,6 +32,13 @@ export function ExamsWorkflowView({
   data,
 }: ExamsWorkflowProps) {
   const [subScreen, setSubScreen] = useState<ExamsSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [scheduleFilter, setScheduleFilter] = useState<ScheduleFilter>("UPCOMING");
   const [perfTab, setPerfTab] = useState<"overview" | "trend" | "comparison">("overview");
   const [selectedExamTitle, setSelectedExamTitle] = useState<string>("");
@@ -280,21 +288,7 @@ export function ExamsWorkflowView({
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ width: 38 }} />
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Exam Schedule</Text>
           {schedules[0] ? (
             <Pressable
@@ -471,9 +465,7 @@ export function ExamsWorkflowView({
     const firstExam = schedules[0];
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Admit Card (Hall Ticket)</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>Admit Card (Hall Ticket)</Text>
         <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
           <Text style={[styles.sectionTitle, { color: textPrimary }]}>
             {firstExam?.title || "School Examination Hall Ticket"}
@@ -542,24 +534,8 @@ export function ExamsWorkflowView({
     return (
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Results</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Exam Selector Pill */}
@@ -789,24 +765,8 @@ export function ExamsWorkflowView({
     return (
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Performance</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* 3-Tab Segmented Control */}
@@ -1051,21 +1011,7 @@ export function ExamsWorkflowView({
     <View style={{ gap: 14 }}>
       {/* Contextual Header */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+        <View style={{ width: 38 }} />
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Report Card</Text>
         <Pressable
           onPress={() => {

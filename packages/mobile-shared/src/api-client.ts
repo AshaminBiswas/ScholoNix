@@ -92,7 +92,11 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       currentPassword?: string;
       activateToken?: string;
       newPassword: string;
-    }): Promise<{ success: boolean; mustChangePassword: boolean; passwordStatus: string }> {
+    }): Promise<{
+      success: boolean;
+      mustChangePassword: boolean;
+      passwordStatus: string;
+    }> {
       return request("/api/mobile/auth/change-password", {
         method: "POST",
         body: JSON.stringify(payload),
@@ -155,28 +159,37 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       return request("/api/school/entitlements");
     },
 
-    getParentDashboard(studentId?: string): Promise<{
+    getParentDashboard(
+      studentId?: string,
+      signal?: AbortSignal,
+    ): Promise<{
       success: boolean;
       data: MobileParentDashboardData;
     }> {
       const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
-      return request(`/api/mobile/parent${qs}`);
+      return request(`/api/mobile/parent${qs}`, { signal });
     },
 
-    getTeacherDashboard(teacherId?: string): Promise<{
+    getTeacherDashboard(
+      teacherId?: string,
+      signal?: AbortSignal,
+    ): Promise<{
       success: boolean;
       data: MobileTeacherDashboardData;
     }> {
       const qs = teacherId ? `?teacherId=${encodeURIComponent(teacherId)}` : "";
-      return request(`/api/mobile/teacher${qs}`);
+      return request(`/api/mobile/teacher${qs}`, { signal });
     },
 
-    getStudentDashboard(studentId?: string): Promise<{
+    getStudentDashboard(
+      studentId?: string,
+      signal?: AbortSignal,
+    ): Promise<{
       success: boolean;
       data: MobileStudentDashboardData;
     }> {
       const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
-      return request(`/api/mobile/student${qs}`);
+      return request(`/api/mobile/student${qs}`, { signal });
     },
 
     submitHomework(payload: {
@@ -336,10 +349,7 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       });
     },
 
-    replySupportTicket(payload: {
-      ticketCode: string;
-      message: string;
-    }): Promise<{
+    replySupportTicket(payload: { ticketCode: string; message: string }): Promise<{
       success: boolean;
       reply: {
         id: string;
@@ -450,6 +460,23 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
       return request("/api/mobile/preferences", {
         method: "POST",
         body: JSON.stringify(payload),
+      });
+    },
+
+    getMe(): Promise<
+      Omit<MobileSessionPayload, "token" | "expiresAt"> & { success: boolean }
+    > {
+      return request("/api/mobile/auth/me");
+    },
+
+    switchRole(role: "STUDENT" | "PARENT" | "TEACHER"): Promise<{
+      success: boolean;
+      activeRole: "STUDENT" | "PARENT" | "TEACHER";
+      authorizedRoles: string[];
+    }> {
+      return request("/api/mobile/auth/switch-role", {
+        method: "POST",
+        body: JSON.stringify({ role }),
       });
     },
 

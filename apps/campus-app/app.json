@@ -5,12 +5,12 @@
     "version": "1.0.0",
     "scheme": "scholonix-campus",
     "orientation": "portrait",
-    "icon": "./assets/images/scholonix-logo.png",
+    "icon": "./assets/images/scholonix-adaptive-icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/images/scholonix-logo.png",
+      "image": "./assets/images/scholonix-adaptive-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#7A38E5"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "bundleIdentifier": "com.scholonix.campus",
@@ -18,14 +18,12 @@
     },
     "android": {
       "package": "com.scholonix.campus",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/scholonix-logo.png",
-        "backgroundColor": "#7A38E5"
+        "foregroundImage": "./assets/images/scholonix-adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
       },
-      "permissions": [
-        "INTERNET",
-        "POST_NOTIFICATIONS"
-      ],
+      "permissions": ["INTERNET", "POST_NOTIFICATIONS"],
       "blockedPermissions": [
         "ACCESS_BACKGROUND_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -35,7 +33,9 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      "expo-sqlite",
+      "@sentry/react-native"
     ],
     "extra": {
       "router": {

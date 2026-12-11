@@ -12,6 +12,7 @@ import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobil
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type HomeworkItem = NonNullable<MobileParentDashboardData["homework"]>[number];
 type HomeworkSubScreen = "overview" | "list" | "details" | "submit" | "success" | "history";
@@ -75,6 +76,21 @@ export function HomeworkWorkflowView({
   onSubmittedRefresh,
 }: HomeworkWorkflowProps) {
   const [subScreen, setSubScreen] = useState<HomeworkSubScreen>("overview");
+  useHardwareBack(() => {
+    if (subScreen === "submit") {
+      setSubScreen("details");
+      return true;
+    }
+    if (subScreen === "details") {
+      setSubScreen("list");
+      return true;
+    }
+    if (subScreen !== "overview") {
+      setSubScreen("overview");
+      return true;
+    }
+    return false;
+  });
   const [filter, setFilter] = useState<HomeworkFilter>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<HomeworkItem | null>(null);
@@ -421,25 +437,7 @@ export function HomeworkWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable
-          onPress={() => setSubScreen("overview")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>Assignments</Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }}>Assignments</Text>
 
         {/* 4-Tab Filter Pill Bar */}
         <LinearGradient
@@ -665,27 +663,9 @@ export function HomeworkWorkflowView({
 
     return (
       <View style={{ gap: 16 }}>
-        <Pressable
-          onPress={() => setSubScreen("list")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
-            Assignment Details
-          </Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }}>
+          Assignment Details
+        </Text>
 
         {/* Subject & Title Header Card */}
         <LinearGradient
@@ -885,27 +865,9 @@ export function HomeworkWorkflowView({
   if (subScreen === "submit" && selectedItem) {
     return (
       <View style={{ gap: 16 }}>
-        <Pressable
-          onPress={() => setSubScreen("details")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
-            Submit Assignment
-          </Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }}>
+          Submit Assignment
+        </Text>
 
         {/* Upload Dropzone Card */}
         <LinearGradient
@@ -1106,9 +1068,7 @@ export function HomeworkWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("overview")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Assignment History</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>Assignment History</Text>
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {["ALL", ...subjects].map((subj) => {

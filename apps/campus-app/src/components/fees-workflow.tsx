@@ -16,6 +16,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type FeesSubScreen = "hub" | "details" | "pay" | "history" | "receipt";
 
@@ -61,6 +62,17 @@ export function FeesWorkflowView({
   onPayFees,
 }: FeesWorkflowProps) {
   const [subScreen, setSubScreen] = useState<FeesSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen === "receipt") {
+      setSubScreen("history");
+      return true;
+    }
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [hubTab, setHubTab] = useState<"overview" | "history">("overview");
   const [detailsTab, setDetailsTab] = useState<"ALL" | "PAID" | "PENDING">("ALL");
   const [historyTab, setHistoryTab] = useState<"ALL" | "SUCCESS" | "PENDING" | "FAILED">("ALL");
@@ -448,24 +460,8 @@ export function FeesWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Fee Details</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Academic Year Selector */}
@@ -680,24 +676,8 @@ export function FeesWorkflowView({
     return (
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Pay Fees</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Outstanding Amount Hero */}
@@ -963,24 +943,8 @@ export function FeesWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Payment History</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Academic Year Selector */}
@@ -1211,24 +1175,8 @@ export function FeesWorkflowView({
   return (
     <View style={{ gap: 12 }}>
       {/* Contextual Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("history")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+      <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Payment Receipt</Text>
-        <View style={{ width: 38 }} />
       </View>
 
       {/* White Payment Receipt Card */}

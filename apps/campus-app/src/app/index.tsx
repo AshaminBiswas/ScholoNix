@@ -1,23 +1,28 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
+  Animated,
+  BackHandler,
   Pressable,
+  Platform,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
+  ToastAndroid,
   View,
   useColorScheme,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
+import { useRouter } from "expo-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
+import { useCampusAuthStore } from "../store/auth-store";
+import { useHardwareBack } from "../services/back-navigation";
 import { MobileDashboardSkeleton } from "../components/mobile-skeleton";
-import {
-  getStitchPalette,
-  STITCH_COLORS,
-  STITCH_GRADIENTS,
-} from "../theme/stitch-theme";
+import { getStitchPalette, STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import {
   createMobileApiClient,
   isMobileRtl,
@@ -60,8 +65,17 @@ import {
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://www.scholonix.com";
 const SESSION_STORAGE_KEY = "scholonix_campus_session_v1";
+const DASHBOARD_QUERY_KEY = "campus-dashboard";
+
+type CampusDashboardResult =
+  | { surface: "teacher"; data: MobileTeacherDashboardData }
+  | { surface: "campus"; data: MobileParentDashboardData };
 
 export default function CampusAppEntry() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const storeActiveRole = useCampusAuthStore((s) => s.activeRole);
+  const storeSession = useCampusAuthStore((s) => s.session);
   const colorScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<AppThemeMode>("system");
   const [fontSize, setFontSize] = useState<AppFontSize>("medium");
@@ -74,12 +88,21 @@ export default function CampusAppEntry() {
   const [activeScreen, setActiveScreen] = useState<ParentMobileScreen>("home");
   const [teacherScreen, setTeacherScreen] = useState<TeacherMobileScreen>("home");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const [parentData, setParentData] = useState<MobileParentDashboardData | null>(null);
-  const [teacherData, setTeacherData] = useState<MobileTeacherDashboardData | null>(null);
-  const [selectedStudentId, setSelectedStudentId] = useState<string | undefined>(undefined);
-  const [dashboardLoading, setDashboardLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const [requestedStudentId, setRequestedStudentId] = useState<string | undefined>(
+    undefined,
+  );
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const contentOpacity = useRef(new Animated.Value(1)).current;
+  const screenHistory = useRef<Array<{ surface: "teacher" | "campus"; screen: string }>>(
+    [],
+  );
+  const latestNavigation = useRef({
+    hasSession: false,
+    isStaffOrTeacherRole: false,
+    activeScreen,
+    teacherScreen,
+  });
+  const lastBackPressAt = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -89,6 +112,7 @@ export default function CampusAppEntry() {
         const parsed = JSON.parse(raw) as MobileSessionPayload;
         if (parsed?.token && parsed?.user?.id) {
           setSession(parsed);
+          void useCampusAuthStore.getState().setSession(parsed);
         }
       })
       .catch(() => {})
@@ -100,15 +124,53 @@ export default function CampusAppEntry() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduceMotion,
+    );
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (active) setReduceMotion(enabled);
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    contentOpacity.stopAnimation();
+    if (reduceMotion) {
+      contentOpacity.setValue(1);
+      return;
+    }
+    contentOpacity.setValue(0.82);
+    const animation = Animated.timing(contentOpacity, {
+      toValue: 1,
+      duration: 140,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [activeScreen, contentOpacity, reduceMotion, teacherScreen]);
+
   const clearStoredSession = useCallback(async () => {
+    const token = session?.token;
+    if (token) {
+      await fetch(`${API_BASE_URL.replace(/\/+$/, "")}/api/mobile/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
     setSession(null);
-    setParentData(null);
-    setTeacherData(null);
-    setSelectedStudentId(undefined);
+    setRequestedStudentId(undefined);
     setActiveScreen("home");
     setTeacherScreen("home");
+    screenHistory.current = [];
+    await useCampusAuthStore.getState().clearSession();
     await SecureStore.deleteItemAsync(SESSION_STORAGE_KEY).catch(() => {});
-  }, []);
+  }, [session?.token]);
 
   const api = useMemo(
     () =>
@@ -122,84 +184,197 @@ export default function CampusAppEntry() {
     [clearStoredSession, session?.token],
   );
 
+  const effectiveRole = useMemo(() => {
+    return (
+      storeSession?.user.activeRole ||
+      (storeSession ? storeActiveRole : undefined) ||
+      session?.user.activeRole ||
+      session?.user.role ||
+      ""
+    ).toUpperCase();
+  }, [session?.user.activeRole, session?.user.role, storeActiveRole, storeSession]);
+
   const isStaffOrTeacherRole = useMemo(() => {
-    const r = session?.user.role.toUpperCase() || "";
-    return ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(r);
-  }, [session?.user.role]);
+    return ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(
+      effectiveRole,
+    );
+  }, [effectiveRole]);
 
   const isParentRole = useMemo(() => {
-    const r = session?.user.role.toUpperCase() || "";
-    return r === "PARENT" || r === "GUARDIAN";
-  }, [session?.user.role]);
+    return effectiveRole === "PARENT" || effectiveRole === "GUARDIAN";
+  }, [effectiveRole]);
+
+  const dashboardQuery = useQuery<CampusDashboardResult>({
+    queryKey: [
+      DASHBOARD_QUERY_KEY,
+      session?.school.id,
+      session?.user.id,
+      effectiveRole,
+      requestedStudentId ?? null,
+    ],
+    enabled: Boolean(session && !session.user.mustChangePassword),
+    queryFn: async ({ signal }) => {
+      if (!session) throw new Error("Sign in to load the school workspace.");
+      const role = effectiveRole || session.user.role.toUpperCase();
+      if (
+        ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(role)
+      ) {
+        const res = await api.getTeacherDashboard(undefined, signal);
+        return { surface: "teacher", data: res.data };
+      }
+      if (role === "STUDENT") {
+        const res = await api.getStudentDashboard(requestedStudentId, signal);
+        const studentData = res.data;
+        return {
+          surface: "campus",
+          data: {
+            linked: studentData.linked,
+            guardian: null,
+            children: studentData.student
+              ? [
+                  {
+                    studentId: studentData.student.id,
+                    studentName: studentData.student.studentName,
+                    admissionNumber: studentData.student.admissionNumber,
+                    grade: studentData.student.grade,
+                    section: studentData.student.section,
+                    relation: "Self",
+                  },
+                ]
+              : [],
+            selectedChild: studentData.student,
+            attendanceSummary: studentData.attendanceSummary,
+            examResults: studentData.examResults,
+            feeSummary: studentData.feeSummary,
+            communications: studentData.communications,
+            homework: studentData.homework,
+            timetableSlots: studentData.timetableSlots,
+            publishedExamSchedules: studentData.publishedExamSchedules,
+          },
+        };
+      }
+      const res = await api.getParentDashboard(requestedStudentId, signal);
+      return { surface: "campus", data: res.data };
+    },
+  });
+
+  const parentData =
+    dashboardQuery.data?.surface === "campus" ? dashboardQuery.data.data : null;
+  const teacherData =
+    dashboardQuery.data?.surface === "teacher" ? dashboardQuery.data.data : null;
+  const selectedStudentId = requestedStudentId ?? parentData?.selectedChild?.id;
+  const dashboardLoading = Boolean(session) && dashboardQuery.isPending;
+  const refreshing = dashboardQuery.isFetching && !dashboardQuery.isPending;
+
+  useEffect(() => {
+    if (dashboardQuery.error) {
+      setErrorMsg(
+        dashboardQuery.error instanceof MobileApiError
+          ? dashboardQuery.error.message
+          : "Unable to load workspace.",
+      );
+    } else if (dashboardQuery.data) {
+      setErrorMsg(null);
+    }
+  }, [dashboardQuery.data, dashboardQuery.error]);
 
   const loadRoleDashboard = useCallback(
     async (studentIdOverride?: string, isPullRefresh = false) => {
       if (!session) return;
-      const role = session.user.role.toUpperCase();
-      if (isPullRefresh) setRefreshing(true);
-      else setDashboardLoading(true);
-      try {
-        if (["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(role)) {
-          const res = await api.getTeacherDashboard();
-          if (res?.data) {
-            setTeacherData(res.data);
-          }
-        } else if (role === "STUDENT") {
-          const res = await api.getStudentDashboard(studentIdOverride);
-          if (res?.data) {
-            setParentData({
-              linked: res.data.linked,
-              guardian: null,
-              children: res.data.student
-                ? [
-                    {
-                      studentId: res.data.student.id,
-                      studentName: res.data.student.studentName,
-                      admissionNumber: res.data.student.admissionNumber,
-                      grade: res.data.student.grade,
-                      section: res.data.student.section,
-                      relation: "Self",
-                    },
-                  ]
-                : [],
-              selectedChild: res.data.student,
-              attendanceSummary: res.data.attendanceSummary,
-              examResults: res.data.examResults,
-              feeSummary: res.data.feeSummary,
-              communications: res.data.communications,
-              homework: res.data.homework,
-              timetableSlots: res.data.timetableSlots,
-              publishedExamSchedules: res.data.publishedExamSchedules,
-            });
-          }
-        } else {
-          const res = await api.getParentDashboard(studentIdOverride);
-          if (res?.data) {
-            setParentData(res.data);
-            if (res.data.selectedChild?.id) {
-              setSelectedStudentId(res.data.selectedChild.id);
-            }
-          }
-        }
-      } catch (err) {
-        setErrorMsg(
-          err instanceof MobileApiError ? err.message : "Unable to load workspace.",
-        );
-      } finally {
-        setDashboardLoading(false);
-        setRefreshing(false);
+      if (studentIdOverride !== undefined && studentIdOverride !== selectedStudentId) {
+        setRequestedStudentId(studentIdOverride);
+        return;
       }
+      if (isPullRefresh) {
+        await dashboardQuery.refetch();
+        return;
+      }
+      await queryClient.invalidateQueries({
+        queryKey: [
+          DASHBOARD_QUERY_KEY,
+          session.school.id,
+          session.user.id,
+          effectiveRole,
+        ],
+      });
     },
-    [api, session],
+    [dashboardQuery, effectiveRole, queryClient, selectedStudentId, session],
   );
 
+  const navigateCampusScreen = useCallback(
+    (screen: ParentMobileScreen) => {
+      if (activeScreen !== screen) {
+        screenHistory.current.push({ surface: "campus", screen: activeScreen });
+        setActiveScreen(screen);
+      }
+    },
+    [activeScreen],
+  );
+
+  const navigateTeacherScreen = useCallback(
+    (screen: TeacherMobileScreen) => {
+      if (teacherScreen !== screen) {
+        screenHistory.current.push({ surface: "teacher", screen: teacherScreen });
+        setTeacherScreen(screen);
+      }
+    },
+    [teacherScreen],
+  );
+
+  const selectCampusTab = useCallback((screen: ParentMobileScreen) => {
+    screenHistory.current = [];
+    setActiveScreen(screen);
+  }, []);
+
+  const selectTeacherTab = useCallback((screen: TeacherMobileScreen) => {
+    screenHistory.current = [];
+    setTeacherScreen(screen);
+  }, []);
+
+  latestNavigation.current = {
+    hasSession: Boolean(session),
+    isStaffOrTeacherRole,
+    activeScreen,
+    teacherScreen,
+  };
+
   useEffect(() => {
-    if (session) {
-      void loadRoleDashboard(selectedStudentId);
+    screenHistory.current = [];
+    setActiveScreen("home");
+    setTeacherScreen("home");
+    setRequestedStudentId(undefined);
+  }, [effectiveRole, session?.user.id]);
+
+  useHardwareBack(() => {
+    const current = latestNavigation.current;
+    if (!current.hasSession) return false;
+    const previous = screenHistory.current.pop();
+    if (previous) {
+      if (previous.surface === "teacher")
+        setTeacherScreen(previous.screen as TeacherMobileScreen);
+      else setActiveScreen(previous.screen as ParentMobileScreen);
+      return true;
     }
-    // Load when session becomes active
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.token]);
+    if (current.isStaffOrTeacherRole && current.teacherScreen !== "home") {
+      setTeacherScreen("home");
+      return true;
+    }
+    if (!current.isStaffOrTeacherRole && current.activeScreen !== "home") {
+      setActiveScreen("home");
+      return true;
+    }
+    if (Platform.OS === "android") {
+      const now = Date.now();
+      if (now - lastBackPressAt.current < 2000) {
+        BackHandler.exitApp();
+      } else {
+        lastBackPressAt.current = now;
+        ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+      }
+      return true;
+    }
+    return false;
+  });
 
   const handleAuthenticated = useCallback(
     async (nextSession: MobileSessionPayload, rememberMe: boolean) => {
@@ -207,67 +382,95 @@ export default function CampusAppEntry() {
       setSession(nextSession);
       setActiveScreen("home");
       setTeacherScreen("home");
+      await useCampusAuthStore.getState().setSession(nextSession);
       if (rememberMe) {
         await SecureStore.setItemAsync(
           SESSION_STORAGE_KEY,
           JSON.stringify(nextSession),
         ).catch(() => {});
       }
+      if (
+        !nextSession.user.mustChangePassword &&
+        (nextSession.user.authorizedRoles?.length ?? 0) > 1
+      ) {
+        router.push("/(auth)/select-role");
+      }
     },
-    [],
+    [router],
   );
 
   const rtl = isMobileRtl(locale);
   const stitch = getStitchPalette(isDark);
-  const bg = stitch.background;
   const card = stitch.surfaceContainerLowest;
-  const subCard = isDark ? stitch.surfaceContainerLow : "#F8FAFC";
   const border = isDark ? stitch.border : "rgba(109, 40, 217, 0.14)";
   const textPrimary = stitch.textPrimary;
   const textMuted = stitch.textMuted;
 
   if (hydratingSession) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: bg, padding: 16 }]}>
-        <MobileDashboardSkeleton isDark={isDark} />
-      </SafeAreaView>
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.container}
+      >
+        <SafeAreaView
+          edges={["top", "bottom", "left", "right"]}
+          style={[styles.container, { padding: 16 }]}
+        >
+          <MobileDashboardSkeleton isDark={isDark} />
+        </SafeAreaView>
+      </LinearGradient>
     );
   }
 
   if (!session) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: bg }]}>
-        <AuthWorkflow
-          locale={locale}
-          onChangeLocale={setLocale}
-          isDark={isDark}
-          api={api}
-          onAuthenticated={(nextSession, rememberMe) => {
-            void handleAuthenticated(nextSession, rememberMe);
-          }}
-        />
-      </SafeAreaView>
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.container}
+      >
+        <SafeAreaView edges={["top", "bottom", "left", "right"]} style={styles.container}>
+          <AuthWorkflow
+            locale={locale}
+            onChangeLocale={setLocale}
+            isDark={isDark}
+            api={api}
+            onAuthenticated={(nextSession, rememberMe) => {
+              void handleAuthenticated(nextSession, rememberMe);
+            }}
+          />
+        </SafeAreaView>
+      </LinearGradient>
     );
   }
 
   if (session.user.mustChangePassword) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: bg }]}>
-        <MandatoryPasswordChangeView
-          session={session}
-          api={api}
-          onPasswordUpdated={(updatedSession) => {
-            void handleAuthenticated(updatedSession, true);
-          }}
-          onSignOut={() => void api.logout().finally(() => void clearStoredSession())}
-        />
-      </SafeAreaView>
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.container}
+      >
+        <SafeAreaView edges={["top", "bottom", "left", "right"]} style={styles.container}>
+          <MandatoryPasswordChangeView
+            session={session}
+            api={api}
+            onPasswordUpdated={(updatedSession) => {
+              void handleAuthenticated(updatedSession, true);
+            }}
+            onSignOut={() => void api.logout().finally(() => void clearStoredSession())}
+          />
+        </SafeAreaView>
+      </LinearGradient>
     );
   }
 
   const selectedChild = parentData?.selectedChild ?? null;
   const att = parentData?.attendanceSummary;
-  const fee = parentData?.feeSummary;
 
   const isScreenHeaderSubPage = isStaffOrTeacherRole
     ? teacherScreen !== "home"
@@ -282,22 +485,9 @@ export default function CampusAppEntry() {
     <>
       {/* Top Header */}
       {isScreenHeaderSubPage ? (
-        <View
-          style={[
-            styles.header,
-            { backgroundColor: card, borderBottomColor: border, borderBottomWidth: 1 },
-          ]}
-        >
+        <View style={styles.stitchHeader}>
           <View style={styles.subHeaderRow}>
-            <Pressable
-              onPress={() =>
-                isStaffOrTeacherRole ? setTeacherScreen("home") : setActiveScreen("home")
-              }
-              style={[styles.backBtn, { backgroundColor: subCard, borderColor: border }]}
-            >
-              <MaterialIcons name="arrow-back" size={20} color={textPrimary} />
-            </Pressable>
-            <Text style={[styles.subHeaderTitle, { color: textPrimary }]}>
+            <Text style={[styles.subHeaderTitle, { color: "#FFFFFF" }]}>
               {isStaffOrTeacherRole
                 ? teacherScreen === "classes"
                   ? "My Classes & Subjects"
@@ -319,22 +509,22 @@ export default function CampusAppEntry() {
                         : activeScreen === "exams"
                           ? "Examinations & Results"
                           : activeScreen === "timetable"
-                      ? "Timetable"
-                      : activeScreen === "transport"
-                      ? "Transport"
-                      : activeScreen === "fees"
-                        ? tMobile(locale, "tabs.fees")
-                        : activeScreen === "attendance"
-                          ? tMobile(locale, "tabs.attendance")
-                          : activeScreen === "notices"
-                            ? tMobile(locale, "tabs.notices")
-                            : activeScreen === "support"
-                              ? "Helpdesk & Support"
-                              : activeScreen === "child360"
-                                ? "Child 360° Profile"
-                                : activeScreen === "subjects"
-                                  ? "Subjects & Progress"
-                                  : "My Profile"}
+                            ? "Timetable"
+                            : activeScreen === "transport"
+                              ? "Transport"
+                              : activeScreen === "fees"
+                                ? tMobile(locale, "tabs.fees")
+                                : activeScreen === "attendance"
+                                  ? tMobile(locale, "tabs.attendance")
+                                  : activeScreen === "notices"
+                                    ? tMobile(locale, "tabs.notices")
+                                    : activeScreen === "support"
+                                      ? "Helpdesk & Support"
+                                      : activeScreen === "child360"
+                                        ? "Child 360° Profile"
+                                        : activeScreen === "subjects"
+                                          ? "Subjects & Progress"
+                                          : "My Profile"}
             </Text>
           </View>
         </View>
@@ -367,7 +557,11 @@ export default function CampusAppEntry() {
                         : selectedChild?.studentName || session.user.name
                       ).split(" ")[0]}
                 </Text>
-                <MaterialIcons name="waving-hand" size={20} color={STITCH_COLORS.neonCyan} />
+                <MaterialIcons
+                  name="waving-hand"
+                  size={20}
+                  color={STITCH_COLORS.neonCyan}
+                />
               </View>
               <Text style={styles.headerMetaWhite} numberOfLines={1}>
                 {isStaffOrTeacherRole
@@ -387,7 +581,7 @@ export default function CampusAppEntry() {
             </View>
             {!isParentRole && attBadgeText ? (
               <Pressable
-                onPress={() => setActiveScreen("attendance")}
+                onPress={() => navigateCampusScreen("attendance")}
                 style={styles.stitchAttPill}
               >
                 <View style={styles.stitchAttDot} />
@@ -396,7 +590,9 @@ export default function CampusAppEntry() {
             ) : null}
             <Pressable
               onPress={() =>
-                isStaffOrTeacherRole ? setTeacherScreen("tasks") : setActiveScreen("notices")
+                isStaffOrTeacherRole
+                  ? navigateTeacherScreen("tasks")
+                  : navigateCampusScreen("notices")
               }
               style={styles.bellBtnGlass}
             >
@@ -414,7 +610,8 @@ export default function CampusAppEntry() {
       )}
 
       {/* Main Content */}
-      <ScrollView
+      <Animated.ScrollView
+        style={{ opacity: contentOpacity }}
         contentContainerStyle={styles.body}
         refreshControl={
           <RefreshControl
@@ -423,10 +620,26 @@ export default function CampusAppEntry() {
           />
         }
       >
+        {errorMsg ? (
+          <View
+            accessibilityLiveRegion="polite"
+            style={[styles.card, { backgroundColor: card, borderColor: border }]}
+          >
+            <Text style={[styles.errorText, { color: textPrimary }]}>{errorMsg}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void dashboardQuery.refetch()}
+              style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.retryButtonText}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : null}
         {session.lifecycle.state === "SUSPENDED" ? (
           <View style={[styles.card, { backgroundColor: card, borderColor: "#E11D48" }]}>
             <Text style={styles.errorText}>
-              School workspace subscription is currently suspended. Please contact your school administration.
+              School workspace subscription is currently suspended. Please contact your
+              school administration.
             </Text>
           </View>
         ) : dashboardLoading && !parentData && !teacherData ? (
@@ -441,7 +654,7 @@ export default function CampusAppEntry() {
               session={session}
               parentData={null}
               teacherData={teacherData}
-              onNavigateTeacher={setTeacherScreen}
+              onNavigateTeacher={navigateTeacherScreen}
               onChangeLocale={setLocale}
               onChangeThemeMode={setThemeMode}
               onChangeFontSize={setFontSize}
@@ -455,7 +668,7 @@ export default function CampusAppEntry() {
               session={session}
               teacherData={teacherData}
               activeScreen={teacherScreen}
-              onNavigate={setTeacherScreen}
+              onNavigate={navigateTeacherScreen}
             />
           )
         ) : (
@@ -472,12 +685,15 @@ export default function CampusAppEntry() {
                   return (
                     <Pressable
                       key={child.studentId}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
                       onPress={() => {
-                        setSelectedStudentId(child.studentId);
+                        setRequestedStudentId(child.studentId);
                         void loadRoleDashboard(child.studentId);
                       }}
-                      style={[
+                      style={({ pressed }) => [
                         styles.childChip,
+                        pressed && styles.pressed,
                         {
                           backgroundColor: isSelected ? "#6D28D9" : card,
                           borderColor: isSelected ? "#6D28D9" : border,
@@ -508,8 +724,8 @@ export default function CampusAppEntry() {
               </ScrollView>
             ) : null}
 
-            {activeScreen === "home" && (
-              isParentRole ? (
+            {activeScreen === "home" &&
+              (isParentRole ? (
                 <ParentHomeView
                   isDark={isDark}
                   locale={locale}
@@ -517,20 +733,19 @@ export default function CampusAppEntry() {
                   parentData={parentData}
                   selectedStudentId={selectedStudentId}
                   onSelectChild={(id) => {
-                    setSelectedStudentId(id);
+                    setRequestedStudentId(id);
                     void loadRoleDashboard(id);
                   }}
-                  onNavigate={setActiveScreen}
+                  onNavigate={navigateCampusScreen}
                 />
               ) : (
                 <StudentHomeDashboardView
                   isDark={isDark}
                   session={session}
                   data={parentData}
-                  onNavigate={setActiveScreen}
+                  onNavigate={navigateCampusScreen}
                 />
-              )
-            )}
+              ))}
 
             {activeScreen === "children" && (
               <MyChildrenView
@@ -540,10 +755,10 @@ export default function CampusAppEntry() {
                 parentData={parentData}
                 selectedStudentId={selectedStudentId}
                 onSelectChild={(id) => {
-                  setSelectedStudentId(id);
+                  setRequestedStudentId(id);
                   void loadRoleDashboard(id);
                 }}
-                onNavigate={setActiveScreen}
+                onNavigate={navigateCampusScreen}
                 onRequestLinkChild={async ({ admissionNumber, studentName, notes }) => {
                   await api.createSupportTicket({
                     category: "General",
@@ -561,7 +776,7 @@ export default function CampusAppEntry() {
               <StudentAcademicsScreen
                 isDark={isDark}
                 data={parentData}
-                onNavigate={setActiveScreen}
+                onNavigate={navigateCampusScreen}
               />
             )}
 
@@ -570,7 +785,7 @@ export default function CampusAppEntry() {
                 isDark={isDark}
                 session={session}
                 data={parentData}
-                onNavigate={setActiveScreen}
+                onNavigate={navigateCampusScreen}
               />
             )}
 
@@ -656,8 +871,12 @@ export default function CampusAppEntry() {
                 isDark={isDark}
                 session={session}
                 data={parentData}
-                onNavigate={setActiveScreen}
-                onRequestEditChild={async ({ studentName, admissionNumber, fieldUpdates }) => {
+                onNavigate={navigateCampusScreen}
+                onRequestEditChild={async ({
+                  studentName,
+                  admissionNumber,
+                  fieldUpdates,
+                }) => {
                   await api.createSupportTicket({
                     category: "General",
                     subject: `Child Profile Update: ${studentName} (${admissionNumber})`,
@@ -681,22 +900,32 @@ export default function CampusAppEntry() {
                 onChangeFontSize={setFontSize}
                 onLoadSettings={() => api.getMobileSettings()}
                 onUpdateSettings={(payload) => api.updateMobileSettings(payload)}
-                onNavigate={setActiveScreen}
-                onSignOut={() => void api.logout().finally(() => void clearStoredSession())}
+                onNavigate={navigateCampusScreen}
+                onSignOut={() =>
+                  void api.logout().finally(() => void clearStoredSession())
+                }
               />
             )}
           </View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Glowing Dark Tab Bar */}
       {isStaffOrTeacherRole ? (
         <View style={styles.stitchTabBar}>
           {(
             [
-              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
+              {
+                id: "home" as const,
+                icon: "home" as const,
+                label: tMobile(locale, "tabs.home"),
+              },
               { id: "classes" as const, icon: "menu-book" as const, label: "Classes" },
-              { id: "students" as const, icon: "fact-check" as const, label: "Attendance" },
+              {
+                id: "students" as const,
+                icon: "fact-check" as const,
+                label: "Attendance",
+              },
               { id: "tasks" as const, icon: "grading" as const, label: "Grading" },
               { id: "profile" as const, icon: "person" as const, label: "Profile" },
             ] as const
@@ -705,8 +934,12 @@ export default function CampusAppEntry() {
             return (
               <Pressable
                 key={tab.id}
-                onPress={() => setTeacherScreen(tab.id)}
-                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+                onPress={() => selectTeacherTab(tab.id)}
+                style={({ pressed }) => [
+                  styles.stitchTabItem,
+                  active && styles.stitchTabItemActive,
+                  pressed && styles.pressed,
+                ]}
               >
                 <MaterialIcons
                   name={tab.icon}
@@ -730,9 +963,17 @@ export default function CampusAppEntry() {
         <View style={styles.stitchTabBar}>
           {(
             [
-              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
+              {
+                id: "home" as const,
+                icon: "home" as const,
+                label: tMobile(locale, "tabs.home"),
+              },
               { id: "children" as const, icon: "groups" as const, label: "Children" },
-              { id: "fees" as const, icon: "credit-card" as const, label: tMobile(locale, "tabs.fees") },
+              {
+                id: "fees" as const,
+                icon: "credit-card" as const,
+                label: tMobile(locale, "tabs.fees"),
+              },
               { id: "notices" as const, icon: "notifications" as const, label: "Notice" },
               { id: "profile" as const, icon: "person" as const, label: "Profile" },
             ] as const
@@ -741,8 +982,12 @@ export default function CampusAppEntry() {
             return (
               <Pressable
                 key={tab.id}
-                onPress={() => setActiveScreen(tab.id)}
-                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+                onPress={() => selectCampusTab(tab.id)}
+                style={({ pressed }) => [
+                  styles.stitchTabItem,
+                  active && styles.stitchTabItemActive,
+                  pressed && styles.pressed,
+                ]}
               >
                 <MaterialIcons
                   name={tab.icon}
@@ -766,10 +1011,22 @@ export default function CampusAppEntry() {
         <View style={styles.stitchTabBar}>
           {(
             [
-              { id: "home" as const, icon: "home" as const, label: tMobile(locale, "tabs.home") },
-              { id: "academics" as const, icon: "menu-book" as const, label: "Academics" },
+              {
+                id: "home" as const,
+                icon: "home" as const,
+                label: tMobile(locale, "tabs.home"),
+              },
+              {
+                id: "academics" as const,
+                icon: "menu-book" as const,
+                label: "Academics",
+              },
               { id: "subjects" as const, icon: "grid-view" as const, label: "Modules" },
-              { id: "fees" as const, icon: "credit-card" as const, label: tMobile(locale, "tabs.fees") },
+              {
+                id: "fees" as const,
+                icon: "credit-card" as const,
+                label: tMobile(locale, "tabs.fees"),
+              },
               { id: "profile" as const, icon: "person" as const, label: "Profile" },
             ] as const
           ).map((tab) => {
@@ -777,8 +1034,12 @@ export default function CampusAppEntry() {
             return (
               <Pressable
                 key={tab.id}
-                onPress={() => setActiveScreen(tab.id)}
-                style={[styles.stitchTabItem, active && styles.stitchTabItemActive]}
+                onPress={() => selectCampusTab(tab.id)}
+                style={({ pressed }) => [
+                  styles.stitchTabItem,
+                  active && styles.stitchTabItemActive,
+                  pressed && styles.pressed,
+                ]}
               >
                 <MaterialIcons
                   name={tab.icon}
@@ -803,20 +1064,16 @@ export default function CampusAppEntry() {
   );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: bg, direction: rtl ? "rtl" : "ltr" }]}>
-      {isScreenHeaderSubPage ? (
-        contentArea
-      ) : (
-        <LinearGradient
-          colors={STITCH_GRADIENTS.hero}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ flex: 1 }}
-        >
-          {contentArea}
-        </LinearGradient>
-      )}
-    </SafeAreaView>
+    <LinearGradient
+      colors={STITCH_GRADIENTS.hero}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.container, { direction: rtl ? "rtl" : "ltr" }]}
+    >
+      <SafeAreaView edges={["top", "bottom", "left", "right"]} style={styles.container}>
+        {contentArea}
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
@@ -922,27 +1179,41 @@ const styles = StyleSheet.create({
   stitchTabItemActive: {
     backgroundColor: STITCH_COLORS.gradientStart,
   },
-  subHeaderRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
+  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+  retryButton: {
+    alignSelf: "flex-start",
+    marginTop: 8,
+    minHeight: 44,
     justifyContent: "center",
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: STITCH_COLORS.gradientStart,
   },
+  retryButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  subHeaderRow: { flexDirection: "row", alignItems: "center" },
   subHeaderTitle: { fontSize: 17, fontWeight: "700", fontFamily: "Archivo-Bold" },
   body: { padding: 16, flexGrow: 1 },
   card: { padding: 16, borderRadius: 18, borderWidth: 1, gap: 10 },
   cardTitle: { fontSize: 15, fontWeight: "800" },
   subtitle: { fontSize: 12.5, lineHeight: 18 },
   errorText: { color: "#E11D48", fontSize: 12, fontWeight: "700" },
-  childChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, gap: 2 },
+  childChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 2,
+  },
   kpiRow: { flexDirection: "row", gap: 10 },
   kpiBox: { flex: 1, padding: 12, borderRadius: 14, borderWidth: 1, gap: 4 },
   kpiLabel: { fontSize: 11, fontWeight: "700" },
   kpiValue: { fontSize: 20, fontWeight: "800" },
-  listRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 9, borderTopWidth: 1 },
+  listRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 9,
+    borderTopWidth: 1,
+  },
   rowTitle: { fontSize: 13, fontWeight: "700" },
   rowMeta: { fontSize: 12, fontWeight: "700" },
   noticeCard: { padding: 12, borderRadius: 12, gap: 4 },

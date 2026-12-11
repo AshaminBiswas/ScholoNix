@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Alert,
   ActivityIndicator,
   Image,
   Pressable,
@@ -12,6 +13,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { OnboardingScreen } from "./onboarding-screen";
+import { useHardwareBack } from "../services/back-navigation";
 import {
   getStitchPalette,
   STITCH_COLORS,
@@ -91,7 +93,9 @@ export function AuthWorkflow({
   onAuthenticated,
 }: AuthWorkflowProps) {
   const [step, setStep] = useState<AuthWorkflowStep>("splash");
-  const [roleChoice, setRoleChoice] = useState<"STUDENT" | "PARENT" | "TEACHER">("PARENT");
+  const [roleChoice, setRoleChoice] = useState<"STUDENT" | "PARENT" | "TEACHER">(
+    "PARENT",
+  );
   const [schoolSlug, setSchoolSlug] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -113,9 +117,54 @@ export function AuthWorkflow({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useHardwareBack(() => {
+    const previousStep: Partial<Record<AuthWorkflowStep, AuthWorkflowStep>> = {
+      role: "splash",
+      login: "role",
+      otp_channel: "login",
+      otp_enter: "otp_channel",
+      fp_input: "login",
+      fp_otp: "fp_input",
+      fp_reset: "fp_otp",
+    };
+    const target = previousStep[step];
+    if (!target) return false;
+
+    const hasUnsavedInput =
+      (step === "login" && Boolean(identifier.trim() || password)) ||
+      (step === "otp_enter" && Boolean(otpCode.trim())) ||
+      (step === "fp_reset" && Boolean(newPassword || confirmPassword));
+    const leave = () => {
+      setErrorMsg(null);
+      if (step === "login") {
+        setIdentifier("");
+        setPassword("");
+      } else if (step === "otp_enter") {
+        setOtpCode("");
+      } else if (step === "fp_reset") {
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+      setStep(target);
+    };
+
+    if (hasUnsavedInput) {
+      Alert.alert("Discard changes?", "Your entered information will be cleared.", [
+        { text: "Stay", style: "cancel" },
+        { text: "Discard", style: "destructive", onPress: leave },
+      ]);
+      return true;
+    }
+    leave();
+    return true;
+  });
+
   useEffect(() => {
     if (resendSeconds <= 0) return;
-    const timer = setTimeout(() => setResendSeconds((prev) => Math.max(0, prev - 1)), 1000);
+    const timer = setTimeout(
+      () => setResendSeconds((prev) => Math.max(0, prev - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [resendSeconds]);
 
@@ -148,14 +197,19 @@ export function AuthWorkflow({
       onAuthenticated(nextSession, rememberMe);
     } catch (err) {
       setErrorMsg(
-        err instanceof MobileApiError ? err.message : "Unable to sign in. Check credentials.",
+        err instanceof MobileApiError
+          ? err.message
+          : "Unable to sign in. Check credentials.",
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSendOtp = async (purpose: "LOGIN" | "PASSWORD_RESET", nextStep: AuthWorkflowStep) => {
+  const handleSendOtp = async (
+    purpose: "LOGIN" | "PASSWORD_RESET",
+    nextStep: AuthWorkflowStep,
+  ) => {
     setErrorMsg(null);
     const cleanId = identifier.trim();
     if (cleanId.length < 3) {
@@ -218,7 +272,9 @@ export function AuthWorkflow({
       setPendingSession(nextSession);
       setStep("otp_success");
     } catch (err) {
-      setErrorMsg(err instanceof MobileApiError ? err.message : "Invalid or expired OTP.");
+      setErrorMsg(
+        err instanceof MobileApiError ? err.message : "Invalid or expired OTP.",
+      );
     } finally {
       setLoading(false);
     }
@@ -247,7 +303,9 @@ export function AuthWorkflow({
       setFpVerificationToken(token);
       setStep("fp_reset");
     } catch (err) {
-      setErrorMsg(err instanceof MobileApiError ? err.message : "Invalid or expired OTP.");
+      setErrorMsg(
+        err instanceof MobileApiError ? err.message : "Invalid or expired OTP.",
+      );
     } finally {
       setLoading(false);
     }
@@ -270,7 +328,9 @@ export function AuthWorkflow({
       });
       setStep("fp_success");
     } catch (err) {
-      setErrorMsg(err instanceof MobileApiError ? err.message : "Failed to update password.");
+      setErrorMsg(
+        err instanceof MobileApiError ? err.message : "Failed to update password.",
+      );
     } finally {
       setLoading(false);
     }
@@ -333,13 +393,6 @@ export function AuthWorkflow({
         >
           {/* Top Brand Emblem */}
           <View style={styles.stitchSignInHeader}>
-            <Pressable
-              onPress={() => setStep("splash")}
-              style={styles.stitchBackChip}
-              accessibilityLabel="Back to onboarding"
-            >
-              <MaterialIcons name="arrow-back" size={18} color="#FFFFFF" />
-            </Pressable>
             <Image
               source={require("../../assets/images/scholonix-logo.png")}
               style={{ width: 64, height: 64 }}
@@ -347,9 +400,7 @@ export function AuthWorkflow({
               accessibilityLabel="ScholoNix emblem"
             />
             <Text style={styles.stitchSignInTitle}>Get Started</Text>
-            <Text style={styles.stitchPortalKicker}>
-              Choose your role to continue
-            </Text>
+            <Text style={styles.stitchPortalKicker}>Choose your role to continue</Text>
           </View>
 
           {/* Role Cards */}
@@ -413,10 +464,7 @@ export function AuthWorkflow({
 
           {/* Footer Step Indicator */}
           <View style={styles.stitchRoleFooter}>
-            <View
-              style={styles.stitchRoleDotsRow}
-              accessibilityLabel="Step 2 of 3"
-            >
+            <View style={styles.stitchRoleDotsRow} accessibilityLabel="Step 2 of 3">
               <View style={styles.stitchRoleDot} />
               <View style={[styles.stitchRoleDot, styles.stitchRoleDotActive]} />
               <View style={styles.stitchRoleDot} />
@@ -452,13 +500,6 @@ export function AuthWorkflow({
         >
           {/* Top Brand & Welcome Hero */}
           <View style={styles.stitchSignInHeader}>
-            <Pressable
-              onPress={() => setStep("role")}
-              style={styles.stitchBackChip}
-              accessibilityLabel="Back to role selection"
-            >
-              <MaterialIcons name="arrow-back" size={18} color="#FFFFFF" />
-            </Pressable>
             <Image
               source={require("../../assets/images/scholonix-logo.png")}
               style={{ width: 64, height: 64 }}
@@ -536,7 +577,8 @@ export function AuthWorkflow({
                     color: STITCH_COLORS.amberAccent,
                   }}
                 >
-                  Students in Nursery–Class 8 (or aged 5–16) must sign in via the Parent role.
+                  Students in Nursery–Class 8 (or aged 5–16) must sign in via the Parent
+                  role.
                 </Text>
               </View>
             )}
@@ -548,7 +590,12 @@ export function AuthWorkflow({
                 { backgroundColor: inputBg, borderColor: inputDivider },
               ]}
             >
-              <View style={[styles.groupedInputRow, { borderBottomColor: inputDivider, borderBottomWidth: 1 }]}>
+              <View
+                style={[
+                  styles.groupedInputRow,
+                  { borderBottomColor: inputDivider, borderBottomWidth: 1 },
+                ]}
+              >
                 <MaterialIcons name="mail" size={20} color={sheetIconColor} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.groupedLabel, { color: sheetTextMuted }]}>
@@ -596,7 +643,10 @@ export function AuthWorkflow({
 
             {/* Keep me signed in + Forgot Password */}
             <View style={styles.loginMetaRow}>
-              <Pressable onPress={() => setRememberMe((prev) => !prev)} style={styles.rememberRow}>
+              <Pressable
+                onPress={() => setRememberMe((prev) => !prev)}
+                style={styles.rememberRow}
+              >
                 <View
                   style={[
                     styles.checkbox,
@@ -606,9 +656,13 @@ export function AuthWorkflow({
                     },
                   ]}
                 >
-                  {rememberMe ? <MaterialIcons name="check" size={12} color="#FFFFFF" /> : null}
+                  {rememberMe ? (
+                    <MaterialIcons name="check" size={12} color="#FFFFFF" />
+                  ) : null}
                 </View>
-                <Text style={{ fontSize: 12, color: sheetTextPrimary, fontWeight: "500" }}>
+                <Text
+                  style={{ fontSize: 12, color: sheetTextPrimary, fontWeight: "500" }}
+                >
                   Keep me signed in
                 </Text>
               </Pressable>
@@ -670,7 +724,11 @@ export function AuthWorkflow({
 
           {/* Support Footer */}
           <View style={styles.stitchSupportFooter}>
-            <MaterialIcons name="support-agent" size={16} color={STITCH_COLORS.neonCyan} />
+            <MaterialIcons
+              name="support-agent"
+              size={16}
+              color={STITCH_COLORS.neonCyan}
+            />
             <Text style={styles.stitchSupportText}>
               Need help? Contact your school admin
             </Text>
@@ -694,16 +752,8 @@ export function AuthWorkflow({
           keyboardShouldPersistTaps="handled"
         >
           {/* Contextual Header */}
-          <View style={styles.stitchContextHeader}>
-            <Pressable
-              onPress={() => setStep("login")}
-              style={styles.stitchCircleBackBtn}
-              accessibilityLabel="Go back"
-            >
-              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-            </Pressable>
+          <View style={[styles.stitchContextHeader, { justifyContent: "center" }]}>
             <Text style={styles.stitchContextTitle}>Verification</Text>
-            <View style={{ width: 40 }} />
           </View>
 
           {/* Centered Content Group */}
@@ -725,7 +775,10 @@ export function AuthWorkflow({
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+              style={[
+                styles.stitchSignInSheet,
+                { borderColor: "rgba(34, 211, 238, 0.4)" },
+              ]}
             >
               {/* Identifier Input */}
               <View
@@ -747,7 +800,11 @@ export function AuthWorkflow({
                     <TextInput
                       value={identifier}
                       onChangeText={setIdentifier}
-                      placeholder={otpChannel === "SMS" ? "+91 98765 43210" : "arjun.roy@scholonix.com"}
+                      placeholder={
+                        otpChannel === "SMS"
+                          ? "+91 98765 43210"
+                          : "arjun.roy@scholonix.com"
+                      }
                       placeholderTextColor="rgba(51, 65, 85, 0.6)"
                       autoCapitalize="none"
                       style={[styles.groupedTextInput, { color: "#0F172A" }]}
@@ -784,7 +841,9 @@ export function AuthWorkflow({
                       style={[
                         styles.stitchVerifyOption,
                         {
-                          backgroundColor: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)",
+                          backgroundColor: active
+                            ? "#FFFFFF"
+                            : "rgba(255, 255, 255, 0.85)",
                           borderColor: active
                             ? STITCH_COLORS.gradientStart
                             : "rgba(148, 163, 184, 0.5)",
@@ -865,16 +924,8 @@ export function AuthWorkflow({
           keyboardShouldPersistTaps="handled"
         >
           {/* Contextual Header */}
-          <View style={styles.stitchContextHeader}>
-            <Pressable
-              onPress={() => setStep(step === "otp_enter" ? "otp_channel" : "fp_input")}
-              style={styles.stitchCircleBackBtn}
-              accessibilityLabel="Go back"
-            >
-              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-            </Pressable>
+          <View style={[styles.stitchContextHeader, { justifyContent: "center" }]}>
             <Text style={styles.stitchContextTitle}>OTP Verification</Text>
-            <View style={{ width: 40 }} />
           </View>
 
           {/* Centered Content Group */}
@@ -897,7 +948,10 @@ export function AuthWorkflow({
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+              style={[
+                styles.stitchSignInSheet,
+                { borderColor: "rgba(34, 211, 238, 0.4)" },
+              ]}
             >
               {/* 6-Digit OTP Boxes (tap anywhere to type) */}
               <Pressable
@@ -915,9 +969,7 @@ export function AuthWorkflow({
                         styles.stitchOtpCell,
                         {
                           borderColor:
-                            isFocused || char
-                              ? STITCH_COLORS.gradientStart
-                              : "#94A3B8",
+                            isFocused || char ? STITCH_COLORS.gradientStart : "#94A3B8",
                           borderWidth: isFocused ? 2 : 1,
                         },
                       ]}
@@ -1044,7 +1096,10 @@ export function AuthWorkflow({
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+              style={[
+                styles.stitchSignInSheet,
+                { borderColor: "rgba(34, 211, 238, 0.4)" },
+              ]}
             >
               <View
                 style={[
@@ -1086,9 +1141,7 @@ export function AuthWorkflow({
                       color={STITCH_COLORS.emeraldAccent}
                     />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.stitchVerifyOptionTitle}>
-                        Email Verified
-                      </Text>
+                      <Text style={styles.stitchVerifyOptionTitle}>Email Verified</Text>
                       <Text style={styles.stitchVerifyOptionSub}>{verifiedEmail}</Text>
                     </View>
                   </View>
@@ -1102,18 +1155,14 @@ export function AuthWorkflow({
                     onAuthenticated(pendingSession, rememberMe);
                   }
                 }}
-                icon={
-                  <MaterialIcons name="arrow-forward" size={20} color="#FFFFFF" />
-                }
+                icon={<MaterialIcons name="arrow-forward" size={20} color="#FFFFFF" />}
               />
             </LinearGradient>
           </View>
 
           <View style={styles.stitchSupportFooter}>
             <MaterialIcons name="shield" size={18} color={STITCH_COLORS.neonCyan} />
-            <Text style={styles.stitchSupportText}>
-              Protected by ScholoNix Identity
-            </Text>
+            <Text style={styles.stitchSupportText}>Protected by ScholoNix Identity</Text>
           </View>
         </ScrollView>
       </LinearGradient>
@@ -1134,29 +1183,14 @@ export function AuthWorkflow({
           keyboardShouldPersistTaps="handled"
         >
           {/* Contextual Header */}
-          <View style={styles.stitchContextHeader}>
-            <Pressable
-              onPress={() => {
-                setErrorMsg(null);
-                setStep("login");
-              }}
-              style={styles.stitchCircleBackBtn}
-              accessibilityLabel="Go back"
-            >
-              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-            </Pressable>
+          <View style={[styles.stitchContextHeader, { justifyContent: "center" }]}>
             <Text style={styles.stitchContextTitle}>Account Recovery</Text>
-            <View style={{ width: 40 }} />
           </View>
 
           {/* Centered Content Group */}
           <View style={styles.stitchCenteredGroup}>
             <View style={styles.stitchVerifyHero}>
-              <MaterialIcons
-                name="lock-reset"
-                size={48}
-                color={STITCH_COLORS.neonCyan}
-              />
+              <MaterialIcons name="lock-reset" size={48} color={STITCH_COLORS.neonCyan} />
               <Text style={styles.stitchSignInTitle}>Forgot Password?</Text>
               <Text style={styles.stitchVerifySub}>
                 No worries! Enter your registered email or mobile number.
@@ -1168,7 +1202,10 @@ export function AuthWorkflow({
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+              style={[
+                styles.stitchSignInSheet,
+                { borderColor: "rgba(34, 211, 238, 0.4)" },
+              ]}
             >
               <View
                 style={[
@@ -1250,29 +1287,14 @@ export function AuthWorkflow({
           keyboardShouldPersistTaps="handled"
         >
           {/* Contextual Header */}
-          <View style={styles.stitchContextHeader}>
-            <Pressable
-              onPress={() => {
-                setErrorMsg(null);
-                setStep("fp_otp");
-              }}
-              style={styles.stitchCircleBackBtn}
-              accessibilityLabel="Go back"
-            >
-              <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-            </Pressable>
+          <View style={[styles.stitchContextHeader, { justifyContent: "center" }]}>
             <Text style={styles.stitchContextTitle}>Set New Password</Text>
-            <View style={{ width: 40 }} />
           </View>
 
           {/* Centered Content Group */}
           <View style={styles.stitchCenteredGroup}>
             <View style={styles.stitchVerifyHero}>
-              <MaterialIcons
-                name="vpn-key"
-                size={48}
-                color={STITCH_COLORS.neonCyan}
-              />
+              <MaterialIcons name="vpn-key" size={48} color={STITCH_COLORS.neonCyan} />
               <Text style={styles.stitchSignInTitle}>Reset Password</Text>
               <Text style={styles.stitchVerifySub}>
                 Create a new password for your account.
@@ -1284,7 +1306,10 @@ export function AuthWorkflow({
               colors={STITCH_GRADIENTS.pastelCard}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={[styles.stitchSignInSheet, { borderColor: "rgba(34, 211, 238, 0.4)" }]}
+              style={[
+                styles.stitchSignInSheet,
+                { borderColor: "rgba(34, 211, 238, 0.4)" },
+              ]}
             >
               {/* Grouped Password Stack */}
               <View
@@ -1296,7 +1321,10 @@ export function AuthWorkflow({
                 <View
                   style={[
                     styles.groupedInputRow,
-                    { borderBottomColor: "rgba(148, 163, 184, 0.4)", borderBottomWidth: 1 },
+                    {
+                      borderBottomColor: "rgba(148, 163, 184, 0.4)",
+                      borderBottomWidth: 1,
+                    },
                   ]}
                 >
                   <MaterialIcons
@@ -1372,7 +1400,10 @@ export function AuthWorkflow({
                     { met: hasNumber, label: "One number (0–9)" },
                   ] as const
                 ).map((req) => (
-                  <View key={req.label} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View
+                    key={req.label}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  >
                     <MaterialIcons
                       name={req.met ? "check" : "radio-button-unchecked"}
                       size={18}
@@ -1431,11 +1462,7 @@ export function AuthWorkflow({
         {/* Centered Content Group */}
         <View style={styles.stitchCenteredGroup}>
           <View style={styles.stitchVerifyHero}>
-            <MaterialIcons
-              name="check-circle"
-              size={56}
-              color={STITCH_COLORS.neonCyan}
-            />
+            <MaterialIcons name="check-circle" size={56} color={STITCH_COLORS.neonCyan} />
             <Text style={styles.stitchSignInTitle}>Password Updated!</Text>
             <Text style={styles.stitchVerifySub}>
               Your password has been reset successfully.
@@ -1473,20 +1500,14 @@ export function AuthWorkflow({
                   setErrorMsg(null);
                   setStep("login");
                 }}
-                icon={
-                  <MaterialIcons name="login" size={20} color="#FFFFFF" />
-                }
+                icon={<MaterialIcons name="login" size={20} color="#FFFFFF" />}
               />
             </View>
           </LinearGradient>
         </View>
 
         <View style={styles.stitchSupportFooter}>
-          <MaterialIcons
-            name="verified-user"
-            size={18}
-            color={STITCH_COLORS.neonCyan}
-          />
+          <MaterialIcons name="verified-user" size={18} color={STITCH_COLORS.neonCyan} />
           <Text style={styles.stitchSupportText}>ScholoNix Portal Security</Text>
         </View>
       </ScrollView>
@@ -1505,7 +1526,11 @@ export function MandatoryPasswordChangeView({
     changePassword: (payload: {
       currentPassword?: string;
       newPassword: string;
-    }) => Promise<{ success: boolean; mustChangePassword: boolean; passwordStatus: string }>;
+    }) => Promise<{
+      success: boolean;
+      mustChangePassword: boolean;
+      passwordStatus: string;
+    }>;
   };
   onPasswordUpdated: (updatedSession: MobileSessionPayload) => void;
   onSignOut: () => void;
@@ -1528,7 +1553,9 @@ export function MandatoryPasswordChangeView({
   const handleSubmit = async () => {
     setErrorMsg(null);
     if (!allValid) {
-      setErrorMsg("Please meet all password strength requirements and confirm your new password.");
+      setErrorMsg(
+        "Please meet all password strength requirements and confirm your new password.",
+      );
       return;
     }
     setSaving(true);
@@ -1594,11 +1621,17 @@ export function MandatoryPasswordChangeView({
               lineHeight: 18,
             }}
           >
-            For your security, you must set a strong personal password before accessing your dashboard.
+            For your security, you must set a strong personal password before accessing
+            your dashboard.
           </Text>
         </View>
 
-        <View style={[styles.card, { backgroundColor: "#FFFFFF", borderColor: "rgba(34, 211, 238, 0.45)" }]}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: "#FFFFFF", borderColor: "rgba(34, 211, 238, 0.45)" },
+          ]}
+        >
           <View style={{ gap: 10 }}>
             <View style={{ gap: 4 }}>
               <Text style={{ fontSize: 12, fontWeight: "700", color: "#0F172A" }}>
@@ -1671,14 +1704,25 @@ export function MandatoryPasswordChangeView({
 
             <Pressable
               onPress={() => setShowPwd((v) => !v)}
-              style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                alignSelf: "flex-start",
+              }}
             >
               <MaterialIcons
                 name={showPwd ? "visibility-off" : "visibility"}
                 size={18}
                 color={STITCH_COLORS.gradientStart}
               />
-              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}>
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: STITCH_COLORS.gradientStart,
+                }}
+              >
                 {showPwd ? "Hide passwords" : "Show passwords"}
               </Text>
             </Pressable>
@@ -1687,10 +1731,16 @@ export function MandatoryPasswordChangeView({
               {[
                 { ok: hasMinLen, label: "At least 8 characters" },
                 { ok: hasUpper && hasLower, label: "Uppercase & lowercase letters" },
-                { ok: hasDigit && hasSpecial, label: "At least one number & special character" },
+                {
+                  ok: hasDigit && hasSpecial,
+                  label: "At least one number & special character",
+                },
                 { ok: matches, label: "Passwords match" },
               ].map((rule) => (
-                <View key={rule.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View
+                  key={rule.label}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                >
                   <MaterialIcons
                     name={rule.ok ? "check-circle" : "radio-button-unchecked"}
                     size={16}
@@ -1710,7 +1760,13 @@ export function MandatoryPasswordChangeView({
             </View>
 
             {errorMsg ? (
-              <Text style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.roseAccent }}>
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: STITCH_COLORS.roseAccent,
+                }}
+              >
                 {errorMsg}
               </Text>
             ) : null}
@@ -1721,7 +1777,10 @@ export function MandatoryPasswordChangeView({
               disabled={saving}
             />
 
-            <Pressable onPress={onSignOut} style={{ alignItems: "center", paddingVertical: 6 }}>
+            <Pressable
+              onPress={onSignOut}
+              style={{ alignItems: "center", paddingVertical: 6 }}
+            >
               <Text style={{ fontSize: 12, fontWeight: "700", color: "#64748B" }}>
                 Sign out and switch account
               </Text>
@@ -1734,7 +1793,12 @@ export function MandatoryPasswordChangeView({
 }
 
 const styles = StyleSheet.create({
-  splashRoot: { flex: 1, justifyContent: "space-between", padding: 16, paddingBottom: 16 },
+  splashRoot: {
+    flex: 1,
+    justifyContent: "space-between",
+    padding: 16,
+    paddingBottom: 16,
+  },
   scrollRoot: { flexGrow: 1, justifyContent: "center", padding: 16 },
   topLangRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 6 },
   langChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
@@ -1755,7 +1819,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   brandTitle: { fontSize: 28, fontWeight: "900", color: "#7A38E5", textAlign: "center" },
-  brandTitleSmall: { fontSize: 22, fontWeight: "900", color: "#7A38E5", textAlign: "center" },
+  brandTitleSmall: {
+    fontSize: 22,
+    fontWeight: "900",
+    color: "#7A38E5",
+    textAlign: "center",
+  },
   illustrationBox: {
     width: "100%",
     borderRadius: 20,
@@ -1862,7 +1931,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   passwordInput: { flex: 1, paddingVertical: 12, fontSize: 14 },
-  loginMetaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  loginMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
   rememberRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   checkbox: {
     width: 16,
@@ -1883,7 +1956,12 @@ const styles = StyleSheet.create({
     boxShadow: "0px 6px 16px rgba(109, 40, 217, 0.28)",
     elevation: 4,
   },
-  primaryBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", fontFamily: "Archivo-Bold" },
+  primaryBtnText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: "Archivo-Bold",
+  },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   dividerLine: { flex: 1, height: 1 },
   secondaryBtn: {
@@ -1900,7 +1978,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: STITCH_COLORS.gradientMid },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: STITCH_COLORS.gradientMid,
+  },
   otpBoxesRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
   otpBox: {
     flex: 1,

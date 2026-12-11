@@ -11,6 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { MobileListSkeleton } from "./mobile-skeleton";
+import { useHardwareBack } from "../services/back-navigation";
 
 type TransportSubScreen = "hub" | "my_bus" | "live" | "stops" | "info";
 
@@ -28,6 +29,13 @@ export function TransportWorkflowView({
   loadTransport,
 }: TransportWorkflowProps) {
   const [subScreen, setSubScreen] = useState<TransportSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [infoTab, setInfoTab] = useState<"staff" | "vehicle" | "rules">("staff");
   const [transport, setTransport] = useState<MobileTransportData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -335,24 +343,8 @@ export function TransportWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>My Bus</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Bus Hero Card */}
@@ -481,24 +473,8 @@ export function TransportWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Live Tracking</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Route Map Canvas */}
@@ -868,24 +844,8 @@ export function TransportWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Route &amp; Stops</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Route Selector Banner */}
@@ -1113,24 +1073,8 @@ export function TransportWorkflowView({
   return (
     <View style={{ gap: 12 }}>
       {/* Contextual Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+      <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Transport Info</Text>
-        <View style={{ width: 38 }} />
       </View>
 
       {/* 3-Tab Segmented Control */}

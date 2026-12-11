@@ -14,6 +14,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
 import { MobileListSkeleton } from "./mobile-skeleton";
+import { useHardwareBack } from "../services/back-navigation";
 
 export type HelpdeskSubScreen = "hub" | "raise" | "details" | "requests" | "contact";
 
@@ -124,6 +125,17 @@ export function HelpdeskWorkflowView({
   onReplyTicket,
 }: HelpdeskWorkflowViewProps) {
   const [subScreen, setSubScreen] = useState<HelpdeskSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen === "details") {
+      setSubScreen("requests");
+      return true;
+    }
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -683,24 +695,8 @@ export function HelpdeskWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Raise Request</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Create Request Hero Banner */}
@@ -971,24 +967,8 @@ export function HelpdeskWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("requests")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Request Details</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Ticket Summary Card */}
@@ -1252,24 +1232,8 @@ export function HelpdeskWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>My Requests</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* 4-Tab Filter Row */}
@@ -1459,24 +1423,8 @@ export function HelpdeskWorkflowView({
   return (
     <View style={styles.container}>
       {/* Contextual Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+      <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Contact &amp; Support</Text>
-        <View style={{ width: 38 }} />
       </View>
 
       {/* Need More Help Hero Banner */}

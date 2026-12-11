@@ -12,6 +12,7 @@ import type { MobileParentDashboardData } from "@scholonix/mobile-shared";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type NoticeSubScreen =
   | "hub"
@@ -45,6 +46,17 @@ export function NoticesWorkflowView({
   onAcknowledgeNotice,
 }: NoticesWorkflowProps) {
   const [subScreen, setSubScreen] = useState<NoticeSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen === "details") {
+      setSubScreen("all");
+      return true;
+    }
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [filter, setFilter] = useState<NoticeFilter>("ALL");
   const [notifTab, setNotifTab] = useState<"ALL" | "UNREAD" | "READ">("ALL");
   const [annTab, setAnnTab] = useState<"ANNOUNCEMENT" | "CIRCULAR" | "EVENT">("ANNOUNCEMENT");
@@ -382,21 +394,7 @@ export function NoticesWorkflowView({
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ width: 38 }} />
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>All Notices</Text>
           <Pressable
             onPress={() => {
@@ -618,21 +616,7 @@ export function NoticesWorkflowView({
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("all")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ width: 38 }} />
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Notice Details</Text>
           <Pressable
             onPress={() =>
@@ -824,9 +808,7 @@ export function NoticesWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← School Calendar</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>School Calendar</Text>
 
         <View style={[styles.card, { backgroundColor: card, borderColor: border }]}>
           <View style={styles.rowBetween}>
@@ -938,9 +920,7 @@ export function NoticesWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Events &amp; Holidays</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>Events &amp; Holidays</Text>
 
         <View style={styles.segmentRow}>
           {(
@@ -1051,21 +1031,7 @@ export function NoticesWorkflowView({
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ width: 38 }} />
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Notifications</Text>
           <Pressable
             onPress={markAllRead}
@@ -1249,24 +1215,8 @@ export function NoticesWorkflowView({
   return (
     <View style={{ gap: 12 }}>
       {/* Contextual Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+      <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Announcements</Text>
-        <View style={{ width: 38 }} />
       </View>
 
       {/* Glowing Gradient Announcements Hero Banner */}

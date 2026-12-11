@@ -1,10 +1,22 @@
 import React, { useEffect } from "react";
-import { Platform, Text, TextInput, View } from "react-native";
+import { Platform, Text, TextInput } from "react-native";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { QueryClientProvider } from "@tanstack/react-query";
+import * as Sentry from "@sentry/react-native";
 import { MobileDashboardSkeleton } from "../components/mobile-skeleton";
+import { mobileQueryClient } from "../services/query-client";
+import { useCampusAuthStore } from "../store/auth-store";
+
+if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    tracesSampleRate: 0.2,
+  });
+}
 
 let defaultsApplied = false;
 
@@ -38,6 +50,10 @@ export default function CampusRootLayout() {
   });
 
   useEffect(() => {
+    void useCampusAuthStore.getState().hydrate();
+  }, []);
+
+  useEffect(() => {
     if (fontsLoaded || fontError) {
       applyArchivoDefaultTypography();
     }
@@ -45,16 +61,20 @@ export default function CampusRootLayout() {
 
   if (!fontsLoaded && !fontError && Platform.OS !== "web") {
     return (
-      <View style={{ flex: 1, padding: 16, justifyContent: "center" }}>
-        <MobileDashboardSkeleton />
-      </View>
+      <SafeAreaProvider>
+        <SafeAreaView style={{ flex: 1, padding: 16, justifyContent: "center" }}>
+          <MobileDashboardSkeleton />
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
-    </SafeAreaProvider>
+    <QueryClientProvider client={mobileQueryClient}>
+      <SafeAreaProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false }} />
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }

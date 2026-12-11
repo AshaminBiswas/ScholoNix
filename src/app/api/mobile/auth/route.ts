@@ -6,6 +6,7 @@ import { otpService } from "@/server/auth/otp-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import { resolveAuthorizedCampusRoles } from "@/server/auth/mobile-roles";
 import { getDummyPasswordHash, verifyPassword } from "@/server/security/crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import {
@@ -197,6 +198,14 @@ export async function POST(req: NextRequest) {
 
     const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
     const lifecycle = entitlementService.getSubscriptionLifecycle(school);
+    const authorizedRoles =
+      parsed.appSurface === "campus"
+        ? await resolveAuthorizedCampusRoles({
+            userId: user.id,
+            schoolId: school.id,
+            primaryRole: user.role,
+          })
+        : [user.role];
 
     if (hasConfiguredDatabaseUrl() && process.env.NODE_ENV !== "test") {
       await db.user
@@ -228,6 +237,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        authorizedRoles,
         schoolId: school.id,
         mustChangePassword: Boolean(user.mustChangePassword),
         passwordStatus: user.passwordStatus || "UPDATED",

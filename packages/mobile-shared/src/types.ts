@@ -31,6 +31,8 @@ export interface MobileSessionPayload {
     email: string | null;
     phone: string | null;
     role: string;
+    authorizedRoles?: string[];
+    activeRole?: string;
     schoolId: string;
     mustChangePassword?: boolean;
     passwordStatus?: string;

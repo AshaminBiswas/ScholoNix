@@ -1,5 +1,12 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 /**
@@ -28,8 +35,16 @@ export const STITCH_COLORS = {
 } as const;
 
 export const STITCH_GRADIENTS = {
-  hero: [STITCH_COLORS.bgDeep, STITCH_COLORS.gradientStart, STITCH_COLORS.gradientMid] as const,
-  cta: [STITCH_COLORS.gradientStart, STITCH_COLORS.gradientMid, STITCH_COLORS.gradientEnd] as const,
+  hero: [
+    STITCH_COLORS.bgDeep,
+    STITCH_COLORS.gradientStart,
+    STITCH_COLORS.gradientMid,
+  ] as const,
+  cta: [
+    STITCH_COLORS.gradientStart,
+    STITCH_COLORS.gradientMid,
+    STITCH_COLORS.gradientEnd,
+  ] as const,
   pastelCard: [
     STITCH_COLORS.cardGradStart,
     STITCH_COLORS.cardGradMid,
@@ -175,7 +190,7 @@ export function StitchGradientButton({
       style={({ pressed }) => [
         stitchStyles.ctaWrapper,
         disabled && { opacity: 0.6 },
-        pressed && { opacity: 0.9 },
+        pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
         style,
       ]}
     >

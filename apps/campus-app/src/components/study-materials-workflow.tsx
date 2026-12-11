@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { MobileListSkeleton } from "./mobile-skeleton";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type StudySubScreen = "hub" | "subjects" | "subject_items" | "reader" | "video";
 type TypeFilter = "ALL" | "NOTES" | "WORKSHEET" | "VIDEO" | "PDF" | "PRESENTATION";
@@ -54,6 +55,21 @@ export function StudyMaterialsWorkflowView({
   loadResources,
 }: StudyMaterialsWorkflowProps) {
   const [subScreen, setSubScreen] = useState<StudySubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen === "reader" || subScreen === "video") {
+      setSubScreen("subject_items");
+      return true;
+    }
+    if (subScreen === "subject_items") {
+      setSubScreen("subjects");
+      return true;
+    }
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [items, setItems] = useState<MobileStudyResourceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -313,25 +329,7 @@ export function StudyMaterialsWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>Study Materials</Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }}>Study Materials</Text>
 
         {/* Search Bar */}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -505,27 +503,9 @@ export function StudyMaterialsWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable
-          onPress={() => setSubScreen("subjects")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={22} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }} numberOfLines={1}>
-            {selectedSubject}
-          </Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }} numberOfLines={1}>
+          {selectedSubject}
+        </Text>
 
         {/* Glowing Gradient Subject Banner */}
         <LinearGradient
@@ -665,21 +645,7 @@ export function StudyMaterialsWorkflowView({
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <Pressable
-            onPress={() => setSubScreen("subject_items")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ width: 38 }} />
           <Text style={{ flex: 1, fontSize: 16, fontWeight: "700", color: "#FFFFFF", textAlign: "center" }} numberOfLines={1}>
             {activeResource.title}
           </Text>
@@ -862,25 +828,7 @@ export function StudyMaterialsWorkflowView({
     return (
       <View style={{ gap: 16 }}>
         {/* Contextual Header */}
-        <Pressable
-          onPress={() => setSubScreen("subject_items")}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 }}
-        >
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>Video Lesson</Text>
-        </Pressable>
+        <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF", textAlign: "center", paddingVertical: 4 }}>Video Lesson</Text>
 
         {/* Glowing Video Player Frame */}
         <View

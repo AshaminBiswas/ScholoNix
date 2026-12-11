@@ -12,6 +12,7 @@ import { MobileApiError, type MobileParentDashboardData } from "@scholonix/mobil
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 
 type AttSubScreen =
   | "hub"
@@ -69,9 +70,15 @@ export function AttendanceTimetableWorkflowView({
   onFetchLeaveHistory,
   onSubmitLeaveRequest,
 }: AttendanceTimetableProps) {
-  const [subScreen, setSubScreen] = useState<AttSubScreen>(
-    initialMode === "timetable" ? "timetable" : "hub",
-  );
+  const rootScreen: AttSubScreen = initialMode === "timetable" ? "timetable" : "hub";
+  const [subScreen, setSubScreen] = useState<AttSubScreen>(rootScreen);
+  useHardwareBack(() => {
+    if (subScreen !== rootScreen) {
+      setSubScreen(rootScreen);
+      return true;
+    }
+    return false;
+  });
   const [calTab, setCalTab] = useState<"daily" | "monthly" | "report">("monthly");
   const [ttTab, setTtTab] = useState<"today" | "week" | "full">("today");
   const [selectedWeekday, setSelectedWeekday] =
@@ -351,24 +358,8 @@ export function AttendanceTimetableWorkflowView({
     return (
       <View style={{ gap: 12 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>Attendance</Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* 3-Tab Segmented Control */}
@@ -732,26 +723,10 @@ export function AttendanceTimetableWorkflowView({
     return (
       <View style={{ gap: 14 }}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
             Attendance Report
           </Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Overall Term Hero Card */}
@@ -952,9 +927,7 @@ export function AttendanceTimetableWorkflowView({
     const selectedChild = data?.selectedChild;
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Apply for Leave</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>Apply for Leave</Text>
 
         {selectedChild ? (
           <View style={[styles.card, { backgroundColor: card, borderColor: border, flexDirection: "row", alignItems: "center", gap: 10 }]}>
@@ -1120,9 +1093,7 @@ export function AttendanceTimetableWorkflowView({
 
     return (
       <View style={{ gap: 12 }}>
-        <Pressable onPress={() => setSubScreen("hub")} style={styles.backRow}>
-          <Text style={[styles.backText, { color: textPrimary }]}>← Leave Requests</Text>
-        </Pressable>
+        <Text style={[styles.backText, { color: "#FFFFFF" }]}>Leave Requests</Text>
 
         <View style={styles.segmentRow}>
           {(
@@ -1249,26 +1220,10 @@ export function AttendanceTimetableWorkflowView({
     <View style={{ gap: 12 }}>
       {/* Contextual Header */}
       {initialMode !== "timetable" && (
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
             {ttTab === "week" ? "Class Timetable" : "Timetable"}
           </Text>
-          <View style={{ width: 38 }} />
         </View>
       )}
 

@@ -5,6 +5,7 @@ import type {
   MobileSessionPayload,
 } from "@scholonix/mobile-shared";
 import type { ParentMobileScreen } from "./parent-views";
+import { useHardwareBack } from "../services/back-navigation";
 
 type SubjectsSubScreen = "list" | "details";
 type SubjectDetailTab = "overview" | "teacher" | "syllabus" | "progress";
@@ -62,6 +63,13 @@ export function SubjectsWorkflowView({
   onNavigate,
 }: SubjectsWorkflowViewProps) {
   const [subScreen, setSubScreen] = useState<SubjectsSubScreen>("list");
+  useHardwareBack(() => {
+    if (subScreen !== "list") {
+      setSubScreen("list");
+      return true;
+    }
+    return false;
+  });
   const [filter, setFilter] = useState<SubjectTypeFilter>("ALL");
   const [selectedSubjectName, setSelectedSubjectName] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<SubjectDetailTab>("overview");
@@ -286,13 +294,6 @@ export function SubjectsWorkflowView({
 
   return (
     <View style={styles.container}>
-      <Pressable
-        onPress={() => setSubScreen("list")}
-        style={[styles.backBtn, { backgroundColor: palette.card, borderColor: palette.border }]}
-      >
-        <Text style={{ color: palette.text, fontWeight: "700", fontSize: 14 }}>‹ All Subjects</Text>
-      </Pressable>
-
       <View style={[styles.heroCard, { backgroundColor: palette.accent }]}>
         <View style={styles.heroIconWrap}>
           <Text style={{ fontSize: 24 }}>{subjectIcon(selectedSubject.name)}</Text>

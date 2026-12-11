@@ -14,6 +14,7 @@ import { MobileSkeletonBox } from "./mobile-skeleton";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import { STITCH_COLORS, STITCH_GRADIENTS } from "../theme/stitch-theme";
+import { useHardwareBack } from "../services/back-navigation";
 import type {
   MobileLocale,
   MobileParentDashboardData,
@@ -24,11 +25,7 @@ import type { ParentMobileScreen } from "./parent-views";
 import type { TeacherMobileScreen } from "./teacher-views";
 
 export type SettingsSubScreen =
-  | "hub"
-  | "security"
-  | "notifications"
-  | "appPrefs"
-  | "profilePrivacy";
+  "hub" | "security" | "notifications" | "appPrefs" | "profilePrivacy";
 
 export type AppThemeMode = "light" | "dark" | "system";
 export type AppFontSize = "small" | "medium" | "large";
@@ -156,6 +153,13 @@ export function SettingsWorkflowView({
   onSignOut,
 }: SettingsWorkflowViewProps) {
   const [subScreen, setSubScreen] = useState<SettingsSubScreen>("hub");
+  useHardwareBack(() => {
+    if (subScreen !== "hub") {
+      setSubScreen("hub");
+      return true;
+    }
+    return false;
+  });
   const [settings, setSettings] = useState<SettingsStatePayload>(DEFAULT_STATE);
   const [loading, setLoading] = useState(true);
 
@@ -179,7 +183,9 @@ export function SettingsWorkflowView({
   const [editPhone, setEditPhone] = useState("");
   const [editEmail, setEditEmail] = useState("");
 
-  const [profileTab, setProfileTab] = useState<"personal" | "academic" | "documents">("personal");
+  const [profileTab, setProfileTab] = useState<"personal" | "academic" | "documents">(
+    "personal",
+  );
 
   const palette = useMemo(
     () => ({
@@ -306,24 +312,14 @@ export function SettingsWorkflowView({
         setExportPreview(JSON.stringify(res.exportBundle, null, 2));
       }
     } catch (err) {
-      Alert.alert("Export Failed", err instanceof Error ? err.message : "Could not export data.");
+      Alert.alert(
+        "Export Failed",
+        err instanceof Error ? err.message : "Could not export data.",
+      );
     } finally {
       setSavingAction(false);
     }
   };
-
-  const renderSubHeader = (title: string) => (
-    <View style={styles.subHeaderRow}>
-      <Pressable
-        onPress={() => setSubScreen("hub")}
-        style={[styles.backBtn, { backgroundColor: palette.card, borderColor: palette.border }]}
-      >
-        <Text style={{ color: palette.text, fontWeight: "700", fontSize: 15 }}>‹ Back</Text>
-      </Pressable>
-      <Text style={[styles.subHeaderTitle, { color: palette.text }]}>{title}</Text>
-      <View style={{ width: 62 }} />
-    </View>
-  );
 
   // 1. Settings Hub (Stitch Gradient Design)
   if (subScreen === "hub") {
@@ -458,7 +454,15 @@ export function SettingsWorkflowView({
                 borderTopColor: "rgba(148, 163, 184, 0.4)",
               }}
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <View
                   style={{
                     width: 36,
@@ -469,10 +473,17 @@ export function SettingsWorkflowView({
                     justifyContent: "center",
                   }}
                 >
-                  <MaterialIcons name={item.icon} size={22} color={STITCH_COLORS.gradientStart} />
+                  <MaterialIcons
+                    name={item.icon}
+                    size={22}
+                    color={STITCH_COLORS.gradientStart}
+                  />
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                  <Text
+                    style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}
+                    numberOfLines={1}
+                  >
                     {item.title}
                   </Text>
                   <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
@@ -498,28 +509,58 @@ export function SettingsWorkflowView({
             gap: 8,
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Account Overview</Text>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+            Account Overview
+          </Text>
           {session.user.role === "PARENT" ? (
             <Pressable
               onPress={() => onNavigate?.("children")}
-              style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
             >
               <Text style={{ color: "#334155", fontSize: 13 }}>Linked Children</Text>
-              <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 13, fontVariant: ["tabular-nums"] }}>
+              <Text
+                style={{
+                  color: "#0F172A",
+                  fontWeight: "700",
+                  fontSize: 13,
+                  fontVariant: ["tabular-nums"],
+                }}
+              >
                 {parentData?.children.length ?? 0} ›
               </Text>
             </Pressable>
           ) : null}
           <Pressable
             onPress={() => setSubScreen("security")}
-            style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
             <Text style={{ color: "#334155", fontSize: 13 }}>Active Sessions</Text>
-            <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 13, fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{
+                color: "#0F172A",
+                fontWeight: "700",
+                fontSize: 13,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
               {settings.security.devices.length} ›
             </Text>
           </Pressable>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <Text style={{ color: "#334155", fontSize: 13 }}>Workspace</Text>
             <Text style={{ color: "#0F172A", fontWeight: "700", fontSize: 12 }}>
               {session.school.name}
@@ -542,10 +583,21 @@ export function SettingsWorkflowView({
           }}
         >
           <MaterialIcons name="logout" size={20} color={STITCH_COLORS.roseAccent} />
-          <Text style={{ color: STITCH_COLORS.roseAccent, fontSize: 14, fontWeight: "700", flex: 1 }}>
+          <Text
+            style={{
+              color: STITCH_COLORS.roseAccent,
+              fontSize: 14,
+              fontWeight: "700",
+              flex: 1,
+            }}
+          >
             Log Out
           </Text>
-          <MaterialIcons name="chevron-right" size={20} color={STITCH_COLORS.roseAccent} />
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color={STITCH_COLORS.roseAccent}
+          />
         </Pressable>
 
         <Modal
@@ -555,16 +607,27 @@ export function SettingsWorkflowView({
           onRequestClose={() => setShowAboutModal(false)}
         >
           <View style={styles.modalBackdrop}>
-            <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-              <Text style={[styles.modalTitle, { color: palette.text }]}>About ScholoNix</Text>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Text style={[styles.modalTitle, { color: palette.text }]}>
+                About ScholoNix
+              </Text>
               <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20 }}>
                 ScholoNix Campus App · Version 1.0.0{"\n"}
                 Workspace: {session.school.name} ({session.entitlements.planName}){"\n\n"}
-                Tenant-isolated student, parent, and teacher companion portal with real-time academic, fee, transport, and helpdesk sync.
+                Tenant-isolated student, parent, and teacher companion portal with
+                real-time academic, fee, transport, and helpdesk sync.
               </Text>
               <Pressable
                 onPress={() => setShowAboutModal(false)}
-                style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 14 }]}
+                style={[
+                  styles.primaryBtn,
+                  { backgroundColor: palette.accent, marginTop: 14 },
+                ]}
               >
                 <Text style={styles.primaryBtnText}>Close</Text>
               </Pressable>
@@ -580,26 +643,12 @@ export function SettingsWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View
+          style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}
+        >
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
             Account &amp; Security
           </Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Glowing Gradient Security Hero Banner */}
@@ -627,7 +676,11 @@ export function SettingsWorkflowView({
               justifyContent: "center",
             }}
           >
-            <MaterialIcons name="verified-user" size={28} color={STITCH_COLORS.neonCyan} />
+            <MaterialIcons
+              name="verified-user"
+              size={28}
+              color={STITCH_COLORS.neonCyan}
+            />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Keep Your Account Secure</Text>
@@ -661,7 +714,15 @@ export function SettingsWorkflowView({
               gap: 12,
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <View
                 style={{
                   width: 36,
@@ -672,7 +733,11 @@ export function SettingsWorkflowView({
                   justifyContent: "center",
                 }}
               >
-                <MaterialIcons name="vpn-key" size={20} color={STITCH_COLORS.gradientStart} />
+                <MaterialIcons
+                  name="vpn-key"
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
@@ -699,7 +764,15 @@ export function SettingsWorkflowView({
               borderTopColor: "rgba(148, 163, 184, 0.4)",
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <View
                 style={{
                   width: 36,
@@ -710,7 +783,11 @@ export function SettingsWorkflowView({
                   justifyContent: "center",
                 }}
               >
-                <MaterialIcons name="security" size={20} color={STITCH_COLORS.gradientStart} />
+                <MaterialIcons
+                  name="security"
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
@@ -746,9 +823,22 @@ export function SettingsWorkflowView({
           >
             <Pressable
               onPress={() => setSubScreen("profilePrivacy")}
-              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <View
                   style={{
                     width: 36,
@@ -759,7 +849,11 @@ export function SettingsWorkflowView({
                     justifyContent: "center",
                   }}
                 >
-                  <MaterialIcons name="contact-phone" size={20} color={STITCH_COLORS.gradientStart} />
+                  <MaterialIcons
+                    name="contact-phone"
+                    size={20}
+                    color={STITCH_COLORS.gradientStart}
+                  />
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                   <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
@@ -792,9 +886,24 @@ export function SettingsWorkflowView({
                   gap: 8,
                 }}
               >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
-                  <MaterialIcons name="mail" size={18} color={STITCH_COLORS.gradientStart} />
-                  <Text style={{ fontSize: 12, color: "#0F172A", flex: 1 }} numberOfLines={1}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                    flex: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <MaterialIcons
+                    name="mail"
+                    size={18}
+                    color={STITCH_COLORS.gradientStart}
+                  />
+                  <Text
+                    style={{ fontSize: 12, color: "#0F172A", flex: 1 }}
+                    numberOfLines={1}
+                  >
                     {displayEmail}
                   </Text>
                 </View>
@@ -806,7 +915,13 @@ export function SettingsWorkflowView({
                     paddingVertical: 2,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      fontWeight: "700",
+                      color: STITCH_COLORS.emeraldAccent,
+                    }}
+                  >
                     Verified
                   </Text>
                 </View>
@@ -824,10 +939,27 @@ export function SettingsWorkflowView({
                   borderTopColor: "rgba(148, 163, 184, 0.3)",
                 }}
               >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
-                  <MaterialIcons name="call" size={18} color={STITCH_COLORS.gradientStart} />
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                    flex: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <MaterialIcons
+                    name="call"
+                    size={18}
+                    color={STITCH_COLORS.gradientStart}
+                  />
                   <Text
-                    style={{ fontSize: 12, color: "#0F172A", fontVariant: ["tabular-nums"], flex: 1 }}
+                    style={{
+                      fontSize: 12,
+                      color: "#0F172A",
+                      fontVariant: ["tabular-nums"],
+                      flex: 1,
+                    }}
                     numberOfLines={1}
                   >
                     {displayPhone}
@@ -841,7 +973,13 @@ export function SettingsWorkflowView({
                     paddingVertical: 2,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontWeight: "700", color: STITCH_COLORS.emeraldAccent }}>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      fontWeight: "700",
+                      color: STITCH_COLORS.emeraldAccent,
+                    }}
+                  >
                     Verified
                   </Text>
                 </View>
@@ -863,7 +1001,15 @@ export function SettingsWorkflowView({
               borderTopColor: "rgba(148, 163, 184, 0.4)",
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <View
                 style={{
                   width: 36,
@@ -874,7 +1020,11 @@ export function SettingsWorkflowView({
                   justifyContent: "center",
                 }}
               >
-                <MaterialIcons name="devices" size={20} color={STITCH_COLORS.gradientStart} />
+                <MaterialIcons
+                  name="devices"
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
@@ -902,7 +1052,15 @@ export function SettingsWorkflowView({
               borderTopColor: "rgba(148, 163, 184, 0.4)",
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <View
                 style={{
                   width: 36,
@@ -913,7 +1071,11 @@ export function SettingsWorkflowView({
                   justifyContent: "center",
                 }}
               >
-                <MaterialIcons name="phonelink" size={20} color={STITCH_COLORS.gradientStart} />
+                <MaterialIcons
+                  name="phonelink"
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
@@ -936,15 +1098,29 @@ export function SettingsWorkflowView({
           onRequestClose={() => setShowPasswordModal(false)}
         >
           <View style={styles.modalBackdrop}>
-            <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-              <Text style={[styles.modalTitle, { color: palette.text }]}>Change Password</Text>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Text style={[styles.modalTitle, { color: palette.text }]}>
+                Change Password
+              </Text>
               <TextInput
                 secureTextEntry
                 value={currentPassword}
                 onChangeText={setCurrentPassword}
                 placeholder="Current Password"
                 placeholderTextColor={palette.muted}
-                style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: palette.subCard,
+                    borderColor: palette.border,
+                    color: palette.text,
+                  },
+                ]}
               />
               <TextInput
                 secureTextEntry
@@ -952,7 +1128,14 @@ export function SettingsWorkflowView({
                 onChangeText={setNewPassword}
                 placeholder="New Password (min 8 chars)"
                 placeholderTextColor={palette.muted}
-                style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: palette.subCard,
+                    borderColor: palette.border,
+                    color: palette.text,
+                  },
+                ]}
               />
               <TextInput
                 secureTextEntry
@@ -960,7 +1143,14 @@ export function SettingsWorkflowView({
                 onChangeText={setConfirmPassword}
                 placeholder="Confirm New Password"
                 placeholderTextColor={palette.muted}
-                style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: palette.subCard,
+                    borderColor: palette.border,
+                    color: palette.text,
+                  },
+                ]}
               />
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <Pressable
@@ -972,7 +1162,10 @@ export function SettingsWorkflowView({
                 <Pressable
                   disabled={savingAction}
                   onPress={handlePasswordSubmit}
-                  style={[styles.primaryBtn, { flex: 1, backgroundColor: palette.accent }]}
+                  style={[
+                    styles.primaryBtn,
+                    { flex: 1, backgroundColor: palette.accent },
+                  ]}
                 >
                   <Text style={styles.primaryBtnText}>
                     {savingAction ? "Saving..." : "Update"}
@@ -991,15 +1184,31 @@ export function SettingsWorkflowView({
           onRequestClose={() => setShowActivityModal(false)}
         >
           <View style={styles.modalBackdrop}>
-            <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-              <Text style={[styles.modalTitle, { color: palette.text }]}>Recent Login Activity</Text>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Text style={[styles.modalTitle, { color: palette.text }]}>
+                Recent Login Activity
+              </Text>
               {settings.security.devices.map((dev) => (
                 <View
                   key={dev.id}
-                  style={[styles.contactPill, { backgroundColor: palette.subCard, borderColor: palette.border, marginBottom: 8 }]}
+                  style={[
+                    styles.contactPill,
+                    {
+                      backgroundColor: palette.subCard,
+                      borderColor: palette.border,
+                      marginBottom: 8,
+                    },
+                  ]}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: palette.text, fontWeight: "700", fontSize: 13 }}>
+                    <Text
+                      style={{ color: palette.text, fontWeight: "700", fontSize: 13 }}
+                    >
                       {dev.name}
                     </Text>
                     <Text style={{ color: palette.muted, fontSize: 11 }}>
@@ -1010,7 +1219,10 @@ export function SettingsWorkflowView({
               ))}
               <Pressable
                 onPress={() => setShowActivityModal(false)}
-                style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 8 }]}
+                style={[
+                  styles.primaryBtn,
+                  { backgroundColor: palette.accent, marginTop: 8 },
+                ]}
               >
                 <Text style={styles.primaryBtnText}>Done</Text>
               </Pressable>
@@ -1026,21 +1238,45 @@ export function SettingsWorkflowView({
           onRequestClose={() => setShowDevicesModal(false)}
         >
           <View style={styles.modalBackdrop}>
-            <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-              <Text style={[styles.modalTitle, { color: palette.text }]}>Trusted Devices</Text>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Text style={[styles.modalTitle, { color: palette.text }]}>
+                Trusted Devices
+              </Text>
               {settings.security.devices.map((dev) => (
                 <View
                   key={dev.id}
-                  style={[styles.contactPill, { backgroundColor: palette.subCard, borderColor: palette.border, marginBottom: 8 }]}
+                  style={[
+                    styles.contactPill,
+                    {
+                      backgroundColor: palette.subCard,
+                      borderColor: palette.border,
+                      marginBottom: 8,
+                    },
+                  ]}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: palette.text, fontWeight: "700", fontSize: 13 }}>
+                    <Text
+                      style={{ color: palette.text, fontWeight: "700", fontSize: 13 }}
+                    >
                       {dev.name}
                     </Text>
-                    <Text style={{ color: palette.muted, fontSize: 11 }}>{dev.platform}</Text>
+                    <Text style={{ color: palette.muted, fontSize: 11 }}>
+                      {dev.platform}
+                    </Text>
                   </View>
                   {dev.current ? (
-                    <Text style={{ color: palette.successText, fontSize: 11, fontWeight: "700" }}>
+                    <Text
+                      style={{
+                        color: palette.successText,
+                        fontSize: 11,
+                        fontWeight: "700",
+                      }}
+                    >
                       Current
                     </Text>
                   ) : (
@@ -1056,7 +1292,13 @@ export function SettingsWorkflowView({
                         void persistUpdate({ action: "REVOKE_DEVICE", deviceId: dev.id });
                       }}
                     >
-                      <Text style={{ color: palette.dangerText, fontSize: 12, fontWeight: "700" }}>
+                      <Text
+                        style={{
+                          color: palette.dangerText,
+                          fontSize: 12,
+                          fontWeight: "700",
+                        }}
+                      >
                         Remove
                       </Text>
                     </Pressable>
@@ -1065,7 +1307,10 @@ export function SettingsWorkflowView({
               ))}
               <Pressable
                 onPress={() => setShowDevicesModal(false)}
-                style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 8 }]}
+                style={[
+                  styles.primaryBtn,
+                  { backgroundColor: palette.accent, marginTop: 8 },
+                ]}
               >
                 <Text style={styles.primaryBtnText}>Done</Text>
               </Pressable>
@@ -1122,7 +1367,10 @@ export function SettingsWorkflowView({
       },
     ];
 
-    const toggleNotif = (key: keyof SettingsStatePayload["notifications"], val: boolean) => {
+    const toggleNotif = (
+      key: keyof SettingsStatePayload["notifications"],
+      val: boolean,
+    ) => {
       const next = { ...settings.notifications, [key]: val };
       setSettings((prev) => ({ ...prev, notifications: next }));
       void persistUpdate({ action: "UPDATE_NOTIFICATIONS", [key]: val });
@@ -1131,26 +1379,12 @@ export function SettingsWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
+        <View
+          style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}
+        >
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
             Notification Preferences
           </Text>
-          <View style={{ width: 38 }} />
         </View>
 
         {/* Glowing Gradient Notifications Hero Banner */}
@@ -1178,7 +1412,11 @@ export function SettingsWorkflowView({
               justifyContent: "center",
             }}
           >
-            <MaterialIcons name="notifications" size={28} color={STITCH_COLORS.neonCyan} />
+            <MaterialIcons
+              name="notifications"
+              size={28}
+              color={STITCH_COLORS.neonCyan}
+            />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.heroTitle}>Notifications</Text>
@@ -1212,7 +1450,15 @@ export function SettingsWorkflowView({
                 borderTopColor: "rgba(148, 163, 184, 0.4)",
               }}
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <View
                   style={{
                     width: 36,
@@ -1223,10 +1469,17 @@ export function SettingsWorkflowView({
                     justifyContent: "center",
                   }}
                 >
-                  <MaterialIcons name={item.icon} size={20} color={STITCH_COLORS.gradientStart} />
+                  <MaterialIcons
+                    name={item.icon}
+                    size={20}
+                    color={STITCH_COLORS.gradientStart}
+                  />
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                  <Text
+                    style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}
+                    numberOfLines={1}
+                  >
                     {item.title}
                   </Text>
                   <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
@@ -1245,7 +1498,14 @@ export function SettingsWorkflowView({
 
         {/* Notification Channels */}
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", paddingHorizontal: 4 }}>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: "700",
+              color: "#FFFFFF",
+              paddingHorizontal: 4,
+            }}
+          >
             Notification Channels
           </Text>
 
@@ -1261,7 +1521,9 @@ export function SettingsWorkflowView({
             }}
           >
             <Pressable
-              onPress={() => toggleNotif("pushChannel", !settings.notifications.pushChannel)}
+              onPress={() =>
+                toggleNotif("pushChannel", !settings.notifications.pushChannel)
+              }
               style={{
                 padding: 14,
                 flexDirection: "row",
@@ -1270,18 +1532,30 @@ export function SettingsWorkflowView({
               }}
             >
               <MaterialIcons
-                name={settings.notifications.pushChannel ? "check-box" : "check-box-outline-blank"}
+                name={
+                  settings.notifications.pushChannel
+                    ? "check-box"
+                    : "check-box-outline-blank"
+                }
                 size={22}
                 color={STITCH_COLORS.gradientStart}
               />
-              <MaterialIcons name="smartphone" size={20} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}>
+              <MaterialIcons
+                name="smartphone"
+                size={20}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text
+                style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}
+              >
                 Push Notification (App)
               </Text>
             </Pressable>
 
             <Pressable
-              onPress={() => toggleNotif("emailChannel", !settings.notifications.emailChannel)}
+              onPress={() =>
+                toggleNotif("emailChannel", !settings.notifications.emailChannel)
+              }
               style={{
                 padding: 14,
                 flexDirection: "row",
@@ -1292,12 +1566,18 @@ export function SettingsWorkflowView({
               }}
             >
               <MaterialIcons
-                name={settings.notifications.emailChannel ? "check-box" : "check-box-outline-blank"}
+                name={
+                  settings.notifications.emailChannel
+                    ? "check-box"
+                    : "check-box-outline-blank"
+                }
                 size={22}
                 color={STITCH_COLORS.gradientStart}
               />
               <MaterialIcons name="mail" size={20} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}>
+              <Text
+                style={{ fontSize: 14, fontWeight: "700", color: "#0F172A", flex: 1 }}
+              >
                 Email Notification
               </Text>
             </Pressable>
@@ -1312,24 +1592,12 @@ export function SettingsWorkflowView({
     return (
       <View style={styles.container}>
         {/* Contextual Header */}
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable
-            onPress={() => setSubScreen("hub")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              borderWidth: 1,
-              borderColor: "rgba(157, 77, 255, 0.45)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            accessibilityLabel="Go back"
-          >
-            <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-          </Pressable>
-          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>App Preferences</Text>
-          <View style={{ width: 38 }} />
+        <View
+          style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}
+        >
+          <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
+            App Preferences
+          </Text>
         </View>
 
         {/* Glowing Gradient App Preferences Hero Banner */}
@@ -1380,8 +1648,14 @@ export function SettingsWorkflowView({
           {/* Language */}
           <View style={{ padding: 14, gap: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <MaterialIcons name="language" size={22} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Language</Text>
+              <MaterialIcons
+                name="language"
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                Language
+              </Text>
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {(
@@ -1397,7 +1671,10 @@ export function SettingsWorkflowView({
                     key={lang.code}
                     onPress={() => {
                       onChangeLocale(lang.code);
-                      void persistUpdate({ action: "UPDATE_PREFERENCES", locale: lang.code });
+                      void persistUpdate({
+                        action: "UPDATE_PREFERENCES",
+                        locale: lang.code,
+                      });
                     }}
                     style={{
                       flex: 1,
@@ -1405,8 +1682,12 @@ export function SettingsWorkflowView({
                       paddingVertical: 8,
                       alignItems: "center",
                       borderWidth: 1,
-                      borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
-                      backgroundColor: active ? STITCH_COLORS.gradientStart : "rgba(255, 255, 255, 0.8)",
+                      borderColor: active
+                        ? STITCH_COLORS.gradientStart
+                        : "rgba(148, 163, 184, 0.5)",
+                      backgroundColor: active
+                        ? STITCH_COLORS.gradientStart
+                        : "rgba(255, 255, 255, 0.8)",
                     }}
                   >
                     <Text
@@ -1434,15 +1715,36 @@ export function SettingsWorkflowView({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <MaterialIcons name="dark-mode" size={22} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Theme</Text>
+              <MaterialIcons
+                name="dark-mode"
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                Theme
+              </Text>
             </View>
 
             {(
               [
-                { id: "light", label: "Light", icon: "light-mode", iconColor: STITCH_COLORS.amberAccent },
-                { id: "dark", label: "Dark", icon: "dark-mode", iconColor: STITCH_COLORS.gradientStart },
-                { id: "system", label: "System Default", icon: "desktop-windows", iconColor: STITCH_COLORS.skyAccent },
+                {
+                  id: "light",
+                  label: "Light",
+                  icon: "light-mode",
+                  iconColor: STITCH_COLORS.amberAccent,
+                },
+                {
+                  id: "dark",
+                  label: "Dark",
+                  icon: "dark-mode",
+                  iconColor: STITCH_COLORS.gradientStart,
+                },
+                {
+                  id: "system",
+                  label: "System Default",
+                  icon: "desktop-windows",
+                  iconColor: STITCH_COLORS.skyAccent,
+                },
               ] as const
             ).map((opt) => {
               const active = themeMode === opt.id;
@@ -1451,7 +1753,10 @@ export function SettingsWorkflowView({
                   key={opt.id}
                   onPress={() => {
                     onChangeThemeMode(opt.id);
-                    void persistUpdate({ action: "UPDATE_PREFERENCES", themeMode: opt.id });
+                    void persistUpdate({
+                      action: "UPDATE_PREFERENCES",
+                      themeMode: opt.id,
+                    });
                   }}
                   style={{
                     borderRadius: 12,
@@ -1462,7 +1767,9 @@ export function SettingsWorkflowView({
                     justifyContent: "space-between",
                     backgroundColor: active ? "#FFFFFF" : "rgba(255, 255, 255, 0.75)",
                     borderWidth: active ? 2 : 1,
-                    borderColor: active ? STITCH_COLORS.gradientStart : "rgba(148, 163, 184, 0.5)",
+                    borderColor: active
+                      ? STITCH_COLORS.gradientStart
+                      : "rgba(148, 163, 184, 0.5)",
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -1491,8 +1798,14 @@ export function SettingsWorkflowView({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <MaterialIcons name="format-size" size={22} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Font Size</Text>
+              <MaterialIcons
+                name="format-size"
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                Font Size
+              </Text>
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {(
@@ -1509,7 +1822,10 @@ export function SettingsWorkflowView({
                       key={sz.id}
                       onPress={() => {
                         onChangeFontSize(sz.id);
-                        void persistUpdate({ action: "UPDATE_PREFERENCES", fontSize: sz.id });
+                        void persistUpdate({
+                          action: "UPDATE_PREFERENCES",
+                          fontSize: sz.id,
+                        });
                       }}
                       style={{ flex: 1 }}
                     >
@@ -1523,7 +1839,9 @@ export function SettingsWorkflowView({
                           alignItems: "center",
                         }}
                       >
-                        <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 12 }}>
+                        <Text
+                          style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 12 }}
+                        >
                           {sz.label}
                         </Text>
                       </LinearGradient>
@@ -1536,7 +1854,10 @@ export function SettingsWorkflowView({
                     key={sz.id}
                     onPress={() => {
                       onChangeFontSize(sz.id);
-                      void persistUpdate({ action: "UPDATE_PREFERENCES", fontSize: sz.id });
+                      void persistUpdate({
+                        action: "UPDATE_PREFERENCES",
+                        fontSize: sz.id,
+                      });
                     }}
                     style={{
                       flex: 1,
@@ -1567,12 +1888,27 @@ export function SettingsWorkflowView({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <MaterialIcons name="bar-chart" size={22} color={STITCH_COLORS.gradientStart} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>Data Usage</Text>
+              <MaterialIcons
+                name="bar-chart"
+                size={22}
+                color={STITCH_COLORS.gradientStart}
+              />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}>
+                Data Usage
+              </Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <Text style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <Text
+                style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}
+              >
                 Auto-play videos on Wi-Fi only
               </Text>
               <Switch
@@ -1582,14 +1918,26 @@ export function SettingsWorkflowView({
                     ...prev,
                     preferences: { ...prev.preferences, wifiOnlyVideo: val },
                   }));
-                  void persistUpdate({ action: "UPDATE_PREFERENCES", wifiOnlyVideo: val });
+                  void persistUpdate({
+                    action: "UPDATE_PREFERENCES",
+                    wifiOnlyVideo: val,
+                  });
                 }}
                 trackColor={{ false: "#94A3B8", true: STITCH_COLORS.gradientStart }}
               />
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <Text style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <Text
+                style={{ color: "#0F172A", fontSize: 13, fontWeight: "500", flex: 1 }}
+              >
                 Download over mobile data
               </Text>
               <Switch
@@ -1615,9 +1963,13 @@ export function SettingsWorkflowView({
 
   // 5. My Profile & Privacy (Stitch Parent / Student / Teacher Profile)
   const isParentAccount = session.user.role.toUpperCase() === "PARENT";
-  const isTeacherAccount = ["TEACHER", "STAFF", "PRINCIPAL", "ACCOUNTANT", "SCHOOL_ADMIN"].includes(
-    session.user.role.toUpperCase(),
-  );
+  const isTeacherAccount = [
+    "TEACHER",
+    "STAFF",
+    "PRINCIPAL",
+    "ACCOUNTANT",
+    "SCHOOL_ADMIN",
+  ].includes(session.user.role.toUpperCase());
   const teacherProfile = teacherData?.teacher;
   const teacherAssignments = teacherData?.classAssignments ?? [];
   const classTeacherAssignment = teacherAssignments.find((a) => a.isClassTeacher);
@@ -1634,26 +1986,12 @@ export function SettingsWorkflowView({
   return (
     <View style={styles.container}>
       {/* Contextual Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Pressable
-          onPress={() => setSubScreen("hub")}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            borderWidth: 1,
-            borderColor: "rgba(157, 77, 255, 0.45)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          accessibilityLabel="Go back"
-        >
-          <MaterialIcons name="chevron-left" size={24} color="#FFFFFF" />
-        </Pressable>
+      <View
+        style={{ alignItems: "center", justifyContent: "center", paddingVertical: 4 }}
+      >
         <Text style={{ fontSize: 17, fontWeight: "700", color: "#FFFFFF" }}>
           My Profile &amp; Privacy
         </Text>
-        <View style={{ width: 38 }} />
       </View>
 
       {/* Glowing Gradient Identity Hero Card */}
@@ -1782,43 +2120,50 @@ export function SettingsWorkflowView({
       >
         {profileTab === "personal" ? (
           <View>
-            {(
-              isTeacherAccount
-                ? ([
-                    { icon: "person" as const, label: "Full Name", value: heroDisplayName },
-                    {
-                      icon: "school" as const,
-                      label: "Department",
-                      value: teacherProfile?.department || "General",
-                    },
-                    {
-                      icon: "workspace-premium" as const,
-                      label: "Designation",
-                      value: teacherProfile?.designation || session.user.role,
-                    },
-                    {
-                      icon: "call" as const,
-                      label: "Mobile Number",
-                      value: teacherProfile?.phone || displayPhone,
-                    },
-                    {
-                      icon: "mail" as const,
-                      label: "Email Address",
-                      value: teacherProfile?.email || displayEmail,
-                    },
-                    { icon: "location-on" as const, label: "School", value: session.school.name },
-                  ] as const)
-                : ([
-                    { icon: "person" as const, label: "Full Name", value: displayName },
-                    {
-                      icon: "family-restroom" as const,
-                      label: isParentAccount ? "Relation" : "Role",
-                      value: isParentAccount ? "Parent / Guardian" : session.user.role,
-                    },
-                    { icon: "call" as const, label: "Mobile Number", value: displayPhone },
-                    { icon: "mail" as const, label: "Email Address", value: displayEmail },
-                    { icon: "location-on" as const, label: "School", value: session.school.name },
-                  ] as const)
+            {(isTeacherAccount
+              ? ([
+                  { icon: "person" as const, label: "Full Name", value: heroDisplayName },
+                  {
+                    icon: "school" as const,
+                    label: "Department",
+                    value: teacherProfile?.department || "General",
+                  },
+                  {
+                    icon: "workspace-premium" as const,
+                    label: "Designation",
+                    value: teacherProfile?.designation || session.user.role,
+                  },
+                  {
+                    icon: "call" as const,
+                    label: "Mobile Number",
+                    value: teacherProfile?.phone || displayPhone,
+                  },
+                  {
+                    icon: "mail" as const,
+                    label: "Email Address",
+                    value: teacherProfile?.email || displayEmail,
+                  },
+                  {
+                    icon: "location-on" as const,
+                    label: "School",
+                    value: session.school.name,
+                  },
+                ] as const)
+              : ([
+                  { icon: "person" as const, label: "Full Name", value: displayName },
+                  {
+                    icon: "family-restroom" as const,
+                    label: isParentAccount ? "Relation" : "Role",
+                    value: isParentAccount ? "Parent / Guardian" : session.user.role,
+                  },
+                  { icon: "call" as const, label: "Mobile Number", value: displayPhone },
+                  { icon: "mail" as const, label: "Email Address", value: displayEmail },
+                  {
+                    icon: "location-on" as const,
+                    label: "School",
+                    value: session.school.name,
+                  },
+                ] as const)
             ).map((row, idx, arr) => (
               <View
                 key={row.label}
@@ -1858,7 +2203,9 @@ export function SettingsWorkflowView({
             {isTeacherAccount ? (
               <>
                 <View style={styles.stitchInfoRow}>
-                  <Text style={{ color: "#334155", fontSize: 12.5 }}>Assigned Classes</Text>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>
+                    Assigned Classes
+                  </Text>
                   <Text
                     style={{
                       color: "#0F172A",
@@ -1871,7 +2218,10 @@ export function SettingsWorkflowView({
                   >
                     {teacherAssignments.length > 0
                       ? teacherAssignments
-                          .map((a) => `${a.className}${a.sectionName ? `-${a.sectionName}` : ""}`)
+                          .map(
+                            (a) =>
+                              `${a.className}${a.sectionName ? `-${a.sectionName}` : ""}`,
+                          )
                           .join(", ")
                       : "Unassigned"}
                   </Text>
@@ -1904,7 +2254,9 @@ export function SettingsWorkflowView({
             ) : isParentAccount && linkedChildren.length > 0 ? (
               linkedChildren.map((c) => (
                 <View key={c.studentId} style={styles.stitchInfoRow}>
-                  <Text style={{ color: "#334155", fontSize: 12.5 }}>{c.studentName}</Text>
+                  <Text style={{ color: "#334155", fontSize: 12.5 }}>
+                    {c.studentName}
+                  </Text>
                   <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
                     {c.grade} – Sec {c.section}
                   </Text>
@@ -1928,7 +2280,13 @@ export function SettingsWorkflowView({
             )}
             <View style={styles.stitchInfoRow}>
               <Text style={{ color: "#334155", fontSize: 12.5 }}>Plan</Text>
-              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12.5, fontWeight: "700" }}>
+              <Text
+                style={{
+                  color: STITCH_COLORS.emeraldAccent,
+                  fontSize: 12.5,
+                  fontWeight: "700",
+                }}
+              >
                 {session.entitlements.planName}
               </Text>
             </View>
@@ -1943,7 +2301,13 @@ export function SettingsWorkflowView({
                     ? "Guardian ID Proof.pdf"
                     : "Student ID Card.pdf"}
               </Text>
-              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12, fontWeight: "700" }}>
+              <Text
+                style={{
+                  color: STITCH_COLORS.emeraldAccent,
+                  fontSize: 12,
+                  fontWeight: "700",
+                }}
+              >
                 Verified
               </Text>
             </View>
@@ -1951,7 +2315,13 @@ export function SettingsWorkflowView({
               <Text style={{ color: "#0F172A", fontSize: 12.5, fontWeight: "700" }}>
                 {isTeacherAccount ? "Degree Certificate.pdf" : "Address Proof.pdf"}
               </Text>
-              <Text style={{ color: STITCH_COLORS.emeraldAccent, fontSize: 12, fontWeight: "700" }}>
+              <Text
+                style={{
+                  color: STITCH_COLORS.emeraldAccent,
+                  fontSize: 12,
+                  fontWeight: "700",
+                }}
+              >
                 Verified
               </Text>
             </View>
@@ -1961,68 +2331,67 @@ export function SettingsWorkflowView({
 
       {/* 4-Column Quick Profile Actions */}
       <View style={styles.stitchQuickActionsGrid}>
-        {(
-          isTeacherAccount
-            ? ([
-                {
-                  key: "idcard",
-                  icon: "badge" as const,
-                  color: STITCH_COLORS.gradientStart,
-                  label: "ID Card",
-                  onPress: () => onNavigateTeacher?.("classes"),
-                },
-                {
-                  key: "timetable",
-                  icon: "calendar-today" as const,
-                  color: STITCH_COLORS.skyAccent,
-                  label: "Timetable",
-                  onPress: () => onNavigateTeacher?.("timetable"),
-                },
-                {
-                  key: "payslips",
-                  icon: "receipt-long" as const,
-                  color: STITCH_COLORS.emeraldAccent,
-                  label: "Payslips",
-                  onPress: () => onNavigateTeacher?.("tasks"),
-                },
-                {
-                  key: "support",
-                  icon: "support-agent" as const,
-                  color: STITCH_COLORS.roseAccent,
-                  label: "Support",
-                  onPress: () => onNavigateTeacher?.("tasks"),
-                },
-              ] as const)
-            : ([
-                {
-                  key: "idcard",
-                  icon: "badge" as const,
-                  color: STITCH_COLORS.gradientStart,
-                  label: "ID Card",
-                  onPress: () => onNavigate?.("child360"),
-                },
-                {
-                  key: "children",
-                  icon: "group" as const,
-                  color: STITCH_COLORS.skyAccent,
-                  label: isParentAccount ? "Children" : "Academics",
-                  onPress: () => onNavigate?.(isParentAccount ? "children" : "academics"),
-                },
-                {
-                  key: "receipts",
-                  icon: "receipt-long" as const,
-                  color: STITCH_COLORS.emeraldAccent,
-                  label: "Receipts",
-                  onPress: () => onNavigate?.("fees"),
-                },
-                {
-                  key: "support",
-                  icon: "support-agent" as const,
-                  color: STITCH_COLORS.roseAccent,
-                  label: "Support",
-                  onPress: () => onNavigate?.("support"),
-                },
-              ] as const)
+        {(isTeacherAccount
+          ? ([
+              {
+                key: "idcard",
+                icon: "badge" as const,
+                color: STITCH_COLORS.gradientStart,
+                label: "ID Card",
+                onPress: () => onNavigateTeacher?.("classes"),
+              },
+              {
+                key: "timetable",
+                icon: "calendar-today" as const,
+                color: STITCH_COLORS.skyAccent,
+                label: "Timetable",
+                onPress: () => onNavigateTeacher?.("timetable"),
+              },
+              {
+                key: "payslips",
+                icon: "receipt-long" as const,
+                color: STITCH_COLORS.emeraldAccent,
+                label: "Payslips",
+                onPress: () => onNavigateTeacher?.("tasks"),
+              },
+              {
+                key: "support",
+                icon: "support-agent" as const,
+                color: STITCH_COLORS.roseAccent,
+                label: "Support",
+                onPress: () => onNavigateTeacher?.("tasks"),
+              },
+            ] as const)
+          : ([
+              {
+                key: "idcard",
+                icon: "badge" as const,
+                color: STITCH_COLORS.gradientStart,
+                label: "ID Card",
+                onPress: () => onNavigate?.("child360"),
+              },
+              {
+                key: "children",
+                icon: "group" as const,
+                color: STITCH_COLORS.skyAccent,
+                label: isParentAccount ? "Children" : "Academics",
+                onPress: () => onNavigate?.(isParentAccount ? "children" : "academics"),
+              },
+              {
+                key: "receipts",
+                icon: "receipt-long" as const,
+                color: STITCH_COLORS.emeraldAccent,
+                label: "Receipts",
+                onPress: () => onNavigate?.("fees"),
+              },
+              {
+                key: "support",
+                icon: "support-agent" as const,
+                color: STITCH_COLORS.roseAccent,
+                label: "Support",
+                onPress: () => onNavigate?.("support"),
+              },
+            ] as const)
         ).map((item) => (
           <Pressable key={item.key} onPress={item.onPress} style={{ flex: 1 }}>
             <LinearGradient
@@ -2119,7 +2488,15 @@ export function SettingsWorkflowView({
               borderTopColor: "rgba(148, 163, 184, 0.4)",
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
               <View
                 style={{
                   width: 36,
@@ -2130,10 +2507,17 @@ export function SettingsWorkflowView({
                   justifyContent: "center",
                 }}
               >
-                <MaterialIcons name={item.icon} size={20} color={STITCH_COLORS.gradientStart} />
+                <MaterialIcons
+                  name={item.icon}
+                  size={20}
+                  color={STITCH_COLORS.gradientStart}
+                />
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }} numberOfLines={1}>
+                <Text
+                  style={{ fontSize: 14, fontWeight: "700", color: "#0F172A" }}
+                  numberOfLines={1}
+                >
                   {item.title}
                 </Text>
                 <Text style={{ fontSize: 12, color: "#334155" }} numberOfLines={1}>
@@ -2161,7 +2545,15 @@ export function SettingsWorkflowView({
           gap: 12,
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            flex: 1,
+            minWidth: 0,
+          }}
+        >
           <View
             style={{
               width: 36,
@@ -2175,10 +2567,14 @@ export function SettingsWorkflowView({
             <MaterialIcons name="logout" size={20} color={STITCH_COLORS.roseAccent} />
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-            <Text style={{ color: STITCH_COLORS.roseAccent, fontSize: 14, fontWeight: "700" }}>
+            <Text
+              style={{ color: STITCH_COLORS.roseAccent, fontSize: 14, fontWeight: "700" }}
+            >
               Logout
             </Text>
-            <Text style={{ color: "#334155", fontSize: 12 }}>Sign out from your account</Text>
+            <Text style={{ color: "#334155", fontSize: 12 }}>
+              Sign out from your account
+            </Text>
           </View>
         </View>
         <MaterialIcons name="chevron-right" size={22} color={STITCH_COLORS.roseAccent} />
@@ -2188,9 +2584,16 @@ export function SettingsWorkflowView({
       <View style={{ alignItems: "center", gap: 3, paddingTop: 6 }}>
         <MaterialIcons name="school" size={28} color={STITCH_COLORS.neonCyan} />
         <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>
-          ScholoNix {isTeacherAccount ? "Teacher" : isParentAccount ? "Parent" : "Student"} App
+          ScholoNix{" "}
+          {isTeacherAccount ? "Teacher" : isParentAccount ? "Parent" : "Student"} App
         </Text>
-        <Text style={{ color: "rgba(255, 255, 255, 0.85)", fontSize: 11, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{
+            color: "rgba(255, 255, 255, 0.85)",
+            fontSize: 11,
+            fontVariant: ["tabular-nums"],
+          }}
+        >
           Version 1.0.0
         </Text>
       </View>
@@ -2203,28 +2606,54 @@ export function SettingsWorkflowView({
         onRequestClose={() => setShowEditProfileModal(false)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: palette.card, borderColor: palette.border },
+            ]}
+          >
             <Text style={[styles.modalTitle, { color: palette.text }]}>Edit Profile</Text>
             <TextInput
               value={editName}
               onChangeText={setEditName}
               placeholder="Full Name"
               placeholderTextColor={palette.muted}
-              style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: palette.subCard,
+                  borderColor: palette.border,
+                  color: palette.text,
+                },
+              ]}
             />
             <TextInput
               value={editPhone}
               onChangeText={setEditPhone}
               placeholder="Mobile Number"
               placeholderTextColor={palette.muted}
-              style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: palette.subCard,
+                  borderColor: palette.border,
+                  color: palette.text,
+                },
+              ]}
             />
             <TextInput
               value={editEmail}
               onChangeText={setEditEmail}
               placeholder="Email Address"
               placeholderTextColor={palette.muted}
-              style={[styles.input, { backgroundColor: palette.subCard, borderColor: palette.border, color: palette.text }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: palette.subCard,
+                  borderColor: palette.border,
+                  color: palette.text,
+                },
+              ]}
             />
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Pressable
@@ -2253,9 +2682,23 @@ export function SettingsWorkflowView({
         onRequestClose={() => setShowPrivacyModal(false)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-            <Text style={[styles.modalTitle, { color: palette.text }]}>Privacy Settings</Text>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: palette.card, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: palette.text }]}>
+              Privacy Settings
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 12,
+              }}
+            >
               <Text style={{ color: palette.text, fontSize: 13, fontWeight: "600" }}>
                 Allow School Analytics
               </Text>
@@ -2289,16 +2732,26 @@ export function SettingsWorkflowView({
         onRequestClose={() => setShowDataUsageModal(false)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: palette.card, borderColor: palette.border },
+            ]}
+          >
             <Text style={[styles.modalTitle, { color: palette.text }]}>Data & Usage</Text>
             <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20 }}>
-              • Profile & Academic records are strictly isolated to {session.school.name}.{"\n"}
-              • Wi-Fi only video playback: {settings.preferences.wifiOnlyVideo ? "Enabled" : "Disabled"}{"\n"}
-              • Mobile data downloads: {settings.preferences.downloadOverMobileData ? "Enabled" : "Disabled"}
+              • Profile & Academic records are strictly isolated to {session.school.name}.
+              {"\n"}• Wi-Fi only video playback:{" "}
+              {settings.preferences.wifiOnlyVideo ? "Enabled" : "Disabled"}
+              {"\n"}• Mobile data downloads:{" "}
+              {settings.preferences.downloadOverMobileData ? "Enabled" : "Disabled"}
             </Text>
             <Pressable
               onPress={() => setShowDataUsageModal(false)}
-              style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 12 }]}
+              style={[
+                styles.primaryBtn,
+                { backgroundColor: palette.accent, marginTop: 12 },
+              ]}
             >
               <Text style={styles.primaryBtnText}>Close</Text>
             </Pressable>
@@ -2314,16 +2767,39 @@ export function SettingsWorkflowView({
         onRequestClose={() => setExportPreview(null)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.border, maxHeight: "75%" }]}>
-            <Text style={[styles.modalTitle, { color: palette.text }]}>Your Account Data Copy</Text>
-            <ScrollView style={{ maxHeight: 260, backgroundColor: palette.subCard, borderRadius: 10, padding: 10 }}>
-              <Text style={{ color: palette.text, fontSize: 11, fontFamily: "monospace" }}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: palette.card,
+                borderColor: palette.border,
+                maxHeight: "75%",
+              },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: palette.text }]}>
+              Your Account Data Copy
+            </Text>
+            <ScrollView
+              style={{
+                maxHeight: 260,
+                backgroundColor: palette.subCard,
+                borderRadius: 10,
+                padding: 10,
+              }}
+            >
+              <Text
+                style={{ color: palette.text, fontSize: 11, fontFamily: "monospace" }}
+              >
                 {exportPreview}
               </Text>
             </ScrollView>
             <Pressable
               onPress={() => setExportPreview(null)}
-              style={[styles.primaryBtn, { backgroundColor: palette.accent, marginTop: 12 }]}
+              style={[
+                styles.primaryBtn,
+                { backgroundColor: palette.accent, marginTop: 12 },
+              ]}
             >
               <Text style={styles.primaryBtnText}>Close</Text>
             </Pressable>
@@ -2377,12 +2853,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  backBtn: {
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
   },
   subHeaderTitle: { fontSize: 16, fontWeight: "800" },
   sectionTitle: { fontSize: 14, fontWeight: "800", marginTop: 4 },
