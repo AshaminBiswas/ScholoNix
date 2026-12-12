@@ -53,9 +53,9 @@ export function buildGlobalSearchNavCatalog(): GlobalSearchNavItem[] {
       id: `nav-admissions-${item.tab}`,
       title: item.label,
       module: "Admissions",
-      subPath: item.tab === "overview" ? "admissions" : `admissions?tab=${item.tab}`,
+      subPath: `admissions?tab=${item.tab}`,
       keywords: `${item.label} ${EXTRA_KEYWORDS.admissions}`,
-      featured: item.tab === "new-admission" || item.tab === "id-cards",
+      featured: item.tab === "new-admission",
     })),
     ...ACADEMICS_SUB_ITEMS.map((item) => ({
       id: `nav-academics-${item.section}`,

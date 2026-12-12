@@ -27,7 +27,6 @@ import {
 import type { StudentRecord, StudentWorkspaceSnapshot } from "@/modules/students/types";
 import type { AdmissionSettingsSavePayload } from "./admission-settings-panel";
 import { ApplicationDetailModal, NewEnquiryModal } from "./admissions-modals";
-import { SisUnifiedStudentView } from "./sis-unified-student-view";
 import { buildFallbackStudentSettings } from "../utils/admitted-api";
 
 const TabLoadingFallback = () => (
@@ -60,11 +59,6 @@ const SisArchiveAndHistoryTab = dynamic(
   () => import("./sis-sub-views").then((m) => m.SisArchiveAndHistoryTab),
   { loading: TabLoadingFallback },
 );
-
-const SisIdCardGenerationTab = dynamic(
-  () => import("./sis-sub-views").then((m) => m.SisIdCardGenerationTab),
-  { loading: TabLoadingFallback },
-);
 import {
   resolveEffectiveTenantEntitlements,
   type EffectiveTenantEntitlements,
@@ -80,17 +74,15 @@ interface AdmissionsWorkspaceProps {
 }
 
 const VALID_TABS = new Set<AdmissionsTab>([
-  "overview",
   "enquiries",
   "new-admission",
-  "id-cards",
   "archive",
   "admitted",
   "settings",
 ]);
 
 const TAB_BREADCRUMB_LABELS: Record<AdmissionsTab, string> = {
-  overview: "Student Information",
+  overview: "Admissions",
   enquiries: "Admission Enquiries",
   "new-admission": "New Admission",
   "id-cards": "ID Card Generation",
@@ -281,11 +273,6 @@ export function AdmissionsWorkspace({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleOpenGlobalSearch]);
 
-  const handleDownloadReport = () => {
-    const qs = buildFilterQueryString(filters, school.slug);
-    window.location.assign(`/api/school/admissions/export?${qs}`);
-  };
-
   const handleCreateApplication = async (
     payload: Record<string, unknown>,
   ): Promise<AdmissionApplicationRecord> => {
@@ -459,47 +446,6 @@ export function AdmissionsWorkspace({
                   Student Information System
                 </h1>
               </div>
-
-              {(activeTab === "archive" || activeTab === "admitted") &&
-                (data.permissions.canWrite || data.permissions.canExport) && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {data.permissions.canWrite && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setArchiveDirectAdmitOpen(true)}
-                          className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
-                        >
-                          + Admit Student
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setArchiveImportOpen(true)}
-                          className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] transition cursor-pointer dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
-                        >
-                          Import Admitted List
-                        </button>
-                      </>
-                    )}
-                    {data.permissions.canExport && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const academicYearParam =
-                            archiveYearFilter !== "all"
-                              ? archiveYearFilter
-                              : data.settings.currentAcademicYear;
-                          window.location.href = `/api/school/admissions/admitted/export?dataset=roster&schoolSlug=${encodeURIComponent(
-                            school.slug,
-                          )}&academicYear=${encodeURIComponent(academicYearParam)}`;
-                        }}
-                        className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#7A38E5] transition cursor-pointer dark:border-[#334155] dark:bg-[#171B36] dark:text-[#E2E8F0]"
-                      >
-                        Download Report
-                      </button>
-                    )}
-                  </div>
-                )}
             </div>
           )}
         </div>
@@ -531,26 +477,6 @@ export function AdmissionsWorkspace({
             Dismiss
           </button>
         </div>
-      )}
-
-      {/* TAB 1 (DEFAULT): Unified Student List & Combined Roster */}
-      {activeTab === "overview" && (
-        <SisUnifiedStudentView
-          schoolSlug={school.slug}
-          admissionsData={data}
-          studentSnapshot={initialStudentSnapshot}
-          initialSearch={filters.search}
-          growthPct={data.kpis.totalApplications.deltaPercent}
-          onInspectApplication={(app, mode = "view") => {
-            if (mode === "edit") handleStartEditApplication(app);
-            else setInspectApp(app);
-          }}
-          onSelectStudentIdCards={(studentsForCards) =>
-            setIdCardModalStudents(studentsForCards)
-          }
-          onOpenQuickTab={(target) => handleTabSelect(target)}
-          onExportCsv={data.permissions.canExport ? handleDownloadReport : undefined}
-        />
       )}
 
       {/* TAB 2: Admission Enquiries */}
@@ -600,18 +526,9 @@ export function AdmissionsWorkspace({
           drafts={data.applications.filter((a) => a.isDraft)}
           editingApplication={editingApp}
           canWrite={data.permissions.canWrite}
-          onViewApplications={() => handleTabSelect("overview")}
+          onViewApplications={() => handleTabSelect("archive")}
           onCreateApplication={handleCreateApplication}
           onUpdateApplication={handleQuickUpdateApplication}
-        />
-      )}
-
-      {/* TAB 5: ID Card Generation Studio */}
-      {activeTab === "id-cards" && (
-        <SisIdCardGenerationTab
-          schoolName={school.name}
-          admissionsData={data}
-          studentSnapshot={initialStudentSnapshot}
         />
       )}
 

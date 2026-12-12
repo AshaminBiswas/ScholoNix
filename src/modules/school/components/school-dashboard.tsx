@@ -82,14 +82,9 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
   const filteredQuickPages = useMemo(() => {
     const pages = [
       {
-        label: "Admissions Overview",
-        hint: "KPIs, funnel & recent applications",
-        href: buildSchoolRoute(data.school.slug, "admissions?tab=overview"),
-      },
-      {
-        label: "Student Information",
-        hint: "Search, inspect & manage students and applications",
-        href: buildSchoolRoute(data.school.slug, "admissions?tab=overview"),
+        label: "Student Management",
+        hint: "Search, inspect & manage students",
+        href: buildSchoolRoute(data.school.slug, "students"),
       },
       {
         label: "Admission Enquiries",
@@ -201,7 +196,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       {/* Row 1: 5 KPI Summary Cards */}
       <section aria-label="Key school metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <Link
-          href={buildSchoolRoute(data.school.slug, "admissions?tab=overview")}
+          href={buildSchoolRoute(data.school.slug, "students")}
           className="group rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-br from-[#8B5CF6]/12 via-white to-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#8B5CF6]/60 dark:border-[#8B5CF6]/35 dark:from-[#8B5CF6]/20 dark:via-[#1E1B4B] dark:to-[#111827]"
         >
           <div className="flex items-center justify-between">
@@ -483,7 +478,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
               Recent Admissions
             </h2>
             <Link
-              href={buildSchoolRoute(data.school.slug, "admissions?tab=overview")}
+              href={buildSchoolRoute(data.school.slug, "admissions?tab=admitted")}
               className="text-xs font-semibold text-[#6D28D9] hover:underline dark:text-[#A78BFA]"
             >
               View All
@@ -636,7 +631,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                   router.push(
                     buildSchoolRoute(
                       data.school.slug,
-                      `admissions?tab=overview&search=${encodeURIComponent(q)}`,
+                      `students?search=${encodeURIComponent(q)}`,
                     ),
                   );
                 } else if (filteredQuickPages[0]) {
@@ -693,7 +688,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                       key={adm.id}
                       href={buildSchoolRoute(
                         data.school.slug,
-                        `admissions?tab=overview&search=${encodeURIComponent(adm.name)}`,
+                        `admissions?tab=admitted&search=${encodeURIComponent(adm.name)}`,
                       )}
                       onClick={() => setSearchOpen(false)}
                       className="flex items-center justify-between p-2 rounded-[8px] hover:bg-[#F6F2FF] dark:hover:bg-[#162036]"
@@ -743,7 +738,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                   <Link
                     href={buildSchoolRoute(
                       data.school.slug,
-                      `admissions?tab=overview&search=${encodeURIComponent(searchQuery.trim())}`,
+                      `admissions?tab=admitted&search=${encodeURIComponent(searchQuery.trim())}`,
                     )}
                     onClick={() => setSearchOpen(false)}
                     className="mt-1 flex items-center justify-between p-2 rounded-[8px] bg-[#F6F2FF] text-[#7A38E5] font-bold hover:bg-[#F6F2FF]/60 dark:bg-[#1D1538] dark:text-[#C4B5FD] dark:hover:bg-[#252052]"

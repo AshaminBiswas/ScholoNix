@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ShieldAlert, DatabaseZap } from "lucide-react";
 import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { admissionsService } from "@/server/school/admissions-service";
@@ -25,10 +26,8 @@ interface SchoolAdmissionsPageProps {
 }
 
 const VALID_TABS = new Set<AdmissionsTab>([
-  "overview",
   "enquiries",
   "new-admission",
-  "id-cards",
   "archive",
   "admitted",
   "settings",
@@ -46,8 +45,12 @@ export default async function SchoolAdmissionsPage({
   searchParams,
 }: SchoolAdmissionsPageProps) {
   const [{ schoolSlug }, sp] = await Promise.all([params, searchParams]);
-  const tabParam = (sp.tab || "overview").toLowerCase() as AdmissionsTab;
-  const activeTab: AdmissionsTab = VALID_TABS.has(tabParam) ? tabParam : "overview";
+  const rawTab = sp.tab?.toLowerCase();
+  if (rawTab === "overview" || rawTab === "id-cards") {
+    notFound();
+  }
+  const tabParam = (rawTab || "enquiries") as AdmissionsTab;
+  const activeTab: AdmissionsTab = VALID_TABS.has(tabParam) ? tabParam : "enquiries";
   const initialSearch = typeof sp.search === "string" ? sp.search.trim() : "";
 
   const requiredModule =

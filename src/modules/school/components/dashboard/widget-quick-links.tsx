@@ -89,7 +89,7 @@ export function WidgetQuickLinks({
     {
       id: "manage-approvals",
       label: "Manage Approvals",
-      href: buildSchoolRoute(schoolSlug, "admissions?tab=overview"),
+      href: buildSchoolRoute(schoolSlug, "admissions?tab=admitted"),
       icon: ShieldCheck,
       roles: ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "STAFF"],
     },

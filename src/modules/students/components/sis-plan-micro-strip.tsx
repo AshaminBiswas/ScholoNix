@@ -74,7 +74,7 @@ export function SisPlanMicroStrip({
           ? `Applicants (${pendingApplicantsCount})`
           : "Admissions & SIS",
       enabled: effective.modules.admissions,
-      href: buildSchoolRoute(schoolSlug, "admissions?tab=overview"),
+      href: buildSchoolRoute(schoolSlug, "admissions?tab=enquiries"),
       icon: ClipboardCheck,
     },
     {

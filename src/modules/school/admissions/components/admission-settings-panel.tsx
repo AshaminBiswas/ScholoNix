@@ -48,7 +48,7 @@ interface AdmissionSettingsPanelProps {
   onSaveSettings: (payload: AdmissionSettingsSavePayload) => Promise<void>;
 }
 
-type SettingsSectionFilter = "all" | "cycle" | "forms" | "seats" | "fees";
+type SettingsSectionFilter = "cycle" | "forms" | "seats" | "fees";
 
 function SettingsToggle({
   id,
@@ -131,7 +131,6 @@ function CardHeader({
 }
 
 const SECTION_FILTERS: readonly { id: SettingsSectionFilter; label: string }[] = [
-  { id: "all", label: "All Settings" },
   { id: "cycle", label: "Cycle & Classes" },
   { id: "forms", label: "Form & Documents" },
   { id: "seats", label: "Seats & Workflow" },
@@ -149,7 +148,7 @@ export function AdmissionSettingsPanel({
   canManageSettings,
   onSaveSettings,
 }: AdmissionSettingsPanelProps) {
-  const [sectionFilter, setSectionFilter] = useState<SettingsSectionFilter>("all");
+  const [sectionFilter, setSectionFilter] = useState<SettingsSectionFilter>("cycle");
   const [academicYear, setAcademicYear] = useState(settings.currentAcademicYear);
   const [deadline, setDeadline] = useState(
     settings.applicationDeadline ? settings.applicationDeadline.slice(0, 10) : "",
@@ -408,10 +407,10 @@ export function AdmissionSettingsPanel({
     ];
   }, [ext.approvalProcess]);
 
-  const showCycle = sectionFilter === "all" || sectionFilter === "cycle";
-  const showForms = sectionFilter === "all" || sectionFilter === "forms";
-  const showSeats = sectionFilter === "all" || sectionFilter === "seats";
-  const showFees = sectionFilter === "all" || sectionFilter === "fees";
+  const showCycle = sectionFilter === "cycle";
+  const showForms = sectionFilter === "forms";
+  const showSeats = sectionFilter === "seats";
+  const showFees = sectionFilter === "fees";
 
   const cleanPrefixPreview = prefix.trim().toUpperCase() || "APP";
 

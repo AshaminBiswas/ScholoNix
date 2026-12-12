@@ -111,7 +111,7 @@ export function WidgetActivityApprovalsInbox({
 }: WidgetActivityApprovalsInboxProps) {
   const reportsHref = schoolSlug ? buildSchoolRoute(schoolSlug, "reports") : "#";
   const admissionsHref = schoolSlug
-    ? buildSchoolRoute(schoolSlug, "admissions?tab=overview")
+    ? buildSchoolRoute(schoolSlug, "admissions?tab=admitted")
     : "#";
 
   const renderCategoryIcon = (category: PendingApprovalItem["category"]) => {

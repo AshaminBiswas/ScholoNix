@@ -330,7 +330,7 @@ function SchoolWorkspaceShellInner({
     if (typeof router.prefetch !== "function") return;
     const routesToWarm = [
       dashboardHref,
-      buildSchoolRoute(school.slug, "admissions?tab=overview"),
+      buildSchoolRoute(school.slug, "admissions?tab=enquiries"),
       buildSchoolRoute(school.slug, "academics"),
       buildSchoolRoute(school.slug, "attendance"),
       buildSchoolRoute(school.slug, "staff"),
