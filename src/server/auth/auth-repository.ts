@@ -12,6 +12,11 @@ import {
 } from "@/server/security/crypto";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import {
+  computeClassesInRange,
+  getRegistrationAcademicYearLabel,
+} from "@/modules/schools/class-range";
+import { createDefaultExtendedSettings } from "@/modules/school/admissions/types";
 
 export interface OtpRecord {
   id: string;
@@ -1294,6 +1299,8 @@ export const authRepository = {
       pinCode?: string;
       country?: string;
       logoUrl?: string;
+      starterClass?: string;
+      highestClass?: string;
       plan?: string;
       planCode?: string;
       billingCycle?: string;
@@ -1494,6 +1501,57 @@ export const authRepository = {
               emailVerifiedAt: userRecord.emailVerifiedAt,
             },
           });
+
+          const starterClass = params.school.starterClass?.trim() || "Nursery";
+          const highestClass = params.school.highestClass?.trim() || "Class XII";
+          const selectedGrades = computeClassesInRange(starterClass, highestClass);
+          const academicYear = getRegistrationAcademicYearLabel();
+
+          if (tx.admissionSetting) {
+            await tx.admissionSetting.create({
+              data: {
+                schoolId: createdSchool.id,
+                currentAcademicYear: academicYear,
+                applicationPrefix: "APP",
+                enabledGrades: selectedGrades,
+                extendedConfig: {
+                  ...createDefaultExtendedSettings(),
+                  gradeRangeFrom: starterClass,
+                  gradeRangeTo: highestClass,
+                },
+              },
+            });
+          }
+
+          if (tx.academicSession && tx.academicClass) {
+            await tx.academicSession
+              .upsert({
+                where: { schoolId_name: { schoolId: createdSchool.id, name: academicYear } },
+                create: {
+                  schoolId: createdSchool.id,
+                  name: academicYear,
+                  isCurrent: true,
+                  status: "ACTIVE",
+                },
+                update: {},
+              })
+              .catch(() => {});
+
+            for (let idx = 0; idx < selectedGrades.length; idx += 1) {
+              const gradeName = selectedGrades[idx]!;
+              await tx.academicClass.create({
+                data: {
+                  schoolId: createdSchool.id,
+                  academicYear,
+                  name: gradeName,
+                  code: gradeName.replace(/[^A-Za-z0-9]/g, "").slice(0, 8).toUpperCase(),
+                  department: "General",
+                  displayOrder: idx + 1,
+                  status: "ACTIVE",
+                },
+              });
+            }
+          }
 
           return { createdSchool, createdUser };
         });

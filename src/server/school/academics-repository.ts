@@ -280,11 +280,6 @@ function buildTreeFromSources({
     for (const s of classStudents) {
       sectionNames.add(s.currentSection || "A");
     }
-    if (sectionNames.size === 0) {
-      for (const defSec of studentSnap.settings.defaultSections.slice(0, 2)) {
-        sectionNames.add(defSec);
-      }
-    }
 
     const sections: AcademicSectionNode[] = Array.from(sectionNames)
       .sort()
@@ -752,7 +747,7 @@ class AcademicsRepository extends BaseTenantRepository {
                   status: input.status ?? "ACTIVE",
                 },
               });
-              for (const secName of input.defaultSections ?? ["A", "B"]) {
+              for (const secName of input.defaultSections ?? []) {
                 await (tx as any).academicSection.create({
                   data: {
                     schoolId,
@@ -1150,7 +1145,7 @@ class AcademicsRepository extends BaseTenantRepository {
           displayOrder: input.displayOrder,
           status: input.status ?? "ACTIVE",
         });
-        for (const secName of input.defaultSections ?? ["A", "B"]) {
+        for (const secName of input.defaultSections ?? []) {
           mem.sections.push({
             id: randomUUID(),
             classId: clsId,

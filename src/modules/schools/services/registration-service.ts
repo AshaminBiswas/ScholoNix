@@ -317,6 +317,8 @@ export async function registerSchool(
       pinCode: institution.pinCode.trim(),
       country: institution.country.trim() || "India",
       logoUrl: institution.logoUrl || undefined,
+      starterClass: institution.starterClass ?? "Nursery",
+      highestClass: institution.highestClass ?? "Class XII",
       plan: resolvedBasePlanTier,
       planCode: resolvedPlanCode,
       billingCycle: input.billingCycle === "yearly" ? "YEARLY" : "MONTHLY",

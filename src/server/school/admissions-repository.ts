@@ -15,6 +15,7 @@ import {
 import { platformCache } from "@/server/platform/platform-cache";
 import { ConflictError, NotFoundError, ServiceUnavailableError, TenantNotFoundError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import { resolveRegisteredClassRange } from "./resolve-registered-class-range";
 import {
   DEFAULT_ADMISSION_GRADES,
   DEFAULT_DOCUMENT_CHECKLIST,
@@ -1146,17 +1147,56 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
                 return buildEnrichedFeeLedger(raw, paymentsByApp.get(raw.applicationId) ?? []);
               });
 
-              const settings: AdmissionSettingRecord = settingRow
-                ? mapPrismaSetting(settingRow)
-                : {
-                    schoolId,
-                    currentAcademicYear: getCurrentAcademicYearLabel(),
-                    applicationDeadline: null,
-                    applicationPrefix: "APP",
-                    enabledGrades: [...DEFAULT_ADMISSION_GRADES],
-                    extendedConfig: mergeExtendedSettings(null),
-                    updatedAt: new Date().toISOString(),
-                  };
+              let settings: AdmissionSettingRecord;
+              if (settingRow) {
+                const mapped = mapPrismaSetting(settingRow);
+                const isUncustomizedDefault =
+                  !settingRow.extendedConfig &&
+                  Array.isArray(mapped.enabledGrades) &&
+                  mapped.enabledGrades.length === DEFAULT_ADMISSION_GRADES.length;
+                if (isUncustomizedDefault) {
+                  const range = await resolveRegisteredClassRange(tx as any, schoolId);
+                  if (range.hasExplicitRange && range.grades.length < DEFAULT_ADMISSION_GRADES.length) {
+                    const updatedExtended = mergeExtendedSettings({
+                      ...mapped.extendedConfig,
+                      gradeRangeFrom: range.starterClass,
+                      gradeRangeTo: range.highestClass,
+                    });
+                    await (tx.admissionSetting as any)
+                      .update({
+                        where: { schoolId },
+                        data: {
+                          enabledGrades: range.grades,
+                          extendedConfig: updatedExtended,
+                        },
+                      })
+                      .catch(() => {});
+                    settings = {
+                      ...mapped,
+                      enabledGrades: range.grades,
+                      extendedConfig: updatedExtended,
+                    };
+                  } else {
+                    settings = mapped;
+                  }
+                } else {
+                  settings = mapped;
+                }
+              } else {
+                const range = await resolveRegisteredClassRange(tx as any, schoolId);
+                settings = {
+                  schoolId,
+                  currentAcademicYear: getCurrentAcademicYearLabel(),
+                  applicationDeadline: null,
+                  applicationPrefix: "APP",
+                  enabledGrades: range.grades,
+                  extendedConfig: mergeExtendedSettings({
+                    gradeRangeFrom: range.starterClass,
+                    gradeRangeTo: range.highestClass,
+                  }),
+                  updatedAt: new Date().toISOString(),
+                };
+              }
 
               return {
                 settings,
