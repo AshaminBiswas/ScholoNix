@@ -45,18 +45,7 @@ interface SectionDraft {
   classTeacherName: string;
 }
 
-const DEFAULT_ROOMS = [
-  "R-101",
-  "R-102",
-  "R-103",
-  "R-104",
-  "R-105",
-  "R-201",
-  "R-202",
-  "R-203",
-  "Lab 1",
-  "Lab 2",
-];
+const DEFAULT_ROOMS: string[] = [];
 
 function deriveSectionCodePrefix(className: string, classCode: string): string {
   const cleanName = className.trim();

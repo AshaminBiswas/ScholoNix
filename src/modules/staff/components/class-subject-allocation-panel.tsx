@@ -102,19 +102,19 @@ export function ClassSubjectAllocationPanel({
   onOpenEditAllocations,
   onNotify,
 }: ClassSubjectAllocationPanelProps) {
-  const classOptions = availableClasses.length > 0 ? availableClasses : DEFAULT_CLASSES;
-  const sectionOptions = availableSections.length > 0 ? availableSections : DEFAULT_SECTIONS;
-  const subjectOptions = availableSubjects.length > 0 ? availableSubjects : DEFAULT_SUBJECTS;
+  const classOptions = availableClasses;
+  const sectionOptions = availableSections;
+  const subjectOptions = availableSubjects;
 
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(
     teachers[0]?.id ?? "",
   );
   const [academicYear, setAcademicYear] = useState<string>(ACADEMIC_YEARS[0]!);
-  const [selectedClass, setSelectedClass] = useState<string>(classOptions[0] ?? "Class VI");
-  const [selectedSection, setSelectedSection] = useState<string>(sectionOptions[0] ?? "A");
-  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([
-    subjectOptions[0] ?? "Mathematics",
-  ]);
+  const [selectedClass, setSelectedClass] = useState<string>(classOptions[0] ?? "");
+  const [selectedSection, setSelectedSection] = useState<string>(sectionOptions[0] ?? "");
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(
+    subjectOptions[0] ? [subjectOptions[0]] : [],
+  );
   const [submitting, setSubmitting] = useState(false);
 
   // List filters

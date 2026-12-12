@@ -75,14 +75,14 @@ export function TeacherAllocationDetailPanel({
   onOpenBulkModal,
   onNotify,
 }: TeacherAllocationDetailPanelProps) {
-  const classOptions = availableClasses.length > 0 ? availableClasses : DEFAULT_CLASSES;
-  const sectionOptions = availableSections.length > 0 ? availableSections : DEFAULT_SECTIONS;
-  const subjectOptions = availableSubjects.length > 0 ? availableSubjects : DEFAULT_SUBJECTS;
+  const classOptions = availableClasses;
+  const sectionOptions = availableSections;
+  const subjectOptions = availableSubjects;
 
   const [academicYear, setAcademicYear] = useState(ACADEMIC_YEARS[0]!);
-  const [selectedClass, setSelectedClass] = useState(classOptions[0] ?? "Class VI");
-  const [selectedSection, setSelectedSection] = useState(sectionOptions[0] ?? "A");
-  const [selectedSubject, setSelectedSubject] = useState(subjectOptions[0] ?? "Mathematics");
+  const [selectedClass, setSelectedClass] = useState(classOptions[0] ?? "");
+  const [selectedSection, setSelectedSection] = useState(sectionOptions[0] ?? "");
+  const [selectedSubject, setSelectedSubject] = useState(subjectOptions[0] ?? "");
   const [periodsPerWeek, setPeriodsPerWeek] = useState(4);
   const [submitting, setSubmitting] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);

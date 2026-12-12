@@ -85,9 +85,9 @@ export function TeacherDetailTimetablePanel({
   onSlotsUpdated,
   onNotify,
 }: TeacherDetailTimetablePanelProps) {
-  const classOptions = availableClasses.length > 0 ? availableClasses : DEFAULT_CLASSES;
-  const sectionOptions = availableSections.length > 0 ? availableSections : DEFAULT_SECTIONS;
-  const subjectOptions = availableSubjects.length > 0 ? availableSubjects : DEFAULT_SUBJECTS;
+  const classOptions = availableClasses;
+  const sectionOptions = availableSections;
+  const subjectOptions = availableSubjects;
 
   const [academicYear, setAcademicYear] = useState(ACADEMIC_YEARS[0]!);
   const [viewLabel, setViewLabel] = useState<"Teacher Timetable" | "Compact View">(

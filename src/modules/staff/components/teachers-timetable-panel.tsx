@@ -165,21 +165,21 @@ export function TeachersTimetablePanel({
   canEdit,
   onNotify,
 }: TeachersTimetablePanelProps) {
-  const classOptions = availableClasses.length > 0 ? availableClasses : DEFAULT_CLASSES;
-  const sectionOptions = availableSections.length > 0 ? availableSections : DEFAULT_SECTIONS;
-  const subjectOptions = availableSubjects.length > 0 ? availableSubjects : DEFAULT_SUBJECTS;
+  const classOptions = availableClasses;
+  const sectionOptions = availableSections;
+  const subjectOptions = availableSubjects;
 
   const [slots, setSlots] = useState<TimetableSlotItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [academicYear, setAcademicYear] = useState<string>(ACADEMIC_YEARS[0]!);
-  const [selectedClass, setSelectedClass] = useState<string>(classOptions[0] ?? "Class VI");
-  const [selectedSection, setSelectedSection] = useState<string>(sectionOptions[0] ?? "A");
+  const [selectedClass, setSelectedClass] = useState<string>(classOptions[0] ?? "");
+  const [selectedSection, setSelectedSection] = useState<string>(sectionOptions[0] ?? "");
   const [viewMode, setViewMode] = useState<"CLASS" | "TEACHER" | "SUBJECT">("CLASS");
   const [selectedTeacherFilter, setSelectedTeacherFilter] = useState<string>(
     teachers[0]?.fullName ?? "",
   );
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>(
-    subjectOptions[0] ?? "Mathematics",
+    subjectOptions[0] ?? "",
   );
   const [editMode, setEditMode] = useState(false);
   const [generating, setGenerating] = useState(false);
