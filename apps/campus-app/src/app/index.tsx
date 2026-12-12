@@ -16,12 +16,16 @@ import {
   useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { useCampusAuthStore } from "../store/auth-store";
+import {
+  persistSession,
+  readCachedSessionSync,
+  readStoredSession,
+  useCampusAuthStore,
+} from "../store/auth-store";
 import { useHardwareBack } from "../services/back-navigation";
 import { requestNotificationPermission } from "../services/permissions";
 import {
@@ -75,7 +79,6 @@ import {
 } from "../components/teacher-views";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://www.scholonix.com";
-const SESSION_STORAGE_KEY = "scholonix_campus_session_v1";
 const DASHBOARD_QUERY_KEY = "campus-dashboard";
 
 type CampusDashboardResult =
@@ -107,8 +110,9 @@ export default function CampusAppEntry() {
     themeMode === "dark" ? true : themeMode === "light" ? false : colorScheme === "dark";
 
   const [locale, setLocale] = useState<MobileLocale>("en");
-  const [session, setSession] = useState<MobileSessionPayload | null>(null);
-  const [hydratingSession, setHydratingSession] = useState(true);
+  const initialSession = useMemo(() => readCachedSessionSync(), []);
+  const [session, setSession] = useState<MobileSessionPayload | null>(initialSession);
+  const [hydratingSession, setHydratingSession] = useState(!initialSession);
   const [activeScreen, setActiveScreen] = useState<ParentMobileScreen>("home");
   const [teacherScreen, setTeacherScreen] = useState<TeacherMobileScreen>("home");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -130,13 +134,14 @@ export default function CampusAppEntry() {
 
   useEffect(() => {
     let active = true;
-    SecureStore.getItemAsync(SESSION_STORAGE_KEY)
-      .then((raw: string | null) => {
-        if (!active || !raw) return;
-        const parsed = JSON.parse(raw) as MobileSessionPayload;
-        if (parsed?.token && parsed?.user?.id) {
-          setSession(parsed);
-          void useCampusAuthStore.getState().setSession(parsed);
+    void useCampusAuthStore
+      .getState()
+      .hydrate()
+      .then(async () => {
+        if (!active) return;
+        const stored = await readStoredSession();
+        if (active && stored?.token && stored?.user?.id) {
+          setSession((prev) => (prev?.token === stored.token ? prev : stored));
         }
       })
       .catch(() => {})
@@ -199,7 +204,6 @@ export default function CampusAppEntry() {
     screenHistory.current = [];
     clearCachedDashboards();
     await useCampusAuthStore.getState().clearSession();
-    await SecureStore.deleteItemAsync(SESSION_STORAGE_KEY).catch(() => {});
   }, [session?.token]);
 
   const api = useMemo(
@@ -441,12 +445,9 @@ export default function CampusAppEntry() {
       setSession(nextSession);
       setActiveScreen("home");
       setTeacherScreen("home");
-      await useCampusAuthStore.getState().setSession(nextSession);
+      void useCampusAuthStore.getState().setSession(nextSession);
       if (rememberMe) {
-        await SecureStore.setItemAsync(
-          SESSION_STORAGE_KEY,
-          JSON.stringify(nextSession),
-        ).catch(() => {});
+        void persistSession(nextSession);
       }
       if (
         !nextSession.user.mustChangePassword &&
@@ -715,8 +716,6 @@ export default function CampusAppEntry() {
               school administration.
             </Text>
           </View>
-        ) : dashboardLoading && !parentData && !teacherData ? (
-          <MobileDashboardSkeleton isDark={isDark} />
         ) : isStaffOrTeacherRole ? (
           teacherScreen === "profile" ? (
             <SettingsWorkflowView

@@ -135,17 +135,35 @@ export function TenantPortalShell({
 
             <ThemeToggle />
 
-            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#DCE0F4] bg-white px-3 py-1.5 dark:border-[#2B3159] dark:bg-[#0F172A]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
-              <div className="text-left leading-tight">
-                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[130px]">
-                  {user.name}
-                </p>
-                <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  {portalDef.shortLabel}
-                </p>
+            {activePortal === "student" ? (
+              <Link
+                href={`/${school.slug}/student/profile` as Route}
+                className="hidden sm:flex items-center gap-2 rounded-xl border border-[#DCE0F4] bg-white px-3 py-1.5 transition hover:border-[#7A38E5] dark:border-[#2B3159] dark:bg-[#0F172A] dark:hover:border-[#29D8F5]"
+                title="Open Student Profile"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                <div className="text-left leading-tight">
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[130px]">
+                    {user.name}
+                  </p>
+                  <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    {portalDef.shortLabel}
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#DCE0F4] bg-white px-3 py-1.5 dark:border-[#2B3159] dark:bg-[#0F172A]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                <div className="text-left leading-tight">
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[130px]">
+                    {user.name}
+                  </p>
+                  <p className="text-[10px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    {portalDef.shortLabel}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <button
               type="button"
