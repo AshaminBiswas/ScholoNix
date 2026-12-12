@@ -31,29 +31,6 @@ export interface TeacherAllocationDetailPanelProps {
   onNotify: (tone: "success" | "error", text: string) => void;
 }
 
-const DEFAULT_CLASSES = [
-  "Class I",
-  "Class II",
-  "Class III",
-  "Class IV",
-  "Class V",
-  "Class VI",
-  "Class VII",
-  "Class VIII",
-  "Class IX",
-  "Class X",
-  "Class XI",
-  "Class XII",
-];
-const DEFAULT_SECTIONS = ["A", "B", "C", "D"];
-const DEFAULT_SUBJECTS = [
-  "Mathematics",
-  "Science",
-  "English",
-  "Social Science",
-  "Computer Science",
-  "Hindi",
-];
 const ACADEMIC_YEARS = ["2025 - 2026", "2026 - 2027", "2024 - 2025"];
 const TIMETABLE_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
 const TIMETABLE_ROWS = [

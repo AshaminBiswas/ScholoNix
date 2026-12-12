@@ -27,20 +27,23 @@ export default async function SchoolSlugLayout({
     const cookieStore = await cookies();
     const token = cookieStore.get(getSessionCookieName())?.value;
     if (token) {
-      const [session, school] = await Promise.all([
-        getCachedSessionFromToken(token),
-        getCachedSchoolBySlug(schoolSlug.trim().toLowerCase()),
-      ]);
-      if (
-        session?.user &&
-        school &&
-        (session.user.role === "PLATFORM_SUPER_ADMIN" || session.user.schoolId === school.id)
-      ) {
-        const entitlements = await getCachedEntitlementsForSchool(school).catch(() => undefined);
-        initialShell = {
-          ...buildSchoolShellProps(school, session.user),
-          entitlements,
-        };
+      const normalizedSlug = schoolSlug.trim().toLowerCase();
+      const session = await getCachedSessionFromToken(token);
+      if (session?.user) {
+        const school =
+          session.school && session.school.slug.toLowerCase() === normalizedSlug
+            ? session.school
+            : await getCachedSchoolBySlug(normalizedSlug);
+        if (
+          school &&
+          (session.user.role === "PLATFORM_SUPER_ADMIN" || session.user.schoolId === school.id)
+        ) {
+          const entitlements = await getCachedEntitlementsForSchool(school).catch(() => undefined);
+          initialShell = {
+            ...buildSchoolShellProps(school, session.user),
+            entitlements,
+          };
+        }
       }
     }
   } catch {

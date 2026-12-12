@@ -69,33 +69,6 @@ const PERIOD_ROWS: ReadonlyArray<{
   { periodNumber: 7, label: "12:45 - 01:30", startTime: "12:45", endTime: "13:30" },
 ];
 
-const DEFAULT_CLASSES = [
-  "Class I",
-  "Class II",
-  "Class III",
-  "Class IV",
-  "Class V",
-  "Class VI",
-  "Class VII",
-  "Class VIII",
-  "Class IX",
-  "Class X",
-  "Class XI",
-  "Class XII",
-];
-
-const DEFAULT_SECTIONS = ["A", "B", "C", "D"];
-const DEFAULT_SUBJECTS = [
-  "Mathematics",
-  "Science",
-  "English",
-  "Social Science",
-  "Computer",
-  "Hindi",
-  "Arts",
-  "Physical Education",
-  "Activity",
-];
 const ACADEMIC_YEARS = ["2025 - 2026", "2026 - 2027", "2024 - 2025"];
 
 function getSubjectColorClasses(subject: string): {

@@ -4,6 +4,11 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import {
+  singleFlightCache,
+  systemCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 import { isServerlessRuntime } from "@/lib/runtime/cloudflare";
 import {
   generateSchoolUniqueIdCandidate,
@@ -1043,14 +1048,32 @@ export const authRepository = {
 
   async findSchoolById(id: string): Promise<SchoolRecord | null> {
     if (await isPrismaWorking()) {
+      const cacheKey = `school_dir:id:${id}`;
       try {
-        const school = await runPrismaOp("findSchoolById", () =>
-          (db as any).school.findUnique({
-            where: { id },
-          }),
-        );
-        if (school) return school as unknown as SchoolRecord;
-        return null;
+        const cached = await systemCache.get<SchoolRecord>(cacheKey);
+        if (cached && cached.id === id) {
+          return cached;
+        }
+        return await singleFlightCache(`sys:${cacheKey}`, async () => {
+          const school = await runPrismaOp("findSchoolById", () =>
+            (db as any).school.findUnique({
+              where: { id },
+            }),
+          );
+          if (school) {
+            const record = school as unknown as SchoolRecord;
+            await systemCache
+              .set(cacheKey, record, withCacheTtlJitter(120))
+              .catch(() => {});
+            if (record.slug) {
+              await systemCache
+                .set(`school_dir:slug:${record.slug.toLowerCase()}`, record, withCacheTtlJitter(120))
+                .catch(() => {});
+            }
+            return record;
+          }
+          return null;
+        });
       } catch (err) {
         handlePrismaRuntimeError("findSchoolById", err);
       }
@@ -1070,14 +1093,32 @@ export const authRepository = {
     if (!cleanSlug) return null;
 
     if (await isPrismaWorking()) {
+      const cacheKey = `school_dir:slug:${cleanSlug}`;
       try {
-        const school = await runPrismaOp("findSchoolBySlug", () =>
-          (db as any).school.findFirst({
-            where: { slug: { equals: cleanSlug, mode: "insensitive" } },
-          }),
-        );
-        if (school) return school as unknown as SchoolRecord;
-        return null;
+        const cached = await systemCache.get<SchoolRecord>(cacheKey);
+        if (cached && cached.slug.toLowerCase() === cleanSlug) {
+          return cached;
+        }
+        return await singleFlightCache(`sys:${cacheKey}`, async () => {
+          const school = await runPrismaOp("findSchoolBySlug", () =>
+            (db as any).school.findFirst({
+              where: { slug: { equals: cleanSlug, mode: "insensitive" } },
+            }),
+          );
+          if (school) {
+            const record = school as unknown as SchoolRecord;
+            await systemCache
+              .set(cacheKey, record, withCacheTtlJitter(120))
+              .catch(() => {});
+            if (record.id) {
+              await systemCache
+                .set(`school_dir:id:${record.id}`, record, withCacheTtlJitter(120))
+                .catch(() => {});
+            }
+            return record;
+          }
+          return null;
+        });
       } catch (err) {
         handlePrismaRuntimeError("findSchoolBySlug", err);
       }
@@ -1987,6 +2028,10 @@ export const authRepository = {
           ...(updatedRow as unknown as SchoolRecord),
         };
         storeMemory.schools[schoolId] = merged;
+        await systemCache.del(`school_dir:id:${schoolId}`).catch(() => {});
+        if (merged.slug) {
+          await systemCache.del(`school_dir:slug:${merged.slug.toLowerCase()}`).catch(() => {});
+        }
         return merged;
       } catch {
         // Fall through to memory store if unavailable
@@ -2079,6 +2124,10 @@ export const authRepository = {
             : {}),
         };
         storeMemory.schools[schoolId] = merged;
+        await systemCache.del(`school_dir:id:${schoolId}`).catch(() => {});
+        if (merged.slug) {
+          await systemCache.del(`school_dir:slug:${merged.slug.toLowerCase()}`).catch(() => {});
+        }
         return merged;
       } catch {
         // Fall through to memory store

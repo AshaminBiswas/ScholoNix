@@ -110,23 +110,6 @@ function formatTimestamp(iso?: string | null): string {
   });
 }
 
-function projectCoord(
-  lat: number,
-  lng: number,
-  bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number },
-  zoom: number,
-  panOffset: { x: number; y: number },
-): { xPct: number; yPct: number } {
-  const latSpan = Math.max(0.015, bounds.maxLat - bounds.minLat);
-  const lngSpan = Math.max(0.015, bounds.maxLng - bounds.minLng);
-  const rawX = ((lng - bounds.minLng) / lngSpan - 0.5) * 76 * zoom + 50 + panOffset.x;
-  const rawY = (0.5 - (lat - bounds.minLat) / latSpan) * 76 * zoom + 50 + panOffset.y;
-  return {
-    xPct: Math.max(6, Math.min(94, rawX)),
-    yPct: Math.max(8, Math.min(92, rawY)),
-  };
-}
-
 interface AdminLiveBusTrackingPanelProps {
   workspace: TransportWorkspaceSnapshot;
   liveSnapshot: LiveBusWorkspaceSnapshot | null;
@@ -150,8 +133,6 @@ export function AdminLiveBusTrackingPanel({
   const [tripFilter, setTripFilter] = useState<"ALL" | "ACTIVE" | "IDLE">("ALL");
   const [gpsFilter, setGpsFilter] = useState<"ALL" | "CONNECTED" | "DISCONNECTED">("ALL");
   const [motionFilter, setMotionFilter] = useState<"ALL" | "MOVING" | "STOPPED">("ALL");
-  const [zoom, setZoom] = useState(1);
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   React.useEffect(() => {
@@ -296,36 +277,6 @@ export function AdminLiveBusTrackingPanel({
       null,
     [filteredEntries, fleetEntries, selectedVehicleId],
   );
-
-  const mapBounds = useMemo(() => {
-    const coords = filteredEntries
-      .filter((e) => typeof e.lat === "number" && typeof e.lng === "number")
-      .map((e) => ({ lat: e.lat!, lng: e.lng! }));
-    if (coords.length === 0) {
-      return { minLat: 22.52, maxLat: 22.62, minLng: 88.32, maxLng: 88.42 };
-    }
-    const lats = coords.map((c) => c.lat);
-    const lngs = coords.map((c) => c.lng);
-    return {
-      minLat: Math.min(...lats) - 0.01,
-      maxLat: Math.max(...lats) + 0.01,
-      minLng: Math.min(...lngs) - 0.01,
-      maxLng: Math.max(...lngs) + 0.01,
-    };
-  }, [filteredEntries]);
-
-  const handleCenterOnSelected = () => {
-    if (!selectedEntry || selectedEntry.lat == null || selectedEntry.lng == null) {
-      setPanOffset({ x: 0, y: 0 });
-      setZoom(1);
-      return;
-    }
-    const base = projectCoord(selectedEntry.lat, selectedEntry.lng, mapBounds, zoom, { x: 0, y: 0 });
-    setPanOffset({ x: 50 - base.xPct, y: 50 - base.yPct });
-  };
-
-  // Cluster markers when fleet is large (> 12 positioned buses) and zoomed out (zoom <= 1.2)
-  const shouldCluster = filteredEntries.filter((e) => e.lat != null).length > 12 && zoom <= 1.2;
 
   return (
     <div className="space-y-4">

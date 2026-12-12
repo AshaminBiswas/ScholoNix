@@ -127,7 +127,6 @@ export function StudentManagementWorkspace({
   initialStudentId = null,
   permissions,
   schoolSlug,
-  entitlements,
   onSelectedStudentUrlChange,
 }: {
   mode: "school" | "platform";

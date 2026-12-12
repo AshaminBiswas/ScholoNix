@@ -78,6 +78,8 @@ export function BaseMap({
   useEffect(() => {
     let cancelled = false;
     const container = containerRef.current;
+    const vehicleMarkers = vehicleMarkersRef.current;
+    const stopMarkers = stopMarkersRef.current;
     if (!container) return;
 
     (async () => {
@@ -126,9 +128,9 @@ export function BaseMap({
 
     return () => {
       cancelled = true;
-      vehicleMarkersRef.current.forEach((m) => m.remove());
-      vehicleMarkersRef.current.clear();
-      stopMarkersRef.current.forEach((m) => m.remove());
+      vehicleMarkers.forEach((m) => m.remove());
+      vehicleMarkers.clear();
+      stopMarkers.forEach((m) => m.remove());
       stopMarkersRef.current = [];
       if (mapRef.current) {
         mapRef.current.remove();

@@ -29,7 +29,6 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Square,
   Trash2,
   Upload,
   UserCheck,
@@ -41,7 +40,6 @@ import {
   ZoomOut,
 } from "lucide-react";
 import {
-  TRANSPORT_LIVE_TRIP_STATES,
   TRANSPORT_TRIP_MODES,
   TRANSPORT_VEHICLE_STATUSES,
   TRANSPORT_VEHICLE_TYPES,
@@ -203,17 +201,7 @@ export function TransportWorkspace({
   const [mapMode, setMapMode] = useState<"map" | "satellite">("map");
   const [mapZoom, setMapZoom] = useState(1);
   const [autoPollLive, setAutoPollLive] = useState(true);
-  const [simulatingTrip, setSimulatingTrip] = useState(false);
-  const [liveVehicleSearch, setLiveVehicleSearch] = useState("");
-
-  // Telemetry update form state (for Live Tracking tab)
-  const [pingTripState, setPingTripState] = useState<TransportLiveTripState>("ON_ROUTE");
-  const [pingSpeed, setPingSpeed] = useState("26");
-  const [pingStopOrder, setPingStopOrder] = useState("1");
-  const [pingProgress, setPingProgress] = useState("45");
-  const [pingEta] = useState("4");
-  const [pingDelay, setPingDelay] = useState("0");
-  const [pingAlertMsg, setPingAlertMsg] = useState("");
+  const [simulatingTrip] = useState(false);
 
   // Vehicle form state
   const [editingVehicleId, setEditingVehicleId] = useState<string | null>(null);
@@ -473,11 +461,6 @@ export function TransportWorkspace({
     () => (selectedVehicle ? activeLiveTripByVehicle.get(selectedVehicle.id) ?? null : null),
     [selectedVehicle, activeLiveTripByVehicle],
   );
-
-  const selectedLivePosition: LiveBusPosition | null = useMemo(() => {
-    if (!selectedLiveTrip) return null;
-    return liveSnapshot?.livePositions[selectedLiveTrip.id] ?? null;
-  }, [selectedLiveTrip, liveSnapshot]);
 
   // Subscribe to real-time SSE stream (fleet-wide on live-tracking, single-trip on dashboard)
   useEffect(() => {
@@ -1397,26 +1380,6 @@ export function TransportWorkspace({
     } finally {
       setBusy(false);
     }
-  }
-
-  async function handlePushTelemetry(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedVehicle) return;
-    await runAction(
-      {
-        action: "UPDATE_LIVE_TELEMETRY",
-        vehicleId: selectedVehicle.id,
-        tripState: pingTripState,
-        speedKmh: Number(pingSpeed || 0),
-        currentStopOrder: Number(pingStopOrder || 1),
-        progressPct: Number(pingProgress || 0),
-        etaMinutes: Number(pingEta || 0),
-        delayMinutes: Number(pingDelay || 0),
-        alertMessage: pingAlertMsg.trim() || null,
-      },
-      `Telemetry pushed for ${selectedVehicle.vehicleCode}.`,
-    );
-    setPingAlertMsg("");
   }
 
   function renderLiveMapCard(tall: boolean) {

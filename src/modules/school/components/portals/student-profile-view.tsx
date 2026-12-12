@@ -113,6 +113,7 @@ export function StudentProfileView({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {st.photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={st.photoUrl}
                 alt={st.studentName}

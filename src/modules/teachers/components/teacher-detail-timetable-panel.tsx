@@ -57,9 +57,6 @@ const PERIOD_ROWS: ReadonlyArray<{
 ];
 
 const ACADEMIC_YEARS = ["2025 - 2026", "2026 - 2027", "2024 - 2025"];
-const DEFAULT_CLASSES = ["Class VI", "Class VII", "Class VIII", "Class IX", "Class X"];
-const DEFAULT_SECTIONS = ["A", "B", "C"];
-const DEFAULT_SUBJECTS = ["Mathematics", "Science", "English", "Social Science", "Computer"];
 
 function slotColorCls(subject: string): string {
   const s = subject.toLowerCase();

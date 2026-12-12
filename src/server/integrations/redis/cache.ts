@@ -41,8 +41,8 @@ function parseUpstashValue<T>(data: unknown): T | null {
 }
 
 const REDIS_OP_TIMEOUT_MS = 1500;
-const L1_CACHE_MAX_ENTRIES = 500;
-const L1_CACHE_MAX_TTL_SECONDS = 10;
+const L1_CACHE_MAX_ENTRIES = 1000;
+const L1_CACHE_MAX_TTL_SECONDS = 30;
 const REDIS_CIRCUIT_COOLDOWN_MS = 30_000;
 const inFlightTenantLoads = new Map<string, Promise<unknown>>();
 

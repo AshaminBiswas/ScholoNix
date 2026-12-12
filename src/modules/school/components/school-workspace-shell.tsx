@@ -1333,24 +1333,6 @@ function SchoolWorkspaceShellInner({
               )}
             </button>
 
-            <Link
-              href={dashboardHref}
-              className="flex items-center gap-2.5 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] rounded-lg"
-              title={`${school.name} · ScholoNix`}
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7C3AED] to-[#3B82F6] text-white shadow-[0_3px_10px_rgba(124,58,237,0.3)]">
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block text-sm font-extrabold tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
-                  ScholoNix
-                </span>
-                <span className="hidden sm:block text-[10px] font-semibold text-[#6D28D9] truncate dark:text-[#A78BFA]">
-                  School Management SaaS
-                </span>
-              </span>
-            </Link>
-
             {/* School Selector Pill */}
             <div className="hidden xl:flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 dark:border-[#2E2A69] dark:bg-[#1E1B4B]/70">
               <Building2 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />

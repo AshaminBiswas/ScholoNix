@@ -24,14 +24,8 @@ import {
 } from "lucide-react";
 import type { SchoolDashboardData } from "@/modules/school/types";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
-import {
-  resolveVisibleDashboardWidgets,
-} from "@/modules/school/dashboard-registry";
 import { SchoolWorkspaceShell, buildSchoolRoute } from "./school-workspace-shell";
 import { buildSchoolShellProps } from "@/modules/school/utils/shell-props";
-import {
-  WidgetActivityApprovalsInbox,
-} from "./dashboard/widget-activity-approvals-inbox";
 
 interface SchoolOption {
   id: string;
@@ -82,11 +76,6 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
   const shellProps = useMemo(
     () => buildSchoolShellProps(data.school, user),
     [data.school, user],
-  );
-
-  const visibleWidgets = useMemo(
-    () => resolveVisibleDashboardWidgets({ role: user.role, entitlements }),
-    [user.role, entitlements],
   );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
@@ -179,7 +168,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       onOpenSearch={() => setSearchOpen(true)}
     >
       {/* Hero Greeting Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#7C3AED]/30 bg-gradient-to-r from-[#4C1D95] via-[#3B2F9B] to-[#0EA5E9] p-5 sm:p-6 text-white shadow-[0_14px_34px_rgba(76,29,149,0.28)]">
+      <section className="relative overflow-hidden rounded-2xl border border-[#7C3AED]/30 bg-gradient-to-r from-[#4C1D95] via-[#3B2F9B] to-[#0EA5E9] p-5 sm:p-6 text-white shadow-sm dark:shadow-[0_14px_34px_rgba(76,29,149,0.28)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
@@ -625,17 +614,6 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           )}
         </div>
       </section>
-
-      {/* Activity & Approvals Inbox (preserved for admin workflow) */}
-      {visibleWidgets.has("activity-approvals-inbox") && (
-        <WidgetActivityApprovalsInbox
-          schoolSlug={data.school.slug}
-          recentActivities={data.recentActivities}
-          pendingApprovals={data.pendingApprovals ?? []}
-          unreadNotifications={data.unreadNotifications ?? []}
-          includeNotifications={true}
-        />
-      )}
 
       {/* Search Modal (Ctrl + K) */}
       {searchOpen && (

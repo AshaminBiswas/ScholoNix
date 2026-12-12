@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Simple & Transparent Pricing | ScholoNix",

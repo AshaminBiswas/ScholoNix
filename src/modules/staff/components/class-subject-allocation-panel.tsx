@@ -49,39 +49,6 @@ interface AllocationListRow {
   weeklyPeriods: number;
 }
 
-const DEFAULT_CLASSES = [
-  "Class I",
-  "Class II",
-  "Class III",
-  "Class IV",
-  "Class V",
-  "Class VI",
-  "Class VII",
-  "Class VIII",
-  "Class IX",
-  "Class X",
-  "Class XI",
-  "Class XII",
-];
-
-const DEFAULT_SECTIONS = ["A", "B", "C", "D"];
-
-const DEFAULT_SUBJECTS = [
-  "Mathematics",
-  "Science",
-  "English",
-  "Hindi",
-  "Social Science",
-  "Computer Science",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "History",
-  "Geography",
-  "EVS",
-  "Grammar",
-];
-
 const ACADEMIC_YEARS = ["2025 - 2026", "2026 - 2027", "2024 - 2025"];
 
 function getInitials(name: string): string {

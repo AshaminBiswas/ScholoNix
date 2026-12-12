@@ -207,7 +207,7 @@ export function LibraryWorkspace({
   const [issueDate, setIssueDate] = useState(new Date().toISOString().slice(0, 10));
   const [dueDate, setDueDate] = useState(defaultDueDateIso);
   const [issueRemarks, setIssueRemarks] = useState("");
-  const [returnConditions, setReturnConditions] = useState<Record<string, ReturnCondition>>({});
+  const [returnConditions] = useState<Record<string, ReturnCondition>>({});
 
   useEffect(() => {
     setActiveTab(normalizeTab(initialTab));
