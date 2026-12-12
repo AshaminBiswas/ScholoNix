@@ -631,9 +631,9 @@ export function AdmissionClasswiseFeeCard({
                 }
                 className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
               >
-                <option value="ANNUAL">Annual (Lump Sum)</option>
-                <option value="TERM_WISE">Term-Wise (2 Terms)</option>
+                <option value="ANNUAL">Annual</option>
                 <option value="QUARTERLY">Quarterly (4 Installments)</option>
+                <option value="HALF_YEARLY">Half-Yearly (2 Installments)</option>
                 <option value="MONTHLY">Monthly (12 Installments)</option>
               </select>
             </div>

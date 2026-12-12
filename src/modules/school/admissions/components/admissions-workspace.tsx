@@ -523,6 +523,7 @@ export function AdmissionsWorkspace({
           availableGrades={data.availableGrades}
           availableAcademicYears={data.availableAcademicYears}
           defaultAcademicYear={data.settings.currentAcademicYear}
+          classFeeStructures={data.settings.extendedConfig?.classFeeStructures ?? []}
           drafts={data.applications.filter((a) => a.isDraft)}
           editingApplication={editingApp}
           canWrite={data.permissions.canWrite}
@@ -557,6 +558,7 @@ export function AdmissionsWorkspace({
         <AdmissionSettingsPanel
           schoolName={school.name}
           settings={data.settings}
+          availableGrades={data.availableGrades}
           canManageSettings={data.permissions.canManageSettings}
           onSaveSettings={handleSaveSettings}
         />

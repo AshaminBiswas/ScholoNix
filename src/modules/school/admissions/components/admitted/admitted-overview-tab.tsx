@@ -6,15 +6,8 @@ import type {
   AdmissionFeeLedgerRecord,
   AdmissionSettingRecord,
 } from "@/modules/school/admissions/types";
-import {
-  EnquiriesDonutChart,
-  EnquiryTrendChart,
-  type DonutSlice,
-} from "../enquiries/enquiry-shared";
-import {
-  ADMISSION_TYPE_META,
-  SeatUtilizationGauge,
-} from "./admitted-shared";
+import { EnquiryTrendChart } from "../enquiries/enquiry-shared";
+import { SeatUtilizationGauge } from "./admitted-shared";
 
 interface AdmittedOverviewTabProps {
   students: AdmissionApplicationRecord[];
@@ -32,7 +25,6 @@ export function AdmittedOverviewTab({
   students,
   allSubmittedApplicationsCount,
   settings,
-  onSwitchSubTab,
 }: AdmittedOverviewTabProps) {
   const [trendGranularity, setTrendGranularity] = useState<"month" | "week">("month");
 
@@ -53,34 +45,6 @@ export function AdmittedOverviewTab({
         : 0;
     return { total, thisMonth, thisWeek, rate };
   }, [students, allSubmittedApplicationsCount]);
-
-  const byGrade = useMemo(() => {
-    const counts = new Map<string, number>();
-    settings.enabledGrades.forEach((g) => counts.set(g, 0));
-    for (const s of students) {
-      counts.set(s.gradeApplied, (counts.get(s.gradeApplied) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .filter(([, count]) => count > 0 || settings.enabledGrades.length <= 8)
-      .slice(0, 8);
-  }, [students, settings.enabledGrades]);
-
-  const typeSlices = useMemo<DonutSlice[]>(() => {
-    const total = students.length;
-    if (total === 0) return [];
-    const keys = ["FRESH", "TRANSFER", "RE_ADMISSION", "OTHER"] as const;
-    return keys
-      .map((k) => {
-        const count = students.filter((s) => (s.admissionType || "FRESH") === k).length;
-        return {
-          label: ADMISSION_TYPE_META[k].label,
-          count,
-          percentage: (count / total) * 100,
-          color: ADMISSION_TYPE_META[k].color,
-        };
-      })
-      .filter((s) => s.count > 0);
-  }, [students]);
 
   const trendPoints = useMemo(() => {
     const now = new Date();
@@ -130,8 +94,6 @@ export function AdmittedOverviewTab({
     return seatsPerClass * gradesCount;
   }, [settings]);
 
-  const maxGradeCount = Math.max(1, ...byGrade.map(([, c]) => c));
-
   return (
     <div className="space-y-4">
       {/* 4 KPI Cards */}
@@ -177,61 +139,8 @@ export function AdmittedOverviewTab({
         </div>
       </div>
 
-      {/* Charts 2x2 Grid */}
+      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Admitted Students by Grade
-            </h3>
-            <button
-              type="button"
-              onClick={() => onSwitchSubTab("list")}
-              className="text-xs font-bold text-[#6528C8] hover:underline dark:text-violet-300"
-            >
-              View Details &rarr;
-            </button>
-          </div>
-          {students.length === 0 ? (
-            <div className="flex h-36 items-center justify-center text-xs text-[#64748B] dark:text-[#94A3B8]">
-              No grade admissions yet
-            </div>
-          ) : (
-            <div className="flex items-end gap-2.5 h-40 pt-4 px-1">
-              {byGrade.map(([grade, count]) => (
-                <div key={grade} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                  <span className="text-[10px] font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                    {count}
-                  </span>
-                  <div className="w-full max-w-[36px] h-24 rounded-t-lg bg-[#F6F2FF] dark:bg-[#162036] flex items-end overflow-hidden">
-                    <div
-                      className="w-full rounded-t-lg bg-gradient-to-t from-[#7A38E5] to-[#29D8F5]"
-                      style={{
-                        height: `${Math.max(count > 0 ? 10 : 2, (count / maxGradeCount) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-medium text-[#475569] dark:text-[#94A3B8] truncate max-w-full">
-                    {grade.replace(/^Class\s+/i, "")}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
-            Admitted by Admission Type
-          </h3>
-          <EnquiriesDonutChart
-            centerValue={students.length}
-            centerLabel="Admitted"
-            slices={typeSlices}
-            emptyLabel="Admit students to view admission type breakdown"
-          />
-        </section>
-
         <section className="lg:col-span-6 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">

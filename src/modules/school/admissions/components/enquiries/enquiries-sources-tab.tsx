@@ -36,7 +36,6 @@ export function EnquiriesSourcesTab({
   enquiries,
   sources,
   canWrite,
-  onCreateSource,
   onUpdateSource,
   onDeleteSource,
   onFilterBySource,
@@ -46,17 +45,6 @@ export function EnquiriesSourcesTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
-
-  // Add New Source form state
-  const [newName, setNewName] = useState("");
-  const [newStatus, setNewStatus] = useState<"active" | "inactive">("active");
-  const [newColor, setNewColor] = useState<
-    "violet" | "sky" | "cyan" | "emerald" | "amber" | "indigo" | "rose"
-  >("violet");
-  const [newDesc, setNewDesc] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   const submittedEnquiries = useMemo(
     () => enquiries.filter((e) => !e.isDraft),
@@ -122,33 +110,6 @@ export function EnquiriesSourcesTab({
       return `${s.name} ${s.description || ""}`.toLowerCase().includes(q);
     });
   }, [sourceMetrics, search, statusFilter]);
-
-  async function handleAddSource(e: React.FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-    setFormSuccess(null);
-    if (!newName.trim()) {
-      setFormError("Source name is required.");
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await onCreateSource({
-        name: newName.trim(),
-        description: newDesc.trim(),
-        isActive: newStatus === "active",
-        colorToken: newColor,
-      });
-      setNewName("");
-      setNewDesc("");
-      setNewStatus("active");
-      setFormSuccess("Source added successfully.");
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Failed to save source.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -420,159 +381,6 @@ export function EnquiriesSourcesTab({
           </table>
         </div>
       </section>
-
-      {/* Bottom 2-Col Row: Add New Source + Source Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
-            + Add New Source
-          </h3>
-          <form onSubmit={handleAddSource} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Source Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Enter source name"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Status <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value as "active" | "inactive")}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Color Tag
-                </label>
-                <select
-                  value={newColor}
-                  onChange={(e) =>
-                    setNewColor(
-                      e.target.value as
-                        | "violet"
-                        | "sky"
-                        | "cyan"
-                        | "emerald"
-                        | "amber"
-                        | "indigo"
-                        | "rose",
-                    )
-                  }
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  <option value="violet">Violet</option>
-                  <option value="sky">Sky</option>
-                  <option value="emerald">Emerald</option>
-                  <option value="amber">Amber</option>
-                  <option value="cyan">Cyan</option>
-                  <option value="indigo">Indigo</option>
-                  <option value="rose">Rose</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                Description
-              </label>
-              <textarea
-                rows={3}
-                maxLength={250}
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-                placeholder="Enter a short description for this source..."
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-              />
-              <div className="text-right text-[10px] text-[#64748B] dark:text-[#8A94B8]">
-                {newDesc.length} / 250
-              </div>
-            </div>
-
-            {formError && (
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                {formError}
-              </p>
-            )}
-            {formSuccess && (
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {formSuccess}
-              </p>
-            )}
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setNewName("");
-                  setNewDesc("");
-                  setFormError(null);
-                  setFormSuccess(null);
-                }}
-                className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#1E293B] dark:border-[#334155] dark:text-[#E2E8F0]"
-              >
-                Clear
-              </button>
-              <button
-                type="submit"
-                disabled={!canWrite || submitting}
-                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
-              >
-                {submitting ? "Saving..." : "Save Source"}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Source Insights
-          </h3>
-          <div className="space-y-2.5 text-xs">
-            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
-              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Top Source</p>
-              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                {totals.topSource
-                  ? `${totals.topSource.name} — ${totals.topSource.total} enquiries (${
-                      totals.totalEnq > 0
-                        ? ((totals.topSource.total / totals.totalEnq) * 100).toFixed(1)
-                        : "0.0"
-                    }%)`
-                  : "No enquiry data available yet."}
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
-              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Best Conversion</p>
-              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                {totals.bestConversion
-                  ? `${totals.bestConversion.name} — ${totals.bestConversion.conversionRate.toFixed(1)}%`
-                  : "No conversions recorded yet."}
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 p-3 dark:border-[#1E293B] dark:bg-[#162036]">
-              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Lowest Conversion</p>
-              <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                {totals.lowestConversion
-                  ? `${totals.lowestConversion.name} — ${totals.lowestConversion.conversionRate.toFixed(1)}%`
-                  : "No conversions recorded yet."}
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
     </div>
   );
 }

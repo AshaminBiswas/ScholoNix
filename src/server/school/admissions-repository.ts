@@ -16,6 +16,7 @@ import { platformCache } from "@/server/platform/platform-cache";
 import { ConflictError, NotFoundError, ServiceUnavailableError, TenantNotFoundError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { resolveEffectiveSchoolGrades, resolveRegisteredClassRange } from "./resolve-registered-class-range";
+import { formatApplicationCode } from "@/modules/school/admissions/utils/application-id-format";
 import {
   DEFAULT_ADMISSION_GRADES,
   DEFAULT_DOCUMENT_CHECKLIST,
@@ -1747,7 +1748,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               select: getSettingSelect(caps),
             });
             const seq = updatedSetting.nextApplicationSeq - 1;
-            const applicationCode = `${setting.applicationPrefix}${extractYearTag(input.academicYear)}-${String(seq).padStart(4, "0")}`;
+            const applicationCode = formatApplicationCode({
+              prefix: setting.applicationPrefix,
+              academicYear: input.academicYear,
+              gradeApplied: input.gradeApplied,
+              seq,
+            });
 
             let resolvedStudentId: string | null = input.studentIdNumber?.trim() || null;
             if (!isDraft && !resolvedStudentId) {
@@ -1850,7 +1856,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
 
     const seq = setting.nextApplicationSeq;
     setting.nextApplicationSeq += 1;
-    const applicationCode = `${setting.applicationPrefix}${extractYearTag(input.academicYear)}-${String(seq).padStart(4, "0")}`;
+    const applicationCode = formatApplicationCode({
+      prefix: setting.applicationPrefix,
+      academicYear: input.academicYear,
+      gradeApplied: input.gradeApplied,
+      seq,
+    });
 
     let resolvedStudentId: string | null = input.studentIdNumber?.trim() || null;
     if (!isDraft && !resolvedStudentId) {
@@ -3142,7 +3153,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
             for (let idx = 0; idx < items.length; idx += 1) {
               const item = items[idx]!;
               const seq = firstSeq + idx;
-              const applicationCode = `${setting.applicationPrefix}${extractYearTag(item.academicYear)}-${String(seq).padStart(4, "0")}`;
+              const applicationCode = formatApplicationCode({
+                prefix: setting.applicationPrefix,
+                academicYear: item.academicYear,
+                gradeApplied: item.gradeApplied,
+                seq,
+              });
 
               const created = await (tx.admissionApplication as any).create({
                 select: getApplicationSelect(caps),
@@ -3197,7 +3213,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
     for (const item of items) {
       const seq = setting.nextApplicationSeq;
       setting.nextApplicationSeq += 1;
-      const applicationCode = `${setting.applicationPrefix}${extractYearTag(item.academicYear)}-${String(seq).padStart(4, "0")}`;
+      const applicationCode = formatApplicationCode({
+        prefix: setting.applicationPrefix,
+        academicYear: item.academicYear,
+        gradeApplied: item.gradeApplied,
+        seq,
+      });
       const record: AdmissionApplicationRecord = {
         id: randomUUID(),
         schoolId,
@@ -4393,7 +4414,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
             const appSeq = setting.nextApplicationSeq - 1;
             const admSeq = setting.nextAdmissionSeq - 1;
             const yearTag = extractYearTag(input.academicYear);
-            const applicationCode = `${setting.applicationPrefix}${yearTag}-${String(appSeq).padStart(4, "0")}`;
+            const applicationCode = formatApplicationCode({
+              prefix: setting.applicationPrefix,
+              academicYear: input.academicYear,
+              gradeApplied: input.gradeApplied,
+              seq: appSeq,
+            });
             const admissionNumber = `ADM${yearTag}-${String(admSeq).padStart(4, "0")}`;
 
             const existingStudentRows = (await (tx.admissionApplication as any).findMany({
@@ -4495,7 +4521,12 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
     setting.nextApplicationSeq += 1;
     setting.nextAdmissionSeq += 1;
     const yearTag = extractYearTag(input.academicYear);
-    const applicationCode = `${setting.applicationPrefix}${yearTag}-${String(appSeq).padStart(4, "0")}`;
+    const applicationCode = formatApplicationCode({
+      prefix: setting.applicationPrefix,
+      academicYear: input.academicYear,
+      gradeApplied: input.gradeApplied,
+      seq: appSeq,
+    });
     const admissionNumber = `ADM${yearTag}-${String(admSeq).padStart(4, "0")}`;
     const existingIds = Object.values(store.applications)
       .filter((a) => a.schoolId === schoolId)

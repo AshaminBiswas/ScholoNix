@@ -11,7 +11,6 @@ import type {
 import {
   EnquiriesDonutChart,
   PortalActionMenu,
-  formatShortDate,
   type DonutSlice,
 } from "../enquiries/enquiry-shared";
 import { getStudentDocumentProgress } from "./admitted-shared";
@@ -47,14 +46,11 @@ export function AdmittedDocumentsTab({
   schoolSlug,
   students,
   settings,
-  activities,
   canWrite,
   canVerify,
-  canExport,
   onViewStudent,
   onUploadDocument,
   onMarkStudentDocsVerified,
-  onExportDocumentsCsv,
 }: AdmittedDocumentsTabProps) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -520,55 +516,6 @@ export function AdmittedDocumentsTab({
               {uploading ? "Uploading..." : "Upload Document"}
             </button>
           </form>
-        </section>
-
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-            Quick Actions &amp; Recent Activity
-          </h3>
-          {canVerify && students[0] && (
-            <button
-              type="button"
-              onClick={() => {
-                const target =
-                  students.find((s) => s.id === (selectedStudentId || students[0]?.id)) ||
-                  students[0];
-                if (target) void onMarkStudentDocsVerified(target);
-              }}
-              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <span>Verify Selected Student Documents</span>
-              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
-            </button>
-          )}
-          {canExport && (
-            <button
-              type="button"
-              onClick={onExportDocumentsCsv}
-              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <span>Download Document List CSV</span>
-              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
-            </button>
-          )}
-          <div className="pt-2 space-y-1.5">
-            {activities
-              .filter(
-                (a) =>
-                  a.summary.toLowerCase().includes("document") ||
-                  a.summary.toLowerCase().includes("verified"),
-              )
-              .slice(0, 3)
-              .map((act) => (
-                <div
-                  key={act.id}
-                  className="rounded-lg bg-[#F7F9FC] px-3 py-2 text-[11px] text-[#475569] dark:bg-[#162036] dark:text-[#94A3B8]"
-                >
-                  <p className="font-semibold text-[#1E293B] dark:text-[#E2E8F0]">{act.summary}</p>
-                  <p>{formatShortDate(act.createdAt)}</p>
-                </div>
-              ))}
-          </div>
         </section>
       </div>
     </div>

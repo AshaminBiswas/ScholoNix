@@ -391,7 +391,12 @@ export interface AdmissionCustomFieldItem {
 
 export type AdmissionFeeFrequencyValue = "ONE_TIME" | "ANNUAL" | "QUARTERLY" | "MONTHLY";
 
-export type AdmissionFeeBillingCycleValue = "ANNUAL" | "TERM_WISE" | "QUARTERLY" | "MONTHLY";
+export type AdmissionFeeBillingCycleValue =
+  | "ANNUAL"
+  | "QUARTERLY"
+  | "HALF_YEARLY"
+  | "TERM_WISE"
+  | "MONTHLY";
 
 export interface AdmissionClassFeeComponentItem {
   id: string;

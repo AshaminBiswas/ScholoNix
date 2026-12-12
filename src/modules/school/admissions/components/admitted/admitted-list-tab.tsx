@@ -9,10 +9,8 @@ import type {
   AdmittedEnrollmentStatusValue,
 } from "@/modules/school/admissions/types";
 import {
-  EnquiriesDonutChart,
   PortalActionMenu,
   formatShortDate,
-  type DonutSlice,
 } from "../enquiries/enquiry-shared";
 import {
   ADMISSION_TYPE_META,
@@ -43,7 +41,6 @@ interface AdmittedListTabProps {
 export function AdmittedListTab({
   students,
   ledgers,
-  settings,
   canWrite,
   canExport,
   onViewStudent,
@@ -51,8 +48,6 @@ export function AdmittedListTab({
   onUpdateEnrollment,
   onOpenIdCard,
   onOpenCommunication,
-  onOpenDirectAdmit,
-  onOpenImport,
   onExportCsv,
 }: AdmittedListTabProps) {
   const [search, setSearch] = useState("");
@@ -86,32 +81,6 @@ export function AdmittedListTab({
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-  const gradeBars = useMemo(() => {
-    const map = new Map<string, number>();
-    settings.enabledGrades.forEach((g) => map.set(g, 0));
-    for (const s of students) {
-      map.set(s.gradeApplied, (map.get(s.gradeApplied) ?? 0) + 1);
-    }
-    return Array.from(map.entries()).filter(([, c]) => c > 0);
-  }, [students, settings.enabledGrades]);
-
-  const typeSlices = useMemo<DonutSlice[]>(() => {
-    const t = students.length;
-    if (t === 0) return [];
-    const keys = ["FRESH", "TRANSFER", "RE_ADMISSION", "OTHER"] as const;
-    return keys
-      .map((k) => {
-        const count = students.filter((s) => (s.admissionType || "FRESH") === k).length;
-        return {
-          label: ADMISSION_TYPE_META[k].label,
-          count,
-          percentage: (count / t) * 100,
-          color: ADMISSION_TYPE_META[k].color,
-        };
-      })
-      .filter((s) => s.count > 0);
-  }, [students]);
 
   const selectedStudents = useMemo(
     () => students.filter((s) => selectedIds.includes(s.id)),
@@ -399,97 +368,6 @@ export function AdmittedListTab({
           </div>
         </div>
       </section>
-
-      {/* Bottom 3-Column Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-            Admissions by Grade
-          </h3>
-          {gradeBars.length === 0 ? (
-            <p className="text-xs text-[#64748B]">No grade distribution yet.</p>
-          ) : (
-            gradeBars.map(([grade, count]) => {
-              const pct = students.length > 0 ? (count / students.length) * 100 : 0;
-              return (
-                <div key={grade} className="space-y-1 text-xs">
-                  <div className="flex justify-between font-semibold">
-                    <span>{grade}</span>
-                    <span className="tabular-nums">
-                      {count} ({pct.toFixed(1)}%)
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#F6F2FF] dark:bg-[#162036] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#7A38E5] to-[#29D8F5]"
-                      style={{ width: `${Math.max(4, pct)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </section>
-
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-3">
-            Admission by Type
-          </h3>
-          <EnquiriesDonutChart
-            centerValue={students.length}
-            centerLabel="Admitted"
-            slices={typeSlices}
-          />
-        </section>
-
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-            Quick Actions
-          </h3>
-          {[
-            ...(canWrite
-              ? [
-                  {
-                    title: "Add New Admission",
-                    desc: "Admit a new student directly.",
-                    onClick: onOpenDirectAdmit,
-                  },
-                  {
-                    title: "Import Admitted List",
-                    desc: "Bulk upload admitted students via CSV.",
-                    onClick: onOpenImport,
-                  },
-                ]
-              : []),
-            {
-              title: "Generate ID Cards",
-              desc: "Create printable ID cards for students.",
-              onClick: () => onOpenIdCard(selectedStudents.length > 0 ? selectedStudents : students.slice(0, 10)),
-            },
-            {
-              title: "Send Communication",
-              desc: "Send notice to admitted students.",
-              onClick: () =>
-                onOpenCommunication(selectedStudents.length > 0 ? selectedStudents : students),
-            },
-          ].map((act) => (
-            <button
-              key={act.title}
-              type="button"
-              onClick={act.onClick}
-              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <div>
-                <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {act.title}
-                </p>
-                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{act.desc}</p>
-              </div>
-              <span className="text-xs font-bold text-[#6528C8] dark:text-violet-300">&rarr;</span>
-            </button>
-          ))}
-        </section>
-      </div>
     </div>
   );
 }

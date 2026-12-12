@@ -299,10 +299,18 @@ export const admissionsService = {
       let generatedPdfUrl: string | null = null;
       if (!created.isDraft) {
         try {
-          const schoolProfile = await resolvePdfSchoolProfile(ctx);
+          const [schoolProfile, snapshot] = await Promise.all([
+            resolvePdfSchoolProfile(ctx),
+            admissionsRepository.getTenantSnapshot(ctx.schoolId).catch(() => null),
+          ]);
+          const feeStructure =
+            snapshot?.settings?.extendedConfig?.classFeeStructures?.find(
+              (cf) => cf.grade.trim().toLowerCase() === created.gradeApplied.trim().toLowerCase(),
+            ) ?? null;
           await admissionsPdfService.generateAndStoreApplicationPdf({
             school: schoolProfile,
             application: created,
+            feeStructure,
           });
           generatedPdfUrl = buildPdfDownloadUrl(created.id, ctx.schoolSlug);
         } catch (pdfErr) {
@@ -357,11 +365,19 @@ export const admissionsService = {
     authorize({ id: ctx.userId, role: ctx.role, schoolId: ctx.schoolId }, "admissions:read");
 
     return runScoped(ctx, async () => {
-      const application = await admissionsRepository.getApplicationById(ctx.schoolId, applicationId);
-      const schoolProfile = await resolvePdfSchoolProfile(ctx);
+      const [application, schoolProfile, snapshot] = await Promise.all([
+        admissionsRepository.getApplicationById(ctx.schoolId, applicationId),
+        resolvePdfSchoolProfile(ctx),
+        admissionsRepository.getTenantSnapshot(ctx.schoolId).catch(() => null),
+      ]);
+      const feeStructure =
+        snapshot?.settings?.extendedConfig?.classFeeStructures?.find(
+          (cf) => cf.grade.trim().toLowerCase() === application.gradeApplied.trim().toLowerCase(),
+        ) ?? null;
       const result = await admissionsPdfService.getOrGenerateApplicationPdf({
         school: schoolProfile,
         application,
+        feeStructure,
       });
 
       await logAuditEvent({
@@ -416,10 +432,18 @@ export const admissionsService = {
       let generatedPdfUrl: string | null = null;
       if (!after.isDraft) {
         try {
-          const schoolProfile = await resolvePdfSchoolProfile(ctx);
+          const [schoolProfile, snapshot] = await Promise.all([
+            resolvePdfSchoolProfile(ctx),
+            admissionsRepository.getTenantSnapshot(ctx.schoolId).catch(() => null),
+          ]);
+          const feeStructure =
+            snapshot?.settings?.extendedConfig?.classFeeStructures?.find(
+              (cf) => cf.grade.trim().toLowerCase() === after.gradeApplied.trim().toLowerCase(),
+            ) ?? null;
           await admissionsPdfService.generateAndStoreApplicationPdf({
             school: schoolProfile,
             application: after,
+            feeStructure,
           });
           generatedPdfUrl = buildPdfDownloadUrl(after.id, ctx.schoolSlug);
         } catch (pdfErr) {

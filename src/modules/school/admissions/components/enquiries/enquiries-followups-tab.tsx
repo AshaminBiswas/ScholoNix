@@ -9,13 +9,10 @@ import type {
   SchoolStaffOption,
 } from "@/modules/school/admissions/types";
 import {
-  EnquiriesDonutChart,
   FOLLOW_UP_STATUS_META,
-  FOLLOW_UP_TIME_SLOTS,
   FOLLOW_UP_TYPE_OPTIONS,
   PortalActionMenu,
   formatDateTimeIst,
-  type DonutSlice,
 } from "./enquiry-shared";
 
 interface EnquiriesFollowUpsTabProps {
@@ -43,13 +40,11 @@ interface EnquiriesFollowUpsTabProps {
 }
 
 export function EnquiriesFollowUpsTab({
-  enquiries,
   followUps,
   availableAcademicYears,
   staffOptions,
   canWrite,
   onViewEnquiryById,
-  onScheduleFollowUp,
   onUpdateFollowUpStatus,
 }: EnquiriesFollowUpsTabProps) {
   const [search, setSearch] = useState("");
@@ -60,22 +55,6 @@ export function EnquiriesFollowUpsTab({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Schedule form state
-  const [targetEnquiryId, setTargetEnquiryId] = useState("");
-  const [followUpType, setFollowUpType] = useState<EnquiryFollowUpTypeValue>("Phone Call");
-  const [followUpDate, setFollowUpDate] = useState("");
-  const [followUpTime, setFollowUpTime] = useState("10:30");
-  const [assignStaffId, setAssignStaffId] = useState("");
-  const [notes, setNotes] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
-
-  const selectedEnquiry = useMemo(
-    () => enquiries.find((e) => e.id === targetEnquiryId) ?? null,
-    [enquiries, targetEnquiryId],
-  );
-
   const stats = useMemo(() => {
     const total = followUps.length;
     const upcoming = followUps.filter((f) => f.status === "UPCOMING").length;
@@ -84,37 +63,6 @@ export function EnquiriesFollowUpsTab({
     const overdue = followUps.filter((f) => f.status === "OVERDUE").length;
     return { total, upcoming, dueToday, completed, overdue };
   }, [followUps]);
-
-  const insightSlices = useMemo<DonutSlice[]>(() => {
-    const t = stats.total;
-    if (t === 0) return [];
-    return [
-      {
-        label: "Upcoming",
-        count: stats.upcoming,
-        percentage: (stats.upcoming / t) * 100,
-        color: FOLLOW_UP_STATUS_META.UPCOMING.color,
-      },
-      {
-        label: "Due Today",
-        count: stats.dueToday,
-        percentage: (stats.dueToday / t) * 100,
-        color: FOLLOW_UP_STATUS_META.DUE_TODAY.color,
-      },
-      {
-        label: "Completed",
-        count: stats.completed,
-        percentage: (stats.completed / t) * 100,
-        color: FOLLOW_UP_STATUS_META.COMPLETED.color,
-      },
-      {
-        label: "Overdue",
-        count: stats.overdue,
-        percentage: (stats.overdue / t) * 100,
-        color: FOLLOW_UP_STATUS_META.OVERDUE.color,
-      },
-    ];
-  }, [stats]);
 
   const staffNames = useMemo(() => {
     const set = new Set<string>();
@@ -144,44 +92,6 @@ export function EnquiriesFollowUpsTab({
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-  const upcomingQueue = useMemo(
-    () =>
-      followUps
-        .filter((f) => f.status === "UPCOMING" || f.status === "DUE_TODAY")
-        .slice(0, 4),
-    [followUps],
-  );
-
-  async function handleScheduleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-    setFormSuccess(null);
-    if (!targetEnquiryId || !followUpDate || !notes.trim()) {
-      setFormError("Please select an enquiry, follow-up date, and notes.");
-      return;
-    }
-    const staff = staffOptions.find((s) => s.id === assignStaffId);
-    const iso = new Date(`${followUpDate}T${followUpTime}:00+05:30`).toISOString();
-    setSubmitting(true);
-    try {
-      await onScheduleFollowUp(targetEnquiryId, {
-        followUpType,
-        scheduledAt: iso,
-        assignedToUserId: staff?.id || null,
-        assignedToName: staff?.name || null,
-        notes: notes.trim(),
-      });
-      setTargetEnquiryId("");
-      setFollowUpDate("");
-      setNotes("");
-      setFormSuccess("Follow-up scheduled successfully.");
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Failed to schedule follow-up.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -490,213 +400,6 @@ export function EnquiriesFollowUpsTab({
           </div>
         )}
       </section>
-
-      {/* Bottom 2-Col Row: Schedule New Follow-up + Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
-            Schedule New Follow-up
-          </h3>
-          <form onSubmit={handleScheduleSubmit} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Enquiry ID <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={targetEnquiryId}
-                  onChange={(e) => setTargetEnquiryId(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  <option value="">Select enquiry</option>
-                  {enquiries
-                    .filter((e) => !e.isDraft && e.status !== "CLOSED")
-                    .map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.enquiryCode} — {e.studentName}
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Student Name
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={selectedEnquiry?.studentName || "—"}
-                  className="w-full rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3 py-2 text-xs text-[#475569] dark:border-[#2A2F54] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Parent / Enquirer Name
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={selectedEnquiry?.guardianName || "—"}
-                  className="w-full rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3 py-2 text-xs text-[#475569] dark:border-[#2A2F54] dark:bg-[#0B1222] dark:text-[#94A3B8]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Follow-up Type <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={followUpType}
-                  onChange={(e) => setFollowUpType(e.target.value as EnquiryFollowUpTypeValue)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  {FOLLOW_UP_TYPE_OPTIONS.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Follow-up Date <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={followUpDate}
-                  onChange={(e) => setFollowUpDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Follow-up Time <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={followUpTime}
-                  onChange={(e) => setFollowUpTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  {FOLLOW_UP_TIME_SLOTS.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                  Assign To
-                </label>
-                <select
-                  value={assignStaffId}
-                  onChange={(e) => setAssignStaffId(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-                >
-                  <option value="">Assign to me</option>
-                  {staffOptions.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0] mb-1">
-                Follow-up Notes <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                maxLength={500}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add notes, discussion points or next steps..."
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E293B] dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
-              />
-              <div className="text-right text-[10px] text-[#64748B] dark:text-[#8A94B8]">
-                {notes.length} / 500
-              </div>
-            </div>
-
-            {formError && (
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                {formError}
-              </p>
-            )}
-            {formSuccess && (
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {formSuccess}
-              </p>
-            )}
-
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTargetEnquiryId("");
-                  setFollowUpDate("");
-                  setNotes("");
-                  setFormError(null);
-                  setFormSuccess(null);
-                }}
-                className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#1E293B] dark:border-[#334155] dark:text-[#E2E8F0]"
-              >
-                Clear
-              </button>
-              <button
-                type="submit"
-                disabled={!canWrite || submitting}
-                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
-              >
-                {submitting ? "Scheduling..." : "Schedule Follow-up"}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Follow-up Insights
-          </h3>
-          <EnquiriesDonutChart
-            centerValue={stats.total}
-            centerLabel="Follow-ups"
-            slices={insightSlices}
-            emptyLabel="No follow-up analytics available yet"
-          />
-
-          <div className="pt-3 border-t border-[#F1F5F9] dark:border-[#1E293B] space-y-2">
-            <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Upcoming Follow-ups
-            </h4>
-            {upcomingQueue.length === 0 ? (
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                No upcoming follow-ups scheduled.
-              </p>
-            ) : (
-              upcomingQueue.map((u) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => onViewEnquiryById(u.enquiryId)}
-                  className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] px-3 py-2 text-left text-xs hover:border-[#7A38E5] dark:border-[#1E293B] dark:hover:border-violet-500/60"
-                >
-                  <span className="truncate font-semibold text-[#6528C8] dark:text-violet-300">
-                    {u.enquiryCode} — {u.studentName}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                    {formatDateTimeIst(u.scheduledAt)}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
     </div>
   );
 }

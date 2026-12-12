@@ -16,18 +16,12 @@ import type {
 } from "@/modules/school/admissions/types";
 import { EnquiriesOverviewTab } from "./enquiries-overview-tab";
 import { EnquiriesListTab } from "./enquiries-list-tab";
-import { EnquiriesFollowUpsTab } from "./enquiries-followups-tab";
-import { EnquiriesSourcesTab } from "./enquiries-sources-tab";
-import { EnquiriesReportsTab } from "./enquiries-reports-tab";
 import { EnquiryFormPage } from "./enquiry-form-page";
 import { EnquiryDetailView } from "./enquiry-detail-view";
 
 export type EnquiriesSubView =
   | "overview"
   | "list"
-  | "followups"
-  | "sources"
-  | "reports"
   | "create"
   | "edit"
   | "detail";
@@ -58,8 +52,6 @@ export function EnquiriesWorkspace({
   schoolSlug,
   enquiries,
   sources,
-  followUps,
-  applications,
   availableAcademicYears,
   availableGrades,
   currentAcademicYear,
@@ -99,13 +91,6 @@ export function EnquiriesWorkspace({
   const handleViewEnquiry = useCallback(
     (enquiry: AdmissionEnquiryRecord) => {
       void loadDossier(enquiry.id);
-    },
-    [loadDossier],
-  );
-
-  const handleViewEnquiryById = useCallback(
-    (enquiryId: string) => {
-      void loadDossier(enquiryId);
     },
     [loadDossier],
   );
@@ -287,63 +272,6 @@ export function EnquiriesWorkspace({
     [schoolSlug, loadDossier],
   );
 
-  const handleCreateSource = useCallback(
-    async (payload: {
-      name: string;
-      description: string;
-      isActive: boolean;
-      colorToken: "violet" | "sky" | "cyan" | "emerald" | "amber" | "indigo" | "rose";
-    }) => {
-      const res = await fetch(
-        `/api/school/admissions/enquiries/sources?schoolSlug=${encodeURIComponent(schoolSlug)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-        throw new Error(err.error?.message || "Failed to create source.");
-      }
-      await onRefreshOverview();
-    },
-    [schoolSlug, onRefreshOverview],
-  );
-
-  const handleUpdateSource = useCallback(
-    async (payload: {
-      id: string;
-      name?: string;
-      description?: string | null;
-      isActive?: boolean;
-    }) => {
-      const res = await fetch(
-        `/api/school/admissions/enquiries/sources?schoolSlug=${encodeURIComponent(schoolSlug)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      if (res.ok) await onRefreshOverview();
-    },
-    [schoolSlug, onRefreshOverview],
-  );
-
-  const handleDeleteSource = useCallback(
-    async (sourceId: string) => {
-      const res = await fetch(
-        `/api/school/admissions/enquiries/sources?sourceId=${encodeURIComponent(
-          sourceId,
-        )}&schoolSlug=${encodeURIComponent(schoolSlug)}`,
-        { method: "DELETE" },
-      );
-      if (res.ok) await onRefreshOverview();
-    },
-    [schoolSlug, onRefreshOverview],
-  );
-
   if (view === "create" || view === "edit") {
     return (
       <EnquiryFormPage
@@ -393,12 +321,9 @@ export function EnquiriesWorkspace({
     );
   }
 
-  const subTabs: Array<{ id: "list" | "overview" | "followups" | "sources" | "reports"; label: string }> = [
+  const subTabs: Array<{ id: "list" | "overview"; label: string }> = [
     { id: "list", label: "Enquiry List" },
     { id: "overview", label: "Analytics Overview" },
-    { id: "followups", label: "Follow-ups" },
-    { id: "sources", label: "Sources" },
-    { id: "reports", label: "Reports" },
   ];
 
   return (
@@ -499,42 +424,7 @@ export function EnquiriesWorkspace({
           onUpdateEnquiryStatus={handleUpdateEnquiryStatus}
           onConvertEnquiry={handleConvertEnquiry}
           onExportCsv={handleExportCsv}
-          onSwitchSubTab={(t) => setView(t)}
-        />
-      )}
-
-      {view === "followups" && (
-        <EnquiriesFollowUpsTab
-          enquiries={enquiries}
-          followUps={followUps}
-          availableAcademicYears={availableAcademicYears}
-          staffOptions={staffOptions}
-          canWrite={canWrite}
-          onViewEnquiryById={handleViewEnquiryById}
-          onScheduleFollowUp={handleScheduleFollowUp}
-          onUpdateFollowUpStatus={handleUpdateFollowUpStatus}
-        />
-      )}
-
-      {view === "sources" && (
-        <EnquiriesSourcesTab
-          enquiries={enquiries}
-          sources={sources}
-          canWrite={canWrite}
-          onCreateSource={handleCreateSource}
-          onUpdateSource={handleUpdateSource}
-          onDeleteSource={handleDeleteSource}
-          onFilterBySource={() => setView("list")}
-        />
-      )}
-
-      {view === "reports" && (
-        <EnquiriesReportsTab
-          enquiries={enquiries}
-          sources={sources}
-          applications={applications}
-          canExport={canExport}
-          onExportCsv={handleExportCsv}
+          onSwitchSubTab={(t) => setView(t === "list" ? "list" : "overview")}
         />
       )}
     </div>

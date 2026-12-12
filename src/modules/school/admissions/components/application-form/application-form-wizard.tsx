@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type {
   AdmissionApplicationRecord,
+  AdmissionClassFeeStructureItem,
   AdmissionUploadedDocument,
 } from "@/modules/school/admissions/types";
 import type {
@@ -39,6 +40,7 @@ interface ApplicationFormWizardProps {
   availableGrades: string[];
   availableAcademicYears: string[];
   defaultAcademicYear: string;
+  classFeeStructures?: AdmissionClassFeeStructureItem[];
   drafts: AdmissionApplicationRecord[];
   editingApplication?: AdmissionApplicationRecord | null;
   canWrite: boolean;
@@ -65,6 +67,7 @@ export function ApplicationFormWizard({
   availableGrades,
   availableAcademicYears,
   defaultAcademicYear,
+  classFeeStructures = [],
   drafts,
   editingApplication = null,
   canWrite,
@@ -571,6 +574,11 @@ export function ApplicationFormWizard({
             <Step4ReviewSubmit
               schoolSlug={schoolSlug}
               state={state}
+              matchedFeeStructure={
+                classFeeStructures.find(
+                  (cf) => cf.grade.trim().toLowerCase() === state.gradeApplied.trim().toLowerCase(),
+                ) ?? null
+              }
               onJumpToStep={(step) => {
                 setErrorMsg(null);
                 setCurrentStep(step);

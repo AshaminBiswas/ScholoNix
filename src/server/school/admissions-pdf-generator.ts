@@ -14,7 +14,10 @@ import { logger } from "@/lib/logger";
 import {
   ADMISSION_STATUS_META,
   DOCUMENT_VERIFICATION_META,
+  computeClassFeeTotalsPaise,
+  computeFeeItemAnnualPaise,
   type AdmissionApplicationRecord,
+  type AdmissionClassFeeStructureItem,
 } from "@/modules/school/admissions/types";
 import { admissionsDocumentStorage } from "./admissions-document-storage";
 
@@ -569,8 +572,9 @@ async function tryEmbedStudentPhoto(
 export async function buildApplicationDossierPdf(params: {
   school: PdfSchoolProfile;
   application: AdmissionApplicationRecord;
+  feeStructure?: AdmissionClassFeeStructureItem | null;
 }): Promise<{ buffer: Buffer; pageCount: number; filename: string }> {
-  const { school, application } = params;
+  const { school, application, feeStructure } = params;
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`Admission Application ${application.applicationCode}`);
   pdfDoc.setSubject(`Student Admission Record - ${application.studentName}`);
@@ -1066,6 +1070,34 @@ export async function buildApplicationDossierPdf(params: {
   );
   composer.y -= declBoxH + 14;
 
+  // Class-Wise Fee Structure (Auto-Applied)
+  if (feeStructure && feeStructure.feeItems.length > 0) {
+    const totals = computeClassFeeTotalsPaise(feeStructure);
+    const cycleLabel =
+      feeStructure.billingCycle === "ANNUAL"
+        ? "Annual"
+        : feeStructure.billingCycle === "QUARTERLY"
+          ? "Quarterly"
+          : feeStructure.billingCycle === "MONTHLY"
+            ? "Monthly"
+            : "Half-Yearly";
+    const fmtRs = (paise: number) =>
+      `Rs. ${Math.round(paise / 100).toLocaleString("en-IN")}`;
+
+    composer.drawSectionTitle(
+      `CLASS FEE STRUCTURE (${feeStructure.grade} - Billing Cycle: ${cycleLabel})`,
+    );
+    const feeRows: Array<{ label: string; value: string }> = feeStructure.feeItems.map((item) => ({
+      label: `${item.name} (${item.frequency.replace("_", "-")}${item.mandatory ? ", Mandatory" : ", Optional"})`,
+      value: `${fmtRs(computeFeeItemAnnualPaise(item))} / yr`,
+    }));
+    feeRows.push({
+      label: "Total Mandatory Annual Fee",
+      value: fmtRs(totals.compulsoryAnnualPaise),
+    });
+    composer.drawKeyValueGrid(feeRows);
+  }
+
   // Signature Boxes
   const sigW = (CONTENT_WIDTH - 16) / 2;
   const sigH = 62;
@@ -1129,6 +1161,7 @@ export const admissionsPdfService = {
   async generateAndStoreApplicationPdf(params: {
     school: PdfSchoolProfile;
     application: AdmissionApplicationRecord;
+    feeStructure?: AdmissionClassFeeStructureItem | null;
   }): Promise<{ buffer: Buffer; pageCount: number; filename: string; storageKey: string }> {
     const startedAt = Date.now();
     const result = await buildApplicationDossierPdf(params);
@@ -1161,6 +1194,7 @@ export const admissionsPdfService = {
   async getOrGenerateApplicationPdf(params: {
     school: PdfSchoolProfile;
     application: AdmissionApplicationRecord;
+    feeStructure?: AdmissionClassFeeStructureItem | null;
   }): Promise<{ buffer: Buffer; pageCount: number; filename: string; signedUrl?: string | null }> {
     const cached = await admissionsDocumentStorage.readGeneratedPdf(
       params.school.id,

@@ -16,9 +16,7 @@ import {
   type DonutSlice,
 } from "../enquiries/enquiry-shared";
 import {
-  FEE_HEAD_OPTIONS,
   FEE_PAYMENT_STATUS_META,
-  PAYMENT_MODE_OPTIONS,
   buildLedgerLookup,
   formatInrFromPaise,
 } from "./admitted-shared";
@@ -49,28 +47,14 @@ export function AdmittedFeesTab({
   ledgers,
   payments,
   canWrite,
-  canExport,
-  onRecordPayment,
   onOpenSetLedgerModal,
   onOpenReceiptModal,
   onSendReminder,
-  onExportFeesCsv,
 }: AdmittedFeesTabProps) {
   const [search, setSearch] = useState("");
   const [trendMode, setTrendMode] = useState<"month" | "week">("month");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
-  // Record Fee Payment form state
-  const [targetAppId, setTargetAppId] = useState("");
-  const [feeHead, setFeeHead] = useState<AdmittedFeeHeadValue>("Admission Fee");
-  const [amountRupees, setAmountRupees] = useState("");
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
-  const [paymentMode, setPaymentMode] = useState<AdmittedPaymentModeValue>("UPI");
-  const [referenceNo, setReferenceNo] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   const ledgerByApp = useMemo(() => buildLedgerLookup(ledgers), [ledgers]);
 
@@ -172,42 +156,6 @@ export function AdmittedFeesTab({
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-  async function handlePaymentSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-    setFormSuccess(null);
-    const appId = targetAppId || students[0]?.id;
-    const numericAmount = Number(amountRupees);
-    if (!appId || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setFormError("Please select a student and enter a valid positive payment amount.");
-      return;
-    }
-    const idempotencyKey =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `fee-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-
-    setSubmitting(true);
-    try {
-      await onRecordPayment({
-        applicationId: appId,
-        idempotencyKey,
-        feeHead,
-        amountRupees: numericAmount,
-        paymentDate,
-        paymentMode,
-        referenceNo: referenceNo.trim(),
-      });
-      setAmountRupees("");
-      setReferenceNo("");
-      setFormSuccess("Payment recorded and receipt generated.");
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Failed to record fee payment.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -373,10 +321,6 @@ export function AdmittedFeesTab({
                             ...(canWrite
                               ? [
                                   {
-                                    label: "Record Payment",
-                                    onClick: () => setTargetAppId(stu.id),
-                                  },
-                                  {
                                     label: "Set Fee / Concession",
                                     onClick: () => onOpenSetLedgerModal(stu),
                                   },
@@ -443,242 +387,6 @@ export function AdmittedFeesTab({
         )}
       </section>
 
-      {/* 3-Column Fee Collection Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-            Fee Collection Summary
-          </h3>
-          {[
-            { label: "Total Net Fee", val: formatInrFromPaise(summary.totalFeePaise) },
-            { label: "Collected", val: formatInrFromPaise(summary.totalCollectedPaise) },
-            { label: "Outstanding", val: formatInrFromPaise(summary.totalOutstandingPaise) },
-            { label: "Collection Rate", val: `${summary.collectionRate.toFixed(1)}%` },
-          ].map((r) => (
-            <div
-              key={r.label}
-              className="flex items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <span className="font-semibold text-[#475569] dark:text-[#94A3B8]">{r.label}</span>
-              <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                {r.val}
-              </span>
-            </div>
-          ))}
-        </section>
-
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Record Fee Payment
-          </h3>
-          <form onSubmit={handlePaymentSubmit} className="space-y-2.5">
-            <div>
-              <label className="block text-[11px] font-bold mb-1">Student *</label>
-              <select
-                value={targetAppId || students[0]?.id || ""}
-                onChange={(e) => setTargetAppId(e.target.value)}
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-              >
-                {students.length === 0 && <option value="">No admitted students</option>}
-                {students.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.studentName} ({s.admissionNumber || s.applicationCode})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Fee Head *</label>
-                <select
-                  value={feeHead}
-                  onChange={(e) => setFeeHead(e.target.value as AdmittedFeeHeadValue)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-                >
-                  {FEE_HEAD_OPTIONS.map((h) => (
-                    <option key={h} value={h}>
-                      {h}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Amount (&#8377;) *</label>
-                <input
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  value={amountRupees}
-                  onChange={(e) => setAmountRupees(e.target.value)}
-                  placeholder="Enter amount"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Payment Date *</label>
-                <input
-                  type="date"
-                  value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold mb-1">Payment Mode *</label>
-                <select
-                  value={paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value as AdmittedPaymentModeValue)}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-                >
-                  {PAYMENT_MODE_OPTIONS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold mb-1">
-                Transaction / Reference No.
-              </label>
-              <input
-                type="text"
-                value={referenceNo}
-                onChange={(e) => setReferenceNo(e.target.value)}
-                placeholder="Enter reference no. (optional)"
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs dark:border-[#334155] dark:bg-[#162036]"
-              />
-            </div>
-            {formError && <p className="text-xs font-semibold text-rose-600">{formError}</p>}
-            {formSuccess && (
-              <p className="text-xs font-semibold text-emerald-600">{formSuccess}</p>
-            )}
-            <button
-              type="submit"
-              disabled={!canWrite || submitting || students.length === 0}
-              className="w-full rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
-            >
-              {submitting ? "Posting..." : "Record Payment"}
-            </button>
-          </form>
-        </section>
-
-        <section className="lg:col-span-4 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-            Quick Actions
-          </h3>
-          {canWrite && (
-            <button
-              type="button"
-              disabled={students.length === 0}
-              onClick={() => onOpenSetLedgerModal(students[0] ?? null)}
-              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] disabled:opacity-40 dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <span>Set Fee / Apply Concession</span>
-              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={students.length === 0}
-            onClick={() => {
-              const firstPending =
-                students.find((s) => (ledgerByApp.get(s.id)?.outstandingPaise ?? 0) > 0) ||
-                students[0];
-              if (firstPending) onSendReminder(firstPending);
-            }}
-            className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] disabled:opacity-40 dark:border-[#1E293B] dark:bg-[#162036]"
-          >
-            <span>Send Fee Reminder</span>
-            <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
-          </button>
-          {canExport && (
-            <button
-              type="button"
-              onClick={onExportFeesCsv}
-              className="flex w-full items-center justify-between rounded-xl border border-[#F7F9FC] bg-[#F6F2FF]/70 px-3.5 py-2.5 text-left text-xs font-bold hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#162036]"
-            >
-              <span>Download Fee Report CSV</span>
-              <span className="text-[#6528C8] dark:text-violet-300">&rarr;</span>
-            </button>
-          )}
-        </section>
-      </div>
-
-      {/* Bottom 2-Col Row: Recent Fee Transactions + Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Recent Fee Transactions
-          </h3>
-          {payments.length === 0 ? (
-            <p className="text-xs text-[#64748B]">No fee payments recorded yet.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E2E8F0] text-[11px] uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                    <th className="py-2">Receipt</th>
-                    <th className="py-2 px-3">Student Name</th>
-                    <th className="py-2 px-3 text-right">Amount</th>
-                    <th className="py-2 px-3">Mode</th>
-                    <th className="py-2 text-right">Date</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
-                  {payments.slice(0, 6).map((p) => (
-                    <tr key={p.id}>
-                      <td className="py-2 font-bold text-[#6528C8] dark:text-violet-300">
-                        <button
-                          type="button"
-                          onClick={() => onOpenReceiptModal(p)}
-                          className="hover:underline"
-                        >
-                          {p.receiptNumber}
-                        </button>
-                      </td>
-                      <td className="py-2 px-3 font-semibold">{p.studentName || "Student"}</td>
-                      <td className="py-2 px-3 text-right font-bold tabular-nums">
-                        {formatInrFromPaise(p.amountPaise)}
-                      </td>
-                      <td className="py-2 px-3">{p.paymentMode}</td>
-                      <td className="py-2 text-right text-[#475569] dark:text-[#94A3B8]">
-                        {formatShortDate(p.paymentDate)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-2.5 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-1">
-            Fee Insights
-          </h3>
-          {[
-            `${summary.paidCount} students have paid the full fee (${
-              summary.totalStudents > 0
-                ? ((summary.paidCount / summary.totalStudents) * 100).toFixed(1)
-                : "0.0"
-            }%).`,
-            `${summary.partialCount} students have made partial payments.`,
-            `${summary.pendingCount} students have pending fee assessments or dues.`,
-            `Total outstanding balance is ${formatInrFromPaise(summary.totalOutstandingPaise)}.`,
-          ].map((insight) => (
-            <div
-              key={insight}
-              className="rounded-xl border border-[#F7F9FC] bg-[#F7F9FC] px-3.5 py-2 text-xs font-medium text-[#1E293B] dark:border-[#1E293B] dark:bg-[#162036] dark:text-[#E2E8F0]"
-            >
-              {insight}
-            </div>
-          ))}
-        </section>
-      </div>
     </div>
   );
 }

@@ -16,7 +16,6 @@ import {
   Sliders,
   Target,
   Trash2,
-  Users,
   X,
 } from "lucide-react";
 import {
@@ -32,6 +31,10 @@ import {
   type AdmissionSettingRecord,
 } from "@/modules/school/admissions/types";
 import { AdmissionClasswiseFeeCard } from "./admission-classwise-structures";
+import {
+  deriveSchoolShortCode,
+  formatApplicationCode,
+} from "../utils/application-id-format";
 
 export interface AdmissionSettingsSavePayload {
   currentAcademicYear: string;
@@ -44,6 +47,7 @@ export interface AdmissionSettingsSavePayload {
 interface AdmissionSettingsPanelProps {
   schoolName: string;
   settings: AdmissionSettingRecord;
+  availableGrades?: string[];
   canManageSettings: boolean;
   onSaveSettings: (payload: AdmissionSettingsSavePayload) => Promise<void>;
 }
@@ -145,16 +149,32 @@ const SECTION_FILTERS: readonly { id: SettingsSectionFilter; label: string }[] =
 export function AdmissionSettingsPanel({
   schoolName,
   settings,
+  availableGrades,
   canManageSettings,
   onSaveSettings,
 }: AdmissionSettingsPanelProps) {
+  const defaultSchoolPrefix = useMemo(() => deriveSchoolShortCode(schoolName), [schoolName]);
+  const resolveInitialPrefix = (rawPrefix?: string | null) => {
+    const clean = (rawPrefix ?? "").trim().toUpperCase();
+    return clean && clean !== "APP" ? clean : defaultSchoolPrefix;
+  };
+
+  const baseRegisteredGrades = useMemo(
+    () => (availableGrades && availableGrades.length > 0 ? availableGrades : [...DEFAULT_ADMISSION_GRADES]),
+    [availableGrades],
+  );
+
   const [sectionFilter, setSectionFilter] = useState<SettingsSectionFilter>("cycle");
   const [academicYear, setAcademicYear] = useState(settings.currentAcademicYear);
   const [deadline, setDeadline] = useState(
     settings.applicationDeadline ? settings.applicationDeadline.slice(0, 10) : "",
   );
-  const [prefix, setPrefix] = useState(settings.applicationPrefix);
-  const [enabledGrades, setEnabledGrades] = useState<string[]>(settings.enabledGrades);
+  const [prefix, setPrefix] = useState(() => resolveInitialPrefix(settings.applicationPrefix));
+  const [enabledGrades, setEnabledGrades] = useState<string[]>(() => {
+    const allowed = new Set(baseRegisteredGrades);
+    const filtered = settings.enabledGrades.filter((g) => allowed.has(g));
+    return filtered.length > 0 ? filtered : [...baseRegisteredGrades];
+  });
   const [ext, setExt] = useState<AdmissionExtendedSettings>(() =>
     mergeExtendedSettings(settings.extendedConfig),
   );
@@ -176,11 +196,17 @@ export function AdmissionSettingsPanel({
   useEffect(() => {
     setAcademicYear(settings.currentAcademicYear);
     setDeadline(settings.applicationDeadline ? settings.applicationDeadline.slice(0, 10) : "");
-    setPrefix(settings.applicationPrefix);
-    setEnabledGrades(settings.enabledGrades);
+    setPrefix(
+      settings.applicationPrefix && settings.applicationPrefix !== "APP"
+        ? settings.applicationPrefix
+        : defaultSchoolPrefix,
+    );
+    const allowed = new Set(baseRegisteredGrades);
+    const filtered = settings.enabledGrades.filter((g) => allowed.has(g));
+    setEnabledGrades(filtered.length > 0 ? filtered : [...baseRegisteredGrades]);
     setExt(mergeExtendedSettings(settings.extendedConfig));
     setValidationError(null);
-  }, [settings]);
+  }, [settings, defaultSchoolPrefix, baseRegisteredGrades]);
 
   useEffect(() => {
     const dialog = manageDocsDialogRef.current;
@@ -213,21 +239,14 @@ export function AdmissionSettingsPanel({
     setExt((prev) => ({ ...prev, ...patch }));
   };
 
-  const quotaTotalPct = useMemo(
-    () => ext.quotas.reduce((sum, q) => sum + (Number.isFinite(q.percentage) ? q.percentage : 0), 0),
-    [ext.quotas],
-  );
-
   const gradeOptions = useMemo(() => {
     return Array.from(
       new Set([
-        ...DEFAULT_ADMISSION_GRADES,
+        ...baseRegisteredGrades,
         ...(ext.customGrades ?? []),
-        ...enabledGrades,
-        ...ext.classFeeStructures.map((c) => c.grade),
       ]),
     );
-  }, [enabledGrades, ext.customGrades, ext.classFeeStructures]);
+  }, [baseRegisteredGrades, ext.customGrades]);
 
   const handleAddCustomGrade = () => {
     const clean = newCustomGrade.trim();
@@ -284,31 +303,6 @@ export function AdmissionSettingsPanel({
     });
   };
 
-  const handleUpdateQuota = (quotaId: string, patch: { name?: string; percentage?: number }) => {
-    patchExt({
-      quotas: ext.quotas.map((q) => (q.id === quotaId ? { ...q, ...patch } : q)),
-    });
-  };
-
-  const handleAddQuota = () => {
-    const remaining = Math.max(0, Math.round((100 - quotaTotalPct) * 10) / 10);
-    patchExt({
-      quotas: [
-        ...ext.quotas,
-        {
-          id: `quota_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
-          name: "Special Quota",
-          percentage: remaining,
-        },
-      ],
-    });
-  };
-
-  const handleRemoveQuota = (quotaId: string) => {
-    if (ext.quotas.length <= 1) return;
-    patchExt({ quotas: ext.quotas.filter((q) => q.id !== quotaId) });
-  };
-
   const handleAddCustomField = (e: React.FormEvent) => {
     e.preventDefault();
     const label = newFieldLabel.trim();
@@ -335,9 +329,9 @@ export function AdmissionSettingsPanel({
 
   const handleResetToDefault = () => {
     setValidationError(null);
-    setPrefix("APP");
+    setPrefix(defaultSchoolPrefix);
     setDeadline("");
-    setEnabledGrades([...DEFAULT_ADMISSION_GRADES]);
+    setEnabledGrades([...baseRegisteredGrades]);
     setExt(createDefaultExtendedSettings());
   };
 
@@ -352,10 +346,6 @@ export function AdmissionSettingsPanel({
     }
     if (enabledGrades.length === 0) {
       setValidationError("Select at least one grade open for admission.");
-      return;
-    }
-    if (quotaTotalPct > 100.01) {
-      setValidationError("Total seat quota percentages cannot exceed 100%.");
       return;
     }
     if (ext.maxAgeYears < ext.minAgeYears) {
@@ -412,7 +402,13 @@ export function AdmissionSettingsPanel({
   const showSeats = sectionFilter === "seats";
   const showFees = sectionFilter === "fees";
 
-  const cleanPrefixPreview = prefix.trim().toUpperCase() || "APP";
+  const exampleApplicationId = formatApplicationCode({
+    prefix,
+    schoolName,
+    academicYear,
+    gradeApplied: enabledGrades[0] || baseRegisteredGrades[0] || "Class I",
+    seq: 1,
+  });
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -546,11 +542,11 @@ export function AdmissionSettingsPanel({
                   value={prefix}
                   onChange={(e) => setPrefix(e.target.value.toUpperCase())}
                   maxLength={8}
-                  placeholder="APP"
+                  placeholder={defaultSchoolPrefix}
                   className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
                 <p className="mt-1 text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">
-                  Example ID: <strong>{cleanPrefixPreview}-2026-0001</strong>
+                  Example ID: <strong>{exampleApplicationId}</strong>
                 </p>
               </div>
 
@@ -690,9 +686,7 @@ export function AdmissionSettingsPanel({
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               {gradeOptions.map((grade) => {
                 const checked = enabledGrades.includes(grade);
-                const isCustomGrade = !(DEFAULT_ADMISSION_GRADES as readonly string[]).includes(
-                  grade,
-                );
+                const isCustomGrade = !baseRegisteredGrades.includes(grade);
                 return (
                   <div
                     key={grade}
@@ -1105,142 +1099,6 @@ export function AdmissionSettingsPanel({
               )}
             </section>
           </div>
-
-          {/* Seat & Quota Settings */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
-            <CardHeader
-              icon={<Users className="h-4 w-4" aria-hidden="true" />}
-              title="Seat & Quota Settings"
-              subtitle="Set class seat capacity and reservation breakdown."
-              action={
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                    quotaTotalPct > 100.01
-                      ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-                      : Math.abs(quotaTotalPct - 100) < 0.1
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                        : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                  }`}
-                >
-                  Allocated: {quotaTotalPct}%
-                </span>
-              }
-            />
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label
-                htmlFor="settings-total-seats"
-                className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-              >
-                Total Seats (Per Class)
-              </label>
-              <input
-                id="settings-total-seats"
-                type="number"
-                min={1}
-                max={2000}
-                disabled={!canManageSettings}
-                value={ext.totalSeatsPerClass}
-                onChange={(e) =>
-                  patchExt({ totalSeatsPerClass: Math.max(1, Number(e.target.value) || 1) })
-                }
-                className="w-full sm:w-40 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] tabular-nums dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                Quota Distribution
-              </p>
-              <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
-                    <tr>
-                      <th scope="col" className="px-3 py-2">
-                        Category
-                      </th>
-                      <th scope="col" className="px-3 py-2">
-                        Share
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right">
-                        Seats ({ext.totalSeatsPerClass})
-                      </th>
-                      <th scope="col" className="w-10 px-2 py-2 text-center">
-                        <span className="sr-only">Remove</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
-                    {ext.quotas.map((quota) => {
-                      const seatCount = Math.round(
-                        (ext.totalSeatsPerClass * quota.percentage) / 100,
-                      );
-                      return (
-                        <tr key={quota.id}>
-                          <td className="px-2.5 py-2">
-                            <input
-                              type="text"
-                              aria-label={`Quota name ${quota.name}`}
-                              disabled={!canManageSettings}
-                              value={quota.name}
-                              onChange={(e) =>
-                                handleUpdateQuota(quota.id, { name: e.target.value })
-                              }
-                              className="w-full rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-                            />
-                          </td>
-                          <td className="px-2.5 py-2">
-                            <div className="inline-flex items-center gap-1">
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                aria-label={`${quota.name} percentage`}
-                                disabled={!canManageSettings}
-                                value={quota.percentage}
-                                onChange={(e) =>
-                                  handleUpdateQuota(quota.id, {
-                                    percentage: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
-                                  })
-                                }
-                                className="w-16 rounded-[8px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-bold text-[#0F172A] tabular-nums dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-                              />
-                              <span className="text-[#64748B] dark:text-[#94A3B8]">%</span>
-                            </div>
-                          </td>
-                          <td className="px-3 py-2 text-right font-extrabold text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
-                            {seatCount}
-                          </td>
-                          <td className="px-2 py-2 text-center">
-                            <button
-                              type="button"
-                              disabled={!canManageSettings || ext.quotas.length <= 1}
-                              onClick={() => handleRemoveQuota(quota.id)}
-                              aria-label={`Remove ${quota.name} quota`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#64748B] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer dark:text-[#94A3B8] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {canManageSettings && (
-                <button
-                  type="button"
-                  onClick={handleAddQuota}
-                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-1.5 text-xs font-bold text-[#7A38E5] hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Quota</span>
-                </button>
-              )}
-            </div>
-          </section>
         </div>
       )}
 

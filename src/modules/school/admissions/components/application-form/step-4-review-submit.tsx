@@ -14,7 +14,12 @@ import {
   CheckCircle2,
   ClipboardCheck,
 } from "lucide-react";
-import type { AdmissionUploadedDocument } from "@/modules/school/admissions/types";
+import {
+  computeClassFeeTotalsPaise,
+  computeFeeItemAnnualPaise,
+  type AdmissionClassFeeStructureItem,
+  type AdmissionUploadedDocument,
+} from "@/modules/school/admissions/types";
 import {
   buildDocumentViewUrl,
   computeAgeFromDob,
@@ -26,14 +31,36 @@ import {
 interface Step4ReviewSubmitProps {
   schoolSlug: string;
   state: ApplicationWizardFormState;
+  matchedFeeStructure?: AdmissionClassFeeStructureItem | null;
   onJumpToStep: (step: 1 | 2 | 3) => void;
   onChange: (patch: Partial<ApplicationWizardFormState>) => void;
   onPreviewDoc: (doc: AdmissionUploadedDocument) => void;
 }
 
+function formatBillingCycleLabel(cycle: AdmissionClassFeeStructureItem["billingCycle"]): string {
+  switch (cycle) {
+    case "ANNUAL":
+      return "Annual";
+    case "QUARTERLY":
+      return "Quarterly";
+    case "HALF_YEARLY":
+    case "TERM_WISE":
+      return "Half-Yearly";
+    case "MONTHLY":
+      return "Monthly";
+    default:
+      return cycle;
+  }
+}
+
+function formatInrFromPaise(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
+}
+
 export function Step4ReviewSubmit({
   schoolSlug,
   state,
+  matchedFeeStructure = null,
   onJumpToStep,
   onChange,
   onPreviewDoc,
@@ -455,6 +482,50 @@ export function Step4ReviewSubmit({
             </div>
           )}
         </div>
+
+        {/* Auto-Applied Class Fee Structure */}
+        {matchedFeeStructure && matchedFeeStructure.feeItems.length > 0 && (() => {
+          const totals = computeClassFeeTotalsPaise(matchedFeeStructure);
+          return (
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 space-y-3 dark:border-[#1E293B] dark:bg-[#0B1222]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5 dark:border-[#1E293B]">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+                  <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                    Class Fee Structure ({matchedFeeStructure.grade}) — Auto-Applied
+                  </h4>
+                </div>
+                <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[10px] font-bold text-[#6D28D9] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
+                  Billing Cycle: {formatBillingCycleLabel(matchedFeeStructure.billingCycle)}
+                </span>
+              </div>
+              <div className="divide-y divide-[#F1F5F9] text-xs dark:divide-[#1E293B]">
+                {matchedFeeStructure.feeItems.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between py-2">
+                    <span className="font-medium text-[#1E293B] dark:text-[#E2E8F0]">
+                      {item.name}{" "}
+                      <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                        ({item.frequency.replace("_", "-").toLowerCase()}
+                        {item.mandatory ? " · mandatory" : " · optional"})
+                      </span>
+                    </span>
+                    <span className="font-bold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+                      {formatInrFromPaise(computeFeeItemAnnualPaise(item))} / yr
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-xs font-extrabold dark:border-[#1E293B]">
+                <span className="text-[#475569] dark:text-[#94A3B8]">
+                  Total Mandatory Annual Fee
+                </span>
+                <span className="text-[#6D28D9] tabular-nums dark:text-[#A78BFA]">
+                  {formatInrFromPaise(totals.compulsoryAnnualPaise)}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Declaration */}
         <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF] p-4 space-y-2 dark:border-[#1E293B] dark:bg-[#0B1222]">
