@@ -1439,7 +1439,7 @@ export function PlatformEmployeeAddWizard({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter email address"
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-10`}
                     />
                   </div>
                 </div>
@@ -1757,7 +1757,7 @@ export function PlatformEmployeeAddWizard({
                                 ),
                               )
                             }
-                            className={`${SELECT_CLS} pl-4`}
+                            className={`${SELECT_CLS} pl-9`}
                           >
                             <option value="">Select year</option>
                             {PASSING_YEARS.map((yr) => (
@@ -2379,7 +2379,7 @@ export function PlatformEmployeeAddWizard({
                     value={salaryAmount}
                     onChange={(e) => setSalaryAmount(e.target.value)}
                     placeholder="Enter amount"
-                    className={`${INPUT_CLS} pl-4`}
+                    className={`${INPUT_CLS} pl-10`}
                   />
                 </div>
               </div>
@@ -2626,7 +2626,7 @@ export function PlatformEmployeeAddWizard({
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="Enter login email"
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-10`}
                     />
                   </div>
                 </div>
@@ -2644,7 +2644,7 @@ export function PlatformEmployeeAddWizard({
                       value={loginUsername}
                       onChange={(e) => setLoginUsername(e.target.value)}
                       placeholder="Enter username"
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-10`}
                     />
                   </div>
                 </div>
@@ -2664,7 +2664,7 @@ export function PlatformEmployeeAddWizard({
                       value={temporaryPassword}
                       onChange={(e) => setTemporaryPassword(e.target.value)}
                       placeholder="Generate a secure password"
-                      className={`${INPUT_CLS} pl-4 pr-4 font-mono`}
+                      className={`${INPUT_CLS} pl-10 pr-4 font-mono`}
                     />
                     <button
                       type="button"
@@ -2931,7 +2931,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Working hours start"
                       value={workingHoursStart}
                       onChange={(e) => setWorkingHoursStart(e.target.value)}
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-9`}
                     />
                   </div>
                   <span className="text-xs font-bold text-[#475569] dark:text-[#94A3B8]">to</span>
@@ -2942,7 +2942,7 @@ export function PlatformEmployeeAddWizard({
                       aria-label="Working hours end"
                       value={workingHoursEnd}
                       onChange={(e) => setWorkingHoursEnd(e.target.value)}
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-9`}
                     />
                   </div>
                 </div>

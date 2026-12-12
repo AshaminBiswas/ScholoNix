@@ -463,7 +463,7 @@ export function FeesDashboardPanel({
               onChange={(e) =>
                 setSelectedPeriod(e.target.value as "THIS_MONTH" | "ALL_TIME" | "TODAY")
               }
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pl-9 pr-2.5 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <option value="THIS_MONTH">This Month</option>
               <option value="ALL_TIME">All Time</option>

@@ -103,7 +103,7 @@ export function PlatformUsersTab({
                 if (e.key === "Enter") void loadUsers(q, role);
               }}
               placeholder="Name, email, phone..."
-              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
+              className="rounded-[10px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-1.5 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
             />
           </div>
           <select

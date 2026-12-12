@@ -407,7 +407,7 @@ export function ManageExamsPanel({
                 setPage(1);
               }}
               placeholder="Search exam by name or type..."
-              className={`${INPUT_CLASS} pl-4`}
+              className={`${INPUT_CLASS} pl-10`}
             />
           </div>
         </div>

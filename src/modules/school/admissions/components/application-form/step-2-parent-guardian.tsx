@@ -69,7 +69,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryName}
                   onChange={(e) => onChange({ primaryName: e.target.value })}
                   placeholder="Enter full name"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -102,7 +102,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryOccupation}
                   onChange={(e) => onChange({ primaryOccupation: e.target.value })}
                   placeholder="Enter occupation"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -121,7 +121,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryAnnualIncome}
                   onChange={(e) => onChange({ primaryAnnualIncome: e.target.value })}
                   placeholder="Enter annual income"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -139,7 +139,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryEmail}
                   onChange={(e) => onChange({ primaryEmail: e.target.value })}
                   placeholder="Enter email address"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -157,7 +157,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.primaryPhone}
                   onChange={(e) => onChange({ primaryPhone: e.target.value })}
                   placeholder="Enter phone number"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                   value={state.secondaryAnnualIncome}
                   onChange={(e) => onChange({ secondaryAnnualIncome: e.target.value })}
                   placeholder="Enter annual income"
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>

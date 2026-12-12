@@ -791,7 +791,7 @@ export function ManageTimetablesView({
                 setPage(1);
               }}
               placeholder="Search timetable..."
-              className={`${TT_INPUT_CLS} pl-4`}
+              className={`${TT_INPUT_CLS} pl-10`}
             />
           </div>
         </div>
@@ -1757,7 +1757,7 @@ export function TeacherTimetableView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search teacher, subject..."
-            className={`${TT_INPUT_CLS} pl-4`}
+            className={`${TT_INPUT_CLS} pl-10`}
           />
         </div>
       </div>
@@ -2938,7 +2938,7 @@ export function ClassTimetableView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search class timetable..."
-            className={`${TT_INPUT_CLS} pl-4`}
+            className={`${TT_INPUT_CLS} pl-10`}
           />
         </div>
       </div>
@@ -4470,7 +4470,7 @@ export function RoomResourceView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search room or resource..."
-            className={`${TT_INPUT_CLS} pl-4`}
+            className={`${TT_INPUT_CLS} pl-10`}
           />
         </div>
       </div>

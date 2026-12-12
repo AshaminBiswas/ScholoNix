@@ -146,7 +146,7 @@ export function AcademicTeacherAssignmentsPanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search class, subject, teacher..."
-              className={`${INPUT_CLS} pl-4`}
+              className={`${INPUT_CLS} pl-10`}
             />
           </div>
           <select

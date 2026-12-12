@@ -612,7 +612,7 @@ export function FeeCollectionPanel({
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Search by student name, receipt no. or transaction ID..."
                 aria-label="Search fee collection history"
-                className="w-64 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-64 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 

@@ -1678,7 +1678,7 @@ export function AcademicSubjectsGroupsHub({
                 value={groupSearch}
                 onChange={(e) => setGroupSearch(e.target.value)}
                 placeholder="Search group..."
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
 
@@ -1875,7 +1875,7 @@ export function AcademicSubjectsGroupsHub({
                       setPage(1);
                     }}
                     placeholder="Search subject..."
-                    className={`${INPUT_CLS} pl-4`}
+                    className={`${INPUT_CLS} pl-10`}
                   />
                 </div>
               </div>
@@ -2302,7 +2302,7 @@ export function AcademicSubjectsGroupsHub({
                   setGroupsPage(1);
                 }}
                 placeholder="Search groups..."
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
 

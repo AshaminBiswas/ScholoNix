@@ -379,7 +379,7 @@ export function FeeHeadsPanel({
                 }}
                 placeholder="Search fee head by name..."
                 aria-label="Search fee head by name"
-                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -735,7 +735,7 @@ export function FeeHeadsPanel({
                       placeholder="Enter fee head name"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -754,7 +754,7 @@ export function FeeHeadsPanel({
                       placeholder="e.g., TF, AF, TR"
                       value={formCode}
                       onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -772,7 +772,7 @@ export function FeeHeadsPanel({
                       id="modal-head-category"
                       value={formCategory}
                       onChange={(e) => setFormCategory(e.target.value as FeeHeadCategory)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {(Object.keys(CATEGORY_META) as FeeHeadCategory[]).map((cat) => (
                         <option key={cat} value={cat}>
@@ -796,7 +796,7 @@ export function FeeHeadsPanel({
                       id="modal-head-applicable"
                       value={formApplicableFor}
                       onChange={(e) => setFormApplicableFor(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value="ALL_CLASSES">All Classes</option>
                       <option value="NEW_ADMISSIONS">New Admissions</option>
@@ -823,7 +823,7 @@ export function FeeHeadsPanel({
                       id="modal-head-frequency"
                       value={formFrequency}
                       onChange={(e) => setFormFrequency(e.target.value as FeeHeadFrequency)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       {(Object.keys(FREQUENCY_LABELS) as FeeHeadFrequency[]).map((freq) => (
                         <option key={freq} value={freq}>
@@ -847,7 +847,7 @@ export function FeeHeadsPanel({
                       id="modal-head-billing"
                       value={formBillingType}
                       onChange={(e) => setFormBillingType(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     >
                       <option value="FIXED_AMOUNT">Fixed Amount</option>
                       <option value="VARIABLE_AMOUNT">Variable Amount</option>
@@ -875,7 +875,7 @@ export function FeeHeadsPanel({
                       placeholder="Enter amount"
                       value={formAmountRupees}
                       onChange={(e) => setFormAmountRupees(e.target.value)}
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>

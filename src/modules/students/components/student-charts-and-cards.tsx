@@ -509,7 +509,7 @@ export function StudentFilterStrip({
           value={filters.search || ""}
           onChange={(e) => onChange({ search: e.target.value || undefined, page: 1 })}
           placeholder="Search student name, admission no., parent..."
-          className="w-full rounded-[11px] border border-[#CBD5E1] bg-white/95 pl-4 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+          className="w-full rounded-[11px] border border-[#CBD5E1] bg-white/95 pl-10 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
         />
       </div>
     </div>

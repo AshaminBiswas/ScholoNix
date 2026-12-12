@@ -329,7 +329,7 @@ export function AttendanceCorrectionRequestsPanel({
               setPage(1);
             }}
             placeholder="Search by student name, reason, or request ID..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-4 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-3 text-xs text-slate-900 placeholder:text-slate-400 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
           />
         </div>
 

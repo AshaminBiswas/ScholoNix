@@ -645,7 +645,7 @@ export function AdmissionSettingsPanel({
                       onChange={(e) =>
                         patchExt({ lateFeeAmount: Math.max(0, Number(e.target.value) || 0) })
                       }
-                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                     />
                   </div>
                 </div>
@@ -827,7 +827,7 @@ export function AdmissionSettingsPanel({
                             applicationFeeAmount: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                        className="w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>

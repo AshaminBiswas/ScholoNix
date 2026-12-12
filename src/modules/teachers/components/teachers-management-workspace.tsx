@@ -444,7 +444,7 @@ export function TeachersManagementWorkspace({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, employee code, subject, phone..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-4 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:focus:bg-[#070C18]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-10 pr-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#1E293B] dark:bg-[#070C18] dark:text-[#F8FAFC] dark:focus:bg-[#070C18]"
                 />
               </div>
 

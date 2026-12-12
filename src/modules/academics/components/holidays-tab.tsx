@@ -807,7 +807,7 @@ export function HolidaysTab({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search holidays..."
-                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-4 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                    className="h-8 w-44 rounded-xl border border-[#CBD5E1] bg-white pr-2.5 pl-9 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                   />
                 </div>
               </div>

@@ -126,7 +126,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search guides on setup, admissions, attendance, fees..."
-            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
+            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
           />
         </div>
 

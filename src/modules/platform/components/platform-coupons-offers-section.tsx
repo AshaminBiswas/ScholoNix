@@ -773,7 +773,7 @@ export function PlatformCouponsOffersSection({
                   value={couponSearch}
                   onChange={(e) => setCouponSearch(e.target.value)}
                   placeholder="Search coupon by code, title, or description..."
-                  className={`${INPUT_CLS} pl-4`}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
 
@@ -1102,7 +1102,7 @@ export function PlatformCouponsOffersSection({
                   value={campaignSearch}
                   onChange={(e) => setCampaignSearch(e.target.value)}
                   placeholder="Search campaign by name, offer, or promo code..."
-                  className={`${INPUT_CLS} pl-4`}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
 
@@ -1413,7 +1413,7 @@ export function PlatformCouponsOffersSection({
                   value={histSearch}
                   onChange={(e) => setHistSearch(e.target.value)}
                   placeholder="Search by school, coupon code, or redemption ID..."
-                  className={`${INPUT_CLS} pl-4`}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
 

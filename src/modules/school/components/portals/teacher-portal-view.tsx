@@ -295,7 +295,7 @@ export function TeacherPortalView({
                   placeholder="Search name or admission no..."
                   value={rosterSearch}
                   onChange={(e) => setRosterSearch(e.target.value)}
-                  className={`${INPUT} pl-4`}
+                  className={`${INPUT} pl-10`}
                 />
               </div>
               <select

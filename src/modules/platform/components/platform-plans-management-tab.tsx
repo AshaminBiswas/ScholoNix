@@ -1624,7 +1624,7 @@ export function PlatformPlansManagementTab({
                   setSubPage(1);
                 }}
                 placeholder="Search by school name, plan, or unique ID..."
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
 
@@ -1882,7 +1882,7 @@ export function PlatformPlansManagementTab({
                 value={invSearch}
                 onChange={(e) => setInvSearch(e.target.value)}
                 placeholder="Search by invoice number, school, or payment ref..."
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -2044,7 +2044,7 @@ export function PlatformPlansManagementTab({
                   value={paySearch}
                   onChange={(e) => setPaySearch(e.target.value)}
                   placeholder="Search by transaction ID, invoice number, school..."
-                  className={`${INPUT_CLS} pl-4`}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">

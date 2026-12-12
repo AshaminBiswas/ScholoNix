@@ -880,7 +880,7 @@ export function AddClassWizard({
                         id="wizard-academic-year"
                         value={academicYear}
                         onChange={(e) => setAcademicYear(e.target.value)}
-                        className={`${INPUT_BASE} pl-4`}
+                        className={`${INPUT_BASE} pl-10`}
                       >
                         {sessionOptions.map((yr) => (
                           <option key={yr} value={yr}>
@@ -910,7 +910,7 @@ export function AddClassWizard({
                           setSelectedClassPreset(e.target.value);
                           setErrorMsg(null);
                         }}
-                        className={`${INPUT_BASE} pl-4`}
+                        className={`${INPUT_BASE} pl-10`}
                       >
                         <option value="">e.g., Class VI</option>
                         {STANDARD_CLASS_NAMES.map((clsName) => (
@@ -955,7 +955,7 @@ export function AddClassWizard({
                         placeholder="e.g., CL06"
                         value={classCode}
                         onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                        className={`${INPUT_BASE} pl-4`}
+                        className={`${INPUT_BASE} pl-10`}
                       />
                     </div>
                   </div>
@@ -979,7 +979,7 @@ export function AddClassWizard({
                           setMedium(e.target.value);
                           setErrorMsg(null);
                         }}
-                        className={`${INPUT_BASE} pl-4`}
+                        className={`${INPUT_BASE} pl-10`}
                       >
                         <option value="">Select Medium</option>
                         {MEDIUM_OPTIONS.map((m) => (
@@ -1069,7 +1069,7 @@ export function AddClassWizard({
                         max={200}
                         value={defaultCapacity}
                         onChange={(e) => applyDefaultCapacityToSections(Number(e.target.value))}
-                        className={`${INPUT_BASE} pl-4`}
+                        className={`${INPUT_BASE} pl-10`}
                       />
                     </div>
                   </div>
@@ -1126,7 +1126,7 @@ export function AddClassWizard({
                       placeholder="Add any additional details about this class..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className={`${INPUT_BASE} pl-4 pr-4 resize-none`}
+                      className={`${INPUT_BASE} pl-10 pr-4 resize-none`}
                     />
                     <span className="pointer-events-none absolute bottom-2 right-3 text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       {description.length} / 250
@@ -1762,7 +1762,7 @@ export function AddClassWizard({
                               }
                               setMainClassTeacher(e.target.value);
                             }}
-                            className={`${INPUT_BASE} py-2 pl-4`}
+                            className={`${INPUT_BASE} py-2 pl-10`}
                           >
                             <option value="">Select Main Teacher (Optional)</option>
                             {combinedTeachers.map((teacher) => (

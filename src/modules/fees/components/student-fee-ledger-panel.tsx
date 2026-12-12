@@ -405,7 +405,7 @@ export function StudentFeeLedgerPanel({
                 id="ledger-year-filter"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-10 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 {academicYears.map((yr) => (
                   <option key={yr} value={yr}>
@@ -461,7 +461,7 @@ export function StudentFeeLedgerPanel({
                 id="ledger-student-select"
                 value={activeStudent?.id ?? ""}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-10 pr-3 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               >
                 {filteredStudents.length === 0 ? (
                   <option value="">No students available</option>

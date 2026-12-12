@@ -111,7 +111,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="founder@company.com"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-4 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
               />
             </div>
           </div>

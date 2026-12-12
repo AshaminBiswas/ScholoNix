@@ -456,7 +456,7 @@ export function AcademicClassesSectionsPanel({
             .split(/[;|]/)
             .map((s) => s.trim().toUpperCase())
             .filter(Boolean)
-        : ["A", "B"];
+        : [];
       await onMutate(
         {
           action: "CREATE_CLASS",
@@ -464,7 +464,7 @@ export function AcademicClassesSectionsPanel({
           name: rawClass,
           department: rawDept || "General",
           displayOrder: snapshot.classes.length + createdCount + 1,
-          defaultSections: secs.length > 0 ? secs : ["A"],
+          defaultSections: secs,
         },
         `Imported class "${rawClass}".`,
       );
@@ -1293,7 +1293,7 @@ export function AcademicClassesSectionsPanel({
                 onChange={(e) => setClassSearch(e.target.value)}
                 placeholder="Search class (e.g. Class X)..."
                 aria-label="Search class"
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
 
@@ -1557,7 +1557,7 @@ export function AcademicClassesSectionsPanel({
                       }}
                       placeholder="Search section..."
                       aria-label="Search section"
-                      className={`${INPUT_CLS} pl-4`}
+                      className={`${INPUT_CLS} pl-10`}
                     />
                   </div>
                 </div>
@@ -1755,7 +1755,7 @@ export function AcademicClassesSectionsPanel({
                   }}
                   placeholder="Search section (e.g., A, B, C...)"
                   aria-label="Search sections directory"
-                  className={`${INPUT_CLS} pl-4`}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
             </div>

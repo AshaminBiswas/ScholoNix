@@ -492,7 +492,7 @@ export function DocumentsCertificatesWorkspace({
                 placeholder="Search document title, student, or employee code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`${INPUT} pl-4`}
+                className={`${INPUT} pl-10`}
               />
             </div>
             <select

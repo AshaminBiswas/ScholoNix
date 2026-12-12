@@ -594,10 +594,10 @@ export function ForgotPasswordWizard({
               RIGHT COLUMN: Interactive Step Form Card
               ========================================================================= */}
           <div className="order-1 lg:order-2 lg:col-span-6 w-full flex justify-center">
-            <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 p-4 sm:p-4 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
+            <div className="w-full max-w-lg rounded-[24px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(79,39,232,0.12)] backdrop-blur-md dark:border-[#2C325B] dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
               {/* Card Header Branding */}
-              <div className="flex items-center justify-center mb-4">
-                <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
+              <div className="mb-4 flex items-center justify-center py-1">
+                <BrandLogo variant="full" imgClassName="h-8 sm:h-9" asLink={false} />
               </div>
 
               {/* Error Alert Message */}
@@ -745,7 +745,7 @@ export function ForgotPasswordWizard({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="principal@sunriseis.edu.in"
-                            className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                            className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-3.5 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                           />
                         </div>
                       </div>
@@ -1025,7 +1025,7 @@ export function ForgotPasswordWizard({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Enter new password"
-                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"
@@ -1060,7 +1060,7 @@ export function ForgotPasswordWizard({
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Confirm new password"
-                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-4 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                          className="w-full rounded-[12px] border border-[#E2E8F0] bg-white pl-10 pr-4 py-3 text-sm font-semibold text-[#0F172A] shadow-xs transition focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                         />
                         <button
                           type="button"

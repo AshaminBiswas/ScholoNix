@@ -378,7 +378,7 @@ export function ResultHistoryPanel({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or admission no. ..."
-              className={`${INPUT_CLASS} pl-4`}
+              className={`${INPUT_CLASS} pl-10`}
             />
           </div>
         </div>

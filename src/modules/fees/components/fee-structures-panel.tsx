@@ -378,7 +378,7 @@ export function FeeStructuresPanel({
                 }}
                 placeholder="Search fee structure by name..."
                 aria-label="Search fee structure by name"
-                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
+                className="w-56 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
             </div>
 
@@ -758,7 +758,7 @@ export function FeeStructuresPanel({
                         placeholder="e.g., Class I–V (Regular)"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>
@@ -773,7 +773,7 @@ export function FeeStructuresPanel({
                         id="modal-struct-year"
                         value={formAcademicYear}
                         onChange={(e) => setFormAcademicYear(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       >
                         {academicYears.map((yr) => (
                           <option key={yr} value={yr}>
@@ -821,7 +821,7 @@ export function FeeStructuresPanel({
                         placeholder="Enter description (e.g., Regular fee structure for Classes I to V)"
                         value={formDescription}
                         onChange={(e) => setFormDescription(e.target.value)}
-                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
                       />
                     </div>
                   </div>

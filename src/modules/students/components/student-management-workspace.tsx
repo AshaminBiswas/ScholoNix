@@ -503,7 +503,7 @@ export function StudentManagementWorkspace({
                     setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
                   }
                   placeholder="Search by name / admission no. / Roll No."
-                  className={`${controlInputCls} pl-4`}
+                  className={`${controlInputCls} pl-10`}
                 />
               </div>
               <button

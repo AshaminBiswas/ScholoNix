@@ -858,7 +858,7 @@ export function PlatformEmployeesTab({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, email, or employee ID..."
-                className={`${INPUT_CLS} pl-4`}
+                className={`${INPUT_CLS} pl-10`}
               />
             </div>
 

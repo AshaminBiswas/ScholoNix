@@ -474,7 +474,7 @@ export function EnquiriesListTab({
                 }}
                 placeholder="Search by student name, parent name, mobile or enquiry no..."
                 aria-label="Search enquiries"
-                className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-4 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
+                className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
               />
               {search && (
                 <button

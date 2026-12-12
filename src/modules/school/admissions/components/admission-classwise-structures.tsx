@@ -746,7 +746,7 @@ export function AdmissionClasswiseFeeCard({
                                   amountPaise: parseRupeesToPaise(e.target.value),
                                 })
                               }
-                              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-4 pr-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                              className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-2 py-1.5 text-xs font-bold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                             />
                           </div>
                         </td>

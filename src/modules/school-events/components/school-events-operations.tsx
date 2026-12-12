@@ -191,7 +191,7 @@ export function SchoolEventsAllTab({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title, venue, organizer..."
-              className={`${EVENTS_INPUT_CLS} pl-4`}
+              className={`${EVENTS_INPUT_CLS} pl-10`}
             />
           </div>
           <select

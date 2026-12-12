@@ -204,7 +204,7 @@ export function Step1StudentDetails({
                   required
                   value={state.dateOfBirth}
                   onChange={(e) => onChange({ dateOfBirth: e.target.value })}
-                  className={`${inputClass} pl-4`}
+                  className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
@@ -327,7 +327,7 @@ export function Step1StudentDetails({
                 value={state.studentEmail}
                 onChange={(e) => onChange({ studentEmail: e.target.value })}
                 placeholder="Enter email address"
-                className={`${inputClass} pl-4`}
+                className={`${inputClass} pl-10`}
               />
             </div>
           </div>
@@ -347,7 +347,7 @@ export function Step1StudentDetails({
                 value={state.studentPhone}
                 onChange={(e) => onChange({ studentPhone: e.target.value })}
                 placeholder="Enter phone number"
-                className={`${inputClass} pl-4`}
+                className={`${inputClass} pl-10`}
               />
             </div>
           </div>

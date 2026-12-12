@@ -188,11 +188,11 @@ export function CreateTimetableWizard({
     () =>
       activeClassObj && activeClassObj.sections.length > 0
         ? activeClassObj.sections.map((s) => s.name)
-        : ["A", "B"],
+        : [],
     [activeClassObj],
   );
   const [selectedSections, setSelectedSections] = useState<string[]>(
-    initialSectionName ? [initialSectionName] : [classSectionOptions[0] ?? "A"],
+    initialSectionName ? [initialSectionName] : classSectionOptions[0] ? [classSectionOptions[0]] : [],
   );
   const [applyToScope, setApplyToScope] = useState<ApplyToScope>("SELECTED_SECTIONS");
   const [selectedTerm, setSelectedTerm] = useState(termOptions[0] ?? "Term 1");

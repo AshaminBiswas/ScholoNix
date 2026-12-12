@@ -528,7 +528,7 @@ export function ActivityFeePanel({
                     id="act-year-filter"
                     value={yearFilter}
                     onChange={(e) => setYearFilter(e.target.value)}
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                   >
                     <option value={workspace.currentAcademicYear}>{workspace.currentAcademicYear}</option>
                   </select>
@@ -579,7 +579,7 @@ export function ActivityFeePanel({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by activity name..."
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-4 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-10 pr-3 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 

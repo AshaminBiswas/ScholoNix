@@ -1082,7 +1082,7 @@ export function SchoolSettingsWorkspace({
                     onChange={(e) => setUserSearchQuery(e.target.value)}
                     placeholder="Search name, email, phone..."
                     aria-label="Search school users"
-                    className={`${INPUT} pl-4`}
+                    className={`${INPUT} pl-10`}
                   />
                 </div>
               </div>

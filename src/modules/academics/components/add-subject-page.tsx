@@ -167,7 +167,7 @@ export function TeacherSelectorControl({
           }
           onChange(e.target.value);
         }}
-        className={`${INPUT_BASE} pl-4`}
+        className={`${INPUT_BASE} pl-10`}
       >
         <option value="">{placeholderLabel}</option>
         {teachers.map((t) => (
@@ -589,7 +589,7 @@ export function AddSubjectPage({
                     id="add-subject-group"
                     value={selectedGroupId}
                     onChange={(e) => setSelectedGroupId(e.target.value)}
-                    className={`${INPUT_BASE} pl-4`}
+                    className={`${INPUT_BASE} pl-10`}
                   >
                     <option value="">
                       {subjectGroups.length > 0
@@ -659,7 +659,7 @@ export function AddSubjectPage({
                     id="add-subject-dept"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className={`${INPUT_BASE} pl-4`}
+                    className={`${INPUT_BASE} pl-10`}
                   >
                     <option value="">Select department</option>
                     {DEPARTMENT_OPTIONS.map((dept) => (
@@ -687,7 +687,7 @@ export function AddSubjectPage({
                     id="add-subject-medium"
                     value={medium}
                     onChange={(e) => setMedium(e.target.value)}
-                    className={`${INPUT_BASE} pl-4`}
+                    className={`${INPUT_BASE} pl-10`}
                   >
                     <option value="">Select medium</option>
                     {MEDIUM_OPTIONS.map((m) => (

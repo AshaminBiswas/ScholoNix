@@ -267,6 +267,14 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
     }
   };
 
+  useEffect(() => {
+    if (mode !== "otp-verify") return;
+    const timer = setTimeout(() => {
+      otpInputRefs.current[0]?.focus();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [mode]);
+
   const handleOtpChange = (val: string, index: number) => {
     const cleaned = val.replace(/\D/g, "");
     if (!cleaned && val === "") {
@@ -441,10 +449,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
 
       {/* Main Centered Login Container */}
       <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl items-center justify-center px-4 py-4 sm:px-4 lg:px-4">
-        <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-4 sm:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2,6,23,0.6)]">
+        <div className="w-full max-w-[480px] rounded-[28px] border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_20px_50px_rgba(2,6,23,0.6)]">
           {/* Card Brand Header */}
-          <div className="flex items-center justify-center">
-            <BrandLogo variant="full" className="h-7 sm:h-8" asLink={false} />
+          <div className="mb-3 flex items-center justify-center py-1">
+            <BrandLogo variant="full" imgClassName="h-8 sm:h-9" asLink={false} />
           </div>
 
           {/* Error Callout */}
@@ -795,11 +803,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={digit}
                           onChange={(e) => handleOtpChange(e.target.value, idx)}
                           onKeyDown={(e) => handleOtpKeyDown(e, idx)}
-                          className={`h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#0F172A] rounded-[12px] bg-white transition-all focus:outline-none dark:bg-[#0B1222] dark:text-[#F8FAFC] ${
-                            idx === 5
-                              ? "border-2 border-[#7A38E5] ring-4 ring-[#F6F2FF] dark:border-[#1FA2FF] dark:ring-[#1FA2FF]/30"
-                              : "border border-[#CBD5E1] focus:border-[#7A38E5] focus:ring-4 focus:ring-[#F6F2FF] dark:border-[#334155] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/30"
-                          }`}
+                          className="h-11 sm:h-13 w-10 sm:w-12 flex-1 min-w-0 max-w-[48px] text-center text-lg sm:text-xl font-black text-[#0F172A] rounded-[12px] border border-[#CBD5E1] bg-white transition-all focus:border-2 focus:border-[#7A38E5] focus:ring-4 focus:ring-[#F6F2FF] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/30"
                         />
                       ))}
                     </div>

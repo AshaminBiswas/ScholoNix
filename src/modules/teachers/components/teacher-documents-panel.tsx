@@ -373,7 +373,7 @@ export function TeacherDocumentsPanel({
                     setPage(1);
                   }}
                   placeholder="Search documents..."
-                  className="w-40 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-4 pr-2.5 text-xs dark:border-[#334155] dark:bg-[#070C18]"
+                  className="w-40 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-9 pr-2.5 text-xs dark:border-[#334155] dark:bg-[#070C18]"
                 />
               </div>
               <button

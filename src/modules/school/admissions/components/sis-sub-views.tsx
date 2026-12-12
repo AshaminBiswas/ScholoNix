@@ -103,7 +103,7 @@ export function SisIdCardGenerationTab({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter students for ID cards..."
               aria-label="Filter students for ID cards"
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-4 pr-3 py-1.5 text-[11.5px] font-medium text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-3 py-1.5 text-[11.5px] font-medium text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </div>
 

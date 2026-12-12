@@ -804,7 +804,7 @@ export function AcademicTimetablePanel({
                     setPage(1);
                   }}
                   placeholder="Search by timetable name..."
-                  className={`${TT_INPUT_CLS} pl-4`}
+                  className={`${TT_INPUT_CLS} pl-10`}
                 />
               </div>
 

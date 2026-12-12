@@ -68,7 +68,7 @@ export function AttendanceMonthlyReportPanel({
   const [page, setPage] = useState(1);
 
   const selectedClassObj = availableClasses.find((c) => c.name === className);
-  const sectionOptions = selectedClassObj?.sections ?? ["A", "B", "C"];
+  const sectionOptions = selectedClassObj?.sections ?? [];
 
   const loadReport = useCallback(async () => {
     setLoading(true);

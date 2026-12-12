@@ -918,7 +918,7 @@ export function LibraryWorkspace({
                     setPage(1);
                   }}
                   placeholder="Search by book title, author, ISBN..."
-                  className={`${INPUT} pl-4`}
+                  className={`${INPUT} pl-10`}
                 />
               </label>
               <div className="flex items-center gap-1.5">
@@ -1996,7 +1996,7 @@ export function LibraryWorkspace({
                     setPage(1);
                   }}
                   placeholder="Search by title, author, ISBN..."
-                  className={`${INPUT} pl-4`}
+                  className={`${INPUT} pl-10`}
                 />
               </div>
             </div>
@@ -2293,7 +2293,7 @@ export function LibraryWorkspace({
                     setMemberPage(1);
                   }}
                   placeholder="Search by name, member ID..."
-                  className={`${INPUT} pl-4`}
+                  className={`${INPUT} pl-10`}
                 />
               </label>
             </div>
@@ -3137,7 +3137,7 @@ export function LibraryWorkspace({
                         setTxnPage(1);
                       }}
                       placeholder="Search by book title, member name or transaction ID..."
-                      className={`${INPUT} pl-4`}
+                      className={`${INPUT} pl-10`}
                     />
                   </label>
                   <select
@@ -3493,7 +3493,7 @@ export function LibraryWorkspace({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search book or member..."
-                  className={`${INPUT} pl-4`}
+                  className={`${INPUT} pl-10`}
                 />
               </label>
               <select

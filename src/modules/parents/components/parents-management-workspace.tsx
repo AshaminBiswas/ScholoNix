@@ -608,7 +608,7 @@ export function ParentsManagementWorkspace({
                   setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))
                 }
                 placeholder="Search by name, student, mobile or email..."
-                className={`${CONTROL_INPUT} pl-4`}
+                className={`${CONTROL_INPUT} pl-10`}
               />
             </div>
             <button

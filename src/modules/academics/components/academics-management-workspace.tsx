@@ -407,7 +407,7 @@ export function AcademicsManagementWorkspace({
                 value={sessionSearch}
                 onChange={(e) => setSessionSearch(e.target.value)}
                 placeholder="Search academic year..."
-                className={`${CONTROL_INPUT} w-full pl-4`}
+                className={`${CONTROL_INPUT} w-full pl-10`}
               />
             </div>
 

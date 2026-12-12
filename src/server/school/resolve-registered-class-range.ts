@@ -1,4 +1,5 @@
 import { computeClassesInRange } from "@/modules/schools/class-range";
+import { SCHOOL_CLASS_LEVELS } from "@/modules/schools/schemas/registration";
 import {
   DEFAULT_ADMISSION_GRADES,
   mergeExtendedSettings,
@@ -31,6 +32,7 @@ export function isSystemDefaultGradeList(grades?: string[] | null): boolean {
   if (!Array.isArray(grades) || grades.length === 0) return true;
   return (
     arraysEqual(grades, DEFAULT_ADMISSION_GRADES) ||
+    arraysEqual(grades, SCHOOL_CLASS_LEVELS) ||
     arraysEqual(grades, LEGACY_STORE_DEFAULT_GRADES)
   );
 }

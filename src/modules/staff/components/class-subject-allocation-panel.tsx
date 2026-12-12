@@ -735,7 +735,7 @@ export function ClassSubjectAllocationPanel({
                   }}
                   placeholder="Search by teacher, class or subject..."
                   aria-label="Search allocations"
-                  className="w-56 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-4 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
+                  className="w-56 rounded-xl border border-[#DCE1F2] bg-[#FAF9FE] py-1.5 pl-10 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#070C18] dark:text-[#F8FAFC]"
                 />
               </div>
 

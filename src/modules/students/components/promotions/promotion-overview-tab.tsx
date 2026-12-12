@@ -463,7 +463,7 @@ export function PromotionOverviewTab({
                   setPage(1);
                 }}
                 placeholder="Search by class, section..."
-                className="h-8 w-56 rounded-xl border border-[#E2E8F0] bg-white/95 pl-4 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
+                className="h-8 w-56 rounded-xl border border-[#E2E8F0] bg-white/95 pl-10 pr-3 text-xs text-[#0F172A] outline-none focus:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F7F9FC]"
               />
             </div>
             <button

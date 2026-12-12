@@ -2781,7 +2781,7 @@ export function TransportWorkspace({
                       setVehiclePage(1);
                     }}
                     placeholder="Search by vehicle no., name or driver..."
-                    className={`${INPUT} pl-4`}
+                    className={`${INPUT} pl-10`}
                   />
                 </label>
 
@@ -3437,7 +3437,7 @@ export function TransportWorkspace({
                         setRoutePage(1);
                       }}
                       placeholder="Search by route name, code or area..."
-                      className={`${INPUT} pl-4`}
+                      className={`${INPUT} pl-10`}
                     />
                   </label>
                   {workspace.canManageTransport && (
@@ -4034,7 +4034,7 @@ export function TransportWorkspace({
                         setAllocPage(1);
                       }}
                       placeholder="Search by student name, admission no. or class..."
-                      className={`${INPUT} pl-4`}
+                      className={`${INPUT} pl-10`}
                     />
                   </label>
                   {workspace.canManageTransport && (
@@ -4734,7 +4734,7 @@ export function TransportWorkspace({
                         setRecordsPage(1);
                       }}
                       placeholder="Search by ref, vehicle no., route, or driver..."
-                      className={`${INPUT} pl-4`}
+                      className={`${INPUT} pl-10`}
                     />
                   </label>
                   <button

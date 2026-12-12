@@ -403,7 +403,7 @@ export function FeeConcessionsPanel({
                   onChange={(e) => setRuleSearch(e.target.value)}
                   placeholder="Search by rule name..."
                   aria-label="Search concession rules"
-                  className="w-52 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-4 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  className="w-52 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 />
               </div>
 

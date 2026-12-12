@@ -1738,7 +1738,7 @@ export function AddTeacherWizard({
                       placeholder="Enter mobile number"
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? "err-phone" : undefined}
-                      className={`${FIELD_INPUT} pl-4 ${errors.phone ? FIELD_INPUT_ERR : ""}`}
+                      className={`${FIELD_INPUT} pl-10 ${errors.phone ? FIELD_INPUT_ERR : ""}`}
                     />
                   </div>
                   {renderError("phone")}
@@ -1762,7 +1762,7 @@ export function AddTeacherWizard({
                       placeholder="Enter email address"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "err-email" : undefined}
-                      className={`${FIELD_INPUT} pl-4 ${errors.email ? FIELD_INPUT_ERR : ""}`}
+                      className={`${FIELD_INPUT} pl-10 ${errors.email ? FIELD_INPUT_ERR : ""}`}
                     />
                   </div>
                   {renderError("email")}
@@ -1783,7 +1783,7 @@ export function AddTeacherWizard({
                       value={form.alternatePhone}
                       onChange={(e) => updateField("alternatePhone", e.target.value)}
                       placeholder="Enter alternate number"
-                      className={`${FIELD_INPUT} pl-4`}
+                      className={`${FIELD_INPUT} pl-10`}
                     />
                   </div>
                 </div>
@@ -1956,7 +1956,7 @@ export function AddTeacherWizard({
                         placeholder="EMP-0001"
                         aria-invalid={Boolean(errors.employeeCode)}
                         aria-describedby={errors.employeeCode ? "err-employeeCode" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.employeeCode ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.employeeCode ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("employeeCode")}
@@ -1979,7 +1979,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("joiningDate", e.target.value)}
                         aria-invalid={Boolean(errors.joiningDate)}
                         aria-describedby={errors.joiningDate ? "err-joiningDate" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.joiningDate ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.joiningDate ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("joiningDate")}
@@ -2141,7 +2141,7 @@ export function AddTeacherWizard({
                         placeholder="e.g. Jadavpur University"
                         aria-invalid={Boolean(errors.institution)}
                         aria-describedby={errors.institution ? "err-institution" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.institution ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.institution ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("institution")}
@@ -2168,7 +2168,7 @@ export function AddTeacherWizard({
                           placeholder="2018"
                           aria-invalid={Boolean(errors.yearOfPassing)}
                           aria-describedby={errors.yearOfPassing ? "err-yearOfPassing" : undefined}
-                          className={`${FIELD_INPUT} pl-4 ${errors.yearOfPassing ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-10 ${errors.yearOfPassing ? FIELD_INPUT_ERR : ""}`}
                         />
                       </div>
                       {renderError("yearOfPassing")}
@@ -2189,7 +2189,7 @@ export function AddTeacherWizard({
                           value={form.percentageOrCgpa}
                           onChange={(e) => updateField("percentageOrCgpa", e.target.value)}
                           placeholder="78.50"
-                          className={`${FIELD_INPUT} pl-4`}
+                          className={`${FIELD_INPUT} pl-10`}
                         />
                       </div>
                     </div>
@@ -2250,7 +2250,7 @@ export function AddTeacherWizard({
                         value={form.previousOrganization}
                         onChange={(e) => updateField("previousOrganization", e.target.value)}
                         placeholder="Enter organization name"
-                        className={`${FIELD_INPUT} pl-4`}
+                        className={`${FIELD_INPUT} pl-10`}
                       />
                     </div>
                   </div>
@@ -2294,7 +2294,7 @@ export function AddTeacherWizard({
                         aria-describedby={
                           errors.bankAccountHolder ? "err-bankAccountHolder" : undefined
                         }
-                        className={`${FIELD_INPUT} pl-4 ${errors.bankAccountHolder ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.bankAccountHolder ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("bankAccountHolder")}
@@ -2316,7 +2316,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("bankName", e.target.value)}
                         aria-invalid={Boolean(errors.bankName)}
                         aria-describedby={errors.bankName ? "err-bankName" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.bankName ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.bankName ? FIELD_INPUT_ERR : ""}`}
                       >
                         {BANK_NAMES.map((b) => (
                           <option key={b} value={b}>
@@ -2351,7 +2351,7 @@ export function AddTeacherWizard({
                         aria-describedby={
                           errors.bankAccountNumber ? "err-bankAccountNumber" : undefined
                         }
-                        className={`${FIELD_INPUT} pl-4 ${errors.bankAccountNumber ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.bankAccountNumber ? FIELD_INPUT_ERR : ""}`}
                       />
                     </div>
                     {renderError("bankAccountNumber")}
@@ -2630,7 +2630,7 @@ export function AddTeacherWizard({
                           onChange={(e) => updateField("teacherRole", e.target.value)}
                           aria-invalid={Boolean(errors.teacherRole)}
                           aria-describedby={errors.teacherRole ? "err-teacherRole" : undefined}
-                          className={`${FIELD_INPUT} pl-4 ${errors.teacherRole ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-10 ${errors.teacherRole ? FIELD_INPUT_ERR : ""}`}
                         >
                           {TEACHER_ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -2693,7 +2693,7 @@ export function AddTeacherWizard({
                           aria-describedby={
                             errors.homeroomClassSection ? "err-homeroomClassSection" : undefined
                           }
-                          className={`${FIELD_INPUT} pl-4 disabled:cursor-not-allowed disabled:opacity-55 ${
+                          className={`${FIELD_INPUT} pl-10 disabled:cursor-not-allowed disabled:opacity-55 ${
                             errors.homeroomClassSection ? FIELD_INPUT_ERR : ""
                           }`}
                         >
@@ -2931,7 +2931,7 @@ export function AddTeacherWizard({
                           onChange={(e) =>
                             updateField("academicCoordinatorRole", e.target.value)
                           }
-                          className={`${FIELD_INPUT} pl-4`}
+                          className={`${FIELD_INPUT} pl-10`}
                         >
                           <option value="">Select coordinator role</option>
                           {COORDINATOR_ROLES.map((role) => (
@@ -2956,7 +2956,7 @@ export function AddTeacherWizard({
                           id="teacher-hod-dept"
                           value={form.hodDepartment}
                           onChange={(e) => updateField("hodDepartment", e.target.value)}
-                          className={`${FIELD_INPUT} pl-4`}
+                          className={`${FIELD_INPUT} pl-10`}
                         >
                           <option value="">Select department</option>
                           {departmentChoices.map((dept) => (
@@ -2995,7 +2995,7 @@ export function AddTeacherWizard({
                           aria-describedby={
                             errors.weeklyLoadPeriods ? "err-weeklyLoadPeriods" : undefined
                           }
-                          className={`${FIELD_INPUT} pl-4 ${errors.weeklyLoadPeriods ? FIELD_INPUT_ERR : ""}`}
+                          className={`${FIELD_INPUT} pl-10 ${errors.weeklyLoadPeriods ? FIELD_INPUT_ERR : ""}`}
                         />
                       </div>
                       {renderError("weeklyLoadPeriods")}
@@ -3014,7 +3014,7 @@ export function AddTeacherWizard({
                           id="teacher-timetable-group"
                           value={form.timetableGroup}
                           onChange={(e) => updateField("timetableGroup", e.target.value)}
-                          className={`${FIELD_INPUT} pl-4`}
+                          className={`${FIELD_INPUT} pl-10`}
                         >
                           <option value="">Select timetable group</option>
                           {TIMETABLE_GROUPS.map((grp) => (
@@ -3231,7 +3231,7 @@ export function AddTeacherWizard({
                             placeholder="teacher@school.com"
                             aria-invalid={Boolean(errors.loginEmail)}
                             aria-describedby={errors.loginEmail ? "err-loginEmail" : undefined}
-                            className={`${FIELD_INPUT} pl-4 ${errors.loginEmail ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-10 ${errors.loginEmail ? FIELD_INPUT_ERR : ""}`}
                           />
                         </div>
                         {renderError("loginEmail")}
@@ -3255,7 +3255,7 @@ export function AddTeacherWizard({
                             placeholder="e.g. ashamin.biswas"
                             aria-invalid={Boolean(errors.username)}
                             aria-describedby={errors.username ? "err-username" : undefined}
-                            className={`${FIELD_INPUT} pl-4 ${errors.username ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-10 ${errors.username ? FIELD_INPUT_ERR : ""}`}
                           />
                         </div>
                         {renderError("username")}
@@ -3279,7 +3279,7 @@ export function AddTeacherWizard({
                             placeholder="Create a strong password"
                             aria-invalid={Boolean(errors.password)}
                             aria-describedby={errors.password ? "err-password" : undefined}
-                            className={`${FIELD_INPUT} pl-4 pr-4 ${errors.password ? FIELD_INPUT_ERR : ""}`}
+                            className={`${FIELD_INPUT} pl-10 pr-4 ${errors.password ? FIELD_INPUT_ERR : ""}`}
                           />
                           <button
                             type="button"
@@ -3317,7 +3317,7 @@ export function AddTeacherWizard({
                             aria-describedby={
                               errors.confirmPassword ? "err-confirmPassword" : undefined
                             }
-                            className={`${FIELD_INPUT} pl-4 pr-4 ${
+                            className={`${FIELD_INPUT} pl-10 pr-4 ${
                               errors.confirmPassword ? FIELD_INPUT_ERR : ""
                             }`}
                           />
@@ -3370,7 +3370,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("systemRole", e.target.value)}
                         aria-invalid={Boolean(errors.systemRole)}
                         aria-describedby={errors.systemRole ? "err-systemRole" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.systemRole ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.systemRole ? FIELD_INPUT_ERR : ""}`}
                       >
                         {SYSTEM_ROLES.map((role) => (
                           <option key={role} value={role}>
@@ -3398,7 +3398,7 @@ export function AddTeacherWizard({
                         onChange={(e) => updateField("accessScope", e.target.value)}
                         aria-invalid={Boolean(errors.accessScope)}
                         aria-describedby={errors.accessScope ? "err-accessScope" : undefined}
-                        className={`${FIELD_INPUT} pl-4 ${errors.accessScope ? FIELD_INPUT_ERR : ""}`}
+                        className={`${FIELD_INPUT} pl-10 ${errors.accessScope ? FIELD_INPUT_ERR : ""}`}
                       >
                         {ACCESS_SCOPES.map((scope) => (
                           <option key={scope} value={scope}>
@@ -3498,7 +3498,7 @@ export function AddTeacherWizard({
                         type="date"
                         value={form.accountExpiry}
                         onChange={(e) => updateField("accountExpiry", e.target.value)}
-                        className={`${FIELD_INPUT} pl-4`}
+                        className={`${FIELD_INPUT} pl-10`}
                       />
                     </div>
                   </div>

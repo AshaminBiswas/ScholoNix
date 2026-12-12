@@ -1451,7 +1451,7 @@ export function StudyResourcesWorkspace({
                     }}
                     placeholder="Search by title, subject, type or class..."
                     aria-label="Search study materials"
-                    className={`${INPUT} pl-4 py-1.5`}
+                    className={`${INPUT} pl-10 py-1.5`}
                   />
                 </div>
                 <button
@@ -2055,7 +2055,7 @@ export function StudyResourcesWorkspace({
                   onChange={(e) => setFolderSearchQuery(e.target.value)}
                   placeholder="Search folder by name, subject or class..."
                   aria-label="Search resource folders"
-                  className={`${INPUT} pl-4 py-1.5`}
+                  className={`${INPUT} pl-10 py-1.5`}
                 />
               </div>
             </div>
@@ -2364,7 +2364,7 @@ export function StudyResourcesWorkspace({
                   }}
                   placeholder="Search by title, subject or uploader..."
                   aria-label="Search upload history"
-                  className={`${INPUT} pl-4 py-1.5`}
+                  className={`${INPUT} pl-10 py-1.5`}
                 />
               </div>
             </div>
