@@ -173,12 +173,21 @@ const FEATURE_MODULES: FeatureModuleConfig[] = [
   },
 ];
 
+import {
+  DEFAULT_LANDING_PRICING_CONFIG,
+  type LandingPricingConfig,
+} from "@/modules/platform/types";
+
 export function LandingPage({
   startingMonthlyPriceRupees = 1999,
   currencySymbol = "₹",
+  showPricingOnWebsite = true,
+  landingPricing = DEFAULT_LANDING_PRICING_CONFIG,
 }: {
   startingMonthlyPriceRupees?: number;
   currencySymbol?: string;
+  showPricingOnWebsite?: boolean;
+  landingPricing?: LandingPricingConfig;
 } = {}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emailInput, setEmailInput] = useState("");
@@ -842,69 +851,64 @@ export function LandingPage({
       {/* =========================================================================
           6. "PRICING" / SIMPLE & TRANSPARENT PRICING (Vibrant Strip)
           ========================================================================= */}
-      <section id="pricing" className="py-4 sm:py-4 lg:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 lg:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
-            <div className="mb-4 sm:mb-4 text-center sm:text-left">
-              <span className="inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-0.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
-                Pricing
-              </span>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-3xl">
-                Simple & Transparent Pricing
-              </h2>
-              <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1] font-medium sm:text-sm">
-                Choose a plan that fits your school&apos;s needs. No hidden charges.
-                Cancel anytime.
-              </p>
-            </div>
-
-            {/* 3-Column Pricing Strip (Distinct contrast gradient) */}
-            <div className="grid grid-cols-1 items-center gap-4 sm:gap-4 rounded-[14px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#1D1538] to-[#EFFAFF] dark:to-[#182245] p-4 sm:p-4 lg:grid-cols-12 shadow-xs">
-              {/* Left Price Segment */}
-              <div className="text-center sm:text-left lg:col-span-4">
-                <span className="text-xs font-bold text-[#475569] dark:text-[#CBD5E1]">Starting from</span>
-                <div className="mt-0.5 text-3xl sm:text-4xl font-black text-[#4666E5] dark:text-[#C4B5FD]">
-                  {currencySymbol}
-                  {startingMonthlyPriceRupees.toLocaleString("en-IN")}
-                  <span className="text-sm font-normal text-[#475569] dark:text-[#CBD5E1]">/month</span>
-                </div>
+      {showPricingOnWebsite && (
+        <section id="pricing" className="py-4 sm:py-4 lg:py-4">
+          <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
+            <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 lg:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+              <div className="mb-4 sm:mb-4 text-center sm:text-left">
+                <span className="inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-0.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
+                  {landingPricing.badgeText}
+                </span>
+                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-3xl">
+                  {landingPricing.heading}
+                </h2>
+                <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1] font-medium sm:text-sm">
+                  {landingPricing.subtitle}
+                </p>
               </div>
 
-              {/* Middle Features Segment */}
-              <div className="grid grid-cols-1 gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC] sm:grid-cols-2 lg:col-span-5">
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
-                  <span>Student & Staff Management</span>
+              {/* 3-Column Pricing Strip (Distinct contrast gradient) */}
+              <div className="grid grid-cols-1 items-center gap-4 sm:gap-4 rounded-[14px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-[#F6F2FF] dark:from-[#1D1538] to-[#EFFAFF] dark:to-[#182245] p-4 sm:p-4 lg:grid-cols-12 shadow-xs">
+                {/* Left Price Segment */}
+                <div className="text-center sm:text-left lg:col-span-4">
+                  <span className="text-xs font-bold text-[#475569] dark:text-[#CBD5E1]">
+                    {landingPricing.pricePrefix}
+                  </span>
+                  <div className="mt-0.5 text-3xl sm:text-4xl font-black text-[#4666E5] dark:text-[#C4B5FD]">
+                    {currencySymbol}
+                    {startingMonthlyPriceRupees.toLocaleString("en-IN")}
+                    <span className="text-sm font-normal text-[#475569] dark:text-[#CBD5E1]">
+                      {landingPricing.priceSuffix}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
-                  <span>Attendance & Academics</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
-                  <span>Fees & Online Payments</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
-                  <span>Reports & Communication</span>
-                </div>
-              </div>
 
-              {/* Right CTA Button Segment */}
-              <div className="text-center lg:col-span-3 lg:text-right">
-                <Link href="/pricing" className="block sm:inline-block w-full sm:w-auto">
-                  <Button
-                    variant="gradient"
-                    className="w-full rounded-[12px] px-4 py-3.5 sm:py-4 text-xs font-bold justify-center sm:w-auto shadow-md"
-                  >
-                    View Pricing Plans &rarr;
-                  </Button>
-                </Link>
+                {/* Middle Features Segment */}
+                <div className="grid grid-cols-1 gap-2 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC] sm:grid-cols-2 lg:col-span-5">
+                  {landingPricing.highlights.map((feature) => (
+                    <div key={feature} className="flex items-center gap-2">
+                      <Check className="h-4 w-4 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Right CTA Button Segment */}
+                <div className="text-center lg:col-span-3 lg:text-right">
+                  <Link href={(landingPricing.ctaHref || "/pricing") as never} className="block sm:inline-block w-full sm:w-auto">
+                    <Button
+                      variant="gradient"
+                      className="w-full rounded-[12px] px-4 py-3.5 sm:py-4 text-xs font-bold justify-center sm:w-auto shadow-md"
+                    >
+                      {landingPricing.ctaLabel}
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           7. BOTTOM CTA BANNER (Rich Gradient & Glow)

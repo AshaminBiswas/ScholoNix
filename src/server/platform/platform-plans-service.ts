@@ -3,18 +3,20 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
-import type {
-  PlatformCampaignRecord,
-  PlatformCampaignType,
-  PlatformCouponDiscountType,
-  PlatformCouponRecord,
-  PlatformCouponRedemptionRecord,
-  PlatformCouponRedemptionStatus,
-  PlatformFeatureModuleRecord,
-  PlatformPlanRecord,
-  PlatformPlanSettingsRecord,
-  SaaSBillingCycleValue,
-  SaaSPlanValue,
+import {
+  DEFAULT_LANDING_PRICING_CONFIG,
+  type LandingPricingConfig,
+  type PlatformCampaignRecord,
+  type PlatformCampaignType,
+  type PlatformCouponDiscountType,
+  type PlatformCouponRecord,
+  type PlatformCouponRedemptionRecord,
+  type PlatformCouponRedemptionStatus,
+  type PlatformFeatureModuleRecord,
+  type PlatformPlanRecord,
+  type PlatformPlanSettingsRecord,
+  type SaaSBillingCycleValue,
+  type SaaSPlanValue,
 } from "@/modules/platform/types";
 import {
   FEATURE_MODULE_DEFINITIONS,
@@ -198,6 +200,51 @@ function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord
   ];
 }
 
+function normalizeLandingPricingConfig(raw: unknown): LandingPricingConfig {
+  const src = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const highlights = Array.isArray(src.highlights)
+    ? src.highlights.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+  const overrideRaw = src.startingPriceOverrideRupees;
+  const startingPriceOverrideRupees =
+    typeof overrideRaw === "number" && Number.isFinite(overrideRaw) && overrideRaw >= 0
+      ? Math.round(overrideRaw)
+      : null;
+
+  return {
+    badgeText:
+      typeof src.badgeText === "string" && src.badgeText.trim()
+        ? src.badgeText.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.badgeText,
+    heading:
+      typeof src.heading === "string" && src.heading.trim()
+        ? src.heading.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.heading,
+    subtitle:
+      typeof src.subtitle === "string" && src.subtitle.trim()
+        ? src.subtitle.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.subtitle,
+    pricePrefix:
+      typeof src.pricePrefix === "string" && src.pricePrefix.trim()
+        ? src.pricePrefix.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.pricePrefix,
+    startingPriceOverrideRupees,
+    priceSuffix:
+      typeof src.priceSuffix === "string" && src.priceSuffix.trim()
+        ? src.priceSuffix.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.priceSuffix,
+    highlights: highlights.length > 0 ? highlights : [...DEFAULT_LANDING_PRICING_CONFIG.highlights],
+    ctaLabel:
+      typeof src.ctaLabel === "string" && src.ctaLabel.trim()
+        ? src.ctaLabel.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.ctaLabel,
+    ctaHref:
+      typeof src.ctaHref === "string" && src.ctaHref.trim()
+        ? src.ctaHref.trim()
+        : DEFAULT_LANDING_PRICING_CONFIG.ctaHref,
+  };
+}
+
 function defaultSeedSettings(nowIso = new Date().toISOString()): PlatformPlanSettingsRecord {
   return {
     id: "default",
@@ -208,6 +255,7 @@ function defaultSeedSettings(nowIso = new Date().toISOString()): PlatformPlanSet
     gstTaxPercent: 18,
     showPricingOnWebsite: true,
     allowTrialWithoutCard: true,
+    landingPricingConfig: { ...DEFAULT_LANDING_PRICING_CONFIG },
     updatedAt: nowIso,
   };
 }
@@ -525,6 +573,7 @@ function mapSettingsRow(row: {
   gstTaxPercent: number;
   showPricingOnWebsite: boolean;
   allowTrialWithoutCard: boolean;
+  landingPricingConfig?: unknown;
   updatedAt: Date;
 }): PlatformPlanSettingsRecord {
   return {
@@ -536,6 +585,7 @@ function mapSettingsRow(row: {
     gstTaxPercent: row.gstTaxPercent,
     showPricingOnWebsite: row.showPricingOnWebsite,
     allowTrialWithoutCard: row.allowTrialWithoutCard,
+    landingPricingConfig: normalizeLandingPricingConfig(row.landingPricingConfig),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -1668,6 +1718,7 @@ export const platformPlansService = {
     gstTaxPercent?: number;
     showPricingOnWebsite?: boolean;
     allowTrialWithoutCard?: boolean;
+    landingPricingConfig?: LandingPricingConfig;
   }): Promise<PlatformPlanSettingsRecord> {
     if (!canUsePrismaForPlans()) {
       const current = getMemSettings();
@@ -1680,6 +1731,9 @@ export const platformPlansService = {
         gstTaxPercent: input.gstTaxPercent ?? current.gstTaxPercent,
         showPricingOnWebsite: input.showPricingOnWebsite ?? current.showPricingOnWebsite,
         allowTrialWithoutCard: input.allowTrialWithoutCard ?? current.allowTrialWithoutCard,
+        landingPricingConfig: input.landingPricingConfig
+          ? normalizeLandingPricingConfig(input.landingPricingConfig)
+          : current.landingPricingConfig ?? { ...DEFAULT_LANDING_PRICING_CONFIG },
         updatedAt: new Date().toISOString(),
       };
       globalForPlans.__platformPlanSettingsMem = updated;
@@ -1707,6 +1761,13 @@ export const platformPlansService = {
             : {}),
           ...(input.allowTrialWithoutCard !== undefined
             ? { allowTrialWithoutCard: input.allowTrialWithoutCard }
+            : {}),
+          ...(input.landingPricingConfig !== undefined
+            ? {
+                landingPricingConfig: normalizeLandingPricingConfig(
+                  input.landingPricingConfig,
+                ) as unknown as Prisma.InputJsonValue,
+              }
             : {}),
         },
       }),

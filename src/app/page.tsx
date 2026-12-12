@@ -33,10 +33,18 @@ export default async function RootHomePage() {
   const minMonthlyPaise =
     pricedPlans.length > 0 ? Math.min(...pricedPlans.map((p) => p.monthlyPaise)) : 199_900;
 
+  const overrideRupees = settings.landingPricingConfig?.startingPriceOverrideRupees;
+  const computedRupees =
+    typeof overrideRupees === "number" && Number.isFinite(overrideRupees)
+      ? overrideRupees
+      : Math.round(minMonthlyPaise / 100);
+
   return (
     <HomePage
-      startingMonthlyPriceRupees={Math.round(minMonthlyPaise / 100)}
+      startingMonthlyPriceRupees={computedRupees}
       currencySymbol={settings.currencySymbol || "₹"}
+      showPricingOnWebsite={settings.showPricingOnWebsite}
+      landingPricing={settings.landingPricingConfig}
     />
   );
 }

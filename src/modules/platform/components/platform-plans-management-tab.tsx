@@ -39,19 +39,21 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import type {
-  PlatformCampaignRecord,
-  PlatformCouponRecord,
-  PlatformCouponRedemptionRecord,
-  PlatformInvoiceRecord,
-  PlatformOverviewData,
-  PlatformPlanRecord,
-  PlatformPlanSettingsRecord,
-  PlatformSchoolEntry,
-  PlatformTab,
-  SaaSBillingCycleValue,
-  SaaSPlanValue,
-  SaaSSubscriptionStatusValue,
+import {
+  DEFAULT_LANDING_PRICING_CONFIG,
+  type LandingPricingConfig,
+  type PlatformCampaignRecord,
+  type PlatformCouponRecord,
+  type PlatformCouponRedemptionRecord,
+  type PlatformInvoiceRecord,
+  type PlatformOverviewData,
+  type PlatformPlanRecord,
+  type PlatformPlanSettingsRecord,
+  type PlatformSchoolEntry,
+  type PlatformTab,
+  type SaaSBillingCycleValue,
+  type SaaSPlanValue,
+  type SaaSSubscriptionStatusValue,
 } from "@/modules/platform/types";
 import {
   PlatformCouponsOffersSection,
@@ -150,6 +152,7 @@ export function PlatformPlansManagementTab({
     gstTaxPercent: 18,
     showPricingOnWebsite: true,
     allowTrialWithoutCard: true,
+    landingPricingConfig: { ...DEFAULT_LANDING_PRICING_CONFIG },
     updatedAt: "",
   });
   const [invoices, setInvoices] = useState<PlatformInvoiceRecord[]>([]);
@@ -656,6 +659,8 @@ export function PlatformPlansManagementTab({
           gstTaxPercent: settings.gstTaxPercent,
           showPricingOnWebsite: settings.showPricingOnWebsite,
           allowTrialWithoutCard: settings.allowTrialWithoutCard,
+          landingPricingConfig:
+            settings.landingPricingConfig ?? DEFAULT_LANDING_PRICING_CONFIG,
         }),
       });
       const json = await res.json();
@@ -2407,6 +2412,136 @@ export function PlatformPlansManagementTab({
                 <span>Allow schools to start free trial on /register without upfront payment</span>
               </label>
             </div>
+
+            {/* Homepage Pricing Section Editor */}
+            {(() => {
+              const lp: LandingPricingConfig =
+                settings.landingPricingConfig ?? DEFAULT_LANDING_PRICING_CONFIG;
+              const patchLp = (patch: Partial<LandingPricingConfig>) =>
+                setSettings((s) => ({
+                  ...s,
+                  landingPricingConfig: {
+                    ...(s.landingPricingConfig ?? DEFAULT_LANDING_PRICING_CONFIG),
+                    ...patch,
+                  },
+                }));
+              return (
+                <div className="mt-4 space-y-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <div>
+                    <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                      Homepage Pricing Section (scholonix.com)
+                    </h4>
+                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      Customize the heading, starting price, feature highlights, and CTA button shown on the main website.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Section Badge
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.badgeText}
+                        onChange={(e) => patchLp({ badgeText: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Section Heading
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.heading}
+                        onChange={(e) => patchLp({ heading: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Subtitle
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.subtitle}
+                        onChange={(e) => patchLp({ subtitle: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Price Prefix
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.pricePrefix}
+                        onChange={(e) => patchLp({ pricePrefix: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Starting Price Override (leave empty for auto min plan)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder="Auto from lowest active plan"
+                        value={lp.startingPriceOverrideRupees ?? ""}
+                        onChange={(e) =>
+                          patchLp({
+                            startingPriceOverrideRupees:
+                              e.target.value.trim() === "" ? null : Number(e.target.value),
+                          })
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Price Suffix
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.priceSuffix}
+                        onChange={(e) => patchLp({ priceSuffix: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        CTA Button Label
+                      </label>
+                      <input
+                        type="text"
+                        value={lp.ctaLabel}
+                        onChange={(e) => patchLp({ ctaLabel: e.target.value })}
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]">
+                        Feature Highlights (one per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={lp.highlights.join("\n")}
+                        onChange={(e) =>
+                          patchLp({
+                            highlights: e.target.value
+                              .split(/\r?\n/)
+                              .map((line) => line.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                        className={INPUT_CLS}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="pt-2">
               <button

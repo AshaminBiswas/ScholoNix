@@ -18,13 +18,13 @@
     color-scheme: light;
     accent-color: var(--brand-primary);
 
-    /* 1. Brand Identity (Purple #7A38E5 -> Indigo #4666E5 -> Blue #1FA2FF -> Cyan #29D8F5) */
-    --brand-primary: #7a38e5;
-    --brand-deep: #4666e5;
-    --brand-secondary: #1fa2ff;
-    --brand-cyan: #29d8f5;
-    --brand-light: #1fa2ff;
-    --brand-lavender: #f6f2ff;
+    /* 1. Brand Identity aligned with Stitch Mobile Theme (#6D28D9 -> #2563EB -> #0E7490, Cyan #22D3EE) */
+    --brand-primary: #6d28d9;
+    --brand-deep: #2563eb;
+    --brand-secondary: #0e7490;
+    --brand-cyan: #22d3ee;
+    --brand-light: #0284c7;
+    --brand-lavender: #e9d5ff;
 
     /* 2. High-Contrast Typography */
     --text-heading: #0f172a;
@@ -33,10 +33,10 @@
     --text-placeholder: #64748b;
 
     /* 3. Global Backgrounds */
-    --bg-main: #ffffff;
-    --bg-secondary: #f7f9fc;
-    --bg-lavender: #f6f2ff;
-    --bg-blue: #effaff;
+    --bg-main: #f5f3ff;
+    --bg-secondary: #eef2ff;
+    --bg-lavender: #e9d5ff;
+    --bg-blue: #e0f2fe;
     --bg-card: #ffffff;
 
     /* 4. Borders & Dividers (Crisp definition) */
@@ -91,31 +91,31 @@
   :root.dark {
     color-scheme: dark;
 
-    --brand-primary: #8d54f0;
-    --brand-deep: #7a38e5;
-    --brand-secondary: #1fa2ff;
-    --brand-cyan: #29d8f5;
-    --brand-light: #29d8f5;
+    --brand-primary: #9d4dff;
+    --brand-deep: #6d28d9;
+    --brand-secondary: #2563eb;
+    --brand-cyan: #22d3ee;
+    --brand-light: #22d3ee;
     --brand-lavender: #1d1538;
 
     --text-heading: #f8fafc;
     --text-body: #e2e8f0;
-    --text-muted: #94a3b8;
+    --text-muted: #cbd5e1;
     --text-placeholder: #64748b;
 
-    --bg-main: #070c18;
-    --bg-secondary: #0b1222;
-    --bg-lavender: #1a1438;
-    --bg-blue: #0a2236;
-    --bg-card: #0f172a;
+    --bg-main: #0f0c29;
+    --bg-secondary: #16103b;
+    --bg-lavender: #2e1065;
+    --bg-blue: #0e2a47;
+    --bg-card: #151136;
 
-    --border-default: #1e293b;
+    --border-default: rgba(157, 77, 255, 0.24);
     --border-input: #334155;
-    --border-purple: #4c2c96;
-    --border-cyan: #164e63;
-    --border-hover: #29d8f5;
-    --border-focus: #1fa2ff;
-    --border-divider: #1e293b;
+    --border-purple: #6d28d9;
+    --border-cyan: #0e7490;
+    --border-hover: #22d3ee;
+    --border-focus: #22d3ee;
+    --border-divider: rgba(157, 77, 255, 0.2);
 
     --shadow-card: 0 10px 28px rgba(2, 6, 23, 0.55), 0 2px 8px rgba(2, 6, 23, 0.35);
     --shadow-card-hover: 0 14px 34px rgba(41, 216, 245, 0.18), 0 4px 16px rgba(122, 56, 229, 0.24);
@@ -292,9 +292,9 @@ dialog::backdrop {
   background-color: var(--bg-card);
   background-image: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(247, 249, 252, 0.92) 55%,
-    rgba(239, 250, 255, 0.85) 100%
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(233, 213, 255, 0.24) 55%,
+    rgba(186, 230, 253, 0.28) 100%
   );
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-default);
@@ -308,9 +308,9 @@ dialog::backdrop {
 :root.dark .card-saas {
   background-image: linear-gradient(
     135deg,
-    rgba(15, 23, 42, 0.96) 0%,
-    rgba(17, 28, 51, 0.92) 55%,
-    rgba(10, 34, 54, 0.88) 100%
+    rgba(21, 17, 54, 0.94) 0%,
+    rgba(30, 20, 74, 0.9) 55%,
+    rgba(14, 42, 71, 0.88) 100%
   );
 }
 
@@ -595,4 +595,16 @@ dialog::backdrop {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Preserve dark-mode input contrast even when browser autofill applies */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0b1222 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc;
+  transition: background-color 9999s ease-in-out 0s;
 }

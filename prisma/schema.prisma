@@ -2818,6 +2818,7 @@ model PlatformPlanSettings {
   gstTaxPercent           Int      @default(18) @map("gst_tax_percent")
   showPricingOnWebsite    Boolean  @default(true) @map("show_pricing_on_website")
   allowTrialWithoutCard   Boolean  @default(true) @map("allow_trial_without_card")
+  landingPricingConfig    Json?    @map("landing_pricing_config") @db.JsonB
   updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("platform_plan_settings")

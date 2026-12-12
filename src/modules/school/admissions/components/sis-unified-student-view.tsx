@@ -505,7 +505,7 @@ export function SisUnifiedStudentView({
               }}
               placeholder="Search by name, admission no., roll no. or mobile..."
               aria-label="Search students or applicants"
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
             />
             {searchTerm && (
               <button

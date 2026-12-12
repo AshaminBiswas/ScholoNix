@@ -797,6 +797,35 @@ export interface PlatformCouponRedemptionRecord {
   createdAt: string;
 }
 
+export interface LandingPricingConfig {
+  badgeText: string;
+  heading: string;
+  subtitle: string;
+  pricePrefix: string;
+  startingPriceOverrideRupees?: number | null;
+  priceSuffix: string;
+  highlights: string[];
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+export const DEFAULT_LANDING_PRICING_CONFIG: LandingPricingConfig = {
+  badgeText: "Pricing",
+  heading: "Simple & Transparent Pricing",
+  subtitle: "Choose a plan that fits your school's needs. No hidden charges. Cancel anytime.",
+  pricePrefix: "Starting from",
+  startingPriceOverrideRupees: null,
+  priceSuffix: "/month",
+  highlights: [
+    "Student & Staff Management",
+    "Attendance & Academics",
+    "Fees & Online Payments",
+    "Reports & Communication",
+  ],
+  ctaLabel: "View Pricing Plans →",
+  ctaHref: "/pricing",
+};
+
 export interface PlatformPlanSettingsRecord {
   id: string;
   defaultTrialDays: number;
@@ -806,5 +835,6 @@ export interface PlatformPlanSettingsRecord {
   gstTaxPercent: number;
   showPricingOnWebsite: boolean;
   allowTrialWithoutCard: boolean;
+  landingPricingConfig?: LandingPricingConfig;
   updatedAt: string;
 }

@@ -680,6 +680,18 @@ export const updatePlatformRedemptionSchema = z.object({
   status: z.enum(["REDEEMED", "PENDING", "REVERSED"]),
 });
 
+export const landingPricingConfigSchema = z.object({
+  badgeText: z.string().trim().min(1).max(40),
+  heading: z.string().trim().min(2).max(120),
+  subtitle: z.string().trim().min(2).max(300),
+  pricePrefix: z.string().trim().min(1).max(40),
+  startingPriceOverrideRupees: z.coerce.number().int().min(0).max(10_000_000).nullable().optional(),
+  priceSuffix: z.string().trim().min(1).max(30),
+  highlights: z.array(z.string().trim().min(1).max(100)).min(1).max(8),
+  ctaLabel: z.string().trim().min(1).max(60),
+  ctaHref: z.string().trim().min(1).max(120),
+});
+
 export const updatePlatformPlanSettingsSchema = z.object({
   defaultTrialDays: z.coerce.number().int().min(0).max(365).optional(),
   yearlyDiscountPercent: z.coerce.number().int().min(0).max(80).optional(),
@@ -688,6 +700,7 @@ export const updatePlatformPlanSettingsSchema = z.object({
   gstTaxPercent: z.coerce.number().int().min(0).max(50).optional(),
   showPricingOnWebsite: z.boolean().optional(),
   allowTrialWithoutCard: z.boolean().optional(),
+  landingPricingConfig: landingPricingConfigSchema.optional(),
 });
 
 export const updatePlanFeatureEntitlementsSchema = z.object({

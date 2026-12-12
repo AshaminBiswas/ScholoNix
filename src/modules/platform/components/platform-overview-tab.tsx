@@ -888,7 +888,7 @@ export function PlatformOverviewTab({
                 onChange={(e) => setDirSearch(e.target.value)}
                 placeholder="Search by school name or SNX ID..."
                 aria-label="Quick filter schools"
-                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:bg-[#0B1222]"
               />
             </div>
             <button

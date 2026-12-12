@@ -561,7 +561,7 @@ export function PlatformAdminSecurityGate({
                 autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
             </div>
 
@@ -579,7 +579,7 @@ export function PlatformAdminSecurityGate({
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
             </div>
 
@@ -597,7 +597,7 @@ export function PlatformAdminSecurityGate({
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
             </div>
 
@@ -914,7 +914,7 @@ export function PlatformAdminSecurityGate({
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="123456"
-                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-base font-extrabold tracking-[0.35em] text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-base font-extrabold tracking-[0.35em] text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
                   />
                 </div>
 
@@ -946,7 +946,7 @@ export function PlatformAdminSecurityGate({
                     value={deviceName}
                     onChange={(e) => setDeviceName(e.target.value)}
                     placeholder="e.g. Founder MacBook Touch ID"
-                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
                   />
                 </div>
                 {!webAuthnReady && (
@@ -1006,7 +1006,7 @@ export function PlatformAdminSecurityGate({
                     value={challengeCode}
                     onChange={(e) => setChallengeCode(e.target.value)}
                     placeholder="123456 or ABCD-EF12"
-                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-sm font-extrabold tracking-widest text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] px-3 py-2.5 text-center font-mono text-sm font-extrabold tracking-widest text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
                   />
                 </div>
                 <button
