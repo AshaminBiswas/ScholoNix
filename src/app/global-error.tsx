@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
 import { THEME_INIT_SCRIPT } from "@/components/theme/theme-config";
 
 interface GlobalErrorProps {
@@ -11,7 +10,7 @@ interface GlobalErrorProps {
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
-    Sentry.captureException(error);
+    console.error("Global application error:", error.digest ?? error.message);
   }, [error]);
 
   return (

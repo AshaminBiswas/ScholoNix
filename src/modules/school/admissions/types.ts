@@ -731,7 +731,7 @@ export function createDefaultExtendedSettings(): AdmissionExtendedSettings {
     customGrades: [],
     admissionEnabled: true,
     startDate: null,
-    lateAdmissionEnabled: true,
+    lateAdmissionEnabled: false,
     lateFeeAmount: 500,
     onlineFormEnabled: true,
     allowGradeSelection: true,

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
@@ -19,7 +18,7 @@ export default function SchoolWorkspaceError({ error, reset }: SchoolErrorProps)
   const slug = typeof params?.schoolSlug === "string" ? params.schoolSlug : "";
 
   useEffect(() => {
-    Sentry.captureException(error);
+    console.error("School workspace error:", error.digest ?? error.message);
   }, [error]);
 
   return (

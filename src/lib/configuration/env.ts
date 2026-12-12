@@ -71,13 +71,6 @@ export const serverEnvSchema = z.object({
 
   // Logging & Observability
   LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).default("info"),
-  SENTRY_DSN: z.string().url().optional().or(z.literal("")),
-  NEXT_PUBLIC_SENTRY_DSN: z.string().url().optional().or(z.literal("")),
-  NEXT_PUBLIC_GLITCHTIP_TRACES_SAMPLE_RATE: z.string().optional().or(z.literal("")),
-  SENTRY_URL: z.string().url().optional().or(z.literal("")),
-  SENTRY_ORG: z.string().optional().or(z.literal("")),
-  SENTRY_PROJECT: z.string().optional().or(z.literal("")),
-  SENTRY_AUTH_TOKEN: z.string().optional().or(z.literal("")),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional().or(z.literal("")),
 
   // Email notifications (optional integrations)

@@ -22,7 +22,6 @@ const RESERVED_SUBDOMAINS = new Set([
 const SHARED_PASSTHROUGH_PREFIXES = [
   "/api/",
   "/_next/",
-  "/sentry-tunnel",
   "/api-docs",
   "/fonts/",
 ];

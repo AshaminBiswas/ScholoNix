@@ -480,7 +480,7 @@ export const admissionExtendedSettingsSchema = z
     customGrades: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
     admissionEnabled: z.boolean().default(true),
     startDate: optionalDateSchema,
-    lateAdmissionEnabled: z.boolean().default(true),
+    lateAdmissionEnabled: z.boolean().default(false),
     lateFeeAmount: z.number().finite().min(0).max(500_000).default(500),
     onlineFormEnabled: z.boolean().default(true),
     allowGradeSelection: z.boolean().default(true),

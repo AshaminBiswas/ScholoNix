@@ -463,15 +463,6 @@ export function ApplicationFormWizard({
                 ))}
               </select>
             )}
-
-            <button
-              type="button"
-              onClick={onViewApplications}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-            >
-              <span>{editingApplication ? "Back to Applications" : "View Applications"}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
           </div>
         </div>
 
