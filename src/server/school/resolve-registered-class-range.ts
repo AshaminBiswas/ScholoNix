@@ -44,7 +44,7 @@ export function isSystemDefaultGradeList(grades?: string[] | null): boolean {
 export async function resolveRegisteredClassRange(
   tx: {
     auditLog?: {
-      findFirst: (args: any) => Promise<{ details?: unknown } | null>;
+      findFirst: (args: Record<string, unknown>) => Promise<{ details?: unknown } | null>;
     };
   },
   schoolId: string,
@@ -94,8 +94,8 @@ export async function resolveRegisteredClassRange(
  */
 export async function resolveEffectiveSchoolGrades(
   tx: {
-    auditLog?: { findFirst: (args: any) => Promise<{ details?: unknown } | null> };
-    admissionSetting?: { update: (args: any) => Promise<any> };
+    auditLog?: { findFirst: (args: Record<string, unknown>) => Promise<{ details?: unknown } | null> };
+    admissionSetting?: { update: (args: Record<string, unknown>) => Promise<unknown> };
   },
   schoolId: string,
   admSetting?: { enabledGrades?: string[] | null; extendedConfig?: unknown } | null,
