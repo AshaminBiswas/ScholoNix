@@ -1,11 +1,38 @@
 import { computeClassesInRange } from "@/modules/schools/class-range";
-import { DEFAULT_ADMISSION_GRADES } from "@/modules/school/admissions/types";
+import {
+  DEFAULT_ADMISSION_GRADES,
+  mergeExtendedSettings,
+} from "@/modules/school/admissions/types";
 
 export interface RegisteredClassRange {
   starterClass: string;
   highestClass: string;
   grades: string[];
   hasExplicitRange: boolean;
+}
+
+const LEGACY_STORE_DEFAULT_GRADES = [
+  "Class I",
+  "Class II",
+  "Class III",
+  "Class IV",
+  "Class V",
+];
+
+function arraysEqual(a: string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+export function isSystemDefaultGradeList(grades?: string[] | null): boolean {
+  if (!Array.isArray(grades) || grades.length === 0) return true;
+  return (
+    arraysEqual(grades, DEFAULT_ADMISSION_GRADES) ||
+    arraysEqual(grades, LEGACY_STORE_DEFAULT_GRADES)
+  );
 }
 
 /**
@@ -56,4 +83,53 @@ export async function resolveRegisteredClassRange(
     grades: [...DEFAULT_ADMISSION_GRADES],
     hasExplicitRange: false,
   };
+}
+
+/**
+ * Resolves effective enabled grades for a school tenant, automatically syncing
+ * legacy uncustomized default lists (`Nursery..Class XII` or `Class I..Class V`)
+ * back to the school's registered `SCHOOL_REGISTERED` range if present.
+ */
+export async function resolveEffectiveSchoolGrades(
+  tx: {
+    auditLog?: { findFirst: (args: any) => Promise<{ details?: unknown } | null> };
+    admissionSetting?: { update: (args: any) => Promise<any> };
+  },
+  schoolId: string,
+  admSetting?: { enabledGrades?: string[] | null; extendedConfig?: unknown } | null,
+): Promise<{ grades: string[]; range: RegisteredClassRange | null }> {
+  const current = admSetting?.enabledGrades ?? null;
+  if (!isSystemDefaultGradeList(current)) {
+    return { grades: current!, range: null };
+  }
+
+  const range = await resolveRegisteredClassRange(tx, schoolId);
+  if (!range.hasExplicitRange) {
+    return {
+      grades: current?.length ? current : range.grades,
+      range,
+    };
+  }
+
+  if (admSetting && tx.admissionSetting && !arraysEqual(current ?? [], range.grades)) {
+    const existingExtended =
+      admSetting.extendedConfig && typeof admSetting.extendedConfig === "object"
+        ? (admSetting.extendedConfig as Record<string, unknown>)
+        : {};
+    await tx.admissionSetting
+      .update({
+        where: { schoolId },
+        data: {
+          enabledGrades: range.grades,
+          extendedConfig: mergeExtendedSettings({
+            ...existingExtended,
+            gradeRangeFrom: range.starterClass,
+            gradeRangeTo: range.highestClass,
+          }),
+        },
+      })
+      .catch(() => {});
+  }
+
+  return { grades: range.grades, range };
 }

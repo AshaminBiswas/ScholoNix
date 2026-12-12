@@ -7,6 +7,7 @@ import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { BaseTenantRepository } from "@/server/repositories/base-tenant-repository";
 import { authRepository } from "@/server/auth/auth-repository";
 import { admissionsRepository } from "@/server/school/admissions-repository";
+import { resolveEffectiveSchoolGrades } from "@/server/school/resolve-registered-class-range";
 import { systemCache, tenantCache } from "@/server/integrations/redis";
 import { platformCache } from "@/server/platform/platform-cache";
 import {
@@ -121,7 +122,7 @@ async function runTenantStudentTx<T>(
 function defaultStudentSettings(schoolId: string): StudentSettingRecord {
   return {
     schoolId,
-    defaultSections: ["A", "B", "C"],
+    defaultSections: [],
     sectionsByGrade: {},
     rollNumberMode: "AUTO_ALPHA",
     requireTcOnTransfer: true,
@@ -560,7 +561,7 @@ class StudentRepository extends BaseTenantRepository {
             }),
             tx.admissionSetting.findUnique({
               where: { schoolId },
-              select: { currentAcademicYear: true, enabledGrades: true },
+              select: { currentAcademicYear: true, enabledGrades: true, extendedConfig: true },
             }),
             tx.admissionApplication.findMany({
               where: { schoolId, status: "ADMITTED" },
@@ -843,7 +844,7 @@ class StudentRepository extends BaseTenantRepository {
                 schoolId,
                 defaultSections: settingRow.defaultSections?.length
                   ? settingRow.defaultSections
-                  : ["A", "B", "C"],
+                  : [],
                 sectionsByGrade:
                   settingRow.sectionsByGrade && typeof settingRow.sectionsByGrade === "object"
                     ? settingRow.sectionsByGrade
@@ -870,9 +871,8 @@ class StudentRepository extends BaseTenantRepository {
             yearSet.add(`${y} – ${y + 1}`);
           }
 
-          const gradeSet = new Set<string>(
-            admSetting?.enabledGrades?.length ? admSetting.enabledGrades : [],
-          );
+          const effectiveGrades = await resolveEffectiveSchoolGrades(tx as any, schoolId, admSetting);
+          const gradeSet = new Set<string>(effectiveGrades.grades);
           students.forEach((s) => gradeSet.add(s.currentGrade));
 
           const sectionSet = new Set<string>(mappedSettings.defaultSections);

@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { resolveRegisteredClassRange } from "@/server/school/resolve-registered-class-range";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import {
   DEFAULT_TIMETABLE_EXTENDED_SETTINGS,
@@ -1240,11 +1241,12 @@ export const academicStructureStore = {
             data: { extendedConfig: existingExt as any },
           });
         } else {
+          const range = await resolveRegisteredClassRange(tx as any, schoolId);
           await tx.admissionSetting.create({
             data: {
               schoolId,
               currentAcademicYear: DEFAULT_TIMETABLE_EXTENDED_SETTINGS.academicYear,
-              enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
+              enabledGrades: range.grades,
               extendedConfig: existingExt as any,
             },
           });

@@ -2,6 +2,7 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { resolveRegisteredClassRange } from "@/server/school/resolve-registered-class-range";
 
 export interface TenantAcademicDefaultsState {
   currentAcademicYear: string;
@@ -114,11 +115,12 @@ export const settingsStore = {
               },
             });
           } else {
+            const range = await resolveRegisteredClassRange(tx as any, schoolId);
             await (tx as any).admissionSetting.create({
               data: {
                 schoolId,
                 currentAcademicYear: next.currentAcademicYear,
-                enabledGrades: ["Class I", "Class II", "Class III", "Class IV", "Class V"],
+                enabledGrades: range.grades,
                 extendedConfig: existingExt as any,
               },
             });

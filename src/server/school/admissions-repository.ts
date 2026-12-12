@@ -15,7 +15,7 @@ import {
 import { platformCache } from "@/server/platform/platform-cache";
 import { ConflictError, NotFoundError, ServiceUnavailableError, TenantNotFoundError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { resolveRegisteredClassRange } from "./resolve-registered-class-range";
+import { resolveEffectiveSchoolGrades, resolveRegisteredClassRange } from "./resolve-registered-class-range";
 import {
   DEFAULT_ADMISSION_GRADES,
   DEFAULT_DOCUMENT_CHECKLIST,
@@ -1150,35 +1150,20 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               let settings: AdmissionSettingRecord;
               if (settingRow) {
                 const mapped = mapPrismaSetting(settingRow);
-                const isUncustomizedDefault =
-                  !settingRow.extendedConfig &&
-                  Array.isArray(mapped.enabledGrades) &&
-                  mapped.enabledGrades.length === DEFAULT_ADMISSION_GRADES.length;
-                if (isUncustomizedDefault) {
-                  const range = await resolveRegisteredClassRange(tx as any, schoolId);
-                  if (range.hasExplicitRange && range.grades.length < DEFAULT_ADMISSION_GRADES.length) {
-                    const updatedExtended = mergeExtendedSettings({
+                const resolved = await resolveEffectiveSchoolGrades(tx as any, schoolId, {
+                  enabledGrades: mapped.enabledGrades,
+                  extendedConfig: settingRow.extendedConfig,
+                });
+                if (resolved.range?.hasExplicitRange) {
+                  settings = {
+                    ...mapped,
+                    enabledGrades: resolved.grades,
+                    extendedConfig: mergeExtendedSettings({
                       ...mapped.extendedConfig,
-                      gradeRangeFrom: range.starterClass,
-                      gradeRangeTo: range.highestClass,
-                    });
-                    await (tx.admissionSetting as any)
-                      .update({
-                        where: { schoolId },
-                        data: {
-                          enabledGrades: range.grades,
-                          extendedConfig: updatedExtended,
-                        },
-                      })
-                      .catch(() => {});
-                    settings = {
-                      ...mapped,
-                      enabledGrades: range.grades,
-                      extendedConfig: updatedExtended,
-                    };
-                  } else {
-                    settings = mapped;
-                  }
+                      gradeRangeFrom: resolved.range.starterClass,
+                      gradeRangeTo: resolved.range.highestClass,
+                    }),
+                  };
                 } else {
                   settings = mapped;
                 }
