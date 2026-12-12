@@ -21,12 +21,12 @@ const SCHOOL_INSPECT_RESOURCE = "platform:inspect";
 const SCHOOL_USERS_RESOURCE = "platform:users";
 
 const VER_TTL_SECONDS = 86_400; // 24h
-const OVERVIEW_TTL_SECONDS = 60;
-const SCHOOLS_TTL_SECONDS = 90;
-const SCHOOL_DETAIL_TTL_SECONDS = 90;
-const LIST_TTL_SECONDS = 60;
-const AUDIT_TTL_SECONDS = 30;
-const HEALTH_TTL_SECONDS = 15;
+const OVERVIEW_TTL_SECONDS = 120;
+const SCHOOLS_TTL_SECONDS = 180;
+const SCHOOL_DETAIL_TTL_SECONDS = 180;
+const LIST_TTL_SECONDS = 120;
+const AUDIT_TTL_SECONDS = 45;
+const HEALTH_TTL_SECONDS = 30;
 const SESSION_TTL_SECONDS = 120;
 
 const inFlightLoads = new Map<string, Promise<unknown>>();

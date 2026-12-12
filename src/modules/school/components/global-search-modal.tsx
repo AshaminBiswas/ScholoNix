@@ -162,7 +162,7 @@ export function GlobalSearchModal({
           `/api/school/search?q=${encodeURIComponent(trimmed)}`,
           { signal: controller.signal },
         );
-        if (!res.ok) {
+        if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
           setLoading(false);
           return;
         }

@@ -234,15 +234,121 @@ function buildEmptyDashboardData(
   };
 }
 
+async function withDashboardTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function buildLiveDashboardData(
   school: SchoolRecord,
   user?: Pick<UserRecord, "name" | "role"> | null,
 ): Promise<SchoolDashboardData> {
   const base = buildEmptyDashboardData(school, user);
-  let summary;
-  try {
-    summary = await admissionsRepository.getDashboardAggregateSummary(school.id);
-  } catch (err) {
+
+  const shouldQueryDb = process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl();
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  const todayEnd = new Date(todayStart);
+  todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
+
+  const [summaryResult, aggResult] = await Promise.allSettled([
+    withDashboardTimeout(
+      admissionsRepository.getDashboardAggregateSummary(school.id),
+      7500,
+      "admissionsRepository.getDashboardAggregateSummary",
+    ),
+    shouldQueryDb
+      ? withDashboardTimeout(
+          db.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT set_config('app.current_school_id', ${school.id}, true)`;
+            const [
+              studentCount,
+              parentCount,
+              teacherCount,
+              staffCount,
+              gradeGroups,
+              todayAttendance,
+              feeLedgerAgg,
+              feePaidAgg,
+              calendarEvents,
+              pendingLeavesCount,
+              pendingCorrectionsCount,
+            ] = await Promise.all([
+              tx.student.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+              tx.guardian.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+              tx.teacherProfile.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
+              tx.staffMember.count({
+                where: { schoolId: school.id, status: { not: "INACTIVE" } },
+              }),
+              tx.student.groupBy({
+                by: ["currentGrade"],
+                where: { schoolId: school.id, status: "ACTIVE" },
+                _count: { _all: true },
+              }),
+              tx.studentAttendanceRecord.groupBy({
+                by: ["status"],
+                where: {
+                  schoolId: school.id,
+                  attendanceDate: { gte: todayStart, lt: todayEnd },
+                },
+                _count: { _all: true },
+              }),
+              tx.admissionFeeLedger.aggregate({
+                where: { schoolId: school.id },
+                _sum: { totalFeePaise: true, concessionPaise: true },
+              }),
+              tx.admissionFeePayment.aggregate({
+                where: { schoolId: school.id },
+                _sum: { amountPaise: true },
+              }),
+              tx.schoolCalendarEvent.findMany({
+                where: { schoolId: school.id, startDate: { gte: todayStart } },
+                orderBy: { startDate: "asc" },
+                take: 12,
+              }),
+              tx.staffLeaveRequest.count({
+                where: { schoolId: school.id, status: "PENDING" },
+              }),
+              tx.attendanceCorrectionLog.count({
+                where: { schoolId: school.id, createdAt: { gte: todayStart } },
+              }),
+            ]);
+
+            return {
+              studentCount,
+              parentCount,
+              teacherCount,
+              staffCount,
+              gradeGroups,
+              todayAttendance,
+              feeLedgerAgg,
+              feePaidAgg,
+              calendarEvents,
+              pendingLeavesCount,
+              pendingCorrectionsCount,
+            };
+          }),
+          7500,
+          "schoolDashboard.liveAggregates",
+        )
+      : Promise.resolve(null),
+  ]);
+
+  if (summaryResult.status === "rejected") {
+    const err = summaryResult.reason;
     if (err instanceof ServiceUnavailableError) {
       logger.warn(
         { schoolId: school.id, error: err.message },
@@ -250,144 +356,73 @@ async function buildLiveDashboardData(
       );
       return base;
     }
-    captureException(err, {
-      schoolId: school.id,
-      tags: { area: "buildLiveDashboardData" },
-    });
-    return base;
+    logger.warn(
+      { schoolId: school.id, error: err instanceof Error ? err.message : String(err) },
+      "[DashboardService] Admissions summary failed or timed out; continuing with partial data",
+    );
   }
 
   try {
-    const totalApps = summary.totalApplications;
-    const admittedCount = summary.admittedCount;
-    const conversionRate = totalApps > 0 ? roundToOneDecimal((admittedCount / totalApps) * 100) : 0;
+    if (summaryResult.status === "fulfilled") {
+      const summary = summaryResult.value;
+      const totalApps = summary.totalApplications;
+      const admittedCount = summary.admittedCount;
+      const conversionRate = totalApps > 0 ? roundToOneDecimal((admittedCount / totalApps) * 100) : 0;
 
-    base.kpis.totalStudents = {
-      value: Math.max(summary.activeStudentsCount, admittedCount),
-      change: 0,
-    };
-    base.kpis.totalStaff = {
-      value: summary.activeStaffCount,
-      change: 0,
-    };
-    base.kpis.pendingAdmissions = {
-      value: summary.pendingApplications,
-      change: 0,
-    };
-    base.admissionFunnel = {
-      enquiries: summary.enquiriesCount,
-      applications: totalApps,
-      shortlisted: summary.shortlistedPipeline,
-      admitted: admittedCount,
-      conversionRate,
-      trendVsLastYear: 0,
-    };
-    base.recentAdmissions = summary.recentApplications.map((app) => {
-      const mappedStatus =
-        app.status === "ADMITTED"
-          ? "Approved"
-          : app.status === "DOCUMENTS_PENDING"
-            ? "Documents Pending"
-            : app.status === "REJECTED"
-              ? "Waitlisted"
-              : "Under Review";
-      const meta = ADMISSION_STATUS_META[app.status] ?? ADMISSION_STATUS_META.UNDER_REVIEW;
-      return {
-        id: app.id,
-        name: app.studentName,
-        classApplied: app.gradeApplied,
-        status: mappedStatus,
-        statusColor: meta.textClass,
-        statusBg: `${meta.bgClass} ${meta.borderClass}`,
-        appliedOn: formatSafeIstDate(app.appliedAt, false),
-        initials: formatAvatarInitials(app.studentName),
-        avatarBg: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
+      base.kpis.totalStudents = {
+        value: Math.max(summary.activeStudentsCount, admittedCount),
+        change: 0,
       };
-    });
-    base.recentActivities = summary.recentActivities.map((act) => ({
-      id: act.id,
-      description: act.summary,
-      timestamp: formatSafeIstDate(act.createdAt, true),
-      type: "admission",
-    }));
+      base.kpis.totalStaff = {
+        value: summary.activeStaffCount,
+        change: 0,
+      };
+      base.kpis.pendingAdmissions = {
+        value: summary.pendingApplications,
+        change: 0,
+      };
+      base.admissionFunnel = {
+        enquiries: summary.enquiriesCount,
+        applications: totalApps,
+        shortlisted: summary.shortlistedPipeline,
+        admitted: admittedCount,
+        conversionRate,
+        trendVsLastYear: 0,
+      };
+      base.recentAdmissions = summary.recentApplications.map((app) => {
+        const mappedStatus =
+          app.status === "ADMITTED"
+            ? "Approved"
+            : app.status === "DOCUMENTS_PENDING"
+              ? "Documents Pending"
+              : app.status === "REJECTED"
+                ? "Waitlisted"
+                : "Under Review";
+        const meta = ADMISSION_STATUS_META[app.status] ?? ADMISSION_STATUS_META.UNDER_REVIEW;
+        return {
+          id: app.id,
+          name: app.studentName,
+          classApplied: app.gradeApplied,
+          status: mappedStatus,
+          statusColor: meta.textClass,
+          statusBg: `${meta.bgClass} ${meta.borderClass}`,
+          appliedOn: formatSafeIstDate(app.appliedAt, false),
+          initials: formatAvatarInitials(app.studentName),
+          avatarBg: "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]",
+        };
+      });
+      base.recentActivities = summary.recentActivities.map((act) => ({
+        id: act.id,
+        description: act.summary,
+        timestamp: formatSafeIstDate(act.createdAt, true),
+        type: "admission",
+      }));
+    }
 
-    // Query live cross-module tenant aggregates (students, parents, teachers, staff, attendance, fees, calendar, approvals)
-    if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
+    // Apply live cross-module tenant aggregates (students, parents, teachers, staff, attendance, fees, calendar, approvals)
+    if (shouldQueryDb && aggResult.status === "fulfilled" && aggResult.value) {
       try {
-        const todayStart = new Date();
-        todayStart.setUTCHours(0, 0, 0, 0);
-        const todayEnd = new Date(todayStart);
-        todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
-
-        const agg = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${school.id}, true)`;
-          const [
-            studentCount,
-            parentCount,
-            teacherCount,
-            staffCount,
-            gradeGroups,
-            todayAttendance,
-            feeLedgerAgg,
-            feePaidAgg,
-            calendarEvents,
-            pendingLeavesCount,
-            pendingCorrectionsCount,
-          ] = await Promise.all([
-            tx.student.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
-            tx.guardian.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
-            tx.teacherProfile.count({ where: { schoolId: school.id, status: "ACTIVE" } }),
-            tx.staffMember.count({
-              where: { schoolId: school.id, status: { not: "INACTIVE" } },
-            }),
-            tx.student.groupBy({
-              by: ["currentGrade"],
-              where: { schoolId: school.id, status: "ACTIVE" },
-              _count: { _all: true },
-            }),
-            tx.studentAttendanceRecord.groupBy({
-              by: ["status"],
-              where: {
-                schoolId: school.id,
-                attendanceDate: { gte: todayStart, lt: todayEnd },
-              },
-              _count: { _all: true },
-            }),
-            tx.admissionFeeLedger.aggregate({
-              where: { schoolId: school.id },
-              _sum: { totalFeePaise: true, concessionPaise: true },
-            }),
-            tx.admissionFeePayment.aggregate({
-              where: { schoolId: school.id },
-              _sum: { amountPaise: true },
-            }),
-            tx.schoolCalendarEvent.findMany({
-              where: { schoolId: school.id, startDate: { gte: todayStart } },
-              orderBy: { startDate: "asc" },
-              take: 12,
-            }),
-            tx.staffLeaveRequest.count({
-              where: { schoolId: school.id, status: "PENDING" },
-            }),
-            tx.attendanceCorrectionLog.count({
-              where: { schoolId: school.id, createdAt: { gte: todayStart } },
-            }),
-          ]);
-
-          return {
-            studentCount,
-            parentCount,
-            teacherCount,
-            staffCount,
-            gradeGroups,
-            todayAttendance,
-            feeLedgerAgg,
-            feePaidAgg,
-            calendarEvents,
-            pendingLeavesCount,
-            pendingCorrectionsCount,
-          };
-        });
+        const agg = aggResult.value;
 
         const effectiveStudents = Math.max(agg.studentCount, base.kpis.totalStudents.value);
         const effectiveStaff = Math.max(agg.staffCount, base.kpis.totalStaff.value);
@@ -515,18 +550,19 @@ async function buildLiveDashboardData(
         const approvals: NonNullable<SchoolDashboardData["pendingApprovals"]> = [];
         const notifications: NonNullable<SchoolDashboardData["unreadNotifications"]> = [];
 
-        if (summary.pendingApplications > 0) {
+        const pendingAdmissionsCount = base.kpis.pendingAdmissions.value;
+        if (pendingAdmissionsCount > 0) {
           approvals.push({
             id: "appr-admissions",
-            title: `${summary.pendingApplications} Admissions waiting review`,
+            title: `${pendingAdmissionsCount} Admissions waiting review`,
             category: "Admissions",
-            count: summary.pendingApplications,
+            count: pendingAdmissionsCount,
             href: `/${school.slug}/admissions?tab=overview`,
           });
           notifications.push({
             id: "notif-admissions",
             title: "Pending Admission Reviews",
-            message: `${summary.pendingApplications} student application(s) await verification.`,
+            message: `${pendingAdmissionsCount} student application(s) await verification.`,
             timeLabel: "Active",
             severity: "warning",
             unread: true,

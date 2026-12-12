@@ -69,7 +69,7 @@ export function SchoolShellNotificationsPopover({
       setLoading(true);
       try {
         const res = await fetch("/api/school/communications", { cache: "no-store" });
-        if (res.ok) {
+        if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
           const json = (await res.json()) as {
             workspace?: {
               notices?: PreviewNotice[];

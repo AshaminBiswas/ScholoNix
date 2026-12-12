@@ -79,7 +79,7 @@ interface PlatformSchemaCaps {
 let cachedCaps: { value: PlatformSchemaCaps; checkedAt: number } | null = null;
 
 async function getPlatformSchemaCaps(tx: Prisma.TransactionClient): Promise<PlatformSchemaCaps> {
-  if (cachedCaps && Date.now() - cachedCaps.checkedAt < 60_000) {
+  if (cachedCaps && Date.now() - cachedCaps.checkedAt < 3_600_000) {
     return cachedCaps.value;
   }
   try {
@@ -2242,10 +2242,12 @@ export const platformRepository = {
       const [dbData, redisHealth] = await Promise.all([
         runPlatformTx(async (tx) => {
           const caps = await getPlatformSchemaCaps(tx);
-          const s = await querySchoolsWithTx(tx, caps);
-          const inv = await queryInvoicesWithTx(tx, caps);
-          const t = await querySupportTicketsWithTx(tx, caps);
-          const a = await queryAuditLogsWithTx(tx);
+          const [s, inv, t, a] = await Promise.all([
+            querySchoolsWithTx(tx, caps),
+            queryInvoicesWithTx(tx, caps),
+            querySupportTicketsWithTx(tx, caps),
+            queryAuditLogsWithTx(tx),
+          ]);
           return { caps, schools: s, invoices: inv, tickets: t, auditLogs: a };
         }),
         checkRedisHealth().catch(() => null),

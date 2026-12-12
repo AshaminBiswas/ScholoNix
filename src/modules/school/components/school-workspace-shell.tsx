@@ -120,25 +120,25 @@ interface FlyoutPosition {
 }
 
 const ACTIVE_PILL_CLS =
-  "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_18px_rgba(70,102,229,0.28)]";
+  "bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_6px_18px_rgba(109,40,217,0.32)]";
 
 const OPEN_GROUP_CLS =
-  "bg-gradient-to-r from-[#F6F2FF] to-[#EFFAFF] text-[#7A38E5] dark:from-[#1A1438] dark:to-[#0A2236] dark:text-[#29D8F5]";
+  "bg-[#F3E8FF] text-[#6D28D9] dark:bg-[#1E1B4B] dark:text-[#A78BFA]";
 
 const IDLE_PILL_CLS =
-  "text-[#475569] hover:bg-gradient-to-r hover:from-[#F6F2FF] hover:to-[#EFFAFF] hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:bg-gradient-to-r dark:hover:from-[#1A1438] dark:hover:to-[#0A2236] dark:hover:text-[#29D8F5]";
+  "text-[#475569] hover:bg-[#F5F3FF] hover:text-[#6D28D9] dark:text-[#94A3B8] dark:hover:bg-[#1E1B4B]/70 dark:hover:text-[#F8FAFC]";
 
 const SUBMENU_CONTAINER_CLS =
-  "mt-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#E4D8FD]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]";
+  "mt-1 ml-3.5 space-y-0.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#2E2A69] dark:bg-[#0B0F24]/70 dark:text-[#94A3B8]";
 
 const SUBMENU_UP_CONTAINER_CLS =
-  "mb-1 ml-3.5 space-y-0.5 rounded-[12px] border border-[#E4D8FD]/90 surface-strip-lavender p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]";
+  "mb-1 ml-3.5 space-y-0.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 text-[11px] font-medium text-[#475569] dark:border-[#2E2A69] dark:bg-[#0B0F24]/70 dark:text-[#94A3B8]";
 
 const SUBLINK_ACTIVE_CLS =
-  "border-[#7A38E5] bg-white/95 font-bold text-[#7A38E5] shadow-[0_4px_12px_rgba(122,56,229,0.12)] dark:border-[#29D8F5] dark:bg-[#0F172A] dark:text-[#29D8F5]";
+  "border-[#7C3AED] bg-white font-bold text-[#6D28D9] shadow-[0_4px_12px_rgba(124,58,237,0.12)] dark:border-[#8B5CF6] dark:bg-[#1E1B4B] dark:text-[#A78BFA]";
 
 const SUBLINK_IDLE_CLS =
-  "border-transparent text-[#475569] hover:border-[#7A38E5]/70 hover:bg-white/85 hover:text-[#7A38E5] dark:text-[#94A3B8] dark:hover:border-[#29D8F5] dark:hover:bg-[#162036] dark:hover:text-[#29D8F5]";
+  "border-transparent text-[#475569] hover:border-[#7C3AED]/70 hover:bg-white hover:text-[#6D28D9] dark:text-[#94A3B8] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E1B4B]/60 dark:hover:text-[#F8FAFC]";
 
 function SchoolShellSyncBridge({
   children,
@@ -444,9 +444,14 @@ function SchoolWorkspaceShellInner({
             message: message.trim(),
           }),
         });
-        const json = await res.json();
-        if (!res.ok || !json.success) {
-          throw new Error(json.message || "Unable to send support inquiry.");
+        const contentType = res.headers.get("content-type") ?? "";
+        const json = contentType.includes("application/json")
+          ? await res.json()
+          : null;
+        if (!res.ok || !json?.success) {
+          throw new Error(
+            json?.message || `Server returned ${res.status}. Please try again in a moment.`,
+          );
         }
         setSubmitFeedbackMsg({ type: "success", text: json.message });
       } else if (portalModal === "feedback") {
@@ -462,9 +467,14 @@ function SchoolWorkspaceShellInner({
             schoolName: school.name,
           }),
         });
-        const json = await res.json();
-        if (!res.ok || !json.success) {
-          throw new Error(json.message || "Unable to submit feedback.");
+        const contentType = res.headers.get("content-type") ?? "";
+        const json = contentType.includes("application/json")
+          ? await res.json()
+          : null;
+        if (!res.ok || !json?.success) {
+          throw new Error(
+            json?.message || `Server returned ${res.status}. Please try again in a moment.`,
+          );
         }
         setSubmitFeedbackMsg({ type: "success", text: json.message });
       }
@@ -1287,15 +1297,15 @@ function SchoolWorkspaceShellInner({
       {/* =========================================================================
           1. TOP APP HEADER / BAR (Aurora Glass Enterprise, single-tenant)
           ========================================================================= */}
-      <header className="sticky top-0 z-40 h-12 border-b border-[#E3E6F4]/90 surface-glass-chrome px-2.5 sm:px-4 flex items-center shadow-[0_2px_12px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:shadow-[0_4px_18px_rgba(2, 6, 23,0.45)]">
+      <header className="sticky top-0 z-40 h-14 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-3 sm:px-5 flex items-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] dark:border-[#2E2A69] dark:bg-[#111827]/95 dark:shadow-[0_4px_18px_rgba(2,6,23,0.45)]">
         <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
-          {/* Left: Mobile Drawer Toggle, Desktop Mini-Rail Toggle & ScholoNix Brand Crest */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 lg:w-[210px] shrink-0">
+          {/* Left: Mobile Drawer Toggle, Desktop Mini-Rail Toggle, Brand Crest & School Selector Pill */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <button
               id="mobile-sidebar-toggle-btn"
               type="button"
               onClick={() => setMobileSidebarOpen((prev) => !prev)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0]/90 bg-white/85 text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] lg:hidden cursor-pointer dark:border-[#334155] dark:bg-[#161A36]/85 dark:text-[#F8FAFC] dark:hover:border-[#1FA2FF] dark:hover:bg-[#201D47]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] shadow-2xs transition hover:border-[#8B5CF6] hover:bg-[#F5F3FF] lg:hidden cursor-pointer dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#F8FAFC] dark:hover:border-[#8B5CF6] dark:hover:bg-[#2E2A69]/60"
               aria-label={mobileSidebarOpen ? "Hide menu bar" : "Open menu bar"}
               aria-expanded={mobileSidebarOpen}
               aria-controls="school-sidebar"
@@ -1310,36 +1320,49 @@ function SchoolWorkspaceShellInner({
                 setDesktopSidebarOpen((prev) => !prev);
                 setActiveFlyout(null);
               }}
-              className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E3E6F4] bg-white/80 text-[#475569] transition hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#161A36]/85 dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF] dark:hover:bg-[#201D47] dark:hover:text-[#C4B5FD]"
+              className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#8B5CF6] hover:bg-[#F5F3FF] hover:text-[#6D28D9] cursor-pointer dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#E2E8F0] dark:hover:border-[#8B5CF6] dark:hover:bg-[#2E2A69]/60 dark:hover:text-[#A78BFA]"
               aria-label={desktopSidebarOpen ? "Collapse menu bar to icon rail" : "Expand menu bar"}
               aria-expanded={desktopSidebarOpen}
               aria-controls="school-sidebar"
               title={desktopSidebarOpen ? "Collapse to icon rail" : "Expand menu bar"}
             >
               {desktopSidebarOpen ? (
-                <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />
+                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
 
             <Link
               href={dashboardHref}
-              className="flex items-center gap-2 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] rounded-lg"
+              className="flex items-center gap-2.5 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] rounded-lg"
               title={`${school.name} · ScholoNix`}
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_3px_10px_rgba(122, 56, 229,0.28)]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#7C3AED] to-[#3B82F6] text-white shadow-[0_3px_10px_rgba(124,58,237,0.3)]">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 leading-tight">
-                <span className="block text-xs font-extrabold tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
+                <span className="block text-sm font-extrabold tracking-tight text-[#0F172A] truncate dark:text-[#F8FAFC]">
                   ScholoNix
                 </span>
-                <span className="hidden sm:block text-[9px] font-semibold text-[#7A38E5] truncate dark:text-[#29D8F5]">
+                <span className="hidden sm:block text-[10px] font-semibold text-[#6D28D9] truncate dark:text-[#A78BFA]">
                   School Management SaaS
                 </span>
               </span>
             </Link>
+
+            {/* School Selector Pill */}
+            <div className="hidden xl:flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 dark:border-[#2E2A69] dark:bg-[#1E1B4B]/70">
+              <Building2 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+              <span className="max-w-[160px] truncate text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                {school.name}
+              </span>
+              {academicSessionLabel ? (
+                <span className="rounded-md bg-[#EDE9FE] px-1.5 py-0.5 text-[10px] font-bold text-[#6D28D9] dark:bg-[#2E2A69] dark:text-[#A78BFA]">
+                  {academicSessionLabel}
+                </span>
+              ) : null}
+            </div>
           </div>
 
           {/* Middle: Compact Pill Search Bar (Ctrl + K) */}
@@ -1348,28 +1371,37 @@ function SchoolWorkspaceShellInner({
               type="button"
               onClick={handleOpenSearch}
               aria-label="Search school workspace"
-              className="flex w-full items-center justify-between rounded-full border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-1 text-[11.5px] text-[#64748B] transition hover:border-[#7A38E5] hover:bg-white cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF] dark:hover:bg-[#1A1E3E]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#64748B] transition hover:border-[#8B5CF6] hover:bg-white cursor-pointer dark:border-[#2E2A69] dark:bg-[#0B0F24] dark:text-[#94A3B8] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1E1B4B]/60"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
-                <span className="truncate">Search students, staff, exams, modules...</span>
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
+                <span className="truncate">Search students, staff, classes, modules...</span>
               </div>
-              <kbd className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:border-[#334155] dark:bg-[#0E1026] dark:text-[#E2E8F0]">
+              <kbd className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#475569] dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#E2E8F0]">
                 Ctrl + K
               </kbd>
             </button>
           </div>
 
-          {/* Right: Mobile Search Trigger, Theme Toggle, Bell & User Pill */}
+          {/* Right: Mobile Search Trigger, Help, Theme Toggle, Bell & User Pill */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleOpenSearch}
               aria-label="Search school workspace"
-              className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-full border border-[#E3E6F4] bg-white text-[#475569] transition hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#161A36] dark:text-[#E2E8F0]"
+              className="inline-flex md:hidden h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#8B5CF6] hover:text-[#6D28D9] cursor-pointer dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#E2E8F0]"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+
+            <Link
+              href={helpHref}
+              aria-label="Help Center"
+              title="Help Center"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] transition hover:border-[#8B5CF6] hover:text-[#6D28D9] dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6] dark:hover:text-[#A78BFA]"
+            >
+              <HelpCircle className="h-4 w-4" aria-hidden="true" />
+            </Link>
 
             <ThemeToggle />
 
@@ -1501,11 +1533,11 @@ function SchoolWorkspaceShellInner({
           ref={sidebarRef}
           id="school-sidebar"
           aria-label="School navigation menu"
-          className={`fixed top-12 left-0 bottom-0 z-30 h-[calc(100dvh-3rem)] w-[236px] border-r border-[#E3E6F4]/90 surface-glass-chrome transform transition-[width,transform,visibility] duration-300 ease-in-out dark:border-[#1E293B] lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+          className={`fixed top-14 left-0 bottom-0 z-30 h-[calc(100dvh-3.5rem)] w-[240px] border-r border-[#E2E8F0] bg-white/95 backdrop-blur-md transform transition-[width,transform,visibility] duration-300 ease-in-out dark:border-[#2E2A69] dark:bg-[#111827] lg:translate-x-0 lg:visible lg:pointer-events-auto ${
             mobileSidebarOpen
               ? "translate-x-0 visible pointer-events-auto"
               : "-translate-x-full invisible pointer-events-none"
-          } ${desktopSidebarOpen ? "lg:w-[224px]" : "lg:w-[68px]"}`}
+          } ${desktopSidebarOpen ? "lg:w-[240px]" : "lg:w-[68px]"}`}
         >
           <div
             className={`h-full overflow-y-auto overscroll-contain school-menu-scrollbar py-2.5 flex flex-col justify-between ${
@@ -2627,24 +2659,35 @@ function SchoolWorkspaceShellInner({
             </nav>
             </div>
 
-            {/* Sidebar Bottom Footer Strip */}
+            {/* Sidebar Bottom Plan / Workspace Card */}
             {!isMiniRail ? (
-              <div className="mt-3 rounded-[10px] border border-[#E3E6F4] bg-[#F7F8FD]/90 px-2.5 py-2 text-center dark:border-[#2B3058] dark:bg-[#0F172A]/80">
-                <p className="text-[9.5px] font-bold text-[#7A38E5] dark:text-[#29D8F5]">
-                  {school.affiliationBoard} · {school.code}
+              <div className="mt-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#2E2A69] dark:bg-[#1E1B4B]/70">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {entitlements?.planName || "Workspace Plan"}
+                  </span>
+                  <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[9.5px] font-bold text-[#6D28D9] dark:bg-[#2E2A69] dark:text-[#A78BFA]">
+                    {school.affiliationBoard}
+                  </span>
+                </div>
+                <p className="mt-1 truncate text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                  Code: {school.code}{school.uniqueId ? ` · ${school.uniqueId}` : ""}
                 </p>
-                {school.uniqueId && (
-                  <p className="mt-0.5 text-[9.5px] font-mono font-semibold text-[#475569] dark:text-[#94A3B8]">
-                    ID: {school.uniqueId}
-                  </p>
-                )}
+                <Link
+                  href={buildSchoolRoute(school.slug, "settings?tab=billing")}
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:opacity-95"
+                >
+                  <span>Manage Plan</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
               </div>
             ) : (
               <div
                 className="hidden lg:flex mt-3 flex-col items-center gap-1.5"
                 title={`${school.name} (${school.code})`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4D8FD] bg-[#F6F2FF]/80 text-[9px] font-extrabold text-[#4666E5] dark:border-[#342F68] dark:bg-[#1D1840] dark:text-[#C4B5FD]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[9px] font-extrabold text-[#6D28D9] dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#A78BFA]">
                   {school.affiliationBoard.slice(0, 4)}
                 </span>
               </div>
@@ -2656,7 +2699,7 @@ function SchoolWorkspaceShellInner({
         {/* Mobile Backdrop */}
         {mobileSidebarOpen && (
           <div
-            className="fixed inset-0 top-12 z-20 bg-black/30 backdrop-blur-xs lg:hidden dark:bg-black/60"
+            className="fixed inset-0 top-14 z-20 bg-black/30 backdrop-blur-xs lg:hidden dark:bg-black/60"
             onClick={() => setMobileSidebarOpen(false)}
           />
         )}
@@ -2664,7 +2707,7 @@ function SchoolWorkspaceShellInner({
         {/* Main Workspace Content */}
         <div
           className={`flex-1 min-w-0 transition-[padding] duration-300 ease-in-out ${
-            desktopSidebarOpen ? "lg:pl-[224px]" : "lg:pl-[68px]"
+            desktopSidebarOpen ? "lg:pl-[240px]" : "lg:pl-[68px]"
           }`}
         >
           <main className="min-w-0 overflow-x-hidden p-2.5 sm:p-4 lg:p-4 space-y-3 sm:space-y-3.5 max-w-[1440px] mx-auto w-full flex flex-col justify-between">

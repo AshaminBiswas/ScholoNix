@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { singleFlightCache, systemCache, withCacheTtlJitter } from "@/server/integrations/redis";
 import {
   DEFAULT_LANDING_PRICING_CONFIG,
   type LandingPricingConfig,
@@ -31,6 +32,14 @@ const PLAN_TX_OPTIONS = {
   maxWait: 10_000,
   timeout: 20_000,
 };
+
+const PUBLIC_PLANS_CACHE_KEY = "platform:public_plans_and_settings:v1";
+const PUBLIC_PLANS_CACHE_TTL_SECONDS = 120;
+let seededPlansInProcess = false;
+
+async function invalidatePublicPlansCache(): Promise<void> {
+  await systemCache.del(PUBLIC_PLANS_CACHE_KEY).catch(() => {});
+}
 
 function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord[] {
   const essentialModules = { ...PLAN_TIER_ENTITLEMENTS.ESSENTIAL.modules };
@@ -591,6 +600,7 @@ function mapSettingsRow(row: {
 }
 
 async function ensureSeededPlansInDb(): Promise<void> {
+  if (seededPlansInProcess) return;
   await runPlanTx("admin", async (tx) => {
     const seeds = defaultSeedPlans();
     const existingPlans = await tx.platformPlan.findMany({ select: { id: true, code: true } });
@@ -668,6 +678,7 @@ async function ensureSeededPlansInDb(): Promise<void> {
       },
     });
   });
+  seededPlansInProcess = true;
 }
 
 export const platformPlansService = {
@@ -707,33 +718,54 @@ export const platformPlansService = {
       return { plans, settings, activeCampaigns };
     }
 
-    try {
-      await ensureSeededPlansInDb();
-      const [rows, settingsRow, campaignRows] = await runPlanTx("public", (tx) =>
-        Promise.all([
-          tx.platformPlan.findMany({
-            where: { isActive: true, showOnWebsite: true },
-            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-          }),
-          tx.platformPlanSettings.findUnique({ where: { id: "default" } }),
-          tx.platformCampaign.findMany({
-            where: { isActive: true, showBannerOnWebsite: true },
-            orderBy: { createdAt: "desc" },
-          }),
-        ]),
-      );
-      return {
-        plans: rows.map(mapPlanRow),
-        settings: settingsRow ? mapSettingsRow(settingsRow) : defaultSeedSettings(),
-        activeCampaigns: campaignRows.map(mapCampaignRow).filter(isWithinCampaignWindow),
-      };
-    } catch {
-      return {
-        plans: defaultSeedPlans(),
-        settings: defaultSeedSettings(),
-        activeCampaigns: [],
-      };
+    const cached = await systemCache
+      .get<{
+        plans: PlatformPlanRecord[];
+        settings: PlatformPlanSettingsRecord;
+        activeCampaigns: PlatformCampaignRecord[];
+      }>(PUBLIC_PLANS_CACHE_KEY)
+      .catch(() => null);
+    if (cached && Array.isArray(cached.plans) && cached.settings) {
+      return cached;
     }
+
+    return singleFlightCache(PUBLIC_PLANS_CACHE_KEY, async () => {
+      try {
+        await ensureSeededPlansInDb();
+        const [rows, settingsRow, campaignRows] = await runPlanTx("public", (tx) =>
+          Promise.all([
+            tx.platformPlan.findMany({
+              where: { isActive: true, showOnWebsite: true },
+              orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+            }),
+            tx.platformPlanSettings.findUnique({ where: { id: "default" } }),
+            tx.platformCampaign.findMany({
+              where: { isActive: true, showBannerOnWebsite: true },
+              orderBy: { createdAt: "desc" },
+            }),
+          ]),
+        );
+        const payload = {
+          plans: rows.map(mapPlanRow),
+          settings: settingsRow ? mapSettingsRow(settingsRow) : defaultSeedSettings(),
+          activeCampaigns: campaignRows.map(mapCampaignRow).filter(isWithinCampaignWindow),
+        };
+        await systemCache
+          .set(
+            PUBLIC_PLANS_CACHE_KEY,
+            payload,
+            withCacheTtlJitter(PUBLIC_PLANS_CACHE_TTL_SECONDS),
+          )
+          .catch(() => {});
+        return payload;
+      } catch {
+        return {
+          plans: defaultSeedPlans(),
+          settings: defaultSeedSettings(),
+          activeCampaigns: [],
+        };
+      }
+    });
   },
 
   async createPlan(input: {
@@ -852,6 +884,7 @@ export const platformPlansService = {
       });
     });
 
+    await invalidatePublicPlansCache();
     return mapPlanRow(row);
   },
 
@@ -995,6 +1028,7 @@ export const platformPlansService = {
       return tx.platformPlan.update({ where: { id: input.id }, data });
     });
 
+    await invalidatePublicPlansCache();
     return mapPlanRow(row);
   },
 
@@ -1773,7 +1807,9 @@ export const platformPlansService = {
       }),
     );
 
-    return mapSettingsRow(row);
+    const mapped = mapSettingsRow(row);
+    await invalidatePublicPlansCache();
+    return mapped;
   },
 
   async listFeatureModules(): Promise<PlatformFeatureModuleRecord[]> {
