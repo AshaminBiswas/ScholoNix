@@ -19,7 +19,6 @@ import {
   type AdmissionClassSubjectItem,
   type AdmissionClassSubjectStructureItem,
   type AdmissionExtendedSettings,
-  type AdmissionFeeBillingCycleValue,
   type AdmissionFeeFrequencyValue,
   type AdmissionSubjectCategoryValue,
 } from "@/modules/school/admissions/types";
@@ -367,11 +366,6 @@ export function AdmissionClasswiseFeeCard({
     );
   }, [structureByGrade, activeGrade]);
 
-  const totals = useMemo(
-    () => computeClassFeeTotalsPaise(activeStructure),
-    [activeStructure],
-  );
-
   const upsertClassFee = (nextStruct: AdmissionClassFeeStructureItem) => {
     const without = ext.classFeeStructures.filter((s) => s.grade !== nextStruct.grade);
     const shouldKeep =
@@ -607,75 +601,6 @@ export function AdmissionClasswiseFeeCard({
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          {/* Active Class Configuration Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-[16px] border border-[#E2E8F0] bg-[#F6F2FF]/70 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
-            <div className="md:col-span-3">
-              <label
-                htmlFor="fee-billing-cycle"
-                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
-              >
-                Billing Cycle ({activeGrade})
-              </label>
-              <select
-                id="fee-billing-cycle"
-                disabled={!canManageSettings}
-                value={activeStructure.billingCycle}
-                onChange={(e) =>
-                  upsertClassFee({
-                    ...activeStructure,
-                    billingCycle: e.target.value as AdmissionFeeBillingCycleValue,
-                  })
-                }
-                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-              >
-                <option value="ANNUAL">Annual</option>
-                <option value="QUARTERLY">Quarterly (4 Installments)</option>
-                <option value="HALF_YEARLY">Half-Yearly (2 Installments)</option>
-                <option value="MONTHLY">Monthly (12 Installments)</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-5">
-              <label
-                htmlFor="fee-class-notes"
-                className="block text-xs font-bold text-[#0F172A] mb-1 dark:text-[#F8FAFC]"
-              >
-                Fee Policy / Concession Notes
-              </label>
-              <input
-                id="fee-class-notes"
-                type="text"
-                disabled={!canManageSettings}
-                value={activeStructure.notes || ""}
-                onChange={(e) =>
-                  upsertClassFee({ ...activeStructure, notes: e.target.value })
-                }
-                maxLength={300}
-                placeholder="e.g., 10% sibling concession on tuition fee"
-                className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
-              />
-            </div>
-
-            <div className="md:col-span-4 flex flex-wrap items-end justify-start md:justify-end gap-2">
-              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-right dark:border-[#334155] dark:bg-[#0F172A]">
-                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-                  Compulsory / Yr
-                </p>
-                <p className="text-sm font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">
-                  {formatRupeesFromPaise(totals.compulsoryAnnualPaise)}
-                </p>
-              </div>
-              <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-right dark:border-[#334155] dark:bg-[#0F172A]">
-                <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
-                  With Optional
-                </p>
-                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {formatRupeesFromPaise(totals.totalAnnualPaise)}
-                </p>
-              </div>
             </div>
           </div>
 

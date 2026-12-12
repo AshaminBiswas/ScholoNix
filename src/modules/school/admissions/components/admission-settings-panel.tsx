@@ -912,12 +912,10 @@ export function AdmissionSettingsPanel({
         </div>
       )}
 
-      {/* Approval Workflow, Criteria & Seat Quotas */}
+      {/* Approval Workflow & Eligibility Criteria */}
       {showSeats && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Workflow & Eligibility */}
-          <div className="space-y-4">
-            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<GitBranch className="h-4 w-4" aria-hidden="true" />}
                 title="Admission Approval Workflow"
@@ -1098,7 +1096,6 @@ export function AdmissionSettingsPanel({
                 </div>
               )}
             </section>
-          </div>
         </div>
       )}
 

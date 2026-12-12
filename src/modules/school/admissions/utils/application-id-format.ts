@@ -68,15 +68,29 @@ export function deriveClassShortCode(grade?: string | null): string {
   return alnum.slice(0, 4) || "CLS";
 }
 
-export function extractAcademicYearStartTag(academicYear?: string | null): string {
-  const match = (academicYear ?? "").match(/(\d{4})/);
-  return match ? match[1]! : String(new Date().getFullYear());
+export function extractAcademicYearRangeTag(academicYear?: string | null): string {
+  const raw = academicYear ?? "";
+  const rangeMatch = raw.match(/(\d{4})\D+(\d{2,4})/);
+  if (rangeMatch) {
+    const startYear = rangeMatch[1]!;
+    const endPart = rangeMatch[2]!.slice(-2).padStart(2, "0");
+    return `${startYear}-${endPart}`;
+  }
+  const singleMatch = raw.match(/(\d{4})/);
+  if (singleMatch) {
+    const startNum = Number(singleMatch[1]!);
+    const nextTwo = String((startNum + 1) % 100).padStart(2, "0");
+    return `${startNum}-${nextTwo}`;
+  }
+  const nowYear = new Date().getFullYear();
+  const nextTwo = String((nowYear + 1) % 100).padStart(2, "0");
+  return `${nowYear}-${nextTwo}`;
 }
 
 /**
  * Formats an Application ID as:
- *   {SCHOOL_SHORT}-{ACADEMIC_YEAR}-{CLASS_SHORT}-{NUMERIC_DIGIT}
- * Example: SCH-2026-C1-0001
+ *   {SCHOOL_SHORT}{YYYY-YY}{CLASS_SHORT}{NUMERIC_DIGIT}
+ * Example: SCHO2026-27NUR0001
  */
 export function formatApplicationCode(params: {
   prefix?: string | null;
@@ -90,8 +104,8 @@ export function formatApplicationCode(params: {
     rawPrefix && rawPrefix !== "APP"
       ? rawPrefix.replace(/[^A-Z0-9]/g, "").slice(0, 8) || deriveSchoolShortCode(params.schoolName)
       : deriveSchoolShortCode(params.schoolName);
-  const yearTag = extractAcademicYearStartTag(params.academicYear);
+  const yearTag = extractAcademicYearRangeTag(params.academicYear);
   const classShort = deriveClassShortCode(params.gradeApplied);
   const seqDigits = String(Math.max(1, params.seq)).padStart(4, "0");
-  return `${schoolShort}-${yearTag}-${classShort}-${seqDigits}`;
+  return `${schoolShort}${yearTag}${classShort}${seqDigits}`;
 }
