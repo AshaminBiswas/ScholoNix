@@ -224,6 +224,9 @@ export function SisArchiveAndHistoryTab({
       schoolName={schoolName}
       schoolSlug={schoolSlug}
       students={admissionsData.admittedStudents}
+      pendingApplications={admissionsData.applications.filter(
+        (a) => !a.isDraft && a.status !== "ADMITTED",
+      )}
       allSubmittedApplicationsCount={admissionsData.kpis.totalApplications.value}
       ledgers={admissionsData.admittedFeeLedgers ?? []}
       payments={admissionsData.admittedFeePayments ?? []}

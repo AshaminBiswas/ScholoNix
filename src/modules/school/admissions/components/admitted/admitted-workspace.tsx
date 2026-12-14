@@ -30,12 +30,13 @@ import {
   SetFeeLedgerModal,
 } from "./admitted-modals";
 
-export type AdmittedSubTab = "overview" | "list" | "documents" | "fees" | "reports";
+export type AdmittedSubTab = "overview" | "list" | "pending" | "documents" | "fees" | "reports";
 
 interface AdmittedWorkspaceProps {
   schoolName: string;
   schoolSlug: string;
   students: AdmissionApplicationRecord[];
+  pendingApplications?: AdmissionApplicationRecord[];
   allSubmittedApplicationsCount: number;
   ledgers: AdmissionFeeLedgerRecord[];
   payments: AdmissionFeePaymentRecord[];
@@ -64,6 +65,7 @@ export function AdmittedWorkspace({
   schoolName,
   schoolSlug,
   students,
+  pendingApplications = [],
   allSubmittedApplicationsCount,
   ledgers,
   payments,
@@ -104,6 +106,35 @@ export function AdmittedWorkspace({
   const [idCardStudents, setIdCardStudents] = useState<AdmissionApplicationRecord[] | null>(null);
   const [setLedgerStudent, setSetLedgerStudent] = useState<AdmissionApplicationRecord | null>(null);
   const [receiptPayment, setReceiptPayment] = useState<AdmissionFeePaymentRecord | null>(null);
+  const [admittingAppId, setAdmittingAppId] = useState<string | null>(null);
+
+  const handleAdmitPendingApplication = async (app: AdmissionApplicationRecord) => {
+    setAdmittingAppId(app.id);
+    try {
+      const res = await fetch(
+        `/api/school/admissions/applications/${encodeURIComponent(app.id)}?schoolSlug=${encodeURIComponent(schoolSlug)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "ADMITTED" }),
+        },
+      );
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "Failed to admit student.");
+      }
+      onShowToast("success", `${app.studentName} admitted and added to Admitted List.`);
+      await onRefreshOverview();
+      setSubTab("list");
+    } catch (err) {
+      onShowToast("error", err instanceof Error ? err.message : "Failed to admit student.");
+    } finally {
+      setAdmittingAppId(null);
+    }
+  };
 
   const filteredStudents = useMemo(() => {
     return students.filter((s) => {
@@ -332,6 +363,13 @@ export function AdmittedWorkspace({
         {[
           { id: "overview" as const, label: "Overview" },
           { id: "list" as const, label: "Admitted List" },
+          {
+            id: "pending" as const,
+            label:
+              pendingApplications.length > 0
+                ? `Pending Applications (${pendingApplications.length})`
+                : "Pending Applications",
+          },
           { id: "documents" as const, label: "Documents" },
           { id: "fees" as const, label: "Fee Status" },
           { id: "reports" as const, label: "Reports" },
@@ -408,6 +446,101 @@ export function AdmittedWorkspace({
           <option value="WITHDRAWN">Withdrawn</option>
         </select>
       </div>
+
+      {subTab === "list" && filteredStudents.length === 0 && pendingApplications.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <span>
+            <strong>{pendingApplications.length}</strong>{" "}
+            {pendingApplications.length === 1 ? "application is" : "applications are"} currently{" "}
+            <strong>Under Review / Pending</strong> (not yet admitted).
+          </span>
+          <button
+            type="button"
+            onClick={() => setSubTab("pending")}
+            className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer"
+          >
+            Review &amp; Admit ({pendingApplications.length})
+          </button>
+        </div>
+      )}
+
+      {subTab === "pending" && (
+        <div className="overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-white shadow-xs dark:border-[#334155] dark:bg-[#0F172A]">
+          {pendingApplications.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+              No applications are currently pending or under review.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:border-[#334155] dark:bg-[#1E293B]/60 dark:text-[#94A3B8]">
+                  <tr>
+                    <th className="px-4 py-3">Student</th>
+                    <th className="px-4 py-3">Application Code</th>
+                    <th className="px-4 py-3">Class / Year</th>
+                    <th className="px-4 py-3">Guardian</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+                  {pendingApplications.map((app) => (
+                    <tr key={app.id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/40">
+                      <td className="px-4 py-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {app.studentName}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[11px] text-[#475569] dark:text-[#CBD5E1]">
+                        {app.applicationCode}
+                      </td>
+                      <td className="px-4 py-3 text-[#475569] dark:text-[#CBD5E1]">
+                        {app.gradeApplied} · {app.academicYear}
+                      </td>
+                      <td className="px-4 py-3 text-[#475569] dark:text-[#CBD5E1]">
+                        {app.guardianName} ({app.guardianPhone})
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[11px] font-bold text-[#6D28D9] dark:bg-[#1E1B4B] dark:text-[#C4B5FD]">
+                          {app.status.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onViewStudent(app)}
+                            className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                          >
+                            View
+                          </button>
+                          {canWrite && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onEditStudent(app)}
+                                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#93C5FD]"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={admittingAppId === app.id}
+                                onClick={() => void handleAdmitPendingApplication(app)}
+                                className="rounded-lg bg-gradient-to-r from-[#059669] to-[#10B981] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                              >
+                                {admittingAppId === app.id ? "Admitting..." : "Admit Student"}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {subTab === "overview" && (
         <AdmittedOverviewTab
