@@ -1,16 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSchoolShellLayoutContext } from "./school-persistent-layout";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
+import { GlobalSearchModal } from "./global-search-modal";
 
-const GlobalSearchModal = dynamic(
-  () => import("./global-search-modal").then((m) => m.GlobalSearchModal),
-  { ssr: false },
-);
 export { buildSchoolRoute };
 import {
   BookOpen,
