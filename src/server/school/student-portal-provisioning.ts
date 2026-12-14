@@ -310,8 +310,13 @@ export async function provisionExistingStudentPortal(
   let schoolCode = schoolId;
   let studentNameForMail = "Student";
   let studentGradeForMail = "";
-  let parentMailTarget: { to: string; name: string; loginId: string } | null = null;
-  let studentMailTarget: { to: string; name: string; loginId: string } | null = null;
+  const mailTargets: {
+    parent: { to: string; name: string; loginId: string } | null;
+    student: { to: string; name: string; loginId: string } | null;
+  } = {
+    parent: null,
+    student: null,
+  };
 
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
@@ -356,7 +361,7 @@ export async function provisionExistingStudentPortal(
       where: { id: schoolId },
       select: { id: true, name: true, code: true, slug: true, status: true },
     });
-    if (!school || school.status === "SUSPENDED" || school.status === "CANCELLED") {
+    if (!school || String(school.status) === "SUSPENDED" || String(school.status) === "CANCELLED") {
       throw new ValidationError("School verification failed: active school link is required.");
     }
     schoolName = school.name;
@@ -450,7 +455,7 @@ export async function provisionExistingStudentPortal(
           },
         });
         if (sEmail) {
-          studentMailTarget = {
+          mailTargets.student = {
             to: sEmail,
             name: student.studentName,
             loginId: sEmail || sPhone,
@@ -462,7 +467,7 @@ export async function provisionExistingStudentPortal(
           data: { passwordHash: customPasswordHash, status: "ACTIVE" },
         });
         if (sEmail) {
-          studentMailTarget = {
+          mailTargets.student = {
             to: sEmail,
             name: student.studentName,
             loginId: sEmail || sPhone,
@@ -599,7 +604,7 @@ export async function provisionExistingStudentPortal(
       }
 
       if (gEmail) {
-        parentMailTarget = {
+        mailTargets.parent = {
           to: gEmail,
           name: gName,
           loginId: gEmail || gPhone,
@@ -608,28 +613,28 @@ export async function provisionExistingStudentPortal(
     }
   });
 
-  const emailedParent = parentMailTarget
+  const emailedParent = mailTargets.parent
     ? await sendPortalCredentialsEmail({
-        to: parentMailTarget.to,
-        recipientName: parentMailTarget.name,
+        to: mailTargets.parent.to,
+        recipientName: mailTargets.parent.name,
         roleLabel: "Parent",
         schoolName,
         schoolCode,
-        loginId: parentMailTarget.loginId,
+        loginId: mailTargets.parent.loginId,
         password: plainPassword,
         studentName: studentNameForMail,
         grade: studentGradeForMail,
       })
     : false;
 
-  const emailedStudent = studentMailTarget
+  const emailedStudent = mailTargets.student
     ? await sendPortalCredentialsEmail({
-        to: studentMailTarget.to,
-        recipientName: studentMailTarget.name,
+        to: mailTargets.student.to,
+        recipientName: mailTargets.student.name,
         roleLabel: "Student",
         schoolName,
         schoolCode,
-        loginId: studentMailTarget.loginId,
+        loginId: mailTargets.student.loginId,
         password: plainPassword,
         studentName: studentNameForMail,
         grade: studentGradeForMail,

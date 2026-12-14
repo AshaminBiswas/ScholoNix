@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
+import { resolvePrimaryPortalForRole } from "@/modules/school/portals";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { schoolEventsService } from "@/server/school/school-events-service";
 import { schoolEventMutationSchema } from "@/modules/school-events/schemas";
@@ -16,10 +17,11 @@ export async function GET(req: NextRequest) {
 
     const url = new URL(req.url);
     const academicYear = url.searchParams.get("academicYear")?.trim() || undefined;
+    const primaryPortal = resolvePrimaryPortalForRole(resolved.ctx.role);
     const portal =
-      resolved.ctx.portal === "parent"
+      primaryPortal === "parent"
         ? "parent"
-        : resolved.ctx.portal === "teacher"
+        : primaryPortal === "teacher"
           ? "teacher"
           : "admin";
 
@@ -46,7 +48,8 @@ export async function POST(req: NextRequest) {
     const parsed = schoolEventMutationSchema.parse(body);
     const url = new URL(req.url);
     const academicYear = url.searchParams.get("academicYear")?.trim() || undefined;
-    const portal = resolved.ctx.portal === "teacher" ? "teacher" : "admin";
+    const primaryPortal = resolvePrimaryPortalForRole(resolved.ctx.role);
+    const portal = primaryPortal === "teacher" ? "teacher" : "admin";
 
     const snapshot = await schoolEventsService.mutateFromMobile(
       resolved.ctx,

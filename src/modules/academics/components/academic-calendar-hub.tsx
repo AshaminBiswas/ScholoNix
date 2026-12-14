@@ -26,6 +26,7 @@ import {
   DEFAULT_WORKING_DAYS_CONFIG,
   type AcademicWeekdayKey,
   type CalendarAudienceRole,
+  type TimetableExtendedSettings,
 } from "@/modules/academics/calendar-utils";
 import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 import type {
@@ -163,7 +164,7 @@ export function AcademicCalendarHub({
   defaultEventType?: CalendarEventType;
 }) {
   const workingCfg = snapshot.workingDaysConfig ?? DEFAULT_WORKING_DAYS_CONFIG;
-  const ext = workingCfg.extended ?? {};
+  const ext = (workingCfg.extended ?? {}) as Partial<TimetableExtendedSettings>;
 
   const todayYmd = useMemo(() => toYmd(new Date()), []);
   const [hubTab, setHubTab] = useState<CalendarHubTab>("calendar");
@@ -188,9 +189,9 @@ export function AcademicCalendarHub({
   const [classScope, setClassScope] = useState("");
   const [description, setDescription] = useState("");
   const [audienceRoles, setAudienceRoles] = useState<CalendarAudienceRole[]>([
-    "TEACHER",
-    "STUDENT",
-    "PARENT",
+    "TEACHERS",
+    "STUDENTS",
+    "PARENTS",
   ]);
   const [creatingEvent, setCreatingEvent] = useState(false);
   const [eventErr, setEventErr] = useState<string | null>(null);
@@ -283,14 +284,17 @@ export function AcademicCalendarHub({
       title: h.name,
       eventType: "HOLIDAY" as CalendarEventType,
       startDate: h.date,
-      endDate: h.endDate || h.date,
+      endDate: (h as { endDate?: string }).endDate || h.date,
       isAllDay: true,
       startTime: null,
       endTime: null,
       venue: null,
       classScope: null,
-      description: h.description ?? null,
-      audienceRoles: ["TEACHER", "STUDENT", "PARENT"],
+      description: (h as { description?: string | null }).description ?? null,
+      audienceRoles: ["TEACHERS", "STUDENTS", "PARENTS"],
+      googleEventId: null,
+      syncStatus: "LOCAL_ONLY",
+      googleTemplateUrl: "",
       createdAt: h.date,
       readOnlyFromConfig: true,
     }));

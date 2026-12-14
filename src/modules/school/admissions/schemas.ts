@@ -276,7 +276,9 @@ export const createApplicationSchema = z
     guardianPhone: phoneSchema,
     guardianEmail: optionalEmailSchema,
     previousSchool: z.string().trim().max(200).optional().or(z.literal("")),
-    status: z.enum(["UNDER_REVIEW", "DOCUMENTS_PENDING", "SHORTLISTED"]).default("UNDER_REVIEW"),
+    status: z
+      .enum(["UNDER_REVIEW", "DOCUMENTS_PENDING", "SHORTLISTED", "ADMITTED"])
+      .default("UNDER_REVIEW"),
     enquiryId: z.string().uuid().optional().nullable(),
     notes: z.string().trim().max(500).optional().or(z.literal("")),
     admissionType: z.enum(["FRESH", "TRANSFER", "RE_ADMISSION", "OTHER"]).default("FRESH"),

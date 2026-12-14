@@ -406,15 +406,15 @@ export function AcademicClassesSectionsPanel({
   if (addClassOpen && canWrite) {
     return (
       <AddClassWizard
+        embedded
         snapshot={snapshot}
-        busy={busy}
         onCancel={() => setAddClassOpen(false)}
         onMutate={onMutate}
-        onSuccess={(createdClassId) => {
+        onCreated={(updated) => {
           setAddClassOpen(false);
           setViewMode("classes");
-          if (createdClassId) {
-            setSelectedClassId(createdClassId);
+          if (updated.classes[0]?.id) {
+            setSelectedClassId(updated.classes[0].id);
           }
         }}
       />

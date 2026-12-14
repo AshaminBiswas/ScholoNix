@@ -378,7 +378,7 @@ export function ApplicationFormWizard({
           })
         : await onCreateApplication({
             ...basePayload,
-            status: resolvedStatus,
+            status: targetStatus,
           });
       setState(buildInitialWizardState({ defaultGrade, defaultAcademicYear }));
       setCurrentStep(1);

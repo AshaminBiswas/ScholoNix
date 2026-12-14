@@ -22,6 +22,7 @@ import {
   DEFAULT_WORKING_DAYS_CONFIG,
   type AcademicWeekdayKey,
   type AcademicWorkingDaysConfig,
+  type TimetableExtendedSettings,
 } from "@/modules/academics/calendar-utils";
 import type {
   AcademicClassNode,
@@ -101,7 +102,7 @@ function SimpleTimetableSettings({
   busy: boolean;
   onMutate: (payload: Record<string, unknown>, message: string) => Promise<void>;
 }) {
-  const ext = config.extended ?? {};
+  const ext = (config.extended ?? {}) as Partial<TimetableExtendedSettings>;
   const [workingWeekdays, setWorkingWeekdays] = useState<AcademicWeekdayKey[]>(
     Array.isArray(config.workingWeekdays) && config.workingWeekdays.length > 0
       ? config.workingWeekdays
@@ -696,27 +697,9 @@ export function AcademicTimetablePanel({
   };
 
   const handleExportCsv = () => {
-    const rows = [
-      ["Class", "Section", "Day", "Period", "Start", "End", "Subject", "Teacher", "Room"].join(","),
-      ...timetable.slots.map((s) =>
-        [
-          s.className,
-          s.sectionName,
-          s.dayOfWeek,
-          String(s.periodNumber),
-          s.startTime,
-          s.endTime,
-          s.subjectName,
-          s.teacherName || "",
-          s.roomNumber || "",
-        ]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-          .join(","),
-      ),
-    ];
     triggerCsvDownload(
-      rows,
       `timetable-${snapshot.activeAcademicYear.replace(/\s+/g, "")}.csv`,
+      timetable.slots,
     );
   };
 
@@ -724,10 +707,12 @@ export function AcademicTimetablePanel({
     return (
       <CreateTimetableWizard
         snapshot={snapshot}
+        canWrite={canWrite}
+        canManageSettings={canManageSettings}
         busy={busy}
         onCancel={() => setActiveTab("class")}
         onMutate={onMutate}
-        onComplete={() => setActiveTab("class")}
+        onCompleted={(target) => setActiveTab(target)}
       />
     );
   }
@@ -964,7 +949,7 @@ export function AcademicTimetablePanel({
             <p className="font-extrabold">Detected Schedule Conflicts:</p>
             {conflicts.slice(0, 5).map((c, idx) => (
               <p key={idx} className="font-medium">
-                • {c.reason}
+                • {c.summary}
               </p>
             ))}
           </div>

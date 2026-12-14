@@ -223,8 +223,11 @@ describe("Parent, Student & Teacher Account Creation Policy", () => {
       const result = await teacherService.createTeacher(
         {
           userId: "usr-admin",
+          userName: "Admin",
           role: "SCHOOL_ADMIN",
           schoolId: "sc_test_1",
+          schoolSlug: "test-school",
+          schoolName: "Test School",
         },
         {
           name: "Ms. Anita Sharma",

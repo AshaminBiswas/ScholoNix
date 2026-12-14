@@ -172,6 +172,8 @@ export function SchoolEventsWorkspace({
     competitions: [],
     venues: [],
     expenses: [],
+    winners: [],
+    volunteers: [],
     settings: DEFAULT_SCHOOL_EVENT_SETTINGS,
     kpis: {
       totalEvents: 0,
