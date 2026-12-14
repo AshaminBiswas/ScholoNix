@@ -64,6 +64,7 @@ import { ExamsWorkflowView } from "../components/exams-workflow";
 import { AttendanceTimetableWorkflowView } from "../components/attendance-timetable-workflow";
 import { FeesWorkflowView } from "../components/fees-workflow";
 import { NoticesWorkflowView } from "../components/notices-workflow";
+import { EventsWorkflowView } from "../components/events-workflow";
 import { TransportWorkflowView } from "../components/transport-workflow";
 import { HelpdeskWorkflowView } from "../components/helpdesk-workflow";
 import {
@@ -734,6 +735,8 @@ export default function CampusAppEntry() {
               onUpdateSettings={(payload) => api.updateMobileSettings(payload)}
               onSignOut={() => void api.logout().finally(() => void clearStoredSession())}
             />
+          ) : teacherScreen === "events" ? (
+            <EventsWorkflowView isDark={isDark} session={session} />
           ) : (
             <TeacherDashboardView
               isDark={isDark}
@@ -916,6 +919,10 @@ export default function CampusAppEntry() {
                 studentId={selectedStudentId}
                 onPayFees={(payload) => api.payStudentFees(payload)}
               />
+            )}
+
+            {activeScreen === "events" && (
+              <EventsWorkflowView isDark={isDark} session={session} />
             )}
 
             {activeScreen === "notices" && (

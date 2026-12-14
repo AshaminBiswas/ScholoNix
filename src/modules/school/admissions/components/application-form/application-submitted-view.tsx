@@ -29,6 +29,7 @@ interface ApplicationSubmittedViewProps {
   schoolContactEmail?: string | null;
   schoolContactPhone?: string | null;
   application: AdmissionApplicationRecord;
+  onAdmitNow?: (applicationId: string) => Promise<void>;
   onViewApplications: () => void;
   onSubmitAnother: () => void;
 }
@@ -52,11 +53,13 @@ export function ApplicationSubmittedView({
   schoolContactEmail,
   schoolContactPhone,
   application,
+  onAdmitNow,
   onViewApplications,
   onSubmitAnother,
 }: ApplicationSubmittedViewProps) {
   const [copiedField, setCopiedField] = useState<"appId" | "studentId" | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [admittingNow, setAdmittingNow] = useState(false);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const autoDownloadedIdRef = useRef<string | null>(null);
 
@@ -315,17 +318,41 @@ export function ApplicationSubmittedView({
           </span>
           <div className="text-xs">
             <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              What Happens Next?
+              {application.status === "ADMITTED" ? "Student Admitted" : "What Happens Next?"}
             </p>
             <p className="mt-0.5 text-[#475569] leading-relaxed dark:text-[#94A3B8]">
-              Our admissions team will review your application and documents. You will receive an
-              email notification about the next steps within 3–5 working days.
+              {application.status === "ADMITTED"
+                ? `${application.studentName} is now admitted${application.admissionNumber ? ` (Admission No: ${application.admissionNumber})` : ""} and appears in the Admitted List.`
+                : "This application is currently Under Review. Click Admit Student Now below to move this student directly into the Admitted List, or review it later from Applications."}
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          {application.status !== "ADMITTED" && onAdmitNow && (
+            <button
+              type="button"
+              disabled={admittingNow}
+              onClick={async () => {
+                setAdmittingNow(true);
+                try {
+                  await onAdmitNow(application.id);
+                } finally {
+                  setAdmittingNow(false);
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#059669] via-[#10B981] to-[#0D9488] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
+            >
+              {admittingNow ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{admittingNow ? "Admitting..." : "Admit Student Now"}</span>
+            </button>
+          )}
+
           <Link
             href={dashboardHref}
             className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95"

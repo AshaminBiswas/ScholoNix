@@ -84,6 +84,8 @@ export function TabParentGuardian({
   const [portalPassword, setPortalPassword] = useState("");
   const [portalGuardianPhone, setPortalGuardianPhone] = useState("");
   const [portalGuardianEmail, setPortalGuardianEmail] = useState("");
+  const [portalStudentPhone, setPortalStudentPhone] = useState("");
+  const [portalStudentEmail, setPortalStudentEmail] = useState("");
   const [portalFeedback, setPortalFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [copiedSchoolId, setCopiedSchoolId] = useState(false);
 
@@ -105,13 +107,15 @@ export function TabParentGuardian({
         setPortalStatus(json.status);
         setPortalGuardianPhone((prev) => prev || json.status.guardianPhone || s.guardianPhone || "");
         setPortalGuardianEmail((prev) => prev || json.status.guardianEmail || s.guardianEmail || "");
+        setPortalStudentPhone((prev) => prev || json.status.studentPhone || s.phone || "");
+        setPortalStudentEmail((prev) => prev || json.status.studentEmail || s.email || "");
       }
     } catch {
       // Non-blocking fallback
     } finally {
       setPortalLoading(false);
     }
-  }, [s.id, s.guardianPhone, s.guardianEmail]);
+  }, [s.id, s.guardianPhone, s.guardianEmail, s.phone, s.email]);
 
   useEffect(() => {
     void loadPortalStatus();
@@ -131,6 +135,8 @@ export function TabParentGuardian({
           guardianName: s.guardianName,
           guardianPhone: portalGuardianPhone.trim() || s.guardianPhone || undefined,
           guardianEmail: portalGuardianEmail.trim() || s.guardianEmail || undefined,
+          studentPhone: portalStudentPhone.trim() || s.phone || undefined,
+          studentEmail: portalStudentEmail.trim() || s.email || undefined,
         }),
       });
       const json = await res.json();
@@ -145,10 +151,18 @@ export function TabParentGuardian({
       setPortalPassword("");
       const parts: string[] = [];
       if (json.createdParentAccount || target === "PARENT" || target === "BOTH") {
-        parts.push("Parent Portal account ready");
+        parts.push(
+          json.emailedParent
+            ? "Parent Portal ready (credentials emailed)"
+            : "Parent Portal account ready",
+        );
       }
       if (json.createdStudentAccount) {
-        parts.push("Student Portal account created");
+        parts.push(
+          json.emailedStudent
+            ? "Student Portal created (credentials emailed)"
+            : "Student Portal account created",
+        );
       } else if (json.studentPortalSkippedReason) {
         parts.push(`Student account skipped (${json.studentPortalSkippedReason})`);
       }
@@ -333,6 +347,27 @@ export function TabParentGuardian({
               onChange={(e) => setPortalPassword(e.target.value)}
               placeholder="Initial Password (min 8 chars, optional)"
               aria-label="Initial Portal Password"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+            />
+          </div>
+        )}
+
+        {canEdit && !portalStatus?.studentPortalRestricted && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 dark:border-[#334155] dark:bg-[#0D1025]/60">
+            <input
+              type="text"
+              value={portalStudentPhone}
+              onChange={(e) => setPortalStudentPhone(e.target.value)}
+              placeholder="Student Personal Phone (required for Class IX+ Student App)"
+              aria-label="Student Personal Phone for Portal Account"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+            />
+            <input
+              type="email"
+              value={portalStudentEmail}
+              onChange={(e) => setPortalStudentEmail(e.target.value)}
+              placeholder="Student Personal Email (required for Class IX+ Student App)"
+              aria-label="Student Personal Email for Portal Account"
               className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
             />
           </div>

@@ -1160,6 +1160,26 @@ export const academicStructureStore = {
     });
   },
 
+  async clearTimetableSlots(
+    schoolId: string,
+  ): Promise<TenantAcademicStructureState> {
+    if (await canUseDb()) {
+      return runTenantTx(schoolId, async (tx) => {
+        await tx.timetableSlot.deleteMany({ where: { schoolId } });
+        return loadDbState(tx, schoolId);
+      });
+    }
+
+    return updateMemoryState(schoolId, (state) => ({
+      ...state,
+      timetable: {
+        ...state.timetable,
+        status: "DRAFT",
+        slots: [],
+      },
+    }));
+  },
+
   async setTimetablePublication(
     schoolId: string,
     status: "DRAFT" | "PUBLISHED",

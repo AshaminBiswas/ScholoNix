@@ -127,6 +127,39 @@ export interface SchoolEventCompetitionRecord {
   status: "UPCOMING" | "ONGOING" | "COMPLETED";
 }
 
+export interface SchoolEventWinnerRecord {
+  id: string;
+  schoolId: string;
+  eventId: string;
+  eventTitle?: string;
+  competitionId: string | null;
+  competitionName?: string | null;
+  studentId: string | null;
+  winnerName: string;
+  className: string | null;
+  houseOrTeam: string | null;
+  position: "1ST" | "2ND" | "3RD" | "SPECIAL";
+  awardTitle: string | null;
+  scorePoints: number;
+  isPublished: boolean;
+  remarks: string | null;
+}
+
+export interface SchoolEventVolunteerRecord {
+  id: string;
+  schoolId: string;
+  eventId: string;
+  eventTitle?: string;
+  volunteerName: string;
+  role: "TEACHER" | "PARENT" | "STUDENT" | "STAFF";
+  dutyTitle: string;
+  assignedVenue: string | null;
+  shiftTime: string | null;
+  contactPhone: string | null;
+  status: "ASSIGNED" | "CHECKED_IN" | "COMPLETED";
+  notes: string | null;
+}
+
 export interface SchoolEventVenueRecord {
   id: string;
   schoolId: string;
@@ -207,6 +240,8 @@ export interface SchoolEventsWorkspaceSnapshot {
   schedules: SchoolEventScheduleRecord[];
   participants: SchoolEventParticipantRecord[];
   competitions: SchoolEventCompetitionRecord[];
+  winners: SchoolEventWinnerRecord[];
+  volunteers: SchoolEventVolunteerRecord[];
   venues: SchoolEventVenueRecord[];
   expenses: SchoolEventExpenseRecord[];
   settings: SchoolEventSettingsRecord;

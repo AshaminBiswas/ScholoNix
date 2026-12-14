@@ -20,6 +20,8 @@ import {
   type SchoolEventStatusCode,
   type SchoolEventTypeCode,
   type SchoolEventVenueRecord,
+  type SchoolEventVolunteerRecord,
+  type SchoolEventWinnerRecord,
   type SchoolEventsWorkspaceSnapshot,
 } from "@/modules/school-events/types";
 import type { SchoolEventMutationInput } from "@/modules/school-events/schemas";
@@ -32,6 +34,8 @@ interface MemorySchoolEventsState {
   schedules: SchoolEventScheduleRecord[];
   participants: SchoolEventParticipantRecord[];
   competitions: SchoolEventCompetitionRecord[];
+  winners: SchoolEventWinnerRecord[];
+  volunteers: SchoolEventVolunteerRecord[];
   venues: SchoolEventVenueRecord[];
   expenses: SchoolEventExpenseRecord[];
   settings: SchoolEventSettingsRecord;
@@ -49,6 +53,8 @@ function defaultMemoryState(): MemorySchoolEventsState {
     schedules: [],
     participants: [],
     competitions: [],
+    winners: [],
+    volunteers: [],
     venues: [],
     expenses: [],
     settings: { ...DEFAULT_SCHOOL_EVENT_SETTINGS },
@@ -121,6 +127,8 @@ function buildSnapshotFromParts(params: {
   schedules: SchoolEventScheduleRecord[];
   participants: SchoolEventParticipantRecord[];
   competitions: SchoolEventCompetitionRecord[];
+  winners?: SchoolEventWinnerRecord[];
+  volunteers?: SchoolEventVolunteerRecord[];
   venues: SchoolEventVenueRecord[];
   expenses: SchoolEventExpenseRecord[];
   settings: SchoolEventSettingsRecord;
@@ -189,6 +197,21 @@ function buildSnapshotFromParts(params: {
     eventTitle: c.eventId ? (eventTitleMap.get(c.eventId) ?? c.eventTitle ?? null) : null,
   }));
 
+  const compTitleMap = new Map(enrichedCompetitions.map((c) => [c.id, c.name]));
+
+  const enrichedWinners: SchoolEventWinnerRecord[] = (params.winners ?? []).map((w) => ({
+    ...w,
+    eventTitle: eventTitleMap.get(w.eventId) ?? w.eventTitle ?? "School Event",
+    competitionName: w.competitionId
+      ? (compTitleMap.get(w.competitionId) ?? w.competitionName ?? null)
+      : null,
+  }));
+
+  const enrichedVolunteers: SchoolEventVolunteerRecord[] = (params.volunteers ?? []).map((v) => ({
+    ...v,
+    eventTitle: eventTitleMap.get(v.eventId) ?? v.eventTitle ?? "School Event",
+  }));
+
   const enrichedVenues = params.venues.map((v) => ({
     ...v,
     eventTitle: v.eventId ? (eventTitleMap.get(v.eventId) ?? v.eventTitle ?? null) : null,
@@ -207,6 +230,8 @@ function buildSnapshotFromParts(params: {
     schedules: enrichedSchedules,
     participants: enrichedParticipants,
     competitions: enrichedCompetitions,
+    winners: enrichedWinners,
+    volunteers: enrichedVolunteers,
     venues: enrichedVenues,
     expenses: enrichedExpenses,
     settings: params.settings,
@@ -227,8 +252,18 @@ async function loadDbSnapshot(
   schoolId: string,
   academicYear: string,
 ): Promise<SchoolEventsWorkspaceSnapshot> {
-  const [catRows, eventRows, schedRows, partRows, compRows, venueRows, expRows, settingRow] =
-    await Promise.all([
+  const [
+    catRows,
+    eventRows,
+    schedRows,
+    partRows,
+    compRows,
+    winnerRows,
+    volunteerRows,
+    venueRows,
+    expRows,
+    settingRow,
+  ] = await Promise.all([
       (tx as any).schoolEventCategory.findMany({
         where: { schoolId },
         orderBy: { name: "asc" },
@@ -249,6 +284,18 @@ async function loadDbSnapshot(
         where: { schoolId },
         orderBy: [{ scorePoints: "desc" }, { createdAt: "desc" }],
       }),
+      (tx as any).schoolEventWinner
+        ?.findMany({
+          where: { schoolId },
+          orderBy: [{ createdAt: "desc" }],
+        })
+        .catch(() => []) ?? Promise.resolve([]),
+      (tx as any).schoolEventVolunteer
+        ?.findMany({
+          where: { schoolId },
+          orderBy: [{ createdAt: "desc" }],
+        })
+        .catch(() => []) ?? Promise.resolve([]),
       (tx as any).schoolEventVenue.findMany({
         where: { schoolId },
         orderBy: { name: "asc" },
@@ -389,6 +436,36 @@ async function loadDbSnapshot(
       }
     : { ...DEFAULT_SCHOOL_EVENT_SETTINGS };
 
+  const winners: SchoolEventWinnerRecord[] = (winnerRows as any[]).map((r) => ({
+    id: r.id,
+    schoolId: r.schoolId,
+    eventId: r.eventId,
+    competitionId: r.competitionId ?? null,
+    studentId: r.studentId ?? null,
+    winnerName: r.winnerName,
+    className: r.className ?? null,
+    houseOrTeam: r.houseOrTeam ?? null,
+    position: (r.position as SchoolEventWinnerRecord["position"]) ?? "1ST",
+    awardTitle: r.awardTitle ?? null,
+    scorePoints: Number(r.scorePoints) || 0,
+    isPublished: Boolean(r.isPublished),
+    remarks: r.remarks ?? null,
+  }));
+
+  const volunteers: SchoolEventVolunteerRecord[] = (volunteerRows as any[]).map((r) => ({
+    id: r.id,
+    schoolId: r.schoolId,
+    eventId: r.eventId,
+    volunteerName: r.volunteerName,
+    role: (r.role as SchoolEventVolunteerRecord["role"]) ?? "TEACHER",
+    dutyTitle: r.dutyTitle,
+    assignedVenue: r.assignedVenue ?? null,
+    shiftTime: r.shiftTime ?? null,
+    contactPhone: r.contactPhone ?? null,
+    status: (r.status as SchoolEventVolunteerRecord["status"]) ?? "ASSIGNED",
+    notes: r.notes ?? null,
+  }));
+
   return buildSnapshotFromParts({
     schoolId,
     academicYear,
@@ -397,6 +474,8 @@ async function loadDbSnapshot(
     schedules,
     participants,
     competitions,
+    winners,
+    volunteers,
     venues,
     expenses,
     settings,
@@ -756,6 +835,90 @@ export const schoolEventsRepository = {
               });
               if (!existing) throw new NotFoundError("Competition entry");
               await (tx as any).schoolEventCompetition.delete({ where: { id: existing.id } });
+              break;
+            }
+
+            case "UPSERT_WINNER": {
+              const targetId = input.id && UUID_REGEX.test(input.id) ? input.id : undefined;
+              const data = {
+                eventId: input.eventId,
+                competitionId: input.competitionId ?? null,
+                studentId: input.studentId ?? null,
+                winnerName: input.winnerName,
+                className: input.className ?? null,
+                houseOrTeam: input.houseOrTeam ?? null,
+                position: input.position,
+                awardTitle: input.awardTitle ?? null,
+                scorePoints: input.scorePoints,
+                isPublished: input.isPublished,
+                remarks: input.remarks ?? null,
+              };
+              if (targetId) {
+                const existing = await (tx as any).schoolEventWinner.findFirst({
+                  where: { id: targetId, schoolId },
+                  select: { id: true },
+                });
+                if (!existing) throw new NotFoundError("Winner entry");
+                await (tx as any).schoolEventWinner.update({
+                  where: { id: existing.id },
+                  data,
+                });
+              } else {
+                await (tx as any).schoolEventWinner.create({
+                  data: { ...data, schoolId },
+                });
+              }
+              break;
+            }
+
+            case "DELETE_WINNER": {
+              const existing = await (tx as any).schoolEventWinner.findFirst({
+                where: { id: input.winnerId, schoolId },
+                select: { id: true },
+              });
+              if (!existing) throw new NotFoundError("Winner entry");
+              await (tx as any).schoolEventWinner.delete({ where: { id: existing.id } });
+              break;
+            }
+
+            case "UPSERT_VOLUNTEER": {
+              const targetId = input.id && UUID_REGEX.test(input.id) ? input.id : undefined;
+              const data = {
+                eventId: input.eventId,
+                volunteerName: input.volunteerName,
+                role: input.role,
+                dutyTitle: input.dutyTitle,
+                assignedVenue: input.assignedVenue ?? null,
+                shiftTime: input.shiftTime ?? null,
+                contactPhone: input.contactPhone ?? null,
+                status: input.status,
+                notes: input.notes ?? null,
+              };
+              if (targetId) {
+                const existing = await (tx as any).schoolEventVolunteer.findFirst({
+                  where: { id: targetId, schoolId },
+                  select: { id: true },
+                });
+                if (!existing) throw new NotFoundError("Volunteer entry");
+                await (tx as any).schoolEventVolunteer.update({
+                  where: { id: existing.id },
+                  data,
+                });
+              } else {
+                await (tx as any).schoolEventVolunteer.create({
+                  data: { ...data, schoolId },
+                });
+              }
+              break;
+            }
+
+            case "DELETE_VOLUNTEER": {
+              const existing = await (tx as any).schoolEventVolunteer.findFirst({
+                where: { id: input.volunteerId, schoolId },
+                select: { id: true },
+              });
+              if (!existing) throw new NotFoundError("Volunteer entry");
+              await (tx as any).schoolEventVolunteer.delete({ where: { id: existing.id } });
               break;
             }
 
@@ -1123,6 +1286,64 @@ export const schoolEventsRepository = {
         const idx = mem.competitions.findIndex((c) => c.id === input.competitionId);
         if (idx < 0) throw new NotFoundError("Competition entry");
         mem.competitions.splice(idx, 1);
+        break;
+      }
+
+      case "UPSERT_WINNER": {
+        const targetId = input.id?.trim() || randomUUID();
+        const record: SchoolEventWinnerRecord = {
+          id: targetId,
+          schoolId,
+          eventId: input.eventId,
+          competitionId: input.competitionId ?? null,
+          studentId: input.studentId ?? null,
+          winnerName: input.winnerName,
+          className: input.className ?? null,
+          houseOrTeam: input.houseOrTeam ?? null,
+          position: input.position,
+          awardTitle: input.awardTitle ?? null,
+          scorePoints: input.scorePoints,
+          isPublished: input.isPublished,
+          remarks: input.remarks ?? null,
+        };
+        const idx = mem.winners.findIndex((w) => w.id === targetId);
+        if (idx >= 0) mem.winners[idx] = record;
+        else mem.winners.push(record);
+        break;
+      }
+
+      case "DELETE_WINNER": {
+        const idx = mem.winners.findIndex((w) => w.id === input.winnerId);
+        if (idx < 0) throw new NotFoundError("Winner entry");
+        mem.winners.splice(idx, 1);
+        break;
+      }
+
+      case "UPSERT_VOLUNTEER": {
+        const targetId = input.id?.trim() || randomUUID();
+        const record: SchoolEventVolunteerRecord = {
+          id: targetId,
+          schoolId,
+          eventId: input.eventId,
+          volunteerName: input.volunteerName,
+          role: input.role,
+          dutyTitle: input.dutyTitle,
+          assignedVenue: input.assignedVenue ?? null,
+          shiftTime: input.shiftTime ?? null,
+          contactPhone: input.contactPhone ?? null,
+          status: input.status,
+          notes: input.notes ?? null,
+        };
+        const idx = mem.volunteers.findIndex((v) => v.id === targetId);
+        if (idx >= 0) mem.volunteers[idx] = record;
+        else mem.volunteers.push(record);
+        break;
+      }
+
+      case "DELETE_VOLUNTEER": {
+        const idx = mem.volunteers.findIndex((v) => v.id === input.volunteerId);
+        if (idx < 0) throw new NotFoundError("Volunteer entry");
+        mem.volunteers.splice(idx, 1);
         break;
       }
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { authorize } from "@/server/authorization/permissions";
+import { AuthorizationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import type { SchoolEventsWorkspaceSnapshot } from "@/modules/school-events/types";
@@ -87,6 +88,80 @@ export const schoolEventsService = {
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
       details: { action: input.action },
+    });
+
+    return snapshot;
+  },
+
+  async getMobileWorkspace(
+    actor: SchoolEventsActorContext,
+    portal: "teacher" | "parent" | "admin",
+    academicYear?: string,
+  ): Promise<SchoolEventsWorkspaceSnapshot> {
+    const snapshot = await schoolEventsRepository.getSnapshot(
+      actor.schoolId,
+      academicYear,
+      { asPlatformAdmin: isPlatformRole(actor.role) },
+    );
+
+    if (portal === "parent") {
+      return {
+        ...snapshot,
+        winners: snapshot.winners.filter((w) => w.isPublished),
+        volunteers: [],
+        expenses: [],
+        venues: [],
+      };
+    }
+
+    return snapshot;
+  },
+
+  async mutateFromMobile(
+    actor: SchoolEventsActorContext,
+    portal: "teacher" | "parent" | "admin",
+    input: SchoolEventMutationInput,
+    academicYear?: string,
+  ): Promise<SchoolEventsWorkspaceSnapshot> {
+    if (portal === "parent") {
+      throw new AuthorizationError("Parents have read-only access to events and winners.");
+    }
+
+    const allowedMobileActions = new Set<SchoolEventMutationInput["action"]>([
+      "UPSERT_PARTICIPANT",
+      "DELETE_PARTICIPANT",
+      "UPSERT_COMPETITION",
+      "DELETE_COMPETITION",
+      "UPSERT_WINNER",
+      "DELETE_WINNER",
+      "UPSERT_VOLUNTEER",
+      "DELETE_VOLUNTEER",
+      "UPSERT_SCHEDULE",
+      "DELETE_SCHEDULE",
+    ]);
+
+    if (!allowedMobileActions.has(input.action)) {
+      throw new AuthorizationError(`Action ${input.action} is not permitted from mobile.`);
+    }
+
+    const snapshot = await schoolEventsRepository.mutate(
+      actor.schoolId,
+      actor.userId,
+      input,
+      {
+        academicYear,
+        asPlatformAdmin: isPlatformRole(actor.role),
+      },
+    );
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: `MOBILE_SCHOOL_EVENT_${input.action}`,
+      entityType: "school_events",
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      details: { action: input.action, portal },
     });
 
     return snapshot;

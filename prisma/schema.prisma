@@ -225,6 +225,8 @@ model School {
   managedEventSchedules         SchoolEventSchedule[]
   managedEventParticipants      SchoolEventParticipant[]
   managedEventCompetitions      SchoolEventCompetition[]
+  managedEventWinners           SchoolEventWinner[]
+  managedEventVolunteers        SchoolEventVolunteer[]
   managedEventVenues            SchoolEventVenue[]
   managedEventExpenses          SchoolEventExpense[]
   managedEventSetting           SchoolEventSetting?
@@ -886,6 +888,7 @@ model Student {
   teacherLinks           TeacherStudentLink[]
   teacherGuardianLinks   TeacherGuardianLink[]
   eventParticipations    SchoolEventParticipant[]
+  eventWins              SchoolEventWinner[]
   tripCheckpoints        TripCheckpoint[]
 
   @@unique([schoolId, admissionNumber])
@@ -2885,6 +2888,8 @@ model SchoolEvent {
   schedules     SchoolEventSchedule[]
   participants  SchoolEventParticipant[]
   competitions  SchoolEventCompetition[]
+  winners       SchoolEventWinner[]
+  volunteers    SchoolEventVolunteer[]
   venues        SchoolEventVenue[]
   expenses      SchoolEventExpense[]
 
@@ -2955,12 +2960,62 @@ model SchoolEventCompetition {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  event  SchoolEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  school  School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event   SchoolEvent?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  winners SchoolEventWinner[]
 
   @@index([schoolId, eventId, status])
   @@index([schoolId, houseName])
   @@map("school_event_competitions")
+}
+
+model SchoolEventWinner {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  eventId       String   @map("event_id") @db.Uuid
+  competitionId String?  @map("competition_id") @db.Uuid
+  studentId     String?  @map("student_id") @db.Uuid
+  winnerName    String   @map("winner_name") @db.VarChar(150)
+  className     String?  @map("class_name") @db.VarChar(60)
+  houseOrTeam   String?  @map("house_or_team") @db.VarChar(80)
+  position      String   @default("1ST") @db.VarChar(20) // 1ST | 2ND | 3RD | SPECIAL
+  awardTitle    String?  @map("award_title") @db.VarChar(120)
+  scorePoints   Int      @default(0) @map("score_points")
+  isPublished   Boolean  @default(false) @map("is_published")
+  remarks       String?  @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school      School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event       SchoolEvent             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  competition SchoolEventCompetition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+  student     Student?                @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, eventId, isPublished])
+  @@index([schoolId, competitionId, position])
+  @@map("school_event_winners")
+}
+
+model SchoolEventVolunteer {
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  eventId       String   @map("event_id") @db.Uuid
+  volunteerName String   @map("volunteer_name") @db.VarChar(150)
+  role          String   @default("TEACHER") @db.VarChar(30) // TEACHER | PARENT | STUDENT | STAFF
+  dutyTitle     String   @map("duty_title") @db.VarChar(120)
+  assignedVenue String?  @map("assigned_venue") @db.VarChar(120)
+  shiftTime     String?  @map("shift_time") @db.VarChar(60)
+  contactPhone  String?  @map("contact_phone") @db.VarChar(30)
+  status        String   @default("ASSIGNED") @db.VarChar(20) // ASSIGNED | CHECKED_IN | COMPLETED
+  notes         String?  @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  event  SchoolEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, eventId, status])
+  @@map("school_event_volunteers")
 }
 
 model SchoolEventVenue {

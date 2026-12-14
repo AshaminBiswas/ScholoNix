@@ -17,7 +17,10 @@ import {
   ValidationError,
 } from "@/lib/errors";
 import { computeStudentAnalytics, filterAndSortStudents } from "@/modules/students/analytics";
-import { isStudentPortalRestricted } from "@/modules/students/minor-policy";
+import {
+  hasPersonalStudentContact,
+  isStudentPortalRestricted,
+} from "@/modules/students/minor-policy";
 import type {
   PlatformGlobalStudentsAnalytics,
   StudentActivityRecord,
@@ -308,7 +311,15 @@ class StudentRepository extends BaseTenantRepository {
         dateOfBirth: app.dateOfBirth,
         grade: app.gradeApplied,
       });
-      const studentUser = restrictStudentPortal
+      const canCreateStudentPortal =
+        !restrictStudentPortal &&
+        hasPersonalStudentContact({
+          studentEmail,
+          studentPhone,
+          guardianEmail: app.guardianEmail,
+          guardianPhone: app.guardianPhone,
+        });
+      const studentUser = !canCreateStudentPortal
         ? null
         : authRepository.provisionPortalUserInMemory({
             schoolId,

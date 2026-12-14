@@ -185,6 +185,46 @@ export const deleteEventExpenseSchema = z.object({
   expenseId: CLEAN_TEXT(80),
 });
 
+export const upsertEventWinnerSchema = z.object({
+  action: z.literal("UPSERT_WINNER"),
+  id: z.string().trim().max(80).optional(),
+  eventId: CLEAN_TEXT(80),
+  competitionId: OPT_TEXT(80),
+  studentId: OPT_TEXT(80),
+  winnerName: CLEAN_TEXT(150),
+  className: OPT_TEXT(60),
+  houseOrTeam: OPT_TEXT(80),
+  position: z.enum(["1ST", "2ND", "3RD", "SPECIAL"]).default("1ST"),
+  awardTitle: OPT_TEXT(120),
+  scorePoints: z.number().int().min(0).max(10000).default(0),
+  isPublished: z.boolean().default(false),
+  remarks: OPT_TEXT(255),
+});
+
+export const deleteEventWinnerSchema = z.object({
+  action: z.literal("DELETE_WINNER"),
+  winnerId: CLEAN_TEXT(80),
+});
+
+export const upsertEventVolunteerSchema = z.object({
+  action: z.literal("UPSERT_VOLUNTEER"),
+  id: z.string().trim().max(80).optional(),
+  eventId: CLEAN_TEXT(80),
+  volunteerName: CLEAN_TEXT(150),
+  role: z.enum(["TEACHER", "PARENT", "STUDENT", "STAFF"]).default("TEACHER"),
+  dutyTitle: CLEAN_TEXT(120),
+  assignedVenue: OPT_TEXT(120),
+  shiftTime: OPT_TEXT(60),
+  contactPhone: OPT_TEXT(30),
+  status: z.enum(["ASSIGNED", "CHECKED_IN", "COMPLETED"]).default("ASSIGNED"),
+  notes: OPT_TEXT(255),
+});
+
+export const deleteEventVolunteerSchema = z.object({
+  action: z.literal("DELETE_VOLUNTEER"),
+  volunteerId: CLEAN_TEXT(80),
+});
+
 export const saveSchoolEventSettingsSchema = z.object({
   action: z.literal("SAVE_SETTINGS"),
   autoSyncCalendar: z.boolean().default(true),
@@ -213,6 +253,10 @@ export const schoolEventMutationSchema = z.discriminatedUnion("action", [
   deleteEventParticipantSchema,
   upsertEventCompetitionSchema,
   deleteEventCompetitionSchema,
+  upsertEventWinnerSchema,
+  deleteEventWinnerSchema,
+  upsertEventVolunteerSchema,
+  deleteEventVolunteerSchema,
   upsertEventVenueSchema,
   deleteEventVenueSchema,
   upsertEventExpenseSchema,

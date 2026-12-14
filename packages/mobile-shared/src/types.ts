@@ -42,6 +42,7 @@ export interface MobileSessionPayload {
     name: string;
     slug: string;
     country: string;
+    logoUrl?: string | null;
   };
   entitlements: MobileEntitlementSnapshot;
   lifecycle: MobileSubscriptionLifecycle;
@@ -72,6 +73,8 @@ export interface MobileParentChildSummary {
   studentId: string;
   studentName: string;
   admissionNumber: string;
+  rollNumber?: string | null;
+  photoUrl?: string | null;
   grade: string;
   section: string;
   relation: string;

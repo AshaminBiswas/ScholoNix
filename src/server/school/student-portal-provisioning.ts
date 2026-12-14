@@ -1,10 +1,17 @@
 import { randomBytes } from "crypto";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import {
+  isValidEmailAddress,
+  sendTransactionalEmail,
+} from "@/server/notifications/email-service";
 import { hashPassword } from "@/server/security/crypto";
 import {
+  hasPersonalStudentContact,
   isStudentPortalRestricted,
   MINOR_PORTAL_RESTRICTION_MESSAGE,
+  PERSONAL_CONTACT_REQUIRED_MESSAGE,
 } from "@/modules/students/minor-policy";
 
 export interface StudentPortalStatusSummary {
@@ -34,6 +41,60 @@ export interface ProvisionPortalResult {
   createdParentAccount: boolean;
   createdStudentAccount: boolean;
   studentPortalSkippedReason: string | null;
+  emailedParent: boolean;
+  emailedStudent: boolean;
+}
+
+function generatePortalTempPassword(): string {
+  return `Snx@${randomBytes(4).toString("hex")}`;
+}
+
+async function sendPortalCredentialsEmail(params: {
+  to: string | null | undefined;
+  recipientName: string;
+  roleLabel: "Parent" | "Student";
+  schoolName: string;
+  schoolCode: string;
+  loginId: string;
+  password: string;
+  studentName: string;
+  grade: string;
+}): Promise<boolean> {
+  const to = (params.to ?? "").trim().toLowerCase();
+  if (!to || !isValidEmailAddress(to)) {
+    return false;
+  }
+
+  try {
+    const subject = `${params.schoolName} — Your ${params.roleLabel} App Login Credentials`;
+    const text = [
+      `Hello ${params.recipientName},`,
+      "",
+      `Your ${params.roleLabel} App account for ${params.studentName} (${params.grade}) at ${params.schoolName} is ready.`,
+      "",
+      `School ID: ${params.schoolCode}`,
+      `User ID / Login: ${params.loginId}`,
+      `Password: ${params.password}`,
+      "",
+      "Please sign in using the School ID, User ID, and Password above, and change your password after your first login.",
+      "",
+      `Regards,`,
+      params.schoolName,
+    ].join("\n");
+
+    const res = await sendTransactionalEmail({
+      to,
+      subject,
+      text,
+    });
+    return Boolean(res.success);
+  } catch (err) {
+    logger.warn(
+      { err, roleLabel: params.roleLabel, schoolCode: params.schoolCode },
+      "Failed to send portal credentials email",
+    );
+    return false;
+  }
 }
 
 export async function getStudentPortalStatus(
@@ -41,25 +102,32 @@ export async function getStudentPortalStatus(
   studentId: string,
 ): Promise<StudentPortalStatusSummary> {
   if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
+    const { studentRepository } = await import("@/server/school/student-repository");
+    const student = await studentRepository.getStudentById(schoolId, studentId).catch(() => null);
+    const grade = student?.currentGrade ?? "Class 8";
+    const restricted = isStudentPortalRestricted({
+      dateOfBirth: student?.dateOfBirth ?? null,
+      grade,
+    });
     return {
       studentId,
-      studentName: "Student",
-      grade: "Class 8",
-      section: "A",
-      admissionNumber: "ADM-001",
+      studentName: student?.studentName ?? "Student",
+      grade,
+      section: student?.currentSection ?? "A",
+      admissionNumber: student?.admissionNumber ?? "ADM-001",
       schoolCode: "SNX-DEMO",
-      studentUserLinked: false,
-      studentUserId: null,
-      studentUserStatus: null,
-      studentPhone: null,
-      studentEmail: null,
-      studentPortalRestricted: true,
-      restrictionReason: MINOR_PORTAL_RESTRICTION_MESSAGE,
+      studentUserLinked: Boolean(student?.userId),
+      studentUserId: student?.userId ?? null,
+      studentUserStatus: student?.userId ? "ACTIVE" : null,
+      studentPhone: student?.phone ?? null,
+      studentEmail: student?.email ?? null,
+      studentPortalRestricted: restricted,
+      restrictionReason: restricted ? MINOR_PORTAL_RESTRICTION_MESSAGE : null,
       parentUserLinked: false,
       guardianId: null,
-      guardianName: null,
-      guardianPhone: null,
-      guardianEmail: null,
+      guardianName: student?.guardianName ?? null,
+      guardianPhone: student?.guardianPhone ?? null,
+      guardianEmail: student?.guardianEmail ?? null,
       guardianPortalStatus: "NOT_INVITED",
     };
   }
@@ -167,25 +235,83 @@ export async function provisionExistingStudentPortal(
 ): Promise<ProvisionPortalResult> {
   if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
     const status = await getStudentPortalStatus(schoolId, studentId);
+    const hasPersonalContact = hasPersonalStudentContact({
+      studentEmail: options.studentEmail ?? status.studentEmail,
+      studentPhone: options.studentPhone ?? status.studentPhone,
+      guardianEmail: options.guardianEmail ?? status.guardianEmail,
+      guardianPhone: options.guardianPhone ?? status.guardianPhone,
+    });
+    const canProvisionStudent = !status.studentPortalRestricted && hasPersonalContact;
+    let studentPortalSkippedReason: string | null = null;
+    if (options.target !== "PARENT" && !canProvisionStudent) {
+      studentPortalSkippedReason = status.studentPortalRestricted
+        ? MINOR_PORTAL_RESTRICTION_MESSAGE
+        : PERSONAL_CONTACT_REQUIRED_MESSAGE;
+      if (options.target === "STUDENT") {
+        throw new ValidationError(studentPortalSkippedReason);
+      }
+    }
+    const plainPassword = options.password?.trim() || generatePortalTempPassword();
+    const guardianEmailForMail = (options.guardianEmail ?? status.guardianEmail ?? "").trim().toLowerCase();
+    const guardianLoginId =
+      guardianEmailForMail || (options.guardianPhone ?? status.guardianPhone ?? "").trim();
+    const studentEmailForMail = (options.studentEmail ?? status.studentEmail ?? "").trim().toLowerCase();
+    const studentLoginId =
+      studentEmailForMail || (options.studentPhone ?? status.studentPhone ?? "").trim();
+
+    const emailedParent =
+      options.target !== "STUDENT" && guardianLoginId
+        ? await sendPortalCredentialsEmail({
+            to: guardianEmailForMail,
+            recipientName: options.guardianName?.trim() || status.guardianName || "Parent",
+            roleLabel: "Parent",
+            schoolName: "ScholoNix School",
+            schoolCode: status.schoolCode || schoolId,
+            loginId: guardianLoginId,
+            password: plainPassword,
+            studentName: status.studentName,
+            grade: status.grade,
+          })
+        : false;
+
+    const emailedStudent =
+      options.target !== "PARENT" && canProvisionStudent && studentLoginId
+        ? await sendPortalCredentialsEmail({
+            to: studentEmailForMail,
+            recipientName: status.studentName,
+            roleLabel: "Student",
+            schoolName: "ScholoNix School",
+            schoolCode: status.schoolCode || schoolId,
+            loginId: studentLoginId,
+            password: plainPassword,
+            studentName: status.studentName,
+            grade: status.grade,
+          })
+        : false;
+
     return {
       status,
       createdParentAccount: options.target !== "STUDENT",
-      createdStudentAccount: options.target !== "PARENT" && !status.studentPortalRestricted,
-      studentPortalSkippedReason:
-        options.target !== "PARENT" && status.studentPortalRestricted
-          ? MINOR_PORTAL_RESTRICTION_MESSAGE
-          : null,
+      createdStudentAccount: options.target !== "PARENT" && canProvisionStudent,
+      studentPortalSkippedReason,
+      emailedParent,
+      emailedStudent,
     };
   }
 
-  const customPasswordHash = options.password?.trim()
-    ? await hashPassword(options.password.trim())
-    : null;
-  const userStatus = customPasswordHash ? "ACTIVE" : "PENDING_VERIFICATION";
+  const plainPassword = options.password?.trim() || generatePortalTempPassword();
+  const customPasswordHash = await hashPassword(plainPassword);
+  const userStatus = "ACTIVE" as const;
 
   let createdParentAccount = false;
   let createdStudentAccount = false;
   let studentPortalSkippedReason: string | null = null;
+  let schoolName = "ScholoNix School";
+  let schoolCode = schoolId;
+  let studentNameForMail = "Student";
+  let studentGradeForMail = "";
+  let parentMailTarget: { to: string; name: string; loginId: string } | null = null;
+  let studentMailTarget: { to: string; name: string; loginId: string } | null = null;
 
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
@@ -226,21 +352,47 @@ export async function provisionExistingStudentPortal(
       throw new NotFoundError(`Student ${studentId} was not found.`);
     }
 
+    const school = await tx.school.findUnique({
+      where: { id: schoolId },
+      select: { id: true, name: true, code: true, slug: true, status: true },
+    });
+    if (!school || school.status === "SUSPENDED" || school.status === "CANCELLED") {
+      throw new ValidationError("School verification failed: active school link is required.");
+    }
+    schoolName = school.name;
+    schoolCode = school.code || school.slug || school.id;
+    studentNameForMail = student.studentName;
+    studentGradeForMail = student.currentGrade ?? "";
+
     const restricted = isStudentPortalRestricted({
       dateOfBirth: student.dateOfBirth,
       grade: student.currentGrade,
     });
 
-    // 1. Provision Student Portal Account (if requested and eligible)
+    const sPhone = (options.studentPhone ?? student.phone ?? "").trim();
+    const sEmail = (options.studentEmail ?? student.email ?? "").trim().toLowerCase();
+    const gPhone = (options.guardianPhone ?? student.guardianPhone ?? "").trim();
+    const gEmail = (options.guardianEmail ?? student.guardianEmail ?? "").trim().toLowerCase();
+    const hasPersonalContact = hasPersonalStudentContact({
+      studentEmail: sEmail,
+      studentPhone: sPhone,
+      guardianEmail: gEmail,
+      guardianPhone: gPhone,
+    });
+
+    // 1. Provision Student Portal Account (only Class IX+ AND personal email + phone)
     if (options.target === "STUDENT" || options.target === "BOTH") {
       if (restricted) {
         if (options.target === "STUDENT") {
           throw new ValidationError(MINOR_PORTAL_RESTRICTION_MESSAGE);
         }
         studentPortalSkippedReason = MINOR_PORTAL_RESTRICTION_MESSAGE;
+      } else if (!hasPersonalContact) {
+        if (options.target === "STUDENT") {
+          throw new ValidationError(PERSONAL_CONTACT_REQUIRED_MESSAGE);
+        }
+        studentPortalSkippedReason = PERSONAL_CONTACT_REQUIRED_MESSAGE;
       } else if (!student.userId) {
-        const sPhone = (options.studentPhone ?? student.phone ?? "").trim();
-        const sEmail = (options.studentEmail ?? student.email ?? "").trim().toLowerCase();
 
         const existingStuUser =
           sPhone || sEmail
@@ -297,11 +449,25 @@ export async function provisionExistingStudentPortal(
             ...(sEmail && !student.email ? { email: sEmail } : {}),
           },
         });
+        if (sEmail) {
+          studentMailTarget = {
+            to: sEmail,
+            name: student.studentName,
+            loginId: sEmail || sPhone,
+          };
+        }
       } else if (customPasswordHash) {
         await tx.user.update({
           where: { id: student.userId },
           data: { passwordHash: customPasswordHash, status: "ACTIVE" },
         });
+        if (sEmail) {
+          studentMailTarget = {
+            to: sEmail,
+            name: student.studentName,
+            loginId: sEmail || sPhone,
+          };
+        }
       }
     }
 
@@ -431,8 +597,44 @@ export async function provisionExistingStudentPortal(
           },
         });
       }
+
+      if (gEmail) {
+        parentMailTarget = {
+          to: gEmail,
+          name: gName,
+          loginId: gEmail || gPhone,
+        };
+      }
     }
   });
+
+  const emailedParent = parentMailTarget
+    ? await sendPortalCredentialsEmail({
+        to: parentMailTarget.to,
+        recipientName: parentMailTarget.name,
+        roleLabel: "Parent",
+        schoolName,
+        schoolCode,
+        loginId: parentMailTarget.loginId,
+        password: plainPassword,
+        studentName: studentNameForMail,
+        grade: studentGradeForMail,
+      })
+    : false;
+
+  const emailedStudent = studentMailTarget
+    ? await sendPortalCredentialsEmail({
+        to: studentMailTarget.to,
+        recipientName: studentMailTarget.name,
+        roleLabel: "Student",
+        schoolName,
+        schoolCode,
+        loginId: studentMailTarget.loginId,
+        password: plainPassword,
+        studentName: studentNameForMail,
+        grade: studentGradeForMail,
+      })
+    : false;
 
   const status = await getStudentPortalStatus(schoolId, studentId);
   return {
@@ -440,6 +642,8 @@ export async function provisionExistingStudentPortal(
     createdParentAccount,
     createdStudentAccount,
     studentPortalSkippedReason,
+    emailedParent,
+    emailedStudent,
   };
 }
 

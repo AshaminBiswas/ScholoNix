@@ -1742,12 +1742,19 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               }
             }
 
+            const isImmediateAdmit = !isDraft && input.status === "ADMITTED";
             const updatedSetting = await (tx.admissionSetting as any).update({
               where: { schoolId },
-              data: { nextApplicationSeq: { increment: 1 } },
+              data: {
+                nextApplicationSeq: { increment: 1 },
+                ...(isImmediateAdmit ? { nextAdmissionSeq: { increment: 1 } } : {}),
+              },
               select: getSettingSelect(caps),
             });
             const seq = updatedSetting.nextApplicationSeq - 1;
+            const admissionNumber = isImmediateAdmit
+              ? `ADM${extractYearTag(input.academicYear)}-${String(updatedSetting.nextAdmissionSeq - 1).padStart(4, "0")}`
+              : null;
             const applicationCode = formatApplicationCode({
               prefix: setting.applicationPrefix,
               academicYear: input.academicYear,
@@ -1773,6 +1780,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
               data: {
                 schoolId,
                 applicationCode,
+                admissionNumber,
                 enquiryId: input.enquiryId ?? null,
                 studentName: input.studentName,
                 gender: input.gender || null,
@@ -1802,6 +1810,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
                 declarationAccepted: Boolean(input.declarationAccepted),
                 appliedAt: now,
                 shortlistedAt: !isDraft && input.status === "SHORTLISTED" ? now : null,
+                admittedAt: isImmediateAdmit ? now : null,
                 reviewedByUserId: actor.id,
               } as any,
             });
@@ -1854,8 +1863,15 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
       }
     }
 
+    const isImmediateAdmitFallback = !isDraft && input.status === "ADMITTED";
     const seq = setting.nextApplicationSeq;
     setting.nextApplicationSeq += 1;
+    let fallbackAdmissionNumber: string | null = null;
+    if (isImmediateAdmitFallback) {
+      const admSeq = setting.nextAdmissionSeq;
+      setting.nextAdmissionSeq += 1;
+      fallbackAdmissionNumber = `ADM${extractYearTag(input.academicYear)}-${String(admSeq).padStart(4, "0")}`;
+    }
     const applicationCode = formatApplicationCode({
       prefix: setting.applicationPrefix,
       academicYear: input.academicYear,
@@ -1875,7 +1891,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
       id: randomUUID(),
       schoolId,
       applicationCode,
-      admissionNumber: null,
+      admissionNumber: fallbackAdmissionNumber,
       enquiryId: input.enquiryId ?? null,
       studentName: input.studentName,
       gender: input.gender || null,
@@ -1951,7 +1967,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
       declarationAccepted: Boolean(input.declarationAccepted),
       appliedAt: nowIso,
       shortlistedAt: !isDraft && input.status === "SHORTLISTED" ? nowIso : null,
-      admittedAt: null,
+      admittedAt: isImmediateAdmitFallback ? nowIso : null,
       rejectedAt: null,
       verifiedAt: null,
       createdAt: nowIso,

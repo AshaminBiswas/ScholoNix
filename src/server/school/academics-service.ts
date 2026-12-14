@@ -39,6 +39,7 @@ const STRUCTURE_ACTIONS = new Set<AcademicMutationInput["action"]>([
   "SAVE_WORKING_DAYS",
   "UPSERT_TIMETABLE_SLOT",
   "DELETE_TIMETABLE_SLOT",
+  "CLEAR_TIMETABLE",
   "PUBLISH_TIMETABLE",
 ]);
 
@@ -181,6 +182,9 @@ export const academicsService = {
           break;
         case "DELETE_TIMETABLE_SLOT":
           await academicStructureStore.deleteTimetableSlot(actor.schoolId, input.slotId);
+          break;
+        case "CLEAR_TIMETABLE":
+          await academicStructureStore.clearTimetableSlots(actor.schoolId);
           break;
         case "PUBLISH_TIMETABLE":
           await academicStructureStore.setTimetablePublication(

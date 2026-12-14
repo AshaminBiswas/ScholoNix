@@ -295,6 +295,10 @@ export const admissionsService = {
         input,
       );
 
+      if (created.status === "ADMITTED") {
+        await syncAdmittedPortalAccounts(ctx.schoolId);
+      }
+
       await invalidateTenantCaches(ctx.schoolId, ctx.userId);
       let generatedPdfUrl: string | null = null;
       if (!created.isDraft) {

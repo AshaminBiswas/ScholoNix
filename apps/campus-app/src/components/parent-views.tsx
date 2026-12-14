@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
@@ -7,12 +7,15 @@ import {
   STITCH_COLORS,
   STITCH_GRADIENTS,
 } from "../theme/stitch-theme";
+import { StudentAvatar } from "./student-avatar";
+import { API_BASE_URL, campusApiClient } from "../services/api-client";
 import {
   getSafeAttendancePct,
   tMobile,
   type MobileLocale,
   type MobileParentDashboardData,
   type MobileSessionPayload,
+  type MobileTransportData,
 } from "@scholonix/mobile-shared";
 
 export type ParentMobileScreen =
@@ -28,6 +31,7 @@ export type ParentMobileScreen =
   | "transport"
   | "fees"
   | "attendance"
+  | "events"
   | "notices"
   | "support"
   | "profile";
@@ -51,11 +55,9 @@ export function ParentHomeView({
   onSelectChild,
   onNavigate,
 }: SharedViewProps) {
-  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [transportInfo, setTransportInfo] = useState<MobileTransportData | null>(null);
   const stitch = getStitchPalette(isDark);
   const card = stitch.surfaceContainerLowest;
-  const tileBg = isDark ? stitch.surfaceContainerLow : "#FFFFFF";
-  const subCard = isDark ? stitch.surfaceContainer : "#F8FAFC";
   const border = isDark ? stitch.border : "rgba(109, 40, 217, 0.14)";
   const textPrimary = stitch.textPrimary;
   const textMuted = stitch.textMuted;
@@ -63,174 +65,182 @@ export function ParentHomeView({
   const children = parentData?.children ?? [];
   const activeChildId =
     parentData?.selectedChild?.id || selectedStudentId || children[0]?.studentId;
-  const selectedChild =
-    parentData?.selectedChild ||
-    children.find((c) => c.studentId === selectedStudentId) ||
-    children[0];
 
-  const attendancePct = parentData?.attendanceSummary
-    ? getSafeAttendancePct(parentData.attendanceSummary)
-    : undefined;
-  const homeworkCount = parentData?.homework?.filter((h) => h.status !== "SUBMITTED").length ?? 0;
-  const eventsCount = parentData?.communications?.length ?? 0;
+  useEffect(() => {
+    if (session.entitlements?.modules?.transportLiveGps === false) return;
+    let active = true;
+    campusApiClient
+      .request<{ success: boolean; transport: MobileTransportData }>(
+        `/api/mobile/transport${activeChildId ? `?studentId=${encodeURIComponent(activeChildId)}` : ""}`,
+      )
+      .then((res) => {
+        if (active && res?.transport) {
+          setTransportInfo(res.transport);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [activeChildId, session.entitlements?.modules?.transportLiveGps]);
 
-  const gridItems: Array<{
-    key: string;
-    icon: string;
-    label: string;
-    target: ParentMobileScreen;
-    enabled?: boolean;
-  }> = [
-    {
-      key: "attendance",
-      icon: "📅",
-      label: tMobile(locale, "tabs.attendance"),
-      target: "attendance",
-      enabled: session.entitlements.modules.attendance !== false,
-    },
-    {
-      key: "academics",
-      icon: "📖",
-      label: "Academics",
-      target: "academics",
-      enabled: session.entitlements.modules.academics !== false,
-    },
-    {
-      key: "fees",
-      icon: "💳",
-      label: tMobile(locale, "tabs.fees"),
-      target: "fees",
-      enabled: session.entitlements.modules.feeLedgers !== false,
-    },
-    {
-      key: "homework",
-      icon: "📝",
-      label: tMobile(locale, "tabs.homework"),
-      target: "homework",
-      enabled: session.entitlements.modules.academics !== false,
-    },
-    {
-      key: "timetable",
-      icon: "🗓️",
-      label: tMobile(locale, "tabs.timetable"),
-      target: "timetable",
-      enabled: session.entitlements.modules.academics !== false,
-    },
-    {
-      key: "transport",
-      icon: "🚌",
-      label: "Transport",
-      target: "transport",
-      enabled: session.entitlements.modules.transportLiveGps !== false,
-    },
-    {
-      key: "notices",
-      icon: "📣",
-      label: tMobile(locale, "tabs.notices"),
-      target: "notices",
-      enabled: session.entitlements.modules.communications !== false,
-    },
-    {
-      key: "events",
-      icon: "📆",
-      label: "Events",
-      target: "notices",
-      enabled: session.entitlements.modules.communications !== false,
-    },
-    {
-      key: "support",
-      icon: "🎧",
-      label: "Support",
-      target: "support",
-      enabled: true,
-    },
-  ];
-
-  const pendingFeeAmount = parentData?.feeSummary?.dueAmount ?? 0;
-  const pendingFeeCount = parentData?.feeSummary?.pendingCount ?? 0;
-  const upcomingEvent = parentData?.upcomingEvents?.[0];
-  const latestNotices = (parentData?.communications ?? []).slice(0, 2);
+  const latestNotices = (parentData?.communications ?? []).slice(0, 3);
+  const schoolInitials = (session.school.name || "S")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
 
   return (
     <View style={{ gap: 16 }}>
-      {/* Bento 2-Column Children Switcher */}
+      {/* 1. Top of Dashboard: School Name & Logo */}
+      <LinearGradient
+        colors={STITCH_GRADIENTS.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          borderRadius: 20,
+          padding: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
+        {session.school.logoUrl ? (
+          <Image
+            source={{ uri: session.school.logoUrl }}
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 14,
+              backgroundColor: "#FFFFFF",
+            }}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 14,
+              backgroundColor: "rgba(255,255,255,0.22)",
+              alignItems: "center",
+              justifyContent: "center",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.35)",
+            }}
+          >
+            <Text style={{ fontSize: 18, fontWeight: "900", color: "#FFFFFF" }}>
+              {schoolInitials || "S"}
+            </Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{ fontSize: 16, fontWeight: "900", color: "#FFFFFF" }}
+            numberOfLines={1}
+          >
+            {session.school.name}
+          </Text>
+          <Text
+            style={{
+              fontSize: 12,
+              fontWeight: "600",
+              color: "rgba(255,255,255,0.88)",
+              marginTop: 2,
+            }}
+            numberOfLines={1}
+          >
+            Welcome, {parentData?.guardian?.fullName || session.user.name}
+          </Text>
+        </View>
+      </LinearGradient>
+
+      {/* 2. Children Cards (Left-Right Slideable when multiple children) */}
       <View style={{ gap: 8 }}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.stitchSectionTitleWhite}>My Children</Text>
+          <Text style={styles.stitchSectionTitleWhite}>
+            My Children {children.length > 1 ? `(${children.length})` : ""}
+          </Text>
           <Pressable onPress={() => onNavigate("children")}>
             <Text style={styles.stitchSectionLinkWhite}>Manage</Text>
           </Pressable>
         </View>
 
         {children.length > 0 ? (
-          <View style={styles.stitchChildrenGrid}>
+          <ScrollView
+            horizontal={children.length > 1}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={
+              children.length > 1 ? { gap: 12, paddingRight: 4 } : { width: "100%" }
+            }
+          >
             {children.map((child) => {
               const active = child.studentId === activeChildId;
+              const isSelectedDetail =
+                parentData?.selectedChild?.id === child.studentId
+                  ? parentData.selectedChild
+                  : null;
+              const photoUrl = child.photoUrl ?? isSelectedDetail?.photoUrl ?? null;
+              const rollNo =
+                child.rollNumber ?? isSelectedDetail?.rollNumber ?? child.admissionNumber;
+              const hasSection = Boolean(child.section && child.section.trim().length > 0);
+
               return (
                 <Pressable
                   key={child.studentId}
-                  onPress={() => onSelectChild?.(child.studentId)}
+                  onPress={() => {
+                    onSelectChild?.(child.studentId);
+                    onNavigate("child360");
+                  }}
                   style={[
-                    styles.stitchChildCardWrap,
-                    children.length === 1 && { width: "100%" },
+                    {
+                      width: children.length > 1 ? 268 : "100%",
+                      borderRadius: 18,
+                      borderWidth: active ? 2 : 1,
+                      borderColor: active ? STITCH_COLORS.gradientStart : border,
+                      backgroundColor: card,
+                      padding: 14,
+                      gap: 10,
+                    },
                   ]}
                 >
-                  <LinearGradient
-                    colors={STITCH_GRADIENTS.pastelCard}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[
-                      styles.stitchChildCard,
-                      {
-                        borderColor: active
-                          ? STITCH_COLORS.neonCyan
-                          : "rgba(34, 211, 238, 0.4)",
-                        borderWidth: active ? 2 : 1,
-                      },
-                    ]}
-                  >
-                    <View style={styles.sectionHeaderRow}>
-                      <View
-                        style={[
-                          styles.stitchChildAvatarCircle,
-                          { backgroundColor: STITCH_COLORS.gradientStart },
-                        ]}
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                    <StudentAvatar
+                      photoUrl={photoUrl}
+                      name={child.studentName}
+                      size={52}
+                      apiBaseUrl={API_BASE_URL}
+                      token={session.token}
+                    />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text
+                        style={{ fontSize: 15, fontWeight: "900", color: textPrimary }}
+                        numberOfLines={1}
                       >
-                        <Text style={styles.childAvatarText}>
-                          {child.studentName.slice(0, 1).toUpperCase()}
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.stitchStatusPill,
-                          { backgroundColor: STITCH_COLORS.emeraldContainer },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.stitchStatusPillText,
-                            { color: STITCH_COLORS.emeraldAccent },
-                          ]}
-                        >
-                          {active && typeof attendancePct === "number"
-                            ? `${Math.round(attendancePct)}%`
-                            : "Present"}
-                        </Text>
-                      </View>
-                    </View>
-                    <View>
-                      <Text style={styles.stitchBentoTitle} numberOfLines={1}>
                         {child.studentName}
                       </Text>
-                      <Text style={styles.stitchBentoSub} numberOfLines={1}>
-                        {child.grade} – Sec {child.section}
+                      <Text
+                        style={{ fontSize: 12, fontWeight: "700", color: STITCH_COLORS.gradientStart }}
+                        numberOfLines={1}
+                      >
+                        Class {child.grade}
+                        {hasSection ? ` · Sec ${child.section}` : ""}
+                      </Text>
+                      <Text
+                        style={{ fontSize: 11, fontWeight: "600", color: textMuted }}
+                        numberOfLines={1}
+                      >
+                        Roll No: {rollNo || "—"}
                       </Text>
                     </View>
-                  </LinearGradient>
+                    <MaterialIcons name="chevron-right" size={22} color={textMuted} />
+                  </View>
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
         ) : (
           <View style={[styles.sectionCard, { backgroundColor: card, borderColor: border }]}>
             <Text style={[styles.itemSub, { color: textMuted }]}>
@@ -240,182 +250,165 @@ export function ParentHomeView({
         )}
       </View>
 
-      {/* Hero Fee & Upcoming Event Card */}
-      <Pressable onPress={() => onNavigate("fees")}>
-        <LinearGradient
-          colors={STITCH_GRADIENTS.cta}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.stitchHeroScheduleCard}
-        >
-          <View style={styles.stitchScheduleTopRow}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
-              <MaterialIcons name="account-balance-wallet" size={28} color="#FFFFFF" />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.stitchHeroTitle}>Term Fee Summary</Text>
-                <Text style={styles.stitchHeroSub}>
-                  {pendingFeeAmount > 0
-                    ? `₹${pendingFeeAmount.toLocaleString("en-IN")} Due${
-                        pendingFeeCount > 0 ? ` • ${pendingFeeCount} Invoice${pendingFeeCount > 1 ? "s" : ""}` : ""
-                      }`
-                    : "All school fees paid"}
-                </Text>
-              </View>
+      {/* 3. Bus Timing Card */}
+      <Pressable
+        onPress={() => onNavigate("transport")}
+        style={{
+          borderRadius: 18,
+          borderWidth: 1,
+          borderColor: border,
+          backgroundColor: card,
+          padding: 14,
+          gap: 10,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                backgroundColor: isDark ? "#1E293B" : "#FEF3C7",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <MaterialIcons name="directions-bus" size={22} color="#D97706" />
             </View>
-            <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
-          </View>
-
-          <View style={styles.stitchNextClassPill}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <MaterialIcons name="event" size={18} color={STITCH_COLORS.neonCyan} />
-              <Text style={styles.stitchNextClassText} numberOfLines={1}>
-                {upcomingEvent ? `Next: ${upcomingEvent.title}` : "View School Calendar"}
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 14, fontWeight: "800", color: textPrimary }}>
+                Bus Timing
+              </Text>
+              <Text style={{ fontSize: 11.5, fontWeight: "600", color: textMuted }} numberOfLines={1}>
+                {transportInfo?.routeName
+                  ? `${transportInfo.routeName}${
+                      transportInfo.busNumber ? ` · ${transportInfo.busNumber}` : ""
+                    }`
+                  : "Tap to view school bus route & live status"}
               </Text>
             </View>
-            <Text style={styles.stitchNextClassTime}>
-              {upcomingEvent?.startDate || "Events"}
-            </Text>
           </View>
-        </LinearGradient>
+          <MaterialIcons name="chevron-right" size={22} color={textMuted} />
+        </View>
+
+        {transportInfo?.routeName && (
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              borderTopWidth: 1,
+              borderTopColor: border,
+              paddingTop: 8,
+              gap: 8,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: textMuted }}>PICKUP</Text>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: textPrimary }}>
+                {transportInfo.pickupTime || "Scheduled"}
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: textMuted }}>DROP</Text>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: textPrimary }}>
+                {transportInfo.dropTime || "Scheduled"}
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: textMuted }}>STOP</Text>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: textPrimary }} numberOfLines={1}>
+                {transportInfo.yourStop || "Assigned"}
+              </Text>
+            </View>
+          </View>
+        )}
       </Pressable>
 
-      {/* Compact 4-Column Quick Modules */}
+      {/* 4. Latest Notices */}
       <View style={{ gap: 8 }}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.stitchSectionTitleWhite}>Quick Modules</Text>
-          <Pressable onPress={() => onNavigate("child360")}>
-            <Text style={styles.stitchSectionLinkWhite}>All 8</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.stitchQuickGrid}>
-          {(
-            [
-              { key: "attendance", icon: "event-available" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.attendance"), target: "attendance" as const },
-              { key: "academics", icon: "menu-book" as const, color: STITCH_COLORS.skyAccent, label: "Academics", target: "academics" as const },
-              { key: "results", icon: "bar-chart" as const, color: STITCH_COLORS.emeraldAccent, label: "Results", target: "exams" as const },
-              { key: "fees", icon: "credit-card" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.fees"), target: "fees" as const },
-              { key: "homework", icon: "edit-note" as const, color: STITCH_COLORS.amberAccent, label: "Homework", target: "homework" as const },
-              { key: "transport", icon: "directions-bus" as const, color: STITCH_COLORS.gradientStart, label: "Transport", target: "transport" as const },
-              { key: "notices", icon: "campaign" as const, color: STITCH_COLORS.roseAccent, label: "Notice", target: "notices" as const },
-              { key: "calendar", icon: "calendar-month" as const, color: STITCH_COLORS.skyAccent, label: "Calendar", target: "timetable" as const },
-            ] as const
-          ).map((item) => {
-            const match = gridItems.find((g) => g.target === item.target);
-            const enabled = match ? match.enabled !== false : true;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => onNavigate(item.target)}
-                style={[styles.stitchQuickTileWrap, { opacity: enabled ? 1 : 0.45 }]}
-              >
-                <LinearGradient
-                  colors={STITCH_GRADIENTS.pastelCard}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.stitchQuickTile}
-                >
-                  <MaterialIcons name={item.icon} size={26} color={item.color} />
-                  <Text style={styles.stitchQuickTileLabel} numberOfLines={1}>
-                    {item.label}
-                  </Text>
-                </LinearGradient>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      {/* Apple Grouped Inset List: Recent Updates */}
-      <View style={{ gap: 8 }}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.stitchSectionTitleWhite}>Recent Updates</Text>
+          <Text style={styles.stitchSectionTitleWhite}>Latest Notices</Text>
           <Pressable onPress={() => onNavigate("notices")}>
             <Text style={styles.stitchSectionLinkWhite}>View All</Text>
           </Pressable>
         </View>
 
-        <LinearGradient
-          colors={STITCH_GRADIENTS.pastelCard}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.stitchGroupedListCard}
+        <View
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: border,
+            backgroundColor: card,
+            overflow: "hidden",
+          }}
         >
-          {latestNotices.map((notice, idx) => (
-            <Pressable
-              key={notice.id}
-              onPress={() => onNavigate("notices")}
-              style={[
-                styles.stitchClassRow,
-                idx > 0 && {
-                  borderTopWidth: 1,
-                  borderTopColor: "rgba(148, 163, 184, 0.4)",
-                },
-              ]}
-            >
-              <MaterialIcons
-                name="campaign"
-                size={26}
-                color={STITCH_COLORS.roseAccent}
-              />
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <Text style={styles.stitchClassTitle} numberOfLines={1}>
+          {latestNotices.length === 0 ? (
+            <View style={{ padding: 14 }}>
+              <Text style={{ fontSize: 12, color: textMuted }}>No recent notices.</Text>
+            </View>
+          ) : (
+            latestNotices.map((notice, idx) => (
+              <Pressable
+                key={notice.id}
+                onPress={() => onNavigate("notices")}
+                style={[
+                  {
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    padding: 14,
+                  },
+                  idx > 0 && {
+                    borderTopWidth: 1,
+                    borderTopColor: border,
+                  },
+                ]}
+              >
+                <MaterialIcons name="campaign" size={22} color={STITCH_COLORS.roseAccent} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 13, fontWeight: "800", color: textPrimary }} numberOfLines={1}>
                     {notice.subject || notice.senderName}
                   </Text>
-                  {idx === 0 ? (
-                    <View
-                      style={[
-                        styles.stitchStatusPill,
-                        { backgroundColor: STITCH_COLORS.roseContainer },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.stitchStatusPillText,
-                          { color: STITCH_COLORS.roseAccent },
-                        ]}
-                      >
-                        New
-                      </Text>
-                    </View>
-                  ) : null}
+                  <Text style={{ fontSize: 11.5, color: textMuted, marginTop: 2 }} numberOfLines={1}>
+                    {notice.body}
+                  </Text>
                 </View>
-                <Text style={styles.stitchClassSub} numberOfLines={1}>
-                  {notice.createdAt ? `${notice.createdAt} • ` : ""}
-                  {notice.channel || "School Notice"}
-                </Text>
-              </View>
-              <MaterialIcons name="chevron-right" size={22} color="#334155" />
-            </Pressable>
-          ))}
+                <MaterialIcons name="chevron-right" size={20} color={textMuted} />
+              </Pressable>
+            ))
+          )}
+        </View>
+      </View>
 
+      {/* Quick Access Row */}
+      <View style={styles.stitchQuickGrid}>
+        {(
+          [
+            { key: "attendance", icon: "event-available" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.attendance"), target: "attendance" as const },
+            { key: "fees", icon: "credit-card" as const, color: STITCH_COLORS.gradientStart, label: tMobile(locale, "tabs.fees"), target: "fees" as const },
+            { key: "homework", icon: "edit-note" as const, color: STITCH_COLORS.amberAccent, label: "Homework", target: "homework" as const },
+            { key: "events", icon: "emoji-events" as const, color: STITCH_COLORS.emeraldAccent, label: "Winners", target: "events" as const },
+          ] as const
+        ).map((item) => (
           <Pressable
-            onPress={() => onNavigate("transport")}
-            style={[
-              styles.stitchClassRow,
-              latestNotices.length > 0 && {
-                borderTopWidth: 1,
-                borderTopColor: "rgba(148, 163, 184, 0.4)",
-              },
-            ]}
+            key={item.key}
+            onPress={() => onNavigate(item.target)}
+            style={styles.stitchQuickTileWrap}
           >
-            <MaterialIcons
-              name="directions-bus"
-              size={26}
-              color={STITCH_COLORS.gradientStart}
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.stitchClassTitle} numberOfLines={1}>
-                Live Bus Tracking &amp; Route
-              </Text>
-              <Text style={styles.stitchClassSub} numberOfLines={1}>
-                Tap to view bus route, stops &amp; live ETA
+            <View
+              style={[
+                styles.stitchQuickTile,
+                { backgroundColor: card, borderWidth: 1, borderColor: border },
+              ]}
+            >
+              <MaterialIcons name={item.icon} size={24} color={item.color} />
+              <Text style={[styles.stitchQuickTileLabel, { color: textPrimary }]} numberOfLines={1}>
+                {item.label}
               </Text>
             </View>
-            <MaterialIcons name="chevron-right" size={22} color="#334155" />
           </Pressable>
-        </LinearGradient>
+        ))}
       </View>
     </View>
   );

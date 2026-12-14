@@ -506,6 +506,10 @@ export const publishTimetableSchema = z.object({
   status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
 });
 
+export const clearTimetableSchema = z.object({
+  action: z.literal("CLEAR_TIMETABLE"),
+});
+
 export const academicMutationSchema = z.discriminatedUnion("action", [
   createAcademicSessionSchema,
   setCurrentSessionSchema,
@@ -528,6 +532,7 @@ export const academicMutationSchema = z.discriminatedUnion("action", [
   upsertTimetableSlotSchema,
   deleteTimetableSlotSchema,
   publishTimetableSchema,
+  clearTimetableSchema,
 ]);
 
 export type AcademicMutationInput = z.infer<typeof academicMutationSchema>;

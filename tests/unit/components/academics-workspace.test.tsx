@@ -272,15 +272,16 @@ describe("AcademicsManagementWorkspace Tree Explorer & Light/Dark mode", () => {
     expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
     expect(screen.getByText("Priya Nair")).toBeInTheDocument();
 
-    // Academic Year & Terms via Overview card
+    // Academic Year & Terms via Overview card (Unified single-page view)
     fireEvent.click(screen.getByRole("button", { name: "Academics" }));
     fireEvent.click(screen.getByRole("button", { name: /Academic Year & Terms/i }));
     expect(screen.getByPlaceholderText("Search academic year...")).toBeInTheDocument();
-    expect(screen.getByText("Year Information")).toBeInTheDocument();
-    expect(screen.getByText("Year Summary")).toBeInTheDocument();
+    expect(screen.getByText(/Terms & Semesters/i)).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Set as Current Academic Year" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Promotion Rules" }));
-    expect(screen.getByText(/Student Promotion & Session Rollover Rules/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /New Year/i }));
+    expect(screen.getByText(/Create New Academic Year/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add Term/i }));
+    expect(screen.getByPlaceholderText(/Term Name/i)).toBeInTheDocument();
   });
 
   it("opens the 4-step Add Class wizard and creates a class with custom sections", async () => {

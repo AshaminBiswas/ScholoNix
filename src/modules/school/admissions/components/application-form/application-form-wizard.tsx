@@ -351,8 +351,7 @@ export function ApplicationFormWizard({
     }
   };
 
-  const handleSubmitApplication = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitApplicationWithStatus = async (targetStatus: "UNDER_REVIEW" | "ADMITTED") => {
     for (const s of [1, 2, 3, 4] as const) {
       const err = validateStep(s);
       if (err) {
@@ -366,17 +365,20 @@ export function ApplicationFormWizard({
     setSubmitting(true);
     try {
       const basePayload = buildPayload(false);
+      const resolvedStatus =
+        targetStatus === "ADMITTED"
+          ? "ADMITTED"
+          : editingApplication && !editingApplication.isDraft
+            ? editingApplication.status
+            : "UNDER_REVIEW";
       const saved = state.draftId
         ? await onUpdateApplication(state.draftId, {
             ...basePayload,
-            status:
-              editingApplication && !editingApplication.isDraft
-                ? editingApplication.status
-                : "UNDER_REVIEW",
+            status: resolvedStatus,
           })
         : await onCreateApplication({
             ...basePayload,
-            status: "UNDER_REVIEW",
+            status: resolvedStatus,
           });
       setState(buildInitialWizardState({ defaultGrade, defaultAcademicYear }));
       setCurrentStep(1);
@@ -386,6 +388,11 @@ export function ApplicationFormWizard({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmitApplication = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitApplicationWithStatus("UNDER_REVIEW");
   };
 
   const openPreview = (doc: AdmissionUploadedDocument) => {
@@ -420,6 +427,10 @@ export function ApplicationFormWizard({
         schoolContactEmail={schoolContactEmail}
         schoolContactPhone={schoolContactPhone}
         application={submittedApplication}
+        onAdmitNow={async (applicationId) => {
+          const updated = await onUpdateApplication(applicationId, { status: "ADMITTED" });
+          setSubmittedApplication(updated);
+        }}
         onViewApplications={() => {
           setSubmittedApplication(null);
           onViewApplications();
@@ -620,26 +631,44 @@ export function ApplicationFormWizard({
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ) : (
-              <button
-                type="submit"
-                disabled={submitting || savingDraft}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
-              >
-                {submitting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="submit"
+                  disabled={submitting || savingDraft}
+                  className="inline-flex items-center gap-2 rounded-[12px] border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#7A38E5] hover:text-[#7A38E5] disabled:opacity-60 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  {submitting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    {submitting
+                      ? editingApplication && !editingApplication.isDraft
+                        ? "Updating..."
+                        : "Submitting..."
+                      : editingApplication && !editingApplication.isDraft
+                        ? "Update Application"
+                        : "Submit for Review"}
+                  </span>
+                </button>
+
+                {(!editingApplication || editingApplication.status !== "ADMITTED") && (
+                  <button
+                    type="button"
+                    disabled={submitting || savingDraft}
+                    onClick={() => void submitApplicationWithStatus("ADMITTED")}
+                    className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-to-r from-[#059669] via-[#10B981] to-[#0D9488] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  >
+                    {submitting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{submitting ? "Admitting..." : "Submit & Admit Now"}</span>
+                  </button>
                 )}
-                <span>
-                  {submitting
-                    ? editingApplication && !editingApplication.isDraft
-                      ? "Updating..."
-                      : "Submitting..."
-                    : editingApplication && !editingApplication.isDraft
-                      ? "Update Application"
-                      : "Submit Application"}
-                </span>
-              </button>
+              </div>
             )}
           </div>
 

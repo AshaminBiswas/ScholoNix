@@ -17,6 +17,7 @@ export type TeacherMobileScreen =
   | "classes"
   | "timetable"
   | "students"
+  | "events"
   | "tasks"
   | "profile";
 
@@ -242,6 +243,14 @@ export function TeacherDashboardView({
       label: "Notices",
       target: "tasks",
       enabled: session.entitlements.modules.communications !== false,
+    },
+    {
+      key: "events",
+      icon: "emoji-events",
+      iconColor: STITCH_COLORS.emeraldAccent,
+      label: "Events",
+      target: "events",
+      enabled: session.entitlements.modules.academics !== false,
     },
     {
       key: "leaves",
